@@ -1,0 +1,144 @@
+% ===================== CONCEPT: Bending of beams =====================
+\section{Bending stresses in beams}\label{sec:bending}
+\idea{When a beam sags, its top fibres get shorter (squeezed) and its bottom fibres get longer (stretched). Somewhere in between is a layer that does not change length: the \textbf{neutral axis}. The farther a fibre is from the neutral axis, the more it is stretched or squeezed, so the bending stress grows in a straight line from zero at the neutral axis to a maximum at the top and bottom surfaces.}
+
+\life{Bend a thick eraser: lines drawn on its top side bunch up and lines on the bottom spread apart. A plank laid flat bends easily; the same plank on its edge is far stiffer, because more material sits far from the neutral axis.}
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\draw[thick,fill=orange!10] (0,0.3) arc (250:290:6) -- ++(0,0.9) arc (290:250:6.9) -- cycle;
+\draw[dashed,mainc,thick] (0,0.75) arc (250:290:6.45);
+\node[mainc,font=\scriptsize\sffamily] at (2.2,0.55) {neutral axis (no change)};
+\node[font=\scriptsize\sffamily] at (2.2,1.65) {top: shortened (compression)};
+\node[font=\scriptsize\sffamily] at (2.2,-0.35) {bottom: stretched (tension)};
+\draw[-{Latex[length=2mm]},thick] (-0.35,1.6) arc (120:240:0.6) node[left,pos=0.5] {$M$};
+\draw[-{Latex[length=2mm]},thick] (4.75,0.25) arc (-60:60:0.6) node[right,pos=0.5] {$M$};
+\end{scope}
+\begin{scope}[xshift=8.3cm,yshift=-0.2cm]
+\draw[thick] (0,0) rectangle (1,2); \draw[dashed,mainc] (-0.2,1) -- (1.2,1);
+\node[left,font=\scriptsize\sffamily] at (-0.2,1) {N.A.};
+\draw[thick] (2,0) -- (2,2);
+\draw[thick,red!70!black,fill=red!15] (2,1) -- (1.4,2) -- (2,2) -- cycle;
+\draw[thick,blue!60!black,fill=blue!15] (2,1) -- (2.6,0) -- (2,0) -- cycle;
+\node[right,font=\scriptsize\sffamily] at (2.15,1.85) {$\sigma_c$ (max compression)};
+\node[right,font=\scriptsize\sffamily] at (2.65,0.1) {$\sigma_t$ (max tension)};
+\node[font=\scriptsize\sffamily] at (0.5,-0.35) {section};
+\node[font=\scriptsize\sffamily,align=center] at (2.4,-0.35) {stress: linear in $y$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Numbers first}
+A rectangular beam 100 mm wide and 200 mm deep carries a bending moment of $10\kNm = 10\times10^6\unit{N\,mm}$.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Working & Result\\
+\midrule
+Second moment of area & $I = bd^3/12 = 100(200)^3/12$ & $6.667\times10^7\unit{mm^4}$\\
+Distance of the extreme fibre & $y_{\max} = d/2$ & $100$ mm\\
+Maximum bending stress & $\sigma = My/I = 10^7(100)/(6.667\times10^7)$ & $15\unit{N/mm^2}$\\
+Stress 50 mm from the N.A. & half the distance, so half the stress & $7.5\unit{N/mm^2}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The bending equation}
+\boxedeq{\frac{M}{I} = \frac{\sigma}{y} = \frac{E}{R}}
+\begin{symtab}
+$M$ & bending moment at the section & N\,mm\\
+$I$ & second moment of area of the section about the neutral axis & mm$^4$\\
+$\sigma$ & bending stress at distance $y$ from the neutral axis & N/mm$^2$\\
+$y$ & distance of the fibre from the neutral axis & mm\\
+$E$ & Young's modulus & N/mm$^2$\\
+$R$ & radius of curvature of the bent neutral axis & mm\\
+$Z = I/y_{\max}$ & section modulus; then $\sigma_{\max} = M/Z$ & mm$^3$\\
+\end{symtab}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Section & $I$ about the neutral axis & $Z = I/y_{\max}$\\
+\midrule
+Rectangle $b\times d$ & $bd^3/12$ & $bd^2/6$\\
+Square side $a$ (sides horizontal) & $a^4/12$ & $a^3/6$\\
+Square on its diagonal & $a^4/12$ (same!) & $a^3/(6\sqrt2)$\\
+Solid circle, diameter $d$ & $\pi d^4/64$ & $\pi d^3/32$\\
+Hollow circle $D$, $d$ & $\pi(D^4-d^4)/64$ & $\pi(D^4-d^4)/(32D)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Assumptions of simple bending theory}
+\begin{enumerate}[label=(\arabic*)]
+\item The material is homogeneous (same everywhere) and isotropic (same in all directions).
+\item It obeys Hooke's law; stresses stay within the elastic limit.
+\item $E$ is the same in tension and compression.
+\item Plane sections remain plane after bending (a straight cross-line stays straight).
+\item The beam is initially straight and every layer is free to expand or contract on its own.
+\item The radius of curvature is large compared with the depth of the beam.
+\item The beam is in pure bending (no shear force; constant $M$) and the loads act in a plane of symmetry.
+\end{enumerate}
+
+\begin{deriv}{$\dfrac{M}{I} = \dfrac{\sigma}{y} = \dfrac{E}{R}$ \quad (exam-ready; marks shown on the right)}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,scale=0.9]
+\coordinate (O) at (0,4.2);
+\draw[dashed,gray] (O) -- ++(-110:4.6); \draw[dashed,gray] (O) -- ++(-70:4.6);
+\fill (O) circle (1.5pt) node[above] {centre of curvature};
+\draw[thick] ($(O)+(-110:3.2)$) arc (-110:-70:3.2) node[right,font=\scriptsize\sffamily] {AB (top)};
+\draw[thick,mainc,dashed] ($(O)+(-110:3.7)$) arc (-110:-70:3.7) node[right,font=\scriptsize\sffamily,mainc] {CD: neutral layer, radius $R$};
+\draw[thick,red!70!black] ($(O)+(-110:4.3)$) arc (-110:-70:4.3) node[right,font=\scriptsize\sffamily,red!70!black] {EF: layer at distance $y$};
+\draw (O) ++(-100:0.7) arc (-100:-80:0.7); \node at ($(O)+(-90:0.95)$) {$\theta$};
+\end{tikzpicture}
+\end{center}
+\textbf{Step 1 (strain).} \mk{1} After bending, the neutral layer CD has radius $R$ and keeps its length: $CD = R\theta$. A layer EF at distance $y$ below it has radius $R+y$, so its new length is $(R+y)\theta$. Its original length was $R\theta$ (all layers were equal before bending).
+\[ \varepsilon = \frac{(R+y)\theta - R\theta}{R\theta} = \frac{y}{R}. \]
+\textbf{Step 2 (stress).} \mk{1} Use Hooke's law and put in the strain from Step 1. Then divide by $y$.
+\begin{calc}
+\sigma &= E\,\varepsilon\\
+\sigma &= E\,\dfrac{y}{R}\\
+\dfrac{\sigma}{y} &= \dfrac{E}{R}
+\end{calc}
+The stress is proportional to $y$: zero at the neutral axis, largest at the outer fibres.
+
+\textbf{Step 3 (neutral axis passes through the centroid).} \mk{1} Take a thin strip of area $dA$ at distance $y$. Its force is stress times area.
+\begin{calc}
+dF &= \sigma\,dA\\
+dF &= \dfrac ER\,y\,dA
+\end{calc}
+In pure bending nothing pulls the beam along its length, so the forces of all strips must add up to zero. ($\int$ means ``add up all thin strips''.)
+\begin{calc}
+\dfrac ER\int y\,dA &= 0\\
+\int y\,dA &= 0
+\end{calc}
+This sum is zero only when $y$ is measured from the centroid. So the neutral axis passes through the centroid of the section.
+
+\textbf{Step 4 (moment of resistance).} \mk{1} The moment of the strip's force about the neutral axis is force times distance.
+\begin{calc}
+dM &= dF\times y\\
+dM &= \dfrac ER\,y^2\,dA
+\end{calc}
+Add the moments of all strips (``integrating'' just means adding thin slices):
+\begin{calc}
+M &= \dfrac ER\int y^2\,dA\\
+I &= \int y^2\,dA\quad\text{(the name of this sum is the second moment of area)}\\
+M &= \dfrac ER\,I
+\end{calc}
+
+\textbf{Step 5 (result).} \mk{1} Divide by $I$ to get $\dfrac{M}{I} = \dfrac{E}{R}$. Combine this with Step 2: \fbox{$\dfrac{M}{I} = \dfrac{\sigma}{y} = \dfrac{E}{R}$.}
+\end{deriv}
+
+\textbf{Importance and use of the bending equation} [End Dec 2023 Q2(b)]: it gives the stress at any fibre of a beam ($\sigma = My/I$), so engineers can (i) check that a beam is safe ($\sigma_{\max}\le$ allowable stress), (ii) design the size of a beam ($Z \ge M/\sigma_{allow}$), (iii) choose efficient shapes: I-sections put most material far from the neutral axis where stress is high, giving a large $I$ for little weight; (iv) find the curvature ($1/R = M/EI$), the start of deflection calculations.
+
+\begin{traps}
+Forgetting to convert kN\,m to N\,mm & $1\kNm = 10^6\unit{N\,mm}$.\\
+Using the full depth as $y$ & $y_{\max}$ is the distance from the neutral axis, half the depth for a symmetric section.\\
+Thinking the stress is uniform across the section & It varies linearly; it is zero at the neutral axis.\\
+\end{traps}
+
+\begin{fullmarks}{(5--6 marks) Assumptions and derivation of the bending equation \hfill Mid Feb 2025 Q2, End Dec 2023 Q2(b), End Dec 2025 Q6(a)}
+Write the seven assumptions as a numbered list \mk{1--2}, draw the bent element with the neutral layer and the layer at $y$, then Steps 1--5 of the derivation box \mk{3--4}. Finish with the result in a box and one line on its use. For a 3-mark ``assumptions + importance'' question write the assumptions and the paragraph on importance.
+\end{fullmarks}
+
+\howasked{Derivation: Mid Feb 2025 Q2 (6 marks), End Dec 2025 Q6(a) (5). Assumptions and importance: End Dec 2023 Q2(b). Numericals: End May 2024 Q6 (find the span from the stress), End May 2026 Q10 (square rotated on its diagonal).}

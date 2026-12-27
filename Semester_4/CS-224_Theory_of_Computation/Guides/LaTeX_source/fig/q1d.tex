@@ -1,0 +1,16 @@
+\begin{tikzpicture}[scale=1,every node/.append style={font=\footnotesize}]
+\node[tn,font=\footnotesize,minimum size=8mm] (S) at (0,0){S};
+\node[tn,font=\footnotesize,minimum size=8mm] (P) at (2.8,1.2){P};
+\node[tn,font=\footnotesize,minimum size=8mm] (Q) at (2.8,-1.2){Q};
+\node[tn,font=\footnotesize,minimum size=8mm,double,double distance=1.1pt] (F) at (5.8,1.2){F};
+\node[tn,font=\footnotesize,minimum size=8mm] (D) at (5.8,-1.2){D};
+\draw[->,thick] ([shift={(-0.95,0)}]S.center)--(S);
+\draw[->,thick] (S) to[] node[above]{a}(P);
+\draw[->,thick] (S) to[] node[below]{b}(Q);
+\draw[->,thick] (P) to[] node[above]{b}(F);
+\draw[->,thick] (Q) to[] node[below]{b}(D);
+\draw[->,thick] (P) to[] node[right,pos=0.25]{a}(D);
+\draw[->,thick] (Q) to[] node[right,pos=0.25]{a}(F);
+\draw[->,thick] (F) edge[loop right] node{a, b} (F);
+\draw[->,thick] (D) edge[loop right] node{a, b} (D);
+\end{tikzpicture}

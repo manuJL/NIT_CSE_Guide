@@ -1,0 +1,56 @@
+\section{Unit 4: Many variables without constraints}
+We use one function for all methods, so that you can compare them:
+\[f=x_1-x_2+2x_1^2+2x_1x_2+x_2^2,\qquad \nabla f=\begin{pmatrix}1+4x_1+2x_2\\-1+2x_1+2x_2\end{pmatrix},\qquad H=\begin{pmatrix}4&2\\2&2\end{pmatrix}\]
+The true minimum is $(-1,\,1.5)$ with $f=-1.25$. All methods start at $(0,0)$ with $f=0$.
+\subsection{Direct search: only values of $f$}
+\textbf{Random search:} try random points and keep the best; or random steps from the best point. \textbf{Grid search:} values at all points of a grid; with $p$ values for each of $n$ variables that is $p^n$ points, too many for large $n$.
+
+\textbf{Univariate method:} change one variable at a time, each time to the best value.
+\begin{wex}{univariate method}
+$(0,0)\to(-0.25,\,0)\to(-0.25,\,0.75)\to(-0.625,\,0.75)\to(-0.625,\,1.125)\to\dots$ \ with $f=0,\,-0.125,\,-0.688,\,-0.969,\,-1.109$. It comes nearer, but in small stairs.
+\end{wex}
+\textbf{Hooke and Jeeves:} (1) \emph{exploratory move}: try a step $\pm\Delta$ in each direction, keep what is better. (2) \emph{pattern move}: jump on in the same direction: $X_p=2X_{new}-X_{old}$, and explore there. (3) If nothing is better, halve $\Delta$.
+\begin{wex}{Hooke--Jeeves with $\Delta=0.5$}
+From $(0,0)$: $x_1\pm0.5$ is not better; $x_2+0.5$ is: base $(0,\,0.5)$, $f=-0.25$.
+
+Pattern: $2(0,0.5)-(0,0)=(0,1)$; exploring gives $(-0.5,\,1)$, $f=-1$: new base.
+
+Pattern: $2(-0.5,1)-(0,0.5)=(-1,\,1.5)$, $f=-1.25$: new base. Now only $\Delta$ gets smaller. Finished after two pattern moves.
+\end{wex}
+\textbf{Powell:} like the univariate method, but after each round the direction $X_{end}-X_{start}$ replaces an old direction. The new directions are \emph{conjugate}: $S_i^THS_j=0$. For a quadratic function of $n$ variables it needs at most $n$ rounds.
+
+\subsection{Steepest descent (Cauchy)}
+\idea{Go in the direction in which $f$ falls fastest, $-\nabla f$, until $f$ stops falling. Repeat.}
+\life{You are on a hill in fog. You feel the slope under your feet, walk straight down until it goes up again, and then feel once more.}
+\keyf{S=-\nabla f(X),\qquad X_{new}=X+\lambda S,\qquad \lambda=\frac{S^TS}{S^THS}\ \text{ (quadratic function)}}
+\begin{pyq}{Four iterations of Cauchy's method}{NIT Hamirpur, CS-725 (M.Tech), December 2019, Q5}{5 marks}
+\question{Do four iterations of Cauchy's method to minimize $f=x_1-x_2+2x_1x_2+x_2^2$ from $(0,0)$.}
+\step{\textbf{Look first.} As printed, there is no $x_1^2$ term, and $H=\begin{pmatrix}0&2\\2&2\end{pmatrix}$ has determinant $-4$: a saddle, no minimum. From $(0,0)$ along $S=(-1,1)$: $f=-2\lambda-\lambda^2$, which falls for ever. So the printed function has \textbf{no minimum}.}
+\step{The well-known textbook function has $+2x_1^2$. It was surely meant. Say so and solve that one:}
+\begin{center}\small\begin{tabular}{@{}ccccccc@{}}\toprule Step & $X$ & $\nabla f$ & $S$ & $\lambda$ & new $X$ & $f$\\\midrule 1 & $(0,0)$ & $(1,-1)$ & $(-1,1)$ & 1 & $(-1,\,1)$ & $-1$\\ 2 & $(-1,1)$ & $(-1,-1)$ & $(1,1)$ & 0.2 & $(-0.8,\,1.2)$ & $-1.2$\\ 3 & $(-0.8,1.2)$ & $(0.2,-0.2)$ & $(-0.2,0.2)$ & 1 & $(-1,\,1.4)$ & $-1.24$\\ 4 & $(-1,1.4)$ & $(-0.2,-0.2)$ & $(0.2,0.2)$ & 0.2 & $(-0.96,\,1.44)$ & $-1.248$\\\bottomrule\end{tabular}\end{center}
+\step{Example of $\lambda$ in step 2: $S^TS=2$, $HS=(6,4)$, $S^THS=10$, $\lambda=2/10=0.2$.}
+\cfig{\begin{tikzpicture}\begin{axis}[width=8.5cm,height=7cm,xmin=-1.8,xmax=0.4,ymin=-0.2,ymax=2.2,xlabel=$x_1$,ylabel=$x_2$,ticklabel style={font=\footnotesize},view={0}{90}]
+\foreach \c in {0.03,0.12,0.25,0.6,1.25}{\addplot[domain=0:360,samples=80,gray] ({-1+sqrt(\c)*cos(x)},{1.5-sqrt(\c)*cos(x)+sqrt(\c)*sin(x)});}
+\addplot[thick,trapred,mark=*,mark size=1.4pt] coordinates{(0,0)(-1,1)(-0.8,1.2)(-1,1.4)(-0.96,1.44)};\addplot[only marks,mark=star,mark size=3pt,cbblue] coordinates{(-1,1.5)};\end{axis}\end{tikzpicture}}{Zigzag of steepest descent: each step is at a right angle to the last one}
+\answer{After four iterations: $(-0.96,\,1.44)$, $f=-1.248$. The true minimum is $-1.25$ at $(-1,\,1.5)$.}
+\end{pyq}
+\subsection{Fletcher--Reeves and Newton}
+\textbf{Fletcher--Reeves (conjugate gradient):} do not forget the last direction.
+\keyf{S_1=-\nabla f_1,\qquad S_i=-\nabla f_i+\frac{|\nabla f_i|^2}{|\nabla f_{i-1}|^2}\,S_{i-1}}
+\begin{wex}{Fletcher--Reeves on the same function}
+Step 1 as before: $X=(-1,1)$, $\nabla f=(-1,-1)$, $|\nabla f|^2=2$, and 2 before.
+
+$S_2=(1,1)+\frac22(-1,1)=(0,2)$. $\lambda=\frac14$. $X=(-1,\,1.5)$, $\nabla f=(0,0)$: finished in 2 steps. For a quadratic function of $n$ variables, $n$ steps are enough.
+\end{wex}
+\textbf{Newton:} \ $X_{new}=X-H^{-1}\nabla f$. It uses the curvature.
+\begin{wex}{Newton on the same function}
+$H^{-1}=\begin{pmatrix}0.5&-0.5\\-0.5&1\end{pmatrix}$. $X=-H^{-1}\begin{pmatrix}1\\-1\end{pmatrix}=\begin{pmatrix}-1\\1.5\end{pmatrix}$. One step.
+\end{wex}
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}p{3.6cm}p{2.7cm}X@{}}\toprule
+\textbf{Method} & \textbf{Needs} & \textbf{Steps here} & \textbf{Weak point}\\\midrule
+Steepest descent & gradient & many & zigzag near the minimum\\
+Fletcher--Reeves & gradient, last $S$ & 2 & needs exact $\lambda$; restart after $n$ steps\\
+Newton & gradient and $H^{-1}$ & 1 & $H^{-1}$ is expensive; may go to a saddle or away\\
+DFP (quasi-Newton) & gradient; builds $H^{-1}$ step by step & 2 & stores an $n\times n$ matrix\\\bottomrule
+\end{tabularx}
+Neural networks have millions of variables. So $H$ is impossible there, and simple gradient steps with a fixed or changing step size (learning rate) are used.

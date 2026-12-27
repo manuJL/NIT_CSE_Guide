@@ -1,0 +1,234 @@
+% ===== shared figures for the three EE-101 books (each macro = one picture) =====
+\tikzset{vs/.style={V,invert,l={#1}}, vsr/.style={V,invert,l_={#1}}, ds/.style={cV,invert,l={#1}}, dsr/.style={cV,invert,l_={#1}},
+  is/.style={I,l={#1}}, isr/.style={I,l_={#1}}, di/.style={cI,l={#1}}, dir/.style={cI,l_={#1}}}
+\tikzset{lab/.style={font=\small\sffamily}, ph/.style={-Stealth,very thick}, thinph/.style={-Stealth,thick},
+  lead/.style={-Stealth,thin,black!70}, blk/.style={draw=main,thick,fill=mainlight,rounded corners=1pt,align=center,font=\small\sffamily}}
+
+% ---------- AC generation ----------
+\newcommand{\figACgen}{\begin{tikzpicture}[scale=0.95]
+\draw[thick,fill=red!15] (-2.6,-1.1) rectangle (-1.45,1.1) node[midway]{\Large N};
+\draw[thick,fill=blue!12] (1.45,-1.1) rectangle (2.6,1.1) node[midway]{\Large S};
+\foreach \y in {-0.8,-0.4,0,0.4,0.8} \draw[-Stealth,gray] (-1.4,\y)--(1.4,\y);
+\draw[dashed] (0,-1.5)--(0,1.5);
+\draw[very thick,main,rotate=50] (-1.0,0)--(1.0,0); \filldraw[main,fill=white,thick,rotate=50] (1.0,0) circle(0.13) (-1.0,0) circle(0.13);
+\draw[-Stealth,thick,ideac] (0.35,1.25) arc[start angle=75,end angle=130,radius=1.3]; \node[ideac,lab] at (0.1,1.62) {$\omega$ (rotation)};
+\draw (0,0.55) arc[start angle=90,end angle=50,radius=0.55]; \node at (0.32,0.72) {\small $\theta$};
+\node[lab] at (0,-1.8) {coil of $N$ turns turning in a uniform field};
+\begin{scope}[xshift=4.2cm]
+\draw[-Stealth] (0,0)--(5.6,0) node[right]{$\theta=\omega t$}; \draw[-Stealth] (0,-1.5)--(0,1.7) node[above]{$e$};
+\draw[very thick,main,domain=0:5.0,samples=80] plot (\x,{1.2*sin(\x*72)});
+\draw[dashed,gray] (0,1.2) node[left,black]{$E_m$}--(1.25,1.2)--(1.25,0) node[below,black]{\small $90^\circ$};
+\node[below] at (2.65,0) {\small $180^\circ$}; \node[above] at (3.75,0) {\small $270^\circ$}; \node[below] at (5.1,0) {\small $360^\circ$};
+\end{scope}\end{tikzpicture}}
+
+% ---------- R, L, C waveforms + phasors ----------
+\newcommand{\onewave}[3]{% #1 shift(deg) of i, #2 title, #3 drawing of phasor
+\begin{tikzpicture}[scale=0.72]
+\draw[-Stealth] (0,0)--(4.6,0) node[right]{\small$t$}; \draw[-Stealth] (0,-1.4)--(0,1.5);
+\draw[very thick,main,domain=0:4.2,samples=60] plot (\x,{1.2*sin(\x*90)}); \draw[very thick,ideac,dashed,domain=0:4.2,samples=60] plot (\x,{0.75*sin(\x*90+#1)});
+\node[lab] at (2.1,1.85) {#2}; #3 \end{tikzpicture}}
+\newcommand{\figRLCwaves}{\onewave{0}{R: in phase}{\draw[ph,main] (0.4,-2.3)--(2.8,-2.3) node[right]{$V$}; \draw[ph,ideac] (0.4,-2.3)--(1.9,-2.3) node[below]{$I$};}\quad
+\onewave{-90}{L: $I$ lags $V$ by $90^\circ$}{\draw[ph,main] (0.8,-2.3)--(3.0,-2.3) node[right]{$V$}; \draw[ph,ideac] (0.8,-2.3)--(0.8,-3.7) node[right]{$I$};}\quad
+\onewave{90}{C: $I$ leads $V$ by $90^\circ$}{\draw[ph,main] (0.8,-3.7)--(3.0,-3.7) node[right]{$V$}; \draw[ph,ideac] (0.8,-3.7)--(0.8,-2.3) node[right]{$I$};}}
+
+% ---------- series RLC ----------
+\newcommand{\figSeriesRLC}{\begin{circuitikz}
+\draw (0,0) to[sV,l=$V$] (0,2) to[R,l=$R$,v=$V_R$,i>^=$I$] (3,2) to[L,l=$L$,v=$V_L$] (6,2) to[C,l=$C$,v=$V_C$] (6,0) -- (0,0);
+\end{circuitikz}}
+\newcommand{\figSeriesPhasor}{\begin{tikzpicture}[scale=0.95]
+\draw[ph,ideac] (0,0)--(1.5,0) node[below]{$I$ (reference)}; \draw[ph,main] (0,0)--(3,0) node[right]{$V_R=IR$};
+\draw[thinph,remc] (0,0)--(0,2.6) node[left]{$V_L=IX_L$}; \draw[thinph,warnc] (0,0)--(0,-1.0) node[left]{$V_C=IX_C$};
+\draw[thinph,fullc] (3,0.12)--(3,1.6) node[midway,right]{$V_L-V_C$}; \draw[ph] (0,0)--(3,1.6) node[above]{$V=IZ$};
+\draw (0.9,0) arc[start angle=0,end angle=28,radius=0.9]; \node at (1.15,0.28) {$\varphi$};
+\end{tikzpicture}}
+\newcommand{\figTriangles}{\begin{tikzpicture}[scale=0.95]
+\draw[thick,main] (0,0)--(3,0) node[midway,below]{$R$}--(3,1.7) node[midway,right]{$X=X_L-X_C$}--cycle; \node[rotate=29.5] at (1.35,1.05) {$Z$}; \draw (0.8,0) arc[start angle=0,end angle=29.5,radius=0.8]; \node at (1.05,0.25){$\varphi$}; \node[lab] at (1.5,-0.9){impedance triangle (\ohm)};
+\begin{scope}[xshift=7cm]\draw[thick,fullc] (0,0)--(3,0) node[midway,below]{$P=VI\cos\varphi$ (W)}--(3,1.7) node[midway,right]{$Q=VI\sin\varphi$ (VAR)}--cycle; \node[rotate=29.5] at (1.35,1.1) {$S=VI$ (VA)}; \draw (0.8,0) arc[start angle=0,end angle=29.5,radius=0.8]; \node at (1.05,0.25){$\varphi$}; \node[lab] at (1.5,-0.9){power triangle};\end{scope}
+\end{tikzpicture}}
+
+% ---------- resonance curves ----------
+\newcommand{\figResonance}{\begin{tikzpicture}\begin{axis}[width=7.1cm,height=5.2cm,xlabel={frequency $f$},ylabel={ohm},xmin=0.2,xmax=2.6,ymin=0,ymax=40,xtick={1},xticklabels={$f_0$},ytick={5},yticklabels={$R$},legend style={font=\scriptsize,at={(0.98,0.98)},anchor=north east},axis lines=left]
+\addplot[remc,thick,domain=0.2:2.6]{15*x}; \addlegendentry{$X_L=2\pi fL$}
+\addplot[warnc,thick,domain=0.35:2.6,samples=60]{15/x}; \addlegendentry{$X_C=1/2\pi fC$}
+\addplot[main,very thick,domain=0.36:2.6,samples=100]{sqrt(25+(15*x-15/x)^2)}; \addlegendentry{$|Z|$}
+\addplot[gray,dashed,domain=0.2:2.6]{5}; \draw[dashed,gray] (axis cs:1,0)--(axis cs:1,15);
+\end{axis}\end{tikzpicture}\ 
+\begin{tikzpicture}\begin{axis}[width=7.1cm,height=5.2cm,xlabel={frequency $f$},ylabel={current $I$},xmin=0.4,xmax=1.9,ymin=0,ymax=1.18,xtick={0.847,1,1.18},xticklabels={$f_1$,$f_0$,$f_2$},ytick={0.707,1},yticklabels={$0.707I_0$,$I_0$},axis lines=left]
+\addplot[main,very thick,domain=0.4:1.9,samples=140]{1/sqrt(1+9*(x-1/x)^2)};
+\draw[dashed,gray] (axis cs:0.4,0.707)--(axis cs:1.18,0.707)--(axis cs:1.18,0); \draw[dashed,gray] (axis cs:0.847,0.707)--(axis cs:0.847,0); \draw[dashed,gray] (axis cs:0.4,1)--(axis cs:1,1)--(axis cs:1,0);
+\draw[<->,ideac,thick] (axis cs:0.847,0.2)--(axis cs:1.18,0.2); \node[ideac,font=\scriptsize] at (axis cs:1.45,0.2){bandwidth};
+\end{axis}\end{tikzpicture}}
+
+% ---------- three phase ----------
+\newcommand{\figThreeWaves}{\begin{tikzpicture}\begin{axis}[width=9cm,height=4.6cm,axis lines=middle,xmin=0,xmax=390,ymin=-1.25,ymax=1.35,xtick={120,240,360},xticklabels={$120^\circ$,$240^\circ$,$360^\circ$},ytick=\empty,xlabel={$\omega t$},samples=80,clip=false]
+\addplot[warnc,very thick,domain=0:360]{sin(x)}; \addplot[zeroc,very thick,domain=0:360]{sin(x-120)}; \addplot[main,very thick,domain=0:360]{sin(x-240)};
+\node[warnc] at (axis cs:90,1.15){$v_R$};\node[zeroc] at (axis cs:210,1.15){$v_Y$};\node[main] at (axis cs:330,1.15){$v_B$};
+\end{axis}\end{tikzpicture}\qquad\begin{tikzpicture}[scale=1.1]
+\draw[ph,warnc] (0,0)--(1.5,0) node[right]{$V_R$}; \draw[ph,zeroc] (0,0)--(-120:1.5) node[below]{$V_Y$}; \draw[ph,main] (0,0)--(120:1.5) node[above]{$V_B$};
+\draw (0:0.45) arc[start angle=0,end angle=120,radius=0.45]; \node at (62:0.78){\small $120^\circ$};\end{tikzpicture}}
+\newcommand{\figStarDelta}{\begin{circuitikz}[scale=0.92]
+\coordinate (N) at (0,0); \draw (N) to[R,l=$Z$] (0,2.1) -- (2.3,2.1) node[right]{R}; \draw (N) to[R,l=$Z$] (-1.7,-1.2) -- (-1.7,-1.9) -- (2.3,-1.9) node[right]{B}; \draw (N) to[R,l=$Z$] (1.7,-1.2) -- (2.3,-1.2) node[right]{Y};
+\node[circ] at (N){}; \node[left] at (-0.1,0.05){N}; \draw[<->,main] (2.9,2.0)--(2.9,-1.1) node[midway,right]{$V_L$}; \draw[<->,ideac] (0.55,0.1)--(0.55,2.0) node[midway,right]{$V_{ph}$};
+\node[lab] at (0.3,-2.7){STAR: $V_L=\sqrt3V_{ph}$, $I_L=I_{ph}$};
+\begin{scope}[xshift=8.2cm]
+\coordinate (A) at (0,2.1); \coordinate (B) at (-1.7,-1.2); \coordinate (C) at (1.7,-1.2);
+\draw (A) to[R,l_=$Z$] (B) to[R,l_=$Z$] (C) to[R,l_=$Z$,i<_=$I_{ph}$] (A);
+\draw (A) to[short,i<=$I_L$] (2.9,2.1) node[right]{R}; \draw (C)--(2.9,-1.2) node[right]{Y}; \draw (B)--(-1.7,-1.9)--(2.9,-1.9) node[right]{B};
+\draw[<->,main] (3.5,2.0)--(3.5,-1.1) node[midway,right]{$V_L$};
+\node[lab] at (0.6,-2.7){DELTA: $V_L=V_{ph}$, $I_L=\sqrt3I_{ph}$};\end{scope}\end{circuitikz}}
+\newcommand{\figVLphasor}{\begin{tikzpicture}[scale=1.25]
+\draw[ph,warnc] (0,0)--(2,0) node[right]{$V_{RN}$}; \draw[ph,zeroc] (0,0)--(-120:2) node[below]{$V_{YN}$}; \draw[ph,main] (0,0)--(120:2) node[above]{$V_{BN}$};
+\draw[thinph,dashed,zeroc] (0,0)--(60:2) node[above]{$-V_{YN}$}; \draw[dashed,gray] (2,0)--(3,1.732)--(60:2);
+\draw[ph,fullc] (0,0)--(3,1.732) node[right]{$V_{RY}=V_{RN}-V_{YN}$};
+\draw (0:0.7) arc[start angle=0,end angle=30,radius=0.7]; \node at (15:0.95){\small $30^\circ$}; \draw (0:0.4) arc[start angle=0,end angle=60,radius=0.4]; \node at (45:0.62){\small $60^\circ$};
+\fill (1.5,0.866) circle(1.3pt) node[below right]{\small P}; \draw[dotted,thick] (2,0)--(1.5,0.866);\end{tikzpicture}}
+\newcommand{\figDeltaPhasor}{\begin{tikzpicture}[scale=1.15]
+\draw[ph,warnc] (0,0)--(2,0) node[right]{$I_{RY}$}; \draw[ph,zeroc] (0,0)--(-120:2) node[below]{$I_{YB}$}; \draw[ph,main] (0,0)--(120:2) node[above]{$I_{BR}$};
+\draw[thinph,dashed,main] (0,0)--(-60:2) node[below]{$-I_{BR}$}; \draw[dashed,gray] (2,0)--(3,-1.732)--(-60:2);
+\draw[ph,fullc] (0,0)--(3,-1.732) node[right]{$I_R=I_{RY}-I_{BR}$}; \draw (0:0.7) arc[start angle=0,end angle=-30,radius=0.7]; \node at (-15:0.98){\small $30^\circ$};\end{tikzpicture}}
+
+% ---------- magnetic core with a gap ----------
+\newcommand{\figCoreGap}[4]{% #1 current label #2 turns label #3 gap label #4 length label
+\begin{tikzpicture}[scale=0.85]
+\fill[gray!30,draw=black,thick] (0,0) rectangle (5,3.8); \fill[white,draw=black,thick] (0.9,0.9) rectangle (4.1,2.9);
+\fill[white] (4.05,1.75) rectangle (5.05,2.05); \draw[thick] (4.1,1.75)--(5,1.75) (4.1,2.05)--(5,2.05);
+\draw[dashed,main,thick] (0.45,0.45) rectangle (4.55,3.35); \draw[-Stealth,main,very thick] (1.9,3.35)--(2.6,3.35) node[above,yshift=1pt]{\small$\Phi$};
+\foreach \y in {1.2,1.5,1.8,2.1,2.4} \draw[ideac,very thick] (-0.12,\y) to[out=20,in=200] (1.02,\y+0.18);
+\draw[ideac,thick,-Stealth] (-1.4,2.4)--(-0.5,2.4) node[above left]{#1}; \draw[ideac,thick] (-0.5,2.4)--(-0.12,2.4); \draw[ideac,thick] (1.02,1.38)--(1.02,1.05)--(-0.12,1.05)--(-1.4,1.05); \node[ideac,right] at (1.05,1.8){#2};
+\draw[<-] (5.05,1.9)--(5.6,1.9) node[right,align=left]{#3}; \node[main] at (2.5,0.68){\small #4};
+\end{tikzpicture}}
+\newcommand{\figShell}[4]{% central limb: #1 gap, #2 limb label, #3 side label, #4 coil
+\begin{tikzpicture}[scale=0.85]
+\fill[gray!30,draw=black,thick] (0,0) rectangle (7,3.8); \fill[white,draw=black,thick] (0.8,0.8) rectangle (2.9,3.0) (4.1,0.8) rectangle (6.2,3.0);
+\fill[white] (2.86,2.6) rectangle (4.14,2.85); \draw[thick] (2.9,2.6)--(4.1,2.6) (2.9,2.85)--(4.1,2.85);
+\draw[dashed,main,thick] (3.35,0.45)--(0.4,0.45)--(0.4,3.4)--(3.35,3.4); \draw[dashed,main,thick] (3.65,0.45)--(6.6,0.45)--(6.6,3.4)--(3.65,3.4); \draw[dashed,main,thick] (3.5,0.5)--(3.5,3.35);
+\draw[-Stealth,main,very thick] (3.5,1.3)--(3.5,1.9) node[right]{\small$\Phi$}; \draw[-Stealth,main,very thick] (2.2,3.4)--(1.6,3.4) node[above]{\small$\Phi/2$}; \draw[-Stealth,main,very thick] (4.8,3.4)--(5.4,3.4) node[above]{\small$\Phi/2$};
+\foreach \y in {1.0,1.3,1.6,1.9} \draw[ideac,very thick] (2.8,\y) to[out=20,in=200] (4.2,\y+0.15); \node[ideac,left] at (2.8,1.5){\small #4};
+\draw[<-] (4.15,2.72)--(4.6,2.72) node[right]{\small #1}; \node at (5.15,1.2){\small #2}; \draw[<-] (6.65,1.9)--(7.4,1.9) node[right,align=left]{\small #3};
+\end{tikzpicture}}
+\newcommand{\figBH}{\begin{tikzpicture}[scale=0.95]
+\draw[-Stealth] (-3.4,0)--(3.5,0) node[right]{$H$ (AT/m)}; \draw[-Stealth] (0,-2.4)--(0,2.6) node[above]{$B$ (T)};
+\draw[very thick,ideac,dashed] (0,0) .. controls (0.5,0.1) and (0.7,1.6) .. (2.8,2.0);
+\draw[very thick,main] (2.8,2.0) .. controls (1.3,1.8) and (0.4,1.6) .. (0,1.25) .. controls (-0.5,0.9) and (-0.8,0.5) .. (-1.0,0) .. controls (-1.3,-1.0) and (-1.6,-1.7) .. (-2.8,-2.0) .. controls (-1.3,-1.8) and (-0.4,-1.6) .. (0,-1.25) .. controls (0.5,-0.9) and (0.8,-0.5) .. (1.0,0) .. controls (1.3,1.0) and (1.6,1.7) .. (2.8,2.0);
+\fill (0,1.25) circle(1.8pt) node[above left]{\small b: $B_r$} (-1.0,0) circle(1.8pt) node[below left]{\small c: $-H_c$} (2.8,2.0) circle(1.8pt) node[above]{\small a (saturation)} (-2.8,-2.0) circle(1.8pt) node[below]{\small d} (0,-1.25) circle(1.8pt) node[below right]{\small e} (1.0,0) circle(1.8pt) node[below right]{\small f};
+\draw[lead] (2.6,0.9) node[right,ideac]{\scriptsize initial curve Oa}--(0.95,1.1); \node[below left] at (0,0){\small O};\end{tikzpicture}}
+\newcommand{\figBHthree}{\begin{tikzpicture}[scale=0.75]
+\foreach \xx/\hc/\bm/\br/\t in {0/1.45/1.6/1.3/(i) hard magnetic material,6/0.35/1.9/1.4/(ii) soft steel,12/0.13/0.9/0.45/(iii) ferrite core}{\begin{scope}[xshift=\xx cm]
+\draw[-Stealth] (-2.3,0)--(2.4,0) node[right]{\small$H$}; \draw[-Stealth] (0,-2.2)--(0,2.4) node[above]{\small$B$};
+\draw[very thick,main,fill=main!12] (2,\bm) .. controls (1.0,\bm) and (0.3,\br+0.1) .. (0,\br) .. controls (-\hc*0.6,\br*0.85) and (-\hc,\br*0.4) .. (-\hc,0) .. controls (-\hc-0.05,-\bm*0.7) and (-1.4,-\bm) .. (-2,-\bm) .. controls (-1.0,-\bm) and (-0.3,-\br-0.1) .. (0,-\br) .. controls (\hc*0.6,-\br*0.85) and (\hc,-\br*0.4) .. (\hc,0) .. controls (\hc+0.05,\bm*0.7) and (1.4,\bm) .. (2,\bm);
+\node[lab] at (0,-2.7){\t};\end{scope}}\end{tikzpicture}}
+
+% ---------- transformer ----------
+\newcommand{\figTrCore}{\begin{tikzpicture}[scale=0.9]
+\fill[gray!30,draw=black,thick] (0,0) rectangle (5,3.8); \fill[white,draw=black,thick] (1,0.9) rectangle (4,2.9);
+\draw[dashed,main,thick,-Stealth] (0.5,1.9)--(0.5,3.35)--(4.5,3.35)--(4.5,0.45)--(0.5,0.45)--(0.5,1.7); \node[main] at (2.5,3.1){\small mutual flux $\Phi$};
+\foreach \y in {1.1,1.4,1.7,2.0,2.3,2.6}{\draw[ideac,very thick] (-0.12,\y) to[out=15,in=195] (1.12,\y+0.12);} \foreach \y in {1.25,1.7,2.15,2.55}{\draw[remc,very thick] (3.88,\y) to[out=15,in=195] (5.12,\y+0.12);}
+\draw[ideac,thick] (-0.12,2.6)--(-1.6,2.6) (-0.12,1.1)--(-1.6,1.1); \draw[remc,thick] (5.12,2.67)--(6.5,2.67) (5.12,1.37)--(6.5,1.37);
+\node[ideac] at (-1.75,1.85){$V_1$}; \node[ideac] at (1.55,1.9){$N_1$}; \node[remc] at (3.45,1.9){$N_2$}; \node[remc] at (6.75,2.0){$V_2$}; \draw[-Stealth,ideac] (-1.4,2.75)--(-0.7,2.75) node[above]{$I_1$}; \draw[-Stealth,remc] (5.5,2.82)--(6.2,2.82) node[above]{$I_2$};
+\node[lab] at (-0.9,0.5){primary}; \node[lab] at (5.9,0.8){secondary}; \draw[<-] (3.0,0.2)--(3.0,-0.35) node[below]{\small laminated silicon-steel core};\end{tikzpicture}}
+\newcommand{\figTrExact}{\begin{circuitikz}[scale=0.9]
+\draw (0,0) to[open,v^<=$V_1$] (0,2.6); \draw (0,2.6) to[short,o-,i=$I_1$] (0.7,2.6) to[R,l=$R_1$] (2.3,2.6) to[L,l=$X_1$] (4.0,2.6) to[short,i=$I_2'$] (6.7,2.6);
+\draw (4.0,2.6) to[short,i>_=$I_0$] (4.0,2.0) -- (3.3,2.0) to[R,l_=$R_0$,i>_=$I_w$] (3.3,0.4) -- (4.0,0.4); \draw (4.0,2.0)--(4.7,2.0) to[L,l=$X_0$,i>^=$I_\mu$] (4.7,0.4)--(4.0,0.4)--(4.0,0);
+\draw (6.7,2.6) to[L,l_=$E_1$] (6.7,0); \draw (7.6,0) to[L,l_=$E_2$] (7.6,2.6); \draw[thick] (7.08,0.4)--(7.08,2.2) (7.22,0.4)--(7.22,2.2);
+\draw (7.6,2.6) to[R,l=$R_2$] (9.4,2.6) to[L,l=$X_2$] (11.1,2.6) to[short,i=$I_2$] (11.9,2.6) to[generic,l_=$Z_L$,v^=$V_2$] (11.9,0) -- (7.6,0); \draw (0,0) to[short,o-] (6.7,0);
+\node[lab] at (7.15,-0.4){ideal transformer $N_1:N_2$};\end{circuitikz}}
+\newcommand{\figTrReferred}{\begin{circuitikz}[scale=0.93]
+\draw (0,0) to[open,v^<=$V_1$] (0,2.6); \draw (0,2.6) to[short,o-,i=$I_1$] (0.7,2.6) to[R,l=$R_1$] (2.4,2.6) to[L,l=$X_1$] (4.2,2.6) to[short,i=$I_2'$] (6.0,2.6) to[R,l=$R_2'$] (7.8,2.6) to[L,l=$X_2'$] (9.6,2.6) -- (10.5,2.6) to[generic,l_=$Z_L'$,v^=$V_2'$] (10.5,0) to[short,-o] (0,0);
+\draw (4.2,2.6) to[short,i>_=$I_0$] (4.2,2.0) -- (3.4,2.0) to[R,l_=$R_0$] (3.4,0.4) -- (4.2,0.4); \draw (4.2,2.0)--(5.0,2.0) to[L,l=$X_0$] (5.0,0.4)--(4.2,0.4)--(4.2,0);
+\end{circuitikz}}
+\newcommand{\figTrApprox}{\begin{circuitikz}[scale=0.93]
+\draw (0,0) to[open,v^<=$V_1$] (0,2.6); \draw (0,2.6) to[short,o-,i=$I_1$] (2.4,2.6) to[short,i=$I_2'$] (4.4,2.6) to[R,l=$R_{01}$] (6.4,2.6) to[L,l=$X_{01}$] (8.4,2.6) -- (9.2,2.6) to[generic,l_=$Z_L'$,v^=$V_2'$] (9.2,0) to[short,-o] (0,0);
+\draw (2.4,2.6) to[short,i>_=$I_0$] (2.4,2.0) -- (1.6,2.0) to[R,l_=$R_0$] (1.6,0.4) -- (2.4,0.4); \draw (2.4,2.0)--(3.2,2.0) to[L,l=$X_0$] (3.2,0.4)--(2.4,0.4)--(2.4,0);\end{circuitikz}}
+\newcommand{\figTrLag}{\begin{tikzpicture}[scale=1.25]
+\draw[ph,gray] (0,0)--(2.6,0) node[right]{$\Phi$ (reference)};
+\draw[ph,main] (0,0)--(0,3.494) node[left]{$-E_1$}; \draw[ph,main] (0,0)--(0,-3.494) node[right,yshift=-2pt]{$E_2$ \small(and $E_1$)};
+\draw[thinph,remc] (0,3.494)--(0.322,3.764) node[right]{\small $I_1R_1$}; \draw[thinph,warnc] (0.322,3.764)--(-0.160,4.339) node[above right]{\small $I_1X_1$}; \draw[ph] (0,0)--(-0.160,4.339) node[above left]{$V_1$};
+\draw[ph,ideac] (0,0)--(1.250,1.431) node[left,yshift=6pt]{$I_2'$}; \draw[ph,zeroc] (0,0)--(0.717,0.219) node[below right]{$I_0$}; \draw[dashed,gray] (1.250,1.431)--(1.967,1.650)--(0.717,0.219); \draw[ph,ideac] (0,0)--(1.967,1.650) node[right]{$I_1$};
+\draw[ph,ideac] (0,0)--(-1.250,-1.431) node[left]{$I_2$}; \draw[ph] (0,0)--(-0.289,-2.685) node[left]{$V_2$}; \draw[thinph,remc] (-0.289,-2.685)--(-0.565,-3.001) node[left]{\small $I_2R_2$}; \draw[thinph,warnc] (-0.565,-3.001)--(0,-3.494); \node[warnc,below] at (-0.65,-3.2){\small $I_2X_2$};
+\draw (-131:0.75) arc[start angle=-131,end angle=-96,radius=0.75]; \node at (-113:1.0){\small $\varphi_2$}; \draw (40:0.95) arc[start angle=40,end angle=92,radius=0.95]; \node at (69:1.18){\small $\varphi_1$};\end{tikzpicture}}
+\newcommand{\figTrLead}{\begin{tikzpicture}[scale=1.25]
+\draw[ph,gray] (0,0)--(2.4,0) node[right]{$\Phi$ (reference)};
+\draw[ph,main] (0,0)--(0,2.750) node[right]{$-E_1$}; \draw[ph,main] (0,0)--(0,-2.750) node[right]{$E_2$ \small(and $E_1$)};
+\draw[thinph,remc] (0,2.75)--(0.034,3.169) node[right]{\small $I_1R_1$}; \draw[thinph,warnc] (0.034,3.169)--(-0.714,3.230) node[above]{\small $I_1X_1$}; \draw[ph] (0,0)--(-0.714,3.230) node[left]{$V_1$};
+\draw[ph,ideac] (0,0)--(-0.552,1.818) node[left]{$I_2'$}; \draw[ph,zeroc] (0,0)--(0.717,0.219) node[above right]{$I_0$}; \draw[dashed,gray] (-0.552,1.818)--(0.165,2.037)--(0.717,0.219); \draw[ph,ideac] (0,0)--(0.165,2.037) node[right]{$I_1$};
+\draw[ph,ideac] (0,0)--(0.552,-1.818) node[right]{$I_2$}; \draw[ph] (0,0)--(-0.840,-2.566) node[left]{$V_2$}; \draw[thinph,remc] (-0.840,-2.566)--(-0.718,-2.968) node[left,yshift=-3pt]{\small $I_2R_2$}; \draw[thinph,warnc] (-0.718,-2.968)--(0,-2.750); \node[warnc,below] at (-0.4,-2.95){\small $I_2X_2$};
+\draw (-108:0.75) arc[start angle=-108,end angle=-73,radius=0.75]; \node at (-91:0.98)[fill=white,inner sep=0.5pt]{\small $\varphi_2$};\end{tikzpicture}}
+\newcommand{\figNoLoad}{\begin{tikzpicture}[scale=1.1]
+\draw[ph,gray] (0,0)--(3,0) node[right]{$\Phi$}; \draw[ph] (0,0)--(0,2.6) node[left]{$V_1=-E_1$}; \draw[ph,main] (0,0)--(0,-1.6) node[left]{$E_1,\ E_2$};
+\draw[ph,zeroc] (0,0)--(1.8,0.8) node[right]{$I_0$}; \draw[thinph,ideac] (0,0)--(1.8,0) node[below]{$I_\mu=I_0\sin\varphi_0$}; \draw[thinph,remc] (0,0)--(0,0.8) node[left]{$I_w=I_0\cos\varphi_0$}; \draw[dashed,gray] (0,0.8)--(1.8,0.8)--(1.8,0);
+\draw (24:0.6) arc[start angle=24,end angle=90,radius=0.6]; \node at (57:0.85){\small $\varphi_0$};\end{tikzpicture}}
+\newcommand{\figOCSC}{\begin{circuitikz}[scale=0.8]
+\draw (0,0) to[sV,l=\small rated $V$] (0,2.6) to[rmeter,t=W] (2,2.6) to[rmeter,t=A] (3.6,2.6) -- (4.6,2.6) to[L] (4.6,0) -- (0,0); \draw (3.6,2.6) to[rmeter,t=V] (3.6,0);
+\draw (5.5,0) to[L] (5.5,2.6) to[short,-o] (6.5,2.6); \draw (5.5,0) to[short,-o] (6.5,0); \draw[thick] (4.98,0.5)--(4.98,2.1) (5.12,0.5)--(5.12,2.1); \node[lab] at (4.0,3.3){LV side}; \node[lab] at (6.1,3.3){HV: open}; \node[lab] at (3.0,-0.8){open-circuit test $\to$ iron loss};
+\begin{scope}[xshift=9.6cm]
+\draw (0,0) to[sV,l=\small low $V$] (0,2.6) to[rmeter,t=W] (2,2.6) to[rmeter,t=A] (3.6,2.6) -- (4.6,2.6) to[L] (4.6,0) -- (0,0); \draw (3.6,2.6) to[rmeter,t=V] (3.6,0);
+\draw (5.5,0) to[L] (5.5,2.6) -- (6.4,2.6) -- (6.4,0) -- (5.5,0); \draw[thick] (4.98,0.5)--(4.98,2.1) (5.12,0.5)--(5.12,2.1); \node[lab] at (4.0,3.3){HV side}; \node[lab] at (6.2,3.3){LV: shorted}; \node[lab] at (3.0,-0.8){short-circuit test $\to$ copper loss};\end{scope}\end{circuitikz}}
+
+% ---------- machines ----------
+\newcommand{\figDCmachine}{\begin{tikzpicture}[scale=0.95]
+\filldraw[fill=gray!35,draw=black,thick] (0,0) circle(3.3); \filldraw[fill=white,draw=black,thick] (0,0) circle(2.85);
+\foreach \a/\p in {90/N,0/S,270/N,180/S}{\begin{scope}[rotate=\a-90]
+\filldraw[fill=gray!35,draw=black,thick] (-0.42,2.88)--(-0.42,2.05)--(-0.95,1.95) arc[start angle=116,end angle=64,radius=2.17] -- (0.42,2.05)--(0.42,2.88);
+\filldraw[fill=ideac!50,draw=ideac] (-0.85,2.2) rectangle (-0.45,2.68) (0.45,2.2) rectangle (0.85,2.68); \end{scope} \node at (\a:2.45) {\small\bfseries\p};}
+\filldraw[fill=main!15,draw=main,thick] (0,0) circle(1.72); \foreach \a in {0,30,...,330} \filldraw[fill=ideac!70,draw=black,rotate=\a] (-0.11,1.42) rectangle (0.11,1.74);
+\filldraw[fill=yellow!40!orange!50,draw=black] (0,0) circle(0.85); \foreach \a in {15,45,...,345} \draw (\a:0.5)--(\a:0.85); \filldraw[fill=gray!60,draw=black] (0,0) circle(0.5); \node[font=\scriptsize] at (0,0){shaft};
+\filldraw[fill=black!75] (-0.13,0.86) rectangle (0.13,1.12) (0.86,-0.13) rectangle (1.12,0.13);
+\draw[lead] (4.5,2.9) node[right]{\small yoke (frame)}--(2.15,2.2); \draw[lead] (4.5,2.1) node[right]{\small pole core and pole shoe}--(0.5,2.1); \draw[lead] (4.5,1.2) node[right]{\small armature core (laminated)}--(1.15,0.75); \draw[lead] (4.5,0.45) node[right]{\small brush (carbon)}--(1.0,0.05); \draw[lead] (4.5,-0.4) node[right]{\small commutator}--(0.7,-0.25); \draw[lead] (4.5,-1.2) node[right]{\small armature conductors in slots}--(1.42,-0.8); \draw[lead] (4.5,-2.1) node[right]{\small field winding}--(0.7,-2.4);\end{tikzpicture}}
+\newcommand{\figDCworking}{\begin{tikzpicture}[scale=0.85]
+\draw[thick,fill=red!15] (-2.4,-0.8) rectangle (-1.5,1.2) node[midway]{\Large N}; \draw[thick,fill=blue!12] (1.5,-0.8) rectangle (2.4,1.2) node[midway]{\Large S};
+\draw[very thick,main] (-0.2,-1.0)--(-1.0,-0.4)--(-1.0,0.9)--(1.0,0.9)--(1.0,-0.4)--(0.2,-1.0); \node[main,lab] at (0,1.55){loop (armature coil)};
+\draw[thick,fill=yellow!50!orange!50] (-0.05,-1.0) arc[start angle=90,end angle=270,radius=0.32] -- cycle; \draw[thick,fill=yellow!50!orange!50] (0.05,-1.0) arc[start angle=90,end angle=-90,radius=0.32] -- cycle;
+\filldraw[black!75] (-0.65,-1.45) rectangle (-0.4,-1.2) (0.4,-1.45) rectangle (0.65,-1.2); \draw (-0.52,-1.45)--(-0.52,-2.1) to[R] (0.52,-2.1)--(0.52,-1.45); \node[lab] at (0,-2.75){split ring and brushes};
+\begin{scope}[xshift=4.4cm,yshift=0.6cm]\draw[-Stealth] (0,0)--(4.6,0) node[right]{$\theta$}; \draw[-Stealth] (0,-1.2)--(0,1.3) node[above]{\small in the coil: AC}; \draw[thick,main,domain=0:4.2,samples=60] plot(\x,{sin(\x*85.7)});\end{scope}
+\begin{scope}[xshift=4.4cm,yshift=-2.1cm]\draw[-Stealth] (0,0)--(4.6,0) node[right]{$\theta$}; \draw[-Stealth] (0,-0.1)--(0,1.2) node[above right]{\small at the brushes: DC}; \draw[thick,ideac,domain=0:4.2,samples=80] plot(\x,{0.9*abs(sin(\x*85.7))});\end{scope}\end{tikzpicture}}
+\newcommand{\figDCtypes}{\begin{circuitikz}[scale=0.72,transform shape]
+\begin{scope}\draw (0,0) to[vs=$V_f$] (0,2) to[L] (1.4,2)--(1.4,0)--(0,0); \draw (2.6,0) to[rmeter,t=A] (2.6,2) to[short,-o] (3.6,2); \draw (2.6,0) to[short,-o] (3.6,0); \node at (1.8,-0.8){(a) separately excited};\end{scope}
+\begin{scope}[xshift=5.4cm]\draw (0,0) to[rmeter,t=A] (0,2)--(1.4,2) to[short,-o] (2.6,2); \draw (1.4,2) to[L,l=$R_{sh}$] (1.4,0); \draw (0,0) to[short,-o] (2.6,0); \node at (1.2,-0.8){(b) shunt};\end{scope}
+\begin{scope}[xshift=9.8cm]\draw (0,0) to[rmeter,t=A] (0,2) to[L,l=$R_{se}$,-o] (2.4,2); \draw (0,0) to[short,-o] (2.4,0); \node at (1.2,-0.8){(c) series};\end{scope}
+\begin{scope}[xshift=3cm,yshift=-4.2cm]\draw (0,0) to[rmeter,t=A] (0,2)--(1.2,2) to[L,l=$R_{se}$,-o] (3.4,2); \draw (1.2,2) to[L,l=$R_{sh}$] (1.2,0); \draw (0,0) to[short,-o] (3.4,0); \node at (1.7,-0.8){(d) short-shunt compound};\end{scope}
+\begin{scope}[xshift=9cm,yshift=-4.2cm]\draw (0,0) to[rmeter,t=A] (0,2) to[L,l=$R_{se}$] (2.1,2) to[short,-o] (3.4,2); \draw (2.1,2) to[L,l=$R_{sh}$] (2.1,0); \draw (0,0) to[short,-o] (3.4,0); \node at (1.7,-0.8){(e) long-shunt compound};\end{scope}\end{circuitikz}}
+\newcommand{\figInduction}{\begin{tikzpicture}[scale=0.8]
+\filldraw[fill=gray!30,draw=black,thick] (0,0) circle(2.6); \filldraw[fill=white,draw=black] (0,0) circle(1.65); \foreach \a/\c in {0/warnc,60/main,120/zeroc,180/warnc,240/main,300/zeroc} \filldraw[fill=\c!60,draw=black] (\a+90:2.0) circle(0.2);
+\filldraw[fill=main!12,draw=main,thick] (0,0) circle(1.45); \foreach \a in {0,30,...,330} \filldraw[fill=ideac!80,draw=black] (\a:1.2) circle(0.12); \filldraw[fill=gray!60] (0,0) circle(0.3);
+\draw[-Stealth,very thick,warnc] (100:2.95) arc[start angle=100,end angle=40,radius=2.95]; \node[warnc,lab] at (62:3.35){\ $N_s$ (field)}; \draw[-Stealth,very thick,main] (150:0.75) arc[start angle=150,end angle=30,radius=0.75]; \node[main,font=\scriptsize] at (0,0.5){$N$};
+\draw[lead] (3.6,0.9) node[right]{\small stator core with 3-phase winding}--(2.2,0.7); \draw[lead] (3.6,0) node[right]{\small air gap}--(1.56,0); \draw[lead] (3.6,-0.9) node[right]{\small rotor bars, short-circuited by end rings}--(1.1,-0.62); \draw[lead] (3.6,-1.8) node[right]{\small shaft}--(0.2,-0.15);\end{tikzpicture}}
+
+% ---------- instruments ----------
+\newcommand{\figPMMC}{\begin{tikzpicture}[scale=0.95]
+\draw[thick,fill=red!15] (-3.4,-1.2)--(-1.2,-1.2) arc[start angle=225,end angle=135,radius=1.7]--(-3.4,1.2)--cycle; \draw[thick,fill=blue!12] (3.4,-1.2)--(1.2,-1.2) arc[start angle=-45,end angle=45,radius=1.7]--(3.4,1.2)--cycle; \node at (-2.6,0){\Large N}; \node at (2.6,0){\Large S};
+\filldraw[fill=gray!35,draw=black,thick] (0,0) circle(1.05); \node[font=\scriptsize,align=center] at (0,-0.55){soft-iron\\core}; \begin{scope}[rotate=25]\draw[very thick,ideac] (-1.32,-0.13) rectangle (1.32,0.13); \draw[thick] (0,0)--(0,2.9);\end{scope}
+\filldraw (0,0) circle(0.08); \draw[thick] (145:3.0) arc[start angle=145,end angle=35,radius=3.0]; \foreach \a/\n in {140/0,115/1,90/2,65/3,40/4} \draw (\a:3.0)--(\a:3.15) node[font=\scriptsize,shift={(\a:0.2)}]{\n};
+\draw[thick,remc] plot[domain=0:720,samples=80] ({(0.12+\x/3400)*cos(\x)},{0.12+(0.12+\x/3400)*sin(\x)});
+\draw[lead] (4.3,2.2) node[right]{\small pointer and uniform scale}--(-0.7,2.1); \draw[lead] (4.3,1.4) node[right]{\small control spring (also leads current in)}--(0.3,0.25); \draw[lead] (4.3,-0.4) node[right]{\small moving coil on aluminium former}--(1.2,0.45); \draw[lead] (4.3,-1.5) node[right]{\small permanent magnet pole piece}--(2.6,-0.9);\end{tikzpicture}}
+\newcommand{\figMI}{\begin{tikzpicture}[scale=0.9]
+\foreach \y in {-1.0,-0.7,...,0.8}{\filldraw[fill=ideac!60,draw=black] (-2.6,\y) circle(0.13) (-1.4,\y) circle(0.13);} \draw[thick] (-2.8,-1.2) rectangle (-1.2,1.05); \node[lab] at (-2.0,-1.55){fixed coil}; \draw[-Stealth,gray] (-3.4,-0.1)--(-2.9,-0.1);
+\filldraw[fill=gray!50,draw=black,thick] (0,0) .. controls (-0.9,0.5) and (-1.5,0.2) .. (-1.35,-0.2) .. controls (-1.1,-0.45) and (-0.5,-0.35) .. (0,0); \filldraw (0,0) circle(0.08);
+\draw[very thick] (0,0)--(0.55,2.7); \draw[thick] (125:3.0) arc[start angle=125,end angle=45,radius=3.0]; \foreach \a/\n in {122/0,117/1,107/2,92/3,72/4,50/5} \draw (\a:3.0)--(\a:3.15) node[font=\scriptsize,shift={(\a:0.2)}]{\n};
+\draw[thick] (0,0)--(0.5,-1.2); \filldraw[fill=black!60] (0.35,-1.35) rectangle (0.65,-1.15); \draw[thick] (0,0)--(1.4,-0.5); \draw[thick] (1.4,-1.1) rectangle (2.9,-0.2); \draw[very thick] (1.75,-1.0)--(1.75,-0.3); \draw[thick] (1.4,-0.6)--(1.75,-0.6);
+\draw[lead] (3.6,2.2) node[right]{\small scale crowded at the low end}--(1.5,2.6); \draw[lead] (3.6,1.2) node[right]{\small pointer on the spindle}--(0.33,1.5); \draw[lead] (3.6,0.4) node[right]{\small moving iron (soft iron, pulled into the coil)}--(-0.7,0.05); \draw[lead] (3.6,-0.7) node[right]{\small air-friction damping piston and chamber}--(2.9,-0.7); \draw[lead] (3.6,-1.6) node[right]{\small control weight (gravity) or spring}--(0.68,-1.28);\end{tikzpicture}}
+\newcommand{\figDyn}{\begin{tikzpicture}[scale=0.95]
+\foreach \s in {-1,1}{\draw[thick,fill=ideac!45] (\s*2.0-0.25,-1.1) rectangle (\s*2.0+0.25,1.1); \draw (\s*2.0-0.25,-0.7)--(\s*2.0+0.25,-0.5) (\s*2.0-0.25,-0.2)--(\s*2.0+0.25,0) (\s*2.0-0.25,0.3)--(\s*2.0+0.25,0.5);}
+\begin{scope}[rotate=28]\draw[very thick,main] (-1.2,-0.1) rectangle (1.2,0.1); \draw[thick] (0,0)--(0,2.4);\end{scope} \filldraw (0,0) circle(0.07); \draw[thick] (140:2.5) arc[start angle=140,end angle=45,radius=2.5];
+\draw (-4.4,-1.8) node[left]{supply}--(-2.0,-1.8)--(-2.0,-1.1); \draw (-2.0,1.1)--(-2.0,1.5)--(2.0,1.5)--(2.0,1.1); \draw (2.0,-1.1)--(2.0,-1.8)--(4.0,-1.8); \draw (4.0,-1.8) to[generic,l=load] (4.0,-3.4)--(-4.4,-3.4); \draw[main] (0.1,-0.1)--(0.1,-1.8)--(2.0,-1.8); \draw[main] (-0.1,-0.1)--(-0.1,-1.7) to[R,l_=$R_s$] (-0.1,-3.4); \filldraw (2.0,-1.8) circle(0.05) (-0.1,-3.4) circle(0.05);
+\draw[lead] (3.3,1.9) node[right]{\small fixed coils = current coil (load current)}--(2.25,0.9); \draw[lead] (3.3,0.3) node[right]{\small moving coil = pressure coil (voltage)}--(1.1,0.5);\end{tikzpicture}}
+\newcommand{\figEnergy}{\begin{tikzpicture}[scale=0.95]
+\draw[thick,fill=gray!30] (-1.7,3.3)--(1.7,3.3)--(1.7,0.85)--(0.95,0.85)--(0.95,2.6)--(0.35,2.6)--(0.35,0.55)--(-0.35,0.55)--(-0.35,2.6)--(-0.95,2.6)--(-0.95,0.85)--(-1.7,0.85)--cycle;
+\foreach \y in {1.4,1.65,1.9,2.15} \draw[main,very thick] (-0.42,\y)--(0.42,\y+0.1); \draw[very thick,warnc] (-0.42,0.95)--(0.42,0.95); 
+\filldraw[fill=yellow!40,draw=black,thick] (-3.2,-0.05) rectangle (3.2,0.12); \draw[thick] (-2.6,-1.6)--(-2.6,3.2); \draw[thick,fill=white] (-2.75,2.5) rectangle (-2.45,3.2);
+\draw[thick,fill=gray!30] (-1.3,-0.45)--(-0.7,-0.45)--(-0.7,-1.3)--(0.7,-1.3)--(0.7,-0.45)--(1.3,-0.45)--(1.3,-1.9)--(-1.3,-1.9)--cycle; \foreach \x in {-1.0,1.0} \foreach \y in {-0.75,-1.05} \draw[ideac,line width=2pt] (\x-0.38,\y)--(\x+0.38,\y+0.08);
+\draw[thick,fill=red!20] (2.3,0.75) rectangle (3.7,0.45) (2.3,-0.4) rectangle (3.7,-0.7) (3.4,-0.4) rectangle (3.7,0.45);
+\draw[lead] (4.6,2.9) node[right]{\small shunt magnet: pressure coil (many turns)}--(0.42,2.0); \draw[lead] (4.6,1.6) node[right]{\small copper shading band}--(0.42,0.97); \draw[lead] (4.6,0.55) node[right]{\small brake magnet}--(3.7,0.6); \draw[lead] (4.6,-0.35) node[right]{\small aluminium disc}--(2.0,0.0); \draw[lead] (4.6,-1.3) node[right]{\small series magnet: current coil (few turns)}--(1.4,-1.0); \node[left,font=\small,align=right] at (-2.8,2.85){to counter\\(registering)}; \node[left,font=\small] at (-2.7,-1.2){spindle};\end{tikzpicture}}
+\newcommand{\figShuntMult}{\begin{circuitikz}[scale=0.9]
+\draw (0,1.5) to[short,o-,i=$I$] (1.2,1.5) -- (1.2,2.3) to[rmeter,t=G,l=$R_m$,i>^=$I_m$] (3.8,2.3)--(3.8,1.5) to[short,-o] (5,1.5); \draw (1.2,1.5)--(1.2,0.7) to[R,l=$R_{sh}$,i>_=$I-I_m$] (3.8,0.7)--(3.8,1.5); \node[lab] at (2.5,-0.5){ammeter: small shunt in parallel};
+\begin{scope}[xshift=7.5cm]\draw (0,1.5) to[short,o-,i=$I_m$] (0.8,1.5) to[rmeter,t=G,l=$R_m$] (2.4,1.5) to[R,l=$R_{se}$,-o] (5,1.5); \draw[<->,main] (0,0.6)--(5,0.6) node[midway,below]{$V$}; \node[lab] at (2.5,-0.5){voltmeter: large multiplier in series};\end{scope}\end{circuitikz}}
+
+% ---------- wiring, battery, grid ----------
+\newcommand{\figHouse}{\begin{tikzpicture}[scale=0.92,every node/.style={font=\scriptsize\sffamily}]
+\node[blk] (a) at (0,0){service line\\(from pole)}; \node[blk] (b) at (2.6,0){energy\\meter}; \node[blk] (c) at (5.0,0){main switch\\(MCB / ELCB)}; \node[blk] (d) at (8.0,0){distribution\\board (MCBs)};
+\node[blk] (e) at (11.9,1.1){light and fan circuit (5 A)}; \node[blk] (f) at (11.9,0){power circuit (15 A)}; \node[blk] (g) at (11.9,-1.1){spare circuit}; \draw[thinph] (a)--(b); \draw[thinph] (b)--(c); \draw[thinph] (c)--(d); \draw[thinph] (d)--(e.west); \draw[thinph] (d)--(f); \draw[thinph] (d)--(g.west); \draw[thick,remc] (d)--(8.0,-1.3) node[ground]{} ; \node[remc] at (7.3,-1.2){earth};\end{tikzpicture}}
+\newcommand{\figStair}{\begin{circuitikz}[scale=0.9]
+\draw (0,0) node[left]{phase} to[short,o-*] (1.2,0); \draw[very thick,main] (1.2,0)--(2.3,0.55); \draw (2.4,0.6) to[short,*-*] (5.4,0.6); \draw (2.4,-0.6) to[short,*-*] (5.4,-0.6); \draw[very thick,main] (6.6,0)--(5.5,0.55); \draw (6.6,0) to[short,*-] (7.2,0) to[lamp] (8.8,0) to[short,-o] (9.6,0) node[right]{neutral};
+\node[lab] at (1.7,-1.1){two-way switch S1}; \node[lab] at (6.1,-1.1){two-way switch S2};\end{circuitikz}}
+\newcommand{\figGrid}{\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily}]
+\node[blk] (a) at (0,0){power station\\11 kV}; \node[blk] (b) at (2.7,0){step-up\\transformer}; \node[blk] (c) at (5.6,0){transmission\\132--765 kV}; \node[blk] (d) at (8.6,0){receiving and\\sub-stations\\33 / 11 kV}; \node[blk] (e) at (11.5,0){distribution\\transformer}; \node[blk] (f) at (14.2,0){consumer\\400 / 230 V};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[thinph] (\x)--(\y);\end{tikzpicture}}

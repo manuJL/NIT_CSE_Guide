@@ -1,0 +1,15 @@
+\begin{qbox}{Supermesh}{Mid Sep 2026 Q2, 6 marks}
+\asked{Find the mesh currents $i_1$, $i_2$ and $i_3$.}
+\begin{cir}\draw (0,0) to[vs=30 V] (0,5)--(4,5)--(8,5) to[R,l=$3\,\Omega$] (8,2.5) to[R,l=$2\,\Omega$] (8,1.3); \draw (8,0) to[vsr=15 V] (8,1.3); \draw (4,5) to[R,l=$6\,\Omega$] (4,2.5) to[R,l=$4\,\Omega$] (4,0); \draw (4,2.5) to[R,l=$2\,\Omega$] (6,2.5) to[I,l=2 A] (8,2.5); \draw (0,0)--(8,0); \mesh{1.8,2.5}{$i_1$} \mesh{6.3,3.8}{$i_2$} \mesh{5.8,1.1}{$i_3$}\end{cir}
+\method{The 2 A source lies between meshes 2 and 3. Join them: one source equation and one KVL round the outside of both.}
+\step{Source equation (2 A flows right: down-mesh 3 minus up-mesh 2): $i_3-i_2=2$.\mk{1}}
+\step{Mesh 1:
+\begin{align*}30&=6(i_1-i_2)+4(i_1-i_3)\\10i_1-6i_2-4i_3&=30 .\end{align*}\mkd{1.5}}
+\step{Supermesh, round the outside of 2 and 3:
+\begin{align*}6(i_2-i_1)+3i_2+2i_3+15+4(i_3-i_1)&=0\\-10i_1+9i_2+6i_3&=-15 .\end{align*}\mkd{1.5}}
+\step{Add the last two: $3i_2+2i_3=15$. With $i_3=i_2+2$ this gives $5i_2=11$, so $i_2=2.2$ A.\mk{1}}
+\step{$i_3=4.2$ A. From mesh 1: $10i_1=30+13.2+16.8=60$, so $i_1=6$ A.\mk{1}}
+\ans{$i_1=6$ A, $i_2=2.2$ A, $i_3=4.2$ A.}
+\traps{Writing a voltage for the 2 A source & it is unknown; the supermesh path avoids it\\ Including the 2\ohm\ beside the 2 A source & it is in series with a current source, so it does not change the mesh currents}
+\tip{Check with one node: the right node is $30-3(2.2)=23.4$ V and also $15+2(4.2)=23.4$ V.}
+\end{qbox}

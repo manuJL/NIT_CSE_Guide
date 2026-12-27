@@ -1,0 +1,18 @@
+\begin{sq}{44}{Intermodal dispersion and bit rate (graded fibre)}
+\qtext{A graded-index fibre has $n_1=1.487$ and $\Delta=1.71\%$. For a 5 km link, find the pulse broadening due to intermodal dispersion and the maximum bit rate.}
+\asked{You must find how much a pulse spreads in 5 km of graded fibre, and from it the highest bit rate.}
+\method{For a graded fibre with the best profile the spread is $\Delta t=\dfrac{Ln_1\Delta^2}{8c}$. Pulses must not overlap, and this gives the bit rate $B=\dfrac{1}{2\Delta t}$.}
+\step{\textbf{Pulse broadening.} Change the units first: $L=5$ km $=5000$ m and $\Delta=1.71\%=0.0171$.
+\calc{\Delta t&=\frac{L\,n_1\Delta^2}{8c}\\&=\frac{5000\times1.487\times(0.0171)^2}{8\times3\times10^8}\\&=\frac{2.174}{2.4\times10^9}\\&=9.06\times10^{-10}\ \text{s}=0.91\ \text{ns}.}
+This is $0.18$ ns for each kilometre. \mk{2}}
+\step{\textbf{Maximum bit rate:}
+\calc{B&=\frac1{2\Delta t}\\&=\frac{1}{2\times9.06\times10^{-10}}\\&=5.5\times10^8\ \text{bit/s}\approx550\ \text{Mb/s}.} \mk{2}}
+\step{\textbf{Compare with a step-index fibre} that has the same values:
+\calc{\Delta t&=\frac{L\,n_1\Delta}{c}\\&=\frac{5000\times1.487\times0.0171}{3\times10^8}\\&=4.24\times10^{-7}\ \text{s}=424\ \text{ns}\\B&=\frac1{2\times4.24\times10^{-7}}\approx1.2\ \text{Mb/s}.}
+So the graded fibre is several hundred times faster.
+
+\textbf{Another formula.} Some books use $\Delta t=Ln_1\Delta^2/(2c)$ for graded fibres. It gives 3.6 ns and 138 Mb/s. State which formula you use. \mk{1}}
+\ans{$\Delta t\approx0.91$ ns over 5 km; maximum bit rate about 550 Mb/s.}
+\begin{traps}Using the step-index formula & the fibre is graded, so $\Delta^2$ appears\\
+Leaving $\Delta$ as 1.71 & 1.71\% $=0.0171$\end{traps}
+\end{sq}

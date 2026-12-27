@@ -1,0 +1,23 @@
+\begin{pyq}{L18}{$\Lap\{t^2\cos at\}$ and the transform of an integral}{End 2025 Q3(a), 5 marks}
+\question{Find the Laplace transform of (i) $t^2\cos at$; (ii) $\displaystyle\int_0^t te^{-t}\sin4t\dd t$.}
+
+\what{two transforms.}
+
+\method{(i) $\Lap\{t^2f\}=\dfrac{\dd^2}{\dd s^2}F(s)$. (ii) build inside out: $\sin4t\to$ multiply by $t$ $\to$ shift for $e^{-t}$ $\to$ divide by $s$ for $\int_0^t$.}
+
+\step{(i) $\Lap\{t\cos at\}=\dfrac{s^2-a^2}{(s^2+a^2)^2}$ (see L13). Differentiate once more and change sign:
+\[\Lap\{t^2\cos at\}=-\frac{\dd}{\dd s}\frac{s^2-a^2}{(s^2+a^2)^2}=\frac{2s(s^2-3a^2)}{(s^2+a^2)^3}. \]\mk{2.5 marks}}
+
+\step{(ii) $\Lap\{\sin4t\}=\frac4{s^2+16}$, so $\Lap\{t\sin4t\}=-\frac{\dd}{\dd s}\frac4{s^2+16}=\frac{8s}{(s^2+16)^2}$.}
+
+\step{Shift for $e^{-t}$ ($s\to s+1$): $\Lap\{te^{-t}\sin4t\}=\dfrac{8(s+1)}{\big((s+1)^2+16\big)^2}=\dfrac{8(s+1)}{(s^2+2s+17)^2}$.}
+
+\step{Integral from $0$ to $t$ divides by $s$. \mk{2.5 marks}}
+
+\ans{(i) $\dfrac{2s(s^2-3a^2)}{(s^2+a^2)^3}$; \quad (ii) $\dfrac{8(s+1)}{s\,(s^2+2s+17)^2}$.}
+\verify{SymPy: both results match its \emph{laplace\_transform}.}
+\traps{
+Dividing by $s$ before shifting & The $\int_0^t$ is the outermost operation, so divide by $s$ last.\\
+}
+\tip{in step (i) the quotient rule gives $\frac{2s(s^2+a^2)-(s^2-a^2)\cdot2\cdot2s}{(s^2+a^2)^3}$; simplify the top carefully.}
+\end{pyq}

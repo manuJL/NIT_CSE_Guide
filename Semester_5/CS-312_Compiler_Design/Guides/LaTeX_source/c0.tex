@@ -1,0 +1,85 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 5 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 21 question papers of four NITs}
+
+\subsubsection*{Start here}
+A compiler reads a program in a language for people and writes the same program in a language for machines. It works like a production line. Letters become words (\emph{lexical analysis}), words become a tree (\emph{parsing}), the tree is checked and turned into simple steps (\emph{intermediate code}), the steps are improved (\emph{optimisation}), and at last machine instructions come out (\emph{code generation}).
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Theory of Computation: regular expressions, DFA and NFA, context-free grammars. Data structures: trees, stacks, hash tables. A little assembly language (Computer Organisation).\\
+Leads to & Program analysis, language design, GPU and AI compilers (LLVM, MLIR), reverse engineering.\\
+Used in & Robotics: tools that turn robot descriptions and G-code into actions. Security: reading compiled programs, finding bugs by program analysis. AI: TensorFlow and PyTorch compile models. Jobs: compiler, tools and chip companies. GATE CSE: Compiler Design is a fixed part of the syllabus.\\
+Course books & Aho, Lam, Sethi, Ullman (the ``Dragon Book''; most exam questions are close to it); Holub; for Lex and Yacc: Levine and others.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 to see what is really asked.
+\item Study one unit of Part 2 at a time. \textbf{Build the parsing tables with a pencil.} Reading them is not enough.
+\item Do the solved questions with the answer covered.
+\item In the last two weeks use Part 3: practice list, algorithm sheet, summary.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. All FIRST and FOLLOW sets, item sets and parsing tables in this book were made or checked by our own program. The printed programs were compiled and run; the black boxes show their real output. The marks are the ones printed in the papers. We do not split them into steps, because no official marking scheme is known.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+\textbf{NIT Hamirpur}, B.Tech.\ CSE: CSD-314 (2014 to 2020), CS-351 (Feb 2015), CS-313 (2022, 2023) & 8 & 5 & 3\\
+NIT Trichy (2021, 2022, and three papers without a date) & 7 & 7 & 0\\
+NIT Patna (2021, 2026, and two online tests without a date) & 4 & 3 & 1\\
+NIT Delhi (2023) & 2 & 2 & 0\\\midrule
+\textbf{Total} & \textbf{21} & \textbf{17} & \textbf{4}\\\bottomrule
+\end{tabularx}
+
+The eight Hamirpur papers are five end-sem papers (2014, 2019, 2020, 2022, 2023), \textbf{one mid-sem paper (2020)} and two supplementary papers. All pages were also read by eye. No paper was left out. A mid-sem paper of NIT Patna (2026) was read but not counted, because it asks only automata theory.
+
+\watch{The code CS-313 was used for Compiler Design in 2022 and 2023. In the present syllabus CS-313 is Computer Networks and Compiler Design is \textbf{CS-312}. Look at the name of the paper, not only at the code.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. It comes from a keyword search, corrected by hand for Hamirpur. It can be off by one for the others.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & three-address code, regular expressions and DFA, FIRST/FOLLOW with an LL(1) table, one LR table, basic blocks, local optimisation\\
+Asked more at NIT Hamirpur than elsewhere & ambiguity and derivations, symbol table with its data structures, loop optimisation, syntax-directed translation from binary to decimal, compiler against interpreter, peephole optimisation\\
+Asked elsewhere, not at NIT Hamirpur & reaching definitions and live variables, DFA directly from a regular expression with followpos, register descriptors, backpatching (NIT Trichy); operator precedence tables (NIT Patna)\\
+In your syllabus, but rarely asked & value numbers, representing scope, semantic errors, register allocation by graph colouring, \emph{global} data-flow analysis (0 of 8 at Hamirpur)\\\bottomrule
+\end{tabularx}
+
+\subsection{NIT Hamirpur repeats its own questions}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.9cm}>{\raggedright\arraybackslash}p{6.1cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Translate \cc{a = b*-c + b*-c} into postfix, tree, quadruples, triples (word for word in the two supplementary papers) & Supp Dec 2014, Supp Feb 2015, End 2019; in 2020 and 2022 with $-c$ and $-d$ & \ref{q:bc}\\
+\cc{if (((a+b)<(c+d)) || ((e==f) \&\& (g>h-k)))} into three-address code & End 2020, End 2022 & \ref{q:ifelse}\\
+Basic blocks of the same 12 lines (\cc{i=0, n=10, t1=n-1}\dots) & End 2019, End 2020 & \ref{q:bb}\\
+Binary number to decimal with a translation scheme & End 2019, End 2020 & \ref{q:bin}\\
+DAG and code with two registers for \cc{x=y*z, w=p+y}\dots & Supp Dec 2014, Supp Feb 2015 & \ref{q:tworeg}\\
+Why does a lexer use a DFA and not an NFA? & End Dec 2014, Supp Feb 2015 & \ref{q:dfa}\\
+Structure of a Lex program & Supp Dec 2014, Supp Feb 2015 & \ref{q:lex}\\
+A reduction is a rightmost derivation in reverse & Supp Dec 2014, Supp Feb 2015 & \ref{q:rev}\\
+Data structures for the symbol table (compare) & End 2014, 2019, 2020, 2022, 2023: \textbf{every end-sem} & \ref{q:sym}\\
+Dead code elimination and strength reduction & End 2019, 2020, 2022; Supp Feb 2015 & \ref{q:dead}\\
+Is this grammar CLR(1)? Is it LALR(1)? & End 2019, 2020, 2023 & \ref{q:clr19}, \ref{q:q20}, \ref{q:q23}\\
+\end{longtable}}
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item \textbf{Five questions, all compulsory,} 10 or 12 marks each, normally with two or three parts. In the end-sem, Question 1 is about phases and automata, Question 2 about grammars, Question 3 about LR parsing, Question 4 about translation or the symbol table, and Question 5 about optimisation. This order is nearly the same each year.
+\item The mid-sem of 2020 (30 marks, 90 minutes) had only Units 1 and 2: tokens, left factoring, left recursion, LL(1), SLR(1), ambiguity.
+\item The question ``Check whether \dots\ Justify your answer'' needs the table \emph{and} one sentence: which entry has two values.
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+The rank uses the Hamirpur count (of 8) first, and the total (of 21) second. \Must: at least 4 at Hamirpur. \High: 2 or 3 at Hamirpur. \Medium: the rest of the topics that were seen.
+
+{\small\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.2cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 8)} & \textbf{All (of 21)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}}

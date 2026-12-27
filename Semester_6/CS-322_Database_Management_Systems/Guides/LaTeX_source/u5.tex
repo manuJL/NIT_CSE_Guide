@@ -1,0 +1,270 @@
+\section{Unit 5: Transactions, concurrency and recovery}
+\subsection{What a transaction is}
+\idea{A \textbf{transaction} is a group of reads and writes that must be done \textbf{completely or not at all}.}
+\life{Sending Rs.\ 500 to a friend: take 500 from your account, add 500 to hers. If the power fails between the two steps, the money must not vanish.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.3cm}@{}}\toprule
+\textbf{Property} & \textbf{Meaning} & \textbf{Without it} & \textbf{Who takes care}\\\midrule
+\textbf{A}tomicity & all or nothing & money taken, but not added & recovery system\\
+\textbf{C}onsistency & the rules hold before and after & the total of both accounts changes & programmer and constraints\\
+\textbf{I}solation & each transaction feels as if it were alone & another one sees half-finished values & concurrency control\\
+\textbf{D}urability & after commit, the result survives a crash & a confirmed payment disappears & recovery system (log)\\\bottomrule
+\end{tabularx}}
+
+\cfig{\begin{tikzpicture}
+\node[bx] (a) at (0,0){active};\node[bx] (p) at (4,1){partially\\committed};\node[bx,fill=ansgreen!15,draw=ansgreen] (c) at (8,1){committed};\node[bx,fill=trapred!10,draw=trapred] (f) at (4,-1){failed};\node[bx,fill=trapred!10,draw=trapred] (b) at (8,-1){aborted};\node[bx,fill=gray!10,draw=gray] (e) at (11.2,0){end};
+\draw[->,thick] (-1.6,0)--(a);\draw[->,thick] (a)--node[card,above left=-2pt]{last statement done}(p);\draw[->,thick] (p)--node[card]{log on disk}(c);\draw[->,thick] (a)--node[card,below left=-2pt]{error}(f);\draw[->,thick] (p)--node[card]{crash}(f);\draw[->,thick] (f)--node[card]{rollback}(b);\draw[->,thick] (c)--(e);\draw[->,thick] (b)--(e);
+\end{tikzpicture}}{States of a transaction. An aborted transaction can be started again (after a hardware or deadlock problem) or killed (after an error in its logic).}
+A \textbf{commit point} is the moment when all operations are done \emph{and} the commit record is safely in the log on disk. From then on the effect is permanent. Before that moment the transaction can still be undone.
+
+\subsection{Why concurrency needs control}
+Many transactions run in an interleaved way, because the CPU can work for one while another waits for the disk. This gives more work per second and shorter waiting. But without control:
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.6cm}@{}}\toprule
+\textbf{Problem} & \textbf{What happens} & \textbf{Example ($X=100$)}\\\midrule
+Lost update & Two read the same old value; the second write destroys the first. & $r_1(X)\,r_2(X)\,w_1(X{=}90)\,w_2(X{=}120)$: the $-10$ is lost\\
+Dirty read & $T_2$ reads a value that $T_1$ wrote and later cancels. & $w_1(X{=}90)\,r_2(X)\,abort_1$\\
+Unrepeatable read & $T_1$ reads twice and gets two values. & $r_1(X)\,w_2(X)\,c_2\,r_1(X)$\\
+Phantom read & $T_1$ runs the same query twice; new rows appear. & another transaction inserts a row in between\\
+Wrong summary & A sum is taken while values are being moved. & $T_1$ adds up accounts during a transfer\\\bottomrule
+\end{tabularx}}
+
+\subsection{Schedules and conflict serializability}
+A \textbf{schedule} is the order in which the operations of several transactions run. A \textbf{serial} schedule runs one transaction after the other; it is always correct. A schedule is \textbf{serializable} if its effect is the same as that of some serial schedule.
+
+Two operations \textbf{conflict} if they belong to different transactions, touch the \emph{same} item, and at least one is a \emph{write}. Neighbours that do not conflict can be swapped. If swaps turn a schedule into a serial one, it is \textbf{conflict serializable}.
+
+\needspace{9\baselineskip}
+\textbf{Test with the precedence graph}
+\begin{enumerate}
+\item One node for each transaction.
+\item For each pair of conflicting operations, draw an arrow from the transaction that acts \emph{first} to the other one.
+\item No cycle: serializable. A topological order of the graph is an equivalent serial order. A cycle: not conflict serializable.
+\end{enumerate}
+
+\textbf{View serializability} is weaker. Two schedules are view equivalent if (1) the same transaction reads the initial value of each item, (2) each read gets its value from the same write, and (3) the same transaction makes the last write of each item. Every conflict serializable schedule is view serializable. The reverse is false only when there are \emph{blind writes} (a write without a read before it). Testing view serializability is NP-complete, so systems do not use it.
+
+\subsection{Recoverable, cascadeless, strict}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Schedule} & \textbf{Rule}\\\midrule
+Recoverable & If $T_j$ reads a value written by $T_i$, then $T_i$ \textbf{commits before} $T_j$ commits.\\
+Cascadeless (avoids cascading rollback) & $T_j$ may read a value of $T_i$ only \textbf{after} $T_i$ has committed.\\
+Strict & $T_j$ may read \textbf{or overwrite} a value of $T_i$ only after $T_i$ has committed or aborted.\\\bottomrule
+\end{tabularx}
+
+Strict $\Rightarrow$ cascadeless $\Rightarrow$ recoverable. \textbf{Cascading rollback}: $T_1$ fails, so $T_2$, which read its value, must be rolled back too, then $T_3$, and so on.
+
+\subsection{Locks and two-phase locking}
+\idea{Before using an item, ask for a lock. \textbf{Shared (S)} lock: I only read; others may read too. \textbf{Exclusive (X)} lock: I write; nobody else may use the item.}
+\begin{center}\small\begin{tabular}{@{}lcc@{}}\toprule
+ & other asks for S & other asks for X\\\midrule S is held & yes & wait\\X is held & wait & wait\\\bottomrule\end{tabular}\end{center}
+
+Locks alone are not enough: if $T_1$ unlocks $A$ too early, another transaction can slip in between. \textbf{Two-phase locking (2PL)} says: a transaction has a \emph{growing phase}, in which it only takes locks, and then a \emph{shrinking phase}, in which it only releases locks. After the first unlock it may take no new lock.
+
+\cfig{\begin{tikzpicture}
+\foreach \x/\t in {0/basic 2PL,5.4/strict 2PL,10.8/conservative 2PL}{\begin{scope}[xshift=\x cm]\draw[->] (0,0)--(4.3,0) node[below,font=\scriptsize]{time};\draw[->] (0,0)--(0,2) node[above,font=\scriptsize]{locks};\node[font=\small\bfseries] at (2,2.3){\t};\end{scope}}
+\draw[very thick,cbblue] (.2,0)--(.6,.5)--(1,.5)--(1.4,1)--(2,1.5)--(2.4,1.5)--(2.9,1)--(3.4,.5)--(3.8,0);\draw[dashed,trapred] (2.2,0)--(2.2,1.8);\node[font=\scriptsize,text=trapred] at (2.2,-.25){lock point};
+\begin{scope}[xshift=5.4cm]\draw[very thick,cbblue] (.2,0)--(.6,.5)--(1,.5)--(1.4,1)--(2,1.5)--(3.6,1.5)--(3.6,0);\node[font=\scriptsize,text=ansgreen] at (3.1,-.25){commit};\end{scope}
+\begin{scope}[xshift=10.8cm]\draw[very thick,cbblue] (.4,0)--(.4,1.5)--(2.4,1.5)--(2.9,1)--(3.4,.5)--(3.8,0);\node[font=\scriptsize,text=ansgreen] at (.5,-.25){start};\end{scope}
+\end{tikzpicture}}{The number of locks held by a transaction. The \emph{lock point} is the end of the growing phase. The serial order is the order of the lock points.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xccc@{}}\toprule
+\textbf{Version} & \textbf{Rule} & \textbf{Serializable} & \textbf{No cascades} & \textbf{No deadlock}\\\midrule
+Basic 2PL & no new lock after the first unlock & yes & no & no\\
+Strict 2PL & hold all \emph{exclusive} locks until commit & yes & yes & no\\
+Rigorous 2PL & hold \emph{all} locks until commit & yes & yes & no\\
+Conservative 2PL & take all locks before the start & yes & no & yes\\\bottomrule
+\end{tabularx}}
+
+\textbf{Benefit of strict 2PL:} no cascading rollback, and simple recovery. \textbf{Price:} items are locked longer, so there is less concurrency, and deadlock is still possible.
+
+\textbf{The lock manager} is the part of the DBMS that handles lock requests. It keeps a \emph{lock table}: a hash table with the item name as the key. Each item has a linked list of requests: which transaction, which mode, granted or waiting. A new request goes to the end of the list. It is granted if it is compatible with all earlier requests. An unlock removes the entry and checks the next ones. On an abort, all entries of the transaction are removed.
+
+\cfig{\begin{tikzpicture}[scale=.95,transform shape]
+\foreach \i/\t in {0/item $A$,1/item $B$,2/item $C$}{\node[cell,minimum width=16mm] (h\i) at (0,-\i*.95){\t};}
+\node[cellx,minimum width=22mm] (a1) at (3,0){$T_1$: S granted};\node[cellx,minimum width=22mm] (a2) at (6.4,0){$T_2$: S granted};\node[cell,minimum width=22mm,fill=trapred!12] (a3) at (9.8,0){$T_3$: X waits};
+\node[cellx,minimum width=22mm] (b1) at (3,-.95){$T_3$: X granted};\node[cell,minimum width=22mm,fill=trapred!12] (b2) at (6.4,-.95){$T_1$: S waits};\node[cellx,minimum width=22mm] (c1) at (3,-1.9){$T_2$: X granted};
+\draw[->,thick] (h0)--(a1);\draw[->,thick] (a1)--(a2);\draw[->,thick] (a2)--(a3);\draw[->,thick] (h1)--(b1);\draw[->,thick] (b1)--(b2);\draw[->,thick] (h2)--(c1);
+\end{tikzpicture}}{A lock table. $T_3$ waits for $T_1$, and $T_1$ waits for $T_3$: this is a deadlock.}
+
+\textbf{Multiple granularity.} Locks can be put on the whole database, a file, a page or a row. To lock a row, first put an \emph{intention lock} (IS or IX) on everything above it. Then another transaction sees at the top level that something below is locked. The modes are IS, IX, S, SIX (= S + IX) and X. Take the locks from the top down and release them from the bottom up. (CS-623, May 2023, Q5, 10 marks.)
+
+\subsection{Deadlock}
+\idea{$T_1$ holds $A$ and waits for $B$; $T_2$ holds $B$ and waits for $A$. Both wait for ever.}
+\cfig{\begin{tikzpicture}
+\node[anchor=north west,font=\small] at (0,1){\begin{tabular}{@{}ll@{}}\toprule $T_1$ & $T_2$\\\midrule lock-X($A$) & \\ write($A$) & \\ & lock-X($B$)\\ & write($B$)\\ lock-X($B$): waits & \\ & lock-X($A$): waits\\\bottomrule\end{tabular}};
+\node[gn] (a) at (8,-.6){$T_1$};\node[gn] (b) at (11.5,-.6){$T_2$};\draw[->,thick,trapred] (a) to[bend left=25] node[card]{waits for $B$}(b);\draw[->,thick,trapred] (b) to[bend left=25] node[card]{waits for $A$}(a);
+\end{tikzpicture}}{A schedule with a deadlock and its \emph{wait-for graph}. A cycle means deadlock.}
+
+\textbf{Detection:} the system looks for a cycle in the wait-for graph from time to time, chooses a \emph{victim} (cheap to redo) and rolls it back.
+
+\textbf{Prevention with timestamps.} Each transaction gets a timestamp when it starts. A smaller number means \emph{older}. $T_i$ asks for an item that $T_j$ holds:
+
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+ & \textbf{$T_i$ is older} & \textbf{$T_i$ is younger}\\\midrule
+\textbf{Wait--die} (no preemption) & $T_i$ \textbf{waits} & $T_i$ \textbf{dies} (rolls back)\\
+\textbf{Wound--wait} (preemption) & $T_i$ \textbf{wounds} $T_j$ ($T_j$ rolls back) & $T_i$ \textbf{waits}\\\bottomrule
+\end{tabular}\end{center}
+\remember{The name tells what the \textbf{older} one does, and then what the \textbf{younger} one does. In both schemes the younger one is rolled back. It must restart with its \textbf{old} timestamp.}
+
+\subsection{Timestamp ordering and Thomas's write rule}
+No locks here. Every transaction has a timestamp $TS(T)$. Every item $X$ remembers $R\_TS(X)$, the youngest reader, and $W\_TS(X)$, the youngest writer.
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{$T$ wants to} & \textbf{Too late: roll back $T$ if} & \textbf{Otherwise}\\\midrule
+read $X$ & $TS(T)<W\_TS(X)$ & read; $R\_TS(X)=\max(R\_TS(X),TS(T))$\\
+write $X$ & $TS(T)<R\_TS(X)$ or $TS(T)<W\_TS(X)$ & write; $W\_TS(X)=TS(T)$\\\bottomrule
+\end{tabularx}
+
+The result is always equivalent to the order of the timestamps. There is no waiting, so there is \textbf{no deadlock}, but a transaction may restart many times.
+
+\textbf{Thomas's write rule} changes one case. If $TS(T)<W\_TS(X)$ and no younger transaction has read $X$ (that is, $TS(T)\ge R\_TS(X)$), then the write is \emph{old}: a younger value has already replaced it. \textbf{Skip the write} and go on, instead of rolling back.
+
+\begin{wex}{Thomas's write rule}
+$TS(T_1)=1$, $TS(T_2)=2$. Schedule: $r_1(X)\ w_2(X)\ w_1(X)$.
+\step{After $r_1(X)$: $R\_TS=1$. After $w_2(X)$: $W\_TS=2$.}
+\step{$w_1(X)$: is $1<R\_TS=1$? No. Is $1<W\_TS=2$? Yes, the write is old.}
+\step{Basic timestamp ordering rolls $T_1$ back. Thomas's rule skips $w_1(X)$. The final value is that of $T_2$, as in the serial order $T_1,T_2$.}
+\answer{The schedule is not conflict serializable ($1\to2$ and $2\to1$), but with Thomas's rule it is view equivalent to $T_1,T_2$ when the skipped write is left out. So the rule allows more schedules.}
+\end{wex}
+
+\textbf{Validation (optimistic) control}: work on private copies, then check at the end whether anything collided, then write. Good when conflicts are rare. The timestamp is the \emph{validation} time and not the start time, because then a transaction is ordered by the moment it finishes its reading, and long transactions are not punished for starting early.
+
+\subsection{Failures and the log}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Failure} & \textbf{Example} & \textbf{Cure}\\\midrule
+Transaction failure & logical error (no such account), system error (deadlock victim) & undo this transaction\\
+System crash & power cut, operating system crash: memory is lost, the disk is fine & restart with the log\\
+Disk failure & head crash: data on the disk is lost & last backup + log\\\bottomrule
+\end{tabularx}
+
+\idea{The \textbf{log} is a diary on disk. Every change is written in the diary \textbf{before} it is written in the database (\emph{write-ahead logging}).}
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule
+$\langle T_i\ start\rangle$ & the transaction began\\
+$\langle T_i,\ X,\ V_1,\ V_2\rangle$ & item $X$ changed from the old value $V_1$ to the new value $V_2$\\
+$\langle T_i\ commit\rangle$,\ \ $\langle T_i\ abort\rangle$ & how it ended\\
+$\langle checkpoint\ L\rangle$ & $L$ = transactions active at this time\\\bottomrule\end{tabular}\end{center}
+
+\cmp{Point}{Deferred update (NO-UNDO / REDO)}{Immediate update (UNDO / REDO)}{
+When is the database changed? & only after the commit & at any time, even before the commit\\
+Log record & new value is enough: $\langle T,X,V_2\rangle$ & old and new value: $\langle T,X,V_1,V_2\rangle$\\
+After a crash: committed & redo & redo\\
+After a crash: not committed & do nothing; the database was never touched & undo, from the end of the log to the start\\
+Memory needed & more: changes wait in the buffer & less\\}
+\textbf{Redo} writes the new values again, from the start to the end. \textbf{Undo} writes the old values back, from the end to the start. Both must be \emph{idempotent}: doing them twice gives the same result, because a second crash can happen during recovery.
+
+\subsection{Checkpoints}
+Without help, recovery must read the whole log, and most of the work is already on disk. At a \textbf{checkpoint} the system writes all log records to disk, writes all changed buffer blocks to disk, and adds a checkpoint record.
+
+\cfig{\begin{tikzpicture}
+\draw[->,thick] (0,0)--(12.4,0) node[below,font=\small]{time};\draw[thick,dashed,ansgreen] (5,-.3)--(5,3.2) node[above,font=\small]{checkpoint};\draw[thick,dashed,trapred] (11,-.3)--(11,3.2) node[above,font=\small]{crash};
+\foreach \y/\a/\b/\t/\r in {2.8/.6/3.6/T_1/nothing to do,2.1/3/7.5/T_2/redo,1.4/6/9.6/T_3/redo,.7/4/11/T_4/undo}{\draw[|-|,very thick,cbblue] (\a,\y)--(\b,\y);\node[anchor=east,font=\small] at (\a-.1,\y){$\t$};\node[anchor=west,font=\small] at (11.3,\y){\r};}
+\end{tikzpicture}}{Only transactions that were active at the checkpoint or started later matter. Those that committed are redone; the others are undone.}
+
+\subsection{Shadow paging}
+\idea{Do not change the old page. Write the changed page to a new place, and switch a pointer at the end.}
+The system keeps two page tables: the \textbf{shadow} table (the old state, on disk, never changed) and the \textbf{current} table. A write makes a copy of the page and changes only the current table. To commit, the address of the current table is written over the address of the shadow table in one step. After a crash, the shadow table still shows the old correct state. So \textbf{neither undo nor redo} is needed.
+
+Disadvantages: neighbouring pages get spread over the disk, old pages must be collected as garbage, copying the page table costs time, and it is hard to use with many transactions at the same time. Log-based methods have more overhead in writing records, but they allow concurrency; therefore real systems use logs.
+
+\solved{5}
+\begin{pyq}{Two schedules with precedence graphs}{NIT Hamirpur, CSD-313 end-sem, Dec 2014, Q5(b); used again in CSD-322, May 2018, Q1(c)}{2 marks in 2018}\label{q:s14}
+\question{Draw the precedence graphs for S1 and S2 and state whether they are serializable. If so, write the equivalent serial schedule.\\
+S1: $r_1(X);r_3(Y);r_3(X);r_2(Y);r_2(Z);w_3(Y);w_2(Z);r_1(Z);w_1(X);w_1(Z)$\\
+S2: $r_1(X);r_3(Y);r_2(Y);r_3(X);r_1(Z);r_2(Z);w_3(Y);w_1(X);w_2(Z);w_1(Z)$}
+\step{S1, item $X$: $r_3(X)$ comes before $w_1(X)$: $T_3\to T_1$. Item $Y$: $r_2(Y)$ before $w_3(Y)$: $T_2\to T_3$. Item $Z$: $w_2(Z)$ before $r_1(Z)$: $T_2\to T_1$.}
+\step{S2: $X$ and $Y$ as before. Item $Z$: $r_1(Z)$ before $w_2(Z)$: $T_1\to T_2$; and $r_2(Z)$ before $w_1(Z)$: $T_2\to T_1$.}
+\begin{center}S1:\ \F{pg14a}\hspace{2cm}S2:\ \F{pg14b}\end{center}
+\answer{S1 has no cycle: conflict serializable, equivalent to $T_2,T_3,T_1$. S2 has the cycle $T_1\to T_2\to T_1$: \textbf{not} conflict serializable.}
+\end{pyq}
+
+\begin{pyq}{Precedence graph, and design a better schedule}{NIT Hamirpur, CSD-313 end-sem, Dec 2019, Q5}{10 marks}\label{q:s19}
+\question{Order of operations: $T_2$: R(Z), R(Y), W(Y); $T_3$: R(Y), R(Z); $T_1$: R(X), W(X); $T_3$: W(Y), W(Z); $T_2$: R(X); $T_1$: R(Y), W(Y); $T_2$: W(X). (i) Draw the precedence graph. (ii) Show that the schedule is not conflict serializable. (iii) Design a concurrent schedule of $T_1,T_2,T_3$ that is conflict serializable, with the equivalent serial schedule.}
+\begin{center}\F{pg19}\end{center}
+\step{(i) $Y$: $T_2$ writes before $T_3$ reads: $T_2\to T_3$. $T_3$ and $T_2$ write before $T_1$ reads: $T_3\to T_1$, $T_2\to T_1$. $X$: $T_1$ writes before $T_2$ reads: $T_1\to T_2$. $Z$: $T_2$ reads before $T_3$ writes: $T_2\to T_3$.}
+\step{(ii) $T_1\to T_2\to T_1$ is a cycle. So no serial order satisfies all arrows.}
+\step{(iii) The bad arrow is $T_1\to T_2$ on $X$. Let $T_2$ finish its work on $X$ before $T_1$ begins:}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule $T_1$ & $T_2$ & $T_3$\\\midrule & R(Z), R(Y), W(Y) &\\& & R(Y), R(Z)\\& R(X), W(X) &\\R(X), W(X) & &\\& & W(Y), W(Z)\\R(Y), W(Y) & &\\\bottomrule\end{tabular}\end{center}
+\answer{(iii) Now the arrows are only $T_2\to T_3$, $T_2\to T_1$ and $T_3\to T_1$. No cycle. The equivalent serial schedule is $T_2,T_3,T_1$.}
+\end{pyq}
+
+\begin{pyq}{Four short schedules}{NIT Hamirpur, CSD-313 end-sem (Dual Degree), Dec 2020, Q4}{8 marks}
+\question{Serializable or not? Find equivalent serial schedules.\\ (1) $R_1(Y);R_3(Y);W_1(Y);R_2(Y);W_3(Y)$\quad (2) $R_1(Z);R_3(Z);W_3(Z);W_1(Z);R_2(Z)$\\ (3) $R_3(Y);R_2(Y);W_3(Y);R_1(Y);W_1(Y)$\quad (4) $R_3(Z);R_2(Z);R_1(Z);W_3(Z);W_1(Z)$}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}\toprule
+ & \textbf{Arrows} & \textbf{Result}\\\midrule
+(1) & $R_1$ before $W_3$: $1\to3$; $R_3$ before $W_1$: $3\to1$ & cycle, not serializable\\
+(2) & $R_1$ before $W_3$: $1\to3$; $R_3$ before $W_1$: $3\to1$ & cycle, not serializable\\
+(3) & $R_2$ before $W_3$: $2\to3$; $W_3$ before $R_1$: $3\to1$; $R_2$ before $W_1$: $2\to1$ & no cycle: $T_2,T_3,T_1$\\
+(4) & $R_3$ before $W_1$: $3\to1$; $R_1$ before $W_3$: $1\to3$ & cycle, not serializable\\\bottomrule\end{tabularx}\end{center}
+\answer{Only (3) is serializable, with the order $T_2,T_3,T_1$.}
+\end{pyq}
+
+\begin{pyq}{Is it c-serializable? Is it strict 2PL?}{NIT Hamirpur, CSD-313 end-sem (B.Tech.), Dec 2020, Q3}{8 marks}
+\question{$T_1=r_1[a],w_1[a],c_1$; $T_2=r_2[b],w_2[b],c_2$; $S=r_1[a],r_2[b],w_2[a],c_2,w_1[a],c_1$. (a) Is $S$ conflict serializable? Use swapping and the precedence graph. (b) Can strict 2PL produce $S$?}
+\step{Note: $T_2$ is defined with $w_2[b]$, but $S$ contains $w_2[a]$. We take $S$ as printed.}
+\step{(a) Swapping: to make $S$ serial, $w_2[a]$ must move before $r_1[a]$, or $r_1[a]$ and $w_1[a]$ must come together. Both need a swap of $w_2[a]$ with an operation of $T_1$ on the same item $a$. These conflict, so no swap is allowed.}
+\step{Graph: $r_1[a]$ before $w_2[a]$ gives $T_1\to T_2$; $w_2[a]$ before $w_1[a]$ gives $T_2\to T_1$. A cycle.}
+\step{(b) For $r_1[a]$, $T_1$ needs a shared lock on $a$. For $w_2[a]$, $T_2$ needs an exclusive lock on $a$ while $T_1$ still needs $a$ for its write. $T_1$ cannot unlock $a$ and lock it again. So $T_2$ would have to wait.}
+\answer{(a) No. (b) No. If the operation is meant to be $w_2[b]$, as in the definition of $T_2$, there is no conflict at all: then $S$ is serializable in both orders and strict 2PL can produce it. Write both readings.}
+\end{pyq}
+
+\begin{pyq}{How many correct results?}{NIT Hamirpur, CS-312 (set A), Nov 2022, Q3(b), 7 marks; with ``add two'' and ``triple'' in CSD-313 (B.Tech.), Dec 2020, Q4}{10 marks in 2020}\label{q:six}
+\question{$T_1$: add one to $A$. $T_2$: double $A$. $T_3$: display $A$ and then set $A$ to one. They run concurrently. $A$ is zero at the start. How many possible correct results are there? Enumerate them.}
+\step{``Correct'' means: equal to the result of \emph{some} serial order. Three transactions have $3!=6$ serial orders.}
+\begin{center}\small\begin{tabular}{@{}lcc@{\qquad\qquad}cc@{}}\toprule
+ & \multicolumn{2}{c}{\textbf{2022: $+1$, $\times2$}} & \multicolumn{2}{c}{\textbf{2020: $+2$, $\times3$}}\\
+\textbf{Serial order} & shown & final $A$ & shown & final $A$\\\midrule
+$T_1,T_2,T_3$ & 2 & 1 & 6 & 1\\$T_1,T_3,T_2$ & 1 & 2 & 2 & 3\\$T_2,T_1,T_3$ & 1 & 1 & 2 & 1\\$T_2,T_3,T_1$ & 0 & 2 & 0 & 3\\$T_3,T_1,T_2$ & 0 & 4 & 0 & 9\\$T_3,T_2,T_1$ & 0 & 3 & 0 & 5\\\bottomrule\end{tabular}\end{center}
+\answer{Six correct results, one for each serial order. The final values of $A$ are not all different: in 2022 they are 1, 2, 3, 4, and in 2020 they are 1, 3, 5, 9.}
+\end{pyq}
+
+\begin{pyq}{How recoverable is it?}{NIT Hamirpur, CSD-313 end-sem (Dual Degree), Dec 2020, Q5}{8 marks}\label{q:rec}
+\question{Put each schedule into the hardest class of recoverability it satisfies.\\
+(1) $R_1(P);R_2(T);R_1(T);R_3(P);R_3(Q);W_1(P);C_1;W_3(Q);C_3;R_2(Q);W_2(T);W_2(Q);C_2$\\
+(2) $R_1(P);R_2(T);R_1(T);R_3(P);R_3(Q);W_1(P);W_3(Q);R_2(Q);W_2(T);W_2(Q);C_1;C_2;C_3$\\
+(3) $R_1(P);R_2(T);R_3(P);R_1(T);R_2(Q);R_3(Q);W_1(P);C_1;W_2(T);W_3(Q);W_2(Q);C_3;C_2$}
+\step{Look only for ``$T_i$ writes an item, and later $T_j$ reads or writes the same item''.}
+\step{(1) $T_3$ writes $Q$ and commits. Only then does $T_2$ read and write $Q$. Nobody touches a value that is not committed.}
+\step{(2) $T_3$ writes $Q$; $T_2$ reads this $Q$. $T_2$ commits \emph{before} $T_3$. If $T_3$ now fails, $T_2$ cannot be undone.}
+\step{(3) $T_2$ reads $Q$ before $T_3$ writes it, so nobody reads a dirty value. But $W_2(Q)$ overwrites the value of $T_3$ before $T_3$ commits.}
+\answer{(1) strict. (2) not recoverable. (3) cascadeless (and recoverable), but not strict.}
+\end{pyq}
+
+\begin{pyq}{Wait--die and wound--wait: no deadlock, no starvation}{NIT Hamirpur, CSD-313 (Dual Degree), Dec 2020, Q6; explained as theory in CS-312, Nov 2022 (set B), Q4, and Nov 2023, Q5}{part of 10 marks}\label{q:wd}
+\question{Prove that the wait-die and wound-wait protocols avoid deadlock and starvation.}
+\step{\textbf{Wait--die.} Only an older transaction may wait for a younger one. So every arrow $T_i\to T_j$ in the wait-for graph goes from a smaller to a larger timestamp.}
+\step{In a cycle $T_1\to T_2\to\dots\to T_1$ we would have $TS(T_1)<TS(T_2)<\dots<TS(T_1)$. That is impossible. So there is no cycle, and no deadlock.}
+\step{\textbf{Wound--wait.} Only a younger one may wait for an older one. All arrows go from larger to smaller timestamps. Again a cycle is impossible.}
+\step{\textbf{Starvation.} A transaction that is rolled back keeps its old timestamp. New transactions always get larger numbers. So after some time it is the oldest one in the system. The oldest one is never rolled back in either scheme. So it finishes.}
+\answer{No cycle in the wait-for graph means no deadlock. Keeping the old timestamp means no starvation.}
+\end{pyq}
+
+\begin{pyq}{What does recovery do in each case?}{NIT Hamirpur, CS-623 end-sem (CSE Dual Degree), May 2023, Q4(A); the same log is a standard textbook example}{part of 10 marks}\label{q:log}
+\question{Immediate database modification. What are the recovery actions for each log?}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule (a) & (b) & (c)\\\midrule
+$\langle T_0\ start\rangle$ & $\langle T_0\ start\rangle$ & $\langle T_0\ start\rangle$\\
+$\langle T_0,A,1000,950\rangle$ & $\langle T_0,A,1000,950\rangle$ & $\langle T_0,A,1000,950\rangle$\\
+$\langle T_0,B,2000,2050\rangle$ & $\langle T_0,B,2000,2050\rangle$ & $\langle T_0,B,2000,2050\rangle$\\
+ & $\langle T_0\ commit\rangle$ & $\langle T_0\ commit\rangle$\\
+ & $\langle T_1\ start\rangle$ & $\langle T_1\ start\rangle$\\
+ & $\langle T_1,C,700,600\rangle$ & $\langle T_1,C,700,600\rangle$\\
+ & & $\langle T_1\ commit\rangle$\\\bottomrule\end{tabular}\end{center}
+\step{Rule: start \emph{and} commit in the log: redo. Start but no commit: undo.}
+\step{(a) $T_0$ has no commit. Undo $T_0$: write $B=2000$, then $A=1000$.}
+\step{(b) Undo $T_1$ first: $C=700$. Then redo $T_0$: $A=950$, $B=2050$.}
+\step{(c) Redo $T_0$: $A=950$, $B=2050$. Then redo $T_1$: $C=600$.}
+\answer{(a) $A=1000,B=2000,C=700$. (b) $A=950,B=2050,C=700$. (c) $A=950,B=2050,C=600$. With \emph{deferred} modification, case (a) needs no action at all.}
+\end{pyq}
+
+\begin{pyq}{Checkpoints: how often?}{NIT Hamirpur, CS-312 end-sem, Dec 2023, Q4}{5 marks}\label{q:chk}
+\question{Explain the purpose of the checkpoint mechanism. How often should checkpoints be performed? How does the frequency of checkpoints affect (a) system performance when no failure occurs, (b) the time to recover from a system crash, (c) the time to recover from a disk crash?}
+\step{Purpose: after a crash, the system does not have to read the whole log and redo work that is already on disk. It starts near the last checkpoint.}
+\step{How often: a balance. Often enough that restart is short, but not so often that normal work becomes slow. It depends on how many updates arrive and how long a restart may last.}
+\answer{(a) Frequent checkpoints \textbf{slow} normal work, because buffers are written to disk again and again. (b) Frequent checkpoints make recovery from a \textbf{system crash faster}: less log to process. (c) For a \textbf{disk crash} they make \textbf{no difference}: the lost data comes from the last backup (dump) and the log written since then. How often backups are made is what matters there.}
+\end{pyq}
+\begin{pyq}{Check a schedule from the Mathematics and Computing paper}{NIT Hamirpur, MA-313 end-sem, Dec 2023, Q6}{5 marks}
+\question{Define a schedule. Discuss the procedure to check conflict serializability. Check $S$: $R1(A),R2(A),R1(B),R2(B),R3(B),W1(A),W2(B)$.}
+\step{Conflicts: $R2(A)$ before $W1(A)$: $T_2\to T_1$. $R1(B)$ before $W2(B)$: $T_1\to T_2$. $R3(B)$ before $W2(B)$: $T_3\to T_2$.}
+\begin{center}\F{pg23}\end{center}
+\answer{There is the cycle $T_1\to T_2\to T_1$. $S$ is not conflict serializable.}
+\end{pyq}

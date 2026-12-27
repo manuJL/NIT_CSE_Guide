@@ -1,0 +1,55 @@
+\begin{sq}{50}{Particle in an infinite well: energies, wave functions, probabilities, numericals}
+\qtext{Solve the Schrödinger equation for a particle in a 1-D box ($V=0$ for $0\le x\le L$, $\infty$ outside): energies, normalised wave functions, momentum in the $n$-th state; show energy is quantised. Sketch the first states and the probability. Numericals: electron in a well of width 5 \AA\ (and 10 \AA): first three energies (and wavelengths).}
+\asked{You must solve the Schrödinger equation for a trapped particle to get its energies and wave functions, sketch the first states, and put in numbers for two widths. This is the most repeated quantum derivation.}
+\method{Write the Schrödinger equation with $V=0$. Its solutions are sine and cosine. Demand $\psi=0$ at both walls. Then normalise.}
+\plain{A guitar string fixed at both ends can only vibrate in whole numbers of half-waves. The wave of a trapped particle is the same: it must be zero at both walls, so only certain wavelengths fit. Each wavelength means one momentum, and each momentum one energy.}
+\begin{center}\figBoxWave\end{center}
+\step{\textbf{Outside the box} $V=\infty$. The particle can never be there, so $\psi=0$ outside. \mk{1}}
+\step{\textbf{Inside the box} $V=0$. The time-independent Schrödinger equation is
+\[-\frac{\hbar^2}{2m}\frac{d^2\psi}{dx^2}=E\psi.\]
+Multiply both sides by $-2m/\hbar^2$ and move everything to the left:
+\[\frac{d^2\psi}{dx^2}+\frac{2mE}{\hbar^2}\,\psi=0.\]
+Give the constants a short name, $k^2=\dfrac{2mE}{\hbar^2}$:
+\[\frac{d^2\psi}{dx^2}+k^2\psi=0.\]}
+\step{\textbf{General solution.} Which functions give back $-k^2$ times themselves when differentiated twice? The functions $\sin kx$ and $\cos kx$. So
+\[\psi=A\sin kx+B\cos kx.\] \mk{1}}
+\step{\textbf{Left wall.} $\psi$ must be continuous, so it is 0 at $x=0$:
+\calc{\psi(0)&=A\sin0+B\cos0\\&=A\times0+B\times1\\&=B.}
+Therefore $B=0$, and only the sine is left.}
+\step{\textbf{Right wall.} Here also $\psi=0$:
+\[\psi(L)=A\sin kL=0.\]
+$A$ cannot be 0, because then there would be no particle. So $\sin kL=0$. A sine is zero at whole multiples of $\pi$:
+\[kL=n\pi,\qquad n=1,2,3,\dots\]
+($n=0$ gives $\psi=0$ everywhere, so it is not allowed.) \mk{1}}
+\step{\textbf{Energies.} Solve $k^2=2mE/\hbar^2$ for $E$, then put in $k=n\pi/L$ and $\hbar=h/2\pi$:
+\calc{E_n&=\frac{\hbar^2k^2}{2m}\\&=\frac{\hbar^2}{2m}\times\frac{n^2\pi^2}{L^2}\\&=\frac{h^2}{4\pi^2}\times\frac{n^2\pi^2}{2mL^2}.}
+\keyf{E_n=\frac{n^2\pi^2\hbar^2}{2mL^2}=\frac{n^2h^2}{8mL^2}}
+Only these separate values are possible: \textbf{the energy is quantised}. The levels are in the ratio $1:4:9:16$, and the lowest is not zero. \mk{1}}
+\step{\textbf{Normalise.} The total probability must be 1:
+\[A^2\int_0^L\sin^2\frac{n\pi x}{L}\,dx=1.\]
+The average of $\sin^2$ over whole half-waves is $\frac12$, so the integral is $\frac12\times L$:
+\calc{A^2\times\frac L2&=1\\A&=\sqrt{\frac2L}.}
+\keyf{\psi_n=\sqrt{\frac2L}\,\sin\frac{n\pi x}L} \mk{1}}
+\step{\textbf{Momentum in the $n$-th state.} Its size is
+\calc{p_n&=\hbar k\\&=\frac{h}{2\pi}\times\frac{n\pi}{L}\\&=\frac{nh}{2L}.}
+The standing wave is one wave going right plus one going left, so the average momentum is 0. The wavelength is $\lambda_n=h/p_n=2L/n$. \mk{1}}
+\step{\textbf{Probability} $|\psi_n|^2$ (figure above):
+\pts{\item $n=1$: the particle is most likely at the centre;
+\item $n=2$: it is never found at the centre, and is most likely at $L/4$ and $3L/4$;
+\item $n=3$: there are three equal peaks, at $L/6$, $L/2$ and $5L/6$.}
+State $n$ has $n-1$ zero points (nodes) inside the box. \mk{2}}
+\step{\textbf{Numerical, $L=5$ \AA\ $=5\times10^{-10}$ m.} First the lowest level:
+\calc{E_1&=\frac{h^2}{8mL^2}\\&=\frac{(6.626\times10^{-34})^2}{8\times9.1\times10^{-31}\times(5\times10^{-10})^2}\\&=\frac{4.390\times10^{-67}}{1.82\times10^{-48}}\\&=2.41\times10^{-19}\ \text{J}\\&=\frac{2.41\times10^{-19}}{1.6\times10^{-19}}=1.51\ \text{eV}.}
+The others follow from $E_n=n^2E_1$:
+\calc{E_2&=4\times1.508=6.03\ \text{eV}\\E_3&=9\times1.508=13.6\ \text{eV}.} \mk{3}}
+\step{\textbf{Numerical, $L=10$ \AA.} Twice the width means one-quarter of the energy, because $E\propto1/L^2$. The wavelengths are $\lambda_n=2L/n$:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule State & Energy & Wavelength\\\midrule
+$n=1$ & $1.508/4=0.377$ eV & $20/1=20$ \AA\\$n=2$ & $4\times0.377=1.51$ eV & $20/2=10$ \AA\\$n=3$ & $9\times0.377=3.39$ eV & $20/3=6.67$ \AA\\\bottomrule\end{tabular}\end{center} \mk{3}}
+\ans{$E_n=\dfrac{n^2h^2}{8mL^2}$, $\psi_n=\sqrt{2/L}\sin(n\pi x/L)$, $p_n=nh/2L$; $L=5$ \AA: 1.51, 6.03, 13.6 eV; $L=10$ \AA: 0.377, 1.51, 3.39 eV with $\lambda=20,10,6.67$ \AA.}
+\begin{traps}
+Allowing $n=0$ & gives $\psi=0$ everywhere: no particle\\
+Using $\hbar$ in $n^2h^2/8mL^2$ & with $\hbar$ the formula is $n^2\pi^2\hbar^2/2mL^2$\\
+Forgetting to convert J to eV & divide by $1.6\times10^{-19}$
+\end{traps}
+\tip{Draw the well with the three sine curves and their $|\psi|^2$. The sketches are asked as separate marks.}
+\end{sq}

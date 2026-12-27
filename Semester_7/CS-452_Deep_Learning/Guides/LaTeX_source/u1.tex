@@ -1,0 +1,80 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Basics}
+\subsection{The mathematics you need}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{5.2cm}X@{}}\toprule
+\textbf{Topic} & \textbf{Remember} & \textbf{Where it is used}\\\midrule
+Matrix product & $(m\times n)(n\times p)=m\times p$ & one layer: $h=g(Wx+b)$\\
+Norms & $L_1=\sum|w_i|$, $L_2=\sqrt{\sum w_i^2}$ & regularisation\\
+Eigenvectors & $Av=\lambda v$ & PCA: directions with the largest variance\\
+Likelihood & choose parameters that make the data most probable & gives squared error (normal noise) and cross-entropy (classes)\\
+Entropy & $H(p)=-\sum p\log p$ & uncertainty\\
+Cross-entropy & $H(p,q)=-\sum p\log q$ & loss for classes\\
+KL divergence & $\sum p\log(p/q)=H(p,q)-H(p)\ge0$ & how different two distributions are\\
+Gradient & vector of all partial derivatives; points uphill & go the other way\\
+Numerical care & $e^{x}$ overflows, small numbers become 0 & softmax: subtract the largest value first\\\bottomrule
+\end{tabularx}}
+
+\textbf{Machine learning in four words:} data, model, loss, optimiser. \textbf{Bias} = error because the model is too simple (underfitting: training error high). \textbf{Variance} = error because it learned the noise (overfitting: training error low, test error high).
+
+\subsection{MP neuron and perceptron}
+\idea{Add up the inputs. If the sum reaches a limit, say 1, otherwise 0.}
+\textbf{McCulloch-Pitts (1943):} inputs 0 or 1, equal weights, threshold $\theta$ set by hand, no learning. OR of $n$ inputs: $\theta=1$. AND: $\theta=n$. An \emph{inhibitory} input that is 1 forces the output 0.\par
+\textbf{Perceptron (Rosenblatt):} real inputs, own weights and a bias, and it \emph{learns}:
+\keyf{y=1\text{ if }w\cdot x+b\ge0\text{, else }0\qquad w\leftarrow w+\eta\,(t-y)\,x\qquad b\leftarrow b+\eta\,(t-y)}
+If a straight line can separate the classes, this rule ends after finitely many steps (convergence theorem). XOR cannot be separated, so one perceptron is not enough.
+\begin{wex}{one learning step for AND}
+$w=(0,0)$, $b=0$, $\eta=1$. Input (0,0), target 0: sum 0, output 1, wrong. $w$ stays (0,0), $b=0+(0-1)=-1$. Input (1,1), target 1: sum $-1$, output 0, wrong. $w=(1,1)$, $b=0$. Go on until a full round has no error.
+\end{wex}
+
+\subsection{Deep feed-forward networks}
+Layers one after the other, no loops: $h_1=g(W_1x+b_1)$, $h_2=g(W_2h_1+b_2)$, \dots\ Without the non-linear $g$ all layers together are only \emph{one} linear layer. \textbf{Universal approximation:} one hidden layer with enough units can come near to any continuous function; deep networks need fewer units.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.3cm}X@{}}\toprule
+\textbf{Activation} & \textbf{Formula} & \textbf{Range} & \textbf{Remark}\\\midrule
+Sigmoid & $1/(1+e^{-x})$ & 0 to 1 & derivative $s(1-s)\le0.25$; gradients vanish\\
+Tanh & $(e^x-e^{-x})/(e^x+e^{-x})$ & $-1$ to 1 & centred at 0, derivative $\le1$; still saturates\\
+ReLU & $\max(0,x)$ & 0 to $\infty$ & fast, no saturation for $x>0$; units can ``die''\\
+Leaky ReLU & $x$ or $0.01x$ & all & no dead units\\
+Softmax & $e^{x_i}/\sum e^{x_j}$ & sum is 1 & output for several classes\\\bottomrule
+\end{tabularx}}
+
+\cfig{\begin{tikzpicture}\begin{axis}[width=8.6cm,height=4.2cm,xmin=-4,xmax=4,ymin=-1.2,ymax=2.2,grid=major,grid style={gray!25},samples=60,domain=-4:4,legend pos=north west,legend style={font=\scriptsize}]
+\addplot[cbblue,very thick]{1/(1+exp(-x))};\addplot[trapred,very thick]{tanh(x)};\addplot[ansgreen,very thick]{max(0,x)};\legend{sigmoid,tanh,ReLU}\end{axis}\end{tikzpicture}}{Three activation functions}
+\textbf{Output and loss go together:} number: linear + squared error. Yes/no: sigmoid + binary cross-entropy. Several classes: softmax + cross-entropy.
+\traps{``More layers always help'' & without non-linearity nothing; with it, training gets harder\\
+Sigmoid in all hidden layers & use ReLU; sigmoid only at the output\\
+``The perceptron rule solves every problem'' & only linearly separable ones\\}
+
+\solved{1}
+\begin{pyq}{XOR: why not one, and how with more}{NIT Trichy CSPE72 End 2025 Q1(a), Test 1 2025 Q2; NIT Delhi CSL 465 2023 (mid Q3, end Q2B)}{2 to 6 marks}
+\question{Show mathematically that a single-layer perceptron cannot solve XOR. Implement XOR with perceptrons.}
+\step{Suppose $y=1$ if $w_1x_1+w_2x_2+b\ge0$. The four rows of XOR demand:}
+$(0,0)\to0$: $b<0$. \quad $(1,0)\to1$: $w_1+b\ge0$. \quad $(0,1)\to1$: $w_2+b\ge0$. \quad $(1,1)\to0$: $w_1+w_2+b<0$.
+\step{Add the second and third: $w_1+w_2+2b\ge0$, so $w_1+w_2+b\ge-b>0$. This contradicts the fourth.}
+\step{Two layers: XOR = (OR) AND (NAND). $h_1=[x_1+x_2-0.5\ge0]$, $h_2=[-x_1-x_2+1.5\ge0]$, $y=[h_1+h_2-1.5\ge0]$.}
+\begin{center}\small\begin{tabular}{cc|ccc}$x_1$&$x_2$&$h_1$&$h_2$&$y$\\\midrule0&0&0&1&0\\0&1&1&1&1\\1&0&1&1&1\\1&1&1&0&0\end{tabular}\end{center}
+\end{pyq}
+
+\begin{pyq}{A saturated neuron}{NIT Hamirpur, CS-661 (dual degree) May 2023, Q5}{4 + 6 marks}\label{q:sat}
+\question{(a) Difference between single-layer and multi-layer perceptron? (b) Inputs 0.8, 0.6, 0.4. Network 1 has weights 15, 20, 10; network 2 has $-15$, $-20$, $-10$. Calculate the output with sigmoid and tanh. Which problems will appear in training?}
+\step{(a) Single: input connected directly to the output, only straight borders, perceptron rule. Multi: hidden layers with non-linear functions, any border, needs back propagation. Example: AND against XOR.}
+\step{(b) $net_1=0.8\cdot15+0.6\cdot20+0.4\cdot10=28$; $net_2=-28$.}
+\step{Network 1: sigmoid $=0.9999999999993\approx1$, tanh $\approx1$. Network 2: sigmoid $=6.9\cdot10^{-13}\approx0$, tanh $\approx-1$.}
+\step{Both neurons are \textbf{saturated}: the derivatives $s(1-s)$ and $1-\tanh^2$ are practically 0. The gradient vanishes and the weights do not change. The cause is too large weights.}
+\answer{Cure: small starting weights (Xavier, He), normalised inputs, batch normalisation, ReLU. (Network 2 with ReLU gives 0: a dead unit.)}
+\end{pyq}
+
+\begin{pyq}{MP neuron for a fire alarm}{NIT Delhi, CSL 465 Mid-sem 2023, Q2}{6 marks}
+\question{The alarm rings if smoke is detected, or heat, or the manual station is used. Implement it with a McCulloch-Pitts neuron. Linearly separable?}
+\step{Three inputs 0 or 1, weights 1. Rule: $y=1$ if $x_1+x_2+x_3\ge\theta$. ``Any one'' is OR, so $\theta=1$.}
+\step{000 gives sum 0: no alarm. All other 7 rows have a sum of at least 1: alarm.}
+\step{Yes, separable: the plane $x_1+x_2+x_3=0.5$ has (0,0,0) on one side and the other corners of the cube on the other.}
+\end{pyq}
+
+\begin{pyq}{$L_1$ and $L_2$}{NIT Hamirpur, CS-661 (M.Tech) May 2022, Q1(a)}{5 marks}
+\question{What are the $L_1$ and $L_2$ loss functions? Which one is more robust? How can they be used for regularisation? Why is $L_2$ not used for logistic regression, and what is used?}
+\step{$L_1=\sum|t-y|$, $L_2=\sum(t-y)^2$. $L_1$ is more robust: an outlier with error 10 counts 10, with $L_2$ 100.}
+\step{As a penalty on the weights: $J=Loss+\lambda\sum|w|$ makes many weights exactly 0 (sparse, chooses features). $J=Loss+\lambda\sum w^2$ makes all weights small (weight decay). Both keep the model simple.}
+\step{Logistic regression: with the sigmoid the squared error is not convex, and its gradient has the factor $s(1-s)$, which is nearly 0 even for a completely wrong answer. Cross-entropy $-[t\ln y+(1-t)\ln(1-y)]$ is convex, and its gradient is simply $(y-t)x$.}
+\end{pyq}

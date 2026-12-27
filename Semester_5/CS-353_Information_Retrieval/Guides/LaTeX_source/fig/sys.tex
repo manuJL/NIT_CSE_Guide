@@ -1,0 +1,16 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\node[bx,align=center,inner sep=4pt] (d) at (0,0){documents};
+\node[bx,align=center,inner sep=4pt] (t) at (2.7,0){tokens,\\stemming};
+\node[bx,align=center,inner sep=4pt,fill=ansgreen!18,draw=ansgreen] (i) at (5.6,0){inverted\\index};
+\node[bx,align=center,inner sep=4pt] (r) at (8.4,0){ranking};
+\node[bx,align=center,inner sep=4pt] (o) at (11,0){results};
+\node[bx,align=center,inner sep=4pt] (q) at (5.6,-1.7){query, processed in the same way};
+\node[bx,align=center,inner sep=4pt] (u) at (11,-1.7){user};
+\draw[->,thick] (d) -- (t);
+\draw[->,thick] (t) -- (i);
+\draw[->,thick] (i) -- (r);
+\draw[->,thick] (r) -- (o);
+\draw[->,thick] (q) -- (r);
+\draw[->,thick] (o) -- (u);
+\draw[->,thick] (u) -- (q) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{feedback};
+\end{tikzpicture}}{The parts of an information retrieval system.}

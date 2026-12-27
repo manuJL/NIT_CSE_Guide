@@ -1,0 +1,69 @@
+\booktitle{Concepts, evidence and solved questions}{Semester 8, stream elective I \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus. Papers of this course: none; 8 related sensor-network papers of NIT Hamirpur}
+
+\subsubsection*{Start here}
+Hundreds of small computers with a battery and a radio lie in a forest. Together they shall report a fire. No cable, no charger, nobody visits them. How do they find each other, who may talk when, and which way does a message take, so that the batteries last for a year? This is half of the course. The other half repeats \textbf{computer networks}: IP addresses, TCP, UDP, security.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+How many papers exist? & \textbf{No paper with the code CS-464.} But NIT Hamirpur had courses called \emph{Wireless Sensor Networks}; 8 of their end-sem papers exist (2018 to 2023), two of them from the B.Tech. One more is from BIT Mesra. They fit Units 3, 4 and 5 very well.\\
+Know before starting & Computer Networks (CS-313): this saves you Units 1 and 2. A little physics of radio.\\
+Leads to & Internet of Things (CS-471), embedded systems, robotics swarms.\\
+Used in & Farming, factories, smart meters, health, drones that find their place by radio. GATE: Units 1 and 2 (subnetting, fragmentation, TCP) are asked every year.\\
+Course books & Zheng and Jamalipour, \emph{Wireless Sensor Networks: A Networking Perspective} (best fit); Zhao and Guibas (tracking, localization). For Units 1 and 2: any book on computer networks, for example Kurose and Ross.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series.\\\bottomrule
+\end{tabularx}
+
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions of \emph{related} courses; the label says which. Boxes marked \textbf{our own example} were written for this book. All numbers were checked with a program; the printed program was run. No official splitting of marks is known.}
+
+\textbf{Short forms:} WSN = wireless sensor network, MAC = medium access control (who may send), TDMA = time division (fixed time slots), CSMA = listen before you talk, RTS/CTS = request/clear to send, sink = base station, hop = one radio jump.
+
+\toc
+
+\bookpart{1}{The evidence}
+\section{What the papers show}
+
+{\small\begin{tabularx}{\linewidth}{@{}lXr@{}}\toprule
+ & \textbf{Paper (all end-sem, all called Wireless Sensor Networks)} & \textbf{Marks}\\\midrule
+B18 & NIT Hamirpur, CSE-425(d), \textbf{B.Tech CSE, 8th semester}, May 2018 & 60\\
+B22 & NIT Hamirpur, CSE-425(d), \textbf{B.Tech}, May 2022 & 50\\
+G18 & NIT Hamirpur, CS-614, M.Tech Mobile Computing, May 2018 & 60\\
+G19 & NIT Hamirpur, CS-614, dual degree CSE, Dec 2019 & 50\\
+G22 & NIT Hamirpur, CS-614, dual degree CSE, Dec 2022 & 50\\
+C23 & NIT Hamirpur, CS-451, CSE, Dec 2023 & 50\\
+E18 & NIT Hamirpur, ECD-741, M.Tech ECE, May 2018 & 60\\
+E23 & NIT Hamirpur, EC-707, dual degree ECE, Nov 2023 & 50\\\midrule
+M & BIT Mesra, Ranchi (\emph{not an NIT}), IT503, M.Tech, Nov 2019 & 50\\\bottomrule
+\end{tabularx}}
+
+Units 1, 2 and 6 are the usual network topics. For them we took single questions from NIT Patna (Computer Networks, 2025), NIT Hamirpur CS-711 Intrusion Detection (2018) and CSE-733 Security in Wireless and Mobile Systems (2022).
+
+\subsection{What was asked}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.5cm}rrrrrrrrrr@{}}\toprule
+\textbf{Topic} & B18 & B22 & G18 & G19 & G22 & C23 & E18 & E23 & M & \textbf{Sum}\\\midrule\endhead\bottomrule\endfoot
+Routing & 1 & 1 & 1 & 1 & 1 & 1 & 1 & -- & 1 & \textbf{8}\\
+MAC protocols & 1 & -- & 1 & -- & 1 & 1 & 1 & 1 & 1 & \textbf{7}\\
+What is a WSN, challenges, against ad hoc networks & 1 & 1 & 1 & 1 & 1 & 1 & -- & -- & 1 & \textbf{7}\\
+Localization & -- & 1 & 1 & 1 & -- & -- & 1 & 1 & 1 & \textbf{6}\\
+Coverage, deployment, topology control, node scheduling & -- & 1 & 1 & 1 & -- & -- & 1 & 1 & -- & \textbf{5}\\
+Parts of a sensor node, energy use & -- & 1 & -- & -- & 1 & -- & 1 & -- & 1 & \textbf{4}\\
+Target tracking (STUN, DCTC) & 1 & 1 & 1 & 1 & -- & -- & -- & -- & -- & \textbf{4}\\
+Security of WSN & 1 & -- & -- & -- & -- & 1 & -- & -- & 1 & \textbf{3}\\
+Queries, sensor databases & -- & 1 & -- & -- & -- & -- & 1 & -- & -- & \textbf{2}\\
+Clock synchronization & -- & -- & -- & -- & -- & -- & 1 & 1 & -- & \textbf{2}\\
+\end{longtable}}
+
+\subsection{What this tells you}
+\begin{itemize}
+\item \textbf{Routing} is in 8 of 9 papers. Names that come again: LEACH (3), directed diffusion (3), GAF (2), flooding (3).
+\item \textbf{MAC} is in 7 of 9, with S-MAC or a relative of it in four.
+\item \textbf{``How does a WSN differ from an ad hoc or normal network?''} is in 6 of 9. Learn this answer by heart; it is free marks.
+\item Numbers come in \textbf{localization} and in \textbf{routing costs}.
+\end{itemize}
+\watch{These papers belong to courses that were \emph{only} about sensor networks. Your syllabus also has IP, TCP, Mobile IP, firewalls (Units 1, 2, 6: 20 of 38 hours). So these counts say nothing about how many marks Units 1, 2 and 6 will get.}
+
+\subsection{What to learn first}
+This order is our suggestion: hours in the syllabus (7, 8, 6, 6, 6, 5) and what was asked.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\Must & WSN against ad hoc; sensor node; S-MAC; LEACH; directed diffusion, SPIN, GAF; subnetting; TCP connection and flow control\\
+\High & localization with numbers; T-MAC, TRAMA; geographic routing; coverage; STUN; fragmentation; Mobile IP; firewalls, attacks\\
+\Medium & DHCP, DNS, ARP, multicast; time synchronization; queries; sensor operating systems; TEEN, PEGASIS, TTDD\\\bottomrule\end{tabularx}\end{center}

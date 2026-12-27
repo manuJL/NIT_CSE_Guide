@@ -1,0 +1,11 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{conceptbook}
+\setcourse{CS-321}{Digital Image Processing}
+\newcommand{\F}[1]{\input{fig/#1}}
+\renewcommand{\tocsize}{\fontsize{8}{9.2}\selectfont}
+\newcommand{\pic}[3][\linewidth]{\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=#1]{fig/#2}\par\smallskip{\small\color{gray!50!black}#3\par}\end{minipage}\par\medskip}
+% pixel grid \px{row,row}{style} rows separated by / and cells by ,
+\newcommand{\px}[1]{\foreach \row [count=\r from 0] in {#1}{\foreach \v [count=\c from 0] in \row{\node[draw=gray!70,minimum size=6mm,inner sep=0pt,font=\footnotesize] at (\c*.6,-\r*.6){\v};}}}
+\begin{document}
+\input{c0}\input{u1}\input{u2}\input{u3}\input{u4}\input{u5}\input{u6}\input{c7}
+\end{document}

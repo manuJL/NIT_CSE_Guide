@@ -1,0 +1,26 @@
+\begin{sq}{46}{Step vs graded index; why graded fibres are needed; types of fibre}
+\qtext{What are the types of optical fibre? Differentiate step-index and graded-index fibres. What are the shortcomings of step-index fibre and how does graded-index fibre overcome them? Where are graded fibres preferred? How does intermodal dispersion restrict data speed?}
+\asked{You must compare the two kinds of fibre with diagrams and a table, explain intermodal dispersion, and say why and where graded fibres are used (5 marks).}
+\method{Different rays (modes) take paths of different length, so a pulse spreads and the bit rate is limited. A graded core makes the long paths faster, and this removes most of the spread.}
+\plain{Think of runners on a stadium track. In a step-index fibre all run at the same speed, so those on longer paths finish late. In a graded-index fibre the outer lanes are faster, so everyone finishes together.}
+\step{\textbf{Types of fibre.}
+\pts{\item By index profile: step-index and graded-index.
+\item By number of modes: single-mode (core about 8--10 $\mu$m, one path) and multimode (core 50--100 $\mu$m, many paths).
+\item By material: glass and plastic.} \mk{1}}
+\step{\textbf{Step-index fibre.} The core index has the constant value $n_1$ and drops suddenly to $n_2$ at the wall. Rays zig-zag by total internal reflection. A steep ray travels a longer path than a ray along the axis, but at the same speed $c/n_1$. So it arrives later. \mk{1}}
+\step{\textbf{The shortcoming: intermodal dispersion.} A short input pulse is shared among many modes that arrive at different times, so it spreads out (figure below). Neighbouring pulses then overlap and cannot be told apart. This limits how many pulses (bits) can be sent per second. For a step-index multimode fibre of length $L$ the spread is
+\[\Delta t=\frac{L\,n_1\Delta}{c}\approx50\ \text{ns for each km}.\] \mk{1}}
+\step{\textbf{How the graded-index fibre overcomes it.} Its core index is highest on the axis and falls smoothly to $n_2$ at the edge, roughly as a parabola. The rays bend gradually and follow curved paths. A ray that goes far from the axis has a longer path, but it travels in glass of lower index, where light is faster ($v=c/n$). The two effects balance, so all modes arrive almost together:
+\[\Delta t\approx\frac{L\,n_1\Delta^2}{8c}.\]
+This is several hundred times smaller than for a step-index fibre. \mk{1}}
+\step{\textbf{Where graded fibres are preferred.} They are used for multimode links of medium length and high data rate, such as local area networks, campus links and data centres. A single-mode fibre would need costly lasers and very precise joints there. \mk{1}}
+\begin{center}\small\begin{tabular}{@{}p{0.26\linewidth}p{0.33\linewidth}p{0.33\linewidth}@{}}\toprule
+ & Step index & Graded index\\\midrule
+Core index & constant $n_1$, sudden step & maximum on axis, falls smoothly\\
+Ray path & zig-zag (TIR) & curved (continuous refraction)\\
+Intermodal dispersion & large & small\\
+Bandwidth / data rate & low (multimode) & high\\
+Cost & cheaper, easy to make & costlier\\\bottomrule\end{tabular}\end{center}
+\ans{Graded-index fibres cut intermodal dispersion because outer rays travel faster through lower-index glass, so pulses stay short and much higher data rates are possible.}
+\tip{Draw both index profiles and both ray paths (figure above). Name the problem: \emph{intermodal dispersion}. That word is what the examiner looks for.}
+\end{sq}

@@ -1,0 +1,104 @@
+\section{Unit 6: Code generation}
+\subsection{Object programs and problems}
+\cmp{Form of the output}{Good}{Bad}{
+Absolute machine code & runs at once & everything must be compiled together\\
+Relocatable machine code & separate files, libraries & needs a linker and loader\\
+Assembly language & easy to make and to read & needs an assembler\\}
+\textbf{Issues in the design of a code generator:}
+\begin{enumerate}
+\item \textbf{Input:} which intermediate form (tree, DAG, TAC)? It is already checked and free of errors.
+\item \textbf{Target program:} one of the three forms above.
+\item \textbf{Memory management:} names become addresses (offset in the activation record), labels become line numbers.
+\item \textbf{Instruction selection:} \cc{a = a + 1} can be \cc{INC a} in place of three instructions.
+\item \textbf{Register allocation:} \emph{allocation} chooses \emph{which values} are in registers; \emph{assignment} chooses \emph{which register}.
+\item \textbf{Order of evaluation:} another order can need fewer registers. The best order is a very hard problem (NP-complete).
+\end{enumerate}
+
+\subsection{A simple machine and the cost of code}
+Two-address instructions: \cc{OP source, destination}. \cc{ADD R0, R1} means R1 = R1 + R0. \cc{MOV a, R0} copies a to R0. The cost is 1, plus 1 for each address or constant that needs an extra memory word.
+\begin{center}\small\begin{tabular}{@{}llc@{}}\toprule\textbf{Way of addressing} & \textbf{Example} & \textbf{Extra cost}\\\midrule Register & \cc{R0} & 0\\Indirect register & \cc{*R0} & 0\\Memory & \cc{a} & 1\\Indexed & \cc{4(R0)} & 1\\Constant & \cc{\#5} & 1\\\bottomrule\end{tabular}\end{center}
+\begin{wex}{three ways to write a = b + c}
+\cc{MOV b, R0; ADD c, R0; MOV R0, a} costs 2 + 2 + 2 = 6.\par
+\cc{MOV b, a; ADD c, a} costs 3 + 3 = 6.\par
+If b and c are already in R1 and R2, and b is not needed later: \cc{ADD R2, R1; MOV R1, a} costs 1 + 2 = 3.\par
+So registers are worth a lot.
+\end{wex}
+
+\subsection{A simple code generator}
+\textbf{Register descriptor:} for each register, the names whose value it holds. \textbf{Address descriptor:} for each name, the places (register, memory) where its value is.
+\begin{algo}{code for x = y op z}
+L = getreg(x = y op z)                 a register for the result
+if y is not in L then emit  MOV y', L     (y' = the best place of y)
+emit  OP z', L                            (z' = the best place of z)
+now L holds x and nothing else ; x is only in L
+if y or z has no next use: free its register
+at the end of the block: MOV every live variable that is only in a register
+\end{algo}
+\textbf{getreg:} (1) if y is alone in a register and has no next use, take this register; (2) else an empty register; (3) else free one: store its value in memory (\emph{spill}), best the value whose next use is farthest away.
+\begin{wex}{d = (a - b) + (a - c) + (a - c)}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule\textbf{TAC} & \textbf{Code} & \textbf{Registers after it}\\\midrule t = a - b & \cc{MOV a, R0; SUB b, R0} & R0: t\\u = a - c & \cc{MOV a, R1; SUB c, R1} & R0: t, R1: u\\v = t + u & \cc{ADD R1, R0} & R0: v, R1: u\\d = v + u & \cc{ADD R1, R0; MOV R0, d} & R0: d\\\bottomrule\end{tabular}\end{center}
+Cost: 2+2 + 2+2 + 1 + 1+2 = 12.
+\end{wex}
+
+\subsection{Register allocation}
+\begin{itemize}
+\item \textbf{Usage counts:} in a loop keep the most used names in registers. Saving for a name $x$: (uses of $x$ before a definition) + 2 $\times$ (1 if $x$ is live at the end of the block and defined in it), added over all blocks of the loop.
+\item \textbf{Graph colouring:} each value is a node. An edge joins two values that are live at the same time. Colour the graph with $k$ colours ($k$ = number of registers). Neighbours need different colours. If it does not work, spill one value.
+\end{itemize}
+\begin{wex}{graph colouring with values t, u, v, d of the last example}
+t and u are live at the same time; u and v are live at the same time; d is alone.\par
+Colour: t = R0, u = R1, v = R0, d = R0. Two colours are enough: two registers.
+\end{wex}
+
+\subsection{Code from a DAG, and how many registers a tree needs}
+From the DAG choose a good order: calculate the operand that needs more registers first. \textbf{Label of a node} (Sethi--Ullman): a left leaf gets 1, a right leaf 0 (it can stay in memory). An inner node with children $l$ and $r$:
+\keyf{\text{label}=\max(l,r)\ \text{if}\ l\ne r\qquad\text{label}=l+1\ \text{if}\ l=r}
+The label of the root is the smallest number of registers without storing intermediate results.
+\begin{wex}{(a + b) $-$ (e $-$ (c + d))}
+a+b: labels 1 and 0, so 1. \ c+d: 1. \ e $-$ (c+d): left 1, right 1, so 2. \ Root: left 1, right 2, so \textbf{2}.\par
+Order: first e $-$ (c+d) (2 registers), then a+b (1 register).
+\end{wex}
+
+\subsection{Peephole optimisation}
+\idea{Look through a small window at a few neighbouring target instructions and replace them by a shorter or faster group. Repeat, because one improvement can make the next one possible.}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}X@{}}\toprule\textbf{Kind} & \textbf{Before} & \textbf{After}\\\midrule
+Redundant load and store & \cc{MOV R0, a; MOV a, R0} & \cc{MOV R0, a} (if no label stands before the second)\\Unreachable code & code after \cc{goto} without a label & deleted\\Jump to a jump & \cc{goto L1; ... L1: goto L2} & \cc{goto L2; ...}\\Algebraic laws & \cc{ADD \#0, R0}; \ \cc{MUL \#1, R0} & deleted\\Strength reduction & \cc{MUL \#8, R0} & \cc{SHL \#3, R0}\\Machine idioms & \cc{ADD \#1, a} & \cc{INC a}\\\bottomrule\end{tabularx}\end{center}}
+
+\subsection{Run-time storage in one minute}
+This is not written in the unit list, but NIT Trichy asks it, and it explains ``memory management''. \textbf{Static} storage: fixed address during the whole run (global names). \textbf{Stack:} one \emph{activation record} for each call: parameters, return address, saved registers, local names, temporaries. \textbf{Heap:} data that lives longer than the call (\cc{new}, \cc{malloc}).
+\traps{Direction of \cc{SUB R1, R0} & In this machine: R0 = R0 $-$ R1. State your machine model in the first line.\\
+Live values lost at the end & Store them (\cc{MOV R0, a}) before the block ends.\\
+A register used again too early & Check in the register descriptor whether the old value has a next use.\\}
+
+\solved{6}
+\begin{pyq}{DAG and code with two registers}{NIT Hamirpur, CSD-314 supplementary, Dec 2014, Q5(a), and CS-351 supplementary, Feb 2015, Q5(a)}{6 marks}\label{q:tworeg}
+\question{Construct the DAG for the basic block and generate code with only two registers: x = y*z; \ w = p+y; \ y = y*z; \ p = w$-$x.}
+\step{Lines 1 and 3 have the same value y$_0$*z$_0$, because y has not been changed before line 3. One node gets the labels x and y.}
+\begin{center}\F{dag2r}\end{center}
+\step{w needs the \emph{old} y. So calculate w before y is stored.}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule\textbf{Code} & \textbf{Meaning} & \textbf{Registers}\\\midrule\cc{MOV p, R1} & &\\\cc{ADD y, R1} & R1 = p + y & R1: w\\\cc{MOV R1, w} & store w &\\\cc{MOV y, R0} & &\\\cc{MUL z, R0} & R0 = y * z & R0: x, y\\\cc{MOV R0, x} & store x &\\\cc{MOV R0, y} & store the new y &\\\cc{SUB R0, R1} & R1 = w $-$ x & R1: p\\\cc{MOV R1, p} & store p &\\\bottomrule\end{tabular}\end{center}
+\answer{9 instructions, one multiplication in place of two. A simulator with random numbers gave the same x, w, y, p as the four lines of the question.}
+\end{pyq}
+
+\begin{pyq}{Issues, tasks and forms of output}{NIT Hamirpur, CS-351 supplementary, Feb 2015, Q4(b); CSD-314 supplementary, Dec 2014, Q4(b)}{4 to 6 marks}
+\question{Discuss the issues in the design of a code generator. (Dec 2014: What does a code generator do? In which forms can the target program be?)}
+\step{A code generator selects instructions, allocates and assigns registers, and orders the instructions.}
+\step{Forms: absolute machine code, relocatable machine code, assembly language, each with one advantage.}
+\step{Issues: write the six points of the first section, each with one sentence.}
+\answer{Input, target form, memory, instruction selection, registers, order.}
+\end{pyq}
+
+\begin{pyq}{Peephole optimisation}{NIT Hamirpur, CS-313 end-sem, Nov 2023, Q5(b); CSD-314 supplementary, Dec 2014, Q5(b)}{part of 6 marks}
+\question{Explain with an example: peephole optimisation, loop jamming, loop unrolling, folding.}
+\step{Peephole: \cc{MOV R0, a; MOV a, R0} becomes \cc{MOV R0, a}. Name three more kinds from the table.}
+\step{Jamming: \cc{for (i..n) a[i]=0;} and \cc{for (i..n) b[i]=0;} become one loop with both lines.}
+\step{Unrolling: half as many tests, but longer code.}
+\step{Folding: \cc{2 * 3.14} becomes \cc{6.28} during compilation.}
+\answer{One line of definition and one example before/after for each. This is all that the marks need.}
+\end{pyq}
+
+\begin{pyq}{Target code and its cost}{NIT Trichy, class test 2, Nov 2021, Q5}{3 marks}
+\question{Write target code and find its cost. a is already in R0. At least one operand must be in a register. \ 101: x := a + x; \ 102: y := b * 2; \ 103: a := x $-$ y}
+\begin{center}\small\begin{tabular}{@{}llr@{}}\toprule\textbf{Code} & \textbf{Meaning} & \textbf{Cost}\\\midrule\cc{ADD x, R0} & R0 = a + x (new x; the old a is not needed again) & 2\\\cc{MOV R0, x} & store x & 2\\\cc{MOV b, R1} & & 2\\\cc{MUL \#2, R1} & R1 = b * 2 & 2\\\cc{MOV R1, y} & store y & 2\\\cc{SUB R1, R0} & R0 = x $-$ y & 1\\\cc{MOV R0, a} & store a & 2\\\midrule & \textbf{Total} & \textbf{13}\\\bottomrule\end{tabular}\end{center}
+\answer{Cost 13 if x and y are needed later. If they are only temporaries, leave out the two stores: cost 9. Write which case you take.}
+\end{pyq}

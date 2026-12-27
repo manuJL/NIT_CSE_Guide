@@ -1,0 +1,109 @@
+\section{Unit 6: Networks, security and design principles}
+\subsection{Network and distributed operating systems}
+\cmp{Point}{Network OS}{Distributed OS}{What the user sees & Many machines; must know which one & One single machine\\ Each computer runs & Its own OS, plus network software & The same OS kernel, working together\\ Using a remote file & Log in or copy it (\cc{ssh}, \cc{scp}) & Same way as a local file\\ If one machine fails & Its users lose service & Others take over the work\\ Coupling & Loose & Tight (in software)\\}
+
+\textbf{Reasons for a distributed system:} sharing of resources, faster work, reliability, and easy growth. \textbf{Transparency} means that the user does not notice where a file is (location), that it has moved (migration), or that there are copies (replication). Work moves by \textbf{data migration} (bring the file), \textbf{computation migration} (send the request, such as a remote procedure call) or \textbf{process migration} (send the whole process).
+
+\subsection{Protection and security}
+\idea{Protection is the set of locks inside the computer: which process may use which object. Security also includes the outside world: thieves, wrong passwords, viruses.}
+
+\textbf{Goals of protection:}
+\begin{itemize}
+\item stop a user from breaking the rules, on purpose or by mistake;
+\item make sure that each process uses resources only as the policy allows;
+\item find errors early, at the borders between parts;
+\item keep \emph{policy} (what is allowed) apart from \emph{mechanism} (how it is enforced).
+\end{itemize}
+The guiding rule is the \textbf{principle of least privilege}: give each program only the rights that it needs for its work.
+
+\textbf{Kinds of security violation:}
+
+\begin{tabularx}{\linewidth}{@{}p{4cm}X@{}}\toprule
+\textbf{Violation} & \textbf{Meaning and example}\\\midrule
+Breach of confidentiality & Reading data without permission: stealing marks or card numbers\\
+Breach of integrity & Changing data without permission: editing the marks\\
+Breach of availability & Destroying data or a website\\
+Theft of service & Using resources without permission: mining on somebody's server\\
+Denial of service & Stopping real users: flooding a website with requests\\\bottomrule
+\end{tabularx}
+
+\textbf{External security} is protection from intruders and disasters: locked rooms, guards, backups, fire alarms. \textbf{Operational security} is the set of rules for people: who may do what, dividing important jobs between two persons, and hiring checks.
+
+\subsection{Threats}
+\cmp{Point}{Virus}{Worm}{What it is & Code that hides inside another program & A complete program that runs alone\\ How it spreads & When a user runs the infected program or file & By itself, through the network\\ Main harm & Damages files & Uses up network and CPU\\ Cure & Antivirus; do not open unknown files & Patches and a firewall\\}
+
+A \textbf{Trojan horse} looks useful but does secret harm. A \textbf{trap door} is a secret way in, left by the programmer. A \textbf{logic bomb} waits for a date or an event. The Morris worm of November 1988 is the classic example of a worm.
+
+\subsection{Authentication and passwords}
+A user can prove who they are by something they \textbf{know} (password, PIN), something they \textbf{have} (card, phone) or something they \textbf{are} (fingerprint, face). Using two kinds together is \textbf{two-factor authentication}.
+
+\textbf{Password protection.} Never store the password itself. Store a random \textbf{salt} and the hash of (salt + password). At login compute the hash again and compare. The salt makes equal passwords look different, so a ready-made table of hashes is useless.
+
+Other methods: \textbf{one-time passwords}, \textbf{challenge and response}, \textbf{biometrics}, smart cards and digital certificates. Also: limit wrong tries, and keep a log.
+
+\subsection{Access matrix}
+Rows are \textbf{domains} (users or processes). Columns are \textbf{objects}. A cell holds the rights.
+
+\begin{center}
+\begin{tabular}{|l|c|c|c|c|c|}\hline
+\rowcolor{cblight} & \textbf{F1} & \textbf{F2} & \textbf{Printer} & \textbf{D1} & \textbf{D2}\\\hline
+\textbf{D1} (student) & read & & & & switch\\\hline
+\textbf{D2} (teacher) & read*, write & owner, read, write & print & & \\\hline
+\end{tabular}
+\end{center}
+
+D1 can only read F1. D2 can read and write F1. The star means that D2 may \textbf{copy} the read right to another domain in the same column. \textbf{owner} may add or remove any right in the column F2. \textbf{switch} lets a process move from D1 to D2. A right called \textbf{control} would let one domain change the row of another.
+
+Most cells are empty, so the matrix is stored in pieces:
+
+\begin{tabularx}{\linewidth}{@{}p{3.7cm}X@{}}\toprule
+\textbf{Way of storing} & \textbf{Meaning}\\\midrule
+Global table & All triples (domain, object, rights). Simple but very large\\
+Access control list (by column) & Each object keeps a list of who may do what. Easy to see and to take back rights\\
+Capability list (by row) & Each domain keeps a list of tickets. Fast to check, hard to take back\\
+Lock and key & Objects have bit patterns (locks); domains have matching keys\\\bottomrule
+\end{tabularx}
+
+\subsection{Security kernels, hardware security and design principles}
+A \textbf{security kernel} is the small part of the OS that contains \emph{all} the code that makes security decisions. It must be small enough to check fully, must not be possible to bypass, and must be protected from change.
+
+\textbf{Hardware security} means putting some protection in hardware because it is faster and harder to attack: user and kernel mode, base and limit registers, page protection bits, the timer, and security chips (TPM).
+
+\textbf{Design structures of an OS:}
+
+\begin{tabularx}{\linewidth}{@{}p{2.4cm}XX@{}}\toprule
+\textbf{Structure} & \textbf{Idea} & \textbf{Good and bad}\\\midrule
+Simple (monolithic) & All services in one big kernel & Fast; one bug can stop everything\\
+Layered & Layer $n$ uses only layers below it. Dijkstra's THE system had six layers & Easy to test; hard to divide; slower\\
+Microkernel & Only messages, memory and scheduling in the kernel; the rest as user programs & Safe and easy to extend; more messages\\
+Modules & The kernel loads parts when needed (Linux) & Fast and flexible\\\bottomrule
+\end{tabularx}
+
+\textbf{Saltzer and Schroeder's design principles} for protection: least privilege; economy of mechanism (keep it small); complete mediation (check every access); open design (safety must not depend on secrecy of the method); separation of privilege (two keys); fail-safe defaults (no permission unless given); least common mechanism; and ease of use.
+
+\subsection{Solved questions for Unit 6}
+\begin{pyq}{Protection goals and the access matrix}{NIT Hamirpur, CS-222 end-sem, May 2022 (no235), Q11. The access matrix is also in MA-224, May 2022, Q9(ii), and in NIT Trichy, CSPC43 end-sem 2021, Q4(a)}{4 marks}
+\question{Protection and security are one of the important features of an operating system. Discuss its basic goals and needs. How is an access matrix used for protection of objects? Discuss with a suitable example.}
+\step{Goals: prevent wrong or harmful use; let each process use only what the policy allows; find errors early; keep policy apart from mechanism.}
+\step{Need: many users share one machine, so one user's mistake must not harm the others.}
+\step{Access matrix: rows are domains, columns are objects, and entry $(i,j)$ is the set of operations that a process in domain $D_i$ may do on object $O_j$.}
+\step{Example: draw the $2\times5$ matrix above. When a process in D1 tries to write F1, the OS looks at (D1, F1), finds only \emph{read}, and refuses.}
+\step{Say how it is stored: by columns as access control lists, or by rows as capability lists.}
+\answer{As in the steps, with the example matrix. The matrix gives the mechanism; the entries give the policy.}
+\end{pyq}
+
+\begin{pyq}{Authentication methods}{NIT Hamirpur, CS-222 end-sem, May 2022 (no235), Q12}{3 marks}
+\question{Discuss some of the popular security authentication methods used to ensure security in computer system resources.}
+\step{Group them: something you know, something you have, something you are.}
+\step{Password: stored as salt + hash. Cheap, but it can be guessed or stolen.}
+\step{One-time password or card: a stolen password alone is not enough.}
+\step{Biometrics (fingerprint, face): cannot be forgotten, but cannot be changed if it is copied.}
+\answer{Name at least three methods, one from each group, with one good and one bad point. Finish with two-factor authentication as the best common choice.}
+\end{pyq}
+
+\begin{pyq}{Security violations}{NIT Hamirpur, MA-224 end-sem, May 2023, Q10}{2 + 3 marks}
+\question{Explain the goals of protection and security violation categories in operating system.}
+\step{Write the four goals of protection from this unit.}
+\step{Write the five kinds of violation: confidentiality, integrity, availability, theft of service, denial of service. Give one example for each.}
+\answer{Four goals and five categories. One line and one example for each is enough for 5 marks.}
+\end{pyq}

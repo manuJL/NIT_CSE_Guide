@@ -1,0 +1,65 @@
+\section{Unit 3: Spectrum for 5G}
+\subsection{Bands}
+\idea{Low frequencies go far but have little room. High frequencies have much room but do not go far.}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.2cm}X@{}}\toprule
+\textbf{Band} & \textbf{Example} & \textbf{Cell size} & \textbf{Use}\\\midrule
+Low, below 1 GHz & 700 MHz & many km & villages, inside houses\\
+Middle, 1 to 7 GHz & 3.5 GHz & about 1 km & main band of 5G: up to 100 MHz per carrier\\
+High, mmWave & 26, 28 GHz & 100 to 300 m & stadium, station: up to 400 MHz per carrier\\\bottomrule
+\end{tabularx}}
+
+3GPP names: \textbf{FR1} = 410 to 7125 MHz, \textbf{FR2} = 24.25 to 52.6 GHz, in Release 17 extended to 71 GHz.
+\subsection{Path loss and millimetre waves}
+\keyf{L_{dB}=20\log_{10}\frac{4\pi d}{\lambda}\qquad\lambda=\frac cf}
+\begin{wex}{100 m in free space}
+700 MHz: 69.3 dB. 3.5 GHz: 83.3 dB. 28 GHz: 101.4 dB. Ten times the frequency costs 20 dB, if the antennas have fixed gain.
+\end{wex}
+Also: walls, leaves, a hand and rain stop mmWaves; they hardly bend around corners. \textbf{But} the wavelength at 28 GHz is only 10.7 mm, so hundreds of small antennas fit on a small plate. Their beam gives the loss back.
+\subsection{Radio channel}
+\textbf{Path loss} (distance) + \textbf{shadowing} (buildings, slow) + \textbf{multipath fading} (echoes add or cancel, fast).
+\keyf{B_c\approx\frac1{5\sigma_\tau}\qquad f_d=\frac{v}{\lambda}\qquad T_c\approx\frac{0.423}{f_d}}
+Signal bandwidth larger than the coherence bandwidth $B_c$: \emph{frequency-selective}, echoes disturb: use OFDM. Symbol longer than the coherence time $T_c$: \emph{fast fading}: use a larger subcarrier spacing.
+\subsection{Waveforms and channels in 5G}
+Downlink: \textbf{CP-OFDM}. Uplink: CP-OFDM, or \textbf{DFT-s-OFDM} (one stream, lower peaks) at the edge of the cell. Modulation: QPSK, 16-, 64-, 256-QAM.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.7cm}X@{}}\toprule
+\textbf{Channel or signal} & \textbf{Task}\\\midrule
+SSB: PSS, SSS, PBCH & find the cell, time and number of the cell, first information\\
+PDCCH / PUCCH & control: who sends where / answers and channel quality\\
+PDSCH / PUSCH & data down / up\\
+PRACH & first call of a phone to the station\\
+DM-RS, CSI-RS, SRS & known signals to measure the channel\\\bottomrule
+\end{tabularx}}
+
+\subsection{Sharing and adding spectrum}
+\textbf{Access:} \emph{licensed} (bought in an auction, safe), \emph{unlicensed} (free, listen before talk; NR-U), \emph{shared} (others may use it if the owner is silent: cognitive radio, or licensed shared access). \textbf{Dynamic spectrum sharing:} 4G and 5G in the same band, divided every millisecond.\par
+\textbf{Carrier aggregation:} one station adds several carriers for one user: next to each other, in the same band with a gap, or in different bands. NR: up to 16 carriers.\par
+\textbf{Small cells:} femto (house, about 10 m), pico (office, 100 m), micro (street, some 100 m). They bring frequencies back into use very often. Problems: interference, more handoffs, a cable to each cell (backhaul).\par
+\textbf{Dual connectivity:} the phone is connected to \emph{two} base stations, for example 4G large cell for control and 5G small cell for data.
+\cmp{Point}{Carrier aggregation}{Dual connectivity}{
+Base stations & one scheduler & two, with own schedulers\\
+Link between them & must be nearly ideal & can be slow (interface X2 or Xn)\\
+Joined in layer & MAC & PDCP\\
+Purpose & more rate & rate, coverage, safe handoff; needed for NSA\\}
+\traps{``mmWave is always faster'' & only with free sight and near\\
+Mixing $\sigma_\tau$ and mean delay & the \emph{spread} decides $B_c$\\
+Adding powers in dB & change to linear values first\\}
+
+\solved{3}
+\begin{pyq}{Delay spread}{NIT Hamirpur, EC-322 (ECE) May 2023, Q3(a); with other values ECD-322 May 2018, Q2(b)}{5 and 6 marks}
+\question{Measured echoes at 900 MHz: delay 0, 1, 2 $\mu$s with power 0, $-10$, $-20$ dB. Find mean excess delay and rms delay spread.}
+\step{Linear: 1, 0.1, 0.01. Sum 1.11.}
+\step{Mean: $\bar\tau=(0+0.1+0.02)/1.11=0.108\,\mu s$.}
+\step{$\overline{\tau^2}=(0+0.1+0.04)/1.11=0.126$. $\sigma_\tau=\sqrt{0.126-0.0117}=\mathbf{0.338\,\mu s}$.}
+\step{Use: $B_c\approx1/(5\cdot0.338\,\mu s)=591$ kHz. GSM with 200 kHz is flat; a 20 MHz signal is not, so LTE needs OFDM.}
+In 2018 the third echo was 0 dB: $\bar\tau=1.0\,\mu s$, $\sigma_\tau=0.976\,\mu s$. Without equaliser $T_s\ge10\sigma_\tau$: at most 102.5 ksymbols/s. At 30 km/h: $f_d=25$ Hz, $T_c=16.9$ ms.
+\end{pyq}
+
+\begin{pyq}{Rate of handoffs}{NIT Hamirpur, CSD-422 May 2022 (no84), Q1(b)}{part of 5 marks}
+\question{Relay nodes along a road have a range of 500 m. A mobile node moves with 144 km/h. How often does a handoff occur?}
+\step{$144/3.6=40$ m/s.}
+\step{The paper does not give the distance between nodes. Assume that the coverage circles (diameter 1000 m) just touch: one cell lasts $1000/40=25$ s: 2.4 handoffs per minute.}
+\step{If the nodes stand only 500 m apart (overlap): every 12.5 s, 4.8 per minute.}
+\answer{25 s with the first assumption. With mmWave cells of 100 m it would be 2.5 s: the reason to keep control in a large cell (dual connectivity).}
+\end{pyq}

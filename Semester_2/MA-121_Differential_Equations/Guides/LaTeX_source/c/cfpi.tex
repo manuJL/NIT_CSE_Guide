@@ -1,0 +1,67 @@
+\subsection{Linear equations with constant coefficients: CF and PI}\label{t:cfpi}
+\begin{topic}[every mid; End 2024; End 2025]{$f(\D)\,y=X(x)$: from zero}
+\begin{idea}A linear equation like $y''-3y'+2y=X(x)$ has two parts to its answer. The \textbf{complementary function} (CF) is everything that gives $0$ on the left: the ``natural behaviour''. The \textbf{particular integral} (PI) is any one function that gives exactly $X(x)$: the ``forced behaviour''. The answer is $y=\text{CF}+\text{PI}$.\end{idea}
+
+\begin{life}A child on a swing: pushed once and left alone it swings in its own natural rhythm (CF); pushed regularly by a parent it also follows the pushes (PI). What you see is the sum.\end{life}
+
+\textbf{The operator $\D$.} $\D$ means ``differentiate with respect to $x$'': $\D y=y'$, $\D^2y=y''$. So $y''-3y'+2y=(\D^2-3\D+2)y=f(\D)y$. And $\frac{1}{\D}$ means ``integrate''.
+
+\textbf{Numbers first: why $e^{mx}$?} Try $y=e^{mx}$ in $y''-3y'+2y=0$: it gives $(m^2-3m+2)e^{mx}$. This is zero exactly when $m^2-3m+2=0$, i.e.\ $m=1$ or $2$.
+\begin{center}\small\begin{tabular}{cccc}\toprule $x$ & $y=e^{2x}$ & $y''-3y'+2y=4e^{2x}-6e^{2x}+2e^{2x}$ \\\midrule
+$0$ & $1$ & $4-6+2=0$\\ $1$ & $7.389$ & $29.56-44.33+14.78=0$\\\bottomrule\end{tabular}\end{center}
+
+\textbf{CF: replace $\D$ by $m$ (auxiliary equation) and read the roots.}
+\begin{center}\small\begin{tabular}{ll}\toprule Roots of $f(m)=0$ & Part of the CF\\\midrule
+real, different $m_1,m_2$ & $c_1e^{m_1x}+c_2e^{m_2x}$\\
+real, repeated $m,m$ ($k$ times) & $(c_1+c_2x+\dots+c_kx^{k-1})e^{mx}$\\
+complex $\alpha\pm i\beta$ & $e^{\alpha x}(c_1\cos\beta x+c_2\sin\beta x)$\\
+complex, repeated & $e^{\alpha x}\big((c_1+c_2x)\cos\beta x+(c_3+c_4x)\sin\beta x\big)$\\\bottomrule\end{tabular}\end{center}
+
+\textbf{PI $=\frac{1}{f(\D)}X$: rules by the type of $X$.}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule $X(x)$ & Rule\\\midrule
+$e^{ax}$ & $\frac{e^{ax}}{f(a)}$ if $f(a)\ne0$. If $f(a)=0$ (failure): $\frac{x\,e^{ax}}{f'(a)}$, and if also $f'(a)=0$: $\frac{x^2e^{ax}}{f''(a)}$.\\
+$\sin ax$, $\cos ax$ & put $\D^2=-a^2$ (keep single $\D$'s), rationalise to move $\D$ to the top. Failure ($\D^2+a^2$ is a factor): $\frac1{\D^2+a^2}\sin ax=-\frac{x}{2a}\cos ax$, $\frac1{\D^2+a^2}\cos ax=\frac{x}{2a}\sin ax$.\\
+$x^m$ & write $\frac1{f(\D)}=\frac{1}{c(1+g(\D))}$, expand $(1+g)^{-1}=1-g+g^2-\dots$ up to $\D^m$.\\
+$e^{ax}V(x)$ & shift: $\frac1{f(\D)}e^{ax}V=e^{ax}\frac{1}{f(\D+a)}V$.\\
+$xV(x)$ & $x\frac1fV-\frac{f'(\D)}{f(\D)^2}V$ (or use $e^{iax}$ and take real/imaginary part).\\
+anything else & variation of parameters (next section).\\\bottomrule\end{tabularx}\end{center}
+
+\keyf{y=\text{CF}+\text{PI},\qquad \frac{1}{f(\D)}e^{ax}=\frac{e^{ax}}{f(a)},\qquad \frac1{f(\D)}e^{ax}V=e^{ax}\frac1{f(\D+a)}V}
+
+\recognise{
+right side $0$ & only the CF (D03, H13)\\
+$e^{ax}$, $\sin$, $\cos$, polynomials, or sums of these & operator rules (H02, H03)\\
+$e^{ax}\times$(something) and $f(\D)$ contains $(\D-a)^k$ & shift; often becomes $\frac1{\D^k}$: integrate $k$ times (H01, H06)\\
+$\sin^2x$, $\cos^2x$, $\sin A\cos B$ & convert to sums first (H03)\\
+substitution gives $0$ & failure case: multiply by $x$ (H03, H07)\\
+$\sec$, $\tan$, $\log x$, $\frac1x$ on the right & not this method: variation of parameters\\}
+
+\begin{recipe}
+\item Write $f(\D)y=X$. Auxiliary equation $f(m)=0$, roots, CF from the table.
+\item Split $X$ into pieces of the standard types; simplify trigonometric powers.
+\item For each piece use its rule; watch for a zero denominator (failure case).
+\item $y=\text{CF}+\text{PI}_1+\text{PI}_2+\dots$
+\end{recipe}
+
+\begin{remember}CF from the roots, PI from the rule for each piece; ``zero denominator'' means ``multiply by $x$''.\end{remember}
+
+\asked{in every new-scheme mid (5 marks) and End 2024 Q2; the favourite right side is $e^{ax}\cdot x^m\cdot\sin bx$ with $f(\D)=(\D-a)^2$ (asked twice in the same form).}
+
+\begin{fullmarks}[5 marks]Auxiliary equation and roots (1); CF (1); the rule named for each PI piece with the substitution shown (2); final $y=\text{CF}+\text{PI}$ (1).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{shift and integrate twice (twin of H06)}
+\question{Solve $(\D^2-4\D+4)y=xe^{2x}\cos x$.}
+\step{CF $=(c_1+c_2x)e^{2x}$ (roots $2,2$).}
+\step{PI $=e^{2x}\frac{1}{\D^2}(x\cos x)$. First integral: $x\sin x+\cos x$. Second: $-x\cos x+\sin x+\sin x=-x\cos x+2\sin x$.}
+\ans{$y=(c_1+c_2x)e^{2x}+e^{2x}(2\sin x-x\cos x)$.}
+\end{example}
+\begin{example}{a polynomial series and a failure case}
+\question{Solve $(\D^3+\D^2)y=x^2+\cos^2x$.}
+\step{CF: $m^2(m+1)=0$: $c_1+c_2x+c_3e^{-x}$.}
+\step{$\cos^2x=\frac12+\frac12\cos2x$. For $x^2+\frac12$: $\frac{1}{\D^2(1+\D)}=\frac1{\D^2}(1-\D+\D^2)$, so $(1-\D+\D^2)(x^2+\frac12)=x^2-2x+\frac52$; integrating twice gives $\frac{x^4}{12}-\frac{x^3}{3}+\frac54x^2$.}
+\step{For $\frac12\cos2x$: $\D^2=-4$, $\D^3=-4\D$: $\frac{1}{-4\D-4}=-\frac{1}{4(\D+1)}=-\frac{\D-1}{4(\D^2-1)}=\frac{\D-1}{20}$, giving $\frac12\cdot\frac{-2\sin2x-\cos2x}{20}$.}
+\ans{$y=c_1+c_2x+c_3e^{-x}+\dfrac{x^4}{12}-\dfrac{x^3}{3}+\dfrac54x^2-\dfrac{2\sin2x+\cos2x}{40}$.}
+\end{example}
+\fi

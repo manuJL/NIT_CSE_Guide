@@ -1,0 +1,137 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: General system architecture}
+\subsection{The stored program idea (Von Neumann)}
+\idea{Keep the program in the same memory as the data. Then one machine can do any job: you only change the contents of the memory.}
+\life{A cook who can read needs no new kitchen for a new dish. You just hand over another recipe. Before 1945, changing the job of a computer often meant changing its wires.}
+
+\cfig{\begin{tikzpicture}
+\node[bx,minimum width=3.2cm,minimum height=2.6cm] (cpu) at (0,0){};\node[font=\small\bfseries] at (0,1.0){CPU};\node[bx,fill=white] at (0,0.35){ALU};\node[bx,fill=white] at (0,-0.55){Control unit\\and registers};
+\node[bx,minimum width=3cm,minimum height=2.6cm] (m) at (5.6,0){Main memory\\(instructions\\and data)};\node[bx,minimum width=2.8cm,minimum height=2.6cm] (io) at (10.8,0){Input and\\output, disk};
+\draw[<->,line width=1.4pt] (cpu)--node[above,font=\footnotesize]{bus}(m);\draw[<->,line width=1.4pt] (m)--node[above,font=\footnotesize]{bus}(io);
+\end{tikzpicture}}{The Von Neumann computer. One path carries both instructions and data.}
+
+\textbf{The three principles:}
+\begin{enumerate}
+\item Instructions and data are kept in one memory.
+\item The memory is reached by address, whatever the content is.
+\item Instructions run one after another, unless a jump changes the order.
+\end{enumerate}
+
+\textbf{The Von Neumann bottleneck.} The CPU is much faster than the memory, but every instruction and every data item must pass over the same path. Caches and pipelines are ways to reduce this problem.
+
+\cmp{Point}{Von Neumann}{Harvard}{Memory & One memory for program and data & Two separate memories\\ Fetch and data access together & Not possible & Possible\\ Cost & Lower & Higher\\ Used in & Laptops (at the main-memory level) & Many microcontrollers and signal processors; also split level-1 caches\\}
+
+\howasked{``What is Von Neumann architecture?'' (NIT Kurukshetra, CSPC203 end-sem 2020, Set 1, Q5(ii), 5 marks); also NIT Arunachal Pradesh, mid-sem 2024, Q2, 5 marks.}
+
+\subsection{Flynn's classification}
+\idea{Count two things: how many instruction streams run at once, and how many data streams they work on.}
+
+\begin{tabularx}{\linewidth}{@{}p{1.4cm}p{4.4cm}XX@{}}\toprule
+\textbf{Class} & \textbf{Meaning} & \textbf{Daily-life picture} & \textbf{Example}\\\midrule
+SISD & Single instruction, single data & One teacher, one student & Old single-core CPU\\
+SIMD & Single instruction, multiple data & One drill master, a whole line obeys & Vector units, GPU (nearly)\\
+MISD & Multiple instruction, single data & Three doctors check one patient & Very rare; fault-tolerant control systems\\
+MIMD & Multiple instruction, multiple data & A workshop: each person does a different job & Multicore laptop, cluster\\\bottomrule
+\end{tabularx}
+
+\subsection{Structure of a computer}
+From the CPU outwards: \textbf{registers} (inside the CPU), \textbf{caches}, \textbf{main memory}, \textbf{secondary memory} (SSD, disk) and \textbf{input/output}. The nearer to the CPU, the faster, the smaller and the more costly per bit.
+
+\textbf{The main registers} (names from Mano's basic computer):
+
+\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{Name} & \textbf{Full name} & \textbf{Work}\\\midrule
+PC & Program counter & Address of the next instruction\\
+AR (or MAR) & Address register & Address sent to the memory\\
+DR (or MBR) & Data register & Data read from or written to the memory\\
+IR & Instruction register & The instruction being executed\\
+AC & Accumulator & One operand and the result of the ALU\\
+TR & Temporary register & Holds a value for a short time\\
+INPR, OUTR & Input and output registers & One character from or to a device\\\bottomrule
+\end{tabularx}
+
+\subsection{Register transfer language}
+\idea{Register transfer language (RTL) is a short way to write what happens in one clock pulse. An arrow means ``copy into''.}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Notation} & \textbf{Meaning}\\\midrule
+$R2\leftarrow R1$ & Copy R1 into R2. R1 does not change\\
+$P:\ R2\leftarrow R1$ & Do it only if the control signal $P$ is 1\\
+$R2\leftarrow R1,\ R1\leftarrow R2$ & Both at the same clock pulse (they exchange)\\
+$R1(0\text{--}7)$ & Bits 0 to 7 of R1\\
+$DR\leftarrow M[AR]$ & Read the memory word at the address in AR\\
+$M[AR]\leftarrow DR$ & Write DR into the memory\\\bottomrule
+\end{tabularx}
+
+\textbf{Common bus.} With many registers it would cost too many wires to join each to all others. Instead, multiplexers put \emph{one} chosen register on a shared bus, and a load signal chooses the receiver.
+
+\cfig{\begin{tikzpicture}
+\foreach \i/\n in {0/A,1/B,2/C,3/D}\node[bx,minimum width=2cm] (r\i) at (\i*2.6,0){Register \n};
+\node[draw=cbblue,thick,fill=ansgreen!12,trapezium,trapezium angle=70,shape border rotate=180,minimum width=7cm,minimum height=8mm,font=\small] (m) at (3.9,-1.8){$n$ multiplexers, $4\times1$};
+\foreach \i in {0,...,3}\draw[->,thick] (r\i.south)--(r\i.south|-m.north);
+\draw[->,thick] (-0.6,-1.8) node[left,font=\footnotesize]{$S_1S_0$}--(m.west);\draw[->,line width=2pt] (m.south)--++(0,-0.7) node[below,font=\footnotesize]{common bus, $n$ lines};
+\end{tikzpicture}}{Bus for four registers. $S_1S_0=10$ puts register C on the bus.}
+
+\keyf{k\text{ registers of }n\text{ bits: }\ n\text{ multiplexers, each of size }k\times1,\ \text{with }\log_2k\text{ selection lines}}
+
+A bus can also be made with \textbf{three-state buffers}: a gate whose output can be 0, 1 or ``not connected''. A decoder switches on only one of them for each line.
+
+\subsection{Micro-operations}
+A \textbf{micro-operation} is a basic operation on data in registers, done in one clock pulse. There are four types.
+
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}Xp{6.2cm}@{}}\toprule
+\textbf{Type} & \textbf{Work} & \textbf{Examples}\\\midrule
+Register transfer & Copy without change & $R2\leftarrow R1$\\
+Arithmetic & Add, subtract, add one, take one & $R3\leftarrow R1+R2$; $R3\leftarrow R1+\overline{R2}+1$ (subtract)\\
+Logic & Work on each bit alone & $R1\leftarrow R1\wedge R2$, $\vee$, $\oplus$\\
+Shift & Move bits left or right & logical, circular, arithmetic\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{logic operations are useful}
+Let $A=1010$ and $B=1100$.
+
+\textbf{Selective set} ($A\vee B$): $1110$. Where $B$ has 1, $A$ becomes 1.
+
+\textbf{Selective complement} ($A\oplus B$): $0110$. Where $B$ has 1, the bit of $A$ is reversed.
+
+\textbf{Selective clear} ($A\wedge\overline B$): $0010$. Where $B$ has 1, $A$ becomes 0.
+
+\textbf{Mask} ($A\wedge B$): $1000$. Where $B$ has 0, $A$ becomes 0.
+\end{wex}
+
+\begin{wex}{the three right shifts of 1001\,0110}
+\textbf{Logical:} a 0 comes in at the left: $0100\,1011$.
+
+\textbf{Circular:} the bit that falls out comes back at the left. Here it is 0: $0100\,1011$.
+
+\textbf{Arithmetic:} the sign bit stays the same: $1100\,1011$. As signed numbers, $-106$ becomes $-53$.
+\end{wex}
+
+\watch{An arithmetic shift left multiplies by 2. If the sign bit changes, there is an \textbf{overflow}.}
+
+\subsection{Solved questions for Unit 1}
+\begin{pyq}{Common bus for 16 registers}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no15, dual degree and IIIT Una), Q2(a)}{5 marks}
+\question{A digital computer has a common bus system for 16 registers of 32 bits each. The bus is constructed with multiplexers. (i) How many selection inputs are there in each multiplexer? (ii) What sizes of multiplexers are needed? (iii) How many multiplexers are there in the bus?}
+\step{A multiplexer must choose 1 register out of 16. $\log_2 16=4$, so it needs 4 selection inputs.}
+\step{It has 16 data inputs and 1 output. The size is $16\times1$.}
+\step{Each multiplexer carries one bit. The registers have 32 bits, so we need 32 of them.}
+\answer{(i) 4, (ii) $16\times1$, (iii) 32.}
+\end{pyq}
+
+\begin{pyq}{Registers, RTL and types of micro-operations}{NIT Hamirpur, CS-221 end-sem, May 2022, Q9}{5 marks}
+\question{Explain different computer registers. Also, explain register transfer language with different types of micro-operations.}
+\step{Give the register table of this unit: PC, AR, DR, IR, AC, TR, INPR and OUTR, with one line each.}
+\step{Define RTL: symbols that describe the transfer of data between registers in one clock pulse. Show $P:\ R2\leftarrow R1$ and explain the arrow and the control signal.}
+\step{Name the four types of micro-operations with one example each: transfer, arithmetic, logic, shift.}
+\step{Show that they work together. The instruction ``add memory word to AC'' needs two micro-operations:}
+\[DR\leftarrow M[AR]\]
+\[AC\leftarrow AC+DR\]
+\answer{Register table + RTL notation + four types with examples. A small diagram of two registers joined by $n$ lines with a load signal completes the answer.}
+\end{pyq}
+
+\begin{pyq}{Flynn's classification}{NIT Delhi, CSBB301 end-sem, 2023, Q10}{5 marks}
+\question{What is Parallel Processing? Explain following Flynn's classification with example: SISD, SIMD, MISD and MIMD.}
+\step{Parallel processing means doing several operations at the same time to get more work done per second.}
+\step{Write the table of four classes. For each, draw boxes: control unit (CU), processing unit (PU), memory (M). SIMD has one CU and many PUs. MIMD has many CUs and many PUs.}
+\answer{Two streams, each single or multiple, give $2\times2=4$ classes. MIMD is the common one today.}
+\end{pyq}

@@ -1,0 +1,39 @@
+\begin{pyq}{L03}{Multiplication by $t$ and $t^2$}{Mid 2022 (old) Q5(b), 2 marks}
+\question{Find the Laplace transforms of (i) $t^2\sin at$, \ (ii) $t\sin^2 t$.}
+
+\what{two transforms where a known function is multiplied by a power of $t$.}
+
+\method{Multiplication by $t^n$: \ $\Lap\{t^nf(t)\}=(-1)^n\dfrac{\dd^n}{\dd s^n}F(s)$. For (ii) first turn $\sin^2t$ into a sum using $\sin^2t=\frac{1-\cos2t}{2}$.}
+
+\textbf{Part (i).}
+
+\step{Start from the table: $F(s)=\Lap\{\sin at\}=\dfrac{a}{s^2+a^2}$.}
+
+\step{Since $t^2$ multiplies, differentiate twice with respect to $s$ and multiply by $(-1)^2=+1$:
+\[\Lap\{t^2\sin at\}=\frac{\dd^2}{\dd s^2}\Big(\frac{a}{s^2+a^2}\Big).\]}
+
+\step{First derivative (chain rule on $a(s^2+a^2)^{-1}$):
+\[\frac{\dd}{\dd s}\frac{a}{s^2+a^2}=-\frac{2as}{(s^2+a^2)^2}.\]}
+
+\step{Second derivative (quotient rule with top $-2as$ and bottom $(s^2+a^2)^2$):
+\begin{align*}\frac{\dd}{\dd s}\Big(-\frac{2as}{(s^2+a^2)^2}\Big)&=\frac{-2a(s^2+a^2)^2+2as\cdot2(s^2+a^2)\cdot2s}{(s^2+a^2)^4}\\
+&=\frac{-2a(s^2+a^2)+8as^2}{(s^2+a^2)^3}=\frac{2a(3s^2-a^2)}{(s^2+a^2)^3}.\end{align*} \mk{1 mark}}
+
+\textbf{Part (ii).}
+
+\step{Rewrite with the half-angle identity so that only table functions remain:
+\[\sin^2t=\frac{1-\cos 2t}{2}\quad\Rightarrow\quad \Lap\{\sin^2t\}=\frac12\Big(\frac1s-\frac{s}{s^2+4}\Big)=\frac{2}{s(s^2+4)}=\frac{2}{s^3+4s}.\]}
+
+\step{Multiply by $t$, which means: differentiate in $s$ and change the sign:
+\[\Lap\{t\sin^2t\}=-\frac{\dd}{\dd s}\Big(\frac{2}{s^3+4s}\Big)=\frac{2(3s^2+4)}{(s^3+4s)^2}=\frac{2(3s^2+4)}{s^2(s^2+4)^2}. \] \mk{1 mark}}
+
+\ans{(i) $\Lap\{t^2\sin at\}=\dfrac{2a(3s^2-a^2)}{(s^2+a^2)^3}$; \quad (ii) $\Lap\{t\sin^2t\}=\dfrac{2(3s^2+4)}{s^2(s^2+4)^2}$.}
+
+\verify{both results were confirmed with SymPy's \emph{laplace\_transform}. A quick hand check of (i): for very large $s$ the answer behaves like $6a/s^4$, and $t^2\sin at\approx a t^3$ near $t=0$ has transform $a\cdot 3!/s^4=6a/s^4$. They match.}
+
+\traps{
+Using $(-1)^1$ for $t^2$ & For $t^n$ the sign is $(-1)^n$; for $t^2$ it is $+$.\\
+Transforming $\sin^2t$ as $(\Lap\{\sin t\})^2$ & The transform of a product is \emph{not} the product of transforms. Use the identity first.\\
+}
+\tip{for $\sin^2$, $\cos^2$, $\sin A\cos B$: always convert to a sum of single sines and cosines before transforming.}
+\end{pyq}

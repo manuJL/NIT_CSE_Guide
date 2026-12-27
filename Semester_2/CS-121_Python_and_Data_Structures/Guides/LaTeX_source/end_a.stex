@@ -1,0 +1,173 @@
+\booktitle{End-Semester Guide}{Most likely questions, every concept behind them, and worked answers}
+
+Built for the end-semester examination of April/May 2027 (all six units, with the weight on Units 4--6).
+\textbf{There are no CS-121 previous-year papers yet}, so every ``evidence'' statement here is a
+\textbf{prediction}. It is made from: the official syllabus; the format of the NIT Hamirpur first-year end-semester
+papers of 2026 in seven other courses; \textbf{other NITs' end-semester papers} for the same kind of first-year course
+(MNIT Jaipur 22CST101 \emph{Programming with Python}, December 2023 and November 2025; NIT Jalandhar ITFC0101
+\emph{Problem Solving using Python}, December 2024; NIT Arunachal Pradesh CS1201 \emph{Programming and Data Structure},
+2025), kept in \textsf{Previous\_Year\_Papers\_Web}; and two end-semester papers of BIT Mesra's similar course IT271
+(2022, 2023), kept in \textsf{Similar\_Course\_Papers\_Web}. Every question of these six papers is answered in Section 21.
+
+\textbf{What is inside}
+\begin{itemize}
+\item \textbf{Part A, The evidence.} Paper shape, what the other NITs asked, what the syllabus wording promises, ranked predictions.
+\item \textbf{Part B, The concepts.} A fast review of Units 1--3, then Units 4--6 taught from the ground up, with a drawing after every list, stack, queue, linked-list, tree and graph operation, and the likely questions solved in place. Every program was run; the output boxes are real.
+\item \textbf{Part C, The final push.} Two practice papers (3 hours, 50 marks) with answers, an answer key to every question of the six real papers, and a Big-O and syntax sheet.
+\end{itemize}
+
+\textbf{16-hour plan.} Breaks are included and sleep is not. ``C'' = Concepts Book, ``M'' = Mid-Semester Guide; plain numbers are sections of this guide. Topics are in order of marks.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llXl@{}}
+\toprule
+\textbf{Start} & \textbf{Min} & \textbf{Do this} & \textbf{Where}\\
+\midrule
+0:00 & 20 & Predictions and how to collect every mark & 2, 3\\
+0:20 & 60 & Classes, constructors, inheritance types, MRO, \code{super}; the ``fix the \code{self} bug'' question & C5.2--5.5, 8, 9\\
+1:20 & 60 & Stack: draw every push and pop with overflow/underflow; infix to postfix & C6.7, 14\\
+2:20 & 10 & \textit{Break}\\
+2:30 & 60 & Linked list: insert, delete, reverse, with pointer drawings; write the class & C6.6, 13\\
+3:30 & 40 & Queue and circular queue & C6.8, 15\\
+4:10 & 10 & \textit{Break}\\
+4:20 & 50 & Lists, dictionaries, sets: output snippets and the frequency/duplicates programs & C4, 5, 6\\
+5:10 & 50 & Big-O; searching and sorting passes & C6.2--6.5, 11, 12\\
+6:00 & 10 & \textit{Break.} \textbf{Checkpoint 1: all ``Must'' predictions done}\\
+6:10 & 50 & Trees: BST insertion, traversals, height; AVL rotations and heaps (one look) & C6.9, 16\\
+7:00 & 30 & Graphs: matrix and list, BFS and DFS & C6.10, 17\\
+7:30 & 40 & Units 1--3 review: scenario programs, exceptions, files, functions & 4, M\\
+8:10 & 40 & Properties, decorators, static and class methods; regular expressions & C5.1, C5.6, C5.7, 7, 10\\
+8:50 & 10 & \textit{Break.} \textbf{Checkpoint 2: all units covered}\\
+9:00 & 180 & Practice Paper 1, closed book (aim to finish 20 minutes early) & 19\\
+12:00 & 40 & Mark it; relearn only what went wrong & 19\\
+12:40 & 10 & \textit{Break}\\
+12:50 & 90 & Practice Paper 2: write the plans and the drawings, then check & 20\\
+14:20 & 60 & The six real papers through the answer key & 21\\
+15:20 & 30 & Big-O and syntax sheet & 22\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{If time runs out:} reach Checkpoint 1, then trees (Section 16) and the sheet (Section 22). Drop Practice Paper 2. Protect your sleep.
+
+\textbf{Reading the tags.} \textbf{MNITJ End 2025} = MNIT Jaipur, November 2025; \textbf{MNITJ End 2023} = MNIT Jaipur, December 2023; \textbf{NITJ End 2024} = NIT Jalandhar, December 2024; \textbf{NITAP End 2025} = NIT Arunachal Pradesh, 2025 (the only one with a data-structures unit like CS-121's Unit 6); \textbf{BIT End 2022/2023} = BIT Mesra IT271; \textbf{Syllabus U6} = the official CS-121 syllabus, Unit 6. Chances (Must/High/Medium) are our predictions.
+
+\begin{watch}These are predictions drawn from other institutes' papers and the syllabus, not from CS-121 papers (none exist yet). The concepts cover every topic of all six units, so a surprise question should still be answerable.\end{watch}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\mypart{A}{The evidence}
+\section{What the evidence tells us}
+\subsection{Shape of the end-semester paper}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lllX@{}}
+\toprule
+\textbf{Paper} & \textbf{Time} & \textbf{Marks} & \textbf{Pattern}\\
+\midrule
+NIT Hamirpur EC-101, MA-121, CY-101, EE-101 (2026) & 3 h & 50 & 9--10 compulsory questions of about 5 marks, CO tags\\
+MNIT Jaipur Python, Nov 2025 & 2.5 h & 50 & six 1-mark blanks, 5-mark programs, a 6-mark output block\\
+MNIT Jaipur Python, Dec 2023 & -- & 50 & all compulsory: 3- to 10-mark programs, one ``or'' choice\\
+NIT Jalandhar Python, Dec 2024 & 3 h & 50 & ten parts of 5 marks, with CO and Bloom level per part\\
+NIT Arunachal Pradesh, 2025 & 3 h & 50 & five questions of 10 marks, split 2+3+5 or 6+4\\
+BIT Mesra IT271, 2022 and 2023 & 3 h & 50 & five questions of 10 marks\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Expect 3 hours, 50 marks, about ten compulsory 5-mark questions (or five 10-mark questions split into parts), each tagged CO1--CO4.} That is 18 minutes per 5 marks: enough for a 20-line program, a sample run and a drawing. The 2026 end-semesters ran in late April and early May.
+
+\subsection{Which units, and how many marks each}
+NIT Hamirpur end-semester papers cover the \textbf{whole syllabus}, with more weight on what was taught after the mid-semester.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}c>{\raggedright\arraybackslash}Xcc@{}}
+\toprule
+\textbf{Unit} & \textbf{Content} & \textbf{Hours} & \textbf{Expected marks}\\
+\midrule
+1--2 & basics, conditions, loops, modules, exceptions & 14 & 5--10\\
+3 & functions, objects, strings, files & 6 & 5--10\\
+4 & lists, tuples, dictionaries, sets & 4 & 5--10\\
+5 & regular expressions; classes, inheritance, properties, decorators & 4 & 10\\
+6 & complexity, arrays, linked list, stack, queue, trees, graphs & 7 & 15--20\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{What the other NITs asked: questions that keep coming back}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}X>{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
+\toprule
+\textbf{Question} & \textbf{Appeared in}\\
+\midrule
+Telephone bill with slabs (Rs.\ 300 up to 100 calls, then 0.60, 0.50, 0.40) & MNITJ End 2023 \textbf{and} MNITJ End 2025 (word for word)\\
+Password validation with string tests & MNITJ End 2023, NITKKR Mid 2025\\
+Class with a constructor and methods (Car; Point with distance; student marks) & MNITJ End 2025, MNITJ End 2023, BIT End 2022\\
+Fix the error: a constructor that forgets \code{self.} & MNITJ End 2025\\
+Inheritance programs: multilevel with constructors, hybrid & BIT End 2023\\
+Exception handling: divide by zero, several excepts, a custom exception & BIT End 2023, BIT End 2022, NITJ End 2024\\
+Files: count a word or a character, copy every other line, copy character by character & MNITJ End 2023, MNITJ End 2025, NITJ End 2024, BIT End 2023\\
+Dictionaries: vowel frequency, list of tuples to dict, sum of values & MNITJ End 2025, NITJ End 2024, MNITJ End 2023\\
+List programs: insert at a position, alternate elements, comprehension, slicing & MNITJ End 2025, MNITJ End 2023, NITJ End 2024\\
+List versus tuple versus dictionary, with real-world examples & NITJ End 2024, NITKKR 2022\\
+Recursion: product of a list, ${}^{m}C_{n}$, Tower of Hanoi & NITJ End 2024, MNITJ End 2023, NITKKR End 2022\\
+Output snippets: loop \code{else}, slicing past the end, tuple assignment error, missing key & MNITJ End 2025 (six snippets)\\
+Stack trace with overflow/underflow; infix to postfix/prefix & NITAP End 2025\\
+Linked list: reverse iteratively, show each step & NITAP End 2025\\
+Array insertion at a position & NITAP End 2025, NITD Mid 2023\\
+Compare bubble, insertion and merge sort (best/average/worst); heaps; AVL trees; hashing & NITAP End 2025\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{The clue in the latest papers.} The telephone-bill question was repeated \emph{word for word} two years apart at MNIT Jaipur: examiners reuse good scenario programs. The 2025 MNITJ paper added fill-in-the-blanks and six output snippets, so short ``predict the output'' items are now standard. NITAP's 2025 paper shows what a data-structures unit gets: traces of a stack, a linked-list reversal, conversions of expressions, and tree drawings.
+
+\subsection{The clue in the syllabus}
+\begin{itemize}
+\item \textbf{Unit 6 says ``(Memory Representation and a few basic operations)''.} Expect \textbf{drawings}: a linked list in memory with nodes and arrows, a stack after each push and pop, a queue with front and rear, a tree, a graph's adjacency matrix and list. Every Unit 6 section below shows the state after every operation.
+\item \textbf{``algorithm complexity''} is in Unit 6: ``find the complexity of this code'' and ``compare searching/sorting'' are near-certain.
+\item \textbf{Unit 5 names ``multiple inheritances, properties, decorators''.} Expect one OOP program and one OOP output question.
+\item \textbf{``Regular Expressions''} is a whole syllabus item: a short \code{re} question (validate a phone number, password or e-mail; the output of \code{findall}).
+\end{itemize}
+
+\section{Ranked predictions}
+\begin{center}\small
+\begin{longtable}{@{}c>{\raggedright\arraybackslash}p{0.6\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}l@{}}
+\toprule
+\textbf{\#} & \textbf{Question to prepare} & \textbf{Chance} & \textbf{Where}\\
+\midrule\endhead
+1 & A class with a constructor and methods; inheritance (multilevel / multiple / hybrid) with \code{super()}; fix a \code{self} bug & \textcolor{warnc}{\textbf{Must}} & 8, 9\\
+2 & Stack: implement, trace pushes and pops with overflow/underflow; infix to postfix & \textcolor{warnc}{\textbf{Must}} & 14\\
+3 & Linked list: create, insert, delete, traverse, reverse, with diagrams & \textcolor{warnc}{\textbf{Must}} & 13\\
+4 & Output snippets (loop \code{else}, slicing, tuples, dictionaries, exceptions) & \textcolor{warnc}{\textbf{Must}} & 4, 5, 6\\
+5 & A scenario program (bill slabs, password rules, grade table) & \textcolor{warnc}{\textbf{Must}} & 4\\
+6 & Dictionary programs: frequency count, list of tuples to dict & \textcolor{warnc}{\textbf{Must}} & 6\\
+7 & Time complexity of code; compare the sorts and the searches & \textcolor{warnc}{\textbf{Must}} & 11, 12\\
+8 & File program: count a word/character, copy lines, with an exception & \textcolor{ideac!90!black}{\textbf{High}} & 4\\
+9 & Queue and circular queue: implement and trace & \textcolor{ideac!90!black}{\textbf{High}} & 15\\
+10 & Binary search tree: build, traverse, height; AVL rotations; heap & \textcolor{ideac!90!black}{\textbf{High}} & 16\\
+11 & Sorting passes (bubble, selection, insertion); binary search dry run & \textcolor{ideac!90!black}{\textbf{High}} & 12\\
+12 & Recursion programs: product of a list, ${}^{m}C_{n}$, Tower of Hanoi & \textcolor{ideac!90!black}{\textbf{High}} & 4\\
+13 & List versus tuple versus dictionary versus set & \textcolor{ideac!90!black}{\textbf{High}} & 6\\
+14 & Properties, decorators, \code{@staticmethod}, \code{@classmethod} & \textcolor{ideac!90!black}{\textbf{High}} & 10\\
+15 & Graphs: adjacency matrix and list; BFS and DFS & \textcolor{teal}{\textbf{Medium}} & 17\\
+16 & Regular expressions & \textcolor{teal}{\textbf{Medium}} & 7\\
+17 & Array insertion and deletion at a position; array versus linked list & \textcolor{teal}{\textbf{Medium}} & 12, 13\\
+18 & Hashing and collisions (how a dictionary works) & \textcolor{teal}{\textbf{Medium}} & 6\\
+19 & Class versus instance variables; public and private members; composition & \textcolor{teal}{\textbf{Medium}} & 8, 9\\
+20 & Garbage collection and reference counting & \textcolor{teal}{\textbf{Medium}} & 18\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{How to collect every mark}
+\begin{topic}{Data-structure operation questions (``trace the stack after each operation'')}{Unit 6, about 15 marks}
+Draw the structure \textbf{after every operation}, label it (``after push(30)''), mark \code{top}/\code{front}/\code{rear}/\code{head}, and write what a pop or dequeue \emph{returns}. Say ``overflow'' or ``underflow'' at the exact operation where it happens.
+\end{topic}
+\begin{topic}{Implement-a-structure questions (``write a class for a stack'')}{about 10 marks}
+A class with \code{\_\_init\_\_} and one method per operation, 2--4 lines each; handle the empty case; a short demo with its output; one line of Big-O per operation.
+\end{topic}
+\begin{topic}{OOP questions}{about 10 marks}
+Draw the class diagram (boxes and arrows), then the code, then the output. For an inheritance type, name it and draw it.
+\end{topic}
+\begin{topic}{Complexity questions}{about 5 marks}
+Count how many times the innermost statement runs as a function of $n$, then drop constants and smaller terms. Write the count, not only the answer.
+\end{topic}
+\begin{remember}Diagrams carry marks in Unit 6. A correct picture with a small code slip scores more than perfect code with no picture.\end{remember}

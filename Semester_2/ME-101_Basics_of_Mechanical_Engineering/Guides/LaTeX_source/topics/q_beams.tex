@@ -1,0 +1,469 @@
+% ===================== SOLVED PAST QUESTIONS: beams =====================
+\subsection{Solved past questions: beams}
+
+\begin{pyq}{Reactions of a beam with a point load, a UDL and a triangular load}{Mid Feb 2024 Q3 \textbullet\ 6 marks}
+A simply supported beam AB of 6 m span carries 4 kN at C (1 m from A), a UDL of 2 kN/m from C to D (1 m long), 4 kN at D, and a load that grows uniformly from 0 at E (3 m from A) to 2 kN/m at B. Find the support reactions $R_A$ and $R_B$.
+\tcblower
+\asked{Find the two support reactions $R_A$ and $R_B$. (We also draw the SFD and BMD, because the same beam can come with ``draw the diagrams''.)}
+\method{replace each distributed load by one equivalent point load, take moments about A to get $R_B$, then balance the vertical forces to get $R_A$.}
+\step{Replace the UDL from C to D by one force. Its size is load per metre times length, and it acts at the middle of CD.}
+\begin{calc}
+\text{size} &= 2\times1 = 2\kN\\
+\text{distance from A} &= 1+0.5 = 1.5\unit{m}
+\end{calc}
+\step{Replace the triangular load from E to B by one force. Its size is the area of the triangle. It acts one third of its length away from the heavy end B.}
+\begin{calc}
+\text{size} &= \tfrac12\times3\times2 = 3\kN\\
+\text{distance from A} &= 6-\tfrac33 = 5\unit{m}
+\end{calc}
+\step{Take moments about A, because $R_A$ passes through A and drops out. The loads turn the beam clockwise and $R_B$ turns it anticlockwise, so the two must be equal.}
+\begin{calc}
+6R_B &= 4(1)+2(1.5)+4(2)+3(5)\\
+6R_B &= 4+3+8+15\\
+6R_B &= 30\kNm\\
+R_B &= \dfrac{30}{6} = 5\kN
+\end{calc}
+\step{Balance the vertical forces: the two reactions together carry the whole load.}
+\begin{calc}
+\text{total load} &= 4+2+4+3 = 13\kN\\
+R_A &= 13-5 = 8\kN
+\end{calc}
+\step{Check with moments about B. This uses $R_A$ only, so it is an independent test.}
+\begin{calc}
+6R_A &= 4(5)+2(4.5)+4(4)+3(1)\\
+6R_A &= 20+9+16+3 = 48\\
+R_A &= \dfrac{48}{6} = 8\kN\quad\text{(correct)}
+\end{calc}
+\step{Walk along the beam from A and write the shear force after every load. An upward force adds, a downward force subtracts.}
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+just right of A & $0+8$ & $+8$\\
+just right of C (4 kN load) & $8-4$ & $+4$\\
+just left of D (UDL of 2 kN passed) & $4-2$ & $+2$\\
+just right of D (4 kN load) & $2-4$ & $-2$\\
+E (no load between D and E) & $-2$ & $-2$\\
+just left of B (triangle of 3 kN passed) & $-2-3$ & $-5$\\
+\end{rowtab}
+\step{Find the bending moment at each named point from the forces on its left.}
+\begin{rowtab}{Point}{Calculation}{Moment $M$ (kN\,m)}
+A & $\text{no distance}$ & $0$\\
+C & $8(1)$ & $8$\\
+D & $8(2)-4(1)-2(0.5)$ & $11$\\
+E & $8(3)-4(2)-2(1.5)-4(1)$ & $9$\\
+B & $\text{simple support}$ & $0$\\
+\end{rowtab}
+\step{The shear changes from $+2$ to $-2$ at D. The moment is largest where the shear changes sign, so $M_{\max}=M_D=11\kNm$.}
+\begin{center}\input{figs/beam_midfeb24.tex}\end{center}
+\ans{$R_A = 8\kN$ and $R_B = 5\kN$ (upward). Maximum bending moment $11\kNm$ at D.}
+\begin{traps}
+Putting the triangle's load at its middle (4.5 m) & A triangle's centroid is one third from the tall end: 5 m from A.\\
+Using $2\times3 = 6\kN$ for the triangle & That is a rectangle. The triangle is half of it: 3 kN.\\
+\end{traps}
+\tip{Write the equivalent loads in a small table (load, size, distance from A). The examiner can follow it, and you can check your sum.}
+\end{pyq}
+
+\begin{pyq}{SFD and BMD: UDL over part of the span and one point load}{Mid Feb 2025 Q3 \textbullet\ 6 marks}
+A beam of span 7 m carries a UDL of 2 kN/m over 4 m from the left support and a point load of 5 kN at 2 m from the right support. Draw the SF and BM diagrams.
+\tcblower
+\asked{Draw the shear force and bending moment diagrams, with the reactions and the position and value of the maximum moment.}
+\method{take moments about A for the reactions, walk from left to right for the shear, find where the shear is zero inside the UDL, then calculate the moments.}
+\step{Name the points: A (left support, $x=0$), C (end of the UDL, $x=4$ m), D (the 5 kN load, $x=5$ m) and B (right support, $x=7$ m).}
+\step{Replace the UDL by one force at its middle.}
+\begin{calc}
+\text{size} &= 2\times4 = 8\kN\\
+\text{distance from A} &= \tfrac42 = 2\unit{m}
+\end{calc}
+\step{Take moments about A, so that $R_A$ drops out.}
+\begin{calc}
+7R_B &= 8(2)+5(5)\\
+7R_B &= 16+25 = 41\\
+R_B &= \dfrac{41}{7} = 5.857\kN
+\end{calc}
+\step{Balance the vertical forces to get the other reaction.}
+\begin{calc}
+R_A &= (8+5)-5.857\\
+R_A &= 7.143\kN
+\end{calc}
+\step{Walk along the beam and write the shear at each point.}
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+just right of A & $0+7.143$ & $+7.143$\\
+C (all of the UDL passed) & $7.143-8$ & $-0.857$\\
+just left of D (no load on CD) & $-0.857$ & $-0.857$\\
+just right of D (5 kN load) & $-0.857-5$ & $-5.857$\\
+just left of B (no load on DB) & $-5.857$ & $-5.857$\\
+\end{rowtab}
+\step{The shear goes from $+$ to $-$ inside the UDL. At a distance $x$ from A it is $7.143-2x$. Put it equal to zero to find where the moment is largest.}
+\begin{calc}
+7.143-2x &= 0\\
+x &= \dfrac{7.143}{2} = 3.571\unit{m}
+\end{calc}
+\step{Calculate the moment at this section. Only the UDL to the left of it counts, and that part acts at half the distance.}
+\begin{calc}
+M_{\max} &= 7.143(3.571)-2(3.571)\left(\tfrac{3.571}{2}\right)\\
+M_{\max} &= 25.51-12.755\\
+M_{\max} &= 12.755\kNm
+\end{calc}
+\step{Calculate the moments at C and D for the diagram. For D the right side is quicker, because only $R_B$ acts there.}
+\begin{calc}
+M_C &= 7.143(4)-8(2) = 12.57\kNm\\
+M_D &= 5.857(2) = 11.71\kNm
+\end{calc}
+\begin{center}\input{figs/beam_midfeb25.tex}\end{center}
+\ans{$R_A = 7.14\kN$, $R_B = 5.86\kN$. Maximum bending moment $12.76\kNm$ at $3.57$ m from the left support.}
+\begin{traps}
+Saying the maximum is at C (12.57) & The SFD crosses zero at 3.571 m, before C. The true maximum is 12.755.\\
+Using the whole UDL (8 kN) when finding the moment at 3.571 m & Only $2\times3.571$ kN is to the left of that section.\\
+\end{traps}
+\tip{For the maximum inside a UDL: distance from the start of the UDL $=$ (shear at the start) $\div$ $w$. One line, full marks.}
+\end{pyq}
+
+\begin{pyq}{SFD and BMD: two point loads and a UDL in the middle}{Mid Feb 2026 Q3 \textbullet\ 5 marks}
+Simply supported beam AB, 6 m: 5 kN at C (1 m from A), UDL 2 kN/m from D to E (2 m to 4 m from A), 10 kN at F (5 m from A). Draw the BMD and SFD.
+\tcblower
+\asked{Draw the bending moment diagram and the shear force diagram, with all important values.}
+\method{find the reactions by moments, walk along the beam for the shear, find the zero-shear point, then calculate the moments.}
+\step{Replace the UDL from D to E by one force at its middle.}
+\begin{calc}
+\text{size} &= 2\times2 = 4\kN\\
+\text{distance from A} &= \tfrac{2+4}{2} = 3\unit{m}
+\end{calc}
+\step{Take moments about A, so that $R_A$ drops out.}
+\begin{calc}
+6R_B &= 5(1)+4(3)+10(5)\\
+6R_B &= 5+12+50 = 67\\
+R_B &= \dfrac{67}{6} = 11.167\kN
+\end{calc}
+\step{Balance the vertical forces.}
+\begin{calc}
+\text{total load} &= 5+4+10 = 19\kN\\
+R_A &= 19-11.167 = 7.833\kN
+\end{calc}
+\step{Walk along the beam and write the shear at each point.}
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+just right of A & $0+7.833$ & $+7.833$\\
+just right of C (5 kN load) & $7.833-5$ & $+2.833$\\
+D (no load on CD) & $+2.833$ & $+2.833$\\
+E (UDL of 4 kN passed) & $2.833-4$ & $-1.167$\\
+just right of F (10 kN load) & $-1.167-10$ & $-11.167$\\
+just left of B & $-11.167$ & $-11.167$\\
+\end{rowtab}
+\step{The shear changes sign inside the UDL. It falls by 2 kN in every metre, so divide the shear at D by 2 to find how far after D it is zero.}
+\begin{calc}
+\text{distance after D} &= \dfrac{2.833}{2} = 1.417\unit{m}\\
+x &= 2+1.417 = 3.417\unit{m}\text{ from A}
+\end{calc}
+\step{Calculate the moment at each named point.}
+\begin{rowtab}{Point}{Calculation}{Moment $M$ (kN\,m)}
+C & $7.833(1)$ & $7.833$\\
+D & $7.833(2)-5(1)$ & $10.667$\\
+E & $7.833(4)-5(3)-4(1)$ & $12.333$\\
+F (from the right) & $11.167(1)$ & $11.167$\\
+\end{rowtab}
+\step{Calculate the maximum moment. Start from $M_D$ and add the effect of the 1.417 m after D.}
+\begin{calc}
+M_{\max} &= 10.667+2.833(1.417)-2(1.417)\left(\tfrac{1.417}{2}\right)\\
+M_{\max} &= 10.667+4.014-2.008\\
+M_{\max} &= 12.67\kNm
+\end{calc}
+\begin{center}\input{figs/beam_midfeb26.tex}\end{center}
+\ans{$R_A = 7.83\kN$, $R_B = 11.17\kN$; $M_{\max} = 12.67\kNm$ at $3.42$ m from A.}
+\begin{traps}
+Stopping at $M_E = 12.33$ as the maximum & The shear crosses zero before E. Always look for the zero-shear point.\\
+\end{traps}
+\tip{Moments near the right end are quicker from the right side (only $R_B$ there), e.g. $M_F = R_B\times1$.}
+\end{pyq}
+
+\begin{pyq}{Cantilever with a point load at the free end and a UDL}{Mid Feb 2026 Q6 \textbullet\ 5 marks}
+A cantilever of length 4 m carries a point load of 20 kN at its free end and a UDL of 5 kN/m over the entire length. Draw the SFD and BMD, indicating the maximum bending moment and its location.
+\tcblower
+\asked{Draw the shear force and bending moment diagrams of the cantilever and state the value and the place of the maximum bending moment.}
+\method{measure $x$ from the free end and use only the loads between the free end and the section. Then the wall reactions are not needed.}
+\step{Take a section at distance $x$ from the free end B. The loads between B and the section are the 20 kN force and the part of the UDL on the length $x$.}
+\begin{calc}
+\text{UDL on length } x &= 5x\kN
+\end{calc}
+\step{The shear force is the sum of these two loads. It is a straight line in $x$.}
+\begin{calc}
+V &= 20+5x
+\end{calc}
+\step{Put in the two ends.}
+\begin{calc}
+V(0) &= 20+5(0) = 20\kN\quad\text{(free end)}\\
+V(4) &= 20+5(4) = 40\kN\quad\text{(fixed end)}
+\end{calc}
+\step{Take moments of the same two loads about the section. The 20 kN force has the arm $x$. The UDL part acts at its middle, so its arm is $x/2$. The beam hogs, so the sign is negative.}
+\begin{calc}
+M &= -\left(20x+5x\times\tfrac x2\right)\\
+M &= -(20x+2.5x^2)
+\end{calc}
+\step{Put in three values of $x$ to draw the curve (a parabola).}
+\begin{rowtab}{$x$ from the free end}{Calculation}{Moment $M$ (kN\,m)}
+0 (free end) & $0$ & $0$\\
+2 m & $-(20(2)+2.5(2)^2)=-(40+10)$ & $-50$\\
+4 m (fixed end) & $-(20(4)+2.5(4)^2)=-(80+40)$ & $-120$\\
+\end{rowtab}
+\step{Both parts of $M$ grow with $x$. So the largest moment is at the wall, at the greatest distance from the free end.}
+\begin{center}\input{figs/beam_midfeb26cant.tex}\end{center}
+\ans{Shear: 20 kN at the free end to 40 kN at the fixed end. Maximum bending moment $120\kNm$ (hogging) at the fixed end A.}
+\begin{traps}
+Writing $M_{\max} = wL^2/8$ & That is for a simply supported beam. A cantilever with UDL has $wL^2/2$ at the wall.\\
+Putting the maximum at mid-length & In a cantilever the moment always grows towards the fixed end.\\
+\end{traps}
+\tip{Write the general expressions $V(x)$ and $M(x)$ first; examiners give a mark for them even if a number slips.}
+\end{pyq}
+
+\begin{pyq}{SFD and BMD: UDL on the right part with a point load inside it}{End May 2024 Q5 \textbullet\ 6 marks}
+Simply supported beam AD: AB = 2.5 m (unloaded), BC = 1 m, CD = 1 m. A UDL of 10 kN/m acts from B to D and a 12 kN load acts at C. Draw the SFD and BMD.
+\tcblower
+\asked{Draw the shear force and bending moment diagrams with values, and find the maximum bending moment.}
+\method{find the reactions by moments, walk along the beam for the shear, find the zero-shear point, then calculate the moments.}
+\step{Replace the UDL from B to D by one force at its middle.}
+\begin{calc}
+\text{size} &= 10\times2 = 20\kN\\
+\text{distance from A} &= 2.5+1 = 3.5\unit{m}
+\end{calc}
+\step{Take moments about A. The 12 kN load is also at 3.5 m.}
+\begin{calc}
+4.5R_D &= 20(3.5)+12(3.5)\\
+4.5R_D &= 70+42 = 112\\
+R_D &= \dfrac{112}{4.5} = 24.889\kN
+\end{calc}
+\step{Balance the vertical forces.}
+\begin{calc}
+R_A &= (20+12)-24.889\\
+R_A &= 7.111\kN
+\end{calc}
+\step{Walk along the beam and write the shear at each point.}
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+just right of A & $0+7.111$ & $+7.111$\\
+B (no load on AB) & $+7.111$ & $+7.111$\\
+just left of C (1 m of UDL passed) & $7.111-10(1)$ & $-2.889$\\
+just right of C (12 kN load) & $-2.889-12$ & $-14.889$\\
+just left of D (1 m of UDL passed) & $-14.889-10(1)$ & $-24.889$\\
+\end{rowtab}
+\step{The shear changes sign between B and C. It falls by 10 kN in every metre.}
+\begin{calc}
+\text{distance after B} &= \dfrac{7.111}{10} = 0.711\unit{m}\\
+x &= 2.5+0.711 = 3.211\unit{m}\text{ from A}
+\end{calc}
+\step{Calculate the moments at B and C.}
+\begin{calc}
+M_B &= 7.111(2.5) = 17.78\kNm\\
+M_C &= 7.111(3.5)-10(1)(0.5) = 19.89\kNm
+\end{calc}
+\step{Calculate the maximum moment. Start from $M_B$ and add the effect of the 0.711 m after B.}
+\begin{calc}
+M_{\max} &= 17.778+7.111(0.711)-10(0.711)\left(\tfrac{0.711}{2}\right)\\
+M_{\max} &= 17.778+5.056-2.528\\
+M_{\max} &= 20.31\kNm
+\end{calc}
+\begin{center}\input{figs/beam_endmay24.tex}\end{center}
+\ans{$R_A = 7.11\kN$, $R_D = 24.89\kN$; $M_{\max} = 20.31\kNm$ at $3.21$ m from A (just before the 12 kN load).}
+\begin{traps}
+Assuming the maximum is under the 12 kN load & The shear became negative 0.29 m before C, so the peak is at 3.211 m.\\
+\end{traps}
+\tip{When a beam has a long unloaded part, the BMD there is a straight line from 0 to $M_B$. Draw it with a ruler.}
+\end{pyq}
+
+\begin{pyq}{SFD and BMD: two UDLs and two point loads}{End Dec 2024 Q5(ii) \textbullet\ 5 marks}
+A simply supported beam of 7 m: 2 kN/m from A to C (3 m), 3 kN at C, 1 kN/m from C to D (2 m), 5 kN at D, D to B (2 m) unloaded. Draw the SFD and BMD.
+\tcblower
+\asked{Draw the shear force and bending moment diagrams of the beam with their values.}
+\method{find the reactions, walk along the beam for the shear, and look for the place where the shear changes sign. The moment is largest there.}
+\step{Replace each UDL by one force at its middle.}
+\begin{rowtab}{UDL}{Size (kN)}{Distance from A (m)}
+A to C & $2\times3=6$ & $1.5$\\
+C to D & $1\times2=2$ & $3+1=4$\\
+\end{rowtab}
+\step{Take moments about A.}
+\begin{calc}
+7R_B &= 6(1.5)+3(3)+2(4)+5(5)\\
+7R_B &= 9+9+8+25 = 51\\
+R_B &= \dfrac{51}{7} = 7.286\kN
+\end{calc}
+\step{Balance the vertical forces.}
+\begin{calc}
+\text{total load} &= 6+3+2+5 = 16\kN\\
+R_A &= 16-7.286 = 8.714\kN
+\end{calc}
+\step{Walk along the beam and write the shear at each point.}
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+just right of A & $0+8.714$ & $+8.714$\\
+just left of C (6 kN of UDL passed) & $8.714-6$ & $+2.714$\\
+just right of C (3 kN load) & $2.714-3$ & $-0.286$\\
+just left of D (2 kN of UDL passed) & $-0.286-2$ & $-2.286$\\
+just right of D (5 kN load) & $-2.286-5$ & $-7.286$\\
+just left of B (no load on DB) & $-7.286$ & $-7.286$\\
+\end{rowtab}
+\step{The shear jumps from $+2.714$ to $-0.286$ exactly at C. So the maximum moment is at C.}
+\step{Calculate the moments. For D use the right side, where only $R_B$ acts.}
+\begin{calc}
+M_C &= 8.714(3)-6(1.5) = 17.14\kNm\\
+M_D &= 7.286(2) = 14.57\kNm
+\end{calc}
+\begin{center}\input{figs/beam_enddec24.tex}\end{center}
+\ans{$R_A = 8.71\kN$, $R_B = 7.29\kN$; $M_{\max} = 17.14\kNm$ at C (3 m from A).}
+\begin{traps}
+Looking for a zero inside the 2 kN/m UDL & The shear is still $+2.714$ at the end of that UDL; it crosses zero only at the 3 kN load.\\
+\end{traps}
+\tip{The sign change can happen at a point load. Then the maximum moment is at that load.}
+\end{pyq}
+
+\begin{pyq}{Full shear-force table and BMD for a 10 m beam}{End May 2025 Q5 \textbullet\ 8 marks}
+Simply supported beam AB, 10 m: UDL 1.2 kN/m from A to D (5 m); 1 kN at C (2 m); 5 kN at D (5 m); 4 kN at E (6 m); 3 kN at F (8 m); UDL 2 kN/m from E to B (4 m). Find (a) reactions, (b) shear just left and right of every point, (c) moments at all points, (d) draw the diagrams.
+\tcblower
+\asked{Find (a) the reactions, (b) the shear just to the left and right of every point, (c) the moments at all points, and (d) draw the two diagrams.}
+\method{list the equivalent loads, take moments about A, then make one table for the shear and one for the moments.}
+\step{Replace each UDL by one force at its middle.}
+\begin{rowtab}{UDL}{Size (kN)}{Distance from A (m)}
+A to D & $1.2\times5=6$ & $2.5$\\
+E to B & $2\times4=8$ & $6+2=8$\\
+\end{rowtab}
+\step{Take moments about A.}
+\begin{calc}
+10R_B &= 6(2.5)+1(2)+5(5)+4(6)+3(8)+8(8)\\
+10R_B &= 15+2+25+24+24+64 = 154\\
+R_B &= \dfrac{154}{10} = 15.4\kN
+\end{calc}
+\step{Balance the vertical forces.}
+\begin{calc}
+\text{total load} &= 6+1+5+4+3+8 = 27\kN\\
+R_A &= 27-15.4 = 11.6\kN
+\end{calc}
+\step{Make the shear table (kN). Along a UDL the shear falls by $w$ in every metre. At a point load it drops by the load.}
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Point & Just left & Just right\\
+\midrule
+A ($x=0$) & -- & $+11.6$\\
+C ($x=2$) & $11.6 - 1.2(2) = +9.2$ & $9.2-1 = +8.2$\\
+D ($x=5$) & $8.2 - 1.2(3) = +4.6$ & $4.6 - 5 = -0.4$\\
+E ($x=6$) & $-0.4$ (no load on DE) & $-0.4-4 = -4.4$\\
+F ($x=8$) & $-4.4 - 2(2) = -8.4$ & $-8.4-3 = -11.4$\\
+B ($x=10$) & $-11.4 - 2(2) = -15.4$ & $0$ (after adding $R_B$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\step{Make the moment table. Use the forces on the left of each point; for F use the right side, because fewer forces act there.}
+\begin{rowtab}{Point}{Calculation}{Moment $M$ (kN\,m)}
+A & $\text{simple support}$ & $0$\\
+C & $11.6(2)-1.2(2)(1)$ & $20.8$\\
+D & $11.6(5)-6(2.5)-1(3)$ & $40$\\
+E & $11.6(6)-6(3.5)-1(4)-5(1)$ & $39.6$\\
+F (from the right) & $15.4(2)-2(2)(1)$ & $26.8$\\
+B & $\text{simple support}$ & $0$\\
+\end{rowtab}
+\step{The shear changes from $+4.6$ to $-0.4$ at D, so the maximum moment is $40\kNm$ at D.}
+\begin{center}\input{figs/beam_endmay25.tex}\end{center}
+\ans{$R_A = 11.6\kN$, $R_B = 15.4\kN$. Shear values as in the table. $M_C = 20.8$, $M_D = 40$ (maximum), $M_E = 39.6$, $M_F = 26.8\kNm$.}
+\begin{traps}
+Forgetting the 1 kN load at C because it sits on the UDL & Every load counts; it makes the 1 kN step in the SFD at C.\\
+Taking moments from the left at F & Correct but long (six terms). From the right only $R_B$ and 4 kN of UDL act.\\
+\end{traps}
+\tip{Your reactions can be checked: the answer-sheet margin of this paper had $11.6$ and $15.4$ written on it.}
+\end{pyq}
+
+\begin{pyq}{SFD and BMD: 50 kN, 40 kN and a UDL between them}{End Dec 2025 Q5(b) \textbullet\ 5 marks}
+Simply supported beam AB, 10 m: 50 kN at C (2 m from A), UDL 10 kN/m from C to D (4 m), 40 kN at D (6 m from A). Draw the SF and BM diagrams.
+\tcblower
+\asked{Draw the shear force and bending moment diagrams and find the maximum bending moment.}
+\method{find the reactions, walk along the beam for the shear, find the zero-shear point inside the UDL, then calculate the moments.}
+\step{Replace the UDL from C to D by one force at its middle.}
+\begin{calc}
+\text{size} &= 10\times4 = 40\kN\\
+\text{distance from A} &= \tfrac{2+6}{2} = 4\unit{m}
+\end{calc}
+\step{Take moments about A.}
+\begin{calc}
+10R_B &= 50(2)+40(4)+40(6)\\
+10R_B &= 100+160+240 = 500\\
+R_B &= \dfrac{500}{10} = 50\kN
+\end{calc}
+\step{Balance the vertical forces.}
+\begin{calc}
+\text{total load} &= 50+40+40 = 130\kN\\
+R_A &= 130-50 = 80\kN
+\end{calc}
+\step{Walk along the beam and write the shear at each point.}
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+just right of A & $0+80$ & $+80$\\
+just right of C (50 kN load) & $80-50$ & $+30$\\
+just left of D (40 kN of UDL passed) & $30-40$ & $-10$\\
+just right of D (40 kN load) & $-10-40$ & $-50$\\
+just left of B & $-50$ & $-50$\\
+\end{rowtab}
+\step{The shear changes sign inside the UDL. It falls by 10 kN in every metre.}
+\begin{calc}
+\text{distance after C} &= \dfrac{30}{10} = 3\unit{m}\\
+x &= 2+3 = 5\unit{m}\text{ from A}
+\end{calc}
+\step{Calculate the moment at each named point.}
+\begin{calc}
+M_C &= 80(2) = 160\kNm\\
+M_D &= 50(4) = 200\kNm\quad\text{(from the right)}
+\end{calc}
+\step{Calculate the maximum moment at $x=5$ m. To its left act $R_A$, the 50 kN load and 3 m of the UDL.}
+\begin{calc}
+M_{\max} &= 80(5)-50(3)-10(3)(1.5)\\
+M_{\max} &= 400-150-45\\
+M_{\max} &= 205\kNm
+\end{calc}
+\begin{center}\input{figs/beam_enddec25.tex}\end{center}
+\ans{$R_A = 80\kN$, $R_B = 50\kN$; $M_{\max} = 205\kNm$ at the middle of the beam ($x=5$ m).}
+\begin{traps}
+Reporting $M_D = 200$ as the maximum & The zero of the SFD is at 5 m, and $M=205$ there.\\
+\end{traps}
+\tip{Draw the SFD first, find where it crosses zero, then the BMD. The maximum of the BMD must sit exactly above that crossing.}
+\end{pyq}
+
+\begin{pyq}{SFD and BMD: UDL on the left part and one point load}{End Dec 2023, page 2 (known only from the older guide)}
+A simply supported beam of span 10 m carries a UDL of 20 kN/m over the first 4 m from A and a point load of 10 kN at 8 m from A. Draw the SFD and BMD and find the maximum bending moment.
+\tcblower
+\asked{Draw the shear force and bending moment diagrams and find the maximum bending moment.}
+\method{find the reactions, walk along the beam for the shear, find the zero-shear point, then calculate the moments. Call the end of the UDL C ($x=4$ m) and the point load D ($x=8$ m).}
+\step{Replace the UDL by one force at its middle.}
+\begin{calc}
+\text{size} &= 20\times4 = 80\kN\\
+\text{distance from A} &= \tfrac42 = 2\unit{m}
+\end{calc}
+\step{Take moments about A.}
+\begin{calc}
+10R_B &= 80(2)+10(8)\\
+10R_B &= 160+80 = 240\\
+R_B &= \dfrac{240}{10} = 24\kN
+\end{calc}
+\step{Balance the vertical forces.}
+\begin{calc}
+R_A &= (80+10)-24\\
+R_A &= 66\kN
+\end{calc}
+\step{Walk along the beam and write the shear at each point.}
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+just right of A & $0+66$ & $+66$\\
+C (80 kN of UDL passed) & $66-80$ & $-14$\\
+just left of D (no load on CD) & $-14$ & $-14$\\
+just right of D (10 kN load) & $-14-10$ & $-24$\\
+just left of B & $-24$ & $-24$\\
+\end{rowtab}
+\step{The shear changes sign inside the UDL. It falls by 20 kN in every metre.}
+\begin{calc}
+x &= \dfrac{66}{20} = 3.3\unit{m}\text{ from A}
+\end{calc}
+\step{Calculate the maximum moment there. The 3.3 m of UDL on the left acts at half of 3.3 m.}
+\begin{calc}
+M_{\max} &= 66(3.3)-20(3.3)\left(\tfrac{3.3}{2}\right)\\
+M_{\max} &= 217.8-108.9\\
+M_{\max} &= 108.9\kNm
+\end{calc}
+\step{Calculate the moments at C and D for the diagram.}
+\begin{calc}
+M_C &= 66(4)-80(2) = 104\kNm\\
+M_D &= 24(2) = 48\kNm\quad\text{(from the right)}
+\end{calc}
+\begin{center}\input{figs/beam_enddec23.tex}\end{center}
+\ans{$R_A=66$ kN, $R_B=24$ kN; $M_{max}=108.9\kNm$ at 3.3 m from A.}
+\begin{traps}
+Placing the 80 kN at 4 m & A UDL acts at its middle: 2 m from A.\\
+\end{traps}
+\tip{Page 2 of the December 2023 scan is missing. The data come from the older guide in this folder, so treat this as a practice question.}
+\end{pyq}

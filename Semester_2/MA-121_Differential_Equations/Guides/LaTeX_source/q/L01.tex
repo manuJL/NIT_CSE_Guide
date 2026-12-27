@@ -1,0 +1,29 @@
+\begin{pyq}{L01}{Laplace transform of $e^{at}$ from the definition}{Mid 2025 Q1(e), 1 mark}
+\question{Find the Laplace transform of $f(t)=e^{at}$.}
+
+\what{use the definition $F(s)=\int_0^\infty e^{-st}f(t)\dd t$ on the simplest exponential.}
+
+\method{Put $f$ into the definition $\;\to\;$ combine the two exponentials into one $\;\to\;$ integrate $\;\to\;$ put in the limits $0$ and $\infty$.}
+
+\step{Write the definition with $f(t)=e^{at}$:
+\[\Lap\{e^{at}\}=\int_0^\infty e^{-st}\,e^{at}\dd t .\]}
+
+\step{Combine the exponentials. Powers add when we multiply, so $e^{-st}e^{at}=e^{-(s-a)t}$:
+\[\Lap\{e^{at}\}=\int_0^\infty e^{-(s-a)t}\dd t .\]}
+
+\step{Integrate. The integral of $e^{-kt}$ is $-\dfrac{e^{-kt}}{k}$, here with $k=s-a$:
+\[\Lap\{e^{at}\}=\left[-\frac{e^{-(s-a)t}}{s-a}\right]_0^\infty .\]}
+
+\step{Put in the limits. When $s>a$ the number $s-a$ is positive, so $e^{-(s-a)t}\to 0$ as $t\to\infty$. At $t=0$ the bracket is $-\dfrac{1}{s-a}$. Upper value minus lower value:
+\[0-\Big(-\frac{1}{s-a}\Big)=\frac{1}{s-a}. \]}
+
+\ans{$\Lap\{e^{at}\}=\dfrac{1}{s-a}$, \ valid for $s>a$.}
+
+\verify{put $a=0$: we get $\Lap\{1\}=\dfrac1s$, which is the known result. (SymPy agrees.)}
+
+\traps{
+Writing $\dfrac{1}{s+a}$ & Sign slip: $e^{-st}e^{at}=e^{-(s-a)t}$, so the answer has $s-a$.\\
+Leaving out ``$s>a$'' & The term at $\infty$ vanishes only when $s-a>0$.\\
+}
+\tip{even for 1 mark, show the integral line. The question means ``from the definition''.}
+\end{pyq}

@@ -1,0 +1,54 @@
+\bookpart{3}{Practice and revision}
+{\renewcommand{\needspace}[1]{}\section{Practice list}}
+The Hamirpur papers contain only few questions that are not solved in this book. Numbers 1 to 8 are real. Numbers 9 to 14 are \textbf{our own questions} for the new units. Files: \cc{Previous\_Year\_Papers\_Web/}\cc{NIT\_Hamirpur/Sem\_4/}\cc{CS-243\_Simulation\_and\_Modelling/}.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.6cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}\toprule
+ & \textbf{Question} & \textbf{Source}\\\midrule\endhead\bottomrule\endfoot
+1 & Negative binomial distribution with a C program (5) & CSD-311\_End\_Dec\_2014, Q5\\
+2 & Erlang distribution with graph (5) & CSD-311\_End\_Dec\_2014, Q8(ii)\\
+3 & Diagram of the verification of a model (2) & CSD-311\_Supp\_Dec\_2014, Q1(E)\\
+4 & Notes: network of queues; optimization via simulation (5) & CSD-311\_Supp\_Dec\_2014, Q9\\
+5 & Correlation of advertising (10, 12, \dots, 28) and sales (20, 30, 37, 50, 56, 78, 89, 100, 120, 110); test it with $t=2.306$ (10) & CSD-311\_End\_Dec\_2019, Q4\\
+6 & Which technique for COVID-19 parameters? For a tsunami? (4) & CSD-311\_End\_Dec\_2020, Q1(i), (v)\\
+7 & Which test for normality is recommended for more than 2000 data? (2) & CSD-311\_End\_Dec\_2020, Q1(iii)\\
+8 & Arrival and service distributions of a shop, with rates (2) & CSD-311\_End\_Dec\_2020, Q1(iv)\\
+9 & A population of 100 grows by 10\% a year. Euler steps of one year: value after 3 years? Exact value of $100e^{0.3}$? & our own, Unit 1\\
+10 & Event graph of the inventory model & our own, Unit 3\\
+11 & Is the period full for $a=5$, $c=3$, $m=16$? Six numbers from seed 7 & our own, Unit 4\\
+12 & Telephone system with $a=1$ and 2 lines: lost calls? & our own, Unit 5\\
+13 & Change queue.cpp to two servers & our own, Unit 5\\
+14 & Change os.cpp to round robin with 2 units & our own, Unit 6\\
+\end{longtable}}
+\textbf{Answers.} 5: $r=\frac{1894}{\sqrt{330\cdot11200}}=0.985$; $t=16.2>2.306$: significant. 6: stochastic (Monte Carlo) simulation of an infection model; for the tsunami a continuous simulation of the water equations, with the ten steps of Unit 1. 7: Kolmogorov--Smirnov. 8: Poisson arrivals, $P(n)=\frac{(\lambda t)^ne^{-\lambda t}}{n!}$; exponential service with mean $1/\mu$. 9: 133.1; 135.0. 11: yes; 6, 1, 8, 11, 10, 5. 12: $B(1)=0.5$, $B(2)=0.2$.\\
+We leave out Q1(ii) of 2020 (knight's tour): the usual method is a search with backtracking, and it is not clear which ``simulation technique'' the paper wants.
+
+\section{Summary on one page}
+\begin{multicols}{2}\small
+\textbf{Unit 1.} System, entity, state, event. Static or dynamic, deterministic or stochastic, discrete or continuous. Euler: new $=$ old $+\Delta t\cdot$ rate. Verification: program right? Validation: model right?
+
+\textbf{Unit 2.} Exponential: times between arrivals. Poisson: number of arrivals. Inverse transform. Monte Carlo: many samples, error $1/\sqrt n$.
+
+\textbf{Unit 3.} Start $=\max$(arrival, end before). Wait $=$ start $-$ arrival. Two events: arrival, departure. Little: $L=\lambda w$.
+
+\textbf{Unit 4.} Mid-square, congruential, additive. Tests: K--S (sort, two differences, maximum), chi-square ($E\ge5$), poker, runs. Larger than the table: reject.
+
+\textbf{Unit 5.} FEL, clock jumps. Each arrival plans the next one. Seize, delay, release. Telephone: lost calls.
+
+\textbf{Unit 6.} Delayed call $=$ event notice. Priority queue. Counters, utilization, occupancy, histogram, transit time. GPSS, MATLAB, ns-3.
+\end{multicols}
+\needspace{16\baselineskip}
+\section{Formula sheet}
+\begin{tabularx}{\linewidth}{@{}p{4.9cm}X@{}}\toprule
+\textbf{Item} & \textbf{Formula}\\\midrule
+Exponential variate & $x=-\text{mean}\cdot\ln(1-R)$\\
+Normal variate & $\sqrt{-2\ln R_1}\cos(2\pi R_2)$, then $\mu+\sigma Z$\\
+Congruential; additive & $(aX+c)\bmod m$; \ $(r_i+r_{i+1})\bmod m$\\
+K--S & $D=\max\{i/N-Y_i,\ Y_i-(i-1)/N\}$\\
+Chi-square & $\sum(O-E)^2/E$, \ $k-1-s$ degrees of freedom\\
+Runs up and down & $\mu=(2N-1)/3$; \ $\sigma^2=(16N-29)/90$\\
+M/M/1 & $\rho=\lambda/\mu$; \ $L=\rho/(1-\rho)$; \ $w=1/(\mu-\lambda)$; \ $w_Q=\rho/(\mu-\lambda)$\\
+EOQ & $\sqrt{2KD/h}$\\
+Erlang B & $B(c)=aB(c-1)/(c+aB(c-1))$\\
+Kruskal--Wallis & $\frac{12}{N(N+1)}\sum R_j^2/n_j-3(N+1)$\\
+Mann--Whitney & $U=R_1-n_1(n_1+1)/2$; \ mean $n_1n_2/2$; \ variance $n_1n_2(n_1+n_2+1)/12$\\
+Confidence interval & $\bar Y\pm t\,S/\sqrt n$\\\bottomrule
+\end{tabularx}

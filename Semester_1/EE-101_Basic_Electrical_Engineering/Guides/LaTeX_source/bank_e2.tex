@@ -1,0 +1,241 @@
+%% e_dec25_3
+\begin{qbox}{Power and capacitor current from phasors}{End Dec 2025 Q3, 5 marks}
+\asked{A source $1\angle0^\circ$ V feeds an R--L branch in parallel with a capacitor. The source current is $\sqrt2\angle45^\circ$ A and the R--L current is $\sqrt2\angle-45^\circ$ A. Find the power used by $R$ and the capacitor current.}
+\begin{cir}\draw (0,0) to[sV,l={$1\angle0^\circ$ V},i>^=$I_s$] (0,2.6)--(5.4,2.6) to[C,l=$C$,i>_=$I_C$] (5.4,0)--(0,0); \draw (2.8,2.6) to[R,l=$R$,i>_=$I_{RL}$] (2.8,1.3) to[L,l=$L$] (2.8,0);\end{cir}
+\step{Rectangular forms: $\phas I_s=1+j1$ A and $\phas I_{RL}=1-j1$ A.\mk{1}}
+\step{KCL: $\phas I_C=\phas I_s-\phas I_{RL}=j2=2\angle90^\circ$ A.\mk{1.5}}
+\step{Only $R$ uses power, so take it from the source: $P=VI_s\cos45^\circ=1\times\sqrt2\times0.707=1$ W.\mk{1.5}}
+\step{Check: $\phas Z_{RL}=\dfrac{1}{1-j1}=0.5+j0.5$, so $R=0.5$\ohm\ and $P=I_{RL}^2R=2\times0.5=1$ W.\mk{1}}
+\ans{$P_R=1$ W; $\phas I_C=2\angle90^\circ$ A (it leads the voltage by $90^\circ$).}
+\traps{Subtracting the lengths $\sqrt2-\sqrt2=0$ & the currents are $90^\circ$ apart; subtract the parts}
+\end{qbox}
+%% e_may26_3
+\begin{qbox}{Average and rms of a stepped wave}{End May 2026 Q3, 5 marks}
+\asked{Find the average and rms values of the current.}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[wav,width=11cm,height=4.8cm,xlabel={$t$ (s)},ylabel={$i$ (mA)},xmin=0,xmax=12,ymin=-52,ymax=55,xtick={3,5,7,8,11},ytick={-40,-20,40}]\addplot coordinates{(0,0)(3,40)(3,-20)(5,-20)(5,-40)(7,-40)(7,0)(8,0)(11,40)(11,-20)(11.7,-20)};\end{axis}\end{tikzpicture}\end{fig}
+\step{The whole pattern, with the flat zero part, repeats every $T=8$ s.\mk{0.5}}
+\step{Areas: ramp $\frac12\times3\times40=60$; steps $-20\times2=-40$ and $-40\times2=-80$.\mk{1}}
+\step{$I_{av}=\dfrac{60-40-80}{8}=-7.5$ mA.\mk{1}}
+\step{Areas of the square: $\frac13\times40^2\times3=1600$; $20^2\times2=800$; $40^2\times2=3200$.\mk{1.5}}
+\step{$I_{rms}=\sqrt{\dfrac{5600}{8}}=\sqrt{700}=26.46$ mA.\mk{1}}
+\ans{$I_{av}=-7.5$ mA, $I_{rms}=26.5$ mA.}
+\traps{Taking $T=7$ s & the zero second belongs to the pattern}
+\end{qbox}
+%% e_may26_4
+\begin{qbox}{Series RLC circuit: power and power factor}{End May 2026 Q4, 5 marks}
+\asked{10\ohm, 0.1 H and 100 $\mu$F are in series on 230 V, 50 Hz. Find the power and the power factor.}
+\step{$X_L=2\pi\times50\times0.1=31.42$\ohm.\mk{0.5}}
+\step{$X_C=\dfrac{1}{2\pi\times50\times100\times10^{-6}}=31.83$\ohm.\mk{0.5}}
+\step{$X=31.42-31.83=-0.415$\ohm\ (capacitive).\mk{0.5}}
+\step{$Z=\sqrt{10^2+0.415^2}=10.01$\ohm.\mk{0.5}}
+\step{$I=\dfrac{230}{10.01}=22.98$ A.\mk{1}}
+\step{$P=22.98^2\times10=5281$ W.\mk{1}}
+\step{Power factor $=\dfrac{10}{10.01}=0.999$ leading.\mk{1}}
+\ans{$P=5.28$ kW, power factor 0.999 leading. The circuit is almost at resonance.}
+\traps{Saying lagging because there is a coil & compare: $X_C>X_L$ means leading}
+\end{qbox}
+%% e_may26_5
+\begin{qbox}{Parallel RLC: Q-factor and impedance at resonance}{End May 2026 Q5, 5 marks}
+\asked{40\ohm, 50 mH and 20 $\mu$F are in parallel on 120 V. Find the Q-factor and the impedance at resonance.}
+\step{$\omega_0=\dfrac{1}{\sqrt{0.05\times20\times10^{-6}}}=1000$ rad/s ($f_0=159.2$ Hz).\mk{1.5}}
+\step{For a \emph{parallel} circuit $Q=\dfrac{R}{\omega_0L}=\dfrac{40}{50}=0.8$.\mk{1.5}}
+\step{At resonance the coil and capacitor currents cancel, so $Z=R=40$\ohm.\mk{1}}
+\step{Supply current $=\dfrac{120}{40}=3$ A.\mk{1}}
+\ans{$Q=0.8$; $Z=40$\ohm\ (largest value); 3 A.}
+\traps{Using the series formula $\omega_0L/R=1.25$ & in a parallel circuit the fraction is upside down}
+\end{qbox}
+%% e_p1_2b
+\begin{qbox}{Series resonance: all quantities}{End (undated) Q2b, 3 marks}
+\asked{$R=100$\ohm, $L=0.25$ H, $C=50\,\mu$F on 200 V. Find the resonant frequency, current, power, Q-factor and bandwidth.}
+\step{$f_0=\dfrac{1}{2\pi\sqrt{0.25\times50\times10^{-6}}}=45.02$ Hz.\mk{0.75}}
+\step{$I_0=\dfrac{200}{100}=2$ A, and $P=2^2\times100=400$ W.\mk{0.75}}
+\step{$Q=\dfrac{1}{100}\sqrt{\dfrac{0.25}{50\times10^{-6}}}=0.707$.\mk{0.75}}
+\step{BW $=\dfrac{100}{2\pi\times0.25}=63.7$ Hz.\mk{0.75}}
+\ans{45.0 Hz, 2 A, 400 W, 0.707, 63.7 Hz.}
+\end{qbox}
+%% e_mar21_2a
+\begin{qbox}{Two impedances in parallel}{End Mar 2021 Q2A, 6 marks}
+\asked{$12+j15$\ohm\ and $8-j4$\ohm\ are in parallel on 230 V, 50 Hz. Find each current, the total current, the powers and the power factors.}
+\step{$\phas Z_1=19.21\angle51.34^\circ$\ohm\ and $\phas Z_2=8.944\angle-26.57^\circ$\ohm.\mk{1}}
+\step{$\phas I_1=\dfrac{230}{\phas Z_1}=11.97\angle-51.34^\circ=7.48-j9.35$ A.\mk{1}}
+\step{$\phas I_2=\dfrac{230}{\phas Z_2}=25.72\angle26.57^\circ=23.0+j11.5$ A.\mk{1}}
+\step{$\phas I=30.48+j2.15=30.56\angle4.04^\circ$ A.\mk{1}}
+\step{$P_1=11.97^2\times12=1720$ W and $P_2=25.72^2\times8=5290$ W; total 7010 W.\mk{1}}
+\step{Power factors: 0.625 lagging, 0.894 leading, overall $\cos4.04^\circ=0.998$ leading.\mk{1}}
+\ans{11.97 A, 25.72 A, 30.56 A; 7010 W; overall power factor 0.998 leading.}
+\end{qbox}
+%% e_jul21_2b
+\begin{qbox}{Tank circuit}{End Jul 2021 Q2b, 3 marks}
+\asked{A coil of 0.05 H and 5\ohm\ is in parallel with 0.1 $\mu$F. Find the resonant frequency, the impedance at resonance and the Q-factor.}
+\step{$f_0=\dfrac{1}{2\pi}\sqrt{\dfrac{1}{LC}-\dfrac{R^2}{L^2}}=\dfrac{1}{2\pi}\sqrt{2\times10^8-10^4}=2251$ Hz.\mk{1}}
+\step{$Z=\dfrac{L}{CR}=\dfrac{0.05}{0.1\times10^{-6}\times5}=100$ k\ohm.\mk{1}}
+\step{$Q=\dfrac{\omega_0L}{R}=\dfrac{14\,142\times0.05}{5}=141.4$.\mk{1}}
+\ans{2251 Hz, 100 k\ohm, 141.4.}
+\end{qbox}
+%% e_feb23_2a
+\begin{qbox}{Q-factor when L is doubled}{End Feb 2023 Q2a, 5 marks}
+\asked{A series circuit has 80 $\mu$H, 2000 pF and 50\ohm, and resonates near 400 kHz. (i) Find $Q$. (ii) $L$ is doubled: what $C$ keeps the same frequency? (iii) Find the new $Q$.}
+\step{(i) $\sqrt{\dfrac LC}=\sqrt{\dfrac{80\times10^{-6}}{2000\times10^{-12}}}=200$\ohm, so $Q=\dfrac{200}{50}=4$.\mk{2}}
+\step{(ii) The same $f_0$ needs the same product $LC$. So $C'=\dfrac{2000}{2}=1000$ pF.\mk{1.5}}
+\step{(iii) $\sqrt{\dfrac{160\times10^{-6}}{1000\times10^{-12}}}=400$\ohm, so $Q'=\dfrac{400}{50}=8$.\mk{1.5}}
+\ans{$Q=4$; $C'=1000$ pF; $Q'=8$.}
+\end{qbox}
+%% e_feb23_2b
+\begin{qbox}{Delayed half-wave current}{End Feb 2023 Q2b, 5 marks}
+\asked{Find the average value, rms value and form factor of a half-wave rectified current of peak 20 A that starts at $45^\circ$.}
+\readas{``delayed'' is taken to mean: zero until $45^\circ$, then the sine wave up to $180^\circ$.}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[wav,width=10cm,height=3.8cm,xlabel={$\theta$},ylabel={$i$ (A)},xmin=0,xmax=600,ymin=0,ymax=24,xtick={45,180,360,405,540},xticklabels={$45^\circ$,$180^\circ$,$360^\circ$,,$540^\circ$},ytick={20}]\addplot coordinates{(0,0)(45,0)(45,14.1)};\addplot[main,very thick,domain=45:180,samples=60]{20*sin(x)};\addplot coordinates{(180,0)(405,0)(405,14.1)};\addplot[main,very thick,domain=405:540,samples=60]{20*sin(x)};\end{axis}\end{tikzpicture}\end{fig}
+\step{Area from $45^\circ$ to $180^\circ$: $20\big[-\cos\theta\big]_{45^\circ}^{180^\circ}=20(1+0.7071)=34.14$.\mk{1}}
+\step{$I_{av}=\dfrac{34.14}{2\pi}=5.43$ A.\mk{1}}
+\step{Area of the square: $400\left[\dfrac\theta2-\dfrac{\sin2\theta}{4}\right]_{\pi/4}^{\pi}=400(1.1781+0.25)=571.2$.\mk{1}}
+\step{$I_{rms}=\sqrt{\dfrac{571.2}{2\pi}}=9.53$ A.\mk{1}}
+\step{Form factor $=\dfrac{9.53}{5.43}=1.755$.\mk{1}}
+\ans{5.43 A, 9.53 A, 1.755.}
+\end{qbox}
+%% e_jun23_5
+\begin{qbox}{Resistor, choke and capacitor in series}{End Jun 2023 Q5, 5 marks}
+\asked{A resistor, a choke and a 25.5 $\mu$F capacitor are in series and carry 0.4 A. The voltages are 20 V (resistor), 35 V (choke), 50 V (capacitor) and 45 V (resistor and choke together). Find the frequency, the choke's resistance and inductance, the supply voltage and the loss in the choke.}
+\begin{cir}\draw (0,0) to[sV,l=$V$] (0,2.2) to[R,l=$R$,v=20 V] (3,2.2) to[R,l=$r$] (5,2.2) to[L,l=$L$] (7,2.2) to[C,l={$25.5\,\mu$F, 50 V}] (7,0)--(0,0); \draw[<->,main] (3.1,1.6)--(6.9,1.6) node[midway,below]{choke, 35 V}; \draw[<->,ideac] (0.1,3.2)--(6.9,3.2) node[midway,above]{45 V};\end{cir}
+\step{$X_C=\dfrac{50}{0.4}=125$\ohm, so $f=\dfrac{1}{2\pi\times125\times25.5\times10^{-6}}=49.9$ Hz.\mk{1}}
+\step{$R=\dfrac{20}{0.4}=50$\ohm; choke $Z=\dfrac{35}{0.4}=87.5$\ohm; both together $\dfrac{45}{0.4}=112.5$\ohm.\mk{0.5}}
+\step{Two square equations:
+\begin{align*}(50+r)^2+X_L^2&=112.5^2\\r^2+X_L^2&=87.5^2 .\end{align*}\mk{0.5}}
+\step{Subtract: $2500+100r=5000$, so $r=25$\ohm.\mk{0.5}}
+\step{$X_L=\sqrt{87.5^2-25^2}=83.85$\ohm, so $L=\dfrac{83.85}{2\pi\times49.93}=0.267$ H.\mk{1}}
+\step{$Z=\sqrt{75^2+(83.85-125)^2}=85.55$\ohm, so $V=0.4\times85.55=34.2$ V.\mk{1}}
+\step{Loss in the choke: $0.4^2\times25=4$ W.\mk{0.5}}
+\ans{49.9 Hz, 25\ohm, 0.267 H, 34.2 V, 4 W.}
+\traps{Adding $20+35$ and expecting 45 & the choke voltage is not in phase with the resistor voltage}
+\end{qbox}
+%% e_dec24_5
+\begin{qbox}{rms of a ramp and a negative step}{End Dec 2024 Q5, 5 marks}
+\asked{Find the rms value: $v=t$ V for $0<t<2$ s and $v=-1$ V for $2<t<4$ s, repeating every 4 s.}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[wav,width=9cm,height=4cm,xlabel={$t$ (s)},ylabel={$v$ (V)},xmin=0,xmax=9,ymin=-1.6,ymax=2.7,xtick={2,4,6,8},ytick={-1,2}]\addplot coordinates{(0,0)(2,2)(2,-1)(4,-1)(4,0)(6,2)(6,-1)(8,-1)(8,0)};\end{axis}\end{tikzpicture}\end{fig}
+\step{Ramp: $\int_0^2t^2dt=\dfrac{8}{3}$.\mk{1.5}}
+\step{Step: $(-1)^2\times2=2$.\mk{1.5}}
+\step{$V_{rms}=\sqrt{\dfrac{8/3+2}{4}}=\sqrt{1.167}=1.08$ V.\mk{2}}
+\ans{$V_{rms}=1.08$ V.}
+\end{qbox}
+%% e_dec24_7
+\begin{qbox}{Power factor and complex power}{End Dec 2024 Q7, 5 marks}
+\asked{$16\angle45^\circ$ V feeds 2\ohm\ in series with $(10-j5)\parallel(8+j6)$\ohm. Find the power factor, active, reactive, apparent and complex power.}
+\readas{16 V is taken as the rms value. If it is a peak value, halve all the powers.}
+\step{$(10-j5)(8+j6)=110+j20$ and the sum is $18+j1$.\mk{0.5}}
+\step{Parallel part: $\dfrac{110+j20}{18+j1}=6.154+j0.769$\ohm.\mk{1}}
+\step{$\phas Z=8.154+j0.769=8.19\angle5.39^\circ$\ohm.\mk{0.5}}
+\step{$I=\dfrac{16}{8.19}=1.954$ A.\mk{0.5}}
+\step{Power factor $=\cos5.39^\circ=0.996$ lagging.\mk{0.5}}
+\step{$S=16\times1.954=31.26$ VA.\mk{0.5}}
+\step{$P=31.26\cos5.39^\circ=31.12$ W and $Q=31.26\sin5.39^\circ=2.94$ VAR.\mk{1}}
+\step{$\phas S=31.12+j2.94$ VA.\mk{0.5}}
+\ans{0.996 lagging; 31.12 W; 2.94 VAR; 31.26 VA; $\phas S=31.26\angle5.39^\circ$ VA.}
+\end{qbox}
+%% e_e24_6
+\begin{qbox}{Resonance with a very low Q}{End 2024 Q6, 5 marks}
+\asked{A series circuit has 10 k\ohm, 50.7 $\mu$H and 500 pF. Find the resonant frequency, Q-factor and half-power frequencies.}
+\readas{10 k\ohm\ gives a strange answer and is probably a misprint for 10\ohm. Solve with the printed value, and give the other in one line.}
+\step{$f_0=\dfrac{1}{2\pi\sqrt{50.7\times10^{-6}\times500\times10^{-12}}}=999.6$ kHz.\mk{1.5}}
+\step{$Q=\dfrac1R\sqrt{\dfrac LC}=\dfrac{318.4}{10\,000}=0.0318$.\mk{1}}
+\step{BW $=\dfrac{R}{2\pi L}=31.39$ MHz.\mk{0.5}}
+\step{$Q$ is tiny, so use the exact formula: $f_{1,2}=\mp\dfrac{\text{BW}}{2}+\sqrt{\left(\dfrac{\text{BW}}{2}\right)^2+f_0^2}$.\mk{1}}
+\step{$f_1=31.8$ kHz and $f_2=31.42$ MHz.\mk{1}}
+\ans{999.6 kHz, 0.0318, 31.8 kHz, 31.42 MHz. With 10\ohm: $Q=31.8$, 984.0 kHz and 1015.4 kHz.}
+\traps{Using $f_0\pm\text{BW}/2$ here & it is only good when $Q$ is above about 10; here it would give a negative frequency}
+\end{qbox}
+%% e_e25_4
+\begin{qbox}{Resistor and choke in series}{End 2025 Q4, 5 marks}
+\asked{A resistor and a choke in series on 230 V, 50 Hz carry 5 A. The resistor has 80 V and the choke 190 V. Find the choke's resistance and inductance, the resistor, the power factor and the power.}
+\begin{fig}{}\begin{tikzpicture}[scale=0.028]\draw[ph,main] (0,0)--(80,0) node[midway,below]{80 V}; \draw[ph,ideac] (80,0)--(145,178.6) node[midway,right]{190 V}; \draw[ph] (0,0)--(145,178.6) node[midway,above,sloped]{230 V}; \draw[dashed,gray] (80,0)--(145,0)--(145,178.6); \node[below] at (112,0){$Ir$}; \node[right] at (145,80){$IX_L$};\end{tikzpicture}\end{fig}
+\step{$R=\dfrac{80}{5}=16$\ohm; choke $Z=\dfrac{190}{5}=38$\ohm; whole circuit $\dfrac{230}{5}=46$\ohm.\mk{1}}
+\step{$(16+r)^2+X_L^2=46^2$ and $r^2+X_L^2=38^2$.\mk{1}}
+\step{Subtract: $256+32r=672$, so $r=13$\ohm.\mk{1}}
+\step{$X_L=\sqrt{38^2-13^2}=35.71$\ohm, so $L=\dfrac{35.71}{314.16}=0.1137$ H.\mk{1}}
+\step{Power factor $=\dfrac{16+13}{46}=0.630$ lagging. $P=5^2\times29=725$ W.\mk{1}}
+\ans{$r=13$\ohm, $L=0.114$ H, $R=16$\ohm, 0.630 lagging, 725 W.}
+\traps{Taking the choke as a pure inductor & $80^2+190^2\neq230^2$, so the choke must have resistance}
+\end{qbox}
+%% e_e25_9
+\begin{qbox}{Trapezoidal wave: form factor and peak factor}{End 2025 Q9, 5 marks}
+\asked{Find the average, rms value, form factor and peak factor.}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[wav,width=10cm,height=4cm,xlabel={$t$ (s)},ylabel={$i$ (A)},xmin=0,xmax=9,ymin=0,ymax=6.4,xtick={1,3,4,5,7,8},ytick={5}]\addplot coordinates{(0,0)(1,5)(3,5)(4,0)(5,5)(7,5)(8,0)};\end{axis}\end{tikzpicture}\end{fig}
+\step{Area: $2.5+10+2.5=15$. $I_{av}=\dfrac{15}{4}=3.75$ A.\mk{1.5}}
+\step{Area of the square: $\frac{25}{3}+50+\frac{25}{3}=66.67$. $I_{rms}=\sqrt{\dfrac{66.67}{4}}=4.082$ A.\mk{1.5}}
+\step{Form factor $=\dfrac{4.082}{3.75}=1.089$.\mk{1}}
+\step{Peak factor $=\dfrac{5}{4.082}=1.225$.\mk{1}}
+\ans{3.75 A, 4.08 A, 1.089, 1.225.}
+\end{qbox}
+%% e_may26_6
+\begin{qbox}{Star-connected R--L load}{End May 2026 Q6, 5 marks}
+\asked{A balanced star load has 5\ohm\ and 10 mH in each phase, on 415 V, 50 Hz. Find the total power.}
+\step{$X_L=2\pi\times50\times0.01=3.142$\ohm.\mk{1}}
+\step{$Z_{ph}=\sqrt{5^2+3.142^2}=5.905$\ohm.\mk{1}}
+\step{$V_{ph}=\dfrac{415}{\sqrt3}=239.6$ V.\mk{1}}
+\step{$I_{ph}=\dfrac{239.6}{5.905}=40.58$ A.\mk{1}}
+\step{$P=3\times40.58^2\times5=24.70$ kW.\mk{1}}
+\chk{power factor $5/5.905=0.847$; $\sqrt3\times415\times40.58\times0.847=24.7$ kW.}
+\ans{$P=24.7$ kW (power factor 0.847 lagging).}
+\traps{Using 415 V across one phase & in star each phase has $415/\sqrt3$}
+\end{qbox}
+%% e_p1_2a
+\begin{qbox}{Three coils in star, then in delta}{End (undated) Q2a, 5 marks}
+\asked{Three coils, each 50\ohm\ and 0.3 H, are joined in star and then in delta on 415 V, 50 Hz. Find the line current and the power in each case.}
+\step{$X_L=94.25$\ohm, $Z_{ph}=106.7$\ohm, power factor $=\dfrac{50}{106.7}=0.469$ lagging.\mk{1}}
+\step{Star: $I_L=\dfrac{415/\sqrt3}{106.7}=2.246$ A.\mk{1}}
+\step{Star: $P=3\times2.246^2\times50=756.5$ W.\mk{1}}
+\step{Delta: $I_{ph}=\dfrac{415}{106.7}=3.890$ A and $I_L=\sqrt3\times3.890=6.737$ A.\mk{1}}
+\step{Delta: $P=3\times3.890^2\times50=2270$ W.\mk{1}}
+\ans{Star 2.25 A, 756 W; delta 6.74 A, 2270 W. Delta is exactly three times star in both.}
+\end{qbox}
+%% e_jul21_2c
+\begin{qbox}{Star load $8+j6$\ohm}{End Jul 2021 Q2c, 2 marks}
+\asked{A balanced star load of $8+j6$\ohm\ per phase is on 400 V. Find the line current, power factor, $P$ and $Q$.}
+\step{$Z=10$\ohm\ and $V_{ph}=230.9$ V, so $I_L=23.09$ A.\mk{1}}
+\step{Power factor 0.8 lagging. $P=3\times23.09^2\times8=12.8$ kW and $Q=3\times23.09^2\times6=9.6$ kVAR.\mk{1}}
+\ans{23.1 A, 0.8 lagging, 12.8 kW, 9.6 kVAR.}
+\end{qbox}
+%% e_delta20
+\begin{qbox}{Delta load of 10 kW, then reconnected in star (asked twice)}{End Feb 2023 Q3a, End 2024 Q5, 5 marks}
+\asked{A balanced delta load on 400 V takes a line current of 20 A and 10 kW. Find (i) the impedance per phase, (ii) the power factor, (iii) the power if the same load is joined in star.}
+\step{$I_{ph}=\dfrac{20}{\sqrt3}=11.55$ A.\mk{1}}
+\step{$Z_{ph}=\dfrac{400}{11.55}=34.64$\ohm.\mk{1}}
+\step{Power factor $=\dfrac{10\,000}{\sqrt3\times400\times20}=0.722$.\mk{1}}
+\step{$R_{ph}=34.64\times0.722=25$\ohm.\mk{0.5}}
+\step{Star: $I_{ph}=\dfrac{400/\sqrt3}{34.64}=6.667$ A.\mk{0.5}}
+\step{$P=3\times6.667^2\times25=3333$ W.\mk{1}}
+\ans{34.64\ohm; 0.722; 3.33 kW (one third of the delta power).}
+\traps{Dividing 400 V by 20 A & in delta the phase current is the line current divided by $\sqrt3$}
+\end{qbox}
+%% e_jun23_3
+\begin{qbox}{Find R and C of a star load}{End Jun 2023 Q3, 5 marks}
+\asked{A balanced star load, each phase $R$ and $C$ in series, takes 100 kW at 80 A (leading) from 1100 V, 50 Hz. Find $R$ and $C$.}
+\step{$V_{ph}=\dfrac{1100}{\sqrt3}=635.1$ V.\mk{0.5}}
+\step{$Z_{ph}=\dfrac{635.1}{80}=7.939$\ohm.\mk{1}}
+\step{$P=3I^2R$, so $R=\dfrac{100\,000}{3\times80^2}=5.21$\ohm.\mk{1.5}}
+\step{$X_C=\sqrt{7.939^2-5.208^2}=5.99$\ohm.\mk{1}}
+\step{$C=\dfrac{1}{2\pi\times50\times5.99}=531\,\mu$F.\mk{1}}
+\ans{$R=5.21$\ohm, $C=531\,\mu$F.}
+\end{qbox}
+%% e_yy
+\begin{qbox}{Balanced star--star system (asked twice)}{End Dec 2024 Q6 (5 marks), End Dec 2023 Q2b (7 marks)}
+\asked{A star source of 110 V per phase feeds a star load of $10+j8$\ohm\ per phase through lines of $5-j2$\ohm. Find the line currents. (Dec 2023 also asks: line voltages, total complex power, reactive power of the load, line loss.)}
+\begin{cir}\draw (0,0) to[sV,l=$110\angle0^\circ$ V] (0,2) to[short,i=$I_a$] (1.2,2) to[generic,l=$5-j2\,\Omega$] (4.4,2) to[generic,l=$10+j8\,\Omega$] (4.4,0)--(0,0);\end{cir}
+\method{Solve one phase, as drawn. Then shift by $120^\circ$.}
+\step{$\phas Z=15+j6=16.16\angle21.8^\circ$\ohm.\mk{1.5}}
+\step{$\phas I_a=\dfrac{110}{16.16\angle21.8^\circ}=6.81\angle-21.8^\circ$ A.\mk{1.5}}
+\step{$\phas I_b=6.81\angle-141.8^\circ$ A and $\phas I_c=6.81\angle98.2^\circ$ A.\mk{2}}
+\step{Line voltages: $\sqrt3\times110=190.5$ V, each $30^\circ$ ahead: $\phas V_{ab}=190.5\angle30^\circ$ V.}
+\step{Total: $\phas S=3\times110\times6.81\angle21.8^\circ=2086+j834$ VA.}
+\step{Load: $Q=3\times6.81^2\times8=1113$ VAR. Line loss: $3\times6.81^2\times5=695$ W.}
+\ans{6.81 A at $-21.8^\circ$, $-141.8^\circ$, $98.2^\circ$. Also 190.5 V; $2086+j834$ VA; 1113 VAR; 695 W.}
+\traps{Forgetting the line impedance & it is in series with the load, so add it first}
+\end{qbox}
+%% e_e25_10
+\begin{qbox}{Delta load: find R and L}{End 2025 Q10, 5 marks}
+\asked{A balanced delta load on 500 V, 50 Hz takes 20 A in each line at a power factor of 0.3 lagging. Find the resistance and inductance of each phase.}
+\step{$I_{ph}=\dfrac{20}{\sqrt3}=11.55$ A.\mk{1}}
+\step{$Z_{ph}=\dfrac{500}{11.55}=43.30$\ohm.\mk{1}}
+\step{$R=43.30\times0.3=12.99$\ohm.\mk{1}}
+\step{$X_L=43.30\times\sqrt{1-0.3^2}=41.31$\ohm.\mk{1}}
+\step{$L=\dfrac{41.31}{314.16}=0.1315$ H.\mk{1}}
+\ans{$R=13.0$\ohm, $L=0.131$ H.}
+\end{qbox}

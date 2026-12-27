@@ -1,0 +1,96 @@
+\section{Unit 2: Regular sets and regular expressions}
+\subsection{Regular expressions}
+\idea{A regular expression describes a language with three operations: union ($+$), joining, and star (repeat zero or more times).}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Expression} & \textbf{Language over $\{a,b\}$}\\\midrule
+$(a+b)^*$ & All strings\\
+$(a+b)^*ab$ & Ends with $ab$\\
+$(a+b)^*aa(a+b)^*$ & Contains $aa$\\
+$b^*ab^*ab^*$ & Exactly two $a$\\
+$((a+b)(a+b))^*$ & Even length\\
+$(b+\e)(ab)^*(a+\e)$ & No two equal neighbours\\\bottomrule
+\end{tabularx}
+
+Order of strength: star first, then joining, then $+$. So $a+bc^*$ means $a+(b(c^*))$.
+
+\textbf{Useful identities:} $\emptyset+R=R$;\ \ $\emptyset R=\emptyset$;\ \ $\e R=R$;\ \ $\emptyset^*=\e$;\ \ $RR^*+\e=R^*$;\ \ $(R^*)^*=R^*$;\ \ $(P+Q)^*=(P^*Q^*)^*$;\ \ $(PQ)^*P=P(QP)^*$.
+
+\subsection{Regular expression to automaton}
+Build a small $\e$-NFA for each part and join them with $\e$-moves (Thompson's method). For $P+Q$: a new start with $\e$ to both. For $PQ$: $\e$ from the end of $P$ to the start of $Q$. For $P^*$: an $\e$ back, and an $\e$ around it. The figure of the last Unit 1 question is exactly this for $(a+b)^*abb$.
+
+\subsection{Automaton to regular expression: Arden's theorem}
+\keyf{R=Q+RP\ \text{ and }P\text{ does not contain }\e\quad\Longrightarrow\quad R=QP^*}
+\begin{wex}{odd number of $a$}
+\FC{fsm2}
+For each state write what can come \emph{into} it.
+\begin{align*} q_0&=\e+q_0b+q_1a\\ q_1&=q_0a+q_1b\end{align*}
+Second line with Arden ($Q=q_0a$, $P=b$): $q_1=q_0ab^*$.
+
+Put it into the first: $q_0=\e+q_0b+q_0ab^*a=\e+q_0(b+ab^*a)$.
+
+Arden again: $q_0=(b+ab^*a)^*$.
+
+The final state is $q_1$, so the answer is $(b+ab^*a)^*ab^*$.
+\end{wex}
+
+\subsection{Closure properties}
+Regular languages are \textbf{closed} under union, joining, star, complement, intersection, difference, reversal and homomorphism. ``Closed'' means that the result is again regular.
+\begin{itemize}
+\item \textbf{Complement:} swap final and non-final states of the \emph{DFA} (not of an NFA).
+\item \textbf{Intersection:} run both DFAs together with pairs of states. Or: $L_1\cap L_2=\overline{\overline{L_1}\cup\overline{L_2}}$.
+\item \textbf{Reversal:} turn all arrows around, exchange start and final states.
+\end{itemize}
+
+\subsection{Pumping lemma for regular languages}
+\idea{A DFA with $n$ states must repeat a state when it reads $n$ symbols. The part between the two visits is a loop, and a loop can be walked any number of times.}
+\cfig{\begin{tikzpicture}\node[tn](a) at (0,0){$q_0$};\node[tn](b) at (4,0){$q_i$};\node[tn,double,double distance=1.1pt](c) at (8,0){$q_f$};\draw[->,thick](-1,0)--(a);\draw[->,thick](a)--node[above]{$x$}(b);\draw[->,thick](b)edge[loop above]node{$y$}(b);\draw[->,thick](b)--node[above]{$z$}(c);\end{tikzpicture}}{The loop $y$ can be done 0, 1, 2, \dots\ times}
+\textbf{Lemma.} If $L$ is regular, there is a number $n$ such that every $w\in L$ with $|w|\ge n$ can be cut as $w=xyz$ with (1) $|xy|\le n$, (2) $|y|\ge1$, (3) $xy^iz\in L$ for all $i\ge0$.
+
+\begin{algo}{Prove that L is not regular}
+1. Assume L is regular. Let n be the number of the lemma.
+2. YOU choose one string w in L with |w| >= n. Use n in it.
+3. For EVERY cut w = xyz with |xy| <= n and |y| >= 1 ...
+4. ... find an i such that x y^i z is not in L.
+5. This is a contradiction, so L is not regular.
+\end{algo}
+\begin{wex}{$\{a^kb^k\}$ is not regular}
+Choose $w=a^nb^n$. Because $|xy|\le n$, the part $y$ has only $a$: $y=a^k$ with $k\ge1$.
+
+Take $i=2$: $a^{n+k}b^n$ has more $a$ than $b$. It is not in $L$. Contradiction.
+\end{wex}
+\watch{The lemma can only show that a language is \emph{not} regular. Some non-regular languages also pass the test. To prove ``regular'', give a DFA or a regular expression. Also: \emph{you} choose $w$ and $i$, but the enemy chooses the cut.}
+
+\subsection{Solved questions for Unit 2}
+\begin{pyq}{Regular expression for length at most six}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q1(c)}{2.5 marks}
+\question{Construct a regular expression over $\{a,b\}$ for the language of strings of length less than or equal to six.}
+\step{One place holds $a$, $b$ or nothing: $(a+b+\e)$.}
+\step{Repeat it six times.}
+\answer{$(a+b+\e)^6$, that is $(a+b+\e)(a+b+\e)(a+b+\e)(a+b+\e)(a+b+\e)(a+b+\e)$.}
+\end{pyq}
+\begin{pyq}{$ww$ is not regular}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q2(b). The same language: NIT Rourkela, CS2004 end-sem 2022 Q10(a) and end-sem 2025 Q1(a)}{5 marks}
+\question{Explain the pumping lemma for regular languages and prove that $L=\{ww\mid w\in(a,b)^*\}$ is not regular.}
+\step{State the lemma with its three conditions and draw the loop figure.}
+\step{Assume $L$ is regular with number $n$. Choose the string $a^nb\,a^nb$. It is in $L$ with $w=a^nb$, and its length is $2n+2\ge n$.}
+\step{$|xy|\le n$, so $x$ and $y$ lie in the first block of $a$. So $y=a^k$ with $k\ge1$.}
+\step{Take $i=2$: we get $a^{n+k}b\,a^nb$. If it were $uu$, each half would contain one $b$ and end with $b$. Then the halves are $a^{n+k}b$ and $a^nb$. They are different, because $k\ge1$.}
+\step{So $xy^2z\notin L$. Contradiction.}
+\answer{$L$ is not regular. A bad choice is $a^na^n$: it can be pumped and proves nothing.}
+\end{pyq}
+\begin{pyq}{$a^p$ with $p$ prime}{NIT Hamirpur, CS-223 end-sem, May 2023 (no208), Q2(a)}{5 marks}
+\question{Where do you see the application of the pumping lemma apart from regular sets? Jot down the steps to prove that a set is not regular. Show that $L=\{a^p\mid p\text{ is prime}\}$ is not regular.}
+\step{Other use: there is a pumping lemma for \emph{context-free} languages (Unit 3). It shows, for example, that $a^nb^nc^n$ is not context-free.}
+\step{Write the five steps of the box ``Prove that L is not regular''.}
+\step{Assume $L$ is regular with number $n$. Choose a prime $p\ge n$ and $w=a^p$. Let $|y|=k\ge1$.}
+\step{Take $i=p+1$. The length of $xy^iz$ is $p+(i-1)k$.}
+\[p+(p+1-1)k=p+pk=p(1+k)\]
+\step{Both factors are larger than 1, so the length is not prime. Contradiction.}
+\answer{$L$ is not regular.}
+\end{pyq}
+\begin{pyq}{From a grammar to an expression}{NIT Srinagar, Theory of Computation, 2025 (page 2 of the paper), part (d)}{4 marks}
+\question{$X\to1Y$, \ $Y\to0Y\mid1Z$, \ $Z\to0Y\mid\e$, where $X$ is the start symbol. What is the regular expression for the strings of $X$?}
+\step{Write equations: $X=1Y$, \ $Y=0Y+1Z$, \ $Z=0Y+\e$.}
+\step{Put $Z$ into $Y$: $Y=0Y+1(0Y+\e)=(0+10)Y+1$.}
+\step{Arden (with the variable on the right): $Y=(0+10)^*1$.}
+\step{$X=1Y$.}
+\answer{$X=1(0+10)^*1$. We checked it against the grammar for all strings up to length 9.}
+\end{pyq}

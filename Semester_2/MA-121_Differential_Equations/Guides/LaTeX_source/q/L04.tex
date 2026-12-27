@@ -1,0 +1,41 @@
+\begin{pyq}{L04}{Inverse transform: partial fractions and shifting}{Mid 2022 (old) Q5(c), 3 marks}
+\question{Find the inverse Laplace transform of $\dfrac{5s+3}{(s-1)(s^2+2s+5)}$.}
+
+\what{a function $f(t)$ whose transform is the given fraction.}
+
+\method{Partial fractions (one linear factor, one quadratic that does not factor) $\;\to\;$ complete the square in the quadratic $\;\to\;$ read each piece from the table using the first shifting theorem $\Linv\{F(s+a)\}=e^{-at}f(t)$.}
+
+\step{Check the quadratic. $s^2+2s+5$ has discriminant $4-20<0$, so it does not factor. Set up
+\[\frac{5s+3}{(s-1)(s^2+2s+5)}=\frac{A}{s-1}+\frac{Bs+C}{s^2+2s+5}.\]
+Multiply both sides by the full denominator:
+\[5s+3=A(s^2+2s+5)+(Bs+C)(s-1).\]}
+
+\step{Find $A$ by putting $s=1$ (this kills the second term): $8=A(1+2+5)=8A$, so $A=1$. \mk{0.5 mark}}
+
+\step{Compare the coefficients of $s^2$: left side $0$, right side $A+B$. So $B=-A=-1$.}
+
+\step{Compare the constant terms: left side $3$, right side $5A-C$. So $C=5-3=2$. \mk{0.5 mark}}
+
+\step{So the fraction splits as
+\[\frac{1}{s-1}-\frac{s-2}{s^2+2s+5}.\]}
+
+\step{Complete the square, $s^2+2s+5=(s+1)^2+4$, and write the top in terms of $s+1$: $s-2=(s+1)-3$. Then
+\[\frac{s-2}{(s+1)^2+4}=\frac{s+1}{(s+1)^2+2^2}-\frac32\cdot\frac{2}{(s+1)^2+2^2}.\]}
+
+\step{Read from the table. $\Linv\{\frac{1}{s-1}\}=e^{t}$. Because $s$ is replaced by $s+1$, each cosine or sine gets the factor $e^{-t}$ (first shifting):
+\[\Linv\Big\{\frac{s+1}{(s+1)^2+4}\Big\}=e^{-t}\cos2t,\qquad \Linv\Big\{\frac{2}{(s+1)^2+4}\Big\}=e^{-t}\sin2t. \] \mk{1 mark}}
+
+\step{Put the pieces together, watching the minus sign in front of the second fraction:
+\[f(t)=e^{t}-\Big(e^{-t}\cos2t-\frac32e^{-t}\sin2t\Big). \]}
+
+\ans{$\Linv\Big\{\dfrac{5s+3}{(s-1)(s^2+2s+5)}\Big\}=e^{t}-e^{-t}\cos2t+\dfrac32e^{-t}\sin2t$.}
+
+\verify{at $t=0$ the answer is $1-1+0=0$. By the initial value theorem $f(0)=\lim_{s\to\infty}sF(s)=0$ too, since the top has lower degree by two. SymPy gives the same function.}
+
+\traps{
+Writing $\frac{B}{s^2+2s+5}$ with no $s$ term & Over a quadratic factor the top must be $Bs+C$.\\
+Reading $\frac{s-2}{(s+1)^2+4}$ as $e^{-t}\cos 2t$ directly & The top must be $s+1$ to match the shift; split off the $-3$.\\
+Forgetting the factor $\frac12$ for the sine & $\Linv\{\frac{1}{(s+1)^2+4}\}=\frac12e^{-t}\sin2t$, because the table has $\frac{a}{s^2+a^2}$.\\
+}
+\tip{after completing the square, always rewrite the numerator in terms of the same shifted variable $(s+1)$ before using the table.}
+\end{pyq}

@@ -1,0 +1,86 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 5 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 28 question papers of five NITs}
+
+\subsubsection*{Start here}
+Artificial Intelligence (AI) makes machines do things that need intelligence when people do them: plan a route, play a game, prove a statement, diagnose a disease, understand a sentence. This course teaches the \emph{classical} base: searching, reasoning with logic, reasoning with probability, planning, and simple learning. Deep learning has its own courses later.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Trees, graphs, queues and stacks (Data Structures); logic and sets (Discrete Structures); conditional probability; a little Python.\\
+Leads to & Machine learning, robotics, natural language processing, computer vision, information retrieval.\\
+Used in & Robotics: A* for paths, planning of actions, agents. Security: attack planning, detecting strange behaviour. AI jobs: search, ranking, Bayesian thinking. GATE: the Data Science and AI paper has search, logic and reasoning under uncertainty; the CSE paper does not have AI as a section.\\
+Course books & Rich, Knight, Nair (many Hamirpur questions follow this book); Patterson; Russell and Norvig (many questions of the other NITs follow this book).\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 to see what is really asked.
+\item Study one unit of Part 2 at a time. Draw each search tree and each game tree yourself.
+\item Do the solved questions with the answer covered.
+\item In the last two weeks use Part 3: practice list, formula sheet, summary.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. Every number was checked with a program. The printed Python programs were run; the black boxes show their real output. The marks are the ones printed in the papers. We do not split them into steps, because no official marking scheme is known.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+{\small\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+\textbf{NIT Hamirpur}: CS-472(b) (Dec 2014), CSE-413(d) (Dec 2019), CSE-700 (May 2022, dual degree), CS-411 (mid-sem and end-sem 2022, two end-sem papers 2023) & 7 & 6 & 1\\
+NIT Silchar (2019, 2022, 2023, 2024) & 8 & 0 & 8\\
+NIT Patna (2021 to 2026) & 9 & 1 & 8\\
+NIT Trichy, AI and Machine Learning (2021, 2022) & 3 & 1 & 2\\
+NIT Delhi (2023) & 1 & 1 & 0\\\midrule
+\textbf{Total} & \textbf{28} & \textbf{9} & \textbf{19}\\\bottomrule
+\end{tabularx}}
+
+All papers, also the scans, were read by eye. Copies of the same paper were counted once. \textbf{Marked paper:} the CS-411 paper of 1 December 2023 was for \emph{B.Tech Physics and Photonic Science}, not for CSE. The other six Hamirpur papers are CSE papers.
+
+\watch{\textbf{The Hamirpur evidence is weak here.} All seven papers are from the \emph{old} schemes, where AI was a course (often an elective) of the 7th or 8th semester. Now it is the core course CS-314 of the 5th semester with a new unit list. Two papers of 2022 and 2023 ask long opinion questions (climate, pandemics, ground water). So use the pattern as a hint, and use the syllabus and your teacher's lectures as the plan.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. We set it by hand after reading the papers.
+
+\F{topics}
+
+\subsection{What this tells you}
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & minimax with alpha--beta (14 of 28), sentences into logic (17), resolution (12), A* (16, but only once at Hamirpur)\\
+Asked mainly at NIT Hamirpur & partitioned semantic networks, frames, conceptual dependency and scripts, Prolog, agenda search, certainty factors, conflict resolution, particle swarm optimisation, essays about AI in society\\
+Asked elsewhere, seldom at Hamirpur & A* on the map of Romania, PEAS and agent types (Patna, Silchar, Trichy), AO*, goal stack planning (Patna), decision trees (Patna, Trichy)\\
+In your syllabus, but rarely or never asked & temporal and spatial reasoning, hierarchical planning, explanation-based learning, multi-agent systems, expert system shells, semantic web, information retrieval, NP-hard problems in AI\\\bottomrule
+\end{tabularx}}
+
+\subsection{Questions that come back}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.3cm}>{\raggedright\arraybackslash}p{5.9cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Game tree: minimax value and what alpha--beta cuts & Hamirpur 2014, 2019, and both papers of 2023; also Silchar, Patna, Trichy & \ref{q:g19}, \ref{q:g23}, \ref{q:g14}\\
+Prove by resolution & Hamirpur 2019, May 2022, Dec 2022 & \ref{q:pleasant}, \ref{q:peanut}, \ref{q:pumpkin}\\
+``Every child loves every candy \dots\ John carves some pumpkin'' & \textbf{Hamirpur end-sem Dec 2022 and Trichy end-sem Dec 2022} & \ref{q:pumpkin}\\
+``John likes all kinds of food \dots\ peanuts'' & Hamirpur May 2022; Silchar Dec 2019; Patna 2021, 2022 & \ref{q:peanut}\\
+Partitioned semantic network of a sentence; intersection search & Hamirpur May 2022, Dec 2022 & \ref{q:psn}, \ref{q:inter}\\
+Problem characteristics & Hamirpur May 2022 (three), Dec 2022 (five) & \ref{q:char}\\
+Conflict resolution between rules & Hamirpur May 2022, Dec 2022 & \ref{q:conf}\\
+Knowledge in frames & Hamirpur 2019, 2022, 2023 & \ref{q:frame}\\
+Particle swarm optimisation & Hamirpur 2014, 2023; Silchar 2019 & \ref{q:pso}\\
+Genetic algorithm for a function & Hamirpur 2022; Patna 2025; Silchar 2019 & \ref{q:ga}\\
+Hill climbing: problems and solutions; 8-puzzle & Hamirpur 2019, May 2022; Silchar, Patna & \ref{q:hill}, \ref{q:puz}\\
+\end{longtable}}
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item 50 marks (60 in 2014), 3 hours, \textbf{all questions compulsory}, mostly five questions of 10 marks.
+\item Two different styles exist. \textbf{Style A} (2014, 2019, both 2022 papers with five questions): definitions, one game tree or puzzle, one resolution proof, one knowledge network. \textbf{Style B} (mid-sem 2022, Nov 2023): long essays and one algorithm by hand (genetic algorithm, alpha--beta, particle swarm).
+\item The paper called ``Mid Term, September 2022'' has 50 marks and 3 hours, so it does not look like the present mid-sem (30 marks). There is no paper that shows the present mid-sem.
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+\Must: at least 3 of 7 at Hamirpur. \High: 2 at Hamirpur, or at least 8 of all 28. \Medium: the rest that was seen. Topics that were never asked still belong to the syllabus.
+
+{\small\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.2cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 7)} & \textbf{All (of 28)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}}

@@ -1,0 +1,492 @@
+\mypart{C}{The final push}
+\section{Practice Paper 1}
+\begin{topic}{National Institute of Technology Hamirpur \quad End-Semester Examination (practice)}{3 hours \textbullet{} 50 marks}
+\textbf{CS-121 Introduction to Python and Data Structures.} All questions are compulsory and carry 5 marks. Modelled on MNIT Jaipur 2025, NIT Jalandhar 2024 and NIT Arunachal Pradesh 2025.
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em,itemsep=5pt]
+\item Electricity bill: the first 100 units cost Rs.\ 5 each, the next 100 Rs.\ 7 each, every unit beyond 200 Rs.\ 10 each; a fixed charge of Rs.\ 50 is added; if the bill (with the fixed charge) exceeds Rs.\ 2000, add a 5\% surcharge. Read the units and print the bill. \hfill [CO2]
+\item Predict the output, with reasons: \hfill [CO2]
+%py title="Q2" norun
+a = [1, 2, 3]
+b = a
+a += [4]
+c = a[:]
+c.append(5)
+print(a, b, c)
+t = ("x", [1])
+t[1].append(2)
+print(t, len(t))
+d = {}
+for ch in "hello":
+    d[ch] = d.get(ch, 0) + 1
+print(d)
+for i in range(3):
+    if i == 5:
+        break
+else:
+    print("no break", i)
+%end
+\item Write a function \code{freq\_sort(text)} that returns the words of \code{text} with their counts, sorted by count (highest first, ties alphabetically). Use a dictionary. \hfill [CO3]
+\item Write a class \code{BankAccount} with a private balance, a \code{balance} property, \code{deposit} and \code{withdraw} methods (raise a custom \code{InsufficientFunds} exception), and a class variable counting the accounts. Show a sample run. \hfill [CO4]
+\item Write classes \code{Shape} $\rightarrow$ \code{Rectangle} $\rightarrow$ \code{Square} (multilevel), each with a constructor calling \code{super()}, and an \code{area()} method overridden where needed. Print the MRO of \code{Square}. \hfill [CO4]
+\item A stack of size 3 receives PUSH(5), PUSH(8), POP(), PUSH(2), PUSH(7), PUSH(9), POP(), POP(), POP(), POP(). Draw the stack after each operation and mark overflow/underflow. Convert \code{A * (B + C) - D / E} to postfix showing the operator stack. \hfill [CO3]
+\item Write a singly linked list with \code{insert\_front}, \code{delete\_last} and \code{display}; show the list after inserting 3, 7, 9 at the front and deleting the last node. Give the time of each operation. \hfill [CO3]
+\item Insert 45, 20, 60, 10, 30, 50, 70, 25 into a BST. Draw it; give the preorder and postorder traversals; delete 20 (two children) and draw the result. \hfill [CO3]
+\item Find the time complexity, with the count: (a) a loop \code{i = 1; while i < n: i = i * 3}; (b) \code{for i in range(n): for j in range(i): ...}; (c) binary search. Compare bubble, insertion and merge sort (best, average, worst, extra space). \hfill [CO3]
+\item (a) Write a regex that accepts a roll number such as \code{25BCS042} (two digits, three capital letters, three digits). (b) Read a file and write the lines that contain a digit into another file, handling a missing input file. \hfill [CO2]
+\end{enumerate}
+\end{topic}
+
+\subsection{Answers to Practice Paper 1}
+\textbf{Q1.}
+%py title="Q1, answer" input="260"
+units = int(input("Units: "))
+if units <= 100:
+    bill = units * 5
+elif units <= 200:
+    bill = 100 * 5 + (units - 100) * 7
+else:
+    bill = 100 * 5 + 100 * 7 + (units - 200) * 10
+bill += 50                      # fixed charge
+if bill > 2000:
+    bill *= 1.05                # 5% surcharge
+print(f"Bill: Rs. {bill:.2f}")
+%end
+\ans{For 260 units: $500 + 700 + 600 + 50 = 1850$, no surcharge: Rs.\ 1850.00. Boundary checks: 100 units $\rightarrow$ 550; 200 $\rightarrow$ 1250.}
+
+\textbf{Q2.}
+%py title="Q2, run"
+a = [1, 2, 3]
+b = a
+a += [4]
+c = a[:]
+c.append(5)
+print(a, b, c)
+t = ("x", [1])
+t[1].append(2)
+print(t, len(t))
+d = {}
+for ch in "hello":
+    d[ch] = d.get(ch, 0) + 1
+print(d)
+for i in range(3):
+    if i == 5:
+        break
+else:
+    print("no break", i)
+%end
+\ans{\code{a += [4]} changes the list in place, so \code{b} (an alias) sees it; \code{c} is a slice copy. The list inside the tuple can change. \code{l} is counted twice. The loop never breaks, so its \code{else} runs, with \code{i} still 2.}
+
+\textbf{Q3.}
+%py title="Q3, answer"
+def freq_sort(text):
+    freq = {}
+    for w in text.lower().split():
+        freq[w] = freq.get(w, 0) + 1
+    return sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))
+print(freq_sort("to be or not to be that is the question to ask"))
+%end
+\ans{The key \code{(-count, word)} sorts by count descending, then alphabetically.}
+
+\textbf{Q4.}
+%py title="Q4, answer"
+class InsufficientFunds(Exception):
+    pass
+
+class BankAccount:
+    accounts = 0                                   # class variable
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.__balance = balance                   # private
+        BankAccount.accounts += 1
+    @property
+    def balance(self):
+        return self.__balance
+    def deposit(self, amt):
+        self.__balance += amt
+    def withdraw(self, amt):
+        if amt > self.__balance:
+            raise InsufficientFunds(f"need {amt}, have {self.__balance}")
+        self.__balance -= amt
+
+x = BankAccount("Asha", 1000)
+y = BankAccount("Ravi")
+x.deposit(500)
+x.withdraw(300)
+print(x.balance, y.balance, BankAccount.accounts)
+try:
+    y.withdraw(50)
+except InsufficientFunds as e:
+    print("Error:", e)
+%end
+
+\textbf{Q5.}
+%py title="Q5, answer"
+class Shape:
+    def __init__(self, name):
+        self.name = name
+    def area(self):
+        return 0
+class Rectangle(Shape):
+    def __init__(self, w, h, name="rectangle"):
+        super().__init__(name)
+        self.w, self.h = w, h
+    def area(self):                       # overrides Shape.area
+        return self.w * self.h
+class Square(Rectangle):
+    def __init__(self, side):
+        super().__init__(side, side, "square")
+s = Square(4)
+print(s.name, s.area(), [k.__name__ for k in Square.__mro__])
+%end
+\ans{\code{Square} reuses \code{Rectangle.area}; MRO Square, Rectangle, Shape, object.}
+
+\textbf{Q6.}
+\begin{center}\small
+\emptystack{start}\ \stackfig{5}{push 5}\ \stackfig{5,8}{push 8}\ \stackfig{5}{pop$\rightarrow$8}\ \stackfig{5,2}{push 2}\ \stackfig{5,2,7}{push 7 (full)}\\[5pt]
+\stackfig{5,2,7}{push 9: \textcolor{warnc}{overflow}}\ \stackfig{5,2}{pop$\rightarrow$7}\ \stackfig{5}{pop$\rightarrow$2}\ \emptystack{pop$\rightarrow$5}\ \emptystack{pop: \textcolor{warnc}{underflow}}
+\end{center}
+%py title="Q6 postfix check"
+prec = {"*": 2, "/": 2, "+": 1, "-": 1}
+out, st = [], []
+for ch in "A*(B+C)-D/E":
+    if ch.isalpha():
+        out.append(ch)
+    elif ch == "(":
+        st.append(ch)
+    elif ch == ")":
+        while st[-1] != "(":
+            out.append(st.pop())
+        st.pop()
+    else:
+        while st and st[-1] != "(" and prec[st[-1]] >= prec[ch]:
+            out.append(st.pop())
+        st.append(ch)
+    print(f"{ch}  stack: {''.join(st):5} output: {' '.join(out)}")
+while st:
+    out.append(st.pop())
+print("postfix:", " ".join(out))
+%end
+\ans{Overflow at PUSH(9), underflow at the last POP. Postfix: \code{A B C + * D E / -}.}
+
+\textbf{Q7.}
+%py title="Q7, answer"
+class Node:
+    def __init__(self, d):
+        self.data, self.next = d, None
+class SLL:
+    def __init__(self):
+        self.head = None
+    def insert_front(self, x):              # O(1)
+        n = Node(x); n.next = self.head; self.head = n
+    def delete_last(self):                  # O(n): find the second-last node
+        if self.head is None:
+            print("underflow"); return
+        if self.head.next is None:
+            self.head = None; return
+        p = self.head
+        while p.next.next is not None:
+            p = p.next
+        p.next = None
+    def display(self):                      # O(n)
+        p, s = self.head, []
+        while p:
+            s.append(str(p.data)); p = p.next
+        print(" -> ".join(s + ["None"]))
+L = SLL()
+for v in (3, 7, 9):
+    L.insert_front(v)
+L.display()
+L.delete_last()
+L.display()
+%end
+\begin{center}\llist{9,7,3}\quad$\Rightarrow$\quad\llist{9,7}\end{center}
+
+\textbf{Q8.}
+\begin{center}
+\begin{forest}
+for tree={circle,draw=teal!80!black,fill=teal!6,font=\ttfamily\small,minimum size=7mm,inner sep=0pt,s sep=7mm,l sep=4mm,edge={teal!70!black}}
+[45 [20 [10] [30 [25] [,phantom]]] [60 [50] [70]]]
+\end{forest}\qquad$\Rightarrow$\qquad
+\begin{forest}
+for tree={circle,draw=teal!80!black,fill=teal!6,font=\ttfamily\small,minimum size=7mm,inner sep=0pt,s sep=7mm,l sep=4mm,edge={teal!70!black}}
+[45 [25,fill=tagc!50 [10] [30]] [60 [50] [70]]]
+\end{forest}
+\end{center}
+%py title="Q8 check"
+class N:
+    def __init__(s, k): s.k, s.l, s.r = k, None, None
+def ins(r, k):
+    if r is None: return N(k)
+    if k < r.k: r.l = ins(r.l, k)
+    else: r.r = ins(r.r, k)
+    return r
+def pre(r):  return [r.k] + pre(r.l) + pre(r.r) if r else []
+def post(r): return post(r.l) + post(r.r) + [r.k] if r else []
+def delete(r, k):
+    if r is None: return None
+    if k < r.k: r.l = delete(r.l, k)
+    elif k > r.k: r.r = delete(r.r, k)
+    else:
+        if r.l is None: return r.r
+        if r.r is None: return r.l
+        s = r.r                          # inorder successor: smallest in the right subtree
+        while s.l: s = s.l
+        r.k = s.k
+        r.r = delete(r.r, s.k)
+    return r
+root = None
+for k in (45, 20, 60, 10, 30, 50, 70, 25):
+    root = ins(root, k)
+print(pre(root), post(root))
+root = delete(root, 20)
+print(pre(root))
+%end
+\ans{Preorder \code{45 20 10 30 25 60 50 70}; postorder \code{10 25 30 20 50 70 60 45}. Deleting 20 (two children): replace it by its inorder successor 25 (the smallest key of its right subtree), then delete 25 from there.}
+
+\textbf{Q9.} (a) $i$ takes the values $1, 3, 9, \dots, 3^k$ and stops when $3^k \ge n$, so $k = \lceil\log_3 n\rceil$: $O(\log n)$. (b) The inner loop runs $0 + 1 + \dots + (n-1) = \frac{n(n-1)}{2}$ times: $O(n^2)$. (c) Each comparison halves the range: $O(\log n)$. Sort comparison: see the table in Section 12 (bubble and insertion: best $O(n)$, average and worst $O(n^2)$, $O(1)$ space; merge: $O(n\log n)$ in all cases, $O(n)$ space).
+
+\textbf{Q10.}
+%py title="Q10, answer"
+import re
+for r in ("25BCS042", "25bcs042", "2BCS0421"):
+    print(r, bool(re.fullmatch(r"\d{2}[A-Z]{3}\d{3}", r)))
+
+with open("in.txt", "w") as f:
+    f.write("no digits here\nroom 204\nphone 98765\nend\n")
+try:
+    with open("in.txt") as fin, open("out.txt", "w") as fout:
+        for line in fin:
+            if re.search(r"\d", line):
+                fout.write(line)
+    print(open("out.txt").read(), end="")
+    open("missing.txt")
+except FileNotFoundError as e:
+    print("Error:", e.strerror)
+%end
+
+\section{Practice Paper 2}
+\begin{topic}{National Institute of Technology Hamirpur \quad End-Semester Examination (practice)}{3 hours \textbullet{} 50 marks}
+Five questions of 10 marks (5 + 5), all compulsory.
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em,itemsep=5pt]
+\item (a) Read a sentence; build a dictionary of the frequency of each letter (ignore case and spaces) and print the three most common letters. (b) Write \code{is\_vowel(ch)} and a \code{main()} that counts the vowels in a string. \hfill [5+5, CO2]
+\item (a) Explain composition and inheritance with one class diagram and code each. (b) Predict the output of a diamond-inheritance program in which every class prints its name and calls \code{super()}. \hfill [5+5, CO4]
+\item (a) Write a queue class using \code{collections.deque}; trace enqueue 1, 2, 3, dequeue, enqueue 4. (b) Explain a circular queue and why it is needed, with a diagram. \hfill [5+5, CO3]
+\item (a) Show the passes of insertion sort on \code{[29, 10, 14, 37, 13]}. (b) Write recursive binary search and give its complexity. \hfill [5+5, CO3]
+\item (a) For the graph with edges A--B, A--D, B--C, B--E, D--E, give the adjacency matrix and list, and the BFS and DFS orders from A. (b) Write a decorator \code{timer} that prints how long a function took. \hfill [5+5, CO3, CO4]
+\end{enumerate}
+\end{topic}
+
+\subsection{Answers to Practice Paper 2}
+%py title="Q1"
+from collections import Counter
+s = "Data Structures and Algorithms"
+letters = [c for c in s.lower() if c.isalpha()]
+freq = {}
+for c in letters:
+    freq[c] = freq.get(c, 0) + 1
+print(sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))[:3], Counter(letters).most_common(1))
+
+def is_vowel(ch):
+    return ch.lower() in "aeiou"
+def main(text):
+    return sum(1 for ch in text if is_vowel(ch))
+print(main("Programming in Python"))
+%end
+\textbf{Q2.} (a) See Q9.3 (Engine inside Car versus Car(Vehicle)). (b) See Q9.2: the MRO \code{D, B, C, A, object}, each class printed once, \code{A} last.
+%py title="Q3(a)"
+from collections import deque
+q = deque()
+for x in (1, 2, 3):
+    q.append(x); print("enqueue", x, list(q))
+print("dequeue ->", q.popleft(), list(q))
+q.append(4); print("enqueue 4", list(q))
+%end
+(b) See Section 15 and Q15.1: a linear array queue wastes the cells freed at the front; the circular queue wraps the rear with \code{\% size}.
+%py title="Q4"
+a = [29, 10, 14, 37, 13]
+for i in range(1, len(a)):
+    key, j = a[i], i - 1
+    while j >= 0 and a[j] > key:
+        a[j + 1] = a[j]; j -= 1
+    a[j + 1] = key
+    print("pass", i, a)
+def bsearch(a, key, lo, hi):
+    if lo > hi:
+        return -1
+    mid = (lo + hi) // 2
+    if a[mid] == key:
+        return mid
+    if a[mid] < key:
+        return bsearch(a, key, mid + 1, hi)
+    return bsearch(a, key, lo, mid - 1)
+print(bsearch(a, 37, 0, len(a) - 1), bsearch(a, 5, 0, len(a) - 1))
+%end
+Binary search: $T(n) = T(n/2) + 1$, so $O(\log n)$.
+%py title="Q5"
+from collections import deque
+import time
+G = {"A": ["B", "D"], "B": ["A", "C", "E"], "C": ["B"], "D": ["A", "E"], "E": ["B", "D"]}
+names = sorted(G)
+for u in names:
+    print(u, [1 if v in G[u] else 0 for v in names])
+def bfs(s):
+    seen, out, q = {s}, [], deque([s])
+    while q:
+        v = q.popleft(); out.append(v)
+        for w in G[v]:
+            if w not in seen:
+                seen.add(w); q.append(w)
+    return out
+def dfs(v, seen=None):
+    seen = [] if seen is None else seen
+    seen.append(v)
+    for w in G[v]:
+        if w not in seen:
+            dfs(w, seen)
+    return seen
+print("BFS", bfs("A"), "DFS", dfs("A"))
+
+def timer(func):
+    def wrapper(*args):
+        t0 = time.perf_counter()
+        result = func(*args)
+        elapsed = time.perf_counter() - t0
+        print(func.__name__, "finished; elapsed time measured:", elapsed >= 0)
+        return result
+    return wrapper
+@timer
+def total(n):
+    return sum(range(n))
+print(total(1000))
+%end
+(In the exam print \code{elapsed} itself, for example with \code{f"\{elapsed:.6f\} s"}; here we print only whether it was measured, because the real time changes on every run.)
+
+\section{Answer key to the six real end-semester papers}
+``See Qx'' = full solution in this guide. ``M'' = Mid-Semester Guide.
+\begin{center}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}@{}}
+\toprule
+\textbf{Question} & \textbf{Short answer} & \textbf{Full solution}\\
+\midrule\endhead
+\multicolumn{3}{@{}l}{\textbf{MNIT Jaipur 22CST101, End November 2025 (2.5 h, 50 marks)}}\\
+Q1(a)--(f) blanks & \code{append}; immutable; True; the default value; \code{"a"}; \code{\_\_init\_\_} & Q4.2\\
+Q2 telephone bill & 300 / +0.60 / +0.50 / +0.40 slabs; 230 calls $\rightarrow$ Rs.\ 367 & M Q8.3\\
+Q3 insert 32 at the fourth position & \code{L.insert(3, 32)} gives \code{[1, 4, 23, 32, 56, 90]} & M Q19.3\\
+Q4 perfect number & sum of proper divisors; 6, 28 perfect, 12 not & M Q9.8\\
+Q5 vowel frequency in a dictionary & \code{\{'a': 1, 'e': 3, 'i': 2, 'o': 1, 'u': 1\}}, maximum e (the paper's ``e: 4'' is a misprint) & M Q19.3\\
+Q6 power without \code{**} & multiply in a loop; parameters receive, \code{return} sends back & M Q9.8\\
+Q7 \code{open} versus \code{with open} & \code{with} closes the file automatically, even after an error & Q4.3\\
+Q8 count character \code{c} in a file & loop over characters and compare with \code{==} & Q4.3\\
+Q9A class \code{Car} & constructor sets \code{model}, \code{year}; \code{start}, \code{details} & Q8.1\\
+Q9B fix the error & \code{name = name} must be \code{self.name = name} & Q8.1\\
+Q10 A--F outputs & A: syntax error (\code{else if}); B: \code{5 4 3 2 1}; C: \code{ython}; D: \code{TypeError}; E: see box; F: \code{KeyError} & Q4.1\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{MNIT Jaipur 22CST101, End December 2023 (50 marks)}}\\
+Q1 data types; operators & int, float, complex, bool, str, list, tuple, dict, set; arithmetic, comparison, logical, bitwise, assignment, membership, identity & M 5, M 7\\
+Q2 count ``MNIT'' in \code{data.txt} & 2 & Q4.3\\
+Q3 \code{is\_vowel} and \code{main} & \code{ch.lower() in "aeiou"} & Practice Paper 2 Q1\\
+Q4 alternate elements of a list & \code{L[::2]} & Q5.2\\
+Q5 triangle pattern & row $i$: \code{" " * (n-i)} then \code{1 \dots{} i} & M Q9.6 (same method)\\
+Q6 telephone bill & as MNITJ 2025 Q2 & M Q8.3\\
+Q7 password validation & length $\ge 8$, upper, lower, digit & M Q17.4, Q7.1\\
+Q8 class \code{Point}, distances & 3.74166, 5.385, 1.73205 & Q8.2\\
+Q8 (or)(a) sum of a dictionary & loop over \code{values()} & Q6.2\\
+Q8 (or)(b) ${}^{m}C_{n}$ by recursion & ${}^{5}C_{2} = 10$ & Q4.5\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{NIT Jalandhar ITFC0101, End December 2024 (3 h, 50 marks)}}\\
+Q1(a) placement flowchart & read students; decision diamonds: final year? CGPA $> 7$ and no backlog? package category below the offer? Keep the eligible; sort by CGPA; print & M Q4.2 (shapes)\\
+Q1(b) family puzzle & (i) B is A's daughter. (ii) C is the daughter of A's wife D, so C is B's sister and E is C's brother. (iii) D is A's wife and the mother of B, C and E & logic, no code\\
+Q2(a) recursive product with keyword arguments & 24 and 0 & Q4.5\\
+Q2(b) precedence step by step & \code{False} & M Q7.3\\
+Q3(a) every other line + custom exception & lines 1, 3, 5 & Q4.4\\
+Q3(b) comprehension, product of evens, last three & \code{[x for x in L if x \% 2]}; loop; \code{L[-3:]} & Q5.2\\
+Q4(a) UPC check digit & for 03600029145\underline{2}: odd positions $0+6+0+2+1+5 = 14$, $\times 3 = 42$; even positions $3+0+0+9+4 = 16$; $(42+16) \bmod 10 = 8$; $10 - 8 = 2$: valid & below\\
+Q4(b) grade from a score & ladder from 0.9 down & M Q8.5\\
+Q5(a) \code{list\_tups\_into\_dict} & \code{\{'red': 3, 'blue': 2\}} & M Q19.3\\
+Q5(b)(i) list, tuple, dictionary with real examples & table & Section 6\\
+Q5(b)(ii) global and local variables & LEGB, \code{global} & M Q14.1\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{NIT Arunachal Pradesh CS1201, End 2025 (3 h, 50 marks)}}\\
+Q1 array, insertion algorithm, insert 25 at position 2 & \code{[10, 20, 25, 30, 40, 50]} & Q12.1\\
+Q2(a) reverse a linked list iteratively & \code{50 -> 40 -> 30 -> 20 -> 10} & Q13.2\\
+Q2(b) infix to postfix and prefix & \code{A B C + D * - E F + /}; \code{- / + A B C \^{} - D E F} & Q14.3\\
+Q3(a) hashing, hash functions, good hash function & division method $k \bmod m$, mid-square, folding; fast, uniform, deterministic & Section 6\\
+Q3(b) stack of size 4 trace & overflow at PUSH(60); final \code{[10, 30]} & Q14.1\\
+Q4 AVL insertion, why AVL, height & no rotation needed; $O(\log n)$ guaranteed; \code{height} recursive & Q16.2, Q16.1\\
+Q5(a) bubble, insertion, merge complexities & table & Section 12\\
+Q5(b) quick versus merge: stability and space & merge stable, $O(n)$ extra; quick not stable, $O(\log n)$ stack & Section 12\\
+Q5(c) max-heap bottom-up, extract max & \code{[100, 50, 40, 40, 10, 30, 15]}; then \code{[50, 40, 40, 15, 10, 30]} & Q16.3\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{BIT Mesra IT271, End Spring 2023 (3 h, 50 marks)}}\\
+Q1(a) approaches to designing an algorithm & top-down (divide into sub-problems) and bottom-up; also greedy, divide and conquer & Concepts 1.1\\
+Q1(b) data type for each value & int, float, float, float, str, bool & M Q5.1\\
+Q2(a) Armstrong; string methods & 371 is Armstrong & M Q9.3, M Q17.1\\
+Q2(b) pattern 1/212/32123; first $n$ characters & & M Q9.6, M Q17.2\\
+Q3 \code{is\_prime}; area of a triangle & Heron's formula; area 6.0 for 3, 4, 5 & M Q9.4, Q4.6\\
+Q4 copy a file character by character; divide by zero & & M Q18.2, M Q12.1\\
+Q5 multilevel inheritance with constructors; hybrid & & Q9.1, Q9.2\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{BIT Mesra IT271, End Monsoon 2022 (3 h, 50 marks)}}\\
+Q1(a)(b) problem, algorithm, flowchart; Python, variables, operators & & M Q4.2, M 5, M 7\\
+Q1(c) \code{eval} outputs & 10, 100, 700 & Q4.6\\
+Q2 control statements; voting; binary to decimal; leap years & & M Q8.1, M Q9.7\\
+Q3 function and call; global versus local; swap; time to minutes & & M Q13.1, M Q14.1, Q4.6\\
+Q4 file and folder, paths; file operations; exceptions, several in one block, built-in and user-defined & a path names a file's place in folders (\code{C:/notes/a.txt}); \code{except (ValueError, ZeroDivisionError)} & M 18, M Q12.1, M Q12.3\\
+Q5 classes and objects; class versus object variables, public and private; garbage collection; student marks class & & Q8.3, Section 18\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+%py title="NITJ End 2024 Q4(a): UPC check digit"
+def upc_valid(code):
+    d = [int(c) for c in code]
+    odd = sum(d[0:11:2])          # positions 1, 3, ..., 11
+    even = sum(d[1:11:2])         # positions 2, 4, ..., 10
+    check = (10 - (odd * 3 + even) % 10) % 10
+    return check, check == d[11]
+print(upc_valid("036000291452"))
+%end
+
+\section{Big-O and syntax sheet}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Structure} & \textbf{Operation costs}\\
+\midrule
+Python list & index $O(1)$; append and pop at the end $O(1)$; insert/delete at the front or middle $O(n)$; \code{in} $O(n)$; sort $O(n\log n)$\\
+dict, set & insert, delete, lookup, \code{in}: $O(1)$ on average\\
+Singly linked list & insert/delete at the head $O(1)$; at the tail $O(n)$ ($O(1)$ insert with a tail pointer); search $O(n)$\\
+Stack (list) & push, pop, peek $O(1)$\\
+Queue (deque) & enqueue, dequeue $O(1)$; circular array queue $O(1)$\\
+BST & search, insert, delete $O(h)$: $O(\log n)$ balanced (AVL), $O(n)$ worst\\
+Heap & insert, extract $O(\log n)$; build $O(n)$; peek $O(1)$\\
+Graph traversal & BFS, DFS $O(V + E)$ with adjacency lists\\
+Linear / binary search & $O(n)$ / $O(\log n)$ (sorted data only)\\
+Bubble, selection, insertion & $O(n^2)$ worst; bubble and insertion $O(n)$ best\\
+Merge / quick & $O(n\log n)$ / $O(n\log n)$ average, $O(n^2)$ worst\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}X@{}}
+\toprule
+\textbf{Syntax} & \textbf{Remember}\\
+\midrule
+\code{class C(Base):} / \code{def \_\_init\_\_(self, \dots):} & constructor; \code{self.x} makes an attribute\\
+\code{super().\_\_init\_\_(\dots)} & calls the next class in the MRO\\
+\code{C.\_\_mro\_\_} & search order: class, parents left to right, each once, \code{object} last\\
+\code{\_\_x} & private by name mangling: \code{\_C\_\_x}\\
+\code{@property}, \code{@x.setter} & attribute access through checked methods\\
+\code{@staticmethod}, \code{@classmethod} & no \code{self} / receives \code{cls}\\
+\code{@deco} above \code{def f} & means \code{f = deco(f)}\\
+\code{re.match}, \code{search}, \code{fullmatch}, \code{findall}, \code{sub} & start only / anywhere / whole string / all / replace\\
+\code{\textbackslash d \textbackslash w \textbackslash s . [ ] * + ? \{m,n\} \^{} \$} & digit, word char, space, any, set, 0+, 1+, 0/1, count, start, end\\
+\code{a[:]}, \code{a.copy()}, \code{copy.deepcopy(a)} & shallow, shallow, deep\\
+\code{d.get(k, default)}, \code{d.items()}, \code{d.pop(k)} & safe read, pairs, remove and return\\
+\code{set: | \& - \^{}} & union, intersection, difference, symmetric difference\\
+\code{collections.deque} & \code{append}, \code{popleft} in $O(1)$\\
+heap index & children $2i+1$, $2i+2$; parent $\lfloor (i-1)/2 \rfloor$\\
+infix $\rightarrow$ postfix & operands out; \code{(} push; \code{)} pop to \code{(}; operator: pop higher/equal precedence first\\
+\bottomrule
+\end{tabularx}
+\end{center}

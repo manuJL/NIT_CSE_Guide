@@ -1,0 +1,204 @@
+\section{Unit 4: The medium access sublayer}
+\subsection{Sharing one channel: static and dynamic allocation}
+\idea{On a shared cable or radio channel only one station may speak at a time. The MAC sublayer decides who.}
+\life{A class discussion: if everybody has a fixed minute (static), silent students waste time. If everybody just speaks (dynamic), two may start together. So we need rules.}
+\textbf{Static allocation} cuts the channel into $N$ fixed parts with FDM or TDM. This is good for a few steady users (radio stations) and bad for bursty computers. With capacity $C$ bit/s, frame arrival rate $\lambda$ and mean frame length $1/\mu$ bits, the mean delay is $T=\frac{1}{\mu C-\lambda}$. After cutting into $N$ parts it becomes
+\keyf{T_{\text{FDM}}=\frac{1}{\mu(C/N)-(\lambda/N)}=N\,T}
+so the delay is $N$ times \emph{longer}. That is why LANs use \textbf{dynamic allocation}.
+
+\textbf{Assumptions of the theory:} independent stations; one single channel; two overlapping frames destroy each other (collision); time is continuous or cut into slots; stations can or cannot hear whether the channel is busy (carrier sense).
+
+\subsection{ALOHA}
+\textbf{Pure ALOHA:} send whenever you have data. If there is no ACK, wait a random time and send again.\par
+\textbf{Slotted ALOHA:} the same, but a frame may start only at the beginning of a time slot.
+\cfig{\begin{tikzpicture}[font=\scriptsize]
+\draw[->,thick] (0,0)--(9,0) node[right]{time};\fill[cbblue!30,draw=cbblue] (3,0) rectangle (5,.5);\node at (4,.25){my frame};
+\fill[trapred!20,draw=trapred] (1.1,.6) rectangle (3.1,1.1);\node at (2.1,.85){hits my start};\fill[trapred!20,draw=trapred] (4.9,.6) rectangle (6.9,1.1);\node at (5.9,.85){hits my end};
+\draw[<->,thick] (1,-.35)--(5,-.35) node[midway,below]{vulnerable time $=2\,T_{fr}$};\draw[dashed,gray] (1,-.4)--(1,1.2) (3,-.4)--(3,1.2) (5,-.4)--(5,1.2);
+\end{tikzpicture}}{Pure ALOHA. Any frame that starts within two frame times around my start destroys my frame. With slots, only frames in the same slot can do this, so the dangerous time is one frame time.}
+$G$ is the average number of frames that all stations \emph{try} to send per frame time, and $S$ is the average number that \emph{arrive}. With random (Poisson) arrivals, the chance of no other frame in $k$ frame times is $e^{-kG}$. So
+\keyf{\text{pure: }S=G\,e^{-2G},\quad S_{\max}=\tfrac{1}{2e}=18.4\%\text{ at }G=\tfrac12}
+\keyf{\text{slotted: }S=G\,e^{-G},\quad S_{\max}=\tfrac1e=36.8\%\text{ at }G=1}
+\F{aloha}
+
+\subsection{Carrier sense: CSMA}
+\idea{Listen before you talk.} Collisions are still possible, because a signal needs time: a far station may not have heard you yet.
+
+{\small\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+\textbf{Kind} & \textbf{Channel free} & \textbf{Channel busy}\\\midrule
+1-persistent & send at once & listen all the time and send as soon as it is free (many collisions)\\
+non-persistent & send at once & wait a random time, then listen again (fewer collisions, more delay)\\
+$p$-persistent (slotted) & send with probability $p$, else wait for the next slot & listen until free, then the same\\\bottomrule
+\end{tabularx}}
+
+\textbf{CSMA/CD (collision detection)} is used in classic Ethernet. A station listens \emph{while} it sends. When it notices a collision it stops, sends a short jam signal, and waits a random time.
+\F{csmacd}
+\textbf{Binary exponential backoff:} after the $i$-th collision choose a random number of slots from $0$ to $2^i-1$ (at most 1023, for $i\ge10$). After 16 collisions the station gives up.
+
+\textbf{Minimum frame size.} The sender must still be sending when the news of a collision comes back:
+\keyf{T_t\ge2T_p\quad\Longrightarrow\quad\text{smallest frame}=2T_p\times\text{data rate}}
+\begin{wex}{smallest frame}
+Cable 2 km, speed $2\times10^8$ m/s, 10 Mbps.\par
+$T_p=\frac{2000}{2\times10^8}=10\ \mu$s, so $2T_p=20\ \mu$s.\par
+$20\times10^{-6}\times10^7=200$ bits $=25$ bytes. (Real Ethernet allows for repeaters: 512 bits.)
+\end{wex}
+
+\subsection{Collision-free protocols}
+\begin{itemize}
+\item \textbf{Bit map (reservation):} $N$ short slots first; station $j$ writes a 1 in slot $j$ if it has a frame. Then all who asked send in order.
+\item \textbf{Binary countdown:} all send their address bit by bit from the left; the bits are combined with OR. A station that sent 0 and sees 1 gives up. The \emph{highest} address wins.
+\item \textbf{Token passing:} only the holder of a token may send.
+\end{itemize}
+
+\subsection{Limited-contention protocols}
+At low load contention is good (short delay). At high load collision-free protocols are good (no waste). \textbf{Limited contention} mixes both: only a group of stations may compete in a slot. In the \textbf{adaptive tree walk} all stations are leaves of a tree. Slot 0 is for everybody. After a collision the left half tries first, then the right half, and so on.
+
+\subsection{WDMA and wireless protocols}
+\textbf{WDMA} (wavelength division multiple access) gives each station of a fibre LAN its own wavelengths: a narrow one for control and a wider one for data. Each station has a fixed receiver for its own control channel, a tunable sender for the control channels of others, a fixed sender for its own data, and a tunable receiver to listen to others.
+
+\textbf{Wireless is different:} a station cannot hear a collision at the \emph{receiver}.
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\foreach \n/\x in {A/0,B/2,C/4}\node[tn] (\n) at (\x,0){\n};\draw[cbblue] (A) circle(2.2);\draw[trapred] (C) circle(2.2);\draw[->,thick,cbblue] (A)--(B);\draw[->,thick,trapred] (C)--(B);
+\node[align=center] at (2,-2.75){\textbf{Hidden station:} A and C do not hear each other;\\both send to B: collision at B};
+\begin{scope}[shift={(8.3,0)}]\foreach \n/\x in {A/0,B/1.5,C/3,D/4.5}\node[tn] (\n) at (\x,0){\n};\draw[->,thick,cbblue] (B)--(A);\draw[->,thick,dashed,gray] (C)--(D) node[midway,above]{?};
+\node[align=center] at (2.2,-2.75){\textbf{Exposed station:} C hears B and waits,\\although it could safely send to D};\end{scope}
+\end{tikzpicture}}{The two problems of carrier sense on radio.}
+\textbf{MACA} solves the first problem: the sender sends a short \textbf{RTS} (request to send), the receiver answers \textbf{CTS} (clear to send). Everybody who hears the CTS stays silent. \textbf{IEEE 802.11 (Wi-Fi)} uses \textbf{CSMA/CA} (collision \emph{avoidance}): wait until the channel is free for a time called DIFS, wait a random backoff, send, and get an ACK after a shorter time called SIFS. RTS/CTS is optional.
+
+\textbf{BSS and ESS:} a Basic Service Set is one access point with its stations. An Extended Service Set joins several BSSs over a cable network, so that you can walk through the campus and stay connected.
+
+\textbf{Bluetooth} (IEEE 802.15.1): short range, cheap; see question \ref{q:bt}.
+
+\subsection{IEEE 802.3 and Ethernet}
+\begin{center}\begin{tikzpicture}[every node/.append style={draw=cbblue,thick,minimum height=8mm,font=\scriptsize,anchor=west,fill=cblight,align=center}]
+\node[minimum width=1.7cm] at (0,0){Preamble\\+ SFD};\node[minimum width=1.9cm] at (1.75,0){Destination\\address};\node[minimum width=1.7cm] at (3.7,0){Source\\address};\node[minimum width=1.5cm] at (5.45,0){Length /\\type};\node[minimum width=3cm] at (7,0){Data};\node[minimum width=1.3cm] at (10.05,0){Pad};\node[minimum width=1.5cm] at (11.4,0){CRC};
+\foreach \x/\t in {.85/8 bytes,2.7/6,4.55/6,6.2/2,9.4/{46 to 1500 together with the pad},12.15/4}\node[draw=none,fill=none,anchor=center] at (\x,-.65){\t};\end{tikzpicture}\end{center}
+Without the preamble a frame has \textbf{64 to 1518 bytes}. The minimum exists for collision detection (short data is filled with a \textbf{pad}). The maximum exists so that one station cannot hold the cable too long and buffers stay small.
+
+\textbf{MAC addresses} have 48 bits. \textbf{Unicast:} one station (first bit sent is 0). \textbf{Multicast:} a group (first bit is 1). \textbf{Broadcast:} all 48 bits are 1 (FF:FF:FF:FF:FF:FF).
+
+{\small\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Name} & \textbf{Rate} & \textbf{Cable} & \textbf{Longest segment}\\\midrule
+10BASE5, 10BASE2 & 10 Mbps & coaxial & 500 m, 185 m\\
+10BASE-T & 10 Mbps & twisted pair & 100 m\\
+100BASE-TX (Fast Ethernet) & 100 Mbps & Cat 5 & 100 m\\
+1000BASE-T (Gigabit) & 1 Gbps & Cat 5e & 100 m\\\bottomrule
+\end{tabular}}
+
+A \textbf{hub} repeats every signal to all ports: one collision domain, all share the rate. A \textbf{switch} sends a frame only to the right port: each port has its own full rate. On a \textbf{full duplex} switched link there are separate channels for sending and receiving, so no collision is possible and CSMA/CD is not needed.
+
+\subsection{Token bus, token ring, DQDB}
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Point} & \textbf{802.3 Ethernet} & \textbf{802.4 token bus} & \textbf{802.5 token ring}\\\midrule
+Shape & bus or star & bus, but a \emph{logical} ring of addresses & ring\\
+Access & CSMA/CD & token & token\\
+Collisions & yes & no & no\\
+Low load & very short delay & must wait for the token & must wait for the token\\
+High load & many collisions & good, delay has a limit & very good, delay has a limit\\
+Priorities & no & yes & yes\\
+Weak point & no guaranteed time & complex & lost token: a monitor station must repair it\\\bottomrule
+\end{tabularx}}
+
+\textbf{DQDB} (Distributed Queue Dual Bus, IEEE 802.6) was made for MANs. Two buses run in opposite directions, and cells of 53 bytes travel on them. A station that wants to send to the right puts a \emph{request} on the left-going bus. Each station counts: a request passes ($RC+1$), an empty cell passes ($RC-1$). When it has data, it moves $RC$ into a countdown counter $CD$ and sends when $CD$ is 0. The result is one fair waiting line (first come, first served) without a central computer.
+
+\subsection{Logical link control, bridges and switches}
+\textbf{LLC (IEEE 802.2)} is the upper half of the data link layer. It hides the differences between the 802 networks from the network layer and can add sequence numbers and ACKs.
+
+A \textbf{transparent bridge} joins LANs. It \emph{learns}: when a frame from station A comes in at port 1, it stores ``A is at port 1''. A frame for a known station goes only to that port; a frame for an unknown station goes to all other ports (flooding).
+
+If there are two paths between LANs, a frame could run in a circle for ever. So the bridges build a \textbf{spanning tree}; see question \ref{q:stp}.
+
+\subsection{High speed LANs and satellite networks}
+\textbf{FDDI:} 100 Mbps fibre, two rings with a token in opposite directions; if a cable breaks, both rings are joined into one long ring. \textbf{Fast Ethernet and Gigabit Ethernet} keep the frame format of 802.3 and use switches. Gigabit half duplex needs \emph{carrier extension} (frames are lengthened to 512 bytes).
+
+\textbf{Satellite networks} have a long delay, so listening first makes no sense (you hear what happened a quarter of a second ago). They use polling, FDM, TDM with reservation, slotted ALOHA for short requests, or \textbf{CDMA}, where all send at the same time and the same frequency with different codes.
+
+\solved{4}
+\begin{pyq}{Maximum efficiency of pure and slotted ALOHA}{NIT Hamirpur, CS-324 end-sem (Paper B), May 2023, Q1; ``Explain ALOHA'' in CS-380, May 2023, Q5(b)}{part of 7 marks; 5 marks}\label{q:aloha}
+\question{What is the maximum efficiency of pure ALOHA and slotted ALOHA? Justify your answer with explanation.}
+\step{Draw the vulnerable time. In pure ALOHA no other frame may start in 2 frame times, in slotted ALOHA in 1 frame time.}
+\step{Pure: $S=Ge^{-2G}$. \quad $\frac{dS}{dG}=e^{-2G}(1-2G)=0$, so $G=\frac12$ and $S=\frac{1}{2e}=0.184$.}
+\step{Slotted: $S=Ge^{-G}$. \quad $\frac{dS}{dG}=e^{-G}(1-G)=0$, so $G=1$ and $S=\frac1e=0.368$.}
+\answer{18.4\% and 36.8\%. Slots make the dangerous time half as long, so the maximum doubles.}
+\end{pyq}
+
+\begin{pyq}{Throughput of ALOHA in frames per second}{NIT Hamirpur, EC-421 end-sem (ECE), May 2023, Q5; ECD-423, May 2018, Q3(a) is the same kind}{5 marks}\label{q:aloha2}
+\question{A pure ALOHA network transmits 200-bit frames on a shared channel of 200 kbps. What is the throughput if all stations together produce (a) 1000, (b) 500, (c) 250 frames per second? What if slotted ALOHA is used?}
+\step{Frame time: $200/200\,000=1$ ms. So 1000 frames per second mean $G=1$, 500 mean $G=0.5$, 250 mean $G=0.25$.}
+\begin{center}\small\begin{tabular}{@{}rrrrrr@{}}\toprule
+\textbf{Frames tried} & $G$ & $S$ \textbf{pure} & \textbf{frames/s} & $S$ \textbf{slotted} & \textbf{frames/s}\\\midrule
+1000 & 1 & 0.135 & 135 & 0.368 & 368\\
+500 & 0.5 & 0.184 & 184 & 0.303 & 303\\
+250 & 0.25 & 0.152 & 152 & 0.195 & 195\\\bottomrule\end{tabular}\end{center}
+\step{$S$ is per frame time. There are 1000 frame times in a second, so multiply $S$ by 1000.}
+\watch{A well-known textbook multiplies $S$ by the number of frames \emph{tried} and gets 92 and 38 frames for (b) and (c). That counts $G$ twice. Check it: of 500 tries, the part $e^{-2G}=e^{-1}=0.368$ survives, and $500\times0.368=184$. If your teacher uses the textbook's numbers, show this one-line check.}
+\answer{Pure: 135, 184, 152 frames/s. Slotted: 368, 303, 195 frames/s. (ECD-423, 2018: 100 stations, 10 frames each per second, frame time 1 ms: $G=1$, so 135 frames/s.)}
+\end{pyq}
+
+\begin{pyq}{How many hosts can share the slots?}{NIT Hamirpur, CS-324 end-sem (Paper B), May 2023, Q2}{7 marks}
+\question{A time slotted MAC protocol: each host always has data and transmits with probability $p=0.2$ in every slot. There is no backoff. If more than one host transmits, all fail. What is the maximum number of hosts if each host must get a minimum throughput of 0.16 frames per slot?}
+\step{A host succeeds if it sends and the other $N-1$ hosts are silent: $p(1-p)^{N-1}$.}
+\step{Condition: $0.2\times0.8^{N-1}\ge0.16$, so $0.8^{N-1}\ge0.8$.}
+\step{This is true for $N-1\le1$. Check: $N=2$ gives 0.16; $N=3$ gives 0.128.}
+\answer{2 hosts.}
+\end{pyq}
+
+\begin{pyq}{Minimum frame size at higher rates}{NIT Hamirpur, ECD-423 end-sem (ECE), May 2018, Q3(d) and Q1(b)}{2 + 1 marks}
+\question{In a CSMA/CD network of 10 Mbps the minimum frame size is 512 bits. What should it be at 100 Mbps and at 1 Gbps? Why is there no need for CSMA/CD on a full duplex Ethernet LAN?}
+\step{The length of the network is the same, so $2T_p$ is the same: $512/10^7=51.2\ \mu$s.}
+\step{At 100 Mbps: $51.2\times10^{-6}\times10^8=5120$ bits. \quad At 1 Gbps: $51\,200$ bits.}
+\step{Such large minimum frames would waste much. In practice the cables were made shorter, and gigabit Ethernet uses carrier extension.}
+\step{Full duplex: each station has its own link to the switch with one channel for each direction. Nobody shares, so nothing can collide.}
+\answer{5120 bits and 51\,200 bits.}
+\end{pyq}
+
+\begin{pyq}{IEEE 802.3 and the switch port}{NIT Hamirpur, CS-324 end-sem, May 2022, Q2(a)}{5 marks}
+\question{Explain in details about IEEE 802.3 MAC sub-layer. Discuss various addressing schemes supported at data link layer. With a 10 Mbps Ethernet LAN, dedicated bandwidth enables a switch port to guarantee what data transmission speed?}
+\step{Draw the 802.3 frame with the sizes of its fields. Explain CSMA/CD with the flow chart and binary exponential backoff.}
+\step{Addresses: 48 bits; unicast, multicast, broadcast.}
+\step{A hub shares 10 Mbps among all. A switch gives each port its own collision domain.}
+\answer{Each port gets the full \textbf{10 Mbps}. In full duplex it can send 10 Mbps and receive 10 Mbps at the same time.}
+\end{pyq}
+
+\begin{pyq}{The standard for headsets and keyboards}{NIT Hamirpur, CS-324 end-sem (Paper A), May 2023, Q2(a)}{5 marks}\label{q:bt}
+\question{Describe a standard for wireless communications based on a radio system designed for short-range cheap communications devices, suitable to substitute cables for printers, faxes, joysticks, mice, keyboards. Explain how connections are established. Discuss the physical layer and the data link layer.}
+\step{\textbf{It is Bluetooth (IEEE 802.15.1).}}
+\begin{center}\begin{tikzpicture}[font=\footnotesize,scale=.85]\node[tn,fill=ansgreen!25] (m) at (0,0){M1};\foreach \a in {90,160,230}{\node[tn] (s) at (\a:1.6){S};\draw[thick] (m)--(s);}
+\node[tn,fill=ansgreen!25] (n) at (5,0){M2};\foreach \a in {90,20,-50}{\node[tn] (t) at ($(5,0)+(\a:1.6)$){S};\draw[thick] (n)--(t);}\node[tn,fill=trapred!15] (b) at (2.5,0){S};\draw[thick] (m)--(b)--(n);\node at (2.5,-.75){bridge};\node at (2.5,2.35){scatternet = two piconets};\end{tikzpicture}\end{center}
+\step{\textbf{Structure.} A \emph{piconet} has one master and up to seven active slaves (up to 255 more can be parked). Piconets joined by a bridge station form a \emph{scatternet}.}
+\step{\textbf{Connection.} (1) \emph{Inquiry:} the master looks for devices near it. (2) \emph{Paging:} it calls one device, which takes over the clock and the hopping order of the master. (3) \emph{Pairing:} both prove a common secret (PIN or key). (4) The link manager sets up a link: \textbf{SCO} for voice with fixed slots, or \textbf{ACL} for data packets.}
+\step{\textbf{Physical (radio) layer:} the free 2.4 GHz band, 79 channels of 1 MHz, \emph{frequency hopping} 1600 times per second (slots of 625 $\mu$s), so that a disturbance hits only a short time. Range about 10 m for ordinary devices.}
+\step{\textbf{Data link part:} the \emph{baseband} layer uses TDM: the master sends in even slots, a slave answers in odd slots, and only after the master has spoken to it. \emph{L2CAP} cuts long packets into frames, joins them again, and lets several protocols share the link.}
+\answer{Bluetooth: a master-controlled piconet with frequency hopping and time slots, no contention.}
+\end{pyq}
+
+\begin{pyq}{Bridges with more than one path}{NIT Hamirpur, CS-600 end-sem (M.Tech.), Dec 2019, Q4}{6 marks}\label{q:stp}
+\question{LANs are connected by bridges. More than one path may exist between two LANs. What algorithm is used for the bridge routing? Explain it briefly.}
+\step{It is the \textbf{spanning tree algorithm} (IEEE 802.1D). It switches some ports off, so that exactly one path remains between any two LANs.}
+\begin{center}\begin{tikzpicture}[font=\footnotesize,scale=.95]
+\foreach \n/\x/\y in {1/0/2,2/-3/0,3/3/0}\node[key,minimum width=1.3cm] (b\n) at (\x,\y){B\n};\node at (0,2.5){root (smallest ID)};
+\draw[thick] (b1)--(b2) node[midway,left=2pt]{LAN 1 (cost 4)};\draw[thick] (b1)--(b3) node[midway,right=2pt]{LAN 2 (cost 4)};\draw[thick,dashed,trapred] (b2)--(b3) node[midway,below=7pt]{LAN 3: B3 blocks its port (B2 has the smaller ID)};\end{tikzpicture}\end{center}
+\step{\textbf{Root.} The bridges send each other small messages (BPDUs) with their ID. The smallest ID becomes the root.}
+\step{\textbf{Root port.} Every other bridge finds its cheapest way to the root and keeps this port.}
+\step{\textbf{Designated bridge.} For each LAN the bridge with the cheapest way to the root serves it (in a tie the smaller ID). All other ports are blocked.}
+\step{\textbf{Repair.} The root sends BPDUs all the time. If they stop, the tree is built again and a blocked port can be opened.}
+\answer{Spanning tree: no loops, but blocked links stay in reserve.}
+\end{pyq}
+
+\begin{pyq}{Binary countdown}{NIT Trichy, CSPC53 reassessment exam, Feb 2024, Q3(e)}{4 marks}
+\question{How does binary countdown work if stations numbered 8, 12 and 14 want to transmit data simultaneously?}
+\step{Addresses: $8=1000$, $12=1100$, $14=1110$. The channel shows the OR of the bits.}
+\step{Bit 1: 1, 1, 1 $\to$ 1. All stay.}
+\step{Bit 2: 0, 1, 1 $\to$ 1. Station 8 sent 0 and sees 1: it gives up.}
+\step{Bit 3: $-$, 0, 1 $\to$ 1. Station 12 gives up.}
+\step{Bit 4: $-$, $-$, 0 $\to$ 0. Station 14 has won and sends its frame.}
+\answer{Order: 14, then 12, then 8. High addresses always win; \emph{virtual} station numbers that change after each success make it fair.}
+\end{pyq}
+
+\begin{pyq}{Adaptive tree walk}{NIT Trichy, CSPC53 retest, Nov 2024, Q3}{4 marks}
+\question{16 stations (1 to 16) use a limited contention protocol. The stations whose addresses are multiples of 3 are ready at the same time. How many slots are required to resolve the contention?}
+\step{Ready: 3, 6, 9, 12, 15. Slot 1 is for all stations: collision.}
+\step{Slot 2, stations 1--8: 3 and 6 collide. Slot 3, stations 1--4: 3 succeeds. Slot 4, stations 5--8: 6 succeeds.}
+\step{Slot 5, stations 9--16: 9, 12, 15 collide. Slot 6, stations 9--12: 9 and 12 collide. Slot 7, stations 9--10: 9 succeeds. Slot 8, stations 11--12: 12 succeeds. Slot 9, stations 13--16: 15 succeeds.}
+\answer{9 slots, when the search starts at the root. (The paper asks for the minimum. A clever start with four groups of four needs only 1--4, 5--8, 9--12, 9--10, 11--12, 13--16: 6 slots. Say where you start.)}
+\end{pyq}

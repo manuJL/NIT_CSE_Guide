@@ -1,0 +1,178 @@
+\section{Unit 3: Linked lists}
+\subsection{The idea of a linked list}
+\idea{Each item sits in its own box, called a \textbf{node}, together with the address of the next box. The boxes can be anywhere in memory.}
+\life{A treasure hunt: each clue tells you where the next clue is. To reach clue 7 you must pass the first six. To add a clue in the middle, you change only one direction.}
+
+\cfig{\llist{head}{12,7,25,40}}{A singly linked list. The last box has no arrow: its link is NULL.}
+
+\cmp{Point}{Array}{Linked list}{
+Memory & One block, size fixed at the start & Separate nodes, grows and shrinks\\
+Reach item $i$ & $O(1)$ by calculation & $O(i)$ by walking\\
+Insert or delete at the front & $O(n)$, all items must move & $O(1)$, one link changes\\
+Extra memory & None (but some cells may be unused) & One link in every node\\
+Binary search & Possible when sorted & Not useful, there is no direct access to the middle\\}
+\howasked{``What are the advantages and disadvantages of linked list over an array?'' (NIT Hamirpur, CS-201, Nov 2023, Q6, 3 marks). 19 of the 20 NIT Hamirpur papers have a linked-list question.}
+
+\subsection{Insert, delete, walk, reverse}
+\textbf{Insert 9 after the node 7.} The new node must take the old link \emph{before} node 7 is changed.
+
+\cfig{\begin{tikzpicture}
+\foreach \x/\v/\n in {0/12/a,2.6/7/b,6.4/25/c}{\node[cell] (\n) at (\x,0){\v};\node[cell,minimum width=5mm] (\n p) at (\x+.7,0){};}
+\node[cellx] (d) at (4.4,-1.4){9};\node[cellx,minimum width=5mm] (dp) at (5.1,-1.4){};
+\draw[->,thick] (ap.center)--(b.west);\draw[->,thick,dashed,trapred] (bp.center)--(c.west) node[midway,above,font=\small]{old link};
+\draw[->,thick,ansgreen] (dp.center) to[out=20,in=-120] node[right,font=\small,pos=.4]{1. new points to 25} (c.south);
+\draw[->,thick,ansgreen] (bp.center) to[out=-80,in=170] node[left,font=\small,pos=.55]{2. seven points to new} (d.west);
+\end{tikzpicture}}{Order matters. If step 2 is done first, the address of 25 is lost.}
+
+\textbf{Delete a node.} Walk with two pointers, \cc{prev} and \cc{cur}. When \cc{cur} is the node to delete, set \cc{prev->next = cur->next}, then free \cc{cur}. If the node is the first one, move \cc{head} instead.
+
+\textbf{Reverse a list.} Turn the arrows one by one. Three pointers are enough, so the extra memory is $O(1)$ and the time is $O(n)$.
+
+\cfig{\begin{tikzpicture}
+\foreach \y/\t/\e in {0/before/0,-1.5/after one step/1,-3/at the end/2}{\node[font=\small,anchor=east] at (-0.8,\y){\t};
+\foreach \x/\v in {0/a,2/b,4/c}{\node[cell] (\v\e) at (\x,\y){\v};}}
+\draw[->,thick] (a0)--(b0);\draw[->,thick] (b0)--(c0);\node[idx] at (0,.6){cur};
+\draw[->,thick] (b1)--(c1);\node[idx] at (0,-.9){prev};\node[idx] at (2,-.9){cur};\node[idx] at (0,-2.05){a now points to NULL};
+\draw[->,thick,ansgreen] (b2)--(a2);\draw[->,thick,ansgreen] (c2)--(b2);\node[idx] at (4,-2.4){new head};
+\end{tikzpicture}}{Reversing the arrows of a three-node list.}
+
+\codefile[slist.cpp]{prog/slist.cpp}
+\outfile{prog/slist.out}
+
+\textbf{Useful tricks}
+\begin{itemize}
+\item \textbf{Middle node:} move a slow pointer by one and a fast pointer by two. When the fast one reaches the end, the slow one is in the middle. (NIT Silchar, mid-sem 2019.)
+\item \textbf{Is there a cycle?} Use the same two pointers. If they meet, there is a cycle. (NIT Silchar, end-sem 2022; NIT Patna, mid-sem 2025.)
+\item \textbf{$n$th node from the end:} start a second pointer when the first is $n$ nodes ahead. (NIT Silchar, mid-sem 2019.)
+\item \textbf{Header node:} an extra first node with no data. Then deleting the first item is not a special case.
+\end{itemize}
+
+\subsection{Linked stacks and queues}
+\begin{code}{push and pop for a linked stack; enqueue and dequeue for a linked queue}
+void push(Node*& top, int x) { top = new Node{x, top}; }          // O(1)
+int  pop(Node*& top) {
+    if (!top) { cout << "underflow\n"; return -1; }
+    Node* t = top; int x = t->data; top = t->next; delete t; return x;
+}
+void enqueue(Node*& front, Node*& rear, int x) {
+    Node* t = new Node{x, nullptr};
+    if (!rear) front = rear = t;                                    // queue was empty
+    else { rear->next = t; rear = t; }
+}
+int dequeue(Node*& front, Node*& rear) {
+    if (!front) { cout << "underflow\n"; return -1; }
+    Node* t = front; int x = t->data; front = t->next;
+    if (!front) rear = nullptr;                                     // last node left
+    delete t; return x;
+}
+\end{code}
+\watch{In \cc{dequeue}, when the last node leaves, \cc{rear} must also become NULL. Forgetting this line is the most common error.}
+\howasked{``Write an algorithm to insert and delete an element from the queue using linked list'' (NIT Hamirpur, CS-201, Nov 2023, Q2, 5 marks). ``\dots push an element onto the stack implemented using linked list'' (CS-306, Nov 2022, Q2b, 2 marks). ``Write algorithms to implement a LINEAR queue using both array and linked list \dots{} Do you need a circular queue while implementing it with linked list?'' (CS-201 for CSE, May 2023, Q1, 10 marks). For the last part: no wasted cells appear in a linked queue, because each removed node is freed, so a circle is not \emph{needed}; it is still useful for round-robin work, such as sharing the CPU among processes.}
+
+\subsection{Polynomials}
+\idea{Store one node for each term: coefficient, power, link. Keep the powers in falling order.}
+
+To add two polynomials, walk both lists together. If the powers are equal, add the coefficients; if not, copy the term with the larger power. The time is $O(m+n)$ for $m$ and $n$ terms.
+
+\codefile[poly.cpp]{prog/poly.cpp}
+\outfile{prog/poly.out}
+
+\subsection{Doubly and circular lists}
+A \textbf{doubly linked list} node has two links, \cc{prev} and \cc{next}. In a \textbf{circular} list the last node points back to the first.
+
+\cfig{\begin{tikzpicture}
+\foreach \x/\v/\n in {0/10/a,3/20/b,6/30/c}{\node[cell,minimum width=5mm] (\n l) at (\x-.65,0){};\node[cell,minimum width=8mm] (\n) at (\x,0){\v};\node[cell,minimum width=5mm] (\n r) at (\x+.65,0){};}
+\draw[->,thick] ([yshift=1.5mm]ar.center)--([yshift=1.5mm]bl.west);\draw[->,thick,cbteal] ([yshift=-1.5mm]bl.center)--([yshift=-1.5mm]ar.east);
+\draw[->,thick] ([yshift=1.5mm]br.center)--([yshift=1.5mm]cl.west);\draw[->,thick,cbteal] ([yshift=-1.5mm]cl.center)--([yshift=-1.5mm]br.east);
+\draw[->,thick] (cr.center) to[out=70,in=110,looseness=.7] (al.north);\draw[->,thick,cbteal] (al.center) to[out=-70,in=-110,looseness=.7] (cr.south);
+\end{tikzpicture}}{A circular doubly linked list. Black arrows are \cc{next}, blue arrows are \cc{prev}.}
+
+\codefile[cdll.cpp: insertion and deletion in a circular doubly linked list]{prog/cdll.cpp}
+\outfile{prog/cdll.out}
+
+\begin{tabularx}{\linewidth}{@{}Xccl@{}}\toprule
+\textbf{Operation (address of the node is given)} & \textbf{Singly} & \textbf{Doubly} & \textbf{Reason}\\\midrule
+Insert after the node & $O(1)$ & $O(1)$ & only the next links change\\
+Insert before the node & $O(n)$ & $O(1)$ & singly must search for the node before it\\
+Delete the node & $O(n)$ & $O(1)$ & same reason\\
+Links stored for $n$ nodes & $n$ & $2n$ & a doubly list also needs \cc{prev}\\\bottomrule
+\end{tabularx}
+
+\subsection{Garbage collection and compaction}
+\idea{Memory that no pointer can reach is wasted. Garbage collection finds it and gives it back. Compaction moves the used blocks together so that the free space is one large piece.}
+\life{A hostel room at the end of term. Garbage collection throws away what nobody uses. Compaction pushes the beds to one side so there is one large free area.}
+
+\textbf{Mark and sweep.} (1) \emph{Mark}: start from every pointer variable, follow all links, and mark every node you reach. (2) \emph{Sweep}: look at all nodes in memory; put the unmarked ones on the free list and clear the marks.
+
+\cfig{\begin{tikzpicture}
+\foreach \v/\c [count=\i from 0] in {A/cellx,free/cell,B/cellx,free/cell,free/cell,C/cellx,free/cell}{\node[\c,minimum width=12mm] at (\i*1.2,0){\v};}
+\foreach \v/\c [count=\i from 0] in {A/cellx,B/cellx,C/cellx,free/cell,free/cell,free/cell,free/cell}{\node[\c,minimum width=12mm] at (\i*1.2,-1.3){\v};}
+\node[anchor=east,font=\small] at (-.8,0){before};\node[anchor=east,font=\small] at (-.8,-1.3){after compaction};
+\end{tikzpicture}}{Before compaction no block of 4 free cells exists. Afterwards there is one. All pointers to B and C must be corrected.}
+
+\textbf{Dynamic storage management} also needs a rule for choosing a free block: \emph{first fit} (the first block that is large enough), \emph{best fit} (the smallest that is large enough), \emph{worst fit} (the largest). The list of unused nodes is called the \textbf{avail list}; a new node is taken from its front and a deleted node is put back there. \emph{Reference counting} is another way of collecting: each node counts the pointers to it and is freed when the count is 0, but it fails when nodes point to each other in a ring.
+
+Garbage collection is in the official syllabus, but we found it in none of the 59 papers. One careful reading is enough. The avail list was used in NIT Hamirpur, CS-201, May 2022.
+
+\traps{Writing \cc{p = p->next} after \cc{delete p} & The memory is already gone. Save the next address first.\\
+Losing the rest of the list during insertion & Set the new node's link first.\\
+Not treating the empty list and the one-node list & Test both by hand before you submit an algorithm.\\}
+
+\solved{3}
+\begin{pyq}{Count nodes with a value above 10}{NIT Hamirpur, CS-306 end-sem, Oct 2020, Q1(a)}{5 marks}
+\question{A linked list has nodes with the fields INFO and LINK. Formulate an algorithm which counts the nodes that contain a value greater than 10.}
+\begin{algo}{COUNT(START)}
+1. count = 0
+2. PTR = START                          (PTR walks along the list)
+3. repeat steps 4 and 5 while PTR is not NULL
+4.     if INFO[PTR] > 10 then count = count + 1
+5.     PTR = LINK[PTR]
+6. return count
+\end{algo}
+\step{Trace it on the list 12, 40, 7, 25.}
+
+\begin{tabular}{@{}lccc@{}}\toprule
+INFO[PTR] & greater than 10? & count & next PTR\\\midrule
+12 & yes & 1 & 40\\ 40 & yes & 2 & 7\\ 7 & no & 2 & 25\\ 25 & yes & 3 & NULL, stop\\\bottomrule
+\end{tabular}
+\answer{The answer for this list is 3 (the function \cc{countGreater} in \cc{slist.cpp} printed 3). Time $O(n)$, because each node is visited once. Extra memory $O(1)$. An empty list gives 0.}
+\end{pyq}
+
+\begin{pyq}{Merge two sorted lists without extra space}{NIT Hamirpur, CS-201 end-sem, May 2023, Q2(a); again in CS-201, Nov 2023, Q2(a)}{5 marks}
+\question{Write an efficient algorithm to merge two sorted linked lists into one sorted linked list without using extra space for merging.}
+\step{Idea in English: compare the two front nodes, join the smaller one to the end of the result, and move forward in that list. We only change links; no new node is made.}
+\codefile[mergelist.cpp]{prog/mergelist.cpp}
+\outfile{prog/mergelist.out}
+\step{Trace for 2, 8, 15 and 5, 8, 20: take 2; compare 8 and 5, take 5; compare 8 and 8, take the first; compare 15 and 8, take 8; compare 15 and 20, take 15; list $a$ is empty, so join the rest (20).}
+\answer{Each step uses one node, so the time is $O(m+n)$. Only three pointers are used, so the extra memory is $O(1)$.}
+\end{pyq}
+
+\begin{pyq}{Polynomials as linked lists}{NIT Hamirpur, CS-201 end-sem, Nov 2023, Q3. ``Write a C/C++ function to add two polynomials'' is also in CS-201 for CSE, May 2022, Q1}{4 marks}
+\question{Represent the expressions as linked lists and (a) add $5x^2+4x+2$ and $-5x-5$; (b) subtract $2x^2-7$ from $x+7x^2+1$.}
+\textbf{(a)} In each node the left cell is the coefficient and the right cell is the power.
+\begin{center}\begin{tikzpicture}
+\foreach \y/\l/\t in {0/{5/2,4/1,2/0}/P,-1/{-5/1,-5/0}/Q,-2/{5/2,-1/1,-3/0}/P+Q}{\node[font=\small] at (-1,\y){$\t$};\coordinate (p) at (-.4,\y);
+\foreach \c/\e [count=\k from 0] in \l {\node[cell,minimum width=8mm] (a) at (\k*2.7+.6,\y){$\c$};\node[cell,minimum width=6mm] (b) at (\k*2.7+1.3,\y){$\e$};\draw[->,thick] (p)--(a.west);\coordinate (p) at (b.east);\global\coordinate (q) at (b.east);}\node[font=\scriptsize,anchor=west] at ([xshift=1mm]q){NULL};}
+\end{tikzpicture}\end{center}
+\step{Compare the first powers: 2 and 1. The larger is 2, so copy $5x^2$.}
+\step{Now the powers are 1 and 1. Add the coefficients: $4+(-5)=-1$. Write $-x$.}
+\step{The powers are 0 and 0. Add: $2+(-5)=-3$.}
+\textbf{(b)} First write the polynomials in falling powers: $7x^2+x+1$ and $2x^2-7$. ``Subtract $A$ from $B$'' means $B-A$.
+\step{Power 2: $7-2=5$.}
+\step{Power 1: only the first list has it, so copy $1x$.}
+\step{Power 0: $1-(-7)=8$.}
+\answer{(a) $5x^2-x-3$, list: [5|2] $\to$ [$-1$|1] $\to$ [$-3$|0]. \quad (b) $5x^2+x+8$, list: [5|2] $\to$ [1|1] $\to$ [8|0].}
+\end{pyq}
+
+\begin{pyq}{Two-way list against one-way list}{NIT Hamirpur, CS-201 end-sem (set A), Dec 2022, Q12}{8 marks}
+\question{Discuss the advantages of a two-way list over a one-way list for: (a) traversing the list to process each node, (b) deleting a node whose location LOC is given, (c) searching an unsorted list for ITEM, (d) searching a sorted list for ITEM, (e) inserting a node before the node with the given location LOC.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}\toprule
+\textbf{Part} & \textbf{Discussion} & \textbf{Two-way better?}\\\midrule
+(a) Traversing & Every node must be visited once in both cases: $O(n)$. & No advantage\\
+(b) Deleting at LOC & A one-way list must walk from the start to find the node before LOC, $O(n)$. A two-way list reads it from the back link, $O(1)$. & \textbf{Yes}\\
+(c) Unsorted search & ITEM can be anywhere, so each node may be checked: $O(n)$. & No advantage\\
+(d) Sorted search & Still $O(n)$, because we cannot jump to the middle. If we know that ITEM is near the end, we can start from the end. & Very small\\
+(e) Inserting before LOC & A one-way list must find the node before LOC, $O(n)$. A two-way list has it at once, $O(1)$. & \textbf{Yes}\\\bottomrule
+\end{tabularx}
+\answer{The two-way list helps when we need the node \emph{before} a known node: deletion at LOC and insertion before LOC. It costs one more link in each node and more links to update.}
+\end{pyq}

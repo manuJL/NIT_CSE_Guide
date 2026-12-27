@@ -1,0 +1,38 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+Real questions not solved above. The codes are the file names in the collection of papers.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.4cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{Paper}\\\midrule\endhead\bottomrule\endfoot
+1 & All words for $G=[I_3|P]$, $P$ rows 011, 101, 110 & \fp{CS-722_End_May_2022_no9}, Q3\\
+2 & Objectives of good error control codes; good and bad of block codes & \fp{CS-722_End_Dec_2023_no181}, Q1, Q5\\
+3 & Arithmetic code for ``iou'', compared with Huffman & \fp{2022-May_EC-444_221}, Q2(a)\\
+4 & Encoder: outputs $u+s_1$ and $u$; message 1011; free distance & \fp{2022-May_EC-444_221}, Q5\\
+5 & Capacity of the band-limited AWGN channel (derive) & \fp{2022-Dec_EC-611_262}, Q1\\
+6 & Source coding theorem with proof & \fp{2023-Dec_EC-611_182}, Q8\\
+7 & All binary cyclic codes of length 5 & \fp{2023-Dec_EC-611_182}, Q2\\
+8 & (15,11) code, $g=1+x+x^4$: encoder and decoder & \fp{2019-Dec_EC-609_289}, Q4\\
+9 & Two BSC one after the other, $p=0.3$, 0.5, 0.7 & \fp{BITM_EC359_End_2025}, Q2(b)\\
+10 & Shannon-Fano-Elias code for 0.25, 0.25, 0.2, 0.15, 0.15 & \fp{BITM_EC359_End_2025}, Q1(b)\\
+11 & Lempel-Ziv for 101011011010101011 & \fp{BITM_IT501_End_2019}, Q1(b)\\
+12 & Is \{0000, 0110, 1110, 1010\} linear? & \fp{BITM_IT501_End_2019}, Q3(a)\\
+\end{longtable}}
+\tip{Answers. (1) 000000, 001110, 010101, 011011, 100011, 101101, 110110, 111000. (3) Interval [0.62181, 0.6237); Huffman lengths $i$ 4, $o$ 2, $u$ 4. (4) 11 10 11 01 (upper bit first); $d_{free}=3$. (7) $x^5+1=(x+1)(x^4+x^3+x^2+x+1)$: only (5,4) with $d=2$, (5,1) with $d=5$, and the two trivial codes. (9) $p'=2p(1-p)$: 0.42, 0.5, 0.42; $C=0.0185$, 0, 0.0185 bit; a single channel 0.119, 0, 0.119. (10) 001, 011, 1001, 1100, 1110; $L=3.5$. (11) 1, 0, 10, 11, 01, 101, 010, 1011. (12) No: $0110+1110=1000$ is missing.}
+\clearpage
+\section{Formula sheet and summary}
+\begin{multicols}{2}\small
+$H=-\sum p\log_2p$, $I=H(X)+H(Y)-H(X,Y)$\par $\eta=H/L$; Kraft $\sum2^{-l}\le1$\par BSC $1-H(p)$, BEC $1-\epsilon$\par $C=B\log_2(1+S/N)$; limit $-1.59$ dB\par $G=[I|P]$, $H=[P^T|I]$, $s=rH^T$
+
+\columnbreak
+detect $d-1$, correct $\lfloor(d-1)/2\rfloor$\par Hamming $2^{n-k}\ge\sum\binom ni$, Singleton $d\le n-k+1$\par $c=x^{n-k}m+$ remainder; $h=(x^n-1)/g$\par BCH $n=2^m-1$, zeros $\alpha\dots\alpha^{2t}$\par RS $n-k=2t$
+\end{multicols}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}X@{}}\toprule
+\textbf{Unit} & \textbf{What you must be able to do}\\\midrule
+1 Information & All entropies from a joint table. Properties with proof. Three Shannon theorems.\\
+2 Source codes & Huffman with efficiency, also pairs. LZ. Arithmetic. Capacity of BSC, BEC, Z channel.\\
+3 Block codes & $G$, $H$, words, $d_{min}$, syndrome, correction. $GH^T=0$.\\
+4 Cyclic, BCH & Division modulo 2. $h(x)$. Systematic word. Encoder circuit. $g(x)$ of a BCH code.\\
+5 Convolutional & Encoder $\to$ state table $\to$ trellis $\to$ Viterbi table. Free distance. Turbo and interleaver in words.\\
+6 Cryptography & Table of terms; one small example each.\\\bottomrule
+\end{tabularx}}
+

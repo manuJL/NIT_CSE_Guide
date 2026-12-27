@@ -1,0 +1,240 @@
+\section{Unit 4: Storage, indexes and query processing}
+\subsection{Disks and blocks}
+\idea{A disk is thousands of times slower than memory. It always reads a whole \textbf{block}, never a single row. So we count one thing only: \textbf{how many blocks are read or written}.}
+\life{A library store in another building. Each walk brings one box of books. The time to find a book inside the box is nothing compared with the walk. A good catalogue saves walks.}
+
+\cfig{\begin{tikzpicture}
+\foreach \y/\w/\t/\c in {0/3/cache/ansgreen!20,-.8/4.6/main memory/ansgreen!10,-1.6/6.2/flash (SSD)/cblight,-2.4/7.8/magnetic disk/ideaorange!12,-3.2/9.4/{optical disk, magnetic tape (backup)}/gray!15}{\node[draw,thick,fill=\c,minimum width=\w cm,minimum height=7mm,font=\small] at (0,\y){\t};}
+\draw[->,thick] (5.4,-3.2)--node[right,font=\small,align=left]{faster, smaller,\\costs more per byte}(5.4,0);\draw[dashed] (-6,-1.2)--(5,-1.2);\node[font=\scriptsize,anchor=east] at (-3.6,-.8){lost at power off};\node[font=\scriptsize,anchor=east] at (-4.2,-1.6){stays};
+\end{tikzpicture}}{The storage hierarchy.}
+
+Reading a block from a magnetic disk takes: \emph{seek time} (move the arm to the track) + \emph{rotational delay} (wait until the block comes under the head) + \emph{transfer time}. Blocks that lie side by side are read much faster than blocks spread over the disk. \textbf{RAID} uses several disks together: \emph{mirroring} (RAID 1) keeps two copies for safety; \emph{striping} (RAID 0) spreads the blocks for speed; RAID 5 spreads data and a parity block, so one failed disk can be rebuilt.
+
+\subsection{Records in blocks}
+Let $B$ = block size and $R$ = record size, in bytes. The \textbf{blocking factor} is the number of records in one block.
+\keyf{bfr=\lfloor B/R\rfloor\qquad\text{blocks for $r$ records: } b=\lceil r/bfr\rceil}
+\begin{itemize}
+\item \textbf{Unspanned}: a record is never cut. The space $B-bfr\times R$ at the end of each block is wasted. This is simple, and good for short, fixed-length records.
+\item \textbf{Spanned}: a record may start in one block and continue in the next; a pointer leads to the rest. No waste, and necessary when $R>B$.
+\end{itemize}
+\textbf{Fixed-length} records are easy to find by calculation. \textbf{Variable-length} records need a separator, a length field, or a \emph{slotted page}: a small table at the start of the block says where each record begins.
+
+\subsection{How to arrange a file}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}\toprule
+\textbf{File} & \textbf{How} & \textbf{Find one key} & \textbf{Insert}\\\midrule
+Heap & new records go to the end & read $b/2$ blocks on average & very fast: 2 accesses\\
+Sorted & ordered by one field & binary search: $\lceil\log_2 b\rceil$ & slow; use an overflow file and reorganise later\\
+Hashed & a function of the key gives the block & about 1 & fast\\
+Index-sequential & sorted file + index & index levels + 1 & with overflow blocks\\\bottomrule
+\end{tabularx}
+
+\howasked{``Describe in detail how records are represented in a file and how to organise them in a file'' (NIT Hamirpur, CSD-313, Dec 2014, Q4a).}
+
+\subsection{Indexes}
+\idea{An index is a small sorted file of pairs (key, pointer). You search the small file and then make one jump to the data.}
+\life{The index at the back of a textbook: the word and the page number.}
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Index} & \textbf{Built on} & \textbf{Number of entries}\\\midrule
+Primary & the key by which the data file is sorted & one for each \textbf{block} (sparse)\\
+Clustering & a non-key field by which the file is sorted (\emph{department}) & one for each different value\\
+Secondary & any field by which the file is \textbf{not} sorted & one for each \textbf{record} (dense)\\\bottomrule
+\end{tabularx}
+
+A \textbf{dense} index has an entry for every search key value; a \textbf{sparse} one only for some. A file can be sorted in only one way, so it can have at most \textbf{one} primary or clustering index, but many secondary indexes. Dense is better when the data is not sorted on that field (then it is the only choice), when the index fits in memory, or when we often ask only ``does this key exist?'': the index alone gives the answer.
+
+\cfig{\begin{tikzpicture}[scale=.92,transform shape]
+\foreach \k/\y in {10/0,40/-1.4,70/-2.8}{\node[cell,minimum width=10mm] (i\k) at (0,\y-.35){\k};}
+\foreach \a/\b/\c/\y in {10/20/30/0,40/50/60/-1.4,70/80/90/-2.8}{\node[draw,thick,minimum width=22mm,minimum height=12mm,align=center,font=\footnotesize] (d\a) at (3.2,\y-.35){\a, \b, \c};\draw[->,thick] (i\a)--(d\a);}
+\node[font=\small\bfseries] at (1.6,.9){Primary (sparse)};
+\begin{scope}[xshift=7.6cm]
+\foreach \k/\y/\t in {Amit/0/2,Asha/-.6/1,Bina/-1.2/3,Meena/-1.8/1,Ravi/-2.4/2,Tara/-3.0/3}{\node[cell,minimum width=16mm,minimum height=5.6mm] (s\k) at (0,\y){\k};}
+\foreach \n/\t/\y in {1/{Meena, Asha}/0,2/{Ravi, Amit}/-1.4,3/{Tara, Bina}/-2.8}{\node[draw,thick,minimum width=24mm,minimum height=9mm,font=\footnotesize] (e\n) at (4.2,\y-.1){\t};}
+\draw[->,thick] (sAmit.east)--(e2.west);\draw[->,thick] (sAsha.east)--(e1.west);\draw[->,thick] (sBina.east)--(e3.west);\draw[->,thick] (sMeena.east)--(e1.west);\draw[->,thick] (sRavi.east)--(e2.west);\draw[->,thick] (sTara.east)--(e3.west);
+\node[font=\small\bfseries] at (2.1,.9){Secondary (dense)};
+\end{scope}
+\end{tikzpicture}}{Left: the file is sorted, so one entry for each block is enough. Right: the file is not sorted by name, so every record needs an entry.}
+
+A \textbf{multilevel} index is an index on the index. The top level is one block. With \emph{fan-out} $fo$ (entries in one index block), the number of levels is $\lceil\log_{fo}(\text{first-level entries})\rceil$.
+
+\begin{wex}{how much does an index save?}
+$r=30000$ records of 100 bytes, sorted by key; $B=1024$ bytes; key 9 bytes, block pointer 6 bytes; unspanned.
+\step{$bfr=\lfloor1024/100\rfloor=10$, so $b=3000$ data blocks. Binary search: $\lceil\log_2 3000\rceil=12$ accesses.}
+\step{An index entry has $9+6=15$ bytes: $\lfloor1024/15\rfloor=68$ entries in a block.}
+\step{Primary index: 3000 entries, $\lceil3000/68\rceil=45$ blocks. Binary search in the index: $\lceil\log_2 45\rceil=6$, plus 1 data block $=7$.}
+\step{Multilevel: 45 blocks, then $\lceil45/68\rceil=1$ block. Two levels, plus 1 data block $=3$ accesses.}
+\step{Secondary index on another field: 30000 entries, 442 blocks, then 7, then 1. Three levels, plus 1 data block $=4$ accesses, instead of 1500 on average in a linear search.}
+\end{wex}
+
+\subsection{B-tree and B\texorpdfstring{$^+$}{+}-tree}
+\idea{A multilevel index that repairs itself. All leaves are at the same depth, every node is at least half full, and a node that becomes too full splits into two.}
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Point} & \textbf{B-tree} & \textbf{B$^+$-tree}\\\midrule
+Data pointers & in every node & only in the leaves\\
+A key appears & once & all in the leaves; some again in inner nodes\\
+Leaves & not linked & linked from left to right\\
+Range query (20 to 50) & jump up and down & find 20, then walk along the leaves\\
+Fan-out & smaller, because data pointers take space & larger, so the tree is lower\\
+Search & may stop early & always goes to a leaf\\\bottomrule
+\end{tabularx}
+
+\needspace{9\baselineskip}
+\textbf{Rules for a B$^+$-tree with at most $n$ pointers in a node:}
+\begin{itemize}
+\item inner node: $\lceil n/2\rceil$ to $n$ children, and one key fewer than children; the root may have only 2 children;
+\item leaf: $\lceil(n-1)/2\rceil$ to $n-1$ keys;
+\item a key $K$ in an inner node: keys smaller than $K$ are on its left, keys $\ge K$ on its right.
+\end{itemize}
+
+\needspace{9\baselineskip}
+\textbf{Insertion}
+\begin{enumerate}
+\item Go down to the correct leaf and put the key in order.
+\item If the leaf is too full, split it: the first half stays (the bigger half, if the number is odd), the rest goes to a new leaf. \textbf{Copy} the first key of the new leaf into the parent.
+\item If an inner node is too full, split it and \textbf{move} the middle key up (it does not stay below).
+\item If the root splits, a new root is made. Only then does the tree grow higher.
+\end{enumerate}
+\textbf{Deletion.} Remove the key from its leaf. If the leaf is less than half full, first try to \emph{borrow} a key from a neighbour and correct the parent key. If the neighbour has none to give, \emph{merge} the two leaves and delete a key from the parent. This may go on up to the root.
+
+\watch{In a leaf the key is \textbf{copied} up, in an inner node it is \textbf{moved} up. Books differ in where they cut an odd number of keys. Both are accepted if every node is at least half full. Write your rule in one line before you start.}
+
+\textbf{Choosing the order.} The largest $n$ with $n$ pointers and $n-1$ keys in one block:
+\keyf{n\times P+(n-1)\times V\le B}
+$P$ = pointer size, $V$ = key size, $B$ = block size.
+
+\subsection{Hashing}
+\idea{Calculate the address from the key: bucket $=h(key)$. No search is needed.}
+\textbf{Static hashing} has a fixed number of buckets, for example $h(k)=k\bmod 8$. If a bucket is full, an \textbf{overflow} bucket is chained to it (or the record goes to the next free place). When the file grows, the chains become long and the search becomes slow.
+
+\needspace{9\baselineskip}
+\textbf{Dynamic hashing} lets the number of buckets grow.
+\begin{itemize}
+\item \textbf{Extendible hashing}: a \emph{directory} with $2^d$ entries points to the buckets. $d$ is the \textbf{global depth}: how many bits of the hash value are used. Each bucket has a \textbf{local depth}. If a full bucket has local depth $<d$, only this bucket splits. If local depth $=d$, the directory doubles first.
+\item \textbf{Linear hashing}: no directory. The buckets are split one after another in a fixed order, whenever the file becomes too full.
+\end{itemize}
+Hashing is best for ``$key=$ value''. For ranges (``between 20 and 50'') and for sorted output a B$^+$-tree is needed, because hashing scatters neighbours.
+
+\subsection{Query processing}
+\cfig{\begin{tikzpicture}[node distance=8mm]
+\node[bx] (q) at (0,0){SQL query};\node[bx,fill=ansgreen!10,draw=ansgreen] (p) at (3.6,0){parser and\\translator};\node[bx] (r) at (7.6,0){relational algebra\\expression};\node[bx,fill=ansgreen!10,draw=ansgreen] (o) at (12,0){optimiser};
+\node[bx] (e) at (12,-1.8){execution plan};\node[bx,fill=ansgreen!10,draw=ansgreen] (v) at (7.6,-1.8){evaluation\\engine};\node[bx] (a) at (3.6,-1.8){result};\node[cylinder,shape border rotate=90,draw,aspect=.25,minimum height=8mm,minimum width=15mm,fill=gray!15,font=\small] (d) at (7.6,-3.4){data};\node[cylinder,shape border rotate=90,draw,aspect=.25,minimum height=8mm,minimum width=15mm,fill=gray!15,font=\small] (s) at (14.4,-1.8){};\node[font=\scriptsize,align=center] at (14.4,-2.7){statistics\\in the catalog};
+\draw[->,thick] (q)--(p);\draw[->,thick] (p)--(r);\draw[->,thick] (r)--(o);\draw[->,thick] (o)--(e);\draw[->,thick] (e)--(v);\draw[->,thick] (v)--(a);\draw[<->,thick] (v)--(d);\draw[->,thick] (s)--(o);
+\end{tikzpicture}}{The steps of query processing. This diagram is what the 5-mark question asks for.}
+\begin{enumerate}
+\item \textbf{Parsing and translation:} check the grammar, check that tables and columns exist, replace views, write the query as relational algebra.
+\item \textbf{Optimisation:} make several equivalent plans, estimate the cost of each with the statistics (number of rows, blocks, different values), and choose the cheapest.
+\item \textbf{Evaluation:} run the chosen plan, by writing each middle result to disk (\emph{materialisation}) or by passing rows on as they come (\emph{pipelining}).
+\end{enumerate}
+\textbf{Heuristic rules for a good plan:} do selections as early as possible; do projections early; do the join with the smallest result first; never do a product followed by a selection if a join can do both.
+
+\cfig{\begin{tikzpicture}[level distance=9mm,every node/.style={font=\small},level 1/.style={sibling distance=26mm},level 3/.style={sibling distance=22mm}]
+\node (a) at (0,0){$\pi_{name}$} child{node{$\sigma_{branch='CSE'\wedge\ student.roll=takes.roll}$} child{node{$\times$} child{node{student}} child{node{takes}}}};
+\node (b) at (7,0){$\pi_{name}$} child{node{$\nat$} child[sibling distance=26mm]{node{$\sigma_{branch='CSE'}$} child{node{student}}} child[sibling distance=26mm]{node{$\pi_{roll}$} child{node{takes}}}};
+\node[font=\small\bfseries] at (0,.6){first tree};\node[font=\small\bfseries] at (7,.6){better tree};
+\end{tikzpicture}}{A query tree before and after the heuristic rules.}
+
+\subsection{Cost of a join}
+Let $r$ have $n_r$ rows in $b_r$ blocks and $s$ have $n_s$ rows in $b_s$ blocks. $r$ is the outer relation. Memory holds only one block of each (the worst case).
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xll@{}}\toprule
+\textbf{Method} & \textbf{Idea} & \textbf{Block transfers} & \textbf{Seeks}\\\midrule
+Nested loop & for each row of $r$, read all of $s$ & $n_r b_s+b_r$ & $n_r+b_r$\\
+Block nested loop & for each \emph{block} of $r$, read all of $s$ & $b_r b_s+b_r$ & $2b_r$\\
+Indexed nested loop & for each row of $r$, use an index on $s$ & $b_r+n_r\,c$ & \multicolumn{1}{l}{($c$ = cost of one lookup)}\\
+Merge join & both sorted on the join column; walk together & $b_r+b_s$ & few, with buffers\\
+Hash join & put both into the same buckets; join bucket by bucket & about $3(b_r+b_s)$ & few, with buffers\\\bottomrule
+\end{tabularx}}
+
+Use the \textbf{smaller} relation as the outer one in a block nested loop.
+
+\textbf{External sort--merge} sorts a file that does not fit in memory of $M$ blocks. (1) Read $M$ blocks, sort them in memory, write them back as a sorted \emph{run}. (2) Merge $M-1$ runs at a time, until one is left.
+\keyf{\text{runs}=\lceil b_r/M\rceil,\quad \text{merge passes}=\lceil\log_{M-1}(b_r/M)\rceil,\quad \text{transfers}=b_r\,(2\cdot\text{passes}+1)}
+(The last writing of the result is not counted.)
+
+\solved{4}
+\begin{pyq}{B$^+$-tree of ten primes, with 4 and with 7 pointers}{NIT Hamirpur, CS-312 end-sem, Dec 2023, Q8 (4 and 7 pointers); CSD-313 end-sem, Dec 2019, Q3(a) (4 pointers)}{5 marks}\label{q:bp}
+\question{Construct a B$^+$-tree for 2, 3, 5, 7, 11, 17, 19, 23, 29, 31, inserted in ascending order into an empty tree, when the number of pointers that fit in one node is (a) 4, (b) 7.}
+\textbf{(a)} $n=4$: at most 3 keys in a node; a leaf has at least 2.
+\step{2, 3, 5 fill the first leaf. Insert 7: four keys, so split into (2, 3) and (5, 7), and copy 5 up.}
+\begin{center}\F{bp4_4}\end{center}
+\step{11 fits. Insert 17: (5, 7, 11, 17) splits, 11 is copied up.}
+\begin{center}\F{bp4_6}\end{center}
+\step{19 fits. Insert 23: (11, 17, 19, 23) splits, 19 is copied up. The root is now full: 5, 11, 19.}
+\begin{center}\F{bp4_8}\end{center}
+\step{29 fits. Insert 31: (19, 23, 29, 31) splits, 29 goes up. The root would have 4 keys and 5 pointers. It splits: 19 \emph{moves} up to a new root.}
+\begin{center}\F{bp4_10}\end{center}
+\textbf{(b)} $n=7$: at most 6 keys in a node.
+\step{2, 3, 5, 7, 11, 17 fill the first leaf. Insert 19: seven keys, so split into 4 and 3, and copy 11 up. The remaining keys fit.}
+\begin{center}\F{bp7}\end{center}
+\answer{(a) three levels, root 19; (b) two levels, root 11. Check: all leaves are at one depth, every leaf is at least half full, and the leaves are linked.}
+\end{pyq}
+
+\begin{pyq}{B$^+$-tree and B-tree of 30 keys}{NIT Hamirpur, CSD-313 end-sem (Dual Degree), Dec 2020, Q3}{8 marks}\label{q:bdd}
+\question{23, 65, 37, 60, 46, 92, 48, 71, 56, 59, 18, 21, 10, 74, 78, 15, 16, 20, 24, 28, 39, 43, 47, 50, 69, 75, 8, 49, 33, 38. (a) Create a B$^+$-tree of order $p=4$ with $p_{leaf}=3$. (b) Create a B-tree of order $p=4$.}
+\step{Work exactly as before. In (a) a leaf with 4 keys splits 2--2 and the first key of the right leaf is copied up. An inner node with 4 keys splits, and its third key moves up.}
+\begin{center}\F{bpdd}\end{center}
+\step{(b) In a B-tree every key appears once. A node with 4 keys splits: the third key moves up, two stay on the left, one goes to the right.}
+\begin{center}\F{btdd}\end{center}
+\answer{Both trees have three levels. In the B-tree the keys 15, 18, 23, 37, 46, 49, 56, 60, 74 are only in the inner nodes. Another cutting rule gives a different, equally valid tree.}
+\end{pyq}
+
+\begin{pyq}{Levels of a bulk-loaded index}{NIT Hamirpur, CS-312 end-sem (set A), Nov 2022, Q4(b)}{5 marks}\label{q:bulk}
+\question{A dense primary B$^+$-tree index on a heap file of 20,000 records. The key is a 40-byte string and a candidate key. Pointers have 10 bytes. A page has 1,000 bytes. The index was built bottom-up by bulk loading, and the nodes were filled up as much as possible. Find the number of levels and the number of blocks in each level.}
+\step{\textbf{Leaf.} One entry = key + pointer $=40+10=50$ bytes. $1000/50=20$ entries in a leaf.}
+\step{The index is dense: 20,000 entries. Leaf blocks: $20000/20=1000$.}
+\step{\textbf{Inner node} with $m$ pointers and $m-1$ keys: $10m+40(m-1)\le1000$, so $50m\le1040$ and $m=20$.}
+\step{Next level: $1000/20=50$ blocks. Next: $\lceil50/20\rceil=3$ blocks. Next: $\lceil3/20\rceil=1$ block, the root.}
+\answer{\textbf{4 levels} with 1000, 50, 3 and 1 blocks, together 1054. (If you also reserve 10 bytes in each leaf for the pointer to the next leaf, a leaf holds 19 entries, and the levels have 1053, 53, 3 and 1 blocks: still 4 levels. State which one you use.)}
+\end{pyq}
+
+\begin{pyq}{B$^+$-tree when the order is missing in the question}{NIT Hamirpur, CSD-313 end-sem, Dec 2014, Q3(b)}{marks not split}
+\question{Construct a B$^+$ tree to insert the following key elements (order of the tree is) 3, 5, 4, 9, 7, 15, 14, 21, 22, 23. (The printed list is ``3, 5, 3, 4, 9, 7, 15, \dots''; we read the first 3 as the order.)}
+\step{State your reading: order 3 means at most 3 pointers and 2 keys in a node.}
+\step{4 splits (3, 4, 5) into (3, 4) and (5). 7 splits (5, 7, 9) into (5, 7) and (9). 14 splits (9, 14, 15) into (9, 14) and (15), and the root splits: 9 moves up. 22 splits (15, 21, 22) into (15, 21) and (22).}
+\begin{center}\F{bp14}\end{center}
+\answer{Three levels with the root 9.}
+\end{pyq}
+
+\begin{pyq}{Best order of a B$^+$-tree}{NIT Hamirpur, CSD-322 Advance DBMS end-sem, May 2018, Q2(d)}{3 marks}
+\question{A B$^+$-tree index is built on the Name attribute of STUDENT. All names have 10 bytes, disk blocks 1024 bytes, index pointers 8 bytes. What is the best choice of the degree (number of pointers in a node)?}
+\step{$n$ pointers and $n-1$ keys must fit: $8n+10(n-1)\le1024$.}
+\step{$18n\le1034$, so $n\le57.4$.}
+\answer{Degree \textbf{57}.}
+\end{pyq}
+
+\begin{pyq}{Extendible hashing}{NIT Hamirpur, CSD-322 Advance DBMS end-sem, May 2018, Q4(b)}{6 marks}\label{q:ext}
+\question{Explain static and dynamic hashing. Extendible hashing is used on the keys 1, 3, 4, 6, 8, 12, 18, 20, 24, 29, 32. The hash function is $h(x)=x\bmod2^i$ and a bucket can hold three records. Show the hash structure.}
+\step{$x\bmod2^i$ means: use the last $i$ bits of $x$. Start with $i=0$ and one bucket.}
+\step{1, 3, 4 fill the bucket. 6 does not fit: $i=1$. Bucket 0 (even): 4, 6. Bucket 1 (odd): 1, 3. Then 8 goes to bucket 0, which is now full.}
+\step{12 is even: overflow, so $i=2$. Bucket 00: 4, 8, 12. Bucket 10: 6. The odd bucket needs no split; its local depth stays 1, and the entries 01 and 11 both point to it. 18 (binary 10010) goes to 10.}
+\step{20 ends in 00: overflow, so $i=3$. Bucket 000: 8. Bucket 100: 4, 12, 20. Then 24 and 32 go to 000, and 29 goes to the odd bucket.}
+\cfig{\begin{tikzpicture}
+\foreach \b [count=\i from 0] in {000,001,010,011,100,101,110,111}{\node[cell,minimum width=11mm,minimum height=5.6mm] (d\b) at (0,-\i*.56){\b};}
+\node[font=\small] at (0,.6){global depth 3};
+\node[draw,thick,minimum width=28mm,fill=cblight] (a) at (5,.2){8, 24, 32};\node[draw,thick,minimum width=28mm,fill=cblight] (b) at (5,-1.1){1, 3, 29};\node[draw,thick,minimum width=28mm,fill=cblight] (c) at (5,-2.4){6, 18};\node[draw,thick,minimum width=28mm,fill=cblight] (e) at (5,-3.7){4, 12, 20};
+\foreach \n/\l in {a/3,b/1,c/2,e/3}\node[font=\scriptsize,anchor=west] at (\n.east){local depth \l};
+\draw[->] (d000.east)--(a.west);\foreach \x in {001,011,101,111}\draw[->,cbteal] (d\x.east)--(b.west);\foreach \x in {010,110}\draw[->,ideaorange] (d\x.east)--(c.west);\draw[->] (d100.east)--(e.west);
+\end{tikzpicture}}{The final structure: a directory with 8 entries and 4 buckets.}
+\answer{Global depth 3; buckets \{8, 24, 32\}, \{1, 3, 29\}, \{6, 18\}, \{4, 12, 20\}.}
+\end{pyq}
+
+\begin{pyq}{Block accesses of three joins}{NIT Hamirpur, CSD-322 Advance DBMS end-sem, May 2018, Q4(d)}{6 marks}\label{q:join}
+\question{$r1(A,B,C)$ has 20,000 tuples, 25 in one block. $r2(C,D,E)$ has 45,000 tuples, 30 in one block. Estimate the block accesses and seeks for (a) nested-loop join, (b) block nested-loop join, (c) merge join.}
+\step{Blocks: $b_1=20000/25=800$ and $b_2=45000/30=1500$.}
+\step{(a) $r1$ outer: $20000\times1500+800=30{,}000{,}800$ transfers, $20000+800=20{,}800$ seeks.}
+\step{With $r2$ outer: $45000\times800+1500=36{,}001{,}500$ transfers and $46{,}500$ seeks. So $r1$ outer is better.}
+\step{(b) $r1$ outer: $800\times1500+800=1{,}200{,}800$ transfers, $2\times800=1600$ seeks.}
+\step{(c) If both are already sorted on $C$: $800+1500=2300$ transfers. The seeks depend on the number of buffer blocks $b_b$: $\lceil800/b_b\rceil+\lceil1500/b_b\rceil$. If they are not sorted, add the cost of sorting.}
+\answer{30,000,800; 1,200,800; 2300 block transfers. The merge join is by far the cheapest.}
+\end{pyq}
+
+\begin{pyq}{External sort--merge by hand}{NIT Hamirpur, CSD-322 Advance DBMS end-sem, May 2018, Q4(c)}{6 marks}\label{q:ext-sort}
+\question{Memory holds 3 page frames and one tuple fits in a block. Sort: G 21, A 23, C 32, D 12, M 3, P 21, R 16, D 7, E 16, L 82, X 9, A 23. Find the block transfer and disk seek cost.}
+\step{$b_r=12$, $M=3$. Runs of 3 tuples: (A 23, C 32, G 21), (D 12, M 3, P 21), (D 7, E 16, R 16), (A 23, L 82, X 9). That is $12/3=4$ runs.}
+\step{Merge $M-1=2$ runs at a time. Pass 1: (A 23, C 32, D 12, G 21, M 3, P 21) and (A 23, D 7, E 16, L 82, R 16, X 9).}
+\step{Pass 2: A 23, A 23, C 32, D 12, D 7, E 16, G 21, L 82, M 3, P 21, R 16, X 9.}
+\step{Transfers: $12\times(2\times2+1)=60$, without the last writing.}
+\step{Seeks, with one buffer block for each run: $2\lceil12/3\rceil+12\,(2\times2-1)=8+36=44$.}
+\answer{4 runs, 2 merge passes, 60 block transfers, 44 seeks.}
+\end{pyq}

@@ -1,0 +1,10 @@
+\begin{qbox}{Thevenin with a current-controlled source}{Mid May 2022 Q2, 6 marks}
+\asked{State Thevenin's theorem. Then find the equivalent across A--B.}
+\begin{cir}\draw (0,0) to[vs=12 V] (0,2.5) to[R,l=$10\,\Omega$,i>^=$i$] (3.5,2.5)--(6,2.5) to[R,l=$5\,\Omega$] (6,0)--(0,0); \draw (3.5,0) to[di=$2i$] (3.5,2.5); \draw (6,2.5) to[short,-o] (7.6,2.5) node[right]{A}; \draw (6,0) to[short,-o] (7.6,0) node[right]{B};\end{cir}
+\step{Statement (see the box above).\mk{2}}
+\step{\textbf{Open circuit.} $i=\dfrac{12-V}{10}$. KCL: $i+2i=\dfrac V5$, so $3(12-V)=2V$ and $V_{Th}=7.2$ V.\mk{2}}
+\step{\textbf{Short circuit.} $V=0$, so $i=1.2$ A and $I_{sc}=3i=3.6$ A.\mk{1}}
+\step{$R_{Th}=\dfrac{7.2}{3.6}=2$\ohm.\mk{1}}
+\ans{$V_{Th}=7.2$ V, $R_{Th}=2$\ohm.}
+\traps{Finding $R_{Th}=10\parallel5$ & the dependent source changes it; use $V_{oc}/I_{sc}$}
+\end{qbox}

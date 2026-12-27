@@ -1,0 +1,62 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+NIT Hamirpur files are in \fp{Previous_Year_Papers_Web/NIT_Hamirpur/Sem_3/CS-213_Object_Oriented_Programming/}. The others are in \fp{Previous_Year_Papers_Web/Other_NITs/Sem_3/CS-213_OOP/}. For a Java paper write the same program in C++.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q5: overload \cc{<<} and \cc{>>} for a class & \fp{CSD-212_End_Dec_2014}\\
+2 & Q1(E): how often is the copy constructor called for \cc{y = func(x); z = func(y);}? \emph{In each call: once for the parameter, once for the local copy, once more for the returned value unless the compiler removes it. Our g++ run printed ``copy'' 2 times per call.} & \fp{CSD-212_End_Dec_2014}\\
+3 & Q2: classes Publication, Book and Ebook & \fp{CSD-212_Supp_Dec_2014}\\
+4 & Q7: roots of a quadratic equation, returned by reference & \fp{CSD-212_Supp_Dec_2014}\\
+5 & Q1(D), (E): outputs with \cc{::x} and with a pointer to a dead local variable. \emph{(D) 8; (E) not defined: the variable no longer exists.} & \fp{CSD-212_Supp_Dec_2014}\\
+6 & Section B, Q4, Q5: dynamic initialisation of objects; overload \% & \fp{CSD-212_End_Dec_2019_no115}\\
+7 & Section C, Q3: read, append and update a file & \fp{CSD-212_End_Dec_2019_no115}\\
+8 & Q6, Q8: add two complex numbers with objects as arguments; class book through a pointer & \fp{CS-211_End_Nov_2022_MnC}\\
+9 & Q3(a): private member functions, memory of objects & \fp{CS-211_End_Dec_2023_no88}\\
+10 & Q2, Q4: friend functions, storage classes; Q5: functions of vector (M.Sc.\ paper) & \fp{MA-615_End_Dec_2019_no110}\\
+11 & Q3(b): Shape with circle, rectangle, triangle; Q3(c): merge two files into a third & \fp{NITSRI_CST201_End_2024}\\
+12 & Q4: parking lot class with error handling & \fp{NITSRI_CST201_End_2024}\\
+13 & Q2(b): a class that allows only two objects (use a static counter) & \fp{NITP_OOP_End_2025}\\
+14 & Q3(a): student with a marks array and a deep-copy constructor & \fp{NITP_OOP_Mid_2025}\\
+15 & Q4: electricity bill with overloaded constructors and functions & \fp{NITR_CS2016_Mid_2026}\\
+\end{longtable}}
+
+\clearpage\section{Syntax sheet}
+\begin{code}{the forms that you must be able to write without help}
+class D : public B {                       // inheritance
+    int x; static int n;                   // data, static data
+public:
+    D(int a) : B(a), x(a) {}               // constructor with an initialiser list
+    D(const D& o) : B(o), x(o.x) {}        // copy constructor
+    virtual ~D() {}                        // destructor
+    D operator+(const D& o) const;         // binary operator as a member
+    D& operator++();  D operator++(int);   // ++d and d++
+    operator double() const;               // class to basic type
+    virtual void f() = 0;                  // pure virtual function
+    friend ostream& operator<<(ostream&, const D&);
+};
+int D::n = 0;                              // definition of the static member
+class E : virtual public B { };            // virtual base class
+template <class T> T big(T a, T b) { return a > b ? a : b; }
+try { throw runtime_error("text"); }  catch (const exception& e) { cout << e.what(); }  catch (...) { }
+ofstream o("a.dat", ios::binary | ios::app);   o.write((char*)&r, sizeof r);
+ifstream i("a.dat", ios::binary);              i.seekg(n * sizeof r);   i.read((char*)&r, sizeof r);
+\end{code}
+
+\section{One-page summary}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{If the question says} & \textbf{Write}\\\midrule
+Explain OOP features & the word table with one example each; the picture of private data\\
+Overloading and overriding & the five-line table; early and late binding\\
+Polymorphism & the tree picture; Shape program with \cc{virtual ... = 0}\\
+Hybrid inheritance, ambiguity & the diamond picture; \cc{virtual public}; output with one base copy\\
+Constructor questions & kinds; when the copy constructor runs; order base to derived; destructor in reverse\\
+Operator overloading & four rules; class Distance or Complex\\
+Type conversion & constructor with one argument; \cc{operator type()}\\
+Files & modes; \cc{write}/\cc{read} of a record; \cc{seekg(n * size)}\\
+Exceptions & \cc{try, throw, catch}, \cc{catch(...)} last; hierarchy\\
+Templates & function template and class \cc{Pair}\\
+STL & containers, iterators, algorithms; program with vector and set\\\bottomrule
+\end{tabularx}
+
+\remember{In the last three days write these six programs on paper: Distance with \cc{+}, Shape with a pure virtual function, the diamond with a virtual base, stock.dat with add and modify, exceptions with three catch blocks, and a template sort. They cover most programming marks in the seven Hamirpur papers.}

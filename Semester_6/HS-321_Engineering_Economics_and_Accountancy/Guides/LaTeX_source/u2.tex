@@ -1,0 +1,162 @@
+\clearpage
+\section{Unit 2: Production, cost, revenue, break-even}
+\subsection{Production function}
+\idea{A \textbf{production function} says how much output we can get from given inputs: $Q=f(L,K)$. $L$ is labour, $K$ is capital (machines).}
+In the \textbf{short run} at least one input is fixed (the factory building). In the \textbf{long run} everything can be changed.
+\keyf{TP=Q,\qquad AP=\frac{TP}{L},\qquad MP=\frac{\Delta TP}{\Delta L}}
+Total product, average product per worker, and marginal product: the extra output from one more worker.
+
+\subsection{Law of variable proportions (short run)}
+\life{One cook in a kitchen is slow. A second and a third cook help a lot. With ten cooks in the same kitchen they stand in each other's way.}
+If we add more and more of one input to a fixed amount of another one, the marginal product first rises, then falls, and at last becomes negative.
+\cfig{\begin{tikzpicture}[scale=.95]
+\ax{labour}{output}{8.6}{4.3}\draw[very thick,cbblue] plot[smooth] coordinates {(0,0)(1,.45)(2,1.4)(3,2.5)(4,3.25)(5,3.7)(6,3.85)(7,3.7)(8,3.3)};\node[font=\footnotesize,text=cbblue] at (8.4,3.4){TP};
+\begin{scope}[yshift=-4cm]\ax{labour}{AP, MP}{8.6}{2.9}\draw[very thick,ansgreen] plot[smooth] coordinates {(.3,1)(1,1.8)(2,2.4)(2.7,2.25)(3.7,1.6)(5,.7)(6,0)(7,-.6)};\node[font=\footnotesize,text=ansgreen] at (7.4,-.5){MP};\draw[very thick,ideaorange] plot[smooth] coordinates {(.3,.7)(1,1.05)(2,1.45)(3,1.7)(3.6,1.72)(4.5,1.6)(6,1.3)(7.8,.95)};\node[font=\footnotesize,text=ideaorange] at (8.2,.95){AP};\end{scope}
+\draw[dashed,gray] (3.6,-4)--(3.6,3.2) (6,-4)--(6,3.85);\node[font=\footnotesize] at (1.8,4.05){Stage I};\node[font=\footnotesize] at (4.8,4.4){Stage II};\node[font=\footnotesize] at (7.2,4.4){Stage III};\end{tikzpicture}}{The three stages. MP cuts AP at its highest point. TP is highest where MP is zero.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Stage} & \textbf{From \dots\ to} & \textbf{Decision}\\\midrule
+I, increasing returns & start to the highest AP & do not stop here: every worker makes the others more productive\\
+II, decreasing returns & highest AP to $MP=0$ & \textbf{the rational stage}: a firm works here\\
+III, negative returns & $MP<0$ & never: fewer workers would produce more\\\bottomrule
+\end{tabularx}}
+
+\textbf{Reasons:} at first the fixed machines are not fully used, and work can be divided. Later there is too little machine for each worker.
+
+\subsection{Isoquants and the least-cost combination}
+An \textbf{isoquant} joins all combinations of labour and capital that give the \emph{same output}. An \textbf{iso-cost line} joins all combinations that cost the \emph{same money}: $wL+rK=C$; $w$ is the wage, $r$ the price of capital.
+\cfig{\begin{tikzpicture}[scale=.98]\ax{labour $L$}{capital $K$}{5.2}{4.2}\foreach \k/\n in {1.6/1,2.9/2,4.6/3}{\draw[very thick,cbblue] plot[domain={\k/3.9}:4.3] (\x,{\k/\x});\node[font=\scriptsize,text=cbblue] at (4.65,{\k/4.3}){$Q_\n$};}
+\draw[thick,trapred] (0,3.406)--(3.406,0);\fill (1.703,1.703) circle(2.3pt) node[above right,font=\footnotesize]{$E$};\draw[dashed] (1.703,0)--(1.703,1.703)--(0,1.703);\node[font=\footnotesize,text=trapred] at (3.4,-.72){iso-cost line};
+\begin{scope}[xshift=8cm]\draw[->,thick] (0,0)--(1.9,0);\draw[->,thick] (0,0)--(0,1.7);\draw[very thick,cbblue] (.2,1.5)--(1.6,.2);\node[font=\scriptsize,align=center] at (.9,-.45){linear: perfect\\substitutes};\end{scope}
+\begin{scope}[xshift=11.4cm]\draw[->,thick] (0,0)--(1.9,0);\draw[->,thick] (0,0)--(0,1.7);\draw[very thick,cbblue] (.6,1.5)--(.6,.5)--(1.6,.5);\node[font=\scriptsize,align=center] at (.9,-.45){L-shape: fixed\\proportion};\end{scope}
+\begin{scope}[xshift=8cm,yshift=2.4cm]\draw[->,thick] (0,0)--(1.9,0);\draw[->,thick] (0,0)--(0,1.7);\draw[very thick,cbblue] (.25,1.5)--(.6,.8)--(1.1,.4)--(1.7,.2);\node[font=\scriptsize,align=center] at (.9,-.35){kinked: few methods};\end{scope}
+\begin{scope}[xshift=11.4cm,yshift=2.4cm]\draw[->,thick] (0,0)--(1.9,0);\draw[->,thick] (0,0)--(0,1.7);\draw[very thick,cbblue] plot[domain=.22:1.7] (\x,{.35/\x});\node[font=\scriptsize,align=center] at (.9,-.35){smooth, convex};\end{scope}\end{tikzpicture}}{Left: at $E$ the cost line touches the isoquant $Q_2$: the highest output for this money. Right: four types of isoquants.}
+\textbf{Properties:} isoquants fall to the right, are curved towards the origin, never cross, and a higher one means more output. The slope is the \textbf{marginal rate of technical substitution} (MRTS).
+\keyf{MRTS=\frac{MP_L}{MP_K}=\frac wr\quad\text{or}\quad\frac{MP_L}{w}=\frac{MP_K}{r}}
+In words: the last rupee must bring the same extra output in both uses. If it brings more in labour, move money to labour.
+
+\subsection{Returns to scale (long run)}
+Double \emph{all} inputs. If the output more than doubles, we have \textbf{increasing} returns to scale; if it exactly doubles, \textbf{constant}; if it grows less, \textbf{decreasing}.
+
+\textbf{Test:} if $f(tL,tK)=t^nf(L,K)$, the function is homogeneous of degree $n$. $n>1$ increasing, $n=1$ constant, $n<1$ decreasing. For the Cobb--Douglas function $Q=AL^\alpha K^\beta$ we have $n=\alpha+\beta$.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Economies of scale} (cost per unit falls) & \textbf{Diseconomies of scale} (cost per unit rises)\\\midrule
+\emph{Technical:} large machines, division of work & Management becomes slow; too many levels\\
+\emph{Buying:} discount for large orders & Workers feel far from the boss; disputes\\
+\emph{Financial:} cheaper loans & Long ways of transport\\
+\emph{Marketing:} one advertisement for many units & Shortage of good workers and material\\
+\emph{Risk:} many products and markets & \\
+\emph{External:} the whole region grows: trained people, suppliers, roads & \emph{External:} traffic, pollution, higher wages in the region\\\bottomrule
+\end{tabularx}}
+
+\subsection{Cost and cost curves}
+\keyf{TC=TFC+TVC,\qquad AC=\frac{TC}{Q}=AFC+AVC,\qquad MC=\frac{dTC}{dQ}}
+\textbf{Fixed cost} (TFC) must be paid also without any production: rent, insurance. \textbf{Variable cost} (TVC) grows with the output: material. \textbf{Marginal cost} (MC) is the cost of one more unit.
+\cfig{\begin{tikzpicture}[scale=.98]\ax{output}{cost per unit}{6}{4.2}\draw[very thick,trapred] plot[smooth] coordinates {(.4,1.7)(1.1,1.05)(1.8,.95)(2.6,1.45)(3.4,2.12)(4.3,3.05)(4.9,3.75)}node[right,font=\footnotesize]{MC};\draw[very thick,cbblue] plot[smooth] coordinates {(.5,3.9)(1,2.95)(1.8,2.3)(2.7,2.06)(3.4,2.1)(4.3,2.4)(5.2,2.95)}node[right,font=\footnotesize]{AC};\draw[very thick,ansgreen] plot[smooth] coordinates {(.4,1.9)(1,1.55)(1.8,1.3)(2.4,1.3)(3.4,1.55)(4.3,1.95)(5.2,2.55)}node[right,font=\footnotesize]{AVC};\draw[very thick,ideaorange] plot[smooth] coordinates {(.5,2.1)(1,1.4)(2,.85)(3.4,.55)(5.2,.38)}node[right,font=\footnotesize]{AFC};
+\begin{scope}[xshift=8.3cm]\ax{output}{cost}{5.4}{4.2}\foreach \c/\m in {.9/2.35,2.4/1.7,3.9/2.35}{\draw[thick,gray] plot[domain=-.75:.75] (\c+\x,{\m+1.1*\x*\x});}\draw[very thick,cbblue] plot[domain=.2:4.7] (\x,{1.65+.29*(\x-2.4)*(\x-2.4)});\node[font=\footnotesize,text=cbblue] at (4.9,3.4){LAC};\node[font=\scriptsize,gray] at (2.4,2.6){SAC$_2$};\end{scope}\end{tikzpicture}}{Left: short run. MC cuts AVC and AC at their lowest points; AFC falls all the time. Right: long run. The long-run curve (LAC, ``planning curve'') touches all short-run curves from below.}
+\textbf{Why does MC cut AC at its lowest point?} If the next unit costs less than the average, the average falls. If it costs more, the average rises. So the average is lowest where both are equal.
+
+\subsection{Revenue and market forms}
+\[TR=P\cdot Q,\qquad AR=\frac{TR}{Q}=P,\qquad MR=\frac{dTR}{dQ}=P\Bigl(1-\frac1{|e|}\Bigr)\]
+\keyf{\text{A firm earns the most profit where }MC=MR\text{ (and MC is rising)}}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{Perfect competition} & \textbf{Monopolistic competition} & \textbf{Oligopoly} & \textbf{Monopoly}\\\midrule
+Sellers & very many & many & few & one\\
+Product & all equal & a little different (brands) & equal or different & no close substitute\\
+Power over price & none: price taker & small & depends on rivals & large: price maker\\
+Entry & free & free & difficult & closed\\
+Demand curve of the firm & horizontal, $AR=MR$ & falling, flat & kinked & falling, $MR<AR$\\
+Long-run profit & normal only & normal only & can be high & can be high\\
+Example & vegetable market (nearly) & restaurants, soap & mobile networks & railways\\\bottomrule
+\end{tabularx}}
+
+\needspace{9\baselineskip}
+\textbf{Normal profit} means that the revenue just covers all costs, including the opportunity cost of the owner.
+\cfig{\begin{tikzpicture}[scale=.98]\ax{output}{price}{5.4}{4}\draw[very thick,cbblue] plot[domain=.7:4.6] (\x,{1.7+.4*(\x-2.6)*(\x-2.6)});\node[font=\footnotesize,text=cbblue,anchor=west] at (4.62,3.2){LAC};\draw[very thick,trapred] plot[smooth] coordinates {(.9,1.35)(1.5,1)(2.05,1.15)(2.6,1.7)(3.2,2.65)(3.7,3.6)}node[right,font=\footnotesize]{LMC};\draw[very thick,ansgreen] (0,1.7)node[left,font=\footnotesize]{$P$}--(5,1.7)node[below left,font=\footnotesize]{$AR=MR$};\draw[dashed] (2.6,1.7)--(2.6,0)node[below,font=\footnotesize]{$Q^*$};\fill (2.6,1.7) circle(2.2pt);\node[font=\footnotesize] at (2.6,-.85){perfect competition, long run};
+\begin{scope}[xshift=8cm]\ax{output}{price}{5.4}{4}\draw[very thick,ansgreen] (.2,3.7)--(4.8,.8)node[right,font=\footnotesize]{$AR$};\draw[very thick,ideaorange] (.2,3.6)--(2.9,.2)node[right,font=\footnotesize]{$MR$};\draw[very thick,trapred] plot[smooth] coordinates {(.5,1.5)(1.1,1.2)(1.8,1.58)(2.8,2.6)(3.3,3.3)}node[right,font=\footnotesize]{$MC$};\draw[very thick,cbblue] plot[smooth] coordinates {(.6,3)(1.2,2.25)(1.8,1.95)(2.3,1.95)(3.2,2.2)(4.4,2.9)}node[right,font=\footnotesize]{$AC$};\fill[ideaorange!25] (0,1.95) rectangle (1.8,2.69);\draw[dashed] (1.8,0)node[below,font=\footnotesize]{$Q_m$}--(1.8,2.69)--(0,2.69)node[left,font=\footnotesize]{$P_m$};\draw[dashed] (0,1.95)--(1.8,1.95);\node[font=\scriptsize] at (.9,2.32){profit};\node[font=\footnotesize] at (2.6,-.85){monopoly};\end{scope}\end{tikzpicture}}{Left: free entry removes extra profit until $P=MC=\min AC$. Right: the monopolist takes $Q_m$ from $MR=MC$ and reads the price $P_m$ from the demand curve.}
+\textbf{Cartel and price leadership} are two ways in which the few firms of an oligopoly avoid a price war. In a \textbf{cartel} they agree openly on price or quantity, like one monopolist (OPEC for oil). In \textbf{price leadership} there is no agreement: one firm changes its price, and the others follow. In India price agreements between competitors are forbidden by the Competition Act, 2002.
+
+\textbf{Price discrimination:} the same product is sold at different prices to different buyers. Three conditions: the seller has market power; the groups have \emph{different elasticity}; the buyers cannot resell (cinema ticket for students, electricity for homes and factories).
+
+\subsection{Break-even analysis}
+\idea{The \textbf{break-even point} is the quantity where the revenue just covers all costs. Below it there is a loss, above it a profit.}
+Let $F$ be the fixed cost, $p$ the price and $v$ the variable cost per unit. $p-v$ is the \textbf{contribution}: what each unit brings to cover the fixed cost.
+\keyf{Q_{BE}=\frac{F}{p-v},\qquad \text{sales}_{BE}=\frac{F}{1-v/p},\qquad \text{profit}=(p-v)\,Q-F}
+\cfig{\begin{tikzpicture}[scale=.98]\ax{output $Q$}{rupees}{6.6}{4.5}\fill[trapred!12] (0,1)--(2.5,2.25)--(0,0)--cycle;\fill[ansgreen!15] (2.5,2.25)--(4.7,4.23)--(4.7,3.35)--cycle;\draw[very thick,ideaorange] (0,1)--(5.8,1)node[right,font=\footnotesize]{fixed cost};\draw[very thick,cbblue] (0,1)--(5.4,3.7)node[right,font=\footnotesize]{total cost};\draw[very thick,ansgreen] (0,0)--(4.9,4.41)node[right,font=\footnotesize]{revenue};\fill (2.5,2.25) circle(2.4pt);\draw[dashed] (2.5,2.25)--(2.5,0)node[below,font=\footnotesize]{$Q_{BE}$};\node[font=\footnotesize,text=trapred] at (.8,.95){loss};\node[font=\footnotesize,text=ansgreen!70!black] at (4.25,3.47){profit};\end{tikzpicture}}{Break-even chart.}
+\textbf{Margin of safety} $=$ actual sales $-$ break-even sales: how much the sales may fall before a loss begins. For a wanted profit $\pi$ use $Q=(F+\pi)/(p-v)$.
+
+\textbf{Uses:} minimum output, effect of a new price, make or buy, choice between machines. \textbf{Limits:} it assumes straight lines, one product, and that everything produced is also sold.
+
+\begin{wex}{three uses of the formula}
+A cafe pays \Rs 60,000 fixed cost per month. A meal is sold for \Rs 120 and needs \Rs 70 of food and gas.
+\step{Break-even: $60000/(120-70)=1200$ meals.}
+\step{Wanted profit \Rs 20,000: $(60000+20000)/50=1600$ meals.}
+\step{The price falls to \Rs 110: $60000/40=1500$ meals. A price cut of 8\% raises the break-even point by 25\%.}
+\step{A new oven costs \Rs 9,000 more per month and saves \Rs 10 per meal: $69000/60=1150$ meals. It is better than the old way if $10Q>9000$, that is above 900 meals.}
+\end{wex}
+\traps{``Diminishing returns'' = ``decreasing returns to scale'' & The first is short run with one fixed input. The second is long run with all inputs changed.\\
+Including the fixed cost in the variable cost & Rent per month does not grow with each unit.\\
+Taking the monopoly price where $MR=MC$ & There you read the \emph{quantity}. The price is above, on the demand curve.\\}
+
+\solved{2}
+\begin{pyq}{Break-even of a fan factory}{NIT Hamirpur, HS-404 end-sem, Dec 2022, Q9}{4 marks}\label{q:be}
+\question{A firm can produce 300 fans. Fixed expenses Rs 12000, variable cost Rs 50 per fan, selling price Rs 100. Find (a) the break-even quantity, (b) the profit at 90 percent of the capacity.}
+\step{Contribution: $100-50=$ \Rs 50 per fan.}
+\step{(a) $Q_{BE}=12000/50=240$ fans, which is a sale of $240\times100=$ \Rs 24{,}000 (80\% of the capacity).}
+\step{(b) 90\% of 300 is 270 fans.}
+\step{Profit $=50\times270-12000=13500-12000=$ \Rs 1500.}
+\answer{240 fans; profit \Rs 1500. Margin of safety: $270-240=30$ fans.}
+\end{pyq}
+\begin{pyq}{Best level of output through break-even analysis}{NIT Hamirpur, HS-404 end-sem, May 2023, Q3; short note also in EEH-125, May 2018, Q8(a)}{5 marks}
+\question{Explain how the optimum level of output and sales is determined through break-even analysis.}
+\step{Draw the break-even chart and mark loss, break-even point and profit.}
+\step{Derive the formula: revenue $=$ cost, $pQ=F+vQ$, so $Q=F/(p-v)$.}
+\step{Give an example with numbers, such as the cafe above, and the margin of safety.}
+\step{Add the honest remark: with straight lines the profit grows without end, so the best output is the \emph{full capacity}, and break-even gives only the \emph{lowest} sensible output. If price or cost curves bend, there are two break-even points, and the best output between them is where $MR=MC$.}
+\end{pyq}
+\begin{pyq}{Law of variable proportions}{NIT Hamirpur, HS-404 end-sem, Dec 2022, Q2}{6 marks}
+\question{Explain the law of variable proportions. Discuss the three stages of production in the short run.}
+\step{State the law, and say that at least one input is fixed.}
+\step{Give a small schedule. Here is one from NIT Trichy (HSIR13, 2021, Q1): $Q=5L-0.5L^2$.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrr@{}}\toprule Workers $L$&1&2&3&4&5&6\\\midrule TP&4.5&8&10.5&12&12.5&12\\AP $=$ TP$/L$&4.5&4&3.5&3&2.5&2\\MP&4.5&3.5&2.5&1.5&0.5&$-0.5$\\\bottomrule\end{tabular}\end{center}
+\step{Read it: MP falls from the first worker on; TP is highest at $L=5$; with the 6th worker TP falls (stage III). This function has no stage I.}
+\step{Draw the diagram with the three stages, and say why a firm works in stage II.}
+\end{pyq}
+\begin{pyq}{Production function, isoquants, economies of scale}{NIT Hamirpur, HS-404 end-sem, Dec 2023, Q3; also May 2023, Q9, and EEH-125, May 2018, Q8(b)}{8 marks; 5 marks}\label{q:scale}
+\question{Explain the production function and the types of isoquants with a diagram. Mention economies and diseconomies of scale with a suitable example for each.}
+\step{Define $Q=f(L,K)$; short and long run.}
+\step{Define the isoquant; draw the four types: linear (two fuels in one boiler), L-shaped (one driver, one taxi), kinked (a few machine types), smooth.}
+\step{Economies: a car factory pays the design of a model once, for 10 or for 100,000 cars. Diseconomies: in a very large firm a decision passes through many offices.}
+\step{Draw the U-shaped LAC curve: economies where it falls, diseconomies where it rises.}
+\end{pyq}
+\begin{pyq}{Optimum factor combination}{NIT Hamirpur, EEH-125 (Electrical Engineering) end-sem, May 2018, Q7}{5 marks}
+\question{What is meant by the optimum factor combination? Explain with isoquants and iso-cost lines how a producer achieves it.}
+\step{Draw the left part of the isoquant figure. The iso-cost line has the slope $-w/r$.}
+\step{Points where the line cuts a lower isoquant cost the same but give less output. A higher isoquant cannot be paid.}
+\step{Only the touching point $E$ is best. There the slopes are equal: $MP_L/MP_K=w/r$.}
+\step{\emph{Our own numbers:} $Q=LK$, $w=2$, $r=4$, money 80. $MP_L=K$ and $MP_K=L$, so $K/L=2/4$ and $L=2K$. From $2L+4K=80$ we get $8K=80$, so $K=10$, $L=20$ and $Q=200$.}
+\end{pyq}
+\begin{pyq}{Long-run equilibrium: perfect and monopolistic competition}{NIT Hamirpur, HS-404 end-sem, Dec 2022, Q5; monopoly also in Dec 2023, Q4}{6 marks; 8 marks}
+\question{Distinguish between perfect competition and monopolistic competition. How is the long-run equilibrium attained by the firm in perfect competition?}
+\step{Use the first two columns of the market table: sellers, product, price power, demand curve.}
+\step{Suppose the price is above AC. Firms earn extra profit. New firms enter, the market supply grows, and the price falls.}
+\step{Suppose the price is below AC. Firms lose money, some leave, supply falls, the price rises.}
+\step{The movement stops when $P=AR=MR=LMC=LAC$ at the lowest point of LAC. The firm has only normal profit and the best size. Draw the left market diagram.}
+\step{In monopolistic competition the profit is also normal, but the demand curve falls, so it touches LAC \emph{before} the lowest point: price above MC, some capacity unused.}
+\end{pyq}
+\begin{pyq}{Average and marginal cost}{NIT Trichy, HSIR13 end-sem, May 2021, Q10(b) and Q4}{3 + 2 marks}
+\question{(a) $C=4q-q^2+2q^3$. Find AC, MC and the output where AC is minimum. Show that $AC=MC$ there. (b) $c(y)=10y^2+1000$. At which output is the average cost lowest?}
+\step{(a) $AC=C/q=4-q+2q^2$ and $MC=dC/dq=4-2q+6q^2$.}
+\step{Minimum of AC: $dAC/dq=-1+4q=0$, so $q=0.25$. The second derivative is $4>0$: a minimum.}
+\step{$AC=4-0.25+0.125=3.875$. $MC=4-0.5+0.375=3.875$. Equal.}
+\step{(b) $AC=10y+1000/y$. $dAC/dy=10-1000/y^2=0$, so $y^2=100$ and $y=10$. $AC=100+100=200$.}
+\end{pyq}
+\begin{pyq}{Cartel, price leadership, price discrimination}{NIT Hamirpur, HS-404 end-sem, May 2023, Q4 and Q5}{5 + 5 marks}
+\question{(a) What is a cartel? How is it different from price leadership? (b) A monopolist uses price discrimination to maximize profits. Comment.}
+\step{(a) \textbf{Cartel:} open (or secret) agreement; joint price and quotas; strong but unstable, because each member gains by selling more than its quota; mostly illegal. \textbf{Price leadership:} no agreement; the largest or cheapest firm sets the price, the rest follow; each firm keeps its own output.}
+\step{(b) The statement is right. The monopolist treats the groups as separate markets and sets $MR_1=MR_2=MC$.}
+\step{\emph{Our own numbers:} constant $MC=20$. Group 1: $P=100-Q$, so $MR=100-2Q=20$, $Q_1=40$, $P_1=60$. Group 2: $P=60-Q$, so $MR=60-2Q=20$, $Q_2=20$, $P_2=40$.}
+\step{Profit without fixed cost: $40\times40+20\times20=2000$. With one price for both groups the best price is 50 ($Q=50+10=60$), with the profit $30\times60=1800$. So discrimination brings 200 more. The group with the more elastic demand pays less.}
+\end{pyq}

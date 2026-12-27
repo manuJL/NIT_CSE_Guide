@@ -1,0 +1,193 @@
+% ===================================================================
+% HS-103 Human Values and Ethics: shared style for the three books
+% (Mid-Sem Guide, End-Sem Guide, Concepts Book). Compile with pdflatex.
+% ===================================================================
+\usepackage[a4paper,margin=2cm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,calc,fit,backgrounds,decorations.pathreplacing,shadows}
+\usepackage[most]{tcolorbox}
+\usepackage{booktabs,tabularx,array,multirow,longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{fontawesome5}
+\usepackage{pifont}
+\usepackage{etoolbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+% ---------- colours (same family as the CY-101 guide) ----------
+\definecolor{teal1}{RGB}{14,102,122}     % headings, title bars
+\definecolor{teal2}{RGB}{224,240,244}    % pale fill
+\definecolor{tagc}{RGB}{190,225,232}     % tag text on the dark bar
+\definecolor{idea}{RGB}{196,120,20}      % Idea bar
+\definecolor{ideabg}{RGB}{252,246,236}
+\definecolor{remc}{RGB}{40,130,70}       % Remember bar
+\definecolor{rembg}{RGB}{236,247,239}
+\definecolor{warnc}{RGB}{185,45,45}      % Watch out
+\definecolor{warnbg}{RGB}{252,238,238}
+\definecolor{ansc}{RGB}{30,120,60}       % Answer box
+\definecolor{ansbg}{RGB}{240,250,242}
+\definecolor{methc}{RGB}{200,100,0}      % Method line
+\definecolor{purp}{RGB}{110,50,130}      % Exam tip
+\definecolor{purpbg}{RGB}{246,240,250}
+\definecolor{greyt}{RGB}{110,110,110}
+\definecolor{mustc}{RGB}{170,20,20}
+\definecolor{highc}{RGB}{190,110,0}
+\definecolor{medc}{RGB}{40,110,150}
+
+% ---------- layout ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\linespread{1.08}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\raggedbottom
+
+% ---------- headings: sans, teal, with a rule ----------
+\titleformat{\part}[display]{\sffamily\bfseries\color{teal1}\centering}{\Large Part \thepart}{6pt}{\Huge}
+\titleformat{\section}{\sffamily\Large\bfseries\color{teal1}}{\thesection}{0.6em}{}[{\color{teal1}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{teal1}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{teal1!85!black}}{}{0em}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{9pt}{3pt}
+
+% ---------- running header ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{#1}}
+\newcommand{\bookname}{HS-103 Human Values and Ethics}
+\fancyhead[L]{\sffamily\footnotesize\color{greyt}\bookname}
+\fancyhead[R]{\sffamily\footnotesize\color{greyt}\leftmark}
+\fancyfoot[C]{\sffamily\small\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\sffamily\small\thepage}}
+
+% ---------- small text helpers ----------
+\newcommand{\src}[1]{{\sffamily\footnotesize\color{greyt}[#1]}}
+\newcommand{\must}{\textcolor{mustc}{\textbf{Must}}}
+\newcommand{\high}{\textcolor{highc}{\textbf{High}}}
+\newcommand{\med}{\textcolor{medc}{\textbf{Medium}}}
+\newcommand{\low}{\textcolor{greyt}{\textbf{Low}}}
+\newcommand{\ra}{\ensuremath{\rightarrow}}
+\newcommand{\warnsym}{\textcolor{warnc}{\faExclamationTriangle}}
+\newcommand{\tick}{\textcolor{remc}{\ding{51}}}
+\newcommand{\cross}{\textcolor{warnc}{\ding{55}}}
+\newcommand{\key}[1]{\textbf{#1}}
+
+% ---------- Topic box: dark teal title bar carrying the exam tags ----------
+% \begin{topicbox}{Title}{tags}
+\newtcolorbox{topicbox}[2]{enhanced,breakable,colback=teal2!45,colframe=teal1,
+  boxrule=0.6pt,arc=1.5pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\sffamily\bfseries\small,
+  title={#1\ifstrempty{#2}{}{\hspace{0.6em}{\mdseries\color{tagc}[#2]}}}}
+
+% ---------- Question box ----------
+% \begin{qbox}{Q label}{tags}{marks}  question text  \end{qbox}
+\newtcolorbox{qbox}[3]{enhanced,breakable,colback=teal2!60,colframe=teal1,
+  boxrule=0.7pt,arc=1.5pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\sffamily\bfseries\small,before skip=10pt,after skip=6pt,
+  title={#1\hspace{1em plus 1fill}{\mdseries\color{tagc}#2}\quad\mbox{#3}}}
+
+% ---------- side-bar boxes ----------
+\newtcolorbox{idea}{enhanced,breakable,colback=ideabg,colframe=ideabg,
+  borderline west={3pt}{0pt}{idea},arc=0pt,left=8pt,right=6pt,top=3pt,bottom=3pt,
+  fontupper=\normalsize,before upper={\textcolor{idea}{\sffamily\bfseries Idea:}\ }}
+\newtcolorbox{remember}{enhanced,breakable,colback=rembg,colframe=rembg,
+  borderline west={3pt}{0pt}{remc},arc=0pt,left=8pt,right=6pt,top=3pt,bottom=3pt,
+  before upper={\textcolor{remc}{\sffamily\bfseries Remember:}\ }}
+\newtcolorbox{watchout}{enhanced,breakable,colback=warnbg,colframe=warnbg,
+  borderline west={3pt}{0pt}{warnc},arc=0pt,left=8pt,right=6pt,top=3pt,bottom=3pt,
+  before upper={\textcolor{warnc}{\sffamily\bfseries Watch out:}\ }}
+\newtcolorbox{pictureit}{enhanced,breakable,colback=teal2!35,colframe=teal2!35,
+  borderline west={3pt}{0pt}{teal1},arc=0pt,left=8pt,right=6pt,top=3pt,bottom=3pt,
+  before upper={\textcolor{teal1}{\sffamily\bfseries Picture it:}\ }}
+\newtcolorbox{tipbox}{enhanced,breakable,colback=purpbg,colframe=purp!60,boxrule=0.5pt,
+  arc=1pt,left=6pt,right=6pt,top=3pt,bottom=3pt,
+  before upper={\textcolor{purp}{\sffamily\bfseries Exam tip:}\ }}
+
+% ---------- Answer box (the model answer you write in the exam) ----------
+% \begin{answerbox}{6 marks, about 280 words}
+\newtcolorbox{answerbox}[1]{enhanced,breakable,colback=ansbg,colframe=ansc,
+  boxrule=0.8pt,arc=1.5pt,left=7pt,right=7pt,top=4pt,bottom=5pt,
+  fonttitle=\sffamily\bfseries\small,
+  title={Model answer\hfill{\mdseries #1}}}
+% Full-marks answer pattern (Concepts book)
+\newtcolorbox{fullmarks}[1]{enhanced,breakable,colback=white,colframe=ansc,
+  boxrule=0.6pt,arc=1.5pt,left=7pt,right=7pt,top=4pt,bottom=4pt,
+  fonttitle=\sffamily\bfseries\small,
+  title={Full-marks answer pattern\hfill{\mdseries #1}}}
+% From-zero box
+\newtcolorbox{fromzero}[1]{enhanced,breakable,colback=yellow!5,colframe=yellow!45!black,
+  boxrule=0.6pt,arc=1.5pt,left=7pt,right=7pt,top=4pt,bottom=4pt,
+  fonttitle=\sffamily\bfseries\small,title={From zero: #1}}
+
+% ---------- solved-question helpers ----------
+\newcommand{\asked}[1]{\par\textcolor{teal1}{\sffamily\bfseries What is asked:}\ #1\par}
+\newcommand{\method}[1]{\par\textcolor{methc}{\sffamily\bfseries Method:}\ #1\par}
+\newcounter{stp}
+% \stp{what you write}{why it earns marks}
+\newcommand{\stp}[2]{\par\smallskip\stepcounter{stp}%
+  {\sffamily\bfseries\color{teal1}Step \arabic{stp}.\ #1}%
+  \ifstrempty{#2}{}{\ {\small\itshape\color{greyt}(Why: #2)}}\par\nopagebreak}
+\newcommand{\resetsteps}{\setcounter{stp}{0}}
+\AtBeginEnvironment{qbox}{\resetsteps}
+\newcommand{\mk}[1]{\hfill{\sffamily\footnotesize\color{ansc}[#1]}}
+% one-line final answer / decision
+\newcommand{\finalans}[1]{\par\smallskip\noindent\fcolorbox{ansc}{ansbg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textcolor{ansc}{\sffamily\bfseries Answer in one line:}\ #1}}\par}
+% Traps mini-table: \traps{Mistake & Why \\ Mistake & Why \\}
+\newcommand{\traps}[1]{\par\smallskip{\small\noindent\warnsym\ \textbf{\sffamily Traps}\par\nopagebreak
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}L@{}}
+  \toprule \textbf{Mistake} & \textbf{Why it is wrong}\\\midrule #1 \bottomrule
+  \end{tabularx}}\par}
+\newcommand{\tip}[1]{\begin{tipbox}#1\end{tipbox}}
+\newcommand{\howasked}[1]{\par\textcolor{teal1}{\sffamily\bfseries How it is asked:}\ #1\par}
+\newcommand{\oneline}[1]{\par\textcolor{teal1}{\sffamily\bfseries In one line:}\ #1\par}
+\newcommand{\alsoasked}[1]{\par{\small\textcolor{greyt}{\sffamily\bfseries Shorter or longer version:}\ #1}\par}
+
+% ---------- figures ----------
+\newcommand{\figcap}[1]{\par\smallskip{\centering\small\sffamily\color{greyt}#1\par}\smallskip}
+\tikzset{every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\relax}},
+  bx/.style={draw=teal1,fill=teal2,rounded corners=2pt,align=center,font=\sffamily\small,inner sep=4pt},
+  bxd/.style={draw=teal1,fill=teal1,text=white,rounded corners=2pt,align=center,font=\sffamily\small\bfseries,inner sep=4pt},
+  bxo/.style={draw=idea,fill=ideabg,rounded corners=2pt,align=center,font=\sffamily\small,inner sep=4pt},
+  bxg/.style={draw=remc,fill=rembg,rounded corners=2pt,align=center,font=\sffamily\small,inner sep=4pt},
+  bxr/.style={draw=warnc,fill=warnbg,rounded corners=2pt,align=center,font=\sffamily\small,inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]},thick,draw=teal1!80!black},
+  lab/.style={font=\sffamily\footnotesize,text=greyt,align=center},
+}
+% every tabularx starts on its own line (prevents tables glued to a bold lead-in)
+\BeforeBeginEnvironment{tabularx}{\par\smallskip}
+\AfterEndEnvironment{tabularx}{\par\vspace{3pt}}
+% keep a heading or question together with what follows it
+\usepackage{needspace}
+\AddToHook{cmd/section/before}{\Needspace{12\baselineskip}}
+\AddToHook{cmd/subsection/before}{\Needspace{7\baselineskip}}
+\BeforeBeginEnvironment{qbox}{\Needspace{9\baselineskip}}
+\BeforeBeginEnvironment{answerbox}{\Needspace{6\baselineskip}}
+\BeforeBeginEnvironment{topicbox}{\Needspace{6\baselineskip}}
+\BeforeBeginEnvironment{fullmarks}{\Needspace{6\baselineskip}}
+% figure and caption that never separate: \figblock{\figX}{caption}
+\newcommand{\figblock}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}\centering #1\par\smallskip
+  {\small\sffamily\color{greyt}#2\par}\end{minipage}\par\medskip}
+% short table macros: \Ttwo, \Tthree, \Tfour (first column natural width), \TLL (two equal columns)
+\newcommand{\Ttwo}[1]{\par\nobreak\begin{tabularx}{\linewidth}{@{}lL@{}}\toprule #1\bottomrule\end{tabularx}\par\vspace{3pt}}
+\newcommand{\Tthree}[1]{\par\nobreak\begin{tabularx}{\linewidth}{@{}lLL@{}}\toprule #1\bottomrule\end{tabularx}\par\vspace{3pt}}
+\newcommand{\Tfour}[1]{\par\nobreak\begin{tabularx}{\linewidth}{@{}lLLL@{}}\toprule #1\bottomrule\end{tabularx}\par\vspace{3pt}}
+% \TP{width}{rows}: three columns, first one with a fixed width; \Tstages: narrow 2nd and 3rd column
+\newcommand{\TP}[2]{\par\nobreak\begin{tabularx}{\linewidth}{@{}P{#1}LL@{}}\toprule #2\bottomrule\end{tabularx}\par\vspace{3pt}}
+\newcommand{\Tllp}[1]{\par\nobreak\begin{tabularx}{\linewidth}{@{}lllL@{}}\toprule #1\bottomrule\end{tabularx}\par\vspace{3pt}}
+\newcommand{\TLL}[1]{\par\nobreak\begin{tabularx}{\linewidth}{@{}LL@{}}\toprule #1\bottomrule\end{tabularx}\par\vspace{3pt}}
+% normal paragraph spacing inside all boxes
+\tcbset{parbox=false,before upper app={\setlength{\parskip}{4pt plus 1pt}}}

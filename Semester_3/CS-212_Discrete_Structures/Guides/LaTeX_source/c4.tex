@@ -1,0 +1,201 @@
+\section{Unit 4: Graph theory}
+\subsection{Basic words}
+\idea{A \textbf{graph} $G=(V,E)$ is a set of points (vertices) and a set of links (edges).}
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Word} & \textbf{Meaning}\\\midrule
+Simple graph & no loops and no double edges\\
+Multigraph & several edges between the same two vertices are allowed\\
+Weighted graph & every edge carries a number (distance, cost)\\
+Walk, path, circuit & any route along edges; a route with no repeated vertex; a route that ends where it began\\
+Complete graph $K_n$ & every two vertices are joined: $\frac{n(n-1)}{2}$ edges\\
+Null graph & vertices only, no edges\\
+Cycle $C_n$; wheel $W_n$ & $n$ vertices in a ring; the ring plus a centre joined to all\\
+Bipartite; $K_{m,n}$ & two groups, edges only between the groups; \emph{complete} bipartite has all $mn$ edges\\
+Regular & all vertices have the same degree\\
+Factor of a graph & a subgraph with \emph{all} the vertices. A $k$-factor has degree $k$ at every vertex: a 1-factor is a perfect matching, a 2-factor is a set of separate cycles through all vertices\\\bottomrule
+\end{tabularx}
+
+\cfig{\begin{tikzpicture}[v/.style={circle,fill=cbblue,inner sep=1.8pt},scale=.85]
+\begin{scope}\foreach \i in {0,...,3}{\node[v](k\i) at (90*\i+45:1){};}\foreach \i/\j in {0/1,1/2,2/3,3/0,0/2,1/3}{\draw[ge](k\i)--(k\j);}\node at (0,-1.3){$K_4$};\end{scope}
+\begin{scope}[xshift=3.4cm]\foreach \i in {0,...,4}{\node[v](k\i) at (72*\i+90:1){};}\foreach \i/\j in {0/1,1/2,2/3,3/4,4/0}{\draw[ge](k\i)--(k\j);}\node at (0,-1.3){$C_5$};\end{scope}
+\begin{scope}[xshift=6.8cm]\node[v](c) at (0,0){};\foreach \i in {0,...,4}{\node[v](k\i) at (72*\i+90:1){};\draw[ge](c)--(k\i);}\foreach \i/\j in {0/1,1/2,2/3,3/4,4/0}{\draw[ge](k\i)--(k\j);}\node at (0,-1.3){$W_5$};\end{scope}
+\begin{scope}[xshift=10.2cm]\foreach \i in {0,1,2}{\node[v](a\i) at (\i-1,.8){};\node[v](b\i) at (\i-1,-.7){};}\foreach \i in {0,1,2}\foreach \j in {0,1,2}{\draw[ge](a\i)--(b\j);}\node at (0,-1.3){$K_{3,3}$};\end{scope}
+\begin{scope}[xshift=13.6cm]\foreach \i in {0,...,3}{\node[v](k\i) at (90*\i+45:1){};}\draw[ge](k0)--(k1)(k2)--(k3)(k1)--(k2)(k3)--(k0);\draw[gt](k0)--(k1)(k2)--(k3);\node at (0,-1.3){a 1-factor of $C_4$};\end{scope}\end{tikzpicture}}{Graphs that you should recognise at once.}
+
+\keyf{\text{Handshaking lemma: the sum of all degrees}=2\times(\text{number of edges})}
+Result: the number of vertices with \emph{odd} degree is always even.
+
+\textbf{Isomorphic graphs} are the same graph drawn or named differently: there is a one-to-one matching of the vertices that keeps all edges. \emph{To prove yes}, give the matching and check every edge. \emph{To prove no}, find one difference: number of vertices, edges, degrees, or triangles.
+
+\subsection{Euler and Hamilton}
+\cmp{Point}{Eulerian}{Hamiltonian}{
+Uses once & every \textbf{edge} & every \textbf{vertex}\\
+Picture & a postman must walk every street & a salesman must visit every town\\
+Circuit exists if & the graph is connected and \emph{every} degree is even (exact rule) & no simple exact rule. Dirac: if $n\ge3$ and every degree $\ge n/2$, then yes\\
+Path only & exactly two vertices have odd degree; start and end there & \\
+Quick ``no'' & some degree is odd & a vertex of degree 1, or removing $k$ vertices leaves more than $k$ pieces\\}
+
+\subsection{Planar graphs}
+\idea{A graph is \textbf{planar} if it \emph{can} be drawn on paper without crossing edges. A drawing with crossings does not prove that it is non-planar.}
+\life{A circuit board with one copper layer: the tracks must not cross.}
+
+\cfig{\begin{tikzpicture}[v/.style={circle,fill=cbblue,inner sep=2pt}]
+\foreach \i/\x/\y in {1/0/0,2/2/0,3/2/2,4/0/2}{\node[v](a\i) at (\x,\y){};}\draw[ge](a1)--(a2)--(a3)--(a4)--(a1)--(a3)(a2)--(a4);\draw[->,very thick] (2.8,1)--(4,1);
+\begin{scope}[xshift=5cm]\foreach \i/\x/\y in {1/0/0,2/2.6/0,3/1.3/2.2,4/1.3/.8}{\node[v](a\i) at (\x,\y){};}\draw[ge](a1)--(a2)--(a3)--(a1)--(a4)--(a2)(a3)--(a4);\node at (.95,1){1};\node at (1.65,1){2};\node at (1.3,.35){3};\node at (2.9,1.6){4 (outside)};\end{scope}\end{tikzpicture}}{$K_4$ is planar. $v=4$, $e=6$, regions $r=4$, and $4-6+4=2$. The outside counts as a region.}
+
+\keyf{\text{Euler's formula for a connected planar graph:}\quad v-e+r=2}
+\begin{itemize}
+\item For a simple connected planar graph with $v\ge3$: $e\le3v-6$.
+\item If it has no triangles: $e\le2v-4$.
+\item \textbf{Kuratowski's theorem:} a graph is non-planar exactly when it contains a subdivision of $K_5$ or $K_{3,3}$. (A subdivision may have extra vertices on the edges.)
+\end{itemize}
+\textbf{Uses in computer science:} chip and circuit-board layout, maps, drawing networks clearly.
+
+\subsection{Graph colouring}
+\idea{Colour the vertices so that neighbours have different colours. The \textbf{chromatic number} $\chi(G)$ is the smallest number of colours.}
+\life{Making the exam timetable: courses are vertices; two courses with a common student are joined; a colour is a time slot.}
+
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Graph} & $\chi$ & \textbf{Reason}\\\midrule
+null graph & 1 & no edges\\
+tree, bipartite graph, $C_n$ with $n$ even & 2 & alternate two colours\\
+$C_n$ with $n$ odd & 3 & going round, the last meets the first\\
+$K_n$ & $n$ & all are neighbours\\
+any planar graph & at most 4 & the four colour theorem\\\bottomrule
+\end{tabular}
+
+\textbf{Greedy algorithm (Welsh--Powell).} (1) List the vertices by falling degree. (2) Give colour 1 to the first vertex, and then to every later vertex that has no neighbour with colour 1. (3) Repeat with colour 2 for the vertices still without a colour, and so on. It gives a \emph{correct} colouring, but not always the smallest.
+
+\textbf{To prove that $\chi=k$ you need two things:} a colouring with $k$ colours ($\chi\le k$), and a reason why fewer are impossible, usually a complete graph $K_k$ inside ($\chi\ge k$).
+
+\textbf{Region colouring:} colour the regions of a planar drawing so that regions with a common border differ. It is the vertex colouring of the \emph{dual} graph.
+
+\subsection{Shortest paths: Warshall's algorithm}
+\idea{Allow vertex 1 as a middle stop, then also vertex 2, then 3, and so on. After the last vertex the table holds all shortest distances.}
+\keyf{d_{ij}\leftarrow\min(d_{ij},\ d_{ik}+d_{kj})\qquad k=1,2,\dots,n}
+For ``is there a path?'' use 0 and 1: $r_{ij}\leftarrow r_{ij}\vee(r_{ik}\wedge r_{kj})$. This gives the \textbf{transitive closure} of a relation.
+
+\subsection{Spanning trees}
+A \textbf{spanning tree} is a subgraph that is a tree and contains every vertex. It has $n-1$ edges. A \textbf{minimum} spanning tree has the least total weight. \textbf{Kruskal}: take edges from light to heavy, and skip an edge that makes a cycle. \textbf{Prim}: grow one tree, always with the cheapest edge that leaves it. The CS-214 book explains both with programs.
+
+\traps{Mixing Euler and Hamilton & \textbf{E}uler is for \textbf{E}dges.\\
+Not counting the outside region & Euler's formula is then wrong by 1.\\
+``The drawing has crossings, so it is not planar'' & Try another drawing, or use $e\le3v-6$.\\
+Using $e\le3v-6$ to prove that a graph \emph{is} planar & It only works in one direction. $K_{3,3}$ has $9\le12$ and is not planar.\\}
+
+\solved{4}
+\begin{pyq}{Handshaking lemma}{NIT Hamirpur, December 2014: CS-211 supplementary Q3(a), CSD-211 end-sem Q3(b), CSD-211 supplementary Q3(b)}{5 marks}\label{q:hand}
+\question{What is a graph? State and prove the handshaking lemma.}
+A graph is a pair $(V,E)$ of a set of vertices and a set of edges, where each edge joins two vertices.
+
+\textbf{Statement.} $\displaystyle\sum_{v\in V}\deg(v)=2|E|$.
+\step{The degree of $v$ counts the ends of edges at $v$.}
+\step{Every edge has exactly two ends. (A loop has both ends at the same vertex and adds 2 to its degree.)}
+\step{So when we add all the degrees, each edge is counted exactly twice. The sum is $2|E|$.}
+\answer{Proved. Result: the sum of all degrees is even, so the number of odd vertices is even. A party example: the total number of ``hands shaken'' is twice the number of handshakes.}
+\end{pyq}
+
+\begin{pyq}{Euler's formula}{NIT Hamirpur, CSD-211 end-sem, Dec 2014, Q4(a), and CS-213 end-sem, Dec 2022, Q2(a)}{5 marks}\label{q:euler}
+\question{What is a planar graph? State and prove Euler's formula. (2014) Is the graph below planar?}
+\textbf{Statement.} For a connected planar graph drawn without crossings, $v-e+r=2$.
+
+\textbf{Proof by induction on the number of edges $e$.}
+\step{Base: $e=0$. A connected graph without edges is one point: $v=1$, $r=1$, and $1-0+1=2$.}
+\step{Assume that the formula holds for all connected planar graphs with $e-1$ edges. Take one with $e$ edges.}
+\step{Case 1: the graph is a tree. Then it has a vertex of degree 1. Remove this vertex and its edge. $v$ and $e$ fall by 1, $r$ stays 1. By assumption $(v-1)-(e-1)+r=2$, so $v-e+r=2$.}
+\step{Case 2: there is a cycle. Remove one edge of the cycle. The graph stays connected, and the two regions on the sides of this edge become one. By assumption $v-(e-1)+(r-1)=2$, so $v-e+r=2$.}
+\begin{center}\begin{tikzpicture}
+\foreach \n/\a in {B/90,C/18,D/-54,E/-126,A/162}{\node[gn] (\n) at (\a:1.4){\n};}
+\foreach \a/\b in {A/B,A/C,A/D,A/E,B/E,B/D,C/E,C/D,E/D}{\draw[ge] (\a)--(\b);}
+\draw[->,very thick] (2.4,0)--(3.6,0);
+\begin{scope}[xshift=6.6cm]\node[gn](A) at (0,1.5){A};\node[gn](E) at (-1.2,-.7){E};\node[gn](D) at (1.2,-.7){D};\node[gn](B) at (0,.15){B};\node[gn](C) at (2.9,1.5){C};
+\foreach \a/\b in {A/B,A/D,A/E,B/E,B/D,E/D,A/C,C/D}{\draw[ge] (\a)--(\b);}\draw[ge] (C) to[out=-80,in=-60,looseness=1.5] (E);\end{scope}\end{tikzpicture}\end{center}
+\step{The 2014 graph has 5 vertices and 9 edges: it is $K_5$ without the edge $BC$. On the right it is redrawn without crossings: $B$ is inside the triangle $AED$ and $C$ is outside.}
+\answer{The graph is planar. Its regions: $r=2-5+9=6$.}
+\end{pyq}
+
+\begin{pyq}{$K_5$ and $K_{3,3}$ are not planar; count the edges}{NIT Hamirpur, MA-211 end-sem, Nov 2023, Q2(d), and Dec 2022, Q2(i) and Q2(iii); CSD-211 end-sem, Dec 2019, Q10}{2 marks each}\label{q:k5}
+\question{(a) Prove that $K_5$ is non-planar. (b) Show that $K_{3,3}$ is non-planar. (c) A connected planar graph has 10 vertices and 7 regions. Find the number of edges.}
+\step{(a) In a simple planar graph every region has at least 3 edges on its border, and each edge borders at most 2 regions. So $3r\le2e$. With $r=2-v+e$ this gives $e\le3v-6$.}
+\step{$K_5$ has $v=5$ and $e=10$. But $3\cdot5-6=9$, and $10>9$. So $K_5$ is not planar.}
+\step{(b) $K_{3,3}$ is bipartite, so it has no triangle, and every region has at least 4 edges. So $4r\le2e$, which gives $e\le2v-4$.}
+\step{$K_{3,3}$ has $v=6$, $e=9$. But $2\cdot6-4=8$, and $9>8$. So it is not planar.}
+\step{(c) $v-e+r=2$, so $10-e+7=2$ and $e=15$.}
+\answer{(a), (b) proved; (c) 15 edges.}
+\end{pyq}
+
+\begin{pyq}{Hamiltonian path and circuit}{NIT Hamirpur, CS-213 end-sem, Nov 2023, Q8}{6 marks}
+\question{Do the graphs contain a Hamiltonian path and a Hamiltonian circuit?}
+\begin{center}\begin{tikzpicture}
+\foreach \n/\x/\y in {A/0/1.4,B/1.8/1.4,C/1.8/0,D/0/0,E/.9/-1}{\node[gn] (\n) at (\x,\y){\n};}\foreach \a/\b in {A/B,B/C,A/D,D/C,D/E,C/E}{\draw[ge] (\a)--(\b);}\node at (.9,-1.9){(a)};
+\begin{scope}[xshift=5cm]\foreach \n/\x/\y in {E/0/1.9,A/0/.7,B/1.8/.7,C/1.8/-.7,D/0/-.7}{\node[gn] (\n) at (\x,\y){\n};}\foreach \a/\b in {E/A,A/B,B/C,A/D,D/C}{\draw[ge] (\a)--(\b);}\node at (.9,-1.9){(b)};\end{scope}
+\begin{scope}[xshift=10cm]\foreach \n/\x/\y in {F/0/1.9,A/0/.7,B/1.8/.7,C/1.8/-.4,D/0/-.4,E/1.8/-1.5}{\node[gn] (\n) at (\x,\y){\n};}\foreach \a/\b in {F/A,A/B,B/C,A/D,D/C,C/E}{\draw[ge] (\a)--(\b);}\node at (.5,-1.9){(c)};\end{scope}\end{tikzpicture}\end{center}
+\step{(a) Circuit: $A\to B\to C\to E\to D\to A$. It visits every vertex once. So there is also a path.}
+\step{(b) $E$ has degree 1. A circuit must enter and leave every vertex, so there is no circuit. Path: $E\to A\to B\to C\to D$.}
+\step{(c) $E$ and $F$ have degree 1, so there is no circuit. A path would have to go from $F$ to $E$, so it starts $F,A$ and ends $C,E$. Between $A$ and $C$ it must visit both $B$ and $D$, but $B$ and $D$ are not joined. So there is no path either.}
+\answer{(a) both; (b) only a path; (c) neither.}
+\end{pyq}
+
+\begin{pyq}{Euler but not Hamilton, and the reverse}{NIT Hamirpur, CS-211 supplementary, Dec 2014, Q3(b)}{5 marks}
+\question{Give a graph (i) with an Eulerian circuit but no Hamiltonian circuit, (ii) with a Hamiltonian circuit but no Eulerian circuit.}
+\begin{center}\begin{tikzpicture}\foreach \n/\x/\y in {1/0/1,2/0/-1,3/1.4/0,4/2.8/1,5/2.8/-1}{\node[gn] (\n) at (\x,\y){\n};}\foreach \a/\b in {1/2,1/3,2/3,3/4,3/5,4/5}{\draw[ge] (\a)--(\b);}\node at (1.4,-1.8){(i)};
+\begin{scope}[xshift=6cm]\foreach \n/\x/\y in {1/0/1,2/2/1,3/2/-1,4/0/-1}{\node[gn] (\n) at (\x,\y){\n};}\foreach \a/\b in {1/2,2/3,3/4,4/1,1/3}{\draw[ge] (\a)--(\b);}\node at (1,-1.8){(ii)};\end{scope}\end{tikzpicture}\end{center}
+\step{(i) The degrees are 2, 2, 4, 2, 2, all even: Euler circuit $1,2,3,4,5,3,1$. But to go from the left triangle to the right one and back you must pass vertex 3 twice, so there is no Hamiltonian circuit.}
+\step{(ii) $1,2,3,4,1$ is a Hamiltonian circuit. Vertices 1 and 3 have degree 3, which is odd, so there is no Eulerian circuit.}
+\answer{The two graphs above.}
+\end{pyq}
+
+\begin{pyq}{Are they isomorphic?}{NIT Hamirpur, CSD-211 end-sem, Dec 2019, Q7}{5 marks}
+\question{Produce an isomorphism for the pair of graphs, or explain why they are not isomorphic.}
+\begin{center}\begin{tikzpicture}\foreach \n/\x/\y in {a/.3/1,b/1.5/1.5,c/-.6/0,d/2.4/.5,e/-.3/-1.2,f/1.2/-1.4}{\node[gn] (\n) at (\x,\y){$\n$};}\foreach \x/\y in {a/b,a/c,a/d,b/e,b/d,c/f,d/e,d/f}{\draw[ge] (\x)--(\y);}\node at (.9,-2.2){$G$};
+\begin{scope}[xshift=6cm]\foreach \n/\x/\y in {z/0/1.4,v/2.8/1.4,u/.2/.2,w/2.5/.2,x/-.2/-1.2,y/3.1/-1.2}{\node[gn] (\n) at (\x,\y){$\n$};}\foreach \x/\y in {z/v,z/u,z/w,u/w,u/x,v/w,w/y,x/y}{\draw[ge] (\x)--(\y);}\node at (1.4,-2.2){$G'$};\end{scope}\end{tikzpicture}\end{center}
+\step{Both have 6 vertices and 8 edges. Degrees in $G$: $a3,b3,c2,d4,e2,f2$. In $G'$: $u3,z3,x2,w4,v2,y2$. They agree.}
+\step{$d$ and $w$ are the only vertices of degree 4, so $d\to w$.}
+\step{$e$ is joined to $b$ and $d$; $v$ is joined to $z$ and $w$. So $e\to v$, $b\to z$, and then $a\to u$.}
+\step{$c$ is joined to $a$, and $f$ to $d$. $x$ is joined to $u$, and $y$ to $w$. So $c\to x$, $f\to y$.}
+\step{Check all eight edges: $ab\to uz$, $ac\to ux$, $ad\to uw$, $bd\to zw$, $be\to zv$, $cf\to xy$, $de\to wv$, $df\to wy$. All are in $G'$.}
+\answer{They are isomorphic: $a\to u,\ b\to z,\ c\to x,\ d\to w,\ e\to v,\ f\to y$.}
+\end{pyq}
+
+\begin{pyq}{Fish tanks: a colouring problem}{NIT Hamirpur, MA-211 end-sem, Dec 2022, Q9}{5 marks}
+\question{Ten species of fish arrive. The table of the paper shows which species fight: 1 with 3, 5, 7, 8, 10; 2 with 3, 5, 7, 9; 3 with 1, 2, 4, 6, 8, 10; 4 with 3, 6, 7; 5 with 1, 2, 7; 6 with 3, 4, 7, 8; 7 with 1, 2, 4, 5, 6, 10; 8 with 1, 3, 6; 9 with 2; 10 with 1, 3, 7. Draw the graph and find the smallest number of tanks.}
+\begin{center}\begin{tikzpicture}[scale=1.05]\foreach \n/\c in {1/ansgreen!35,2/ansgreen!35,3/ideaorange!40,4/white,5/white,6/ansgreen!35,7/ideaorange!40,8/white,9/ideaorange!40,10/white}{\node[gn,fill=\c] (f\n) at (126-36*\n:2){\n};}
+\foreach \a/\b in {1/3,1/5,1/7,1/8,1/10,2/3,2/5,2/7,2/9,3/4,3/6,3/8,3/10,4/6,4/7,5/7,6/7,6/8,7/10}{\draw[ge] (f\a)--(f\b);}\end{tikzpicture}\end{center}
+\step{Vertices are species. Edges join species that fight. A colour is a tank.}
+\step{At least 3: the species 1, 3 and 8 all fight with each other, so they need three different tanks.}
+\step{3 is enough: use the greedy method and check that no two in one tank are joined.}
+\answer{3 tanks, for example $\{1,2,6\}$, $\{3,7,9\}$, $\{4,5,8,10\}$.}
+\end{pyq}
+
+\begin{pyq}{Exam timetable; chromatic numbers}{NIT Hamirpur, MA-211 end-sem, Nov 2023, Q9; CS-213 end-sem, Nov 2023, Q4}{3 + 2 + 2 marks}
+\question{(a) Seven courses $A$ to $G$ have common students. From the lists in the paper the pairs with \emph{no} common student are $AC$, $BG$, $CD$, $CG$ and $EF$. Find the fewest time slots. (b) What is $\chi(C_n)$ for $n\ge3$? (c) What is the chromatic number of the cube?}
+\step{(a) Only courses without a common student may share a slot: try $\{A,C\}$, $\{B,G\}$, $\{E,F\}$, $\{D\}$. That is 4 slots.}
+\step{Fewer is impossible: $A,D,E,G$ all have common students with each other, so they form a $K_4$.}
+\step{(b) Go round the cycle with colours 1, 2, 1, 2, \dots{} If $n$ is even it fits, $\chi=2$. If $n$ is odd, the last vertex touches both a 1 and a 2, so $\chi=3$.}
+\step{(c) Name the corners of the cube with three bits. Neighbours differ in one bit. Colour a corner by ``even or odd number of 1s''. Neighbours always differ.}
+\answer{(a) 4 slots. (b) 2 for even $n$, 3 for odd $n$. (c) 2.}
+\end{pyq}
+
+\begin{pyq}{Warshall: all shortest paths}{NIT Hamirpur, CS-213 end-sem, Nov 2023, Q6}{5 marks}
+\question{Compute all pairs shortest paths using Warshall's algorithm. Follow all the steps.}
+\begin{center}\begin{tikzpicture}\node[gn](1) at (0,1.8){1};\node[gn](4) at (2.8,1.8){4};\node[gn](2) at (0,0){2};\node[gn](3) at (2.8,0){3};
+\draw[->,ge](1)--node[gw]{5}(4);\draw[->,ge](1) to[bend left=25] node[gw]{3}(2);\draw[->,ge](2) to[bend left=25] node[gw]{2}(1);\draw[->,ge](2)--node[gw]{4}(4);\draw[->,ge](4)--node[gw]{2}(3);\draw[->,ge](3)--node[gw]{1}(2);\end{tikzpicture}\end{center}
+\[D_0=\begin{bmatrix}\F{f0}\end{bmatrix}\quad D_1=\begin{bmatrix}\F{f1}\end{bmatrix}\quad D_2=\begin{bmatrix}\F{f2}\end{bmatrix}\]
+\step{$D_1$ (through 1): $d_{24}=\min(4,2+5)=4$. Nothing changes.}
+\step{$D_2$ (through 2): $d_{31}=1+2=3$ and $d_{34}=1+4=5$.}
+\[D_3=\begin{bmatrix}\F{f3}\end{bmatrix}\quad D_4=\begin{bmatrix}\F{f4}\end{bmatrix}\]
+\step{$D_3$ (through 3): $d_{41}=2+3=5$ and $d_{42}=2+1=3$.}
+\step{$D_4$ (through 4): $d_{13}=5+2=7$ and $d_{23}=4+2=6$.}
+\answer{$D_4$ holds all shortest distances. For example, from 1 to 3 the distance is 7, by $1\to4\to3$.}
+\end{pyq}
+
+\begin{pyq}{Minimum spanning tree}{NIT Hamirpur, December 2014: CS-211 supplementary Q4(b) with Kruskal, CSD-211 supplementary Q4(b) with Prim}{5 marks}\label{q:mstag}
+\question{Find the minimum spanning tree of the graph.}
+\begin{center}\begin{tikzpicture}[scale=1.15]\foreach \n/\x/\y in {A/0/0,B/2/1.2,C/2/0,D/2/-1.2,E/4.2/.7,F/4.2/-.7,G/6.2/0}{\node[gn] (\n) at (\x,\y){\n};}
+\foreach \a/\b in {B/C,E/F,C/D,A/B,C/F,E/G}{\draw[gt] (\a)--(\b);}
+\foreach \a/\b/\w in {A/B/4,A/C/6,A/D/5,B/C/1,C/D/2,B/E/7,C/E/5,C/F/4,D/F/5,E/F/1,E/G/6,F/G/8}{\draw[ge,thin] (\a)--node[gw]{\w}(\b);}\end{tikzpicture}\end{center}
+\step{Kruskal: accept $BC$ 1, $EF$ 1, $CD$ 2, $AB$ 4, $CF$ 4. Reject $AD$ 5, $CE$ 5, $DF$ 5 and $AC$ 6 (each makes a cycle). Accept $EG$ 6. Six edges for seven vertices: stop.}
+\step{Prim from $A$: $AB$ 4, $BC$ 1, $CD$ 2, $CF$ 4, $FE$ 1, $EG$ 6.}
+\answer{Weight $1+1+2+4+4+6=18$ with both methods (the green edges).}
+\end{pyq}

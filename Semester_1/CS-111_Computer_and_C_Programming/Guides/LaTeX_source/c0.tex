@@ -1,0 +1,110 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 1 \textbar\ NIT Hamirpur B.Tech, all branches \textbar\ built from the official syllabus and 19 question papers of 7 NITs}
+
+\subsubsection*{Start here}
+You learn three things. \textbf{What a computer is} (Units 1 and 2). \textbf{How to plan a solution} before you type (Unit 3). \textbf{How to write the plan in C} (Units 4 to 6). You need no knowledge of programming before.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Only school arithmetic: division with a remainder, powers, prime numbers.\\
+Leads to & Python and Data Structures (CS-121), Data Structures (CS-214), Object-Oriented Programming, Operating Systems. All of them suppose that loops, functions and pointers are easy for you.\\
+Used in & Robots and small controllers run C. Operating systems are mostly C. GATE CSE has ``Programming and Data Structures'' with questions in C.\\
+Course books & Kernighan and Ritchie; Gottfried; Schildt; Kanetkar; Forouzan and Gilberg; Srivastava.\\
+Contact and marks & 2 lectures and 2 practical hours a week, 3 credits. In the papers here: mid-sem 30 marks in 1.5 hours, end-sem 50 marks in 3 hours (60 marks in 2014).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Type every program yourself. Reading code is not enough. Run it, then change one line and guess what happens.
+\item For the \textbf{mid-sem} learn Units 1, 2 and 3 very well, and simple loops. For the \textbf{end-sem} add Units 5 and 6.
+\item Write programs on \emph{paper} too. In the exam there is no compiler.
+\item Use Part 3 in the last two weeks.
+\end{enumerate}
+\remember{All programs in this book were compiled with a modern C compiler (\cc{gcc -std=c11 -Wall}) and run. The black box under a program shows its real output. When a program reads input, the title tells which input we typed. Boxes marked \textbf{S1, S2, \dots} are real past questions. Boxes marked \textbf{our own example} were written for this book.}
+
+\clearpage\enlargethispage{3\baselineskip}\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+All 19 papers were read page by page. Topics were counted by hand.
+
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Mid} & \textbf{End} & \textbf{Only a picture}\\\midrule
+NIT Hamirpur: mid Jan 2021, mid Jan 2023; end Dec 2014, Dec 2019, Feb 2023, June 2023 & 2 & 4 & 1\\
+NIT Patna 2024: C programming (mid, end), IT workshop (mid, end) & 2 & 2 & 4\\
+NIT Kurukshetra 2023 (two mid, one end) & 2 & 1 & 2\\
+NIT Delhi 2023 & 1 & 1 & 0\\
+NIT Arunachal Pradesh 2024 & 1 & 1 & 2\\
+NIT Durgapur 2023, NIT Jalandhar 2024 & 0 & 2 & 2\\\midrule
+\textbf{Total: 19 papers} & \textbf{8} & \textbf{11} & \textbf{11}\\\bottomrule
+\end{tabularx}
+
+\watch{\textbf{No paper with the code CS-111 was found.} The code is new since 2023--24. The Hamirpur papers are from the same course under its older names: Computer Programming (CS-101, 2019 to 2023) and Computer Fundamentals and C Programming (CSD-113, 2014). Their questions fit the present syllabus, except the stack in 2019. The Patna IT-workshop papers fit only in Units 1 and 2.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic. The order follows the syllabus.
+
+\input{fig/topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & Arrays and matrices (12 of 19), functions with call by value and reference (11), flowcharts and algorithms (11), loop programs (10), operators (10)\\
+Asked mainly at NIT Hamirpur & \textbf{Block diagram (5 of 6; elsewhere once)}, binary arithmetic and complements (4 of 6; elsewhere never), compiler and interpreter with object files, files (all 4 end-sems), storage classes\\
+Asked elsewhere, less at Hamirpur & ``Find the output'' (8 of 13 other papers; Hamirpur only in 2014), pointer arithmetic, string programs\\
+In our syllabus, not asked in any of the 19 papers & Command-line arguments, conditional compilation. Learn them for short questions.\\\bottomrule
+\end{tabularx}
+
+\subsection{Mid-sem and end-sem at NIT Hamirpur are different exams}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{Mid-sem (2 papers)} & \textbf{End-sem (4 papers)}\\\midrule
+Size & 5 questions, 30 marks, 1.5 hours & 10 questions of 5 marks, 50 marks, 3 hours (2014: 6 questions, 60 marks)\\
+Units & 1, 2, 3; in 2023 also two loop programs & all six; about half of it is Units 5 and 6\\
+In every paper & block diagram; number conversion; binary arithmetic; an algorithm or flowchart & functions and passing parameters; files\\
+Often & compiler, assembler, interpreter; firmware & structures (3 of 4), storage classes (3 of 4), arrays (3 of 4), block diagram (3 of 4), a salary or tax program (2 of 4)\\
+Never in the papers we have & pointers, structures, files & questions with 1 mark; choice between questions\\\bottomrule
+\end{tabularx}
+\watch{Two mid-sem papers are too few to see a pattern with certainty. Both ask nearly the same things, but do not rely on it.}
+
+\subsection{NIT Hamirpur repeats its own questions}
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.6cm}r@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule
+Draw the block diagram of a computer system and discuss its components & Dec 2014, Jan 2021, Jan 2023, Feb 2023, June 2023 (\textbf{5 times}) & \ref{q:block}\\
+Explain the storage classes with examples & Dec 2014, Feb 2023, June 2023 (\textbf{3 times}) & \ref{q:stor}\\
+What is a function? Types? Ways to pass parameters? Swap two numbers & Dec 2014, Dec 2019, Feb 2023 (\textbf{3 times}) & \ref{q:swap}\\
+Subtract with 2's complement & Dec 2014 (24 $-$ 20), Jan 2023 (28 $-$ 55) & \ref{q:arith}, \ref{q:neg}\\
+Read name and marks of $n$ students, store them in a file & Dec 2019, Feb 2023; NIT Delhi Dec 2023 & \ref{q:file}\\
+File modes; text and binary files & Dec 2014, June 2023 & \ref{q:modes}\\
+Compiler, assembler, interpreter & Dec 2019, Jan 2023 & \ref{q:comp}\\
+Hardware, software, firmware & Dec 2019, Jan 2023 & \ref{q:firm}\\
+Classify the operators of C & Dec 2014, Feb 2023; NIT Patna 2024 & \ref{q:ops}\\
+Sum of the digits of a number & Dec 2019 (until one digit is left), Jan 2023 & \ref{q:root}, \ref{q:dig}\\
+Salary or tax by slabs & Dec 2019, June 2023; NIT Kurukshetra Sep 2023 & \ref{q:sal}, \ref{q:tax}\\\bottomrule
+\end{tabularx}}
+
+\section{Ranked topics}
+\textcolor{trapred}{\textbf{Must}}: at least 4 of the 6 Hamirpur papers, or 3 of the 4 end-sems. \textcolor{ideaorange}{\textbf{High}}: 2 or 3 Hamirpur papers. \textbf{Medium}: the rest of the syllabus.
+
+\begin{center}\begin{tabular}{@{}llrr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 6)} & \textbf{All (of 19)}\\\midrule
+\Must & Block diagram of a computer & 5 & 6\\
+\Must & Algorithm, flowchart, pseudocode & 5 & 11\\
+\Must & Functions, call by value and by reference & 4 & 11\\
+\Must & Files & 4 & 6\\
+\Must & Structures & 3 & 7\\
+\Must & Binary arithmetic and complements & 4 & 4\\
+\Must & Storage classes, scope and life & 3 & 7\\
+\Must & Arrays and matrices & 3 & 12\\
+\High & Loop programs: digits, primes, series & 3 & 10\\
+\High & Number conversion & 3 & 6\\
+\High & Compiler, interpreter, object file & 3 & 5\\
+\High & Operators and precedence & 3 & 10\\
+\High & Programs with decisions & 2 & 8\\
+\High & Pointers; dynamic memory & 2 each & 8; 3\\
+\High & Preprocessor and macros & 2 & 3\\
+\High & Software and firmware; generations of languages & 2 each & 3; 2\\
+\Medium & Find the output or the error & 1 & 9\\
+\Medium & Data types, input and output & 1 & 5\\
+\Medium & Strings; recursion; unions; memory types & 1 each & 6; 4; 3; 3\\
+\Medium & Command-line arguments, conditional compilation & 0 & 0\\\bottomrule
+\end{tabular}\end{center}

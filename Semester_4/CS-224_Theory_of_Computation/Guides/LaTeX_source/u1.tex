@@ -1,0 +1,133 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Finite state machines}
+\subsection{Words you need first}
+\textbf{Alphabet} $\Sigma$: a finite set of symbols, such as $\{a,b\}$. \textbf{String} (word): a finite row of symbols, such as $abba$. $|w|$ is its length. \textbf{Empty string} $\e$: the string of length 0. $\Sigma^*$: all strings over $\Sigma$, with $\e$. \textbf{Language}: any set of strings, so any subset of $\Sigma^*$.
+
+\watch{$\e$ is a string. $\emptyset$ is the empty language: it has no strings at all. $\{\e\}$ is a language with one string.}
+
+\subsection{Deterministic finite automaton (DFA)}
+\idea{A DFA reads the input once, from left to right, and remembers only one thing: in which state it is. At the end it says yes or no.}
+\life{A ticket gate has two states: locked and open. A ticket opens it, a push locks it again. It does not remember how many people passed.}
+
+\begin{wex}{all strings over $\{a,b\}$ that end with $ab$}
+What must we remember? Only how much of the ending $ab$ we have seen just now.
+\begin{itemize}
+\item $q_0$: nothing useful yet. \quad $q_1$: the last symbol was $a$. \quad $q_2$: the last two were $ab$ (accept).
+\end{itemize}
+\FC{endab}
+Test $aab$: $q_0\to q_1\to q_1\to q_2$. Accept. \quad Test $aba$: $q_0\to q_1\to q_2\to q_1$. Reject.
+\end{wex}
+The arrow from nowhere marks the start state. A double circle is a final (accepting) state.
+
+\textbf{Definition.} A DFA is a 5-tuple $M=(Q,\Sigma,\delta,q_0,F)$: a finite set of states $Q$, an alphabet $\Sigma$, a transition function $\delta:Q\times\Sigma\to Q$, a start state $q_0$, and a set of final states $F\subseteq Q$. The \textbf{transition graph} is the picture. The \textbf{transition matrix} (table) has one row per state and one column per symbol.
+
+\needspace{12\baselineskip}\textbf{How to design a DFA:}\par\nopagebreak
+\begin{tabularx}{\linewidth}{@{}p{4.3cm}X@{}}\toprule
+\textbf{Type of language} & \textbf{What the states remember}\\\midrule
+Starts with a word & How much of the word matched; add a dead state\\
+Ends with, or contains, a word & The longest part of the word that matches now\\
+Number of $a$ divisible by $k$ & The count modulo $k$: $k$ states\\
+Binary number divisible by $k$ & The remainder: from $r$, bit $b$ goes to $(2r+b)\bmod k$\\
+Two conditions together & Pairs of states (product of two DFAs)\\
+The opposite of a language & Same DFA, swap final and non-final states\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{binary numbers divisible by 3}
+From remainder $r$, the next bit $b$ makes the number $2r+b$. So $r_1$ with bit 0 goes to $2$, and $r_1$ with bit 1 goes to $3\bmod3=0$.
+\FC{div3}
+\end{wex}
+\howasked{``Design DFA that accepts binary numbers divisible by 3. Show the state transitions for 110.'' (NIT Rourkela, CS2004 end-sem 2026, Q2(b), 5 marks; also mid-sem 2026, Q1.)}
+\codefile[dfa.cpp: a DFA is just a table and a loop]{prog/dfa.cpp}
+\outfile{prog/dfa.out}
+\watch{A DFA needs exactly one arrow for each symbol from each state. A missing arrow costs marks. Send it to a dead state.}
+
+\subsection{Non-deterministic finite automaton (NFA)}
+\idea{An NFA may have no arrow, one arrow or many arrows for the same symbol. It accepts if at least one path ends in a final state.}
+\life{In a maze you send a friend down every branch at the same time. If one friend finds the exit, you have won.}
+\cfig{\input{fig/nfaab}}{NFA for ``ends with $ab$''. It is easier to draw than the DFA.}
+Here $\delta:Q\times\Sigma\to2^Q$: the result is a \emph{set} of states. An \textbf{$\e$-move} changes the state without reading a symbol.
+
+\cmp{Point}{DFA}{NFA}{Next state & Exactly one & A set: none, one or many\\ $\e$-moves & Not allowed & Allowed (in an $\e$-NFA)\\ Design & Harder & Easier\\ Running on a computer & Direct and fast & Try all paths, or convert first\\ States & Up to $2^n$ & $n$\\ Power & Regular languages & The same: regular languages\\}
+
+\subsection{From NFA to DFA: the subset construction}
+\idea{One DFA state stands for the set of all NFA states where we could be now.}
+\begin{enumerate}
+\item Start with the $\e$-closure of the start state: all states reachable by $\e$-moves only.
+\item For each set and each symbol: collect all targets, then take the $\e$-closure.
+\item Repeat until no new set appears.
+\item A set is final if it contains a final state of the NFA.
+\end{enumerate}
+An NFA with $n$ states gives at most $2^n$ DFA states. The full example is solved below.
+
+\subsection{Minimisation of a DFA}
+\idea{Two states are the same if no future input can show a difference between them. Join such states.}
+\textbf{Method of partitions.} Start with two groups: final and non-final. Split a group if two states in it go to different groups on the same symbol. Stop when nothing splits. First remove states that cannot be reached.
+
+\textbf{Method of the table} (Myhill--Nerode). Make a box for each pair. Mark pairs with one final and one non-final state. Then mark $(p,q)$ if some symbol leads to a marked pair. Unmarked pairs are equal. Both methods give the same smallest DFA.
+
+\subsection{Mealy and Moore machines}
+\idea{These machines give an output string instead of yes or no. In a Moore machine the output belongs to the state. In a Mealy machine it belongs to the arrow.}
+\cmp{Point}{Moore}{Mealy}{Output depends on & Present state & Present state and input\\ Output function & $\lambda:Q\to\Delta$ & $\lambda:Q\times\Sigma\to\Delta$\\ Input of length $n$ gives & $n+1$ outputs (one before any input) & $n$ outputs\\ Number of states & Often more & Often fewer\\}
+\textbf{Moore to Mealy:} put on each arrow the output of the state where it \emph{arrives}.
+
+\textbf{Mealy to Moore:} look at the arrows that \emph{enter} a state. If they carry different outputs, split the state: one copy for each output. Copies have the same outgoing arrows.
+
+\subsection{Two-way finite automaton}
+A two-way DFA may move its reading head left as well as right: $\delta:Q\times\Sigma\to Q\times\{L,R\}$. It cannot write. Surprising result: it accepts only regular languages, the same as a DFA. Reading again does not help if you cannot write notes.
+
+\subsection{Solved questions for Unit 1}
+\begin{pyq}{DFA for a prefix}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q1(d)}{2.5 marks}
+\question{Design a DFA that recognises the set of all strings on $\Sigma=\{a,b\}$ starting with the prefix ``ab'' or ``ba''.}
+\step{Remember the first symbol ($P$ for $a$, $Q$ for $b$). The second must be different.}
+\step{After a good prefix everything is accepted: $F$ loops. After $aa$ or $bb$ nothing helps: dead state $D$.}
+\FC{q1d}
+\answer{Five states; $F$ is final. We checked the machine on all strings up to length 9.}
+\end{pyq}
+\begin{pyq}{Vending machine}{NIT Hamirpur, CS-223 end-sem, May 2023 (no208), Q1(a)}{5 marks}
+\question{Design a DFA for a newspaper vending machine. The input consists of coins of 5, 10 and 25 paisa. When 30 paisa is inserted, the cover may be opened and the paper is removed.}
+\step{The machine must remember the money so far. All coins are multiples of 5, so the states are 0, 5, 10, 15, 20, 25 and ``30 or more''.}
+\step{Add the coin to the state. Everything from 30 upwards is one final state.}
+\begin{center}\begin{tabular}{@{}rccc@{}}\toprule
+State & coin 5 & coin 10 & coin 25\\\midrule
+$\to0$ & 5 & 10 & 25\\ 5 & 10 & 15 & 30\\ 10 & 15 & 20 & 30\\ 15 & 20 & 25 & 30\\ 20 & 25 & 30 & 30\\ 25 & 30 & 30 & 30\\ $*30$ & 30 & 30 & 30\\\bottomrule\end{tabular}\end{center}
+\step{Example: 10, 10, 10 goes $0\to10\to20\to30$. Accept.}
+\answer{7 states, start 0, final 30. Assumptions: the machine gives no change, and coins after 30 are ignored. In the exam also draw the graph with states in a row.}
+\end{pyq}
+\begin{pyq}{Moore to Mealy}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q1(a)}{2.5 marks}
+\question{Construct the Mealy machine for this Moore machine. $q_0$ (start): $a\to q_0$, $b\to q_2$, output 0. $q_1$: $a\to q_1$, $b\to q_0$, output 1. $q_2$: $a\to q_2$, $b\to q_1$, output 1.}
+\step{Take each arrow and write the output of its target state.}
+\begin{center}\begin{tabular}{@{}lcccc@{}}\toprule State & on $a$ & output & on $b$ & output\\\midrule $\to q_0$ & $q_0$ & 0 & $q_2$ & 1\\ $q_1$ & $q_1$ & 1 & $q_0$ & 0\\ $q_2$ & $q_2$ & 1 & $q_1$ & 1\\\bottomrule\end{tabular}\end{center}
+\FC{mealyout}
+\answer{The table above. The first Moore output (0, before any input) is dropped.}
+\end{pyq}
+\begin{pyq}{Mealy to Moore}{NIT Hamirpur, CS-223 end-sem, May 2023 (no208), Q1(b)}{5 marks}
+\question{Convert the following Mealy machine into an equivalent Moore machine.}
+\FC{mealyq}
+\step{The figure in the paper is faint. We read the states as $q_1$ (left, taken as start), $q_2$ (right), $q_3$ (bottom), $q_4$ (top). No arrow for $b$ leaves $q_4$; we keep it that way.}
+\step{Which outputs enter each state? $q_1$: 1 (from $q_3$) and 0 (from $q_4$), so split. $q_2$: 1 (from $q_1$), 0 (loop, $q_3$), so split. $q_3$: only 0. $q_4$: only 1.}
+\step{Write the new table. Each target gets the output of the old arrow.}
+\begin{center}\begin{tabular}{@{}lccc@{}}\toprule State & on $a$ & on $b$ & Output\\\midrule
+$\to q_{10}$ & $q_{21}$ & $q_3$ & 0\\ $q_{11}$ & $q_{21}$ & $q_3$ & 1\\ $q_{20}$ & $q_4$ & $q_{20}$ & 0\\ $q_{21}$ & $q_4$ & $q_{20}$ & 1\\ $q_3$ & $q_{20}$ & $q_{11}$ & 0\\ $q_4$ & $q_{10}$ & -- & 1\\\bottomrule\end{tabular}\end{center}
+\step{Test $aba$: Mealy gives $1,0,1$. Moore visits $q_{21},q_{20},q_4$: outputs $1,0,1$.}
+\answer{Six states. $q_{10}$ means ``$q_1$ with output 0''. The Moore machine gives one extra output at the start, which we ignore.}
+\end{pyq}
+\begin{pyq}{$\e$-NFA to DFA}{NIT Hamirpur, CS-223 end-sem, May 2023 (no208), Q2(b)}{5 marks}
+\question{Convert the following NFA with $\e$-moves to an equivalent DFA.}
+\begin{center}\resizebox{0.98\linewidth}{!}{\input{fig/nfa_abb}}\end{center}
+\step{$\e$-closure of 0: $\{0,1,2,4,7\}$. Call it $A$.}
+\step{$A$ on $a$: from 2 to 3 and from 7 to 8. The closure is $\{1,2,3,4,6,7,8\}=B$.}
+\step{$A$ on $b$: from 4 to 5. The closure is $\{1,2,4,5,6,7\}=C$. Continue with $B$, $C$ and each new set.}
+\FC{subset}
+\step{State 10 is only in $E$, so $E$ is the final state.}
+\begin{center}\resizebox{0.8\linewidth}{!}{\input{fig/dfa_abb}}\end{center}
+\answer{Five states. The language is all strings that end with $abb$. ($A$ and $C$ behave alike, so the smallest DFA has four states.)}
+\end{pyq}
+\begin{pyq}{Minimise a DFA with the table}{NIT Delhi, CSL251 mid-sem, 2023, Q2(c)}{4 marks}
+\question{Minimise the DFA. Start $A$, final $D$. (state: next on 0, next on 1) $A$: B, A. $B$: A, C. $C$: D, B. $D$: D, A. $E$: D, F. $F$: G, E. $G$: F, G. $H$: G, D. Draw the table of distinguishabilities and construct the smallest DFA.}
+\step{Mark all pairs with $D$, because only $D$ is final. This is round 0.}
+\step{Mark a pair if some symbol leads to a marked pair. The small number is the round.}
+\FC{mintab}
+\step{The unmarked pairs are $(A,G)$, $(B,F)$ and $(C,E)$. $H$ cannot be reached from $A$, so remove it.}
+\begin{center}\input{fig/minres}\end{center}
+\answer{Four states: $\{A,G\},\{B,F\},\{C,E\},\{D\}$.}
+\end{pyq}

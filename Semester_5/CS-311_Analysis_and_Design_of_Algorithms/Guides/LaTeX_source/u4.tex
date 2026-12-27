@@ -1,0 +1,224 @@
+\section{Unit 4: Dynamic programming and backtracking}
+\subsection{Dynamic programming: the idea}
+\idea{If the same small problem comes back many times, solve it \emph{once} and write the answer in a table.}
+\life{A shopkeeper has written down the total sales up to yesterday. For today's total she adds only today's sales to it. She does not add the whole month again.}
+
+A problem is right for dynamic programming (DP) when it has two properties.
+\begin{itemize}
+\item \textbf{Optimal substructure:} an optimal answer contains optimal answers of smaller problems.
+\item \textbf{Overlapping subproblems:} the plain recursion solves the same small problem again and again.
+\end{itemize}
+Four steps: (1) describe a subproblem in words; (2) write the recurrence; (3) fill the table from small to large; (4) walk back through the table to get the choices.
+
+\cmp{Point}{Divide and conquer}{Dynamic programming}{
+Subproblems & independent, no repetition & overlapping, solved once\\
+Direction & top down, recursive & usually bottom up, with a table (or top down with \emph{memoization})\\
+Extra memory & only the recursion stack & the table\\
+Choice & no choice, just split & tries all choices and keeps the best\\
+Examples & merge sort, quick sort, binary search & matrix chain, LCS, 0/1 knapsack\\}
+\howasked{``Differentiate the divide and conquer approach with dynamic programming (minimum 5 differences)'' (NIT Hamirpur, MA-434, Nov 2023). NIT Patna, Mid-sem, March 2025, Q2, asks the same.}
+
+\subsection{Matrix chain multiplication}
+\idea{Matrix multiplication may be bracketed in any way without changing the result. But the \emph{number of multiplications} changes a lot.}
+Multiplying a $p\times q$ matrix by a $q\times r$ matrix costs $pqr$ multiplications.
+\begin{wex}{why brackets matter}
+$A_1$ is $10\times100$, $A_2$ is $100\times5$, $A_3$ is $5\times50$.\par
+$(A_1A_2)A_3$ costs $10\cdot100\cdot5+10\cdot5\cdot50=5000+2500=7500$.\par
+$A_1(A_2A_3)$ costs $100\cdot5\cdot50+10\cdot100\cdot50=25000+50000=75000$. That is ten times more.
+\end{wex}
+Let $A_i$ have the size $d_{i-1}\times d_i$, and let $m[i,j]$ be the smallest cost of $A_iA_{i+1}\cdots A_j$. The last multiplication splits the chain after some $A_k$:
+\keyf{m[i,j]=\min_{i\le k<j}\big(m[i,k]+m[k+1,j]+d_{i-1}\,d_k\,d_j\big),\qquad m[i,i]=0}
+Fill the table by the length of the chain: 2, 3, and so on. Keep the best $k$ in $s[i,j]$. Time $\Theta(n^3)$, memory $\Theta(n^2)$.
+
+\textbf{Variant from CSD-312 supplementary, Dec 2014, Q4:} the \emph{maximum} number of multiplications. The recurrence is the same with max in place of min, and it still has optimal substructure. NIT Kurukshetra (2019) and NIT Trichy (2023) also asked this.
+
+\subsection{Longest common subsequence (LCS)}
+\idea{A subsequence keeps the order but may leave out letters. ``ACE'' is a subsequence of ``ABCDE''. Find the longest one that two strings share.}
+Let $c[i,j]$ be the length for the first $i$ letters of $X$ and the first $j$ letters of $Y$.
+\keyf{c[i,j]=\begin{cases}0 & i=0\text{ or }j=0\\ c[i-1,j-1]+1 & x_i=y_j\\ \max(c[i-1,j],\,c[i,j-1]) & x_i\ne y_j\end{cases}}
+Walk back from the last cell: on equal letters write the letter and go diagonally; otherwise go to the larger neighbour. Time $\Theta(mn)$. It is used in \cc{diff}, in version control and for comparing DNA.
+
+\subsection{0/1 knapsack}
+\idea{Each item is taken whole or not at all. For every item, compare ``leave it'' with ``take it and use the best answer for the space that is left''.}
+\keyf{f_i(c)=\max\big(f_{i-1}(c),\ \ f_{i-1}(c-w_i)+p_i\big)\quad\text{(the second part only if } w_i\le c)}
+The table needs $\Theta(nm)$ time for capacity $m$. This is not truly polynomial, because $m$ is a \emph{number} and needs only $\log m$ bits; we call it \textbf{pseudo-polynomial}.
+
+\textbf{The set method} of Horowitz and Sahni is quicker by hand. Keep a list $S^i$ of pairs (profit, weight).
+\begin{enumerate}
+\item Start with $S^0=\{(0,0)\}$.
+\item Add $(p_i,w_i)$ to every pair. This gives $S_1^i$. Merge it with $S^{i-1}$.
+\item Remove pairs that are too heavy, and \textbf{dominated} pairs: a pair is useless if another one has at least the same profit and at most the same weight.
+\end{enumerate}
+
+\subsection{Travelling salesman problem (TSP) with DP}
+\idea{Start at one city, visit every other city once, come back, and make the total distance as small as possible.}
+Let $g(i,S)$ be the length of the shortest path that starts at $i$, visits all cities of the set $S$, and ends at city 1.
+\keyf{g(i,S)=\min_{j\in S}\big(c_{ij}+g(j,S-\{j\})\big),\qquad g(i,\emptyset)=c_{i1}}
+The answer is $g(1,\{2,\dots,n\})$. This is the Held--Karp method: $\Theta(n^2\,2^n)$ time. It is much better than trying all $(n-1)!$ tours, but it is still exponential.
+
+\codefile[dp.cpp: matrix chain, LCS and 0/1 knapsack on Hamirpur questions]{prog/dp.cpp}
+\outfile{prog/dp.out}
+
+\subsection{Backtracking}
+\idea{Build the answer step by step. As soon as a part cannot lead to a full answer, go back and try the next choice.}
+\life{A number lock where you can feel that the first digit is wrong: you do not try all the other digits behind it.}
+All partial answers form the \textbf{state space tree}. A \textbf{bounding function} decides whether a node can still lead to an answer; if not, the node is \emph{killed} and its whole subtree is skipped.
+\begin{algo}{general backtracking}
+Backtrack(k)                       // x[1..k-1] are already chosen
+    for each possible value v of x[k]
+        x[k] = v
+        if Bound(x[1..k]) is true then
+            if x[1..k] is a complete answer then print it
+            else Backtrack(k + 1)
+\end{algo}
+
+\subsubsection*{The n-queens problem (8 queens)}
+Place $n$ queens on an $n\times n$ board so that no two share a row, a column or a diagonal. Put one queen in each row and let $x_i$ be the column of the queen in row $i$. Two queens $(i,x_i)$ and $(j,x_j)$ attack each other if
+\keyf{x_i=x_j\qquad\text{or}\qquad |x_i-x_j|=|i-j|}
+
+\cfig{\begin{tikzpicture}[scale=.5]
+\foreach \s/\q in {0/{2,4,1,3},7/{3,1,4,2}}{\foreach \i in {0,...,3}\foreach \j in {0,...,3}{\pgfmathtruncatemacro{\m}{mod(\i+\j,2)}\ifnum\m=0 \fill[cblight](\s+\i,-\j)rectangle++(1,-1);\fi}\draw[cbblue,thick](\s,0)grid(\s+4,-4);\foreach \c [count=\r from 0] in \q{\node at (\s+\c-.5,-\r-.5){\faChessQueen};}}
+\end{tikzpicture}}{The only two solutions of 4 queens: $(2,4,1,3)$ and its mirror image $(3,1,4,2)$.}
+
+\subsubsection*{Sum of subsets}
+Given positive numbers $w_1\le w_2\le\dots\le w_n$ and a target $m$, find all subsets with the sum $m$. At level $k$ decide $x_k=1$ (take) or $x_k=0$ (leave). Let $s$ be the sum so far and $r$ the sum of all remaining numbers. Kill a node if
+\begin{itemize}
+\item $s+r<m$: even taking everything is not enough; or
+\item $s+w_k>m$ for the next (smallest) number: any choice is too much.
+\end{itemize}
+
+\codefile[back.cpp: n queens and sum of subsets]{prog/back.cpp}
+\outfile{prog/back.out}
+
+\subsubsection*{Graph colouring}
+Give each vertex one of $m$ colours so that neighbours differ. The smallest possible $m$ is the \textbf{chromatic number}. Backtracking gives vertex $k$ the first colour that no coloured neighbour has; if none is left, it goes back to vertex $k-1$. Time $O(n\,m^n)$ in the worst case. Uses: exam timetables, register allocation in compilers, maps (four colours are always enough for a planar map).
+
+\subsubsection*{Hamiltonian cycles}
+A Hamiltonian cycle visits every vertex exactly once and returns to the start. Backtracking fixes $x_1=1$. Then $x_k$ may be any vertex that is not used yet and is joined to $x_{k-1}$; the last vertex must also be joined to $x_1$.
+\begin{wex}{a small Hamiltonian search}
+\begin{minipage}[c]{0.3\linewidth}\centering\begin{tikzpicture}\node[gn](1) at(0,1.6){1};\node[gn](2) at(1.9,1.6){2};\node[gn](3) at(1.9,0){3};\node[gn](4) at(0,0){4};\draw[ge](1)--(2)--(3)--(4)--(1);\draw[ge](2)--(4);\end{tikzpicture}\end{minipage}\hfill\begin{minipage}[c]{0.67\linewidth}
+Start 1, 2, 3, 4: vertex 4 is joined to 1, so $1,2,3,4,1$ is a cycle.\par
+Start 1, 2, 4, 3: vertex 3 is not joined to 1. Go back.\par
+Start 1, 4, 3, 2: vertex 2 is joined to 1. This is the first cycle in the other direction.\end{minipage}
+\end{wex}
+
+\solved{4}
+\begin{pyq}{Matrix chain with four matrices}{NIT Hamirpur, CS-311 end-sem (Section A), Nov 2022, Q7}{6 marks}\label{q:mc4}
+\question{$A_1$ is $2\times5$, $A_2$ is $5\times4$, $A_3$ is $4\times2$, $A_4$ is $2\times4$. Find the best parentheses and the number of multiplications.}
+The sizes are $d_0,\dots,d_4=2,5,4,2,4$.
+\step{Chains of two: $m[1,2]=2\cdot5\cdot4=40$, \ $m[2,3]=5\cdot4\cdot2=40$, \ $m[3,4]=4\cdot2\cdot4=32$.}
+\step{$m[1,3]=\min(0+40+2\cdot5\cdot2,\ 40+0+2\cdot4\cdot2)=\min(60,56)=56$, with $k=2$.}
+\step{$m[2,4]=\min(0+32+5\cdot4\cdot4,\ 40+0+5\cdot2\cdot4)=\min(112,80)=80$, with $k=3$.}
+\step{$m[1,4]=\min(0+80+2\cdot5\cdot4,\ 40+32+2\cdot4\cdot4,\ 56+0+2\cdot2\cdot4)=\min(120,104,72)=72$, with $k=3$.}
+\answer{$((A_1A_2)A_3)A_4$ with 72 multiplications.}
+\end{pyq}
+
+\begin{pyq}{Matrix chain with five matrices}{NIT Hamirpur, CS-312/CS-352 supplementary, Dec 2014, Q6}{equal marks (60 for 6 questions)}\label{q:mc5}
+\question{$A_1\ 30\times35$, $A_2\ 35\times15$, $A_3\ 15\times5$, $A_4\ 5\times10$, $A_5\ 10\times20$. Give the optimal parenthesization.}
+{\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Chain} & \textbf{Costs for each $k$} & \textbf{Best}\\\midrule
+$m[1,2],\,m[2,3],\,m[3,4],\,m[4,5]$ & & 15750, 2625, 750, 1000\\
+$m[1,3]$ & 7875, 18000 & 7875 ($k=1$)\\
+$m[2,4]$ & 6000, 4375 & 4375 ($k=3$)\\
+$m[3,5]$ & 2500, 3750 & 2500 ($k=3$)\\
+$m[1,4]$ & 14875, 21000, 9375 & 9375 ($k=3$)\\
+$m[2,5]$ & 13000, 7125, 11375 & 7125 ($k=3$)\\
+$m[1,5]$ & 28125, 27250, 11875, 15375 & \textbf{11875} ($k=3$)\\\bottomrule
+\end{tabular}}
+
+$s[1,5]=3$ splits the chain into $A_1A_2A_3$ and $A_4A_5$. Then $s[1,3]=1$ splits the first part after $A_1$.
+\answer{$(A_1(A_2A_3))(A_4A_5)$ with 11875 multiplications.}
+\end{pyq}
+
+\begin{pyq}{All longest common subsequences}{NIT Hamirpur, CS-311 end-sem (Section A), Nov 2022, Q8}{6 marks}
+\question{$X=$ ACDABA and $Y=$ BACCDB. Calculate all the longest common subsequences.}
+\begin{minipage}[c]{0.46\linewidth}\centering
+\begin{tabular}{c|ccccccc}
+ & & B & A & C & C & D & B\\\hline
+ & 0&0&0&0&0&0&0\\
+A&0&0&\textbf1&1&1&1&1\\
+C&0&0&1&\textbf2&\textbf2&2&2\\
+D&0&0&1&2&2&\textbf3&3\\
+A&0&0&1&2&2&3&3\\
+B&0&1&1&2&2&3&\textbf4\\
+A&0&1&2&2&2&3&4\\
+\end{tabular}\end{minipage}\hfill\begin{minipage}[c]{0.52\linewidth}
+\step{Example of a cell: C of $X$ and the first C of $Y$ are equal, so $1+1=2$.}
+\step{The last cell is 4, so the length is 4.}
+\step{Walk back: B, then D, then C, then A. For C we can use either the third or the fourth letter of $Y$, but the string is the same.}
+\end{minipage}
+\answer{There is only one longest common subsequence: \textbf{ACDB}, with length 4.}
+\end{pyq}
+
+\begin{pyq}{0/1 knapsack with sets}{NIT Hamirpur, CSD-312 end-sem, Nov 2019, Q3(b)}{5 marks}
+\question{$(W_1..W_4)=(10,15,6,9)$, $(P_1..P_4)=(2,5,8,1)$, $m=30$. Find the optimal solution with dynamic programming.}
+Every pair is (profit, weight).
+\step{$S^0=\{(0,0)\}$. Item 1: $S^1=\{(0,0),(2,10)\}$.}
+\step{Item 2 (profit 5, weight 15): $S^2=\{(0,0),(2,10),(5,15),(7,25)\}$.}
+\step{Item 3 (8, 6): the new pairs are $(8,6),(10,16),(13,21),(15,31)$. The last one is heavier than 30. The pair $(8,6)$ dominates $(2,10)$, $(5,15)$ and $(7,25)$. So $S^3=\{(0,0),(8,6),(10,16),(13,21)\}$.}
+\step{Item 4 (1, 9): the new pairs are $(1,9),(9,15),(11,25),(14,30)$. $(1,9)$ is dominated by $(8,6)$, and $(11,25)$ by $(13,21)$. The best pair is $(14,30)$.}
+\step{Walk back: $(14,30)$ came from item 4, so $x_4=1$ and $(13,21)$ is left. This is new in $S^3$, so $x_3=1$, and $(5,15)$ is left, which is new in $S^2$, so $x_2=1$. Then $x_1=0$.}
+\answer{$x=(0,1,1,1)$, profit 14, weight 30.}
+\end{pyq}
+
+\begin{pyq}{0/1 knapsack and its items}{NIT Hamirpur, CS-312/CS-352 supplementary, Dec 2014, Q4}{equal marks (60 for 6 questions)}
+\question{Capacity 40, $p=(11,21,31,33)$, $w=(2,11,22,15)$. Maximise the value, and show how to find the items.}
+\step{$S^1=\{(0,0),(11,2)\}$.}
+\step{$S^2=\{(0,0),(11,2),(21,11),(32,13)\}$.}
+\step{$S^3$ adds $(31,22),(42,24),(52,33),(63,35)$. The pair $(31,22)$ is dominated by $(32,13)$.}
+\step{Item 4 (33, 15) gives $(33,15),(44,17),(54,26),(65,28),(75,39)$. The others are too heavy: $42$ with weight 24 becomes weight 39 and profit 75; $(52,33)$ becomes weight 48.}
+\step{The best is $(75,39)$. It uses item 4. $(42,24)$ is left: it uses item 3. $(11,2)$ is left: it uses item 1.}
+\answer{Items 1, 3 and 4: value $11+31+33=75$, weight $2+22+15=39$.}
+\end{pyq}
+
+\begin{pyq}{The newspaper agent (travelling salesman)}{NIT Hamirpur, CS-311 end-sem (DD, Section B), Nov 2022, Q3}{10 marks}
+\question{An agent starts at $A$, covers all areas with the smallest cost and comes back to $A$. Distances: $AB=70$, $AC=30$, $AD=75$, $BC=80$, $BD=20$, $CD=90$ (the same in both directions). Find the cost and the path.}
+$g(i,S)$ is the cheapest way from $i$ through all of $S$ back to $A$.
+\step{$g(B,\emptyset)=70$, \ $g(C,\emptyset)=30$, \ $g(D,\emptyset)=75$.}
+\step{One city left:
+\[g(B,\{C\})=80+30=110\qquad g(B,\{D\})=20+75=95\]
+\[g(C,\{B\})=80+70=150\qquad g(C,\{D\})=90+75=165\]
+\[g(D,\{B\})=20+70=90\qquad g(D,\{C\})=90+30=120\]}
+\step{Two cities left:
+\[g(B,\{C,D\})=\min(80+165,\ 20+120)=140\ \text{(go to $D$)}\]
+\[g(C,\{B,D\})=\min(80+95,\ 90+90)=175\ \text{(go to $B$)}\]
+\[g(D,\{B,C\})=\min(20+110,\ 90+150)=130\ \text{(go to $B$)}\]}
+\step{$g(A,\{B,C,D\})=\min(70+140,\ 30+175,\ 75+130)=\min(210,205,205)=205$.}
+\answer{The cost is 205. The path is $A\to C\to B\to D\to A$, or the same tour backwards, $A\to D\to B\to C\to A$.}
+\end{pyq}
+
+\begin{pyq}{4 queens: the complete pruned tree}{NIT Hamirpur, CSD-604 (M.Tech.), May 2022, Q3 (also CSD-312, Dec 2014: end-sem Q8 and supplementary Q6)}{10 marks}\label{q:q4}
+\question{Write an algorithm for the 4-queen problem and draw the pruned state space tree. (One solution was found in class; find the second one.)}
+The number on an edge is the column of the next queen. The cross means ``attacked, so killed''. First queen in column 1 or 2:
+\begin{center}\resizebox{\linewidth}{!}{\F{q4}}\end{center}
+First queen in column 3 or 4 (the mirror image):
+\begin{center}\resizebox{\linewidth}{!}{\F{q4b}}\end{center}
+\step{With the first queen in column 1, every branch dies. So go back and move it to column 2.}
+\step{In column 2: the second queen can only be in 4, the third in 1, the fourth in 3. This is the first solution.}
+\step{By mirror image, starting with 3 gives the second solution.}
+\answer{$(2,4,1,3)$ and $(3,1,4,2)$. The algorithm is \cc{queens} in \cc{back.cpp} above. The 2014 papers say ``using branch and bound''; see Unit 5.}
+\end{pyq}
+
+\begin{pyq}{Five queens}{NIT Hamirpur, CS-604 Advanced Algorithms (M.Tech.), May 2018, Q4}{5 marks}
+\question{Explain the n queens puzzle. Give a solution for 5 queens, if it is possible.}
+Put the first queen in column 1 and move each next queen two columns to the right (counting around): 1, 3, 5, 2, 4. Check the diagonals: neighbouring rows differ by 2, 2, 3, 2 columns, never by 1. Rows two apart differ by 4, 1, 1, never by 2. Rows three apart differ by 1 and 1, never by 3. Rows four apart differ by 3, not by 4.
+\answer{Yes: $(1,3,5,2,4)$. The program counts 10 solutions for $n=5$ and 92 for $n=8$. For $n=2$ and $n=3$ there is no solution.}
+\end{pyq}
+
+\begin{pyq}{Sum of subsets with a state space tree}{NIT Hamirpur, CS-311 end-sem (DD, Section B), 2023, Q3}{12 marks}\label{q:ss23}
+\question{Write the algorithm. $w=\{12,5,10,15,13,18\}$ and $m=30$. Find all subsets with the sum 30 and draw the pruned state space tree. How can you prove that the problem is NP-complete?}
+First sort the numbers: 5, 10, 12, 13, 15, 18. The total is 73. In each box: \emph{sum so far, number to decide next, sum still available}. Left edge 1 means take, 0 means leave. A red box dies.
+\begin{center}\resizebox{.86\linewidth}{!}{\F{sos23}}\end{center}
+\answer{$\{5,10,15\}$, $\{5,12,13\}$ and $\{12,18\}$. The tree has 20 nodes and 3 answers; the full tree would have $2^7-1=127$ nodes.}
+\textbf{NP-completeness} (details in Unit 6). (1) It is in NP: given a subset, add its numbers and compare with $m$, in linear time. (2) It is NP-hard: a known NP-complete problem, such as 3-SAT, can be turned into it in polynomial time.
+\end{pyq}
+
+\begin{pyq}{Sum of subsets when no target is given}{NIT Hamirpur, CSD-312 end-sem, Nov 2019, Q4(a)}{5 marks}\label{q:ss19}
+\question{What is backtracking? $W=\{7,11,13,24\}$. Draw a portion of the state space tree for the sum of subsets problem.}
+\begin{minipage}[c]{0.42\linewidth}
+The paper does \textbf{not give the target sum $m$}. In the textbook of Horowitz and Sahni these numbers are used with $m=31$, so we take 31 and say so in the answer.
+
+Each box is: sum so far, next number, sum available. The total is $7+11+13+24=55$.
+\end{minipage}\hfill\begin{minipage}[c]{0.55\linewidth}\centering\resizebox{.8\linewidth}{!}{\F{sos19}}\end{minipage}
+\answer{With $m=31$ the solutions are $\{7,11,13\}$ and $\{7,24\}$.}
+\end{pyq}

@@ -1,0 +1,69 @@
+\booktitle{Concepts, evidence and solved questions}{Semester 8, stream elective II \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus. Papers of this course: none from NIT Hamirpur, 2 from another institute}
+
+\subsubsection*{Start here}
+One processor can no longer be made much faster. So we use many at the same time. This course asks four questions: How do we divide the work? How do the parts talk to each other? How much faster does it get? Why does it stop getting faster? The main tool is \textbf{MPI} (Message Passing Interface), the library of almost all supercomputer programs.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+How many papers exist? & \textbf{No NIT Hamirpur paper of CS-483.} Two papers of a course with the same name (BIT Mesra, 2024 and 2025). Six \emph{related} Hamirpur architecture papers and one of NIT Trichy have single questions on speedup and networks.\\
+Know before starting & C programming, Operating Systems (process, thread, race), Computer Networks a little. Advanced Computer Architecture (CS-411) shares Amdahl's law.\\
+Leads to & High performance computing, GPU programming, training of large AI models, simulation.\\
+Used in & Weather, material science, machine learning on many GPUs. Robotics: image processing on several cores. GATE: only speedup and race conditions.\\
+Course books & Pacheco (best to begin); Grama, Gupta, Karypis, Kumar (theory of cost and scaling); Gropp, Lusk, Skjellum (MPI); Culler; Snir.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series.\\\bottomrule
+\end{tabularx}
+
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions; the label says from which course. Boxes marked \textbf{our own example} were written for this book. All numbers were checked with a program. The printed programs were compiled and run (Open MPI 5, GCC 16); the black boxes show their real output. No official splitting of marks is known.}
+
+\needspace{9\baselineskip}
+\textbf{Symbols:} $n$ = size of the problem, $p$ = number of processors, $T_1$ = time on one processor, $T_p$ = time on $p$, $S$ = speedup, $E$ = efficiency, $f$ = part of the work that cannot be parallel, $t_s$ = start-up time of a message, $t_w$ = time per word, $m$ = words in a message, $\log$ = logarithm to base 2.
+
+\toc
+
+\bookpart{1}{The evidence}
+\section{What the papers show}
+
+{\small\begin{tabularx}{\linewidth}{@{}lXrl@{}}\toprule
+ & \textbf{Paper} & \textbf{Marks} & \textbf{What it is}\\\midrule
+M1 & BIT Mesra, Ranchi (\emph{not an NIT}), CS439 Parallel Computing, B.Tech, mid-sem, Sep 2024 & 25 & same course title\\
+M2 & BIT Mesra, CS439, end-sem, Nov 2025 & 50 & same course title\\\midrule
+H1 & NIT Hamirpur, CSD-411 Advanced Computer Architecture, B.Tech, Dec 2014 & & related, extra question\\
+H2 & NIT Hamirpur, CSD-411, supplementary, Dec 2014 & & related, extra question\\
+H3 & NIT Hamirpur, CSD-411, Dec 2019 & & related, one question\\
+H4 & NIT Hamirpur, CS-613 Architectures of Large System, M.Tech, Dec 2019 & 50 & related, one question\\
+H5 & NIT Hamirpur, CS-613, Dec 2022 & 50 & related, parts\\
+H6 & NIT Hamirpur, CS-613, Nov 2023 & 50 & related, one question\\
+T & NIT Trichy, CSPC31 Computer Architecture, B.Tech, Dec 2021 & 60 & related, two questions\\\bottomrule
+\end{tabularx}}
+
+H1 and H2 are scans; we read them from the pictures. No paper was left out.
+
+\watch{\textbf{These are too few papers to see a pattern.} The Mesra course is also different from yours: it has much PRAM theory and old machines (TC2000, nCUBE 2, Paragon). It has \textbf{no question on MPI}, which is Unit 2 and part of Unit 6 of your syllabus. Prepare your syllabus, not theirs.}
+
+\subsection{What was asked}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.4cm}rrrrrrrrr@{}}\toprule
+\textbf{Topic} & \textbf{M1} & \textbf{M2} & H1 & H2 & H3 & H4 & H5 & H6 & T\\\midrule\endhead\bottomrule\endfoot
+Amdahl, Gustafson, speedup, its limits & 1 & 1 & 1 & 1 & -- & -- & 1 & 1 & 1\\
+Networks: hypercube, mesh, tree, de Bruijn & 1 & 1 & -- & -- & 1 & -- & -- & -- & 1\\
+Diameter, bisection width & -- & -- & -- & -- & -- & 1 & 1 & -- & --\\
+PRAM model, prefix sum, tree traversal & 1 & 1 & -- & -- & -- & -- & -- & -- & --\\
+Pipelining and data parallelism, Flynn, UMA, NUMA & 1 & 1 & -- & -- & -- & -- & -- & -- & --\\
+Load balancing, scheduling & 1 & 1 & -- & -- & -- & -- & -- & -- & --\\
+Processes against threads & -- & 1 & -- & -- & -- & -- & -- & -- & --\\
+Parallel sorting & -- & 1 & -- & -- & -- & -- & -- & -- & --\\
+Matrix addition, multiplication, Gauss & -- & 1 & -- & -- & -- & -- & -- & -- & --\\
+\end{longtable}}
+
+\subsection{What this tells you}
+\begin{itemize}
+\item \textbf{Speedup and Amdahl's law} is in seven of the nine papers, and in four of the six Hamirpur papers. Train it first.
+\item \textbf{Networks} are in six papers (drawing, diameter, bisection width, routing).
+\item \textbf{In your syllabus, asked nowhere here:} MPI, routing methods, mapping, performance models, profiling, weather and material codes, MPI-IO, RDMA, job scheduling.
+\end{itemize}
+
+\subsection{What to learn first}
+This order is our suggestion: hours in the syllabus (5, 5, 6, 7, 7, 6) and what was asked.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\Must & speedup, efficiency, Amdahl, Gustafson; shared and distributed memory; MPI point-to-point and collectives with cost; topologies with diameter and bisection width\\
+\High & OpenMP; routing; domain decomposition and communication-to-computation ratio; load balancing; isoefficiency; one-sided communication\\
+\Medium & PRAM algorithms, profiling, benchmarks, MPI-IO, job scheduling, NVM, extreme scale\\\bottomrule\end{tabularx}\end{center}

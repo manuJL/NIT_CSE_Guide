@@ -1,0 +1,315 @@
+\section{Unit 6: Sorting and searching}
+\subsection{The simple sorts}
+All programs below sort the list 7, 1, 2, 9, 5, 4, 8, 3, 6. The full program is at the end of this part.
+
+\textbf{Bubble sort.} Compare neighbours and exchange them if they are in the wrong order. After pass 1 the largest item is at the end. Keep a FLAG: if a pass makes no exchange, stop. \emph{Picture:} bubbles in water; the biggest one rises first.
+
+\textbf{Insertion sort.} Take the next item and move it left until it is in its place among the sorted ones. \emph{Picture:} arranging playing cards in your hand.
+
+\textbf{Selection sort.} Find the smallest item of the unsorted part and exchange it with the first item of that part. \emph{Picture:} picking the shortest student again and again to make a line.
+
+\textbf{Shell sort.} Do insertion sort on items that are a \emph{gap} apart, for example 4, then 2, then 1. Far-away items move quickly, and the last pass has little work. The time depends on the gaps; for the gaps $n/2,n/4,\dots,1$ the worst case is $O(n^2)$, but it is usually much faster than insertion sort.
+
+\begin{wex}[list from NIT Rourkela, end-sem 2021, Q2]{Shell sort of 5, 13, 2, 25, 7, 17, 20, 8, 4}
+\begin{tabular}{@{}ll@{}}\toprule
+gap 4 & 4, 13, 2, 8, 5, 17, 20, 25, 7\\
+gap 2 & 2, 8, 4, 13, 5, 17, 7, 25, 20\\
+gap 1 & 2, 4, 5, 7, 8, 13, 17, 20, 25\\\bottomrule
+\end{tabular}
+
+In the first pass the group at the places 0, 4, 8 is 5, 7, 4. Sorted, it is 4, 5, 7.
+\end{wex}
+
+\subsection{Merge sort and quick sort: divide and conquer}
+\textbf{Merge sort.} Cut the list into two halves, sort each half in the same way, and merge the two sorted halves by comparing their front items.
+
+\cfig{\begin{tikzpicture}[level distance=9mm,level 1/.style={sibling distance=52mm},level 2/.style={sibling distance=26mm},level 3/.style={sibling distance=13mm},every node/.style={key,font=\footnotesize},edge from parent/.style={ge}]
+\node{39 9 81 45 90 27 72 18} child{node{39 9 81 45} child{node{39 9} child{node{39}} child{node{9}}} child{node{81 45} child{node{81}} child{node{45}}}} child{node{90 27 72 18} child{node{90 27} child{node{90}} child{node{27}}} child{node{72 18} child{node{72}} child{node{18}}}};
+\begin{scope}[yshift=-38mm]
+\foreach \x/\t in {-3.9/{9 39},-1.3/{45 81},1.3/{27 90},3.9/{18 72}}{\node[fill=ansgreen!15] at (\x,0){\t};}
+\foreach \x/\t in {-2.6/{9 39 45 81},2.6/{18 27 72 90}}{\node[fill=ansgreen!15] at (\x,-.85){\t};}
+\node[fill=ansgreen!15] at (0,-1.7){9 18 27 39 45 72 81 90};
+\end{scope}\end{tikzpicture}}{Merge sort of the list in NIT Hamirpur, CS-201 (set C), Dec 2022, Q12 (6 marks). Blue: cutting. Green: merging.}
+
+Time: there are $\log_2n$ levels and each level merges $n$ items. So it is $O(n\log n)$ in the best, average and worst case. It needs $O(n)$ extra memory, so it is \textbf{not in place}. It is \textbf{stable}: equal items keep their order. It suits linked lists and data that is too large for the memory.
+
+\textbf{Quick sort.} Choose a \textbf{pivot}. \textbf{Partition}: put smaller items on its left and larger items on its right. The pivot is now in its final place. Do the same with both sides.
+
+\begin{tabular}{@{}llp{9.3cm}@{}}\toprule
+\textbf{Case} & \textbf{Time} & \textbf{When}\\\midrule
+Best & $O(n\log n)$ & the pivot always falls in the middle\\
+Average & $O(n\log n)$ & random order\\
+Worst & $O(n^2)$ & the pivot is always the smallest or largest item: an already sorted or reversed list with the first or last item as pivot\\\bottomrule
+\end{tabular}
+
+It works in place (only the recursion stack is extra) and it is not stable. A random or median-of-three pivot makes the worst case unlikely.
+
+\subsection{Heap and heap sort}
+\idea{A \textbf{max-heap} is a complete binary tree in which every parent is at least as large as its children. So the largest item is at the root. A min-heap is the opposite.}
+\life{A company where every manager is senior to the people below, but two people in different teams are not compared.}
+
+Store it in an array without links. With the first index 1, the children of $i$ are $2i$ and $2i+1$, and the parent is $\lfloor i/2\rfloor$. With the first index 0, the children are $2i+1$ and $2i+2$.
+
+\begin{itemize}
+\item \textbf{Insert:} put the item at the end and move it up while it is larger than its parent. $O(\log n)$.
+\item \textbf{Delete the maximum:} take the root, move the last item to the root, and move it down, exchanging it with its \emph{larger} child. $O(\log n)$.
+\item \textbf{Build a heap from an array:} call ``move down'' for every parent, from the last one back to the root. This takes only $O(n)$, because most nodes are near the bottom and move very little.
+\item \textbf{Heap sort:} build a max-heap; exchange the root with the last item; make the heap one shorter; repair it; repeat. $O(n\log n)$ in every case, in place, not stable.
+\end{itemize}
+
+A \textbf{priority queue} is best built with a heap. A balanced search tree also gives $O(\log n)$ for insert and for delete-min (NIT Hamirpur asked this comparison in May 2023, Q3); a plain BST can fall to $O(n)$.
+
+\cmp{Point}{Heap}{Binary search tree}{
+Rule & Parent $\ge$ children & Left $<$ node $<$ right\\
+Shape & Always complete & Any shape\\
+Find the maximum & $O(1)$ & $O(h)$\\
+Search any key & $O(n)$ & $O(h)$\\
+Sorted output & Only by removing one by one & Inorder walk\\}
+
+\subsection{Radix sort, bucket sort, address calculation}
+These sorts do not compare items with each other.
+
+\textbf{Radix sort.} Put the numbers into 10 pockets by their \textbf{last} digit and collect them in order. Repeat for the next digit. After the first digit the list is sorted. Each pass must be stable. Time $O(d(n+b))$ for $d$ digits and base $b$.
+
+\begin{wex}{radix sort of 170, 45, 75, 90, 802, 24, 2, 66}
+\begin{tabular}{@{}ll@{}}\toprule
+by the units digit & 170, 90, 802, 2, 24, 45, 75, 66\\
+by the tens digit & 802, 2, 24, 45, 66, 170, 75, 90\\
+by the hundreds digit & 2, 24, 45, 66, 75, 90, 170, 802\\\bottomrule
+\end{tabular}
+\end{wex}
+The same method sorts words from the last letter to the first (NIT Hamirpur, CSO-316, Dec 2014, Q8b).
+
+\textbf{Bucket sort.} For $n$ numbers spread evenly in $[0,1)$, put $x$ into bucket $\lfloor nx\rfloor$, sort each bucket with insertion sort, and join them. Average $O(n)$, worst $O(n^2)$. \textbf{Address calculation sort} is the same idea: a function that keeps the order tells the approximate place of each key, and keys with the same place are kept in a short sorted list.
+
+\subsection{Comparison of all sorts}
+\begin{tabular}{@{}lllllcc@{}}\toprule
+\textbf{Sort} & \textbf{Best} & \textbf{Average} & \textbf{Worst} & \textbf{Extra memory} & \textbf{Stable} & \textbf{In place}\\\midrule
+Bubble (with flag) & $n$ & $n^2$ & $n^2$ & 1 & yes & yes\\
+Insertion & $n$ & $n^2$ & $n^2$ & 1 & yes & yes\\
+Selection & $n^2$ & $n^2$ & $n^2$ & 1 & no & yes\\
+Merge & $n\log n$ & $n\log n$ & $n\log n$ & $n$ & yes & no\\
+Quick & $n\log n$ & $n\log n$ & $n^2$ & $\log n$ (stack) & no & yes\\
+Heap & $n\log n$ & $n\log n$ & $n\log n$ & 1 & no & yes\\
+Radix & $d(n+b)$ & $d(n+b)$ & $d(n+b)$ & $n+b$ & yes & no\\\bottomrule
+\end{tabular}
+
+\codefile[sorts.cpp: seven sorts in one file (Experiments 2 and 11 of the lab)]{prog/sorts.cpp}
+\outfile{prog/sorts.out}
+
+\subsection{Searching}
+\textbf{Linear search} checks each item: best 1, worst $n$ comparisons. It works on any list.
+
+\textbf{Binary search} needs a \textbf{sorted array}. Look at the middle item; if it is not the key, throw away the half that cannot contain it. At most $\lfloor\log_2n\rfloor+1$ looks.
+
+\codefile[bsearch.cpp: the search in NIT Rourkela, mid-sem 2022, Q1(b)]{prog/bsearch.cpp}
+\outfile{prog/bsearch.out}
+
+\textbf{``Binary search is always faster than linear search. True or false?''} (NIT Hamirpur, CS-201, Dec 2022, Q1d, 5 marks.) \textbf{False.} (1) The list must be sorted first, which costs $O(n\log n)$; for one single search, linear search is cheaper. (2) If the key is at the front, linear search needs one look. (3) In a linked list the middle item cannot be reached directly. (4) For very small lists there is no real difference. Binary search wins for many searches in a large sorted array.
+
+\textbf{Index (indexed sequential) searching.} Keep a small table with the first key of each block of the big sorted file. Search the small table first, then search only one block. A dictionary does the same with the letters at the page edge.
+
+\subsection{Hashing}
+\idea{Calculate the place of a key from the key itself: $h(k)=k\bmod m$, where $m$ is the table size. Then look at that place directly.}
+\life{A coat room: your coat goes on the hook given by the last two digits of your roll number. Two people may get the same hook; that is a \textbf{collision}.}
+
+\textbf{A good hash function} is quick to calculate, always gives the same answer, and spreads the keys evenly. Methods: \emph{division} ($k\bmod m$, with $m$ a prime number); \emph{mid-square} (square the key and take the middle digits); \emph{folding} (cut the key into parts and add them).
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Way to handle a collision} & \textbf{Rule}\\\midrule
+Separate chaining & Each slot has a linked list of its keys\\
+Linear probing & Try $h(k),\ h(k)+1,\ h(k)+2,\dots$ (all mod $m$)\\
+Quadratic probing & Try $h(k),\ h(k)+1^2,\ h(k)+2^2,\dots$ (all mod $m$)\\
+Double hashing & Try $h_1(k)+i\,h_2(k)$ for $i=0,1,2,\dots$ (all mod $m$)\\\bottomrule
+\end{tabularx}
+
+\textbf{Load factor} $\alpha=n/m$ (keys divided by slots). With chaining a search takes about $1+\alpha$ steps. With probing keep $\alpha$ below about 0.7.
+
+\textbf{Clustering.} Linear probing makes long filled runs, which grow faster and faster (primary clustering). Quadratic probing avoids this, but it may not try every slot. Double hashing spreads best, but $h_2(k)$ must never be 0, and it must have no common factor with $m$.
+
+\textbf{Deleting with probing.} Do not simply empty the slot. A later search stops at an empty slot and says ``not found'' although the key is further on. Put a special mark DELETED there.
+
+\traps{Using binary search on an unsorted list & The answer is then meaningless.\\
+Moving down in a max-heap with the smaller child & Exchange with the \emph{larger} child, otherwise the heap rule breaks.\\
+Calling $h(k)+1$ the first slot & The first try is $i=0$, the slot $h(k)$ itself.\\
+Writing only the final table in a hashing question & Show the calculation $k\bmod m$ for every key and each probe.\\}
+
+\solved{6}
+\begin{pyq}{Linear and quadratic probing}{NIT Hamirpur, CS-201 end-sem, Dec 2020, Q1}{5 marks}
+\question{A hash table has 10 buckets and uses linear probing. The hash function is key \% 10. If 48, 15, 42, 31, 72, 61, 33, 17 are inserted, where will 146 go? Also apply quadratic probing and compare.}
+\textbf{Linear probing}
+
+{\small\begin{tabular}{@{}rll@{\qquad}rll@{}}\toprule
+\textbf{Key} & \textbf{Tries} & \textbf{Slot} & \textbf{Key} & \textbf{Tries} & \textbf{Slot}\\\midrule
+48 & 8 & 8 & 61 & 1, 2, 3, 4 & 4\\ 15 & 5 & 5 & 33 & 3, 4, 5, 6 & 6\\ 42 & 2 & 2 & 17 & 7 & 7\\ 31 & 1 & 1 & \textbf{146} & 6, 7, 8, 9 & \textbf{9}\\ 72 & 2, 3 & 3 & & &\\\bottomrule
+\end{tabular}}
+\begin{center}\F{h20l}\end{center}
+\textbf{Quadratic probing}: 72 tries 2, 3. The key 61 tries 1, 2, 5, and then $1+9=10\to0$. The key 33 tries 3, 4. The key 146 tries only 6.
+\begin{center}\F{h20q}\end{center}
+\answer{Linear probing puts 146 in slot 9; quadratic probing puts it in slot 6. In total linear probing made 19 tries and quadratic probing 14. Linear probing built one long cluster from slot 1 to 9.}
+\end{pyq}
+
+\begin{pyq}{Chaining with 9 slots}{NIT Hamirpur, CS-306 end-sem, Oct 2020, Q5(d), and Nov 2022, Q5(d); CS-201 end-sem, Nov 2023, Q3}{3, 4 and 5 marks}\label{q:hash9}
+\question{Insert 5, 28, 19, 15, 20, 33, 12, 17, 10 into a hash table with 9 slots and $h(k)=k\bmod9$, using chaining. Find the maximum, minimum and average chain lengths (2023).}
+
+{\small\begin{tabular}{@{}lccccccccc@{}}\toprule
+Key & 5 & 28 & 19 & 15 & 20 & 33 & 12 & 17 & 10\\ $k\bmod9$ & 5 & 1 & 1 & 6 & 2 & 6 & 3 & 8 & 1\\\bottomrule
+\end{tabular}}
+\begin{center}\begin{tikzpicture}
+\foreach \i/\l in {0/{},1/{28,19,10},2/{20},3/{12},4/{},5/{5},6/{15,33},7/{},8/{17}}{\pgfmathsetmacro{\c}{int(\i/3)}\pgfmathsetmacro{\r}{int(mod(\i,3))}
+\node[cell,minimum height=6mm] (s) at (\c*5.6,-\r*.85){\i};\coordinate (p) at (s.east);
+\foreach \v [count=\k] in \l {\ifx\v\empty\else\node[cellx,minimum height=6mm] (a) at ({\c*5.6+\k*1.3},-\r*.85){\v};\draw[->,thick] ({\c*5.6+(\k-1)*1.3+.45},-\r*.85)--(a.west);\fi}}
+\end{tikzpicture}\end{center}
+\answer{Maximum chain length 3 (slot 1), minimum 0 (slots 0, 4 and 7), average $9/9=1$. Here new keys are added at the end of the chain; many books add them at the front. Both are correct.}
+\end{pyq}
+
+\begin{pyq}{Average number of probes}{NIT Hamirpur, CS-201 end-sem for CSE, May 2023, Q4}{10 marks}
+\question{A table has 15 locations $T[1]$ to $T[15]$. Twelve records have these addresses: Z 1, Y 5, X 11, E 4, D 11, C 2, B 8, A 4, P 2, Q 7, R 4, S 9. They are entered in this order with linear probing. Show the table. Find the average number of probes for a successful search ($S$) and for an unsuccessful search ($U$).}
+\begin{center}\F{h61}\end{center}
+\step{Count the tries for every record: Z 1, Y 1, X 1, E 1, D 2 (11, 12), C 1, B 1, A 3 (4, 5, 6), P 2 (2, 3), Q 1, R 6 (4 to 9), S 2 (9, 10).}
+\[S=\frac{1+1+1+1+2+1+1+3+2+1+6+2}{12}=\frac{22}{12}=1.83\]
+\step{An unsuccessful search starts at each of the 15 addresses and goes on to the first empty place. From 1 it needs 13 looks (1 to 13), from 2 it needs 12, \dots, from 12 it needs 2, and from 13, 14 and 15 one look each.}
+\[U=\frac{13+12+11+\dots+2+1+1+1}{15}=\frac{93}{15}=6.2\]
+\step{Deletion: if Y is simply removed from place 5, a search for A starts at 4 and stops at the empty place 5. It says ``not found'', but A is at 6. So we must leave a DELETED mark.}
+\step{Quadratic probing would break up the long filled run from 1 to 12, but it does not always reach every empty place.}
+\answer{$S\approx1.83$ and $U=6.2$.}
+\end{pyq}
+
+\begin{pyq}{Double hashing}{NIT Hamirpur, CS-306 end-sem, Nov 2023, Q3(b)}{part of 7 marks}
+\question{Insert 79, 69, 98, 72, 14, 50 into a table of size 13 with $h_1(k)=k\bmod13$ and $h_2(k)=1+(k\bmod11)$.}
+
+{\small\begin{tabular}{@{}rccl@{}}\toprule
+\textbf{Key} & $h_1$ & $h_2$ & \textbf{Slots tried}\\\midrule
+79 & 1 & 3 & 1\\ 69 & 4 & 4 & 4\\ 98 & 7 & 11 & 7\\ 72 & 7 & 7 & 7 is full; $(7+7)\bmod13=1$ is full; $(7+14)\bmod13=8$\\ 14 & 1 & 4 & 1 is full; $(1+4)=5$\\ 50 & 11 & 7 & 11\\\bottomrule
+\end{tabular}}
+\begin{center}\F{h150d}\end{center}
+\answer{The slots are: 1 has 79, 4 has 69, 5 has 14, 7 has 98, 8 has 72, 11 has 50.}
+\end{pyq}
+
+\watch{In CS-201 (set C), Dec 2022, Q11(b), the second function is $h_2=k\bmod8$ with table size 10. The last key 101 gives $h_1=1$ and $h_2=5$. It tries the slots 1, 6, 1, 6, \dots{} for ever, although 5, 8 and 9 are empty. The key cannot be placed. This is what happens when $h_2$ and $m$ have a common factor (5 and 10). Write this in your answer.}
+
+\begin{pyq}{Min heap, then heap sort}{NIT Hamirpur, CS-201 end-sem for CSE, May 2022, Q6, and CS-201 end-sem, Nov 2023, Q6}{6 and 5 marks}\label{q:mh}
+\question{Create a min heap for 12, 5, 35, 45, 10, 2, 25, 15, 50, 60, 75, 22 in the given order and then apply heap sort on it.}
+\step{``In the given order'' means: insert one by one and move each key up. The array changes at these moments:}
+
+{\small\begin{tabular}{@{}rl@{}}\toprule
+\textbf{Insert} & \textbf{Heap as an array}\\\midrule
+5 & 5, 12\\ 35, 45 & 5, 12, 35, 45\\ 10 & 5, 10, 35, 45, 12\\ 2 & 2, 10, 5, 45, 12, 35\\ 25 & 2, 10, 5, 45, 12, 35, 25\\ 15 & 2, 10, 5, 15, 12, 35, 25, 45\\ 50, 60, 75 & 2, 10, 5, 15, 12, 35, 25, 45, 50, 60, 75\\ 22 & 2, 10, 5, 15, 12, 22, 25, 45, 50, 60, 75, 35\\\bottomrule
+\end{tabular}}
+\begin{center}\F{mh}\end{center}
+\step{Heap sort: remove the root, put the last item at the root, and move it down. The first removals are:}
+
+{\small\begin{tabular}{@{}rl@{}}\toprule
+\textbf{Out} & \textbf{Heap that is left}\\\midrule
+2 & 5, 10, 22, 15, 12, 35, 25, 45, 50, 60, 75\\
+5 & 10, 12, 22, 15, 60, 35, 25, 45, 50, 75\\
+10 & 12, 15, 22, 45, 60, 35, 25, 75, 50\\
+12 & 15, 45, 22, 50, 60, 35, 25, 75\\
+15 & 22, 45, 25, 50, 60, 35, 75\\
+22 & 25, 45, 35, 50, 60, 75\\\bottomrule
+\end{tabular}}
+\answer{The items come out in rising order: 2, 5, 10, 12, 15, 22, 25, 35, 45, 50, 60, 75. If the removed items are stored at the end of the same array, a min heap gives falling order; for rising order in place use a max heap.}
+\end{pyq}
+
+\begin{pyq}{Short heap questions}{NIT Hamirpur, CS-306 end-sem, Oct 2020, Q5(a, b, c), and Nov 2022, Q5(a, b, c); similar in CS-201, May 2023, Q5}{2 or 3 marks each}\label{q:heap}
+\question{(a) What are the minimum and maximum numbers of elements in a heap of height $h$? (b) Is 23, 17, 14, 6, 13, 10, 1, 5, 7, 12 a max-heap? (c) Where can the smallest element of a max-heap be? (d) Write MINHEAPIFY(A, i).}
+\textbf{(a)} A heap is a complete tree. At least one node is on the last level, so the minimum is $(2^h-1)+1=2^h$. The maximum is a full tree: $2^{h+1}-1$.
+
+\begin{minipage}[c]{0.55\linewidth}\textbf{(b)} Draw it and check every parent. The node 6 (place 4) has the children 5 and 7 (places 8 and 9). Because $7>6$, the rule is broken. So \textbf{no}.\end{minipage}\hfill\begin{minipage}[c]{0.4\linewidth}\centering\F{heapno}\end{minipage}
+
+\textbf{(c)} At a leaf. If it had a child, the child would be smaller, which is impossible. The leaves are at the places $\lfloor n/2\rfloor+1$ to $n$.
+
+\textbf{(d)}
+\begin{algo}{MINHEAPIFY(A, i), places start at 1}
+l = 2*i;  r = 2*i + 1;  small = i
+if l <= size and A[l] < A[small] then small = l
+if r <= size and A[r] < A[small] then small = r
+if small is not i then
+    exchange A[i] and A[small]
+    MINHEAPIFY(A, small)
+\end{algo}
+It moves down one level in each call, so the time is $O(\log n)$.
+\end{pyq}
+
+\begin{pyq}{Heap sort with a max heap}{NIT Hamirpur, CS-201 end-sem, Dec 2020, Q10(a)}{3 marks}
+\question{Apply heap sort to 7, 1, 2, 9, 5, 4, 8, 3, 6.}
+\step{Build the max heap from the last parent back to the root: 9 is already above 3 and 6; 2 goes below 8; 1 goes below 9 and then below 6; 7 goes below 9.}
+\begin{center}\begin{tabular}{@{}c@{\qquad}c@{}}\F{hs0} & \F{hs1}\\ the given array & the max heap\end{tabular}\end{center}
+\step{Exchange the root with the last item of the heap, make the heap shorter, repair. Repeat.}
+
+{\small\begin{tabular}{@{}cll@{}}\toprule
+\textbf{Round} & \textbf{Heap} & \textbf{Sorted part}\\\midrule
+\rows{fig/hsrows}\bottomrule
+\end{tabular}}
+\answer{Sorted: 1, 2, 3, 4, 5, 6, 7, 8, 9. Time $O(n\log n)$.}
+\end{pyq}
+
+\begin{pyq}{Quick sort trace}{NIT Hamirpur, CSO-316 end-sem, Nov 2019, Q10(a), and CS-201 end-sem, Nov 2023, Q8}{4 and 5 marks}\label{q:qs}
+\question{Show the trace of the quick sort algorithm for 23, 56, 7, 8, 4, 67, 89, 57, 50, 66, 34. Write the best and worst complexity.}
+We take the \textbf{last} item of each part as the pivot (the function \cc{partition} of \cc{sorts.cpp}). The paper does not fix the pivot, so say which one you use.
+
+{\small\begin{tabular}{@{}cl@{}}\toprule
+\textbf{Pivot} & \textbf{Array after the partition (the pivot is bold)}\\\midrule
+34 & 23, 7, 8, 4, \textbf{34}, 67, 89, 57, 50, 66, 56\\
+4 & \textbf{4}, 7, 8, 23, 34, 67, 89, 57, 50, 66, 56\\
+23 & 4, 7, 8, \textbf{23}, 34, 67, 89, 57, 50, 66, 56\\
+8 & 4, 7, \textbf{8}, 23, 34, 67, 89, 57, 50, 66, 56\\
+56 & 4, 7, 8, 23, 34, 50, \textbf{56}, 57, 67, 66, 89\\
+89 & 4, 7, 8, 23, 34, 50, 56, 57, 67, 66, \textbf{89}\\
+66 & 4, 7, 8, 23, 34, 50, 56, 57, \textbf{66}, 67, 89\\\bottomrule
+\end{tabular}}
+\answer{Sorted: 4, 7, 8, 23, 34, 50, 56, 57, 66, 67, 89. Best case $O(n\log n)$; worst case $O(n^2)$.}
+\end{pyq}
+
+\begin{pyq}{Selection sort, every pass}{NIT Hamirpur, CS-201 end-sem (set A), Dec 2022, Q9}{6 marks}
+\question{Show the passes of selection sort on 76, 32, 43, 10, 87, 21, 65, 54. Give the worst and average case complexities.}
+
+{\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Pass} & \textbf{List (bold part is sorted)} & \textbf{What was found}\\\midrule
+\rows{fig/sel}\bottomrule
+\end{tabular}}
+\step{Comparisons: $7+6+5+4+3+2+1=28$, which is $\frac{n(n-1)}{2}$ for $n=8$. The number does not depend on the order of the list.}
+\answer{Worst, average and best case are all $O(n^2)$. There are at most $n-1$ exchanges.}
+\end{pyq}
+
+\begin{pyq}{Bubble sort with its analysis}{NIT Hamirpur, CS-201 end-sem, Nov 2023, Q4}{8 marks}
+\question{What is sorting? Write the algorithm for bubble sort. Sort 23, 15, 29, 11, 1 with it. Discuss the best, worst and average case.}
+Sorting means arranging items in a fixed order, for example from small to large.
+\begin{algo}{BUBBLE(A, n)}
+for pass = n-1 down to 1
+    swapped = false
+    for j = 1 to pass
+        if A[j] > A[j+1] then exchange them; swapped = true
+    if swapped = false then stop
+\end{algo}
+
+{\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Pass} & \textbf{List after the pass} & \textbf{Comparisons}\\\midrule
+start & 23, 15, 29, 11, 1 &\\ 1 & 15, 23, 11, 1, \textbf{29} & 4\\ 2 & 15, 11, 1, \textbf{23, 29} & 3\\ 3 & 11, 1, \textbf{15, 23, 29} & 2\\ 4 & 1, \textbf{11, 15, 23, 29} & 1\\\bottomrule
+\end{tabular}}
+\answer{Worst case (reversed list): $\frac{n(n-1)}{2}$ comparisons, $O(n^2)$. Average case: $O(n^2)$. Best case (sorted list, with the flag): one pass with $n-1$ comparisons, $O(n)$.}
+\end{pyq}
+
+\begin{pyq}{Huffman coding: how many bits?}{NIT Hamirpur, CS-201 end-sem for CSE, May 2022, Q3, and CS-201 end-sem (set B), Dec 2022, Q3}{10 marks}\label{q:huf}
+\question{Write the algorithm and find how many bits are needed to store \cc{abbccddeee} with Huffman coding. If two frequencies are equal, the one that entered the queue first is taken first.}
+\idea{Frequent letters get short codes and rare letters get long codes. No code is the beginning of another code.}
+\begin{algo}{HUFFMAN}
+put every letter with its frequency into a min priority queue
+repeat n-1 times
+    x = extract-min;  y = extract-min
+    make a new node z with children x and y, frequency = freq(x) + freq(y)
+    insert z into the queue
+the last node is the root; write 0 on left links and 1 on right links
+\end{algo}
+\step{Frequencies: a 1, b 2, c 2, d 2, e 3.}
+\step{a (1) + b (2) = 3. The queue is c 2, d 2, e 3, (ab) 3.}
+\step{c (2) + d (2) = 4. The queue is e 3, (ab) 3, (cd) 4.}
+\step{e (3) + (ab) (3) = 6. The queue is (cd) 4, (e\,ab) 6.}
+\step{4 + 6 = 10. This is the root.}
+\begin{center}\F{huf5}\end{center}
+\step{Codes: c 00, d 01, e 10, a 110, b 111.}
+\[1\times3+2\times3+2\times2+2\times2+3\times2=3+6+4+4+6=23\]
+\answer{23 bits are needed. With a fixed code of 3 bits for each letter it would be 30 bits.}
+\end{pyq}
+
+\tip{Quick check for Huffman: the total number of bits is the sum of all the new nodes: $3+4+6+10=23$.}

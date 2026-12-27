@@ -1,0 +1,11 @@
+\begin{pyq}{X1}{Second shifting and change of scale}{MNIT Jaipur End 2026 Q3, 3+2 marks}
+\question{(a) Find $\Linv\Big\{\dfrac{e^{-2s}}{(s+1)^2+4}\Big\}$. (b) If $\Lap\{f(t)\}=\dfrac{1}{(s+1)(s+2)}$, find $\Lap\{f(2t)\}$.}
+\what{(a) an inverse transform with a delay factor; (b) a transform after a change of scale.}
+\method{(a) invert without $e^{-2s}$, then delay by $2$ (second shifting). (b) $\Lap\{f(at)\}=\frac1aF\big(\frac sa\big)$.}
+\step{(a) $\Linv\big\{\frac{1}{(s+1)^2+4}\big\}=\frac12e^{-t}\sin2t$. The factor $e^{-2s}$ replaces $t$ by $t-2$ and switches on at $t=2$.}
+\step{(b) $\frac12F\big(\frac s2\big)=\frac12\cdot\frac{1}{(\frac s2+1)(\frac s2+2)}=\frac{2}{(s+2)(s+4)}$.}
+\ans{(a) $\frac12e^{-(t-2)}\sin2(t-2)\,u(t-2)$; \ (b) $\dfrac{2}{(s+2)(s+4)}$.}
+\verify{SymPy reproduces both.}
+\traps{Writing $e^{-2t}$ for $e^{-2s}$ & $e^{-as}$ is a time delay, not an exponential factor in $t$.\\}
+\tip{NITH has asked $H(t-5)$ once (End 2021); the delay rule is worth one practice.}
+\end{pyq}

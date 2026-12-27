@@ -1,0 +1,325 @@
+% Part B, Unit 2: Lasers
+\section{Unit 2: Lasers}
+
+\idea{An atom with extra energy can give it out as a photon. Normally it does so at a random moment in a random direction (an ordinary lamp). But a passing photon of the right energy can \emph{trigger} the atom to emit a second photon that is an exact copy: same energy, direction and phase. If most atoms are kept excited, one photon becomes two, two become four, and so on. That chain reaction, kept going between two mirrors, is a laser: \textbf{L}ight \textbf{A}mplification by \textbf{S}timulated \textbf{E}mission of \textbf{R}adiation.}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.36\linewidth}p{0.2\linewidth}@{}}\toprule
+\textbf{Topic} & \textbf{What is asked most} & \textbf{Solved here}\\\midrule
+Three processes, Einstein coefficients & derive $A/B$ and $B_{12}=B_{21}$ & S27, S28\\
+Laser basics & population inversion, metastable state, 3/4 level, parts & S35, S69\\
+He-Ne laser & diagram and role of helium (13 papers) & S32\\
+CO$_2$ laser & modes, levels, role of N$_2$ and He (10 papers) & S33\\
+Ruby and diode lasers & pulsed output; diode vs ordinary diode & S34, S36\\
+Numericals & photons per second, band gap, modes & S29--S31\\\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Absorption, emission and Einstein's coefficients}
+
+\begin{center}\figThreeProcesses\end{center}
+
+\begin{topic}{The three processes}{}
+\begin{tabular}{@{}p{0.2\linewidth}p{0.36\linewidth}p{0.36\linewidth}@{}}\toprule
+ & \textbf{What happens} & \textbf{Rate per unit volume}\\\midrule
+Absorption & photon $h\nu=E_2-E_1$ lifts an atom from $E_1$ to $E_2$; photon used up & $B_{12}\,\rho(\nu)\,N_1$\\
+Spontaneous emission & excited atom drops by itself after about $10^{-8}$ s; random direction and phase & $A_{21}\,N_2$\\
+Stimulated emission & a passing photon makes the excited atom drop; the new photon copies it & $B_{21}\,\rho(\nu)\,N_2$\\\bottomrule
+\end{tabular}
+
+$N_1,N_2$ = number of atoms per m$^3$ in each level; $\rho(\nu)$ = energy density of the radiation (J\,s/m$^3$); $A_{21},B_{12},B_{21}$ = Einstein coefficients (how likely each process is).
+\end{topic}
+
+\begin{sq}{27}{Absorption, spontaneous and stimulated emission; Einstein's relations}
+\qtext{Explain absorption, spontaneous and stimulated emission. Derive the relations between the Einstein coefficients and discuss their significance. What conditions must a photon meet for absorption or stimulated emission, which is more likely, and why is population inversion needed? Numerical: for $\lambda=7000$ \AA\ and $A=10^8$ s$^{-1}$ find $B$.}
+\asked{You must explain the three processes with sketches, derive the two relations between the Einstein coefficients, say what they mean, and calculate one value of $B$.}
+\method{Write the three rates; in thermal equilibrium upward rate $=$ downward rate; use Boltzmann's law for $N_1/N_2$; compare with Planck's law.}
+\plain{Picture balls on two shelves. Absorption lifts a ball to the upper shelf. A ball may fall by itself (spontaneous) or be knocked off by a passing ball (stimulated). In a steady state as many go up as come down each second. Einstein wrote that sentence as an equation.}
+\step{Draw the three two-level pictures (figure above) and write the three rates from the table. A photon can be absorbed, or can cause stimulated emission, only if its energy fits exactly: $h\nu=E_2-E_1$. \mk{2}}
+\step{\textbf{Equilibrium.} In a steady state the number of atoms going up each second equals the number coming down each second:
+\[\underbrace{B_{12}\,\rho\,N_1}_{\text{absorption}}=\underbrace{A_{21}N_2}_{\text{spontaneous}}+\underbrace{B_{21}\,\rho\,N_2}_{\text{stimulated}}.\] \mk{1}}
+\step{\textbf{Solve for $\rho$.} Bring the two $\rho$ terms together, take $\rho$ out, and divide:
+\calc{B_{12}\rho N_1-B_{21}\rho N_2&=A_{21}N_2\\\rho\,(B_{12}N_1-B_{21}N_2)&=A_{21}N_2\\\rho&=\frac{A_{21}N_2}{B_{12}N_1-B_{21}N_2}.}
+Divide the top and the bottom by $N_2$, and then by $B_{21}$:
+\calc{\rho&=\frac{A_{21}}{B_{12}\,(N_1/N_2)-B_{21}}\\&=\frac{A_{21}/B_{21}}{(B_{12}/B_{21})(N_1/N_2)-1}.}}
+\step{\textbf{Use Boltzmann's law.} It gives the share of atoms in each level at temperature $T$: $\dfrac{N_1}{N_2}=e^{h\nu/kT}$. So
+\[\rho(\nu)=\frac{A_{21}/B_{21}}{(B_{12}/B_{21})\,e^{h\nu/kT}-1}.\] \mk{1}}
+\step{\textbf{Compare with Planck's law} for black-body radiation:
+\[\rho(\nu)=\frac{8\pi h\nu^3/c^3}{e^{h\nu/kT}-1}.\]
+The two formulas must agree at every temperature. So the number in front of the exponential must be the same (it is 1 in Planck's law), and the tops must be the same: \mk{1}
+\keyf{\frac{B_{12}}{B_{21}}=1,\ \text{ so } B_{12}=B_{21};\qquad \frac{A_{21}}{B_{21}}=\frac{8\pi h\nu^3}{c^3}}}
+\step{\textbf{Significance.}
+\pts{\item $B_{12}=B_{21}$ means that a photon is equally likely to be absorbed by a ground-state atom as to stimulate an excited one. So the level with more atoms wins. Light is amplified only if $N_2>N_1$, which is called \textbf{population inversion}.
+\item $A_{21}/B_{21}\propto\nu^3$ means that spontaneous emission wins at high frequency. So lasers are harder to make for short wavelengths such as X-rays.} \mk{1}}
+\step{\textbf{Which is more likely in ordinary conditions?} Absorption, because normally $N_1$ is much larger than $N_2$ (Boltzmann). That is why population inversion must be created by pumping.}
+\step{\textbf{Numerical.} Convert first: $\lambda=7000$ \AA\ $=7\times10^{-7}$ m. Because $\nu/c=1/\lambda$, the second relation becomes $\dfrac AB=\dfrac{8\pi h}{\lambda^3}$. Solve for $B$:
+\calc{B&=\frac{A\lambda^3}{8\pi h}\\&=\frac{10^8\times(7\times10^{-7})^3}{8\pi\times6.626\times10^{-34}}\\&=\frac{3.43\times10^{-11}}{1.665\times10^{-32}}\\&=2.06\times10^{21}\ \text{m}^3\,\text{J}^{-1}\,\text{s}^{-2}.} \mk{2}}
+\ans{$B_{12}=B_{21}$ and $A_{21}/B_{21}=8\pi h\nu^3/c^3$; population inversion is needed because absorption and stimulated emission are equally likely per atom; $B=2.06\times10^{21}$ m$^3$J$^{-1}$s$^{-2}$.}
+\begin{traps}
+Writing Boltzmann as $N_2/N_1=e^{+h\nu/kT}$ & upper levels hold \emph{fewer} atoms: $N_2/N_1=e^{-h\nu/kT}$\\
+Using $\nu^3/c^3$ with $\lambda$ in \AA & convert to metres first; $\nu^3/c^3=1/\lambda^3$\\
+``Spontaneous emission is coherent'' & it has random phase and direction; only stimulated light is coherent
+\end{traps}
+\tip{For 4--5 marks, the two boxed relations and the sentence on population inversion carry most of the marks. Always draw the three small diagrams.}
+\end{sq}
+
+\begin{sq}{28}{Stimulated/spontaneous ratio; when spontaneous emission dominates; lifetime}
+\qtext{(a) Under what condition does spontaneous emission dominate stimulated emission? (b) Explain Einstein's $A$ coefficient and its link with the lifetime of the excited state. (c) A lamp at 1000 K emits at $5.2\times10^{14}$ Hz: find the ratio of stimulated to spontaneous emission.}
+\asked{You must find the ratio of stimulated to spontaneous emission, say when spontaneous emission wins, link $A$ with the lifetime of the excited state, and calculate the ratio for one lamp.}
+\method{$R=\dfrac{B_{21}\rho N_2}{A_{21}N_2}=\dfrac{1}{e^{h\nu/kT}-1}$.}
+\step{\textbf{The ratio.} Divide the rate of stimulated emission by the rate of spontaneous emission. The number of excited atoms $N_2$ cancels:
+\calc{R&=\frac{B_{21}\,\rho\,N_2}{A_{21}\,N_2}\\&=\frac{B_{21}}{A_{21}}\,\rho.}
+From S27, $\rho=\dfrac{A_{21}/B_{21}}{e^{h\nu/kT}-1}$. Put this in, and the coefficients cancel:
+\[R=\frac1{e^{h\nu/kT}-1}.\] \mk{1}}
+\step{\textbf{(a) Condition.} Spontaneous emission dominates when $R$ is much smaller than 1. This needs a large exponent, $h\nu\gg kT$: a high frequency (visible or ultraviolet light) or a low temperature, with no strong outside radiation. At room temperature $kT=0.026$ eV, while a visible photon has about 2 eV. So ordinary sources emit spontaneously. \mk{1}}
+\step{\textbf{(b) Meaning of $A_{21}$.} It is the probability per second that one excited atom drops by itself. If nothing else acts, the excited atoms decrease as
+\[N_2(t)=N_2(0)\,e^{-A_{21}t}.\]
+The mean lifetime is the time in which the number falls to $1/e$, so $A_{21}\tau=1$ and
+\[\tau=\frac1{A_{21}}.\]
+A metastable level has a small $A_{21}$, so its life is long, about $10^{-3}$ s. \mk{1}}
+\step{\textbf{(c) Numerical.} First find the exponent:
+\calc{\frac{h\nu}{kT}&=\frac{6.626\times10^{-34}\times5.2\times10^{14}}{1.38\times10^{-23}\times1000}\\&=\frac{3.446\times10^{-19}}{1.38\times10^{-20}}\\&=24.97.}
+Then put it into the ratio:
+\calc{R&=\frac1{e^{24.97}-1}\\&=\frac1{6.99\times10^{10}}\\&=1.43\times10^{-11}.} \mk{1}}
+\ans{$R=1/(e^{h\nu/kT}-1)$; spontaneous dominates when $h\nu\gg kT$; $\tau=1/A_{21}$; for the lamp $R\approx1.4\times10^{-11}$ (stimulated emission is negligible).}
+\begin{traps}Using $R=e^{-h\nu/kT}$ & the exact form is $1/(e^{h\nu/kT}-1)$; they agree only when $h\nu\gg kT$\\
+Mixing up $\nu$ and $\lambda$ & the question gives a frequency, so use $h\nu$ directly\end{traps}
+\end{sq}
+
+\subsection{Laser basics: population inversion, pumping, resonator}
+
+\begin{center}\figPopulation\end{center}
+
+\begin{topic}{Three things every laser needs}{}
+\textbf{1. Active medium} (atoms, ions or molecules that can be inverted: Cr$^{3+}$ in ruby, Ne in He-Ne, CO$_2$, a p-n junction). \textbf{2. Pumping} (an energy source that lifts atoms up: flash lamp, electric discharge, current). \textbf{3. Optical resonator} (two parallel mirrors, one fully and one partly reflecting) that sends the light back and forth so it is amplified many times and leaves as a narrow beam.
+\end{topic}
+
+\begin{center}\figResonator\end{center}
+\begin{center}\figThreeFour\end{center}
+
+\begin{sq}{35}{Population inversion, metastable state, three- and four-level schemes, parts and characteristics}
+\qtext{Why is population inversion necessary? Why is laser action impossible between two levels? Role of the metastable state. Explain three- and four-level pumping; why is the four-level scheme preferred and why must a three-level laser run pulsed? Main components of a laser and their roles. Characteristics of laser light and how it differs from ordinary light.}
+\asked{You must write a set of linked short answers on inversion, metastable states, pumping schemes, the parts of a laser and the properties of its light. Each is usually worth 3 to 5 marks.}
+\method{Base every answer on $B_{12}=B_{21}$ and on lifetimes.}
+\step{\textbf{Population inversion} means more atoms in the upper level than in the lower one, $N_2>N_1$. Since $B_{12}=B_{21}$, each atom is equally likely to absorb a photon (from below) or to copy it (from above). So light grows only if there are more atoms above than below. In thermal equilibrium $N_2$ is always smaller than $N_1$ (Boltzmann), so the inversion must be forced by pumping. \mk{2}}
+\step{\textbf{Two levels are not enough.} The pumping light that lifts atoms up also stimulates them down, at the same rate per atom (same $B$). The best you can reach is $N_2=N_1$, where the medium becomes transparent. You never reach $N_2>N_1$. \mk{1}}
+\step{\textbf{Metastable state.} This is an excited level with a long lifetime ($10^{-3}$ s instead of $10^{-8}$ s), because its downward jump is ``forbidden''. Atoms pile up there, and this makes inversion possible. \mk{1}}
+\step{\textbf{Three-level scheme} (ruby):
+\pts{\item The pump lifts atoms from $E_1$ to $E_3$.
+\item They drop quickly to the metastable level $E_2$.
+\item The laser jump is $E_2\to E_1$, so the lower laser level is the crowded ground state.}
+More than half of all the atoms must be pumped up. This needs very strong pumping. The lamp cannot keep it up, and each burst uses up the inversion, so the laser runs in pulses. \mk{1}}
+\step{\textbf{Four-level scheme} (He-Ne, CO$_2$): the laser jump is $E_3\to E_2$, where $E_2$ lies above the ground level and empties quickly. Because $E_2$ is almost empty, even a few atoms in $E_3$ give inversion. Little pumping is needed and the output is continuous. That is why the four-level scheme is preferred. \mk{1}}
+\step{\textbf{Main parts of a laser:}
+\pts{\item the \emph{active medium}, whose atoms are inverted and emit the light;
+\item the \emph{pump}, which supplies the energy that lifts the atoms;
+\item the \emph{resonator} (two mirrors), which sends the light back and forth so that it is amplified many times.}}
+\step{\textbf{Characteristics of laser light:}
+\pts{\item \emph{monochromatic}: one very narrow range of wavelength;
+\item \emph{coherent}: a fixed phase over a long distance;
+\item \emph{directional}: it spreads by only about 1 milliradian;
+\item \emph{intense}: all the power falls on a tiny spot.}
+Ordinary light has many wavelengths and random phases, and it spreads in all directions. \mk{1}}
+\step{\textbf{Applications:} cutting and welding (CO$_2$), eye and skin surgery, optical-fibre communication (diode lasers), barcode readers, holography, and range finding (LIDAR). \textbf{Examples by type:} solid state: ruby and Nd:YAG; gas: He-Ne and CO$_2$; semiconductor: GaAs; dye: rhodamine 6G.}
+\ans{Inversion ($N_2>N_1$) is needed because $B_{12}=B_{21}$; two levels can at best reach $N_2=N_1$; a metastable level stores atoms; four-level schemes need far less pumping and run continuously, three-level schemes run pulsed; a laser needs an active medium, a pump and a resonator.}
+\begin{traps}
+``A metastable state is the ground state'' & it is an excited state with a long life\\
+``Three-level lasers cannot work'' & they can (ruby), but only with intense pulsed pumping
+\end{traps}
+\begin{center}\figCoherence\end{center}\tip{For ``characteristics'' write four headed lines: monochromatic, coherent, directional, intense. Add one number to each, for example a divergence of about 1 milliradian.}
+\end{sq}
+
+\begin{sq}{69}{Short laser questions: active medium, coherence length, gain, line width}
+\qtext{(1) What is the active medium? (2) What is coherence length? (3) Using the uncertainty principle show emitted radiation is never purely monochromatic, and that stimulated emission has smaller bandwidth. (4) Neglecting spontaneous emission, derive the gain factor for light passing through a medium.}
+\asked{You must give two short definitions, explain with the uncertainty principle why light is never of exactly one wavelength, and derive how light grows in a laser medium.}
+\method{Definitions first. For part (4), look at one thin slice $dx$ and count the photons gained and lost in it.}
+\step{\textbf{(1) Active medium.} It is the material whose atoms are inverted and emit the laser light. Examples: Cr$^{3+}$ ions in ruby, neon atoms in He-Ne, CO$_2$ molecules, and the junction of a laser diode.}
+\step{\textbf{(2) Coherence length} $L_c$ is the distance over which the wave keeps a fixed phase. If $\Delta\nu$ is the spread of frequency, the phase stays fixed for a time $\tau_c=1/\Delta\nu$, so
+\[L_c=c\,\tau_c=\frac{c}{\Delta\nu}.\]
+Example with $\Delta\nu=10^9$ Hz:
+\calc{L_c&=\frac{3\times10^8}{10^9}\\&=0.3\ \text{m}.}
+An ordinary lamp gives only micrometres.}
+\step{\textbf{(3) Why emitted light has a width.} An excited level lives only for a time $\Delta t\approx\tau$. The uncertainty principle then makes its energy uncertain by $\Delta E\approx\hbar/\tau$. The frequency is energy divided by $h$:
+\calc{\Delta\nu&=\frac{\Delta E}{h}\\&\approx\frac{\hbar}{h\,\tau}\\&=\frac1{2\pi\tau}.}
+Since $\tau$ is finite, $\Delta\nu$ is never zero. So light is never perfectly monochromatic.
+
+\textbf{Why stimulated emission is narrower.} Each new photon copies the one before it, so the wave train is very long (a large $\Delta t$ and a small $\Delta E$). The resonator also keeps only the frequencies that fit between its mirrors. \mk{2}}
+\step{\textbf{(4) Photons gained in a thin slice $dx$.} Light of intensity $I$ has the energy density $\rho=I/c$. In each cubic metre and each second,
+\calc{\text{photons added}&=B_{21}\,\rho\,N_2\\\text{photons absorbed}&=B_{12}\,\rho\,N_1\\\text{net gain}&=(N_2-N_1)B_{21}\,\rho\w{because $B_{12}=B_{21}$}\\&=(N_2-N_1)B_{21}\,\frac Ic.}
+Each photon carries the energy $h\nu$, so the intensity grows at the rate
+\[\frac{dI}{dx}=\frac{(N_2-N_1)B_{21}h\nu}{c}\,I=\gamma I.\] \mk{2}}
+\step{\textbf{(4) Add up all the slices.} Bring $I$ to one side and integrate:
+\calc{\frac{dI}{I}&=\gamma\,dx\\\ln\frac{I}{I_0}&=\gamma x\\I(x)&=I_0\,e^{\gamma x}.}
+The \textbf{gain coefficient} is $\gamma=(N_2-N_1)B_{21}h\nu/c$. If $N_2>N_1$ it is positive and the light grows. If $N_2<N_1$ it is negative and the light is absorbed. \mk{1}}
+\ans{$L_c=c/\Delta\nu$;\ $\Delta\nu\approx1/(2\pi\tau)$;\ $I=I_0e^{\gamma x}$ with $\gamma=(N_2-N_1)B_{21}h\nu/c$, positive only with population inversion.}
+\end{sq}
+
+\subsection{He-Ne laser}
+
+\begin{center}\figHeNeSetup\end{center}
+\begin{center}\figHeNeLevels\end{center}
+
+\begin{sq}{32}{He-Ne laser: construction, working, role of helium}
+\qtext{Explain the principle, construction and working of the He-Ne laser with its energy level diagram. Mark the metastable levels. Why are two gases used and what is the role of helium? Why is He:Ne about 10:1? Advantages over the ruby laser; applications.}
+\asked{You must describe the construction and working of the He-Ne laser with a labelled energy level diagram, and explain why helium is needed. This is usually a 5 to 7 mark answer.}
+\method{Tell the story in order: construction, excitation of helium, transfer of energy to neon, the laser lines, and the emptying of the lower levels.}
+\step{\textbf{Construction.}
+\pts{\item A narrow glass discharge tube, about 50 cm long and a few mm wide, holds helium and neon in the ratio of about 10:1 at a pressure of about 1 mm of mercury.
+\item Electrodes connected to a 1--2 kV DC supply keep a glow discharge going.
+\item Two mirrors at the ends form the resonator. One reflects fully, the other about 99\%.
+\item Brewster windows (tilted end plates) make the output polarised.} \mk{1}}
+\step{\textbf{Pumping.} Electrons in the discharge hit helium atoms and lift them to two metastable levels: $2^3S$ (19.82 eV) and $2^1S$ (20.61 eV). \mk{1}}
+\step{\textbf{Transfer to neon.} These helium levels almost match the neon levels 2s (19.78 eV) and 3s (20.66 eV). When an excited helium atom hits a neon atom in its ground state, the energy passes to neon and helium returns to its ground state. This is called resonant transfer. The 2s and 3s levels of neon fill up, while the 2p and 3p levels below them are nearly empty: there is a population inversion. \mk{1}}
+\step{\textbf{Laser lines.}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule Jump in neon & Wavelength & Region\\\midrule
+3s $\to$ 2p & \textbf{632.8 nm} & visible red, the usual line\\3s $\to$ 3p & 3.39 $\mu$m & infrared\\2s $\to$ 2p & 1.15 $\mu$m & infrared\\\bottomrule\end{tabular}\end{center}
+The mirrors are made to reflect only 632.8 nm, so the infrared lines do not build up. \mk{1}}
+\step{\textbf{Emptying the lower levels.} Atoms in 2p fall quickly to 1s by spontaneous emission. Atoms in 1s return to the ground state by hitting the wall of the tube. That is why the tube is narrow. In a wide tube atoms reach the wall less often, so 1s stays full, 2p cannot empty, and the inversion is lost. The He-Ne laser is a four-level laser, so it runs continuously. \mk{1}}
+\step{\textbf{Why two gases are used.} The discharge excites neon poorly when neon is alone. Helium absorbs the energy of the discharge well and hands it to exactly the upper laser levels of neon. Neon is the lasing atom; helium is the pump helper. There are about ten helium atoms for each neon atom so that these collisions happen often.}
+\step{\textbf{Advantages over the ruby laser:} the beam is continuous (not pulsed), more monochromatic and more directional, and no flash lamp or strong cooling is needed. \textbf{Uses:} barcode scanners, alignment and surveying, holography, and laboratory interferometry.}
+\ans{He atoms are excited by the discharge and pass energy to Ne (3s, 2s) by collisions; Ne lases 3s$\to$2p at 632.8 nm; 2p empties by spontaneous decay and 1s by wall collisions; continuous four-level laser.}
+\begin{traps}
+``Helium produces the laser light'' & neon does; helium only pumps it\\
+Drawing 632.8 nm from 2s & it comes from 3s to 2p\\
+Calling it a three-level laser & it is four-level (lower level 2p is above ground)
+\end{traps}
+\tip{Draw the two-column level diagram (He left, Ne right) with the dashed transfer arrows. It is the single most valuable diagram in this unit.}
+\end{sq}
+
+\subsection{CO$_2$ laser}
+
+\begin{center}\figCOtwoModes\qquad\figCOtwoLevels\end{center}
+\begin{center}\figCOtwoSetup\end{center}
+
+\begin{sq}{33}{CO$_2$ laser: modes, energy levels, role of N$_2$ and He}
+\qtext{With vibrational modes and the energy level diagram, explain the construction and working of the CO$_2$ laser. What are the roles of nitrogen, helium (and water vapour)? Why does it emit infrared while He-Ne emits visible light? Applications.}
+\asked{You must describe the vibrations of the CO$_2$ molecule, draw its energy levels, explain how the laser works and give the role of each gas. The marks are usually modes (2), diagram (2), working (2) and role of gases (1).}
+\method{Tell the story in order: the three modes, the levels, nitrogen pumping the level $(001)$, the 10.6 $\mu$m line, and helium emptying the lower levels.}
+\step{\textbf{Modes of vibration} of the straight O=C=O molecule (figure):
+\pts{\item \emph{symmetric stretch}, $(100)$: both oxygen atoms move out and in together;
+\item \emph{bending}, $(010)$: the molecule bends out of its straight line;
+\item \emph{asymmetric stretch}, $(001)$: one bond gets shorter while the other gets longer.}
+A level is written $(v_1v_2v_3)$: the number of energy quanta in each of these three modes. \mk{2}}
+\step{\textbf{Construction.} A water-cooled tube carries a flowing mixture of CO$_2$, N$_2$ and He (about 1:2:3) with a DC discharge. The mirrors are gold-coated and the window is ZnSe or NaCl, because glass absorbs infrared light. \mk{1}}
+\step{\textbf{Pumping.} The discharge lifts N$_2$ molecules to their first vibrational level, $v=1$. This level lives long and has almost the same energy as the CO$_2$ level $(001)$. Collisions hand the energy to CO$_2$. The level $(001)$ fills up, and this gives inversion. \mk{1}}
+\step{\textbf{Laser lines.}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule Jump in CO$_2$ & Wavelength & Region\\\midrule
+$(001)\to(100)$ & \textbf{10.6 $\mu$m} & infrared, the strong line\\$(001)\to(020)$ & 9.6 $\mu$m & infrared\\\bottomrule\end{tabular}\end{center} \mk{1}}
+\step{\textbf{Emptying the lower levels.} Molecules in $(100)$ and $(020)$ relax to $(010)$ and then to the ground level, mainly by hitting helium atoms. Helium also carries heat to the walls. Water vapour (or H$_2$) helps to empty the lower levels and turns CO back into CO$_2$. The laser is four-level, continuous and powerful, with an efficiency of up to about 30\%. \mk{1}}
+\step{\textbf{Why infrared, while He-Ne is visible?} The CO$_2$ jumps are between \emph{vibrational} levels of a molecule, only about 0.117 eV apart. With $hc=1240$ eV\,nm,
+\calc{\lambda&=\frac{hc}{E}\\&=\frac{1240\ \text{eV\,nm}}{0.117\ \text{eV}}\\&=10\,600\ \text{nm}=10.6\ \mu\text{m}.}
+He-Ne uses \emph{electronic} levels of an atom, about 1.96 eV apart:
+\calc{\lambda&=\frac{1240\ \text{eV\,nm}}{1.96\ \text{eV}}\\&=633\ \text{nm}\w{visible red}.} \mk{1}}
+\step{\textbf{Uses:} cutting, welding and drilling metals; surgery (water in tissue absorbs 10.6 $\mu$m strongly); LIDAR; material processing.}
+\ans{N$_2$ ($v=1$) excited by the discharge transfers energy to CO$_2$ $(001)$; lasing $(001)\to(100)$ at 10.6 $\mu$m and $(001)\to(020)$ at 9.6 $\mu$m; He empties the lower levels and cools the gas; infrared because vibrational gaps are small (about 0.1 eV).}
+\begin{traps}
+``CO$_2$ is excited directly'' & mostly via N$_2$, which stores energy efficiently\\
+Using glass windows & glass absorbs 10.6 $\mu$m
+\end{traps}
+\tip{Water vapour (asked once) helps to empty the lower level $(010)$. Give one line per gas: N$_2$ pumps, He empties and cools, H$_2$O helps to empty.}
+\end{sq}
+
+\subsection{Ruby laser}
+
+\begin{center}\figRubySetup\end{center}
+\begin{center}\figRubyLevels\end{center}
+
+\begin{sq}{34}{Ruby laser: principle, working, pulsed output}
+\qtext{Describe the principle, construction, working and energy level diagram of the ruby laser. Why does it give pulsed output (not continuous)? What is the host material, the lifetime of the metastable state, and why are spikes seen?}
+\asked{You must describe how the ruby laser is built, explain its three-level working with a diagram, and give the reason for its pulses.}
+\method{Use the three-level scheme of the Cr$^{3+}$ ions that sit inside the Al$_2$O$_3$ crystal.}
+\step{\textbf{Construction.}
+\pts{\item A rod of ruby: the host crystal is Al$_2$O$_3$ with about 0.05\% Cr$^{3+}$ ions. The Cr$^{3+}$ ions do the lasing.
+\item The ends are polished flat and silvered, one fully and one partly, so they act as the two mirrors.
+\item A helical xenon flash tube surrounds the rod, and a bank of capacitors fires it.} \mk{1}}
+\step{\textbf{Pumping.} The flash (green light near 5500 \AA\ and blue light near 4200 \AA) lifts Cr$^{3+}$ ions from the ground level $^4A_2$ to two broad bands, $^4F_2$ and $^4F_1$. \mk{1}}
+\step{\textbf{Metastable level.} The ions drop quickly (in about $10^{-8}$ s), without giving light, to the level $^2E$. The lifetime of this level is about 3 ms, so ions pile up there. \mk{1}}
+\step{\textbf{Laser action.} When more than half the ions are in $^2E$, one spontaneous photon starts stimulated emission $^2E\to{}^4A_2$. This is red light of wavelength \textbf{6943 \AA}. It builds up between the mirrors and leaves through the partly silvered end. \mk{1}}
+\step{\textbf{Why the output is pulsed.} The lower laser level is the ground state, so inversion needs a very strong pump, and a flash provides it only for a moment. Stimulated emission then empties $^2E$ faster than the lamp refills it. Lasing stops, the level refills, and lasing starts again. The output is a train of short \emph{spikes} within each flash. The lamp must also cool between flashes. \mk{1}}
+\step{\textbf{Energy gap between the metastable and the ground level:}
+\calc{E&=\frac{hc}{\lambda}\\&=\frac{6.626\times10^{-34}\times3\times10^8}{6943\times10^{-10}}\\&=2.86\times10^{-19}\ \text{J}.}
+Divide by $1.6\times10^{-19}$ to change joules into electron-volts: $E=1.79$ eV.}
+\ans{Cr$^{3+}$ in Al$_2$O$_3$; pumped by a xenon flash; three-level; lasing $^2E\to{}^4A_2$ at 6943 \AA\ (1.79 eV); output is pulsed with spikes because the ground state is the lower level.}
+\begin{traps}
+``Ruby gives a continuous beam'' & it is pulsed (three-level)\\
+``Al$_2$O$_3$ lases'' & the Cr$^{3+}$ ions lase; Al$_2$O$_3$ is only the host
+\end{traps}
+\tip{For ``why pulsed?'' name all three reasons: the lower level is the ground state, the pump is a flash, and lasing empties the upper level faster than it fills.}
+\end{sq}
+
+\subsection{Semiconductor (diode) laser}
+
+\begin{center}\figDiodeLaser\qquad\figDiodeBands\end{center}
+
+\begin{sq}{36}{Semiconductor laser and how it differs from an ordinary diode}
+\qtext{Discuss the p-n junction and explain the working of a semiconductor laser. How does a laser diode differ from an ordinary p-n junction diode used in rectifiers? Which semiconductor materials are used? Give two examples.}
+\asked{You must explain how a p-n junction can give laser light, compare it with an ordinary diode, and name suitable materials.}
+\method{Describe a heavily doped, forward-biased junction in a direct-gap material, with polished end faces as mirrors. Then draw a comparison table.}
+\step{\textbf{Structure.} The device is a p-n junction of GaAs with both sides very heavily doped. The two end faces are cleaved (split along a crystal plane) so that they act as mirrors. The side faces are rough, so light leaves only from the ends. \mk{1}}
+\step{\textbf{Working.} A forward current pushes electrons into the junction from the n side and holes from the p side. In the thin active region there are then many electrons in the conduction band directly above holes in the valence band. This is the population inversion. \mk{1}}
+\step{\textbf{Laser light.} Electrons drop into holes and emit photons of energy $h\nu\approx E_g$, the band gap. Above a \textbf{threshold current} stimulated emission wins. The light bounces between the cleaved faces and leaves as coherent laser light (about 870 nm for GaAs). \mk{1}}
+\step{\textbf{Material.} It must have a \textbf{direct band gap}. This means that in the $E$--$k$ diagram the bottom of the conduction band sits right above the top of the valence band. An electron can then drop and emit a photon without needing a push from the lattice. Examples: GaAs, GaAlAs, InGaAsP and GaN. Silicon and germanium have indirect gaps and give mostly heat, not light. \mk{1}}
+\textbf{Comparison with an ordinary diode:}
+\begin{center}\small\begin{tabular}{@{}p{0.27\linewidth}p{0.32\linewidth}p{0.32\linewidth}@{}}\toprule
+Feature & Ordinary p-n diode & Laser diode\\\midrule
+Material & Si (indirect gap) & GaAs etc.\ (direct gap)\\
+Doping & moderate & very heavy (degenerate)\\
+Mirrors & none & cleaved, polished end faces\\
+Output & no useful light; rectifies current & coherent, monochromatic light above threshold\\
+Use & rectifiers, circuits & fibre communication, CD/DVD, pointers\\\bottomrule\end{tabular}\end{center}
+\ans{Forward-biased, heavily doped direct-gap junction gives inversion in the active region; cleaved faces form the cavity; output $h\nu\approx E_g$ above threshold current; materials GaAs, InGaAsP (direct gap).}
+\begin{traps}``Any p-n junction gives laser light'' & it needs a direct gap, heavy doping, a current above threshold and mirror faces\end{traps}
+\end{sq}
+
+\subsection{Laser numericals}
+
+\begin{sq}{29}{Number of photons emitted per second}
+\qtext{A He-Ne laser emits $\lambda=6328$ \AA. How many photons per second does a 1 mW laser emit? (Also: why does a wider tube reduce efficiency? See S32, step 5.)}
+\asked{You must find how many photons leave the laser each second.}
+\method{The power is the energy emitted per second. Divide it by the energy of one photon: $N=P/E$ with $E=hc/\lambda$.}
+\step{\textbf{Energy of one photon.} Convert the wavelength first: $6328$ \AA\ $=6328\times10^{-10}$ m.
+\calc{E&=\frac{hc}\lambda\\&=\frac{6.626\times10^{-34}\times3\times10^8}{6328\times10^{-10}}\\&=\frac{1.988\times10^{-25}}{6.328\times10^{-7}}\\&=3.14\times10^{-19}\ \text{J}.} \mk{2}}
+\step{\textbf{Number per second.} The power is $1$ mW $=10^{-3}$ joule every second:
+\calc{N&=\frac PE\\&=\frac{10^{-3}}{3.14\times10^{-19}}\\&=3.18\times10^{15}\ \text{photons per second}.} \mk{2}}
+\step{\textbf{Why a wider tube is less efficient.} Neon atoms must hit the wall to leave the 1s level. In a wide tube they reach the wall less often, so the lower laser level stays full. (See step 5 of S32.)}
+\ans{$N\approx3.18\times10^{15}$ photons per second.}
+\begin{traps}
+Leaving \AA\ unconverted & $1\ \text{\AA}=10^{-10}$ m\\
+Using 1 W for 1 mW & $1$ mW $=10^{-3}$ W
+\end{traps}
+\end{sq}
+
+\begin{sq}{30}{Energy gap from wavelength}
+\qtext{(a) For a laser of 8000 \AA, what type and value of band gap should the semiconductor have? (b) A band gap is 0.8 eV: what wavelength is emitted? (c) Gap between the metastable and ground state of ruby; 3- or 4-level; pulsed or continuous?}
+\asked{You must change a wavelength into a band gap, change a band gap into a wavelength, and describe the ruby laser gap.}
+\method{One photon carries the gap energy, so $E_g=hc/\lambda$. Divide joules by $1.6\times10^{-19}$ to get electron-volts. Quick check: $E_g(\text{eV})\approx12400/\lambda(\text{\AA})$.}
+\step{\textbf{(a) Band gap from the wavelength:}
+\calc{E_g&=\frac{hc}{\lambda}\\&=\frac{6.626\times10^{-34}\times3\times10^8}{8000\times10^{-10}}\\&=2.485\times10^{-19}\ \text{J}\\&=\frac{2.485\times10^{-19}}{1.6\times10^{-19}}\ \text{eV}\\&=1.55\ \text{eV}.}
+The gap must be \textbf{direct}, so that electrons emit light when they drop. An example is GaAlAs. \mk{2}}
+\step{\textbf{(b) Wavelength from the band gap.} Change the gap to joules first: $0.8\times1.6\times10^{-19}=1.28\times10^{-19}$ J.
+\calc{\lambda&=\frac{hc}{E_g}\\&=\frac{6.626\times10^{-34}\times3\times10^8}{1.28\times10^{-19}}\\&=1.55\times10^{-6}\ \text{m}=1.55\ \mu\text{m}.}
+This is infrared light, the wavelength used in long-distance fibres. \mk{2}}
+\step{\textbf{(c) Ruby.} Its wavelength is 6943 \AA:
+\calc{E&=\frac{12400}{6943}\\&=1.79\ \text{eV}.}
+Ruby is a three-level laser, and therefore it is pulsed (S34). \mk{2}}
+\ans{(a) direct gap, 1.55 eV; (b) 1.55 $\mu$m; (c) 1.79 eV, three-level, pulsed.}
+\end{sq}
+
+\begin{sq}{31}{Longitudinal modes and focused spot size}
+\qtext{(a) Number of longitudinal modes in a 100 cm resonator at 6328 \AA. (b) A 1 mm diameter beam of 632 nm is focused by a lens of focal length 2.5 mm: spot size and the smallest possible spot.}
+\asked{You must count how many half-waves fit between the laser mirrors, and find how small a laser beam can be focused.}
+\method{The light between the mirrors is a standing wave, so $L=n\lambda/2$. A focused laser beam has the radius $w_0\approx\lambda f/(\pi w)$, where $w$ is the beam radius at the lens and $f$ is the focal length.}
+\step{\textbf{(a)} A standing wave fits between the mirrors when the length is a whole number of half-waves, $L=n\lambda/2$. Solve for $n$:
+\calc{n&=\frac{2L}{\lambda}\\&=\frac{2\times1}{6328\times10^{-10}}\\&=3.16\times10^6.}
+Strictly this $n$ is the number of half-waves in the resonator (the mode number); the question calls it the number of modes. \mk{1}}
+\step{\textbf{(b) Focused spot.} The beam radius is half of 1 mm, so $w=0.5\times10^{-3}$ m:
+\calc{w_0&=\frac{\lambda f}{\pi w}\\&=\frac{632\times10^{-9}\times2.5\times10^{-3}}{\pi\times0.5\times10^{-3}}\\&=\frac{1.58\times10^{-9}}{1.571\times10^{-3}}\\&=1.0\times10^{-6}\ \text{m}=1.0\ \mu\text{m}.}
+So the spot diameter is about $2\ \mu$m. \mk{1}}
+\step{\textbf{Another formula in some books.} For a beam cut off by a round lens the Airy formula gives the spot diameter
+\calc{\frac{2.44\,\lambda f}{D}&=\frac{2.44\times632\times10^{-9}\times2.5\times10^{-3}}{10^{-3}}\\&=3.9\times10^{-6}\ \text{m}=3.9\ \mu\text{m}.}
+State which formula you use. \textbf{Smallest possible spot:} light cannot be focused much smaller than its own wavelength, so the limit is about $0.6\ \mu$m.}
+\ans{(a) about $3.16\times10^6$ modes; (b) spot radius about 1 $\mu$m (diameter about 2 $\mu$m); minimum of the order of $\lambda$.}
+\begin{traps}Using $L=n\lambda$ & a standing wave needs a whole number of \emph{half} waves: $L=n\lambda/2$\\
+Forgetting the paper's value & the unit test prints 6323 \AA; that gives $3.163\times10^6$, the same answer to three figures\end{traps}
+\end{sq}
+
+\mem{Unit 2 in five lines: $B_{12}=B_{21}$ so inversion is needed; $A/B=8\pi h\nu^3/c^3$; He-Ne $=$ He pumps Ne, 632.8 nm, continuous; CO$_2$ $=$ N$_2$ pumps (001), 10.6 $\mu$m; ruby $=$ three-level, 6943 \AA, pulsed; diode $=$ direct gap, heavily doped, cleaved mirrors.}

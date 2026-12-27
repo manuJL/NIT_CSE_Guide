@@ -1,0 +1,24 @@
+\begin{pyq}{L20}{Transforms of integrals: $\int_0^t te^{-t}\cos t\dd t$ and $\int_0^t\frac{\sin t}t\dd t$}{End 2026 Q4, 5 marks}
+\question{Find (i) $\Lap\Big\{\displaystyle\int_0^t te^{-t}\cos t\dd t\Big\}$; \ (ii) $\Lap\Big\{\displaystyle\int_0^t\frac{\sin t}{t}\dd t\Big\}$.}
+
+\what{two transforms of running integrals.}
+
+\method{$\Lap\Big\{\int_0^tg(u)\dd u\Big\}=\dfrac{G(s)}{s}$. Find $G$ by multiplication by $t$ and shifting (i), and by division by $t$ (ii).}
+
+\step{(i) $\Lap\{t\cos t\}=\dfrac{s^2-1}{(s^2+1)^2}$ (L13 with $a=1$). Shift $s\to s+1$ for $e^{-t}$:
+\[\Lap\{te^{-t}\cos t\}=\frac{(s+1)^2-1}{\big((s+1)^2+1\big)^2}=\frac{s^2+2s}{(s^2+2s+2)^2}=\frac{s(s+2)}{(s^2+2s+2)^2}. \]\mk{1.5 marks}}
+
+\step{Divide by $s$: the factor $s$ cancels, giving $\dfrac{s+2}{(s^2+2s+2)^2}$. \mk{1 mark}}
+
+\step{(ii) $\Lap\Big\{\dfrac{\sin t}t\Big\}=\displaystyle\int_s^\infty\frac{\dd u}{u^2+1}=\frac\pi2-\tan^{-1}s=\cot^{-1}s$. \mk{1.5 marks}}
+
+\step{Divide by $s$. \mk{1 mark}}
+
+\ans{(i) $\dfrac{s+2}{(s^2+2s+2)^2}$; \quad (ii) $\dfrac1s\cot^{-1}s$.}
+\verify{SymPy: both transforms agree ($\cot^{-1}s=\tan^{-1}\frac1s$).}
+\traps{
+Not cancelling the $s$ in (i) & $\frac{s(s+2)}{s(\dots)^2}$ simplifies; leaving it is untidy, not wrong.\\
+Writing $\tan^{-1}s$ in (ii) & Integrating from $s$ to $\infty$ gives $\frac\pi2-\tan^{-1}s$.\\
+}
+\tip{order of operations: inside first ($t$, then $e^{-t}$), the $\int_0^t$ last.}
+\end{pyq}

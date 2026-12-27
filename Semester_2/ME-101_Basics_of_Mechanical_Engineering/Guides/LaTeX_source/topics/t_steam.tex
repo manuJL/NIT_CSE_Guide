@@ -1,0 +1,238 @@
+% ===================== CONCEPT: Steam =====================
+\section{Steam: formation, properties and steam tables}\label{sec:steam}
+\idea{Heat water at constant pressure. First it gets hotter, then it boils at a \emph{constant} temperature while turning into steam, and finally the steam itself gets hotter. The \textbf{dryness fraction} $x$ tells how far the boiling has gone: $x=0$ is all water, $x=1$ is all steam.}
+\life{An open pan of water on the gas stays at about $100^\circ$C however high the flame is, until the last drop has gone. The extra flame only makes it boil faster. In a pressure cooker the pressure is higher, so the water boils at about $120^\circ$C and food cooks faster.}
+
+\subsection{Formation of steam at constant pressure}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\foreach \i/\w/\s/\p/\t in {0/0.5/0/0.6/{1. cold water\\(subcooled)},1/0.55/0/0.65/{2. saturated water\\$x=0$},2/0.35/1/1.3/{3. wet steam\\$0<x<1$},3/0/2/2.0/{4. dry saturated\\steam, $x=1$},4/0/3/2.5/{5. superheated\\steam}}{
+\begin{scope}[xshift=\i*3.1cm]
+\ifnum\s>0 \fill[red!\the\numexpr6*\s\relax] (0.02,\w) rectangle (1.48,\p); \fi
+\fill[blue!25] (0.02,0.02) rectangle (1.48,\w);
+\draw[thick] (0,2.9) -- (0,0) -- (1.5,0) -- (1.5,2.9); \fill[gray!60,draw=black] (0.02,\p) rectangle (1.48,\p+0.14);
+\draw[load] (0.75,\p+0.6) -- (0.75,\p+0.15);
+\node[align=center] at (0.75,-0.45) {\t};
+\draw[-{Latex},orange!80!black,thick] (0.75,-1.3) -- (0.75,-0.8);
+\end{scope}}
+\node[orange!80!black] at (6.9,-1.65) {heat supplied at constant pressure (the same load on the piston)};
+\end{tikzpicture}
+\end{center}
+The same story as a graph of temperature against enthalpy (heat supplied per kg), for a pressure of 1 bar:
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[->] (0,0) -- (12.4,0) node[below left] {enthalpy $h$ (kJ/kg)}; \draw[->] (0,0) -- (0,4.2) node[left] {$T$};
+\draw[very thick,blue!60!black] (0,0.3) -- (1.8,2.1); \draw[very thick,mainc] (1.8,2.1) -- (9.4,2.1); \draw[very thick,red!70!black] (9.4,2.1) -- (11.2,3.9);
+\fill (1.8,2.1) circle (2pt) (9.4,2.1) circle (2pt);
+\draw[dashed] (0,2.1) node[left] {$T_s = 99.6^\circ$C} -- (1.8,2.1);
+\draw[dashed] (1.8,0) -- (1.8,2.1) (9.4,0) -- (9.4,2.1);
+\node[above right] at (1.7,2.15) {saturated water}; \node[above left] at (9.4,2.15) {dry saturated steam};
+\node[below,mainc] at (5.6,2.05) {wet steam, temperature constant}; \node[red!70!black,left] at (10.9,3.8) {superheated steam};
+\draw[dim] (0,-0.75) -- (1.8,-0.75) node[midway,below] {$h_f=417$}; \draw[dashed] (1.8,0) -- (1.8,-0.75); \draw[dim] (1.8,0.6) -- (9.4,0.6) node[midway,above] {latent heat $h_{fg}=2258$}; \draw[dim] (9.4,0.6) -- (11.2,0.6) node[pos=1,right,font=\scriptsize\sffamily] {$c_{ps}(T_{sup}-T_s)$};
+\end{tikzpicture}
+\end{center}
+
+\subsection{What pressure does: the critical point}
+At a higher pressure water boils at a higher temperature, and it needs \emph{less} latent heat. At the \textbf{critical pressure} (about 221 bar, $374^\circ$C) the latent heat becomes zero: water changes to steam without boiling.
+\begin{center}
+\begin{minipage}{0.5\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=6.4cm,xlabel={$h$ (kJ/kg)},ylabel={$T$ ($^\circ$C)},xmin=0,xmax=3400,ymin=0,ymax=520,font=\scriptsize\sffamily,axis lines=left,clip=false,xtick={0,1000,2000,3000}]
+\addplot[thick,gray,dashed,smooth] coordinates {(121,29)(417,99.6)(763,180)(1087,250)(1408,311)(1650,347)(1827,366)(2084,374)};
+\addplot[thick,gray,dashed,smooth] coordinates {(2554,29)(2675,99.6)(2777,180)(2801,250)(2725,311)(2581,347)(2411,366)(2084,374)};
+\addplot[very thick,blue!60!black] coordinates {(20,5)(417,99.6)(2675,99.6)(3075,300)(3380,440)};
+\addplot[very thick,mainc] coordinates {(20,5)(763,180)(1087,250)(2801,250)(2960,300)(3214,400)(3380,470)};
+\addplot[very thick,red!70!black,smooth] coordinates {(40,5)(1090,248)(1630,340)(1900,367)(2084,374)(2300,379)(2560,390)(2900,430)(3150,490)};
+\fill[red!70!black] (axis cs:2084,374) circle (2pt); \node[above left] at (axis cs:2084,378) {critical point};
+\node[blue!60!black,above] at (axis cs:1500,99.6) {low pressure, 1 bar}; \node[mainc,above] at (axis cs:1900,250) {medium, 40 bar}; \node[red!70!black,left] at (axis cs:3000,475) {critical, 221 bar};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.47\linewidth}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$P$ (bar) & $T_s$ ($^\circ$C) & $h_{fg}$ & $v_g$ (m$^3$/kg)\\
+\midrule
+0.08 & 41.5 & 2402 & 18.10\\
+1 & 99.6 & 2258 & 1.694\\
+10 & 179.9 & 2014 & 0.194\\
+40 & 250.4 & 1714 & 0.050\\
+221 & 374 & 0 & 0.003\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+The grey dashed dome joins all ``boiling starts'' points (left side, saturated water line) and all ``boiling ends'' points (right side, saturated steam line). Inside the dome the steam is wet. The two lines meet at the critical point.
+\end{minipage}
+\end{center}
+
+\subsection{The vocabulary (asked in almost every paper)}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Term & Meaning and example\\
+\midrule
+Saturation temperature & temperature at which water boils at a given pressure: $99.6^\circ$C at 1 bar, $179.9^\circ$C at 10 bar\\
+Saturation pressure & pressure at which water boils at a given temperature: 1.013 bar for $100^\circ$C\\
+Boiling point / melting point & boiling: liquid to vapour ($100^\circ$C at 1 atm); melting: solid to liquid ($0^\circ$C at 1 atm). At both, temperature stays constant during the change\\
+Subcooled liquid & water below its saturation temperature. Degree of subcooling $= T_s-T$\\
+Wet steam & mixture of dry steam and fine water drops at $T_s$\\
+Dryness fraction (quality) $x$ & mass of dry steam $\div$ total mass of wet steam, $x = \tfrac{m_g}{m_g+m_f}$\\
+Wetness fraction & $1-x$, the share of water. Written in per cent it is the \emph{priming}\\
+Dry saturated steam & steam with no water, still at $T_s$; $x=1$\\
+Superheated steam & steam above $T_s$ at that pressure. Degree of superheat $= T_{sup}-T_s$\\
+Latent heat $h_{fg}$ & heat to turn 1 kg of saturated water into dry saturated steam at constant pressure and temperature: 2258 kJ/kg at 1 bar\\
+Sensible heat $h_f$ & heat to bring 1 kg of water from $0^\circ$C to $T_s$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Why superheat?} Superheated steam carries more energy per kg, can expand in a turbine without producing water drops that damage the blades, and gives a higher cycle efficiency.
+
+\subsection{Numbers first: 2 kg of wet steam at 10 bar, $x=0.9$}
+Steam table at 10 bar: $T_s=179.9^\circ$C, $v_g=0.194\unit{m^3/kg}$, $h_f=762.7$, $h_{fg}=2014.4$, $h_g=2777.1$ kJ/kg.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Working & Result\\
+\midrule
+Dry steam, water & $0.9\times2$; $0.1\times2$ & 1.8 kg; 0.2 kg\\
+Specific enthalpy & $762.7+0.9\times2014.4$ & 2575.7 kJ/kg\\
+Specific volume & $0.9\times0.194$ (water volume neglected) & 0.175 m$^3$/kg\\
+Total enthalpy of 2 kg & $2\times2575.7$ & 5151 kJ\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{The formulas}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Property (per kg) & Wet steam & Superheated steam & Dry saturated\\
+\midrule
+Enthalpy $h$ & $h_f+x\,h_{fg}$ & $h_g+c_{ps}(T_{sup}-T_s)$ & $h_g=h_f+h_{fg}$\\
+Specific volume $v$ & $(1-x)v_f+x\,v_g\approx x\,v_g$ & $v_g\tfrac{T_{sup}}{T_s}$ (kelvin) & $v_g$\\
+Internal energy $u$ & $h-100\,P\,v$ & $h-100\,P\,v$ & $h_g-100Pv_g$\\
+Entropy $s$ & $s_f+x\,s_{fg}$ & $s_g+c_{ps}\ln\tfrac{T_{sup}}{T_s}$ & $s_g$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{symtab}
+subscript $f$ & saturated water (``fluid'') & \\
+subscript $g$ & dry saturated steam (``gas'') & \\
+subscript $fg$ & the difference, $g$ minus $f$ & \\
+$c_{ps}$ & specific heat of superheated steam, about 2.1 to 2.3 & kJ/kg\,K\\
+$P$ in $100Pv$ & pressure in bar; 1 bar $=100$ kPa, so $100Pv$ is in kJ/kg & bar\\
+\end{symtab}
+
+\subsection{How to use a steam table}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Look at the \textbf{pressure table} (or temperature table) and read $T_s,h_f,h_{fg},h_g,v_g$ for the given pressure.
+\item \textbf{Decide the condition} with one comparison:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+You are given & Subcooled if & Wet if & Superheated if\\
+\midrule
+Temperature $T$ & $T<T_s$ & $T=T_s$ & $T>T_s$\\
+Enthalpy $h$ & $h<h_f$ & $h_f<h<h_g$ & $h>h_g$\\
+Specific volume $v$ & $v<v_f$ & $v_f<v<v_g$ & $v>v_g$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\item If wet, find $x=\dfrac{h-h_f}{h_{fg}}$ (or $x\approx v/v_g$). If superheated, use the superheated table or the $c_{ps}$ formula.
+\item If the pressure lies between two rows, take the value in proportion (\textbf{interpolate}). Example: $h_g$ at 11 bar is half-way between 2777.1 (10 bar) and 2783.8 (12 bar), so about 2780.5 kJ/kg.
+\end{enumerate}
+\watch{$T_s$ in $c_{ps}(T_{sup}-T_s)$ may stay in $^\circ$C because it is a difference. In $v_gT_{sup}/T_s$ and in $\ln(T_{sup}/T_s)$ you must use kelvin.}
+\textbf{Note on answers.} Different printed steam tables differ in the last digit. This book uses the IAPWS-97 values. An answer that differs by one or two units in the last place is correct.
+
+\subsection{Measuring dryness: steam calorimeters}
+A thermometer cannot tell $x=0.7$ from $x=0.95$: both are at $T_s$. So we use a calorimeter. In the \textbf{separating calorimeter} the water is thrown out and weighed. In the \textbf{throttling calorimeter} the steam is passed through a small opening; its enthalpy does not change ($h_1=h_2$), and at the low pressure it becomes superheated, so a thermometer now gives its enthalpy.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\draw[thick] (-1.6,3.2) -- (0.3,3.2) node[pos=0.1,above] {wet steam in, $P_1$};
+\draw[thick,fill=mainc!6] (0.3,1) rectangle (2.1,3.6); \fill[blue!30] (0.33,1.03) rectangle (2.07,1.7);
+\node[align=center] at (1.2,2.5) {separator:\\steam turns\\sharply, water\\drops out}; \node at (1.2,1.35) {$m_w$};
+\draw[thick] (2.1,3.2) -- (4.0,3.2) -- (4.0,2.9); \draw[thick] (3.6,2.9) -- (3.93,2.65) (4.4,2.9) -- (4.07,2.65); \node[right] at (4.4,2.75) {throttle (small hole), $h$ constant};
+\draw[thick,fill=red!6] (3.3,1) rectangle (4.7,2.6); \node[align=center] at (4.0,1.9) {superheated\\at $P_2$, $T_2$};
+\draw[thick] (4.7,2.2) -- (5.3,2.2); \node[right,align=left] at (5.3,2.1) {thermometer $T_2$ and\\pressure gauge $P_2$};
+\draw[thick] (4.0,1) -- (4.0,0.5) -- (5.6,0.5); \draw[thick,fill=gray!10] (5.6,0.1) rectangle (7.6,0.9); \node at (6.6,0.5) {condenser};
+\draw[thick] (7.6,0.5) -- (8.3,0.5) -- (8.3,0.1); \draw[thick,fill=blue!15] (7.9,-0.6) rectangle (8.7,0.1); \node[right] at (8.75,-0.25) {$m_s$ weighed};
+\node[align=center] at (1.2,0.5) {\textbf{1. Separating}}; \node[align=center] at (3.6,-0.3) {\textbf{2. Throttling}};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Calorimeter & Formula & Good for\\
+\midrule
+Bucket (barrel) & heat lost by steam = heat gained by cold water & quick, rough\\
+Separating & $x_1=\tfrac{m_s}{m_s+m_w}$ & very wet steam; not exact, some drops escape\\
+Throttling & $h_{f1}+x_2h_{fg1}=h_{g2}+c_{ps}(T_2-T_{s2})$ & nearly dry steam ($x$ above about 0.95), because the steam must become superheated\\
+Separating and throttling & $x=x_1\,x_2$ & any steam; the most accurate\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Small example.} The separator collects $m_w=0.2$ kg of water, and $m_s=1.8$ kg of steam goes on. The throttling part then gives $x_2=0.96$.
+\begin{calc}
+x_1 &= \dfrac{m_s}{m_s+m_w}\\
+x_1 &= \dfrac{1.8}{1.8+0.2} = 0.9\\
+x &= x_1\,x_2\\
+x &= 0.9\times0.96 = 0.864
+\end{calc}
+
+
+\begin{prac}{Worked example (new): throttling calorimeter}
+Steam at 10 bar is throttled to 1 bar and $110^\circ$C. Take $c_{ps}=2.1$ kJ/kg\,K. Find $x$.\par
+After throttling the steam is superheated, because $110^\circ$C is above $99.6^\circ$C. Find its enthalpy.
+\begin{calc}
+h_2 &= h_g+c_{ps}(T_{sup}-T_s)\\
+h_2 &= 2674.9+2.1\times(110-99.6)\\
+h_2 &= 2696.7\unit{kJ/kg}
+\end{calc}
+
+Before throttling the steam is wet at 10 bar. Throttling does not change the enthalpy, so put $h_1=h_2$ and solve for $x$.
+\begin{calc}
+h_1 &= 762.7+2014.4x\\
+762.7+2014.4x &= 2696.7\\
+x &= \dfrac{2696.7-762.7}{2014.4} = 0.960
+\end{calc}
+
+\textbf{Answer:} dryness fraction 0.96.
+\end{prac}
+
+\subsection{Rankine cycle: how a power station uses steam \tg{asked in older mids; not named in the current syllabus}}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\draw[thick,fill=red!8] (0,2.2) rectangle (1.8,3.3) node[midway] {Boiler}; \draw[thick,fill=mainc!10] (4,2.4) -- (5.2,2) -- (5.2,3.5) -- (4,3.1) -- cycle; \node at (4.62,2.75) {Turbine};
+\draw[thick,fill=blue!8] (3.7,0) rectangle (5.5,0.9) node[midway] {Condenser}; \draw[thick,fill=gray!10] (0.9,0.45) circle (0.45) node {Pump};
+\draw[-{Latex},thick] (1.8,2.75) -- (4,2.75) node[midway,above] {1: steam}; \draw[-{Latex},thick] (4.6,2.2) -- (4.6,0.9) node[midway,right] {2}; \draw[-{Latex},thick] (3.7,0.45) -- (1.35,0.45) node[midway,above] {3: water}; \draw[-{Latex},thick] (0.9,0.9) -- (0.9,2.2) node[midway,right] {4};
+\draw[-{Latex},thick,orange!80!black] (-0.9,2.75) -- (0,2.75) node[pos=0,above] {$q_{in}$}; \draw[-{Latex},thick,blue!60!black] (5.2,2.75) -- (6.1,2.75) node[above] {$w_t$}; \draw[-{Latex},thick,orange!80!black] (5.5,0.45) -- (6.3,0.45) node[above] {$q_{out}$}; \draw[-{Latex},thick,blue!60!black] (-0.5,0.45) -- (0.45,0.45) node[pos=0,above] {$w_p$};
+\end{scope}
+\begin{scope}[xshift=8.2cm]
+\draw[->] (0,0) -- (5.6,0) node[below] {$s$}; \draw[->] (0,0) -- (0,4) node[left] {$T$};
+\draw[thick,gray] (0.4,0.3) .. controls (1.2,1.4) and (1.8,3.0) .. (2.5,3.0) .. controls (3.2,3.0) and (4.0,1.6) .. (4.9,0.3);
+\draw[very thick,mainc] (0.75,0.8) -- (0.75,0.95) .. controls (1.0,1.4) .. (1.45,2.1) -- (3.52,2.1) .. controls (3.75,2.5) .. (3.95,3.4) -- (3.95,0.8) -- cycle;
+\node[right] at (3.95,3.4) {1}; \node[below] at (3.95,0.8) {2}; \node[below] at (0.75,0.75) {3}; \node[left] at (0.75,1.05) {4};
+\node[font=\scriptsize\sffamily] at (2.4,2.3) {boiler pressure}; \node[font=\scriptsize\sffamily] at (2.4,0.55) {condenser pressure};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Read $h_1,s_1$ at the turbine inlet. Read $h_3=h_f$ at condenser pressure.
+\item The ideal turbine is isentropic: $s_1=s_2=s_{f2}+x_2s_{fg2}$. This gives $x_2$, then $h_2=h_{f2}+x_2h_{fg2}$.
+\item Pump work $w_p=v_{f3}(P_1-P_2)$ with $P$ in kPa (only about 2 to 4 kJ/kg, so often neglected). $h_4=h_3+w_p$.
+\item $w_t=h_1-h_2$, \ $q_{in}=h_1-h_4$, \ $\eta=\dfrac{w_t-w_p}{q_{in}}$.
+\end{enumerate}
+
+\begin{traps}
+Writing $h=h_g+xh_{fg}$ for wet steam & Start from water: $h=h_f+xh_{fg}$.\\
+Using $c_p=4.18$ for superheated steam & That is water. Steam is about 2.1 to 2.3 kJ/kg\,K.\\
+Subtracting nothing for feed water at $30^\circ$C & Tables count from $0^\circ$C. Heat needed $=h-4.18\times30$.\\
+Saying temperature rises during boiling & At constant pressure it stays at $T_s$ until $x=1$.\\
+\end{traps}
+
+\begin{fullmarks}{(2--4 marks) Formation of steam on a $T$--$h$ diagram \hfill Mid Feb 2025 Q1(f), End Dec 2025 Q1}
+Draw the $T$--$h$ figure for one pressure \mk{1} and mark: (1) heating of water to $T_s$, heat $h_f$; (2) boiling at constant $T_s$, latent heat $h_{fg}$, dryness goes from 0 to 1; (3) superheating, heat $c_{ps}(T_{sup}-T_s)$. \mk{1} For ``low, medium and critical pressure'' draw three such lines: the flat part moves up and becomes shorter as pressure rises, and shrinks to a point at 221 bar, $374^\circ$C, where latent heat is zero. \mk{1} \textbf{Dryness fraction} is found with a separating, throttling or combined calorimeter, $x=x_1x_2$; name one, sketch it and write its formula. \mk{1}
+\end{fullmarks}
+\howasked{Definitions: Mid Oct 2023 (Sec.\ C) Q1, Mid Civil Q1, Mid ECE Q1, End Dec 2024 Q1, End May 2025 Q1, End May 2026 Q1. Numericals: Mid Oct 2023 (Sec.\ C) Q2, Mid Oct 2024 (Paper 2) Q6, Mid Oct 2024 (Paper 3) Q2(b), End May 2024 Q10. Steam turbine: Mid Sep 2026 Q1.}

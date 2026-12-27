@@ -1,0 +1,591 @@
+\section{Writing functions and parameter passing}
+\begin{idea}\code{def} creates a function; the names in its brackets are \textbf{parameters}; the values you pass when calling are \textbf{arguments}. \code{return} sends a value back and ends the function; a function without \code{return} gives \code{None}.\end{idea}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Kind of parameter} & \textbf{Definition} & \textbf{Call and meaning}\\
+\midrule
+positional & \code{def f(a, b)} & \code{f(1, 2)}: matched by position\\
+keyword argument & \code{def f(a, b)} & \code{f(b=2, a=1)}: matched by name, any order\\
+default value & \code{def f(a, b=10)} & \code{f(1)} uses $b = 10$\\
+variable positional & \code{def f(*args)} & \code{f(4, 5, 3)}: \code{args} is the tuple \code{(4, 5, 3)}\\
+variable keyword & \code{def f(**kw)} & \code{f(x=1)}: \code{kw} is the dict \code{\{'x': 1\}}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q13.1 What is a function and a call? Output with *args}{Must \textbullet{} BIT Mid 2022 \textbullet{} 5 marks}
+\asked{Define function and call; find the output of the BIT Mesra \code{*args} program, with reason.}
+%py title="Program (BIT Mesra Mid 2022, completed)"
+def add(*args):
+    result = 0
+    for items in args:          # args is a tuple of all arguments
+        result += items
+    return result
+
+if __name__ == '__main__':
+    result1 = add(4, 5, 3, 2)
+    print(" 1 Result: ", result1)
+    result2 = add(4, 6, 2, 7, 8, 9)
+    print(" 2 Result: ", result2)
+%end
+\step{A \textbf{function} is a named, reusable block defined with \code{def}; a \textbf{call} such as \code{add(4, 5)} jumps into it with the arguments, runs it, and comes back with the returned value.}
+\step{The \code{*} in \code{*args} collects \emph{any number} of positional arguments into one tuple.}
+\step{First call: \code{args = (4, 5, 3, 2)}, so the sum is 14. Second call: $4+6+2+7+8+9 = 36$.}
+\step{\code{print} puts one space between its items, and the string itself ends with a space, so there are two spaces before the number.}
+\ans{\code{\ 1 Result:\ \ 14} and \code{\ 2 Result:\ \ 36}.}
+\begin{traps}
+Saying \code{args} is a list & it is a tuple\\
+Missing the double space & one space is inside the string, one is added by \code{print}\\
+\end{traps}
+\tip{Draw the call as an arrow into the function and the return value as an arrow back.}
+\end{qbox}
+
+\subsection{Parameter passing: call by object reference}
+\begin{idea}Python passes the \textbf{reference} (the arrow) to the object. If the function \emph{changes} a mutable object (a list), the caller sees the change. If it \emph{re-assigns} its parameter, only the local arrow moves; the caller sees nothing.\end{idea}
+
+\begin{center}
+\begin{tikzpicture}
+\node[lbl] at (0,1.5) {\textbf{caller}}; \node[lbl] at (4.5,1.5) {\textbf{inside} \code{change(n, L)}};
+\node[var] (n) at (0,0.7) {x}; \node[var] (l) at (0,-0.4) {nums};
+\node[var] (pn) at (4.5,0.7) {n}; \node[var] (pl) at (4.5,-0.4) {L};
+\node[obj] (o5) at (2.2,1.05) {5}; \node[obj] (o6) at (6.6,1.05) {6};
+\node[obj] (ol) at (2.2,-0.4) {[1, 2, 99]};
+\draw[ptr] (n)--(o5); \draw[ptr,dashed,gray] (pn)--(o5); \draw[ptr] (pn)--(o6);
+\draw[ptr] (l)--(ol); \draw[ptr] (pl)--(ol);
+\node[lbl,align=left,anchor=west] at (7.4,0.4) {\code{n = n + 1} moves only\\the local arrow \code{n}.\\\code{L.append(99)} changes\\the one shared list.};
+\end{tikzpicture}
+\end{center}
+
+\begin{qbox}{Q13.2 Predict the output: does the function change the caller's variables?}{High \textbullet{} Syllabus U3 \textbullet{} 5 marks}
+%py title="Program" trace
+def change(n, L):
+    n = n + 1
+    L.append(99)
+    L = [0]
+    return n
+
+x = 5
+nums = [1, 2]
+y = change(x, nums)
+print(x, y, nums)
+%end
+\asked{Output, with the reason for each value.}
+\method{Draw names and arrows (the diagram above) before and after each line of the function.}
+\step{At the call, \code{n} refers to 5 and \code{L} refers to the \emph{same} list as \code{nums}.}
+\step{\code{n = n + 1} makes \code{n} refer to a new object 6; \code{x} still refers to 5 (integers are immutable).}
+\step{\code{L.append(99)} changes the shared list, so \code{nums} becomes \code{[1, 2, 99]}.}
+\step{\code{L = [0]} makes the local \code{L} point to a new list; \code{nums} is not affected.}
+\step{The function returns 6 into \code{y}.}
+\ans{\code{5 6 [1, 2, 99]}.}
+\begin{traps}
+``\code{x} becomes 6'' & re-assigning a parameter never changes the caller's variable\\
+``\code{nums} becomes \code{[0]}'' & \code{L = [0]} only re-points the local name\\
+``Python is call by value'' or ``call by reference'' & neither exactly: it is call by object reference\\
+\end{traps}
+\tip{The words to write: ``mutation is visible to the caller, re-assignment is not''.}
+\end{qbox}
+
+\begin{qbox}{Q13.3 Default arguments, keyword arguments, several return values}{High \textbullet{} Syllabus U3 \textbullet{} 3 marks}
+%py title="Program"
+def stats(a, b=2, *rest, scale=1):
+    total = (a + b + sum(rest)) * scale
+    return total, len(rest)            # returns a tuple
+
+print(stats(1))
+print(stats(1, 5, 6, 7))
+print(stats(b=3, a=1, scale=10))
+t, k = stats(1, 1, 1)
+print(t, k)
+
+def bad(item, box=[]):                 # mutable default: created ONCE
+    box.append(item)
+    return box
+print(bad(1), bad(2))
+%end
+\asked{Output of each line.}
+\step{\code{stats(1)}: $b$ takes its default 2, \code{rest} is empty: $(1 + 2) \times 1 = 3$, and \code{len(rest)} is 0, so \code{(3, 0)}.}
+\step{\code{stats(1, 5, 6, 7)}: \code{rest = (6, 7)}; $1+5+13 = 19$; \code{(19, 2)}.}
+\step{Keywords can come in any order; \code{scale} comes after \code{*rest}, so it can only be given by name: $(1+3) \times 10 = 40$.}
+\step{\code{return total, len(rest)} returns one tuple, which can be unpacked into \code{t, k}.}
+\step{The default list \code{box} is created once, when \code{def} runs, and is shared by every call: both calls return the same list \code{[1, 2]}.}
+\ans{\code{(3, 0)}, \code{(19, 2)}, \code{(40, 0)}, \code{3 1}, \code{[1, 2] [1, 2]}.}
+\begin{traps}
+\code{bad(1)} prints \code{[1]} & both results are the same list object, printed after both calls: \code{[1, 2]}\\
+\end{traps}
+\tip{Safe default for a list: \code{box=None}, then \code{if box is None: box = []}.}
+\end{qbox}
+
+\section{Scope and global variables}
+\begin{idea}Python looks a name up in four places, in this order: \textbf{L}ocal (inside the current function), \textbf{E}nclosing (an outer function), \textbf{G}lobal (the file), \textbf{B}uilt-in (\code{print}, \code{len}). Assigning to a name inside a function makes it \textbf{local}, unless you declare it \code{global}.\end{idea}
+\begin{center}
+\begin{tikzpicture}
+\draw[fill=teal!5,draw=teal] (0,0) circle (2.3); \draw[fill=teal!10,draw=teal] (0,-0.35) circle (1.7);
+\draw[fill=teal!18,draw=teal] (0,-0.65) circle (1.15); \draw[fill=tagc!35,draw=teal] (0,-0.9) circle (0.6);
+\node[lbl] at (0,1.95) {Built-in: \code{print}, \code{len}};
+\node[lbl] at (0,1.0) {Global: the file};
+\node[lbl] at (0,0.15) {Enclosing};
+\node[lbl] at (0,-0.9) {Local};
+\draw[ptr] (2.8,-0.9) node[right,lbl,align=left]{search starts here\\and moves outwards} -- (0.65,-0.9);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Local variable} & \textbf{Global variable}\\
+\midrule
+Where created & inside a function & at the top level of the file\\
+Visible in & only that function & the whole file (read anywhere)\\
+Lifetime & while the function runs & while the program runs\\
+To assign inside a function & just assign & declare \code{global name} first\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q14.1 Differentiate local and global variables; predict the output}{High \textbullet{} BIT End 2022 \textbullet{} 5 marks}
+%py title="Program" trace
+count = 10
+def show():
+    print("inside show:", count)      # only reads: the global
+def local_one():
+    count = 99                        # assignment makes a NEW local
+    print("inside local_one:", count)
+def global_one():
+    global count
+    count = count + 1                 # changes the global
+show()
+local_one()
+global_one()
+print("outside:", count)
+%end
+\asked{The difference (table above) and the output.}
+\step{\code{show} only reads \code{count}; there is no local one, so the global 10 is found.}
+\step{\code{local\_one} assigns \code{count = 99}: that creates a separate local variable; the global stays 10.}
+\step{\code{global\_one} declares \code{global count}, so \code{count + 1} updates the global to 11.}
+\ans{\code{inside show: 10}, \code{inside local\_one: 99}, \code{outside: 11}.}
+\begin{traps}
+``outside: 99'' & the 99 was a local of \code{local\_one} and vanished when it returned\\
+Removing \code{global} from \code{global\_one} & then \code{count = count + 1} raises \code{UnboundLocalError} (the local is read before it has a value)\\
+\end{traps}
+\tip{Draw the LEGB circles and put each variable in its circle.}
+\end{qbox}
+
+\section{Recursion}
+\begin{idea}A \textbf{recursive} function calls itself on a smaller problem. It needs a \textbf{base case} that stops the calls, and each call must move \emph{towards} the base case.\end{idea}
+\begin{life}Russian dolls: open a doll, find a smaller doll, and so on until the smallest solid doll (the base case).\end{life}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=0.75cm]
+\foreach \k/\t in {0/{fact(4) = 4 * fact(3)},1/{fact(3) = 3 * fact(2)},2/{fact(2) = 2 * fact(1)},3/{fact(1) = 1 \ (base case)}}
+ {\node[cell,minimum width=48mm,anchor=west] (f\k) at (\k*0.6,-\k) {\t};}
+\foreach \k/\v in {3/1,2/2,1/6,0/24}{\node[lbl,text=remc!70!black,anchor=west] at (7.6,-\k) {returns \v};}
+\draw[ptr] (-0.4,0.2) -- node[left,lbl]{calls go down} (-0.4,-3.2);
+\draw[ptr,remc!70!black] (9.7,-3.2) -- node[right,lbl]{values come back up} (9.7,0.2);
+\end{tikzpicture}
+\end{center}
+Each call gets its own frame on the \textbf{call stack} with its own \code{n}. Python stops very deep recursion (about 1000 levels) with \code{RecursionError}.
+
+\begin{qbox}{Q15.1 Recursive factorial and Fibonacci; trace the calls}{High \textbullet{} Syllabus U3 \textbullet{} 5 marks}
+%py title="Program" trace
+def fact(n):
+    if n <= 1:              # base case
+        return 1
+    return n * fact(n - 1)  # smaller problem
+print(fact(4))
+%end
+\asked{Write recursive factorial, trace \code{fact(4)}, and write recursive Fibonacci.}
+\step{Base case: $1! = 1$ (and $0! = 1$). Recursive case: $n! = n \times (n-1)!$.}
+\step{The trace shows four frames being opened ($n = 4, 3, 2, 1$), then the returns 1, 2, 6, 24 coming back up.}
+%py title="Recursive Fibonacci and sum of digits"
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+def digit_sum(n):
+    return n if n < 10 else n % 10 + digit_sum(n // 10)
+print([fib(i) for i in range(8)], digit_sum(4721))
+%end
+\step{\code{fib} has two base cases (0 and 1) and two recursive calls; it recomputes the same values many times (exponential time), so the loop version is faster.}
+\ans{\code{fact(4)} is 24; Fibonacci numbers 0, 1, 1, 2, 3, 5, 8, 13; digit sum of 4721 is 14.}
+\begin{traps}
+No base case & infinite calls until \code{RecursionError}\\
+\code{return fact(n - 1)} without multiplying by $n$ & always returns 1\\
+\end{traps}
+\tip{Draw the staircase of calls: it is the expected ``trace'' for recursion.}
+\end{qbox}
+
+\section{Functions as data: lambda, map, filter, sorted}
+\begin{idea}In Python a function is an object like a number: it can be stored in a variable, put in a list, passed to another function, and returned. \code{lambda} makes a small nameless function in one expression.\end{idea}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Tool} & \textbf{What it does} & \textbf{Example result}\\
+\midrule
+\code{lambda x: x * x} & a function of \code{x} that returns \code{x * x} & \code{(lambda x: x*x)(4)} is 16\\
+\code{map(f, seq)} & applies \code{f} to every item & \code{list(map(abs, [-1, 2]))} is \code{[1, 2]}\\
+\code{filter(f, seq)} & keeps items where \code{f} is true & \code{list(filter(None, [0, 3]))} is \code{[3]}\\
+\code{sorted(seq, key=f)} & sorts by the value \code{f(item)} & \code{sorted(["bb", "a"], key=len)} is \code{['a', 'bb']}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q16.1 Predict the output: lambda, map, filter, sorted}{Medium \textbullet{} Syllabus U3 \textbullet{} 5 marks}
+%py title="Program"
+square = lambda x: x * x
+def apply(f, v):
+    return f(v)
+nums = [3, -1, 4, -5, 2]
+print(apply(square, 7), apply(abs, -7))
+print(list(map(square, nums)))
+print(list(filter(lambda x: x > 0, nums)))
+print(sorted(nums, key=abs), sorted(nums, reverse=True))
+ops = {"add": lambda a, b: a + b, "mul": lambda a, b: a * b}
+print(ops["mul"](6, 7))
+%end
+\asked{Output of each line, with the idea of ``functions as data''.}
+\step{\code{apply} receives a function as an ordinary argument and calls it: 49 and 7.}
+\step{\code{map} squares each item: \code{[9, 1, 16, 25, 4]}. \code{map} returns a lazy object, so \code{list()} is needed to see it.}
+\step{\code{filter} keeps the positive items: \code{[3, 4, 2]}.}
+\step{\code{key=abs} sorts by size ignoring sign: \code{[-1, 2, 3, 4, -5]}; \code{reverse=True} sorts from largest.}
+\step{A dictionary can store functions; \code{ops["mul"]} is a function, and \code{(6, 7)} calls it: 42.}
+\ans{As in the output box.}
+\begin{traps}
+Printing \code{map(...)} directly & you would see \code{<map object at ...>}, not the values\\
+\code{key=abs} changes the values & it only decides the order; \code{-5} stays \code{-5}\\
+\end{traps}
+\tip{Write ``a function is a first-class object'' in the answer: that is the key phrase.}
+\end{qbox}
+
+\section{Objects and strings}
+\begin{idea}Everything in Python is an \textbf{object} with an \textbf{identity} (\code{id()}, where it lives), a \textbf{type} and a \textbf{value}. A \textbf{string} is an immutable, ordered sequence of characters.\end{idea}
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \c [count=\i from 0] in {P,Y,T,H,O,N}{
+ \node[cell] (s\i) at (\i*0.95,0) {\c};
+ \node[idx] at (\i*0.95,0.6) {\i};
+ \pgfmathtruncatemacro{\neg}{\i-6}\node[idx,text=warnc] at (\i*0.95,-0.6) {\neg};}
+\node[lbl,anchor=east] at (-0.6,0.6) {positive index};
+\node[lbl,anchor=east,text=warnc] at (-0.6,-0.6) {negative index};
+\node[lbl,anchor=east] at (-0.6,0) {\code{s =}};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Slicing, examples first} (with \code{s = "PYTHON"}):
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Expression} & \textbf{Result} & \textbf{Why}\\
+\midrule
+\code{s[0]}, \code{s[-1]} & \code{'P'}, \code{'N'} & first and last character\\
+\code{s[1:4]} & \code{'YTH'} & indexes 1, 2, 3; the stop 4 is excluded\\
+\code{s[:2]}, \code{s[2:]} & \code{'PY'}, \code{'THON'} & missing start = beginning, missing stop = end\\
+\code{s[::2]} & \code{'PTO'} & every second character\\
+\code{s[::-1]} & \code{'NOHTYP'} & step $-1$ walks backwards: the reverse\\
+\code{s[-3:]} & \code{'HON'} & the last three\\
+\code{s[4:100]} & \code{'ON'} & slices never raise an error; they stop at the end\\
+\bottomrule
+\end{tabularx}
+\end{center}
+General form \code{s[start:stop:step]}: \code{start} included, \code{stop} excluded, \code{step} the jump (negative walks backwards).
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Method} & \textbf{Meaning} & \textbf{\code{"Hello World".method}}\\
+\midrule
+\code{upper()}, \code{lower()} & new string in capitals / small letters & \code{'HELLO WORLD'}\\
+\code{split()} & list of words (split on spaces) & \code{['Hello', 'World']}\\
+\code{" ".join(list)} & glue a list of strings with the separator & \\
+\code{count("l")} & how many times & 3\\
+\code{find("o")} & first index, or $-1$ if absent & 4\\
+\code{replace("l", "L")} & new string with replacements & \code{'HeLLo WorLd'}\\
+\code{strip()} & remove spaces at both ends & \\
+\code{isdigit()}, \code{isalpha()} & test the characters & \code{False}\\
+\code{startswith("He")} & test the beginning & \code{True}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q17.1 String slicing and methods: predict the output}{Must \textbullet{} BIT Mid 2023, BIT End 2023 \textbullet{} 5 marks}
+%py title="Program"
+s = "Hello World"
+print(s[1:4], s[-5:], s[::-1], s[::3])
+print(s.upper(), s.lower(), s.split())
+print(s.count("l"), s.find("o"), s.find("z"), s.replace("l", "L"))
+print("-".join(["2027", "02", "25"]), len(s), "World" in s)
+w = s.split()
+print(w[1][0], s[0] + s[6], s * 0 == "")
+%end
+\asked{Output of each line; this is also the answer to BIT End 2023 Q2(a)(ii) ``program that uses upper, lower, split, join, count, replace and find''.}
+\step{\code{s[1:4]} is indexes 1--3: \code{ell}. \code{s[-5:]} is the last five: \code{World}. \code{s[::3]} takes indexes 0, 3, 6, 9: \code{H}, \code{l}, \code{W}, \code{l}.}
+\step{\code{count("l")} is 3 (two in Hello, one in World); \code{find("o")} is 4; \code{find("z")} is $-1$.}
+\step{\code{w[1][0]} is the first letter of the second word: \code{W}. \code{s * 0} is the empty string.}
+\ans{As in the output box.}
+\begin{traps}
+\code{s[1:4]} $=$ \code{'ello'} & the stop index 4 is not included\\
+\code{s.upper()} changes \code{s} & strings are immutable; the method returns a new string\\
+\code{find} raises an error if absent & that is \code{index()}; \code{find} returns $-1$\\
+\end{traps}
+\tip{Draw the index diagram (positive above, negative below) before any slicing question.}
+\end{qbox}
+
+\begin{qbox}{Q17.2 Palindrome string; count vowels; first n characters}{Must \textbullet{} BIT Mid 2023, BIT End 2023 \textbullet{} 5 marks}
+%py title="Answer program" input="Madam|3"
+s = input("String: ")
+t = s.lower()                       # ignore capital letters
+print("Palindrome" if t == t[::-1] else "Not a palindrome")
+vowels = 0
+for ch in t:
+    if ch in "aeiou":
+        vowels += 1
+print("Vowels:", vowels)
+n = int(input("n: "))
+print("First", n, "characters:", s[:n])
+%end
+\asked{Three short string programs.}
+\step{A palindrome reads the same backwards; \code{t[::-1]} is the reverse, so compare \code{t} with it.}
+\step{\code{lower()} first, so \code{"Madam"} is treated like \code{"madam"}.}
+\step{Count vowels with a loop and the \code{in} test; take the first $n$ characters with the slice \code{s[:n]}.}
+\ans{For \code{Madam}: palindrome, 2 vowels, first 3 characters \code{Mad}.}
+\begin{traps}
+Comparing \code{s == s[::-1]} without \code{lower()} & \code{"Madam"} would fail because \code{M} $\ne$ \code{m}\\
+\end{traps}
+\tip{Also mention the loop method (compare \code{s[i]} with \code{s[-1-i]}) if asked ``without slicing''.}
+\end{qbox}
+
+\begin{qbox}{Q17.4 Password validation}{High \textbullet{} NITKKR Mid 2025, MNITJ End 2023 \textbullet{} 5--7 marks}
+\asked{Read comma-separated passwords and print (comma-separated) those that have at least one small letter, one digit, one capital letter, one of \code{\$ \# @}, and a length of 6 to 12. Example: input \code{ABd1234@1,a F1\#,2w3E*,2We3345} gives \code{ABd1234@1}.}
+\method{Split on commas; for each password test the five rules with \code{any()} over its characters; collect the ones that pass.}
+%py title="Answer program" input="ABd1234@1,a F1#,2w3E*,2We3345"
+def valid(p):
+    return (6 <= len(p) <= 12
+            and any(c.islower() for c in p)
+            and any(c.isupper() for c in p)
+            and any(c.isdigit() for c in p)
+            and any(c in "$#@" for c in p))
+
+items = input("Passwords: ").split(",")
+good = [p for p in items if valid(p)]
+print(",".join(good))
+%end
+\step{\code{any(c.islower() for c in p)} is \code{True} if at least one character is a small letter; the same for the other rules.}
+\step{\code{a F1\#} is only 5 characters long, so it fails the length rule. \code{2w3E*} and \code{2We3345} contain none of \code{\$ \# @}.}
+\ans{\code{ABd1234@1}. For MNITJ's version (at least 8 characters, a capital, a small letter and a digit) change the length test to \code{len(p) >= 8} and drop the special-character rule.}
+\begin{traps}
+Using \code{p.isupper()} on the whole password & that asks whether \emph{all} letters are capitals\\
+\end{traps}
+\tip{Write each rule on its own line; the examiner ticks them one by one.}
+\end{qbox}
+
+\begin{qbox}{Q17.3 Identity, type and value; mutable versus immutable; is versus ==}{Medium \textbullet{} Syllabus U3 \textbullet{} 3 marks}
+%py title="Program"
+a = [1, 2]
+b = a              # same object (alias)
+c = [1, 2]         # equal value, different object
+print(a == c, a is c, a is b)
+b.append(3)
+print(a, type(a).__name__)
+s = "hi"
+t = s
+t = t + "!"        # strings are immutable: a NEW string is made
+print(s, t)
+%end
+\asked{Explain identity, type, value and mutability with the output.}
+\step{\code{==} compares values; \code{is} compares identity (same object). \code{a} and \code{c} are equal but different objects.}
+\step{\code{b = a} copies the arrow, not the list, so \code{b.append(3)} is seen through \code{a}.}
+\step{A string cannot be changed: \code{t + "!"} builds a new object for \code{t}; \code{s} is untouched.}
+\ans{\code{True False True}, \code{[1, 2, 3] list}, \code{hi hi!}.}
+\begin{traps}
+``\code{b = a} copies the list'' & it makes a second name for the same list; use \code{a.copy()} to copy\\
+\end{traps}
+\tip{Mutable: list, dict, set. Immutable: int, float, str, tuple, bool.}
+\end{qbox}
+
+\section{Files}
+\begin{idea}A file object connects your program to a file on disk. Open it with a \textbf{mode}, read or write, and close it. \code{with open(...) as f:} closes it automatically, even after an error.\end{idea}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Mode} & \textbf{Meaning} & \textbf{If the file does not exist}\\
+\midrule
+\code{"r"} & read (default) & \code{FileNotFoundError}\\
+\code{"w"} & write; \textbf{erases} old contents & creates it\\
+\code{"a"} & append at the end & creates it\\
+\code{"r+"} & read and write & error\\
+\code{"x"} & create; error if it already exists & creates it\\
+\code{"rb"}, \code{"wb"} & binary (images) & as above\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Method} & \textbf{Returns}\\
+\midrule
+\code{f.read()} & the whole file as one string\\
+\code{f.read(n)} & the next $n$ characters\\
+\code{f.readline()} & the next line, with its \code{\textbackslash n}\\
+\code{f.readlines()} & a list of all lines\\
+\code{for line in f:} & lines one by one (memory-friendly)\\
+\code{f.write(s)} & writes the string \code{s} (no automatic new line); returns the number of characters\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q18.1 Count lines, words and characters of a file}{High \textbullet{} BIT Mid 2023 \textbullet{} 5 marks}
+%py title="Answer program"
+with open("para.txt", "w") as f:            # create a sample file first
+    f.write("Python is easy.\nFiles are objects.\nBye\n")
+
+lines = words = chars = 0
+with open("para.txt", "r") as f:
+    for line in f:
+        lines += 1
+        words += len(line.split())
+        chars += len(line)                   # includes the newline
+print("Lines:", lines, "Words:", words, "Characters:", chars)
+%end
+\asked{Write a program that counts the lines, words and characters.}
+\step{Writing: mode \code{"w"} creates the file; \code{\textbackslash n} ends each line.}
+\step{Reading line by line: each line adds 1 to the line count, the number of pieces from \code{split()} to the word count, and its length to the character count.}
+\step{Characters: $16 + 19 + 4 = 39$, counting each newline as one character.}
+\ans{\code{Lines: 3 Words: 7 Characters: 39}.}
+\begin{traps}
+Forgetting to close the file & \code{with} closes it; otherwise call \code{f.close()}\\
+Opening with \code{"w"} to read & \code{"w"} erases the file first\\
+\end{traps}
+\tip{Say whether your character count includes the newlines; both answers are fine if stated.}
+\end{qbox}
+
+\begin{qbox}{Q18.2 Copy one file into another, one character at a time}{High \textbullet{} BIT End 2023 \textbullet{} 5 marks}
+%py title="Answer program"
+with open("src.txt", "w") as f:
+    f.write("abc\nxyz\n")
+
+with open("src.txt") as fin, open("dst.txt", "w") as fout:
+    while True:
+        ch = fin.read(1)          # one character
+        if ch == "":              # empty string means end of file
+            break
+        fout.write(ch)
+
+with open("dst.txt") as f:
+    print(repr(f.read()))
+%end
+\step{\code{read(1)} returns one character, and the empty string at the end of the file; that is the loop's stop signal.}
+\step{Both files are opened in one \code{with} statement, so both are closed automatically.}
+\ans{The copy contains \code{'abc\textbackslash nxyz\textbackslash n'}, identical to the source.}
+\begin{traps}
+Testing \code{ch == None} for end of file & \code{read} returns \code{""}, not \code{None}\\
+\end{traps}
+\tip{Mention \code{try}/\code{except FileNotFoundError} for a missing source file: one extra mark.}
+\end{qbox}
+
+\section{Syllabus top-up: lists, tuples and dictionaries}
+\textit{Read this only if the teacher reaches Unit 4 before the mid-semester (BIT Mesra's mids did ask it). The full treatment is in Concepts Book Unit 4 and in the End-Semester Guide.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{List} & \textbf{Tuple} & \textbf{Dictionary}\\
+\midrule
+Brackets & \code{[1, 2]} & \code{(1, 2)} & \code{\{"a": 1\}}\\
+Mutable? & yes & no & yes\\
+Access & by index & by index & by key\\
+Typical use & a changing collection & a fixed record; dictionary key & lookup by name\\
+Speed and memory & a bit slower and bigger & faster, smaller & fast lookup by key\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Advantages of a tuple over a list:} it cannot be changed by mistake, it uses less memory, it is faster to create, and it can be a dictionary key or a set member.
+
+\begin{qbox}{Q19.1 Tuple outputs from BIT Mesra}{Medium \textbullet{} BIT Mid 2023 \textbullet{} 5 marks}
+%py title="Program"
+T = ('abcd', 786, 2.23, 'john', 70.2)
+N = (123, 'john')
+print(T[1:3])
+print(T + N)
+a = (1, 2, 3, 4, 5)
+b = (1, 2, 3, 4, 6)
+if a < b:
+    print(a)
+else:
+    print(b)
+print(T[-1], T.index('john'), N * 2)
+%end
+\asked{Output of each print.}
+\step{\code{T[1:3]} takes indexes 1 and 2: \code{(786, 2.23)}.}
+\step{\code{+} joins two tuples into a new tuple of 7 items.}
+\step{Tuples compare item by item; the first difference is $5 < 6$, so \code{a < b} is true and \code{a} is printed.}
+\ans{\code{(786, 2.23)}; the 7-item tuple; \code{(1, 2, 3, 4, 5)}; \code{70.2 3 (123, 'john', 123, 'john')}.}
+\begin{traps}
+\code{print tuple[1:3]} (as printed in the paper) & that is Python 2 syntax; in Python 3 \code{print} needs brackets\\
+\end{traps}
+\tip{Tuple and list comparison is like dictionary order of words: first difference decides.}
+\end{qbox}
+
+\begin{qbox}{Q19.2 Dictionary: create, del and pop}{Medium \textbullet{} BIT Mid 2022, BIT Mid 2023 \textbullet{} 3 marks}
+%py title="Program" err
+d = {"name": "Asha", "roll": 21, "cgpa": 8.7}
+d["branch"] = "CSE"            # add a new key
+d["cgpa"] = 9.0                # change a value
+print(d)
+x = d.pop("roll")              # removes the key and RETURNS its value
+print(x, d.get("roll", "absent"))
+del d["branch"]                # removes the key, returns nothing
+print(d, len(d))
+print(d["roll"])               # the key is gone: KeyError
+%end
+\asked{How do \code{del} and \code{pop} work on dictionaries? Give an example.}
+\step{\code{pop(key)} removes the pair and returns the value (here 21), so you can still use it.}
+\step{\code{del d[key]} removes the pair and returns nothing.}
+\step{Both raise \code{KeyError} if the key is missing (\code{pop(key, default)} does not).}
+\ans{As in the output box; the last line shows the \code{KeyError} after removal.}
+\begin{traps}
+\code{d.pop()} with no key & a dictionary needs the key (unlike a list); \code{popitem()} removes the last pair\\
+\end{traps}
+\tip{\code{get(key, default)} is the safe way to read a key that may be missing.}
+\end{qbox}
+
+\begin{qbox}{Q19.3 Lists and dictionaries from other NITs' papers}{High \textbullet{} NITKKR Mid 2025, MNITJ End 2025, NITJ End 2024 \textbullet{} 3--5 marks each}
+\asked{(a) Remove duplicates from \code{[12, 24, 35, 24, 88, 120, 155, 88, 120, 155]} keeping the original order. (b) Insert 32 at the fourth position of \code{[1, 4, 23, 56, 90]}. (c) Count each vowel of a sentence in a dictionary and print the most frequent vowel. (d) \code{list\_tups\_into\_dict([('red', 3), ('blue', 2)])} should return \code{\{'red': 3, 'blue': 2\}}.}
+%py title="Answer programs"
+nums = [12, 24, 35, 24, 88, 120, 155, 88, 120, 155]
+seen, unique = set(), []
+for x in nums:
+    if x not in seen:          # first time we meet x
+        seen.add(x)
+        unique.append(x)
+print(unique)
+
+L = [1, 4, 23, 56, 90]
+L.insert(3, 32)                # fourth position = index 3
+print(L)
+
+sentence = "Education is the key"
+freq = {v: 0 for v in "aeiou"}
+for ch in sentence.lower():
+    if ch in freq:
+        freq[ch] += 1
+best = max(freq, key=freq.get)
+print(freq, "Maximum vowel:", best, f"({freq[best]} times)")
+
+def list_tups_into_dict(list_of_tups):
+    d = {}
+    for key, value in list_of_tups:
+        d[key] = value
+    return d
+print(list_tups_into_dict([('red', 3), ('blue', 2)]))
+%end
+\step{(a) A set remembers what has been seen (fast \code{in} test); the list keeps the order. \code{list(set(nums))} would lose the order.}
+\step{(b) Positions are counted from 1 in the question but indexes from 0 in Python, so the fourth position is index 3.}
+\step{(c) Lower-case the sentence first so that \code{E} counts as \code{e}; \code{max(freq, key=freq.get)} returns the key with the biggest value.}
+\step{(d) Unpacking each tuple into \code{key, value} inside the \code{for} makes the code read like the question.}
+\ans{As in the output box: \code{[12, 24, 35, 88, 120, 155]}; \code{[1, 4, 23, 32, 56, 90]}; \code{e} occurs 3 times (the paper's example says \code{'e': 4}, a misprint: ``Education'' has one e, ``the'' one and ``key'' one); \code{\{'red': 3, 'blue': 2\}}.}
+\begin{traps}
+\code{L.insert(4, 32)} for ``fourth position'' & that is the fifth position\\
+\code{list(set(nums))} for (a) & a set has no order, so the original order is lost\\
+\end{traps}
+\tip{\code{dict(list\_of\_tups)} does (d) in one call; mention it after the loop version.}
+\end{qbox}

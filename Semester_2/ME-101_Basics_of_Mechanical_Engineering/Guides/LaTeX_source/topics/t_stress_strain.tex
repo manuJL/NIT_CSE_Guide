@@ -1,0 +1,232 @@
+% ===================== CONCEPT: Stress, strain and the stress-strain curve =====================
+\section{Stress, strain and the stress--strain curve}\label{sec:stress}
+\idea{\textbf{Stress} is how hard each square millimetre of material is being pulled or pushed (force divided by area). \textbf{Strain} is how much it stretches compared with its length (a ratio, no unit). For small loads the two are proportional (Hooke's law); the constant is the material's stiffness, Young's modulus $E$.}
+
+\life{A rubber band and a steel wire of the same size, pulled with the same force, have the same stress but very different strain: rubber has a tiny $E$, steel a huge one. A thick rope can hold a heavier bucket than a thin one of the same material because the force is shared by more area.}
+
+\subsection{Numbers first}
+A steel rod of area $100\unit{mm^2}$ and length 1 m ($1000$ mm) carries 20 kN. Steel has $E = 200\unit{GPa} = 200\,000\unit{N/mm^2}$.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Working & Result\\
+\midrule
+Stress & $20\,000\N \div 100\unit{mm^2}$ & $200\unit{N/mm^2} = 200\unit{MPa}$\\
+Strain & stress $\div E = 200 \div 200\,000$ & $0.001$\\
+Elongation & strain $\times$ length $= 0.001 \times 1000$ & $1$ mm\\
+\bottomrule
+\end{tabular}
+\end{center}
+\boxedeq{\sigma = \frac{P}{A}, \qquad \varepsilon = \frac{\delta L}{L}, \qquad \sigma = E\,\varepsilon, \qquad \delta L = \frac{PL}{AE}}
+\begin{symtab}
+$P$ & axial load & N\\
+$A$ & cross-section area & mm$^2$\\
+$\sigma$ & normal stress (tensile $+$, compressive $-$) & N/mm$^2$ = MPa\\
+$\varepsilon$ & normal strain & no unit\\
+$\delta L$ & change in length & mm\\
+$E$ & Young's modulus (modulus of elasticity) & N/mm$^2$; $1\unit{GPa} = 1000\unit{MPa}$\\
+$\tau$ & shear stress, force parallel to the area: $\tau = P/A$ & N/mm$^2$\\
+\end{symtab}
+\remember{$1\unit{MPa} = 1\unit{N/mm^2} = 1\unit{MN/m^2}$. Work in newtons and millimetres and you never need a power of ten.}
+
+\textbf{Types of stress.} \textbf{Tensile}: pulls the material apart (rope). \textbf{Compressive}: squeezes it (column). \textbf{Shear}: two layers slide over each other (scissors, rivets). \textbf{Torsional} shear stress: produced by twisting a shaft. \textbf{Thermal} stress: produced when free expansion is prevented.
+
+\textbf{Hooke's law:} within the elastic (proportional) limit, stress is directly proportional to strain; $\sigma = E\varepsilon$.
+
+\subsection{The stress--strain curve of a ductile material (mild steel)}
+A specimen is pulled in a universal testing machine (tensile test) and the load and extension are recorded. Dividing by the original area and length gives the engineering stress--strain curve.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,x=1.25cm,y=1.1cm]
+% toughness shading
+\fill[orange!12] (0,0) -- (0.5,2.5) -- (0.56,2.68) -- (0.65,2.95) .. controls (0.7,2.6) .. (0.78,2.45) -- (1.6,2.5) .. controls (3.2,3.5) and (5,4.4) .. (6.2,4.5) .. controls (7.4,4.45) and (8.2,4.0) .. (8.8,3.4) -- (8.8,0) -- cycle;
+% resilience shading
+\fill[green!25] (0,0) -- (0.56,2.68) -- (0.56,0) -- cycle;
+\draw[->] (0,0) -- (10,0) node[right] {Strain $\varepsilon$};
+\draw[->] (0,0) -- (0,5.8) node[above] {Stress $\sigma$};
+\draw[very thick,blue!60!black] (0,0) -- (0.5,2.5) -- (0.56,2.68) -- (0.65,2.95) .. controls (0.7,2.6) .. (0.78,2.45) -- (1.6,2.5) .. controls (3.2,3.5) and (5,4.4) .. (6.2,4.5) .. controls (7.4,4.45) and (8.2,4.0) .. (8.8,3.4);
+\foreach \p/\n/\a in {(0.5,2.5)/A/left,(0.56,2.68)/B/left,(0.65,2.95)/C/above,(0.78,2.45)/D/below right,(6.2,4.5)/E/above,(8.8,3.4)/F/right}{\fill \p circle (1.6pt); \node[\a] at \p {\textbf{\n}};}
+\draw[dashed,gray] (8.8,3.4) -- (8.8,0);
+\node[font=\scriptsize\sffamily,align=left,anchor=west] at (1.2,1.4) {green: resilience (energy stored up to elastic limit)\\orange: toughness (energy up to fracture)};
+\draw[decorate,decoration={brace,amplitude=4pt}] (0,5.0) -- (0.6,5.0) node[midway,above=4pt,font=\scriptsize\sffamily] {elastic};
+\draw[decorate,decoration={brace,amplitude=4pt}] (0.65,5.0) -- (8.8,5.0) node[midway,above=4pt,font=\scriptsize\sffamily] {plastic region};
+\draw[decorate,decoration={brace,amplitude=3pt,mirror}] (0.65,-0.3) -- (1.6,-0.3) node[midway,below=3pt,font=\scriptsize\sffamily,align=center] {yielding};
+\draw[decorate,decoration={brace,amplitude=3pt,mirror}] (1.6,-0.3) -- (6.2,-0.3) node[midway,below=3pt,font=\scriptsize\sffamily] {strain hardening};
+\draw[decorate,decoration={brace,amplitude=3pt,mirror}] (6.2,-0.3) -- (8.8,-0.3) node[midway,below=3pt,font=\scriptsize\sffamily] {necking};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point / region & What happens\\
+\midrule
+O--A, \textbf{proportional limit} A & straight line; Hooke's law holds; slope $=E$\\
+A--B, \textbf{elastic limit} B & still elastic (the bar returns to its length when unloaded) but no longer exactly straight\\
+C, \textbf{upper yield point} & the material suddenly ``gives''; load drops\\
+D, \textbf{lower yield point} & large stretching at nearly constant stress (yielding); permanent set begins\\
+D--E, \textbf{strain hardening} & material becomes stronger as it is stretched; stress rises again\\
+E, \textbf{ultimate tensile strength} & highest stress (maximum load $\div$ original area)\\
+E--F, \textbf{necking} & a local ``waist'' forms; the load needed falls\\
+F, \textbf{fracture (breaking) point} & specimen breaks (cup-and-cone fracture for mild steel)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Ductile versus brittle}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,x=0.7cm,y=0.75cm]
+\begin{scope}
+\draw[->] (0,0) -- (9,0) node[below left] {$\varepsilon$}; \draw[->] (0,0) -- (0,5) node[left] {$\sigma$};
+\draw[very thick,blue!60!black] (0,0) -- (0.5,2.5) .. controls (0.6,2.7) .. (0.9,2.5) -- (1.5,2.55) .. controls (3,3.6) and (5,4.4) .. (6,4.4) .. controls (7,4.3) and (7.8,3.9) .. (8.3,3.3);
+\fill (8.3,3.3) circle (1.5pt);
+\node[align=center] at (4.5,-0.9) {\textbf{Ductile} (mild steel, copper, aluminium)};
+\end{scope}
+\begin{scope}[xshift=7.5cm]
+\draw[->] (0,0) -- (9,0) node[below left] {$\varepsilon$}; \draw[->] (0,0) -- (0,5) node[left] {$\sigma$};
+\draw[very thick,red!60!black] (0,0) -- (0.7,3.2) .. controls (0.9,3.9) .. (1.1,4.1);
+\fill (1.1,4.1) circle (1.5pt) node[right] {fracture};
+\node[align=center] at (4.5,-0.9) {\textbf{Brittle} (cast iron, glass, concrete)};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Feature & Ductile material & Brittle material\\
+\midrule
+Plastic deformation & large (elongation $>5\%$) & almost none ($<5\%$)\\
+Yield point & clear & none\\
+Necking & yes & no\\
+Fracture & cup-and-cone, after warning & sudden, flat, no warning\\
+Energy absorbed (toughness) & high & low\\
+Strength & similar in tension and compression & much stronger in compression\\
+Examples & mild steel, Cu, Al & cast iron, glass, ceramics\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Engineering versus true stress and strain}
+Engineering values use the \textbf{original} area and length; true values use the \textbf{actual} (current) area and length.
+\[ \sigma_{eng} = \frac{P}{A_0}, \quad \varepsilon_{eng} = \frac{L-L_0}{L_0}; \qquad \sigma_{true} = \frac{P}{A} = \sigma_{eng}(1+\varepsilon_{eng}), \quad \varepsilon_{true} = \ln\frac{L}{L_0} = \ln(1+\varepsilon_{eng}).\]
+(The conversion holds until necking, assuming the volume stays constant.)
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,x=0.85cm,y=0.85cm]
+\draw[->] (0,0) -- (9,0) node[below left] {strain}; \draw[->] (0,0) -- (0,5.6) node[left] {stress};
+\draw[very thick,blue!60!black] (0,0) -- (0.5,2.5) -- (1.5,2.55) .. controls (3,3.6) and (5,4.2) .. (6,4.25) .. controls (7,4.15) and (7.8,3.8) .. (8.3,3.2);
+\draw[very thick,red!70!black,dashed] (0.5,2.5) -- (1.5,2.6) .. controls (3,3.9) and (5,4.7) .. (6,4.95) .. controls (7,5.15) and (7.6,5.3) .. (8.0,5.4);
+\node[blue!60!black,below] at (7.3,3.6) {engineering};
+\node[red!70!black,above] at (6.4,5.0) {true};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+& Engineering & True\\
+\midrule
+Area used & original $A_0$ (constant) & instantaneous $A$ (shrinks)\\
+After the UTS & curve falls (load falls as the neck thins) & curve keeps rising until fracture\\
+Use & design and testing (easy to measure, safe) & research, metal-forming calculations\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Why engineers use engineering stress--strain} [Mid Oct 2025 (Sec. E) Q8]: (1) the original area and length are known and easy to measure, while the instantaneous area during necking is hard to measure; (2) in design, parts must stay in the elastic range where both curves are practically identical; (3) material standards and handbooks quote engineering values (yield strength, UTS), so results are comparable; (4) it is on the safe side for design.
+
+\subsection{Properties read from the curve}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Property & Meaning (where on the curve)\\
+\midrule
+Stiffness, $E$ & slope of the straight part O--A\\
+Yield strength & stress at D (or 0.2\% offset if no clear yield point)\\
+Ultimate tensile strength & highest point E\\
+Ductility & strain at fracture: \% elongation $= \frac{L_f - L_0}{L_0}\times100$; \% reduction in area $= \frac{A_0-A_f}{A_0}\times100$\\
+Resilience & area under the elastic part; energy stored and given back. Modulus of resilience $= \sigma_{el}^2/2E$\\
+Toughness & total area under the curve; energy absorbed before fracture\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Other mechanical properties: \textbf{elasticity} (returns to shape), \textbf{plasticity} (permanent deformation without breaking, e.g. clay, hot steel), \textbf{malleability} (can be beaten into sheets: gold, aluminium foil), \textbf{brittleness} (breaks without warning), \textbf{hardness} (resists scratching and indentation), \textbf{fatigue} (failure under repeated loading below the UTS), \textbf{creep} (slow permanent stretching under constant load at high temperature).
+
+\subsection{Bars of steps (several parts in series)}
+If a bar has parts of different areas carrying the same load $P$, the total elongation is the sum:
+\[ \delta L = \frac{P}{E}\left(\frac{L_1}{A_1} + \frac{L_2}{A_2} + \frac{L_3}{A_3}\right). \]
+The largest stress is in the thinnest part.
+
+\subsection{Thermal stress and strain}
+A bar heated by $\Delta T$ wants to grow by $\delta = \alpha\,\Delta T\, L$ (thermal strain $\alpha\Delta T$). If the ends are held, the bar is squeezed back and a \textbf{thermal stress} appears:
+\boxedeq{\sigma_{th} = E\,\alpha\,\Delta T \qquad\text{(fully prevented)}, \qquad \sigma = \frac{E(\alpha\Delta T L - \text{gap})}{L} \quad\text{(if a gap is allowed)}}
+Numbers: steel, $\alpha = 12\times10^{-6}/^\circ$C, heated by $40^\circ$C, ends fixed. The bar wants to grow, but the walls prevent it, so the prevented strain becomes stress.
+\begin{calc}
+\text{prevented strain} &= \alpha\,\Delta T\\
+\text{prevented strain} &= 12\times10^{-6}\times40 = 0.00048\\
+\sigma &= E\times\text{prevented strain}\\
+\sigma &= 200\,000\times0.00048 = 96\unit{MPa}\quad\text{(compression)}
+\end{calc}
+Railway tracks are laid with small gaps for this reason.
+
+\subsection{Poisson's ratio and elastic constants}
+When a bar is stretched it also becomes thinner. \textbf{Poisson's ratio} is
+\[ \nu = \frac{\text{lateral strain}}{\text{longitudinal strain}} \quad (\text{about } 0.25\text{--}0.33 \text{ for metals}). \]
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Constant & Definition & Relation\\
+\midrule
+Young's modulus $E$ & normal stress / normal strain & \\
+Modulus of rigidity $G$ & shear stress / shear strain & $E = 2G(1+\nu)$\\
+Bulk modulus $K$ & direct (all-round) stress / volumetric strain & $E = 3K(1-2\nu)$\\
+Volumetric strain of a bar & $\delta V/V$ & $\varepsilon_v = \varepsilon(1-2\nu)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Numbers: steel with $E=200$ GPa and $\nu = 0.3$. Solve $E=2G(1+\nu)$ for $G$, and $E=3K(1-2\nu)$ for $K$.
+\begin{calc}
+G &= \dfrac{E}{2(1+\nu)}\\
+G &= \dfrac{200}{2\times1.3} = 76.9\unit{GPa}\\
+K &= \dfrac{E}{3(1-2\nu)}\\
+K &= \dfrac{200}{3\times0.4} = 166.7\unit{GPa}
+\end{calc}
+
+
+\subsection{When statics is not enough (statically indeterminate bars)}
+If a bar is held at both ends, there are two unknown end forces but only one equilibrium equation. The second equation comes from \textbf{compatibility}: the deformations must fit the geometry (for example ``the total change of length equals the gap'' or ``all posts under a rigid beam shorten by the same amount'').
+
+\begin{traps}
+Mixing kN with mm and GPa & Convert to N, mm and N/mm$^2$ (MPa) before dividing.\\
+Using the neck diameter for the UTS & UTS uses the \emph{original} area: maximum load $\div A_0$.\\
+Calling the elastic limit the yield point & Elastic limit (B) comes before the upper yield point (C).\\
+Percent elongation with the total length at fracture & Use the increase: $(L_f - L_0)/L_0$; here the paper gives the extension directly.\\
+\end{traps}
+
+\begin{fullmarks}{(5 marks) Explain the salient points of the stress--strain curve of a ductile material; show toughness and resilience \hfill Mid Feb 2026 Q1, Mid Sep 2026 Q5, Mid Oct 2024 (Paper 2) Q3, Mid Feb 2025 Q1(e)}
+\begin{enumerate}[label=(\arabic*)]
+\item \mk{1} One line: the curve is obtained from a tensile test on mild steel; stress $=$ load/original area, strain $=$ extension/original length.
+\item \mk{2} Draw the curve (as above) and label O, A (proportional limit), B (elastic limit), C, D (upper and lower yield), E (UTS), F (fracture); write one line on each.
+\item \mk{1} Mark the elastic region (O--B) and plastic region (beyond B, with yielding, strain hardening and necking).
+\item \mk{1} Hatch the area under O--B as \textbf{resilience} (energy stored and recoverable) and the whole area as \textbf{toughness} (energy absorbed up to fracture). Difference in one line: resilience is elastic energy, toughness is total energy.
+\end{enumerate}
+If brittle materials are asked, add the second small sketch: straight line to fracture, no yield, no necking.
+\end{fullmarks}
+
+\begin{fullmarks}{(6 marks) Four properties from the stress--strain diagram; materials A and B on one diagram \hfill Mid Feb 2024 Q4}
+(i) \mk{4} Name and explain four: \textbf{Young's modulus} (slope of the straight part; stiffness), \textbf{yield strength} (stress where permanent deformation begins), \textbf{ultimate tensile strength} (highest stress), \textbf{ductility} (percentage elongation at fracture). (Resilience and toughness are also accepted.)
+
+(ii) \mk{2} Draw one pair of axes. \textbf{Material A} (stronger, absorbs less energy): a high curve that ends early (high UTS, small strain, small area). \textbf{Material B} (tough, low strength): a lower curve that goes far to the right (low UTS, large strain, larger area).
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,x=0.75cm,y=0.8cm]
+\draw[->] (0,0) -- (9,0) node[below left] {strain}; \draw[->] (0,0) -- (0,5) node[left] {stress};
+\fill[red!10] (0,0) -- (0.6,3.6) .. controls (1.2,4.4) and (2,4.6) .. (2.6,4.4) -- (2.6,0) -- cycle;
+\fill[blue!10] (0,0) -- (0.4,1.6) -- (1,1.7) .. controls (3,2.4) and (6,2.6) .. (8,2.2) -- (8,0) -- cycle;
+\draw[very thick,red!70!black] (0,0) -- (0.6,3.6) .. controls (1.2,4.4) and (2,4.6) .. (2.6,4.4) node[right] {A: strong, less tough};
+\draw[very thick,blue!60!black] (0,0) -- (0.4,1.6) -- (1,1.7) .. controls (3,2.4) and (6,2.6) .. (8,2.2) node[above] {B: tough, weak};
+\end{tikzpicture}
+\end{center}
+\end{fullmarks}
+
+\begin{fullmarks}{(6 marks) Differences with diagrams: ductile and brittle; engineering and true strain \hfill End May 2025 Q2, Mid Oct 2025 (Sec. C) Q6}
+(a) \mk{3} Draw the two curves side by side (ductile with yield, hardening, necking; brittle straight to fracture) and give the comparison table above (at least four rows).
+
+(b) \mk{3} Engineering strain $\varepsilon = (L - L_0)/L_0$ uses the original length; true strain $\varepsilon_t = \ln(L/L_0) = \ln(1+\varepsilon)$ adds up small increments on the current length. Example: a bar stretched from 100 to 150 mm has $\varepsilon = 0.5$ but $\varepsilon_t = \ln1.5 = 0.405$. True strains add up correctly over steps; engineering strains do not. Sketch the two curves (true curve above, still rising to fracture).
+\end{fullmarks}
+
+\howasked{The curve itself is the most repeated theory question of the course: Mid Oct 2023 (Sec. B) Q5(a), Mid Feb 2024 Q4, Mid Oct 2024 (Paper 2) Q3, Mid Feb 2025 Q1(e), End May 2025 Q2, Mid Oct 2025 (Sec. C) Q6, Mid Oct 2025 (Sec. E) Q8, Mid Feb 2026 Q1, Mid Sep 2026 Q5. The tensile-test numerical was repeated almost word for word (End Dec 2023 Q1 and End May 2025 Q3).}

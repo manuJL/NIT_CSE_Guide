@@ -1,0 +1,83 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+Real past questions, not solved in this book. The files are in \cc{Previous\_Year\_Papers\_Web/}, in \cc{NIT\_Hamirpur/Sem\_4/} and \cc{Other\_NITs/Sem\_4/}, folder \cc{CS-223\_Computer\_Organization\_Architecture}.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.4cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Isolated and memory-mapped I/O (4 marks) & CSD-221\_End\_May\_2018\_no15, Q4(b)\\
+2 & Three mapping techniques with an example, good and bad points (9 marks) & CSD-221\_End\_May\_2018\_no21, Q7\\
+3 & Instruction-level and processor-level parallelism (4 marks) & CSD-221\_End\_May\_2018\_no21, Q9\\
+4 & Interconnection structures of multiprocessors (5 marks) & CS-221\_End\_May\_2022\_no153, Q5\\
+5 & Programmed I/O, interrupt-driven I/O, DMA (9 marks) & CS-221\_End\_May\_2023\_no111, Q2\\
+6 & Cut an instruction for 256K words of 32 bits and 64 registers (6 marks) & NITKKR\_CSPC203\_End\_2019\_Set1, Q3(ii)\\
+7 & Pipeline of 60, 50, 90, 80 ns with 10 ns latch: all times for 1000 tasks (5 marks) & NITKKR\_CSPC203\_End\_2019\_Set1, Q2(i)\\
+8 & Replace the 800 ps stage by 600 and 350: throughput increase (5 marks) & NITKKR\_CSPC203\_End\_2020\_Set1, Q2(ii)\\
+9 & Miss rate of the L2 cache (5 marks) & NITKKR\_CSPC203\_End\_2020\_Set1, Q4(ii)\\
+10 & 64K$\times$16 memory, 1K cache, blocks of 4 words (5 marks) & NITKKR\_CSPC203\_End\_2020\_Set1, Q5(i)\\
+11 & Six stages with 20 ps latches: time for $K$ instructions (5 marks) & NITR\_CS2002\_End\_2019, Q1(a)\\
+12 & Design 8M$\times$32 from 512K$\times$8 chips (5 marks) & NITR\_CS2002\_End\_2019, Q2(b)\\
+13 & Average access time with cache, memory and disk (3 marks) & NITR\_CS2002\_End\_2023, Q1(b)\\
+14 & Tag, set and offset of F0010 and CABBE (5 marks) & NITR\_CS2002\_End\_2023, Q1(c)\\
+15 & Branch prediction ``taken'': speed-up of one case over the other (5 marks) & NITR\_CS2002\_End\_2023, Q4(c)\\
+16 & Speed-up from a pipeline with 0.15 ns overhead (3 marks) & NITR\_CS2002\_End\_2025, Q2(b)\\
+17 & 63.25 in IEEE single precision (2 marks) & NITR\_CS2002\_Mid\_2025, Q1(a)\\
+18 & Branch target of a PC-relative branch (2 marks) & NITR\_CS2002\_Mid\_2025, Q3(c)\\
+\end{longtable}}
+
+\textbf{Short answers to check yourself.}
+\begin{itemize}
+\item 6: 1 indirect bit, 7 opcode, 6 register, 18 address; 32 data inputs and 18 address inputs.
+\item 7: cycle 100 ns, without pipeline 280 ns, speed-up 2.8, 1000 tasks in 100\,300 ns against 280\,000 ns.
+\item 8: $800/600=1.333$, so 33.3\% more. \quad 9: $7/(1000\times1.4\times0.1)=0.05$.
+\item 10: tag 6, index 10 (block 8, word 2); cache word $1+6+16=23$ bits; 256 blocks.
+\item 11: $1950K$ ps; $(K+5)\times720$ ps; speed-up near 2.71 for large $K$. \quad 12: $16\times4=64$ chips.
+\item 13: $0.9\times20+0.06\times80+0.04\times12\,000\,080=480\,026$ ns.
+\item 14: fully associative: tag F001, offset 0; tag CABB, offset E. 2-way: 2048 sets; F0010: tag 1E, set 001, offset 0; CABBE: tag 19, set 2BB, offset E.
+\item 15: with a penalty of 2 cycles, CPI is $1+0.3\times0.7\times2=1.42$ and $1+0.3\times0.3\times2=1.18$; the second is 20\% faster.
+\item 16: average $4.35$ ns; pipeline 1.15 ns; speed-up 3.78.
+\item 17: \cc{0 10000100 11111010000000000000000}. \quad 18: $256028+3-31=256000$.
+\end{itemize}
+
+\section{Summary on one page}
+\begin{multicols}{2}\small
+\textbf{Unit 1.} Stored program: instructions and data in one memory. Flynn: SISD, SIMD, MISD, MIMD. RTL: $P:R2\leftarrow R1$. A bus for $k$ registers of $n$ bits needs $n$ multiplexers $k\times1$. Micro-operations: transfer, arithmetic, logic, shift.
+
+\textbf{Unit 2.} Instruction = opcode + mode + address. Stack: 0 addresses; accumulator: 1; register--memory: 2; register--register: 3. EA: direct $A$; indirect $M[A]$; relative PC $+A$; indexed XR $+A$. RISC: fixed length, load/store, hardwired. CISC: many formats, microprogrammed.
+
+\textbf{Unit 3.} Fetch: AR $\leftarrow$ PC; IR $\leftarrow M[AR]$, PC $+1$; decode. Booth: 10 subtract, 01 add, then arithmetic shift right. Restoring division: shift left, subtract, restore if negative. IEEE 754: 1 + 8 + 23 bits, bias 127, hidden 1.
+
+\textbf{Unit 4.} Hardwired: gates, fast, fixed. Microprogrammed: control memory, slower, easy to change. Next address: CAR $+1$, branch, mapping, SBR. Horizontal = one bit per signal; vertical = coded.
+
+\textbf{Unit 5.} Programmed: CPU waits. Interrupt: one per word. DMA: one per block; burst or cycle stealing. Handshake = valid + accepted. Direct mapping: one line; associative: any line; set-associative: any line of one set. Write-through: memory always updated. Write-back: dirty bit.
+
+\textbf{Unit 6.} Pipeline: cycle = slowest stage + latch. Hazards: structural, data, control. Forwarding removes most RAW stalls, not load-use. Superscalar: several per cycle. Superpipeline: shorter stages. Connections: bus, multiport, crossbar, multistage, hypercube. Coherence: snooping, directory, MESI.
+\end{multicols}
+
+\section{Formula and algorithm sheet}
+\begin{tabularx}{\linewidth}{@{}p{5cm}X@{}}\toprule
+\textbf{Item} & \textbf{Formula}\\\midrule
+Opcode or address bits & $\lceil\log_2(\text{number of things})\rceil$\\
+Range of $n$-bit two's complement & $-2^{n-1}$ to $2^{n-1}-1$\\
+Overflow & carry into sign bit $\oplus$ carry out of it\\
+Carry look-ahead & $C_{i+1}=G_i+P_iC_i$, \ $G=AB$, \ $P=A\oplus B$\\
+IEEE single & $(-1)^S\,1.F\times2^{E-127}$\\
+Number of chips & (words needed / chip words) $\times$ (width needed / chip width)\\
+Offset, index, tag & $\log_2$ block; \ $\log_2$ (lines / ways); \ the rest\\
+Average access time & same time: $hT_c+(1-h)T_m$; \ one after the other: $T_c+(1-h)T_m$\\
+CPI with misses & base + references per instruction $\times$ miss rate $\times$ penalty\\
+Execution time & instructions $\times$ CPI $\times$ clock cycle\\
+MIPS & clock rate / (CPI $\times10^6$)\\
+Pipeline time & $(k+n-1)\,t_p$, \ $t_p$ = slowest stage + latch\\
+Pipeline speed-up & $n\,t_n/((k+n-1)t_p)$, at most $k$\\
+CPI with branches & $1+b\times(\text{wrong guesses})\times(\text{penalty})$\\
+Amdahl & $1/((1-f)+f/s)$\\
+Disk time & seek + half a turn + transfer\\\bottomrule
+\end{tabularx}
+
+\begin{algo}{Any cache question}
+1. Is the machine byte- or word-addressable? Underline it.
+2. Write every size as a power of 2.
+3. Offset, lines, sets, index, tag: always in this order.
+4. Check: tag + index + offset = address bits.
+5. Extra bits per line: valid 1, dirty 1 (write-back), LRU as given.
+\end{algo}

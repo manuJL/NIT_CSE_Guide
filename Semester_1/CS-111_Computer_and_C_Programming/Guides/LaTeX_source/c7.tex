@@ -1,0 +1,141 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+Write each program on paper first. Then type it and run it.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{10.2cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}\toprule
+ & \textbf{Question} & \textbf{Paper}\\\midrule\endhead\bottomrule\endfoot
+1 & Convert to base 9: $\bas{3897}{10}$, $\bas{1AF}{16}$, $\bas{6573}{8}$, $\bas{542}{6}$. \emph{5310, 528, 4654, 248} & Jalandhar, end 2024, Q2(b)\\
+2 & Write $-7024$ and $6.484375$ in IEEE 32-bit form. \emph{1 10001011 10110111000\dots\ and 0 10000001 10011111000\dots} (extra topic) & Jalandhar, end 2024, Q2(a)\\
+3 & $\bas{10101010111}{2}$ to octal, decimal, hexadecimal. \emph{2527, 1367, 557} & Patna IT, mid 2024, Q4(a)\\
+4 & Flowchart: the median of \{1,7,3,6,4,2,9\}. \emph{4} & Arunachal, end 2024, Q1\\
+5 & Library fine: 1 rupee for the first five days, 2 rupees for 6 to 10 days, 10 rupees above 10 days, membership cancelled after 30 days & Patna, mid 2024, Q3\\
+6 & Given the electricity bill, find the units (1, 2, 5, 10 rupees in four slabs). \emph{1600 gives 510} & Kurukshetra, end 2023, Q1(c)\\
+7 & Print the first 15 Kaprekar numbers ($297^2=88209$, $88+209=297$) & Delhi, mid 2023, Q6\\
+8 & Can a number be written as a sum of two primes? & Kurukshetra, end 2023, Q1(a)\\
+9 & Print a hollow triangle of stars for a given number of rows & Kurukshetra, mid I 2023, Q2\\
+10 & Find a peak element of an array with a function & Kurukshetra, mid II 2023, Q3\\
+11 & Insertion sort of \{40,20,10,90,60,70,80\}, step by step & Jalandhar, end 2024, Q9\\
+12 & Find all pairs in an array with the sum $k$ & Patna, end 2024, Q1\\
+13 & Turn the string ``124'' into the integer 124 without \cc{atoi} & Jalandhar, end 2024, Q5\\
+14 & Count two vowels in succession in a line of text & Kurukshetra, end 2023, Q2(d)\\
+15 & A structure for complex numbers; multiply two of them & Durgapur, end 2023, Q13(a)\\
+16 & Size of \cc{struct \{long a; int b; char c;\}} and of the union (4, 2, 1 bytes) & Delhi, end 2023, Q2(a)\\
+17 & Recursive function for the prime factors of a number & Jalandhar, end 2024, Q6\\
+18 & Why is \cc{A = B;} invalid for two arrays? Why is \cc{ip1/i} invalid for a pointer? & Durgapur, end 2023, Q10\\
+19 & \cc{foo(\&a, b--, \&c, d+2)} with values 3, 6, 2, 4: what is printed? \emph{9,5,6,4} & Jalandhar, end 2024, Q10(c)\\
+20 & Copy keyboard input to a file \cc{abc.out} & Kurukshetra, end 2023, Q3(a)\\
+\end{longtable}}
+\textbf{File names in the past-paper folder:} \fp{NITJ_CSFC0101_End_2024}, \fp{NITP_CS14106_Mid_2024}, \fp{NITP_CS14102_Mid_2024}, \fp{NITP_CS14102_End_2024}, \fp{NITAP_CS1101_End_2024}, \fp{NITKKR_CSIC-103_End_2023}, \fp{NITKKR_CSIC-103_Mid_2023}, \fp{NITKKR_CSIC-103_Mid_2023_2}, \fp{NITD_CSBB101_Mid_2023}, \fp{NITD_CSBB101_End_2023}, \fp{NITDGP_CSC01_End_2023}. The Hamirpur papers are \fp{CS-101_End_Dec_2019_no69}, \fp{CS-101_Mid_Jan_2021} (its second page is the mid-sem of Jan 2023), \fp{CS-101_End_Feb_2023}, \fp{CS-101_End_May_2023_no24} and \fp{CSD-113_End_Dec_2014}.
+
+\textbf{Help for question 11.} The program below prints the array after every step.
+\prog{Insertion sort (NIT Jalandhar, end 2024, Q9)}{isort}
+
+\clearpage\section{C on one page}
+\begin{multicols}{2}\small
+\textbf{Frame}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+#include <stdio.h>
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    printf("%d\n", n);
+    return 0;
+}
+\end{lstlisting}
+\textbf{Decisions}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+if (a > b) { ... }
+else if (a == b) { ... }
+else { ... }
+switch (x) {
+case 1: ...; break;
+default: ...;
+}
+max = (a > b) ? a : b;
+\end{lstlisting}
+\textbf{Loops}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+for (i = 0; i < n; i++) { ... }
+while (n > 0) { ... n = n / 10; }
+do { ... } while (x != 0);
+\end{lstlisting}
+\textbf{Prime test}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+for (i = 2; i * i <= n; i++)
+    if (n % i == 0) return 0;
+return n >= 2;
+\end{lstlisting}
+\textbf{Arrays and strings}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+int a[5] = {1, 2, 3};
+int m[2][3];
+char s[20] = "NIT";
+for (i = 0; s[i] != '\0'; i++) ...
+\end{lstlisting}
+\columnbreak
+\textbf{Pointers}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+int x, *p = &x;   *p = 5;
+a[i]  is  *(a + i)
+int *d = malloc(n * sizeof(int));
+if (d == NULL) return 1;
+free(d);
+\end{lstlisting}
+\textbf{Structures}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+struct date { int d, m, y; };
+struct date t = {1, 2, 2023}, *q = &t;
+t.d = 5;   q->m = 6;
+\end{lstlisting}
+\textbf{Functions}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+void swap(int *a, int *b) {
+    int t = *a; *a = *b; *b = t;
+}
+swap(&x, &y);
+int fact(int n) {
+    return n <= 1 ? 1 : n * fact(n - 1);
+}
+\end{lstlisting}
+\textbf{Files}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+FILE *fp = fopen("a.txt", "a");
+if (fp == NULL) return 1;
+fprintf(fp, "%d\n", n);
+fclose(fp);
+while (fscanf(fp, "%d", &n) == 1) ...
+\end{lstlisting}
+\textbf{Preprocessor}
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+#define SQUARE(x) ((x) * (x))
+#ifdef DEBUG
+#endif
+\end{lstlisting}
+\end{multicols}
+
+\textbf{Numbers:} to decimal: digit times value of the place. From decimal: divide, read upwards; multiply the fraction, read downwards. Octal: 3 bits. Hexadecimal: 4 bits. 2's complement: turn the bits around, add 1. Address of \cc{m[i][j]}: base $+(i\cdot\text{columns}+j)\cdot$ size.
+
+\clearpage\section{One-page summary}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{When you see} & \textbf{Do this}\\\midrule
+``block diagram'' & six blocks, data and control arrows, one line for each block\\
+conversion between bases & through decimal; between 2, 8, 16 by grouping\\
+``2's complement method'' & same length, complement, add, look at the carry\\
+``algorithm and flowchart'' & both! Numbered steps and symbols; test with one example\\
+``differentiate'' & a table with at least four lines and one example\\
+``storage classes'' & table with scope, life, start value; the \cc{static} counter program\\
+``ways to pass parameters'' & by value, by reference, the two swap programs with output\\
+``using structure'' & define \cc{struct}, array of structures, dot operator\\
+``add to the file'' & \cc{"a"}, test \cc{NULL}, \cc{fprintf}, \cc{fclose}\\
+``write the output'' & a table with the value of each variable after each line\\\bottomrule
+\end{tabularx}
+
+\textbf{A plan for the end-sem (10 questions, 50 marks, 3 hours).}
+\begin{itemize}
+\item 5 minutes: read all questions. Mark theory questions and programs.
+\item Theory first, 12 to 15 minutes each. These marks are the safest.
+\item Programs: 15 to 18 minutes each. Write two lines about the idea, then the code, then one example of input and output.
+\item If time is short, write the algorithm. It often still brings marks, but this is not an official rule.
+\item Last 10 minutes: \cc{\&} in \cc{scanf}, semicolons, brackets, \cc{==}.
+\end{itemize}
+\remember{Before the exam write these eight from memory: block diagram; prime flowchart; $28-55$ with 2's complement; the storage class table; both swap functions; compare two dates; append to a file; matrix multiplication. All eight were asked at NIT Hamirpur in the same or nearly the same form.}

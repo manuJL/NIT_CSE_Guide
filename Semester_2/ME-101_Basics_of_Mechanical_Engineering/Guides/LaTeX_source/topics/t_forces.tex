@@ -1,0 +1,94 @@
+% ===================== CONCEPT: Forces and equilibrium =====================
+\section{Force and equilibrium}\label{sec:forces}
+\idea{A force is a push or a pull. It has a size, a direction and a point where it acts, so we draw it as an arrow. Several forces can be replaced by one arrow, the \textbf{resultant}, that has the same effect. A body is in \textbf{equilibrium} when the resultant is zero and the forces have no net turning effect.}
+
+\life{Two people pulling a cart with ropes at an angle: the cart moves along a direction between the ropes, and it moves as if one stronger rope (the resultant) were pulling it. A book lying still on a table is in equilibrium: its weight down and the table's push up cancel.}
+
+\subsection{Basic words}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Word & Meaning\\
+\midrule
+Force & push or pull; unit newton (N); $1\kN = 1000\N$\\
+Scalar / vector & scalar has size only (mass, time); vector has size and direction (force, velocity)\\
+Coplanar forces & all forces lie in one plane (all problems in this course)\\
+Concurrent forces & lines of action meet at one point\\
+Collinear forces & lines of action along one straight line\\
+Resultant & a single force with the same effect as the whole system\\
+Equilibrant & the force equal and opposite to the resultant; it brings the body to rest\\
+Free-body diagram (FBD) & sketch of the body alone with every force acting on it (loads, weight, reactions)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Resultant of two forces: the parallelogram law}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,scale=1.0]
+\coordinate (O) at (0,0); \coordinate (P) at (3.2,0); \coordinate (Q) at ({1.8*cos(60)},{1.8*sin(60)});
+\coordinate (R) at ($(P)+(Q)$);
+\draw[dashed,gray] (P) -- (R) -- (Q);
+\draw[-{Latex[length=2.5mm]},very thick,blue!60!black] (O) -- (P) node[below,midway] {$P$};
+\draw[-{Latex[length=2.5mm]},very thick,blue!60!black] (O) -- (Q) node[left,midway] {$Q$};
+\draw[-{Latex[length=2.5mm]},very thick,red!70!black] (O) -- (R) node[above,midway,sloped] {$R$};
+\draw (0.6,0) arc (0:60:0.6); \node at (0.75,0.35) {$\theta$};
+\draw (1.15,0) arc (0:{atan(1.8*sin(60)/(3.2+1.8*cos(60)))}:1.15); \node at (1.4,0.15) {$\alpha$};
+\end{tikzpicture}
+\end{center}
+If two forces $P$ and $Q$ act at a point with angle $\theta$ between them, they form two sides of a parallelogram, and the diagonal is the resultant:
+\boxedeq{R = \sqrt{P^2 + Q^2 + 2PQ\cos\theta}, \qquad \tan\alpha = \frac{Q\sin\theta}{P + Q\cos\theta}}
+\begin{symtab}
+$P$, $Q$ & the two forces & N or kN\\
+$\theta$ & angle between them & degrees\\
+$R$ & resultant & same as $P$\\
+$\alpha$ & angle of $R$ measured from $P$ & degrees\\
+\end{symtab}
+
+\needspace{8\baselineskip}\textbf{Numbers first.}
+\begin{center}\small
+\begin{tabular}{@{}lccl@{}}
+\toprule
+$P$, $Q$ & $\theta$ & $R$ & Why\\
+\midrule
+3 N, 4 N & $0^\circ$ & 7 N & same direction: just add\\
+3 N, 4 N & $90^\circ$ & 5 N & $\cos90^\circ = 0$, so $R=\sqrt{9+16}$\\
+3 N, 4 N & $180^\circ$ & 1 N & opposite: subtract\\
+3 N, 4 N & $60^\circ$ & 6.08 N & $\sqrt{9+16+2(12)(0.5)} = \sqrt{37}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Resolving forces and the resultant of many forces}
+Each force $F$ at angle $\theta$ to the $x$-axis is split into $F\cos\theta$ (along $x$) and $F\sin\theta$ (along $y$). Add all $x$-parts to get $\sum F_x$ and all $y$-parts to get $\sum F_y$. Then
+\[ R = \sqrt{(\textstyle\sum F_x)^2 + (\sum F_y)^2}, \qquad \tan\alpha = \dfrac{\sum F_y}{\sum F_x}. \]
+
+\subsection{Moment of a force and couples}
+The \textbf{moment} of a force about a point is its turning effect: force $\times$ perpendicular distance from the point to the line of the force. Unit: N\,m or kN\,m. A spanner turning a nut is the everyday example: a longer spanner gives more moment for the same push.
+
+A \textbf{couple} is two equal, opposite, parallel forces a distance $d$ apart. It only turns (moment $= F d$), it does not move the body sideways. \textbf{Varignon's theorem:} the moment of the resultant about a point equals the sum of the moments of the separate forces about that point.
+
+\subsection{Conditions of equilibrium}
+For a body in a plane, three equations must hold:
+\boxedeq{\textstyle\sum F_x = 0, \qquad \sum F_y = 0, \qquad \sum M = 0}
+These three equations are all you use to find beam reactions and truss forces.
+
+\textbf{Lami's theorem.} If three concurrent forces keep a point in equilibrium, each force is proportional to the sine of the angle between the other two:
+\[ \frac{P}{\sin\alpha} = \frac{Q}{\sin\beta} = \frac{R}{\sin\gamma}. \]
+Example: a 100 N lamp hangs from two strings each at $60^\circ$ to the vertical. The angle between the strings is $120^\circ$; each string makes $180^\circ - 60^\circ = 120^\circ$ with the weight. Write Lami's theorem for one string.
+\begin{calc}
+\dfrac{T}{\sin120^\circ} &= \dfrac{100}{\sin120^\circ}\\
+T &= 100\N\quad\text{(in each string)}
+\end{calc}
+
+
+\begin{traps}
+Using $\cos\theta$ with $\theta$ measured from the wrong line & In the parallelogram law, $\theta$ is the angle \emph{between the two forces}.\\
+Taking the slant distance as the moment arm & The arm is the \emph{perpendicular} distance from the point to the force's line.\\
+Leaving reactions out of the free-body diagram & An FBD must show every force on the body, including support reactions and weight.\\
+\end{traps}
+
+\begin{fullmarks}{(2 marks) State the conditions of equilibrium of a coplanar force system}
+A body acted on by coplanar forces is in equilibrium when (i) the algebraic sum of the horizontal components is zero, $\sum F_x = 0$; (ii) the algebraic sum of the vertical components is zero, $\sum F_y = 0$; and (iii) the algebraic sum of the moments about any point is zero, $\sum M = 0$. The first two stop sliding in any direction; the third stops rotation. \mk{1 for the three equations, 1 for the meaning}
+\end{fullmarks}
+
+\howasked{Mid Feb 2025 Q1(d): find two forces from their resultants at $60^\circ$ and $90^\circ$. The equilibrium equations are used inside every beam and truss question.}

@@ -1,0 +1,206 @@
+\section{Unit 3: Processor design}
+\subsection{The data path and the fetch--decode--execute cycle}
+\idea{The CPU repeats one loop for ever: fetch the instruction, decode it, find the operand, execute, and check for an interrupt.}
+
+\cfig{\begin{tikzpicture}[node distance=6mm,every node/.append style={font=\footnotesize}]
+\node[bx] (f){Fetch\\instruction};\node[bx,right=of f] (d){Decode};\node[bx,right=of d] (i){Read indirect\\address (if any)};\node[bx,right=of i] (e){Fetch operand,\\execute};\node[bx,right=of e] (s){Store\\result};\node[bx,right=of s] (n){Interrupt\\waiting?};
+\foreach \a/\b in {f/d,d/i,i/e,e/s,s/n}\draw[->,thick] (\a)--(\b);\draw[->,thick] (n.south)--++(0,-0.5)-|(f.south);
+\end{tikzpicture}}{The instruction cycle}
+
+\textbf{Fetch and decode in RTL} (Mano's basic computer; $T_0,T_1,T_2$ are clock periods):
+\begin{align*}
+T_0:&\quad AR\leftarrow PC\\
+T_1:&\quad IR\leftarrow M[AR],\quad PC\leftarrow PC+1\\
+T_2:&\quad \text{decode } IR(12\text{--}14),\quad AR\leftarrow IR(0\text{--}11),\quad I\leftarrow IR(15)\\
+T_3:&\quad \text{if } I=1:\ AR\leftarrow M[AR]\quad\text{(indirect)}
+\end{align*}
+Then the instruction itself, for example ADD:
+\begin{align*}
+T_4:&\quad DR\leftarrow M[AR]\\
+T_5:&\quad AC\leftarrow AC+DR,\quad E\leftarrow \text{carry},\quad SC\leftarrow0
+\end{align*}
+$SC\leftarrow0$ clears the step counter, so the next cycle starts again at $T_0$.
+
+\cfig{\begin{tikzpicture}
+\node[bx,minimum width=3.4cm,minimum height=2.3cm,align=center] (rf) at (0,0){Register file\\R0 \dots\ R7};
+\node[draw=cbblue,thick,fill=ansgreen!12,trapezium,trapezium angle=65,minimum width=3cm,minimum height=1.1cm,rotate=-90,shape border rotate=0] (alu) at (5.2,0){};\node[font=\small] at (5.2,0){ALU};
+\draw[->,thick] (1.7,0.7)--node[above,font=\footnotesize]{bus A}(4.6,0.7);\draw[->,thick] (1.7,-0.7)--node[above,font=\footnotesize]{bus B}(4.6,-0.7);
+\draw[->,thick] (5.8,0)--(7.4,0)--(7.4,-2)--node[below,font=\footnotesize]{result: write back}(0,-2)--(rf.south);
+\node[bx] (c) at (2.6,2.2){Control word: select A, select B, select destination, operation};\draw[->,thick,dashed] (c.south west)--(0.6,1.15);\draw[->,thick,dashed] (c.south east)--(5.2,1.3);\draw[->,thick] (7.4,0)--(8.6,0) node[right,font=\footnotesize]{to memory};
+\end{tikzpicture}}{Data path of a register-based CPU. For $R1\leftarrow R2-R3$ the control word selects R2, R3, R1 and ``subtract''.}
+
+\subsection{Stack organisation}
+A \textbf{stack} is a last-in, first-out list. The \textbf{stack pointer} (SP) holds the address of the top. In most computers the stack in memory grows towards lower addresses:
+\begin{align*}
+\text{PUSH:}&\quad SP\leftarrow SP-1,\quad M[SP]\leftarrow DR\\
+\text{POP:}&\quad DR\leftarrow M[SP],\quad SP\leftarrow SP+1
+\end{align*}
+Two uses: working out expressions in postfix form, and \textbf{subroutines}.
+
+\textbf{Nested subroutines.} CALL pushes the PC (the return address) and jumps. RETURN pops it back. If A calls B and B calls C, the return addresses pile up, and come off in the opposite order, which is exactly what is needed.
+
+\cfig{\begin{tikzpicture}
+\foreach \x/\t/\l in {0/{main runs}/{},3.6/{main calls A}/{main},7.2/{A calls B}/{main,A},10.8/{B returns}/{main}}{\draw[thick,cbblue] (\x,1.5)--(\x,0)--(\x+2.2,0)--(\x+2.2,1.5);\foreach \v [count=\i from 0] in \l {\draw[thick,cbblue,fill=ansgreen!15] (\x,\i*0.6) rectangle (\x+2.2,\i*0.6+0.6);\node[font=\footnotesize] at (\x+1.1,\i*0.6+0.3){return to \v};}\node[font=\footnotesize] at (\x+1.1,-0.35){\t};}
+\end{tikzpicture}}{The stack during nested subroutine calls}
+
+\subsection{Addition and subtraction}
+\textbf{Two's complement:} $-B=\overline B+1$. So one adder does both jobs: $A-B=A+\overline B+1$.
+
+\begin{wex}{$5-7$ in 4 bits}
+$5=0101$ and $7=0111$. The two's complement of 7 is $1000+1=1001$.
+
+$0101+1001=1110$.
+
+The sign bit is 1, so the answer is negative. Its size is the two's complement of $1110$: $0001+1=0010=2$.
+
+So $5-7=-2$.
+\end{wex}
+
+\textbf{Overflow:} adding two numbers of the same sign gives a result with the other sign. In 4 bits, $0110+0101=1011$, that is $6+5=-5$, which is wrong. The range is only $-8$ to $+7$.
+
+\textbf{Ripple-carry adder.} $n$ full adders in a chain. Each waits for the carry of the one before it, so the time grows with $n$.
+
+\textbf{Carry look-ahead adder.} Work out all the carries at once from two signals of each bit:
+\keyf{G_i=A_iB_i\ (\text{generate})\qquad P_i=A_i\oplus B_i\ (\text{propagate})\qquad C_{i+1}=G_i+P_iC_i}
+Put each carry into the next:
+\begin{align*}
+C_1&=G_0+P_0C_0\\
+C_2&=G_1+P_1G_0+P_1P_0C_0\\
+C_3&=G_2+P_2G_1+P_2P_1G_0+P_2P_1P_0C_0
+\end{align*}
+No carry now waits for another carry. The price is bigger gates. (Your COA Lab, Experiment 1, asks for both adders.)
+
+\subsection{Booth's multiplication}
+\idea{A run of 1s in the multiplier can be replaced by one subtraction at its start and one addition at its end. For example $01110=16-2$.}
+\life{To pay 98 rupees you give 100 and take back 2. That is quicker than counting out 98 one-rupee coins.}
+
+Use three registers: $M$ (multiplicand), $A$ (starts at 0) and $Q$ (multiplier), and one extra bit $Q_{-1}$ (starts at 0).
+
+\cfig{\begin{tikzpicture}[node distance=6mm,every node/.append style={font=\footnotesize}]
+\node[bx] (s){$A\leftarrow0$, $Q_{-1}\leftarrow0$, count $\leftarrow n$};\node[draw=cbblue,thick,fill=cblight,diamond,aspect=2.2,below=of s] (d){$Q_0\,Q_{-1}$?};
+\node[bx,left=16mm of d] (l){$A\leftarrow A-M$};\node[bx,right=16mm of d] (r){$A\leftarrow A+M$};\node[bx,below=8mm of d] (h){arithmetic shift right $A,Q,Q_{-1}$;\ \ count $\leftarrow$ count $-1$};\node[draw=cbblue,thick,fill=cblight,diamond,aspect=2.2,below=of h] (e){count $=0$?};\node[bx,below=of e,fill=ansgreen!12] (x){the product is in $A,Q$};
+\draw[->,thick] (s)--(d);\draw[->,thick] (d)--node[above]{10}(l);\draw[->,thick] (d)--node[above]{01}(r);\draw[->,thick] (d)--node[right]{00 or 11}(h);\draw[->,thick] (l.south)--(l.south|-h.north);\draw[->,thick] (r.south)--(r.south|-h.north);\draw[->,thick] (h)--(e);\draw[->,thick] (e)--node[right]{yes}(x);\draw[->,thick] (e.east)--node[above]{no}++(4.6,0)|-($(s)!0.5!(d)$);
+\end{tikzpicture}}{Flow chart of Booth's algorithm}
+
+\cfig{\begin{tikzpicture}[every node/.append style={font=\small}]
+\node[bx,minimum width=3.4cm] (m) at (0,2.4){$M$ (multiplicand)};\node[bx,minimum width=3.4cm,fill=ansgreen!12] (a) at (0,1){adder / subtractor};\node[bx,minimum width=3.4cm] (ac) at (0,-0.4){$A$};\node[bx,minimum width=3.4cm] (q) at (3.8,-0.4){$Q$ (multiplier)};\node[bx,minimum width=1cm] (q1) at (6.3,-0.4){$Q_{-1}$};\node[bx,minimum width=3cm] (c) at (7.2,1.4){control logic,\\counter $n$};
+\draw[->,thick] (m)--(a);\draw[<->,thick] (a)--(ac);\draw[->,thick] (ac)--(q);\draw[->,thick] (q)--(q1);\draw[->,thick] (q1.north)--(q1.north|-c.south);\draw[->,thick] (q.north east)--(c.south west);\draw[->,thick] (c.west)--node[above,font=\footnotesize]{add, subtract}(a.east);
+\draw[->,thick] (ac.south)to[out=-120,in=180,looseness=2.6]node[left,font=\footnotesize]{sign bit}(ac.west);
+\end{tikzpicture}}{Hardware of Booth's algorithm}
+
+\codefile[booth.cpp]{prog/booth.cpp}
+\outfile{prog/booth.out}
+
+\textbf{How many additions?} Write a 0 to the right of the multiplier and count the places where neighbouring bits differ. $10011$ becomes $1|0\,0|1\,1|0$: three changes, so three additions or subtractions. The best case is a long run of 1s. The worst case is $0101\dots$, which has $n$ operations.
+
+\textbf{Bit-pair recoding} looks at three bits and handles two multiplier bits at once. It never needs more than $n/2$ operations. The digit is $-2b_{2}+b_1+b_0$, where $b_2b_1b_0$ are the pair and the bit to its right:
+
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+Bits $b_2b_1b_0$ & 000 & 001 & 010 & 011 & 100 & 101 & 110 & 111\\\midrule
+Multiply $M$ by & 0 & $+1$ & $+1$ & $+2$ & $-2$ & $-1$ & $-1$ & 0\\\bottomrule
+\end{tabular}
+
+\subsection{Division of unsigned numbers}
+\idea{Division is repeated ``shift and try to subtract'', like long division in school. In binary each quotient digit is only 0 or 1.}
+
+\textbf{Restoring method.} Put the dividend in $Q$, the divisor in $M$ and 0 in $A$. Repeat $n$ times:
+\begin{enumerate}
+\item shift $A,Q$ left by one place;
+\item $A\leftarrow A-M$;
+\item if $A$ is negative, set $q_0=0$ and add $M$ back (restore); otherwise set $q_0=1$.
+\end{enumerate}
+At the end the quotient is in $Q$ and the remainder is in $A$.
+
+\textbf{Non-restoring method.} Do not restore at once. If $A$ was negative, \emph{add} $M$ in the next step instead of subtracting. This saves additions. At the end, if $A$ is negative, add $M$ once.
+
+\begin{wex}{non-restoring: $11\div3$}
+\FC{non_a}
+Quotient $=0011=3$, remainder $=00010=2$. The restoring form is in the solved question below.
+\end{wex}
+
+\subsection{Floating point numbers}
+\idea{A floating point number is binary scientific notation: a sign, a power of two, and a fraction. $1101=1.101\times2^3$.}
+
+\cfig{\begin{tikzpicture}\foreach \x/\w/\t/\c in {0/1/{S}/trapred!12,1/3.4/{exponent $E$: 8 bits}/ansgreen!15,4.4/7/{fraction $F$: 23 bits}/cblight}{\draw[thick,cbblue,fill=\c] (\x,0) rectangle (\x+\w,0.7);\node[font=\small] at (\x+\w/2,0.35){\t};}\end{tikzpicture}}{IEEE 754 single precision, 32 bits}
+
+\keyf{\text{value}=(-1)^S\times1.F\times2^{E-127}}
+
+\textbf{Normalised} means there is exactly one 1 before the point. Since this 1 is always there, it is not stored (the hidden bit). The number 127 is the \textbf{bias}; it lets the exponent be stored without a sign. Double precision has 1, 11 and 52 bits, and the bias is 1023.
+
+\begin{tabular}{@{}lll@{}}\toprule
+Exponent field & Fraction & Meaning\\\midrule
+0 & 0 & zero ($+0$ or $-0$)\\ 0 & not 0 & very small number, not normalised\\ 1 to 254 & any & normal number\\ 255 & 0 & infinity\\ 255 & not 0 & NaN: not a number, such as $0/0$\\\bottomrule
+\end{tabular}
+
+\codefile[float.cpp: look at the real bits]{prog/float.cpp}
+\outfile{prog/float.out}
+
+Note that 0.1 has no exact form in binary. That is why \cc{0.1 + 0.2} is not exactly \cc{0.3} in programs.
+
+\textbf{Addition of floating point numbers:}
+\begin{enumerate}
+\item Compare the exponents. Shift the \emph{smaller} number right until the exponents are equal.
+\item Add the significands.
+\item Normalise the result.
+\item Round it, and check for overflow of the exponent.
+\end{enumerate}
+
+\begin{wex}{$1.5+0.4375$}
+$1.5=1.1000\times2^0$ and $0.4375=1.1100\times2^{-2}$.
+
+Shift the second: $0.0111\times2^0$.
+
+Add: $1.1000+0.0111=1.1111$.
+
+The result is $1.1111\times2^0=1.9375$. It is already normalised.
+\end{wex}
+\textbf{Multiplication:} add the true exponents, multiply the significands, normalise, round, and find the sign with XOR.
+
+\subsection{Solved questions for Unit 3}
+\begin{pyq}{Booth: $(-9)\times(-13)$}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no21), Q2. The method alone: CS-221, May 2023 (no116), Q4, 5 marks}{10 marks}
+\question{Explain hardware description (block diagram), flow-chart and step-by-step working of Booth's algorithm to multiply $(-9)*(-13)$.}
+\step{Draw the hardware figure and the flow chart of this unit.}
+\step{Write the numbers in 5-bit two's complement. $9=01001$, so $M=-9=10111$. $13=01101$, so $Q=-13=10011$. For subtraction we need $-M=01001$.}
+\step{Work through five cycles.}
+\FC{booth_a}
+\step{Read $A$ and $Q$ together: $00011\,10101$. This is $64+32+16+4+1=117$.}
+\answer{$(-9)\times(-13)=0001110101_2=117$.}
+\end{pyq}
+
+\begin{pyq}{Booth: $(-7)\times(-7)$}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no15), Q3(a)}{8 marks}
+\question{Use the Booth multiplication algorithm to multiply $(-7)\times(-7)$.}
+\step{In 4 bits, $-7=1001$. So $M=1001$, $-M=0111$ and $Q=1001$.}
+\FC{booth_b}
+\answer{The product is $00110001_2=32+16+1=49$.}
+\end{pyq}
+
+\begin{pyq}{Unsigned binary division}{NIT Hamirpur, CS-221 end-sem, May 2022, Q8}{5 marks}
+\question{Explain unsigned binary division with neat and clean flow chart. Consider one example to demonstrate.}
+\step{Flow chart (restoring method):}
+\cfig{\begin{tikzpicture}[node distance=5mm,every node/.append style={font=\footnotesize}]
+\node[bx] (s){$A\leftarrow0$, $M\leftarrow$ divisor, $Q\leftarrow$ dividend, count $\leftarrow n$};\node[bx,below=of s] (a){shift $A,Q$ left; $A\leftarrow A-M$};\node[draw=cbblue,thick,fill=cblight,diamond,aspect=2,below=of a] (d){$A<0$?};\node[bx,left=13mm of d] (y){$q_0\leftarrow0$; $A\leftarrow A+M$};\node[bx,right=13mm of d] (n){$q_0\leftarrow1$};\node[bx,below=7mm of d] (c){count $\leftarrow$ count $-1$; is it 0?};\node[bx,below=of c,fill=ansgreen!12] (e){quotient in $Q$, remainder in $A$};
+\draw[->,thick] (s)--(a);\draw[->,thick] (a)--(d);\draw[->,thick] (d)--node[above]{yes}(y);\draw[->,thick] (d)--node[above]{no}(n);\draw[->,thick] (y)|-(c);\draw[->,thick] (n)|-(c.10);\draw[->,thick] (c)--node[right]{yes}(e);\draw[->,thick] (c.-8)--node[above,pos=0.8]{no}++(4.4,0)|-(a.east);
+\end{tikzpicture}}{Restoring division}
+\step{Example (the numbers are ours): $11\div3$. Take $Q=1011$, $M=00011$ and $n=4$.}
+\FC{res_a}
+\answer{Quotient $0011=3$ and remainder $00010=2$. Check: $3\times3+2=11$.}
+\end{pyq}
+
+\begin{pyq}{IEEE 754 form of 13 and $-0.125$}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no21), Q3}{3 marks}
+\question{How to normalize a number in floating point representation? Represent (13) and ($-0.125$) in 32 bit floating point number format of ANSI/IEEE.}
+\step{To normalise, move the binary point until exactly one 1 is before it. Change the exponent by one for each move.}
+\step{$13=1101_2=1.101\times2^3$. Sign 0. Exponent $3+127=130=10000010$. Fraction $101$ followed by 20 zeros.}
+\step{$0.125=0.001_2=1.0\times2^{-3}$. Sign 1. Exponent $-3+127=124=01111100$. Fraction all zeros.}
+\answer{$13$: \cc{0 10000010 10100000000000000000000} (hex 41500000). $-0.125$: \cc{1 01111100 00000000000000000000000} (hex BE000000).}
+\end{pyq}
+
+\begin{pyq}{How many additions and subtractions?}{NIT Kurukshetra, CSPC203 end-sem, 2020, Set 1, Q2(i)}{5 marks}
+\question{Multiplicand 0101 1010 1110 1110 and multiplier 0111 0111 1011 1101 are multiplied using Booth's algorithm. How many additions/subtractions are required?}
+\step{Only the multiplier matters. Write a 0 at its right end: \cc{0111 0111 1011 1101 0}.}
+\step{Count the places where a bit differs from its right neighbour. Going from right to left:}
+\begin{tabular}{@{}lll@{}}\toprule
+Run of 1s (bit numbers, 0 is the right end) & Subtract at & Add at\\\midrule
+bit 0 & 0 & 1\\ bits 2 to 5 & 2 & 6\\ bits 7 to 10 & 7 & 11\\ bits 12 to 14 & 12 & 15\\\bottomrule
+\end{tabular}
+\answer{Four runs, so 4 subtractions and 4 additions: 8 operations.}
+\end{pyq}

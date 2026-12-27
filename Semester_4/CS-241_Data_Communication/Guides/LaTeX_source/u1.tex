@@ -1,0 +1,49 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Communication, protocols and layers}
+\idea{Data communication needs five parts: sender, receiver, message, medium, and a protocol (rules that both sides know).}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=9mm}]
+\node[b] (s) at (0,0){source};\node[b] (t) at (3,0){transmitter};\node[b,fill=ideaorange!15] (c) at (6.4,0){channel};\node[b] (r) at (9.8,0){receiver};\node[b] (d) at (12.8,0){destination};\draw[->,thick] (s)--node[above]{data}(t);\draw[->,thick] (t)--node[above]{signal}(c);\draw[->,thick] (c)--(r);\draw[->,thick] (r)--node[above]{data}(d);\node[b,fill=trapred!10] (n) at (6.4,-1.6){noise};\draw[->,thick] (n)--(c);\end{tikzpicture}}{The communication model}
+\textbf{Good communication:} delivery to the right place, accuracy, on time, little jitter. \textbf{A protocol} fixes syntax (format), semantics (meaning) and timing. \textbf{Direction:} simplex (one way: keyboard), half duplex (one at a time: walkie-talkie), full duplex (both at once: telephone). \textbf{Topology:} mesh ($\frac{n(n-1)}2$ links), star, bus, ring. \textbf{Size:} LAN, MAN, WAN. \textbf{Standards bodies:} ISO, ITU-T, IEEE, IETF (Internet standards are RFCs). \emph{De facto}: by use; \emph{de jure}: by a body.
+
+\begin{pyq}{Communication system; digital against analog}{NIT Hamirpur, CSD-315, December 2014, Q1; comparison also in the supplementary paper, Q1}{4 marks}
+\question{Explain the elements of a communication system with a block diagram. State advantages and disadvantages of digital systems over analog systems.}
+\step{Diagram as above, one line for each block. Transmitter: turns data into a signal that fits the channel (encodes, modulates, makes it stronger). Receiver: does the opposite.}
+\step{Digital, good: noise can be removed by \emph{repeaters} that make fresh bits; errors can be found and corrected; encryption; easy to multiplex and store; cheap chips.}
+\step{Digital, bad: needs more bandwidth; needs synchronization; quantization error when an analog source is changed into bits.}
+\answer{Diagram + four advantages + three disadvantages.}
+\end{pyq}
+\begin{pyq}{The OSI model}{NIT Rourkela, CS3001 end-sem, 2019, Q1; similar in mid-sem 2022, 2024 and end-sem 2025}{5 marks}
+\question{Discuss the function of the different layers of the OSI model.}
+\begin{center}\small\begin{tabularx}{0.98\linewidth}{@{}clXp{2.6cm}l@{}}\toprule & Layer & Job & Example & Unit\\\midrule 7 & Application & services for the user & HTTP, SMTP, DNS & message\\ 6 & Presentation & format, encryption, compression & TLS, JPEG & message\\ 5 & Session & opens dialogues, check points & sockets, RPC & message\\ 4 & Transport & process to process, order, flow & TCP, UDP & segment\\ 3 & Network & host to host, routing & IP & packet\\ 2 & Data link & hop to hop, frames, error control & Ethernet & frame\\ 1 & Physical & bits as signals, plugs, voltages & cable, radio & bit\\\bottomrule\end{tabularx}\end{center}
+\step{On the way down each layer adds a header; on the way up it is removed.}
+\step{TCP/IP has four or five layers: application (7, 6, 5 together), transport, network, link, physical. OSI is a model for teaching; TCP/IP is what runs.}
+\answer{Seven layers, one job each. From layer 1 up: ``Please Do Not Throw Sausage Pizza Away''.}
+\end{pyq}
+
+\section{Unit 2: Signals}
+\idea{An analog signal takes any value; a digital signal only a few. Every periodic signal is a sum of sine waves (Fourier).}
+\keyf{s(t)=A\sin(2\pi ft+\varphi),\qquad f=\frac1T,\qquad \lambda=\frac cf,\qquad \text{bandwidth}=f_{max}-f_{min}}
+$A$ is the amplitude, $f$ the frequency, $T$ the period, $\varphi$ the phase, $\lambda$ the wavelength, $c$ the speed in the medium.
+\textbf{Time domain:} value against time. \textbf{Frequency domain (spectrum):} amplitude against frequency. A pure sine is one line. A \textbf{periodic} composite signal has separate lines; a \textbf{non-periodic} one has a continuous spectrum.
+
+\textbf{Digital signals:} the bit rate $N$ is bits per second. The baud rate $S$ is signal elements per second. The bit length is the way one bit takes on the line.
+\keyf{N=S\cdot r,\quad r=\log_2L\ \text{(bits per element, }L\text{ levels)},\qquad \text{bit length}=\text{speed}\times\text{bit time}}
+\begin{wex}{bit time and bit length}
+100 Mbps: one bit lasts $1/10^8$ s $=10$ ns. In copper with $2\times10^8$ m/s it is $2\times10^8\times10^{-8}=2$ m long.
+\end{wex}
+\subsection{Line coding}
+Bits must become voltages. Problems: a long row of equal bits gives \emph{no clock} for the receiver, and a constant part (DC) does not pass a transformer.
+\cfig{\input{fig/line}}{Six line codes for 01001100. NRZ-L: 0 is high. NRZ-I and AMI: a 1 changes the level or sign. Manchester: change in the middle (up is 1). Differential Manchester: a 0 changes also at the start.}
+\textbf{HDB3 and B8ZS} repair AMI: long rows of 0s are replaced by patterns with a wrong sign (violation), which the receiver knows. B8ZS: 8 zeros $\to$ 000VB0VB. HDB3: 4 zeros $\to$ 000V if the number of pulses since the last replacement is odd, else B00V.
+\begin{pyq}{Loss and signal-to-noise ratio}{NIT Rourkela, CS3001 end-sem, 2019, Q2(a), (b); again in 2020}{2 marks}
+\question{(a) A cable has 0.3 dB/km loss. The power at the start is 2 mW. Find the power at 5 km. (b) Signal 10 mW, noise 1 $\mu$W: find SNR and SNR$_{dB}$.}
+\step{(a) Loss: $5\times0.3=1.5$ dB. $10\log_{10}(P_2/2)=-1.5$, so $P_2=2\times10^{-0.15}=1.42$ mW.}
+\step{(b) SNR $=10\,000/1=10\,000$. In dB: $10\log_{10}10\,000=40$ dB.}
+\answer{1.42 mW; 10\,000 and 40 dB. Remember: $-3$ dB is half, $+10$ dB is ten times.}
+\end{pyq}
+\begin{pyq}{Frequencies of a composite signal}{NIT Rourkela, CS3001 end-sem, 2022, Q5(ii)}{5 marks}
+\question{A non-periodic composite signal has a bandwidth of 440 kHz, a middle frequency of 600 kHz and a peak amplitude of 20 V. The two extreme frequencies have 10 V. Find the lowest and the highest frequency.}
+\step{Middle $\pm$ half the bandwidth: $600-220=380$ kHz and $600+220=820$ kHz.}
+\step{Draw the spectrum: a continuous curve from $(380,\,10\text{ V})$ over the peak $(600,\,20\text{ V})$ to $(820,\,10\text{ V})$.}
+\answer{380 kHz and 820 kHz.}
+\end{pyq}

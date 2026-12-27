@@ -1,0 +1,23 @@
+\begin{sq}{18}{Wave in a lossless dielectric (numerical)}
+\qtext{A plane wave travels in a lossless dielectric with $\eps_r=3$, $\mu_r=1$, peak $E_0=6$ V/m. Find the speed, intrinsic impedance, $H_0$, $B_0$ and the peak Poynting vector.}
+\asked{You must find five quantities for a wave inside a dielectric: its speed, the intrinsic impedance, the amplitudes $H_0$ and $B_0$, and the peak Poynting vector.}
+\method{$v=c/\sqrt{\mu_r\eps_r}$, $\eta=\eta_0\sqrt{\mu_r/\eps_r}$, $H_0=E_0/\eta$, $B_0=\mu H_0$, $S=E_0H_0$.}
+\plain{Everything follows from one number, $\sqrt{\eps_r}=\sqrt3=1.732$: the speed and the impedance are both divided by it.}
+\step{\textbf{Speed:}
+\calc{v&=\frac{c}{\sqrt{\mu_r\eps_r}}\\&=\frac{3\times10^8}{\sqrt{1\times3}}\\&=1.73\times10^8\ \text{m/s}.}}
+\step{\textbf{Intrinsic impedance} (the ratio $E/H$ in this material). In vacuum it is $\eta_0=376.8\ \Omega$:
+\calc{\eta&=\eta_0\sqrt{\frac{\mu_r}{\eps_r}}\\&=\frac{376.8}{1.732}\\&=217.6\ \Omega.}}
+\step{\textbf{Peak magnetic field $H_0$:}
+\calc{H_0&=\frac{E_0}{\eta}\\&=\frac{6}{217.6}\\&=0.0276\ \text{A/m}.}}
+\step{\textbf{Peak flux density $B_0$.} The material is non-magnetic, so $\mu=\mu_0$:
+\calc{B_0&=\mu_0H_0\\&=4\pi\times10^{-7}\times0.0276\\&=3.46\times10^{-8}\ \text{T}.}
+Check: $E_0/v=6/(1.73\times10^8)=3.46\times10^{-8}$ T, the same.}
+\step{\textbf{Peak Poynting vector:}
+\calc{S_{\rm peak}&=E_0H_0\\&=6\times0.0276\\&=0.165\ \text{W/m}^2.}
+The average over time is half of this, $0.083$ W/m$^2$.}
+\ans{$v=1.73\times10^8$ m/s, $\eta=217.6\ \Omega$, $H_0=0.0276$ A/m, $B_0=3.46\times10^{-8}$ T, $S_{\rm peak}=0.165$ W/m$^2$.}
+\begin{traps}
+Using $\eta=377\ \Omega$ & that is vacuum; a dielectric lowers $\eta$\\
+$B_0=E_0/c$ & inside a medium $B_0=E_0/v$
+\end{traps}
+\end{sq}

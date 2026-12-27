@@ -1,0 +1,13 @@
+\begin{qbox}{Mesh analysis: current source in the middle branch}{Mid 2024 Q5, Mid Oct 2024 Q2, End May 2026 Q1}
+\asked{Find the three mesh currents. (Asked three times: with 6 V and 3 A in Mid 2024 and End May 2026, and with 8 V and 4 A in Mid Oct 2024. The 6 V version is solved here.)}
+\begin{cir}\draw (0,0) to[vs=6 V] (0,5)--(8,5) to[R,l=$2\,\Omega$] (8,2.5) to[R,l=$8\,\Omega$] (8,0)--(0,0); \draw (4,5) to[R,l=$2\,\Omega$] (4,2.8) to[I,l=3 A] (4,1.4) to[R,l=$1\,\Omega$] (4,0); \draw (4,2.8)--(4.6,2.5) to[R,l_=$4\,\Omega$] (8,2.5); \mesh{1.8,2.5}{$i_1$} \mesh{6.2,3.9}{$i_2$} \mesh{6.3,1.0}{$i_3$} \nd{4,2.8}{left}{M}\end{cir}
+\step{Source equation: 3 A flows down between $i_1$ and $i_3$, so $i_1-i_3=3$.\mk{1}}
+\step{Supermesh 1--3 (leave out the branch with 3 A and 1\ohm):
+\begin{align*}6&=2(i_1-i_2)+4(i_3-i_2)+8i_3\\2i_1-6i_2+12i_3&=6 .\end{align*}\mkd{1.5}}
+\step{Mesh 2:
+\begin{align*}2(i_2-i_1)+2i_2+4(i_2-i_3)&=0\\-2i_1+8i_2-4i_3&=0 .\end{align*}\mkd{1}}
+\step{Put $i_1=i_3+3$: $-6i_2+14i_3=0$ and $8i_2-6i_3=6$.\mk{0.5}}
+\step{Solve: $i_3=\frac{9}{19}=0.474$ A, $i_2=\frac{21}{19}=1.105$ A, $i_1=\frac{66}{19}=3.474$ A.\mk{1}}
+\ans{6 V, 3 A: $i_1=3.474$ A (left), $i_2=1.105$ A (top right), $i_3=0.474$ A (bottom right).\\ 8 V, 4 A (Mid Oct 2024): 4.632 A, 1.474 A, 0.632 A.}
+\traps{Copying the mesh names from another paper & Mid 2024 calls the top-right mesh $i_3$ and the bottom-right $i_2$; follow the names in \emph{your} paper\\ Including the 1\ohm\ in the supermesh & it is in the branch that is left out}
+\end{qbox}

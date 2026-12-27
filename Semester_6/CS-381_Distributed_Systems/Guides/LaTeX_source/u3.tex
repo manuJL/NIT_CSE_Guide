@@ -1,0 +1,80 @@
+\section{Unit 3: Agreement and file systems}
+\subsection{Agreement problems}
+\life{Generals around a city send messengers: attack or retreat? They win only if all loyal generals do the same. Some generals are traitors and tell different things to different people.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Problem} & \textbf{Who starts with a value} & \textbf{What the correct ones must reach}\\\midrule
+Byzantine agreement & one source & the same value; if the source is correct, its value\\
+Consensus & everybody has a value & one common value; if all start equal, this value\\
+Interactive consistency & everybody has a value & a common list (vector) of all values\\\bottomrule
+\end{tabularx}}
+
+If we can solve one, we can build the others: running Byzantine agreement once for each process gives interactive consistency, and the majority of this list gives consensus.
+
+\emph{Requirements of consensus:} agreement (all correct ones decide the same), validity (the value was proposed), termination (they decide at some time).
+
+\subsection{The Byzantine limit}
+\keyf{n\ge3f+1\ \text{processes for }f\text{ traitors (messages without signature), and }f+1\text{ rounds}}
+\cfig{\begin{tikzpicture}[scale=.85,transform shape]\foreach \o/\cc/\cz/\ta/\tb in {0/ansgreen/trapred/attack/attack,8/trapred/ansgreen/attack/retreat}{\begin{scope}[xshift=\o cm]\node[bx,fill=\cc!18] (c) at (0,2){commander};\node[bx,fill=ansgreen!18] (a) at (-2,0){general 1};\node[bx,fill=\cz!18] (b) at (2,0){general 2};\draw[->,thick] (c)--node[left,font=\scriptsize]{\ta}(a);\draw[->,thick] (c)--node[right,font=\scriptsize]{\tb}(b);\draw[->,thick] (b)--node[below,font=\scriptsize]{``he said retreat''}(a);\end{scope}}\node[font=\footnotesize] at (0,-1){general 2 lies};\node[font=\footnotesize] at (8,-1){the commander lies};\end{tikzpicture}}{Three processes, one traitor (red): general 1 hears the same in both cases and cannot decide.}
+\begin{algo}{Lamport--Shostak--Pease, oral messages $OM(m)$, for $m$ traitors}
+$OM(0)$: the commander sends his value to all; each one uses what he got (default: retreat).
+$OM(m)$: 1. The commander sends his value to all.
+2. Each lieutenant acts as commander in $OM(m-1)$ and sends the value that he got to all others.
+3. Each lieutenant takes the majority of all values that he has.
+\end{algo}
+\begin{wex}{four processes, one traitor}
+\step{Commander C is loyal and sends 1 to L1, L2, L3. L3 is the traitor.}
+\step{L1 gets 1 from C, 1 from L2, and 0 from L3. Majority of $(1,1,0)$ is 1. The same for L2.}
+\step{If C is the traitor and sends 1, 1, 0: every lieutenant sees the list $(1,1,0)$ after the exchange. All decide 1: they agree.}
+\end{wex}
+The number of messages grows like $n^{m+1}$. With \emph{signed} messages a traitor cannot change what others said, and any number of traitors can be handled ($n\ge f+2$).
+
+\textbf{FLP theorem} (Fischer, Lynch, Paterson, 1985): in an \emph{asynchronous} system no deterministic algorithm can guarantee consensus if even \emph{one} process may crash. \emph{Reason:} nobody can distinguish a dead process from a slow one. There is always an order of messages that keeps the system undecided. \emph{Way out:} time limits and failure detectors (Paxos and Raft: always safe, but progress only when messages arrive in time), or random choice.
+
+\textbf{Applications of agreement:} clock synchronization with faulty clocks, atomic commit in distributed databases, blockchains.
+
+\subsection{Distributed file systems}
+\textbf{Requirements:} transparency, concurrent updates, replication, fault tolerance, consistency, security, efficiency.
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]\node[mod] (p) at (0,0){program};\node[mod] (c) at (3.2,0){client module,\\cache};\node[mod] (f) at (7.4,0){flat file service\\(reads, writes by file number)};\node[mod] (d) at (7.4,1.6){directory service\\(name $\to$ file number)};\node[mod] (k) at (11.3,0){disk};\draw[->,thick] (p)--(c);\draw[->,thick] (c)--(f);\draw[->,thick] (c)--(d);\draw[->,thick] (f)--(k);\end{tikzpicture}}{Architecture of a file service.}
+\cmp{Point}{NFS}{AFS (Andrew)}{%
+Unit & blocks & whole file (large chunks) at open\\
+Client cache & in memory & on the local disk\\
+Server & stateless (version 3) & remembers who has a copy\\
+Consistency & client asks again after some seconds & server sends a \emph{callback} when the file changes; changes go back at close\\
+Good for & small networks & many users who mostly read their own files\\}
+\textbf{Mechanisms:} \emph{mounting} (hang a remote folder into the tree), \emph{caching}, \emph{hints}, \emph{bulk transfer}, \emph{encryption}. \textbf{Design issues:} naming, where to cache (memory or disk), when to write (write-through: safe; delayed write: quick), consistency, availability, scalability.
+
+\textbf{Log-structured file system:} big caches answer most reads, so the disk sees mainly writes. All changes are therefore appended to one long \textbf{log}, in large segments: no head movement. A \emph{cleaner} copies the living parts of old segments together and frees space.
+
+\subsection{Transactions and replication (in the exams, short)}
+\textbf{Two-phase commit:} (1) the coordinator asks ``can you commit?''; each participant writes to its log and votes. (2) All yes: ``commit''; one no: ``abort''. If the coordinator fails after the votes, the participants wait (\emph{blocking}). \textbf{Optimistic concurrency control:} work on private copies, \emph{validate} at the end, then \emph{update}. Backward validation compares my reads with the writes of transactions that finished while I ran; forward validation compares my writes with the reads of those still running. \textbf{Passive replication:} one primary does the work and updates the backups. \textbf{Active:} all copies compute the same requests in the same order. \textbf{Quorum:} $R+W>N$ and $W>N/2$.
+
+\textbf{Multicast order:} \emph{FIFO:} messages of one sender in his order (sender numbers them). \emph{Causal:} answer after question (vector clocks). \emph{Total:} all receive all messages in the same order: with a central \emph{sequencer} that gives numbers (few messages, but a bottleneck), or by agreement: everybody proposes a number, the sender takes the largest (no centre, about $3N$ messages). \textbf{Reliable multicast:} integrity (at most once), validity, agreement (all correct processes or none). \emph{Simple algorithm:} at the first arrival send the message on to all, then deliver: $O(N^2)$ messages.
+
+\solved{3}
+\begin{pyq}{Why $n\ge3f+1$?}{NIT Hamirpur, CS-321 end-sem, 14 May 2022, Q2 (similar: CS-610, May 2022, Q4(i))}{8 marks}
+\question{A client sends a command to $n$ servers; $f$ may be malicious; messages may be delayed without limit. Show that $n\ge3f+1$ must hold for the client always to identify the correct result.}
+\step{$f$ servers may never answer. So the client must decide after $n-f$ answers; waiting for more could last for ever.}
+\step{But the missing $f$ may be honest and only slow. Then all $f$ malicious servers are among the $n-f$ answers.}
+\step{Honest answers among them: $(n-f)-f=n-2f$.}
+\step{The honest ones must be more than the liars: $n-2f>f$, so $n>3f$, that is $n\ge3f+1$.}
+\answer{Example $f=1$: with $n=3$ the client gets 2 answers, one true, one false: no decision. With $n=4$ it gets 3 answers, at least 2 true.}
+\end{pyq}
+\begin{pyq}{Which schedules are serializable?}{NIT Hamirpur, CS-321 end-sem, 14 May 2022, Q3}{8 marks}
+\question{Conflict serializable, serializable, serial? (a) $r_1(A)r_2(A)w_1(A)r_2(B)$ (b) $r_1(A)w_1(A)r_2(A)w_2(B)$ (c) $w_1(A)w_2(A)w_1(A)w_2(A)w_1(A)$ (d) $w_1(A)w_2(A)w_1(B)w_2(B)w_1(B)$}
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule &Order of conflicts&Conflict serializable&Serial\\\midrule(a)&$T_2\to T_1$&yes, as $T_2,T_1$&no\\(b)&$T_1\to T_2$&yes&\textbf{yes}\\(c)&$T_1\to T_2\to T_1$&no&no\\(d)&$T_1\to T_2$ and $T_2\to T_1$&no&no\\\bottomrule\end{tabular}\end{center}
+\step{(c) is still \textbf{serializable} (view): nobody reads, and the last write is by $T_1$, exactly as in $T_2,T_1$.}
+\step{(d) is \textbf{not}: at the end $A$ comes from $T_2$ and $B$ from $T_1$. In a serial order both would come from the same, last transaction.}
+\end{pyq}
+\begin{pyq}{Correct results of three transactions}{NIT Hamirpur, CS-321 end-sem, May 2022 (dual degree paper), Q5(a)}{7 marks}
+\question{T1: add two to A. T2: triple A. T3: display A, then set A to one. A $=0$ at the start. How many correct results are possible?}
+\begin{center}\small\begin{tabular}{@{}lrrrrrr@{}}\toprule Order&T1T2T3&T1T3T2&T2T1T3&T2T3T1&T3T1T2&T3T2T1\\\midrule Displayed&6&2&2&0&0&0\\Final A&1&3&1&3&9&5\\\bottomrule\end{tabular}\end{center}
+\answer{Correct means: like one of the 6 serial orders. Final values: 1, 3, 5, 9, so \textbf{4 different results} for A (6 different pairs, if we count the display too).}
+\end{pyq}
+\begin{pyq}{Quorum with a partition}{NIT Hamirpur, CSE-610 end-sem, May 2018, Q5(iii)}{5 marks}
+\question{Gifford's quorum: servers X, Y, Z, one vote each, $R=W=2$, all values 100. A client reads A and writes it to B. (a) Z is cut off, the client reaches X and Y. (b) The client reaches only Z. (c) Repaired; then Y is cut off, the client reaches X and Z.}
+\step{(a) Read quorum \{X, Y\}: A $=100$, version $v_0$. Write quorum \{X, Y\}: B $=100$ with version $v_1$ at X and Y. Z keeps the old version $v_0$.}
+\step{(b) One vote is less than 2: neither reading nor writing is possible.}
+\step{(c) \{X, Z\} is a quorum. Read A: both have $v_0$. For B the client compares versions: X has $v_1$, Z has $v_0$, so X is new. It writes B to X and Z with version $v_2$; Z is up to date again.}
+\step{Because $R+W=4>3$, each read quorum contains at least one server with the newest value.}
+\end{pyq}

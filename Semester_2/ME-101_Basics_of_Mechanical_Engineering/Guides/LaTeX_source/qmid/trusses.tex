@@ -1,0 +1,211 @@
+% ===================== SOLVED PAST QUESTIONS: trusses =====================
+\subsection{Solved past questions: trusses}
+\begin{pyq}[label={q:trusses1}]{Cantilever truss fixed to a wall}{Mid Feb 2024 Q5 \textbullet\ 6 marks}
+A cantilever truss of 3 m span is loaded as shown: C and D are pinned to a wall, DA is horizontal (3 m), the angles at D and A are $60^\circ$, CB is horizontal and 15 kN hangs at A. Find the forces in AB, BC, BD and AD by the method of joints.
+\begin{center}\input{figs/truss_midfeb24_q.tex}\end{center}
+\tcblower
+\asked{Find the force in each of the four members and say whether it is tension or compression.}
+\method{a cantilever truss needs no reactions. Start at the loaded free joint A, which has only two unknown forces, and then go to B.}
+\step{Find the geometry. Triangle DBA has two angles of $60^\circ$, so all its sides are 3 m. B is above the middle of DA.}
+\begin{calc}
+x_B &= \tfrac32 = 1.5\unit{m}\\
+y_B &= 3\sin60^\circ = 2.598\unit{m}
+\end{calc}
+\step{Draw joint A. Suppose that both members pull on the joint (tension). $F_{AB}$ points up and to the left at $60^\circ$, $F_{AD}$ points to the left, and the load is 15 kN down.}
+\step{Balance the vertical forces at A. Only $F_{AB}$ and the load have vertical parts.}
+\begin{calc}
+F_{AB}\sin60^\circ-15 &= 0\\
+F_{AB} &= \dfrac{15}{0.866} = 17.32\kN\quad\text{(positive: tension)}
+\end{calc}
+\step{Balance the horizontal forces at A.}
+\begin{calc}
+-F_{AB}\cos60^\circ-F_{AD} &= 0\\
+F_{AD} &= -17.32(0.5) = -8.66\kN\quad\text{(negative: compression)}
+\end{calc}
+\step{Go to joint B. Now $F_{AB}=17.32\kN$ is known. $F_{BD}$ points down and to the left at $60^\circ$, and $F_{BC}$ points to the left. Balance the vertical forces.}
+\begin{calc}
+-17.32\sin60^\circ-F_{BD}\sin60^\circ &= 0\\
+F_{BD} &= -17.32\kN\quad\text{(compression)}
+\end{calc}
+\step{Balance the horizontal forces at B.}
+\begin{calc}
+17.32\cos60^\circ-F_{BD}\cos60^\circ-F_{BC} &= 0\\
+F_{BC} &= 17.32(0.5)+17.32(0.5)\\
+F_{BC} &= 8.66+8.66 = 17.32\kN\quad\text{(tension)}
+\end{calc}
+\step{Check with moments about D for the whole truss. The load and the wall pull at C must balance.}
+\begin{calc}
+15\times3 &= 45\kNm\\
+F_{BC}\times y_B &= 17.32\times2.598 = 45\kNm\quad\text{(correct)}
+\end{calc}
+\step{Collect all results in one table.}
+\begin{rowtab}{Member}{Force (kN)}{Nature}
+AB & $17.32$ & $\text{tension (pulled)}$\\
+BC & $17.32$ & $\text{tension (pulled)}$\\
+BD & $17.32$ & $\text{compression (pushed)}$\\
+AD & $8.66$ & $\text{compression (pushed)}$\\
+\end{rowtab}
+\begin{center}\input{figs/truss_midfeb24_a.tex}\end{center}
+\ans{AB $=17.32\kN$ (T), BC $=17.32\kN$ (T), BD $=17.32\kN$ (C), AD $=8.66\kN$ (C).}
+\begin{traps}
+Starting at D & D has the wall reactions as extra unknowns. Start at A where only two member forces are unknown.\\
+\end{traps}
+\tip{The top member of a cantilever truss is always in tension and the bottom one in compression, like the top and bottom of a cantilever beam.}
+\end{pyq}
+
+\begin{pyq}[label={q:trusses3}]{Inclined roof truss by the method of sections}{Mid Feb 2025 Q4 \textbullet\ 6 marks}
+Roof truss A--B--C--D--E with rafters at $30^\circ$, bottom chord A--G--F--E with AG = GF = FE = 2 m, web members at $60^\circ$. Loads 8 kN at B, 6 kN at G, 12 kN at F. Find the forces in BC, GC and GF.
+\begin{center}\input{figs/truss_midfeb25_q.tex}\end{center}
+\tcblower
+\asked{Find the forces in the three members BC, GC and GF only, and say whether each is tension or compression.}
+\method{use the method of sections, because only three members are wanted. Cut through them, keep the left part, and choose each moment point so that two unknown forces drop out.}
+\step{Find the geometry. The apex C is above the middle of the 6 m span, and B is the middle of AC.}
+\begin{calc}
+y_C &= 3\tan30^\circ = 1.732\unit{m}\quad\text{so C}=(3,\ 1.732)\\
+y_B &= \tfrac{1.732}{2} = 0.866\unit{m}\quad\text{so B}=(1.5,\ 0.866)
+\end{calc}
+\step{Find the reactions. Take moments about A.}
+\begin{calc}
+6R_E &= 8(1.5)+6(2)+12(4)\\
+6R_E &= 12+12+48 = 72\\
+R_E &= \dfrac{72}{6} = 12\kN\\
+R_A &= (8+6+12)-12 = 14\kN
+\end{calc}
+\step{Cut through BC, GC and GF and keep the left part. It holds the joints A, B and G, with $R_A=14\kN$ up, 8 kN down at B and 6 kN down at G. Suppose all three cut members are in tension.}
+\step{Take moments about C. The forces in BC and GC pass through C and drop out, so only $F_{GF}$ is unknown. Its arm is the height of C. (Anticlockwise is positive.)}
+\begin{calc}
+-14(3)+8(1.5)+6(1)+F_{GF}(1.732) &= 0\\
+-42+12+6+1.732F_{GF} &= 0\\
+F_{GF} &= \dfrac{24}{1.732} = 13.86\kN\quad\text{(tension)}
+\end{calc}
+\step{Take moments about G. Now $F_{GC}$ and $F_{GF}$ drop out. The arm of $F_{BC}$ is the perpendicular distance from G to the line AC.}
+\begin{calc}
+\text{arm} &= 2\sin30^\circ = 1\unit{m}\\
+-14(2)+8(0.5)-F_{BC}(1) &= 0\\
+-28+4-F_{BC} &= 0\\
+F_{BC} &= -24\kN\quad\text{(compression)}
+\end{calc}
+\step{Balance the vertical forces on the left part to find the last force.}
+\begin{calc}
+14-8-6+F_{BC}\sin30^\circ+F_{GC}\sin60^\circ &= 0\\
+0-24(0.5)+0.866F_{GC} &= 0\\
+F_{GC} &= \dfrac{12}{0.866} = 13.86\kN\quad\text{(tension)}
+\end{calc}
+\step{Collect all results in one table.}
+\begin{rowtab}{Member}{Force (kN)}{Nature}
+BC & $24.00$ & $\text{compression (pushed)}$\\
+GC & $13.86$ & $\text{tension (pulled)}$\\
+GF & $13.86$ & $\text{tension (pulled)}$\\
+\end{rowtab}
+\begin{center}\input{figs/truss_midfeb25_a.tex}\end{center}
+\ans{BC $=24\kN$ (C), GC $=13.86\kN$ (T), GF $=13.86\kN$ (T). (For reference: AB 28 C, CD 24 C, DE 24 C, AG 24.25 T, FE 20.78 T, BG 6.93 C, CF 13.86 T, FD 0.)}
+\begin{traps}
+Taking moments of $F_{BC}$ with arm 0.866 m & The arm is the \emph{perpendicular} distance from G to the line of BC, which is 1 m.\\
+Forgetting the 6 kN at G & G belongs to the left part of the cut, so its load is included.\\
+\end{traps}
+\tip{``Find the forces in three members'' is a signal for the method of sections.}
+\end{pyq}
+
+\begin{pyq}[label={q:trusses5}]{Truss pinned to a wall at two points}{Mid Feb 2026 Q4 \textbullet\ 7 marks}
+A and G are pinned to a wall, A being 3 m above G. Bottom chord G--F--E--D with three 2 m panels; top chord A--B--C--D is a straight line; BF and CE are vertical; diagonals GB and FC. Loads 20 kN at F, E and D. Find the forces and their nature in all members.
+\begin{center}\input{figs/truss_midfeb26_q.tex}\end{center}
+\tcblower
+\asked{Find the force in all ten members of the truss and say whether each is tension or compression.}
+\method{start at the tip D, which has only two unknown forces. Then go to E, C, F and B. The wall reactions are not needed.}
+\step{Find the directions. The top chord falls 3 m over 6 m, so its slope is $1/2$. AB, BC, CD and FC all have this slope, and GB is at $45^\circ$.}
+\begin{calc}
+\cos\theta &= \dfrac{2}{\sqrt5} = 0.8944\\
+\sin\theta &= \dfrac{1}{\sqrt5} = 0.4472
+\end{calc}
+\step{Joint D. Three forces act here: the load 20 kN down, $F_{CD}$ up and to the left along the slope, and $F_{ED}$ to the left. Balance the vertical forces first.}
+\begin{calc}
+0.4472F_{CD}-20 &= 0\\
+F_{CD} &= \dfrac{20}{0.4472} = 44.72\kN\quad\text{(tension)}
+\end{calc}
+\step{Balance the horizontal forces at D.}
+\begin{calc}
+-0.8944(44.72)-F_{ED} &= 0\\
+F_{ED} &= -40\kN\quad\text{(compression)}
+\end{calc}
+\step{Joint E. The load 20 kN acts down, CE is vertical, and FE and ED are in one line. Balance the vertical forces first.}
+\begin{calc}
+F_{CE}-20 &= 0\\
+F_{CE} &= 20\kN\quad\text{(tension)}
+\end{calc}
+\step{Balance the horizontal forces at E.}
+\begin{calc}
+-F_{FE}+F_{ED} &= 0\\
+F_{FE} &= -40\kN\quad\text{(compression)}
+\end{calc}
+\step{Joint C. The forces of CD and CE are known; those of BC and FC are unknown. Balance the horizontal forces: CD pulls to the right; BC and FC pull to the left. All have the same slope, so $0.8944$ cancels.}
+\begin{calc}
+0.8944(44.72)-0.8944F_{BC}-0.8944F_{FC} &= 0\\
+F_{BC}+F_{FC} &= 44.72
+\end{calc}
+\step{Balance the vertical forces at C. BC pulls up; CD, FC and CE pull down.}
+\begin{calc}
+0.4472F_{BC}-0.4472(44.72)-0.4472F_{FC}-20 &= 0\\
+F_{BC}-F_{FC} &= 44.72+\dfrac{20}{0.4472}\\
+F_{BC}-F_{FC} &= 89.44
+\end{calc}
+\step{Add the two results, and then subtract them.}
+\begin{calc}
+F_{BC} &= \dfrac{44.72+89.44}{2} = 67.08\kN\quad\text{(tension)}\\
+F_{FC} &= \dfrac{44.72-89.44}{2} = -22.36\kN\quad\text{(compression)}
+\end{calc}
+\step{Joint F. The load 20 kN, $F_{BF}$ (up), $F_{FC}$ (up and to the right, known), $F_{FE}$ (to the right, known) and $F_{GF}$ (to the left) act here. Balance the vertical forces first.}
+\begin{calc}
+F_{BF}+0.4472(-22.36)-20 &= 0\\
+F_{BF} &= 20+10 = 30\kN\quad\text{(tension)}
+\end{calc}
+\step{Balance the horizontal forces at F.}
+\begin{calc}
+-F_{GF}+F_{FE}+0.8944F_{FC} &= 0\\
+F_{GF} &= -40-20 = -60\kN\quad\text{(compression)}
+\end{calc}
+\step{Joint B. The forces of BC and BF are known; those of AB and GB are unknown. Balance the horizontal forces: AB and GB pull to the left, BC pulls to the right.}
+\begin{calc}
+-0.8944F_{AB}-0.7071F_{GB}+0.8944(67.08) &= 0\\
+0.8944F_{AB}+0.7071F_{GB} &= 60
+\end{calc}
+\step{Balance the vertical forces at B. AB pulls up; BC, BF and GB pull down.}
+\begin{calc}
+0.4472F_{AB}-0.4472(67.08)-30-0.7071F_{GB} &= 0\\
+0.4472F_{AB}-0.7071F_{GB} &= 60
+\end{calc}
+\step{Add these two equations. The terms with $F_{GB}$ cancel.}
+\begin{calc}
+1.3416F_{AB} &= 120\\
+F_{AB} &= \dfrac{120}{1.3416} = 89.44\kN\quad\text{(tension)}
+\end{calc}
+\step{Put $F_{AB}$ back into the first of the two equations.}
+\begin{calc}
+0.7071F_{GB} &= 60-0.8944(89.44)\\
+F_{GB} &= \dfrac{60-0.8944(89.44)}{0.7071} = -28.28\kN\quad\text{(compression)}
+\end{calc}
+\step{Check with the vertical forces at the wall. Together they must carry the three loads of 20 kN.}
+\begin{calc}
+\text{at A} &= 0.4472(89.44) = 40\kN\\
+\text{at G} &= 0.7071(28.28) = 20\kN\\
+\text{total} &= 40+20 = 60\kN\quad\text{(correct)}
+\end{calc}
+\step{Collect all results in one table.}
+\begin{rowtab}{Member}{Force (kN)}{Nature}
+AB & $89.44$ & $\text{tension (pulled)}$\\
+BC & $67.08$ & $\text{tension (pulled)}$\\
+CD & $44.72$ & $\text{tension (pulled)}$\\
+BF & $30.00$ & $\text{tension (pulled)}$\\
+CE & $20.00$ & $\text{tension (pulled)}$\\
+GF & $60.00$ & $\text{compression (pushed)}$\\
+FE & $40.00$ & $\text{compression (pushed)}$\\
+ED & $40.00$ & $\text{compression (pushed)}$\\
+GB & $28.28$ & $\text{compression (pushed)}$\\
+FC & $22.36$ & $\text{compression (pushed)}$\\
+\end{rowtab}
+\begin{center}\input{figs/truss_midfeb26_a.tex}\end{center}
+\ans{AB 89.44 T, BC 67.08 T, CD 44.72 T, BF 30 T, CE 20 T, GF 60 C, FE 40 C, ED 40 C, GB 28.28 C, FC 22.36 C (kN).}
+\begin{traps}
+Trying to find wall reactions first & With two pins there are four unknown reactions; three equations cannot find them. Start at D instead.\\
+\end{traps}
+\tip{In a cantilever-type truss the forces grow towards the wall. If your forces shrink towards the wall, recheck the signs.}
+\end{pyq}

@@ -1,0 +1,12 @@
+\begin{qbox}{Thevenin equivalent with a dependent source}{Mid (undated) Q5, End 2024 Q3}
+\asked{Find the Thevenin equivalent between a and b.}
+\begin{cir}\draw (0,0) to[vs=50 V] (0,2.5) to[R,l=$3\,\Omega$] (3,2.5) to[R,l=$2\,\Omega$] (6,2.5)--(8.2,2.5) to[R,l=$10\,\Omega$] (8.2,0)--(0,0); \draw (3,2.5) to[R,l_=$6\,\Omega$,v^=$V_x$] (3,0); \draw (6,0) to[di=$0.5V_x$] (6,2.5); \draw (8.2,2.5) to[short,-o] (9.6,2.5) node[right]{a}; \draw (8.2,0) to[short,-o] (9.6,0) node[right]{b}; \nd{3,2.5}{above}{x}\end{cir}
+\step{\textbf{Open circuit.} At x: $\dfrac{V_x-50}{3}+\dfrac{V_x}{6}+\dfrac{V_x-V_a}{2}=0$, so $6V_x-3V_a=100$.\mk{1}}
+\step{At a: $\dfrac{V_a-V_x}{2}+\dfrac{V_a}{10}=0.5V_x$, so $0.6V_a=V_x$.\mk{1}}
+\step{Put this in: $3.6V_a-3V_a=100$. So $V_a=166.7$ V $=V_{Th}$.\mk{1}}
+\step{\textbf{Short circuit} ($V_a=0$): $V_x\left(\frac13+\frac16+\frac12\right)=\frac{50}{3}$, so $V_x=16.67$ V.\mk{0.5}}
+\step{$I_{sc}=\dfrac{16.67}{2}+0.5\times16.67=16.67$ A.\mk{0.5}}
+\step{$R_{Th}=\dfrac{166.7}{16.67}=10$\ohm.\mk{1}}
+\ans{$V_{Th}=166.7$ V, $R_{Th}=10$\ohm.}
+\traps{Worrying that $V_{Th}$ is larger than 50 V & the dependent source supplies energy, so this is possible}
+\end{qbox}

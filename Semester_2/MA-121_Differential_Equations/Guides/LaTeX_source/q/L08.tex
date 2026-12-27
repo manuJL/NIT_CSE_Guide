@@ -1,0 +1,22 @@
+\begin{pyq}{L08}{Inverse transform by partial fractions with a repeated factor}{Mid 2024 Q6(i), 2.5 marks}
+\question{Find the inverse Laplace transform of $\dfrac{s}{(s+1)^2(s^2+1)}$.}
+
+\what{$f(t)$ with the given transform.}
+
+\method{Partial fractions $\dfrac{A}{s+1}+\dfrac{B}{(s+1)^2}+\dfrac{Cs+D}{s^2+1}$ $\to$ table and shifting.}
+
+\step{Set up $\;s=A(s+1)(s^2+1)+B(s^2+1)+(Cs+D)(s+1)^2$.}
+
+\step{$s=-1$: $-1=2B$, so $B=-\frac12$. \mk{0.5 mark}}
+
+\step{Compare $s^3$: $0=A+C$. Constant term: $0=A+B+D$. $s^2$: $0=A+B+2C+D$. Subtracting the last two gives $2C=0$, so $C=0$, $A=0$, $D=\frac12$. \mk{1 mark}}
+
+\step{So $\dfrac{s}{(s+1)^2(s^2+1)}=\dfrac{1}{2(s^2+1)}-\dfrac{1}{2(s+1)^2}$. Invert: $\Linv\{\frac1{s^2+1}\}=\sin t$ and $\Linv\{\frac1{(s+1)^2}\}=te^{-t}$ (shift of $\frac1{s^2}\to t$). \mk{1 mark}}
+
+\ans{$\Linv\Big\{\dfrac{s}{(s+1)^2(s^2+1)}\Big\}=\dfrac12\big(\sin t-te^{-t}\big)$.}
+\verify{SymPy's \emph{apart} gives the same split and the same inverse.}
+\traps{
+Leaving out the $\frac{A}{s+1}$ term & A squared factor needs both $\frac{A}{s+1}$ and $\frac{B}{(s+1)^2}$, even if $A$ turns out $0$.\\
+}
+\tip{use the ``cover-up'' value $s=-1$ first, then compare only as many coefficients as you need.}
+\end{pyq}

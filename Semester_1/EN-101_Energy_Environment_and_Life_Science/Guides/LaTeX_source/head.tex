@@ -1,0 +1,254 @@
+% =====================================================================
+% head.tex : shared preamble for the three EN-101 books (Guides v3)
+% Compile with lualatex. Each book does:  \input{head}  then \begin{document}
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.1cm,right=2.1cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{newunicodechar}
+\usepackage[version=4]{mhchem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx,multirow,longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[explicit]{titlesec}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{fontawesome5}
+\usepackage{etoolbox}
+\usepackage{needspace}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=accent!85!black,urlcolor=accent!85!black}
+
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,shapes.symbols,
+  decorations.pathmorphing,decorations.markings,decorations.pathreplacing,calc,patterns,
+  fit,backgrounds,shadings,shadows}
+
+% ---------- colours (one consistent scheme) ----------
+\definecolor{accent}{HTML}{0B6E8A}      % teal-blue: headings, topic boxes
+\definecolor{accentlight}{HTML}{E6F2F6}
+\definecolor{tagc}{HTML}{8FC9DA}        % source tags on dark title bars
+\definecolor{tagdark}{HTML}{0B6E8A}     % source tags in running text
+\definecolor{ideac}{HTML}{D35400}       % orange: Idea
+\definecolor{ideabg}{HTML}{FDF2E9}
+\definecolor{remc}{HTML}{1E8449}        % green: Remember / Answer
+\definecolor{rembg}{HTML}{EAF7EE}
+\definecolor{warnc}{HTML}{C0392B}       % red: Watch out / Traps
+\definecolor{warnbg}{HTML}{FDEDEC}
+\definecolor{tipc}{HTML}{7D3C98}        % purple: Exam tip
+\definecolor{tipbg}{HTML}{F5EEF8}
+\definecolor{fullc}{HTML}{1F4E9A}       % deep blue: Full-marks answer
+\definecolor{fullbg}{HTML}{EEF3FB}
+\definecolor{zeroc}{HTML}{9A7D0A}       % mustard: From zero
+\definecolor{zerobg}{HTML}{FEF9E7}
+\definecolor{methc}{HTML}{CA6F1E}
+\definecolor{greyt}{HTML}{555555}
+% diagram colours
+\definecolor{sunc}{HTML}{F5B041}
+\definecolor{skyc}{HTML}{D6EAF8}
+\definecolor{waterc}{HTML}{5DADE2}
+\definecolor{groundc}{HTML}{A0785A}
+\definecolor{leafc}{HTML}{58A55C}
+\definecolor{hotc}{HTML}{E74C3C}
+\definecolor{coldc}{HTML}{2E86C1}
+\definecolor{metalc}{HTML}{AAB7B8}
+\definecolor{ntype}{HTML}{AED6F1}
+\definecolor{ptype}{HTML}{F5B7B1}
+
+% ---------- fonts and unicode safety ----------
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{←}{\ensuremath{\leftarrow}}
+\newunicodechar{⇌}{\ensuremath{\rightleftharpoons}}
+\newunicodechar{↑}{\ensuremath{\uparrow}}
+\newunicodechar{↓}{\ensuremath{\downarrow}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{·}{\ensuremath{\cdot}}
+\newunicodechar{₂}{\textsubscript{2}}
+\newunicodechar{₃}{\textsubscript{3}}
+\newunicodechar{₄}{\textsubscript{4}}
+\newunicodechar{₆}{\textsubscript{6}}
+\newunicodechar{²}{\textsuperscript{2}}
+\newunicodechar{³}{\textsuperscript{3}}
+\newunicodechar{µ}{\ensuremath{\mu}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{β}{\ensuremath{\beta}}
+\newunicodechar{γ}{\ensuremath{\gamma}}
+\newunicodechar{η}{\ensuremath{\eta}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\newunicodechar{✓}{\faCheck}
+\newunicodechar{⚠}{\faExclamationTriangle}
+
+% ---------- layout ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\linespread{1.06}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\captionsetup{font={small,sf},labelfont={bf,color=accent},labelsep=period}
+\tcbset{before skip=8pt,after skip=8pt}
+\allowdisplaybreaks
+\raggedbottom
+
+% ---------- headings ----------
+\renewcommand{\thepart}{\Alph{part}}
+\titleformat{\part}[hang]{\sffamily\bfseries\Huge\color{accent}}{}{0pt}{Part \thepart\quad #1}
+\titlespacing*{\part}{0pt}{0pt}{14pt}
+\titleformat{\section}{\sffamily\bfseries\LARGE\color{accent}}{\thesection}{0.6em}{#1}[\vspace{-2pt}{\color{accent}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\sffamily\bfseries\Large\color{accent}}{\thesubsection}{0.6em}{#1}
+\titleformat{\subsubsection}{\sffamily\bfseries\large\color{accent!85!black}}{}{0em}{#1}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{9pt}{3pt}
+% a \part starts on a fresh page in these books
+\pretocmd{\part}{\clearpage}{}{}
+\pretocmd{\section}{\needspace{12\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{9\baselineskip}}{}{}
+
+% ---------- running header ----------
+\newcommand{\coursename}{EN-101}
+\newcommand{\bookname}{Guide}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+\fancyhead[L]{\small\sffamily\color{greyt}\coursename\ \textbar\ \bookname}
+\fancyhead[R]{\small\sffamily\color{greyt}\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accent!40}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\sffamily\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- source tags ----------
+% \src{End Dec 2024 Q2a}  -> small coloured tag in running text
+\newcommand{\src}[1]{{\sffamily\small\color{tagdark}[#1]}}
+\newcommand{\howasked}[1]{\par\smallskip\textbf{\color{accent}How it is asked:} #1\par}
+\newcommand{\oneline}[1]{\par\textbf{\color{accent}In one line:} #1\par}
+
+% ---------- topic box (title bar carries the exam tags) ----------
+% \begin{topic}{Lead storage battery}{End May 24, Dec 24}
+\newtcolorbox{topic}[2]{enhanced,breakable,colback=white,colframe=accent,boxrule=0.7pt,arc=1.5pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\sffamily\bfseries,coltitle=white,
+  title={#1\ifstrempty{#2}{}{\enspace{\mdseries\color{tagc}[#2]}}}}
+
+% ---------- small coloured notes ----------
+\newtcolorbox{idea}{enhanced,breakable,colback=ideabg,colframe=ideabg,borderline west={2.5pt}{0pt}{ideac},
+  arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{\sffamily\color{ideac}Idea:}\ }}
+\newtcolorbox{pictureit}{enhanced,breakable,colback=ideabg!50,colframe=ideabg!50,borderline west={2.5pt}{0pt}{ideac!70},
+  arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{\sffamily\color{ideac}Picture it:}\ }}
+\newtcolorbox{remember}{enhanced,breakable,colback=rembg,colframe=rembg,borderline west={2.5pt}{0pt}{remc},
+  arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{\sffamily\color{remc}Remember:}\ }}
+\newtcolorbox{watchout}{enhanced,breakable,colback=warnbg,colframe=warnbg,borderline west={2.5pt}{0pt}{warnc},
+  arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{\sffamily\color{warnc}Watch out:}\ }}
+\newtcolorbox{zero}[1]{enhanced,breakable,colback=zerobg,colframe=zeroc,boxrule=0.6pt,arc=1.5pt,
+  left=6pt,right=6pt,fonttitle=\sffamily\bfseries,coltitle=white,title={From zero: #1}}
+
+% ---------- Full-marks answer box ----------
+% \begin{fullmarks}{5 marks} ... \end{fullmarks}
+\newtcolorbox{fullmarks}[1]{enhanced,breakable,colback=fullbg,colframe=fullc,boxrule=0.7pt,arc=1.5pt,
+  left=6pt,right=6pt,fonttitle=\sffamily\bfseries,coltitle=white,
+  title={\faStar\enspace Full-marks answer (#1)}}
+
+% ---------- solved exam question ----------
+% \begin{pyq}{End Dec 2025 Q1(a) \textbullet\ 5 marks}{Question text}
+\newcounter{stp}
+\newcounter{pyqc}
+\newtcolorbox{pyq}[2]{enhanced,breakable,colback=white,colframe=accent!80!black,boxrule=0.8pt,arc=1.5pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries,coltitle=white,
+  title={\stepcounter{pyqc}Solved question \thepyqc\hfill{\mdseries\color{tagc}#1}},
+  before upper={\setcounter{stp}{0}\begin{tcolorbox}[colback=accentlight,colframe=accentlight,arc=0pt,
+     left=5pt,right=5pt,top=3pt,bottom=3pt,before skip=0pt,after skip=6pt]\itshape #2\end{tcolorbox}}}
+\newcommand{\asked}[1]{\par\textbf{\sffamily\color{accent}What is asked:} #1\par}
+\newcommand{\method}[1]{\par\textbf{\sffamily\color{methc}Method:} #1\par}
+\newcommand{\step}[1]{\par\smallskip\stepcounter{stp}\needspace{2\baselineskip}{\sffamily\bfseries\color{accent!80!black}Step \arabic{stp}.}\ #1\par}
+\newcommand{\mk}[1]{\,{\sffamily\scriptsize\colorbox{remc!15}{\color{remc}\textbf{#1}}}}
+\newtcolorbox{answerbox}{enhanced,breakable,colback=rembg,colframe=remc,boxrule=0.6pt,arc=1pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{\sffamily\color{remc}Answer:}\ }}
+% Traps table:  \begin{traps} mistake & why \\ ... \end{traps}
+\newenvironment{traps}{\par\smallskip\noindent{\sffamily\bfseries\color{warnc}\faExclamationTriangle\ Traps}\par\nopagebreak\small
+  \noindent\tabularx{\linewidth}{@{}P{0.38\linewidth}L@{}}\toprule\textbf{Mistake} & \textbf{Why it is wrong}\\\midrule}
+  {\bottomrule\endtabularx\par\medskip}
+\newcommand{\tip}[1]{\par\smallskip\noindent\colorbox{tipbg}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{\sffamily\color{tipc}\faLightbulb[regular]\ Exam tip:} #1}}\par}
+
+% ---------- symbol table:  \begin{symtab} $P$ & power & watt (W) \\ \end{symtab}
+\newenvironment{symtab}{\par\noindent\small\tabularx{\linewidth}{@{}lLl@{}}\toprule\textbf{Symbol} & \textbf{Meaning} & \textbf{Unit}\\\midrule}{\bottomrule\endtabularx\par\medskip}
+
+% ---------- key formula box ----------
+\newcommand{\keyf}[1]{\par\smallskip\begin{center}\fcolorbox{accent}{accentlight}{\ensuremath{\displaystyle #1}}\end{center}\par}
+
+% ---------- figure helper:  \fig{tikz code or macro}{caption}
+\usepackage{adjustbox}
+\newcommand{\fig}[2]{\begin{figure}[H]\centering\begin{adjustbox}{max width=\linewidth}#1\end{adjustbox}\caption{#2}\end{figure}}
+% extra air around every drawing, so text never touches it
+\setlength{\intextsep}{14pt plus 3pt}
+\captionsetup{skip=8pt}
+% \fg{FigSolarCell}{caption}: labelled figure.  \seefig{FigSolarCell} -> Figure 7 (page 12)
+\newcommand{\fg}[2]{\begin{figure}[H]\centering\begin{adjustbox}{max width=\linewidth}\csname #1\endcsname\end{adjustbox}\caption{#2}\label{f:#1}\end{figure}}
+\newcommand{\seefig}[1]{\ifcsname r@f:#1\endcsname Figure~\ref{f:#1} (page~\pageref{f:#1})\else the figure in the Concepts Book\fi}
+
+% ---------- which book is being built ----------
+\newif\ifcbook \cbookfalse
+\newcommand{\cbookonly}[1]{\ifcbook #1\fi}
+
+% ---------- solved question with a code:  \begin{sq}{L1}{Title}{Asked in}{Question}
+\newtcolorbox{sq}[4]{enhanced,breakable,colback=white,colframe=accent!80!black,boxrule=0.8pt,arc=1.5pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,fonttitle=\sffamily\bfseries,coltitle=white,
+  phantom={\phantomsection\label{q:#1}},title={#1\quad #2},
+  before upper={\setcounter{stp}{0}{\sffamily\small\color{tagdark}Asked in: #3\par}\begin{tcolorbox}[colback=accentlight,colframe=accentlight,arc=0pt,
+     left=5pt,right=5pt,top=3pt,bottom=3pt,before skip=4pt,after skip=6pt]\itshape #4\end{tcolorbox}}}
+\newcommand{\otherguide}{(other guide)}
+\newcommand{\qp}[1]{\ifcsname r@q:#1\endcsname\hyperref[q:#1]{\textbf{#1}, p.\,\pageref*{q:#1}}\else\textbf{#1} \otherguide\fi}
+\newcommand{\qr}[1]{\ifcsname r@q:#1\endcsname\hyperref[q:#1]{\textbf{#1}}\else\textbf{#1}\fi}
+\newcommand{\Q}[1]{\input{q/#1}}
+\newcommand{\C}[1]{\input{c/#1}}
+\newcommand{\ans}[1]{\begin{answerbox}#1\end{answerbox}}
+\newcommand{\bul}[1]{\begin{itemize}#1\end{itemize}}
+\newcommand{\st}[2]{\step{\textbf{#1}} #2\par}
+\newcommand{\tb}[2]{\par\medskip{\small\noindent\begin{tabularx}{\linewidth}{@{}#1@{}}\toprule #2\bottomrule\end{tabularx}\par}\medskip}
+\newcommand{\must}{{\color{warnc}\bfseries Must}}
+\newcommand{\high}{{\color{ideac}\bfseries High}}
+\newcommand{\medi}{{\color{coldc}\bfseries Medium}}
+\newcommand{\M}[1]{\hfill\mbox{\textbf{[#1]}}}
+\usepackage{xltabular}
+\newenvironment{plan}{\par\small\noindent\xltabular{\linewidth}{@{}rrLP{0.27\linewidth}@{}}\toprule\textbf{Start} & \textbf{Min} & \textbf{Do this} & \textbf{Where}\\\midrule\endhead\bottomrule\endlastfoot}{\endxltabular\par}
+\newtcolorbox{ppaper}[1]{enhanced,breakable,colback=white,colframe=black!65,boxrule=0.8pt,arc=1.5pt,left=7pt,right=7pt,fonttitle=\sffamily\bfseries,coltitle=white,title={#1}}
+\newcommand{\pic}[1]{\begin{pictureit}#1\end{pictureit}}
+\newcommand{\ide}[1]{\begin{idea}#1\end{idea}}
+\newcommand{\rem}[1]{\begin{remember}#1\end{remember}}
+\newcommand{\wat}[1]{\begin{watchout}#1\end{watchout}}
+\newcommand{\fact}[1]{{\small\color{greyt}[#1]}}
+
+% ---------- title block ----------
+% \makebooktitle{End-Semester Guide}{tagline}
+\newcommand{\makebooktitle}[2]{%
+  \thispagestyle{plain}
+  \vspace*{0.4cm}
+  {\sffamily\bfseries\fontsize{30}{36}\selectfont\color{accent}Energy, Environment\\[2pt] and Life Science\par}
+  \vspace{6pt}
+  {\sffamily\LARGE\color{accent}EN-101\quad #1\par}
+  \vspace{10pt}{\color{accent}\rule{\linewidth}{0.8pt}}\par
+  {\sffamily\large\color{accent!80!black}#2\par}
+  \vspace{6pt}}
+% condensed model answer:  \fm{5 marks}{definition}{diagram}{points}{last line}
+\newcommand{\fm}[5]{\begin{fullmarks}{#1}\textbf{Define:} #2\par\textbf{Draw:} #3\par\textbf{Write:} #4\par\textbf{End with:} #5\end{fullmarks}}
+% where a question that is not in this book is solved
+\newcommand{\solvedin}[1]{\ifinlist{#1}{\midonly}{(Mid-Sem Guide)}{(End-Sem Guide)}}
+\newcommand{\midonly}{}\forcsvlist{\listadd\midonly}{P1,P6,P7,P8,E7,E9}
+\renewcommand{\qp}[1]{\ifcsname r@q:#1\endcsname\hyperref[q:#1]{\textbf{#1}, p.\,\pageref*{q:#1}}\else\textbf{#1} \solvedin{#1}\fi}

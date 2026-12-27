@@ -1,0 +1,301 @@
+\section{Unit 4: Public-key ciphers and authentication}
+\subsection{Two keys instead of one}
+\idea{Everybody has two keys that belong together: a \textbf{public} key that all may know, and a \textbf{private} key that never leaves the owner. What one key locks, only the other one opens.}
+\life{An open padlock that you give to everybody. Anybody can close it on a box. Only you have the key that opens it.}
+This solves two problems of symmetric ciphers: \textbf{key distribution} (how do both sides get the secret?) and \textbf{signatures} (who wrote it?).
+\cmp{Point}{Symmetric (secret key)}{Asymmetric (public key)}{
+Keys & one shared key & a pair for each person\\
+Keys for $n$ people & $n(n-1)/2$; for 100 people 4950 & $2n$; for 100 people 200\\
+Speed & fast & hundreds to thousands of times slower\\
+Used for & the data itself & exchanging the symmetric key, signatures\\
+Based on & substitution and permutation & hard number problems\\}
+\cmp{Aim}{Sender uses}{Receiver uses}{
+Secrecy & \emph{receiver's public} key & receiver's private key\\
+Signature & \emph{sender's private} key & sender's public key\\}
+
+\subsection{RSA}
+\begin{algo}{RSA}
+Key:      choose primes p, q;   n = p*q;   phi = (p-1)*(q-1)
+          choose e with gcd(e, phi) = 1;   d = inverse of e modulo phi
+          public key (e, n)      private key (d, n)
+Encrypt:  C = M^e mod n          (M must be smaller than n)
+Decrypt:  M = C^d mod n
+\end{algo}
+\begin{wex}{the smallest useful RSA}
+$p=3$, $q=11$, so $n=33$ and $\phi=20$.\par Take $e=3$. Then $d=7$, because $3\cdot7=21\equiv1\pmod{20}$.\par Message 4: $C=4^3=64\bmod33=31$.\par Decrypt: $31\equiv-2$, and $(-2)^7=-128$. $-128+132=4$. Right.
+\end{wex}
+\textbf{Why it works} (asked in Silchar 2023 and 2024): $ed=1+k\phi(n)$. So $C^d=M^{ed}=M\cdot(M^{\phi(n)})^k\equiv M\cdot1^k=M$, by Euler, if $\gcd(M,n)=1$. If $p$ divides $M$, check modulo $p$ (both sides are 0) and modulo $q$ (Fermat), and join with the CRT.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}X>{\raggedright\arraybackslash}p{4.2cm}@{}}\toprule
+\textbf{Attack on RSA} & \textbf{How} & \textbf{Defence}\\\midrule
+Factoring & find $p,q$, then $\phi$ and $d$ & $n$ of 2048 bits or more\\
+Chosen ciphertext & ask to decrypt $C\cdot r^e$, divide by $r$ & padding (OAEP)\\
+Small message and small $e$ & if $M^e<n$, just take the root & padding\\
+Same $n$ for two users & two public keys give $M$ & never share $n$\\
+Timing & measure the time of decryption & blinding, constant time\\\bottomrule
+\end{tabularx}}
+
+\subsection{Diffie--Hellman key exchange}
+\cfig{\begin{tikzpicture}[font=\small]
+\node[bx,text width=4.6cm](a)at(0,0){\textbf{Alice}\\secret $X_A$\\$Y_A=g^{X_A}\bmod p$\\$K=Y_B^{X_A}\bmod p$};
+\node[bx,text width=4.6cm](b)at(9,0){\textbf{Bob}\\secret $X_B$\\$Y_B=g^{X_B}\bmod p$\\$K=Y_A^{X_B}\bmod p$};
+\draw[->,thick]([yshift=5pt]a.east)--node[above]{$Y_A$}([yshift=5pt]b.west);\draw[<-,thick]([yshift=-9pt]a.east)--node[below]{$Y_B$}([yshift=-9pt]b.west);
+\end{tikzpicture}}{Public: prime $p$ and primitive root $g$. Both get $K=g^{X_AX_B}\bmod p$}
+Eve sees $p$, $g$, $Y_A$, $Y_B$, but to get $K$ she needs a discrete logarithm.
+\watch{Diffie--Hellman does not tell you \emph{who} is on the other side. Mallory can sit in the middle, make one key with Alice and another with Bob, and read everything. The cure is to \emph{sign} the public values or use certificates.}
+\cfig{\begin{tikzpicture}[font=\small]
+\node[bx](a)at(0,0){Alice};\node[bx,draw=trapred,fill=trapred!8](m)at(6,0){Mallory\\has $K_1$ and $K_2$};\node[bx](b)at(12,0){Bob};
+\draw[->,thick]([yshift=5pt]a.east)--node[above]{$Y_A$}([yshift=5pt]m.west);\draw[<-,thick]([yshift=-5pt]a.east)--node[below]{$Y_M$}([yshift=-5pt]m.west);
+\draw[->,thick]([yshift=5pt]m.east)--node[above]{$Y_M$}([yshift=5pt]b.west);\draw[<-,thick]([yshift=-5pt]m.east)--node[below]{$Y_B$}([yshift=-5pt]b.west);
+\end{tikzpicture}}{Man in the middle: $K_1=g^{X_AX_M}$ with Alice, $K_2=g^{X_BX_M}$ with Bob}
+
+\subsection{ElGamal}
+Receiver: secret $X_B$, public $Y_B=g^{X_B}$. Sender: random $k$.
+\keyf{C_1=g^k\bmod p\qquad C_2=M\cdot Y_B^k\bmod p\qquad\qquad M=C_2\cdot(C_1^{X_B})^{-1}\bmod p}
+$k$ must be new each time. If the same $k$ is used twice, then $C_2/C_2'=M/M'$. So one known message gives the other one.
+
+\subsection{Elliptic curve cryptography (ECC)}
+\idea{Points of a curve form a group. ``Adding'' a point $k$ times to itself is easy; finding $k$ from the result is hard. So short keys are enough.}
+Curve over $\mathbb Z_p$: $y^2=x^3+ax+b$, with $4a^3+27b^2\ne0$. Extra point $O$ is the zero.\par
+For $R=P+Q$ with slope $\lambda$:
+\keyf{\lambda=\frac{y_Q-y_P}{x_Q-x_P}\ (P\ne Q),\quad\lambda=\frac{3x_P^2+a}{2y_P}\ (P=Q),\qquad x_R=\lambda^2-x_P-x_Q,\quad y_R=\lambda(x_P-x_R)-y_P}
+\cfig{\begin{tikzpicture}\begin{axis}[width=7.6cm,height=5.6cm,axis lines=middle,xtick=\empty,ytick=\empty,xmin=-2.6,xmax=3.2,ymin=-5,ymax=5,samples=140]
+\addplot[cbblue,thick,domain=-2.103:2.9]{sqrt(max(0,x^3-3*x+3))};\addplot[cbblue,thick,domain=-2.103:2.9]{-sqrt(max(0,x^3-3*x+3))};
+\addplot[trapred,domain=-2.5:3]{0.5*x+1.732};
+\addplot[only marks,mark=*,mark size=1.6pt]coordinates{(0,1.732)(-2.054,0.705)(2.304,2.884)(2.304,-2.884)};
+\draw[dashed](axis cs:2.304,2.884)--(axis cs:2.304,-2.884);
+\node[above right]at(axis cs:0,1.75){$Q$};\node[above left]at(axis cs:-2.0,0.75){$P$};\node[below left]at(axis cs:2.304,-2.884){$P+Q$};
+\end{axis}\end{tikzpicture}}{The line through $P$ and $Q$ meets the curve once more. Mirror that point: it is $P+Q$}
+\textbf{EC Diffie--Hellman:} Alice sends $n_AG$, Bob sends $n_BG$, both compute $n_An_BG$.\par
+\textbf{Key sizes for equal strength:} AES 128 bits $\approx$ ECC 256 bits $\approx$ RSA 3072 bits.
+
+\subsection{Hash functions}
+\idea{A hash function makes a short ``fingerprint'' of fixed length from any message.}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}Xl@{}}\toprule
+\textbf{Requirement} & \textbf{Meaning} & \textbf{Work}\\\midrule
+Any input length, fixed output, fast & practical use & --\\
+Preimage resistant (one-way) & from $h$ nobody finds $x$ with $H(x)=h$ & $2^n$\\
+Second preimage resistant (weak collision) & for a given $x$ nobody finds another $y$ with the same hash & $2^n$\\
+Collision resistant (strong) & nobody finds \emph{any} pair $x\ne y$ with the same hash & $2^{n/2}$\\
+Looks random & passes tests for randomness & --\\\bottomrule
+\end{tabularx}}
+
+\textbf{Birthday problem:} among only 23 people two share a birthday with probability 50.7\%. In general about $1.18\sqrt N$ tries give a collision among $N$ values. So a hash of $n$ bits resists collisions with only $2^{n/2}$ work. That is why 128 bits (MD5) are too short.
+
+{\small\begin{tabular}{@{}lrrrrl@{}}\toprule\textbf{Name}&\textbf{Digest}&\textbf{Block}&\textbf{Word}&\textbf{Steps}&\textbf{Status}\\\midrule MD5&128&512&32&64&broken (collisions in seconds)\\SHA-1&160&512&32&80&broken (real collision in 2017)\\SHA-256&256&512&32&64&safe\\SHA-384 / SHA-512&384 / 512&1024&64&80&safe\\SHA3-256 (Keccak)&256&1088 (rate)&64&24 rounds&safe, different design\\\bottomrule\end{tabular}}
+
+\textbf{SHA-512 in five steps:} (1) pad with a 1 and then 0s until the length is 896 modulo 1024; (2) add the message length as 128 bits; (3) set eight registers $a$ to $h$ of 64 bits; (4) for each block of 1024 bits do 80 rounds, each with a word $W_t$ and a constant $K_t$; add the old register values; (5) the eight registers are the digest.
+\cfig{\begin{tikzpicture}[font=\small,node distance=7mm]
+\node[bx](iv){$IV$\\512 bits};\node[bx,right=of iv](f1){$F$\\80 rounds};\node[bx,right=of f1](f2){$F$\\80 rounds};\node[right=of f2](d){\dots};\node[bx,right=of d](f3){$F$\\80 rounds};\node[bx,right=of f3](h){digest\\512 bits};
+\node[above=5mm of f1](m1){$M_1$ (1024)};\node[above=5mm of f2](m2){$M_2$};\node[above=5mm of f3](m3){$M_N$ with length};
+\foreach\x/\y in{iv/f1,f1/f2,f2/d,d/f3,f3/h,m1/f1,m2/f2,m3/f3}\draw[->,thick](\x)--(\y);
+\end{tikzpicture}}{Hashing block by block (Merkle--Damg\aa rd): the output of one block is the input of the next}
+\textbf{MD5} works in the same way with 4 registers of 32 bits, 4 rounds of 16 steps and the length in 64 bits.
+
+\subsection{MAC and HMAC}
+A hash alone shows only accidental changes: an attacker can change the message \emph{and} the hash. A \textbf{message authentication code} also uses a secret key. Three ways to authenticate a message: encryption, MAC, hash with a signature.
+\keyf{\mathrm{HMAC}(K,M)=H\big((K^+\oplus opad)\,\|\,H((K^+\oplus ipad)\,\|\,M)\big)}
+$K^+$ = key filled with zeros to the block size; $ipad$ = byte 36 (hex) repeated; $opad$ = byte 5C repeated.\par
+\textbf{CMAC} (Trichy 2021) builds the MAC from a block cipher instead: CBC mode, and only the last block is kept.
+\cmp{Point}{MAC}{Digital signature}{
+Key & one shared key & private key signs, public key checks\\
+Who can check & only the partner & everybody\\
+Non-repudiation & no: both sides can make it & yes\\
+Speed & fast & slow\\}
+
+\subsection{Digital signatures and DSS}
+\cfig{\begin{tikzpicture}[font=\small,node distance=6mm]
+\node[bx](m){Message};\node[bx,right=of m](h){Hash};\node[bx,right=of h](s){Sign with\\sender's private key};\node[bx,right=of s](t){send message\\and signature};\node[bx,right=of t](v){Check with sender's\\public key: equal?};
+\foreach\x/\y in{m/h,h/s,s/t,t/v}\draw[->,thick](\x)--(\y);
+\end{tikzpicture}}{Hash and sign}
+A signature must depend on the message, must be easy to make and check, and hard to forge.\par
+\textbf{DSA} (Digital Signature Standard, FIPS 186): public $p$ (large prime), $q$ (prime that divides $p-1$), $g=h^{(p-1)/q}$; private $x$; public $y=g^x\bmod p$.
+\begin{align*}\text{Sign: }&r=(g^k\bmod p)\bmod q,\qquad s=k^{-1}(H(M)+xr)\bmod q\\\text{Check: }&w=s^{-1},\ u_1=H(M)\,w,\ u_2=r\,w\ (\text{all}\bmod q),\quad v=(g^{u_1}y^{u_2}\bmod p)\bmod q.\ \text{Good if }v=r\end{align*}
+\begin{wex}{DSA with tiny numbers}
+$p=23$, $q=11$, $g=4$, $x=3$, so $y=4^3=64\bmod23=18$. Hash value 7, random $k=3$.\par
+$r=(4^3\bmod23)\bmod11=18\bmod11=7$.\par
+$k^{-1}=3^{-1}\bmod11=4$. $s=4\cdot(7+3\cdot7)=112\bmod11=2$.\par
+Check: $w=2^{-1}=6$, $u_1=42\bmod11=9$, $u_2=42\bmod11=9$.\par
+$4^9\cdot18^9\bmod23=18$, and $18\bmod11=7=r$. Accepted.
+\end{wex}
+If $s=0$, then $s^{-1}$ does not exist and nobody can check the signature; also $x=-H(M)r^{-1}$ would be known. So a new $k$ is taken (Trichy 2021, Q5c).
+
+\subsection{Authentication protocols, Kerberos, X.509}
+Proof of identity: something you \textbf{know} (password), \textbf{have} (card, phone), \textbf{are} (fingerprint). Two different kinds together are \emph{two-factor} authentication.\par
+\textbf{Challenge and response:} the server sends a fresh random number (\emph{nonce}); the user returns it encrypted or hashed with his key. The secret never travels, and an old answer is useless later.\par
+\textbf{Access control policies.} \emph{Discretionary}: the owner decides. \emph{Mandatory}: labels such as ``secret'' decide (Bell--LaPadula: no read up, no write down, for secrecy; Biba: no read down, no write up, for integrity). \emph{Role-based}: the job decides.\par
+\needspace{9\baselineskip}
+\textbf{Kerberos} gives single sign-on with symmetric keys and a trusted server.
+\cfig{\begin{tikzpicture}[font=\small]
+\node[bx](c)at(0,0){Client};\node[bx,text width=4.4cm](as)at(9,1.7){Authentication server (AS)};\node[bx,text width=4.4cm](tgs)at(9,0){Ticket-granting server (TGS)};\node[bx,text width=4.4cm](v)at(9,-1.7){Service server (V)};
+\draw[<->,thick](c.north east)--node[above,sloped,font=\scriptsize]{1, 2: login, get ticket for TGS}(as.west);\draw[<->,thick](c)--node[above,font=\scriptsize]{3, 4: get ticket for V}(tgs);\draw[<->,thick](c.south east)--node[below,sloped,font=\scriptsize]{5, 6: use the service}(v.west);
+\end{tikzpicture}}{The three steps (six messages) of Kerberos}
+The client's password never crosses the network: the AS answer is encrypted with a key made from it. Tickets have a life time, and authenticators have a time stamp against replay. So the clocks must agree.\par
+\textbf{X.509} is the standard for \textbf{certificates}: a trusted \emph{certification authority} (CA) signs ``this public key belongs to this name''.
+\traps{Choosing $e$ with a common factor with $\phi$ & no $d$ exists; see the first solved question\\
+Using $n$ instead of $\phi$ for the inverse & $d$ is the inverse modulo $\phi(n)$, but the powers are modulo $n$\\
+``Encrypt with the sender's private key for secrecy'' & everybody has the public key, so everybody can read it\\
+``A hash is an encryption'' & a hash has no key and cannot be reversed\\}
+
+\solved{4}
+\begin{pyq}{RSA with a trap}{NIT Hamirpur, CSD-410 End-sem Dec 2014, Q3}{60-mark paper, marks not printed}\label{q:rsa14}
+\question{In RSA, $p=19$, $q=29$. Let the public exponent be 9. (i) Compute the private exponent. (ii) Encrypt $m=14$.}
+\step{$n=19\cdot29=551$. $\phi=18\cdot28=504$.}
+\step{Test $e$: $504=9\cdot56$, so $\gcd(9,504)=9\ne1$.}
+\step{So 9 has \textbf{no inverse} modulo 504. This $e$ is not allowed, and no private exponent exists. The question has a mistake.}
+\step{(ii) The power can still be computed: $14^2=196$, $14^4=196^2=38416\equiv397$, $14^8\equiv397^2=157609\equiv23$, $14^9\equiv23\cdot14=322$.}
+\step{With the allowed value $e=5$: $5\cdot101=505\equiv1$, so $d=101$, and $14^5\equiv397\cdot14=5558\equiv48$.}
+\answer{(i) No $d$ exists for $e=9$; for $e=5$ it is 101. (ii) $14^9\bmod551=322$, but it cannot be decrypted uniquely. Write this reason in the exam.}
+\end{pyq}
+
+\begin{pyq}{Cracking RSA}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q3(a)}{4 marks}
+\question{$C=6$, $n=pq=187$, $e=107$. (i) What are the public and private key? (ii) Which steps give the private key from the public key? (iii) Determine it. (iv) What is $M$?}
+\step{(i) Public: $(e,n)$. Private: $d$ (with $p$, $q$, $\phi$ kept secret).}
+\step{(ii) Factor $n$; compute $\phi$; find $d=e^{-1}\bmod\phi$. The first step is infeasible for large $n$.}
+\step{(iii) $187=11\cdot17$. $\phi=10\cdot16=160$. Euclid: $160=107+53$ and $107=2\cdot53+1$.}
+So $1=107-2\cdot53=107-2(160-107)=3\cdot107-2\cdot160$. Hence $d=3$.
+\step{(iv) $M=6^3=216$, and $216\bmod187=29$.}
+\answer{$d=3$, $M=29$.}
+\end{pyq}
+
+\begin{pyq}{Two standard RSA questions}{NIT Hamirpur, MA-411 (Mathematics and Computing) End-sem Nov 2023, Q8; the same numbers in Trichy 2021 and 2025, Patna 2022, Silchar 2022}{5 marks}\label{q:rsa35}
+\question{(i) You intercept $C=10$, sent to a user with $e=5$, $n=35$. What is the plaintext? (ii) $e=31$, $n=3599$. Find the private key.}
+\step{(i) $35=5\cdot7$, $\phi=24$. $5\cdot5=25\equiv1$, so $d=5$.}
+$10^2=100\equiv30$, $10^4\equiv30^2=900\equiv25$, $10^5\equiv250\equiv5$.
+\step{(ii) Factor 3599 with Fermat: $60^2-3599=1=1^2$. So $3599=59\cdot61$. $\phi=58\cdot60=3480$.}
+\step{Inverse of 31: $3480=112\cdot31+8$; $31=3\cdot8+7$; $8=7+1$.}
+$1=8-7=8-(31-3\cdot8)=4\cdot8-31=4(3480-112\cdot31)-31=4\cdot3480-449\cdot31$.\par
+$d=-449+3480=3031$.
+\answer{(i) $M=5$. (ii) $d=3031$. Check: $31\cdot3031=93961=27\cdot3480+1$.}
+\end{pyq}
+
+\begin{pyq}{Diffie--Hellman with a primitive root}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q3(b)}{4 marks}\label{q:dh}
+\question{Private keys: A 15, B 10. Prime 29. (i) Calculate the smallest primitive element. (ii) Obtain the common key. (iii) How can Eve do a man-in-the-middle attack?}
+\step{(i) $p-1=28=2^2\cdot7$. Prime factors 2 and 7. Test $g=2$:}
+$2^{14}\bmod29=28\ne1$ and $2^4=16\ne1$. So the order of 2 is 28 and $g=2$.
+\step{(ii) $Y_A=2^{15}=2\cdot2^{14}\equiv2\cdot28=56\equiv27$.}
+$Y_B=2^{10}=1024\equiv9$ ($1024=35\cdot29+9$).
+\step{$K=Y_B^{15}=9^{15}$. Shorter: exponent $15\cdot10=150\equiv10\pmod{28}$, so $K=2^{10}\equiv9$.}
+\step{(iii) Eve takes her own secret, say 3, with $Y_E=2^3=8$. She stops $Y_A$ and $Y_B$ and sends 8 to both.}
+A computes $8^{15}$, B computes $8^{10}$. Eve computes the same as $27^3\equiv21$ and $9^3\equiv4$. She now has a key with each side, decrypts, reads, encrypts again and sends on.
+\answer{$g=2$, $Y_A=27$, $Y_B=9$, $K=9$. Cure: signed public values.}
+\end{pyq}
+
+\begin{pyq}{Diffie--Hellman, larger numbers}{NIT Hamirpur, MA-411 (Mathematics and Computing) End-sem Nov 2023, Q9}{5 marks}\label{q:dh83}
+\question{Prime $q=83$, primitive root 5, $X_A=6$, $X_B=10$. Find both public keys and the shared key.}
+\step{$5^2=25$, $5^4=625\equiv44$, $5^6\equiv44\cdot25=1100\equiv21$. So $Y_A=21$.}
+\step{$5^8\equiv44^2=1936\equiv27$, $5^{10}\equiv27\cdot25=675\equiv11$. So $Y_B=11$.}
+\step{$K=Y_B^{X_A}=11^6$: $11^2=121\equiv38$, $11^4\equiv38^2=1444\equiv33$, $11^6\equiv33\cdot38=1254\equiv9$.}
+\answer{$Y_A=21$, $Y_B=11$, $K=9$. Check: $21^{10}\equiv9$.}
+\end{pyq}
+
+\begin{pyq}{ElGamal}{NIT Hamirpur, CSD-410 End-sem Dec 2014, Q4 (nearly the same: Trichy Cycle Test 2, 2021)}{60-mark paper, marks not printed}\label{q:elg}
+\question{Prime $q=71$, primitive root $a=7$. (i) B has $Y_B=3$, A chose $k=7$. What is the ciphertext of $M=30$? (ii) With another $k$ the ciphertext of 30 is $(59,C_2)$. What is $C_2$?}
+\step{(i) $C_1=7^7\bmod71$: $7^2=49$, $7^3=343\equiv59$, $7^6\equiv59^2=3481\equiv2$, $7^7\equiv14$.}
+\step{$Y_B^k=3^7=2187\equiv57$ ($2187=30\cdot71+57$).}
+\step{$C_2=30\cdot57=1710\equiv6$ ($1710=24\cdot71+6$).}
+\step{(ii) $C_1=59$. We saw $7^3\equiv59$, so $k=3$.}
+$C_2=30\cdot3^3=810\equiv29$ ($810=11\cdot71+29$).
+\answer{(i) $(14,\,6)$. (ii) $C_2=29$. In the Trichy version $k=2$: the ciphertext is $(49,57)$.}
+\end{pyq}
+
+\begin{pyq}{ElGamal encryption on an elliptic curve}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q2(e)}{3 marks}
+\question{Illustrate the ElGamal ECC encryption algorithm with an example.}
+\step{Public: curve, point $G$. Bob: secret $d$, public $Q=dG$. Alice encodes the message as a point $M$ and picks a random $k$.}
+\keyf{C_1=kG,\qquad C_2=M+kQ,\qquad\qquad M=C_2-dC_1}
+It works because $dC_1=dkG=kQ$.
+\step{Example (our numbers): $y^2=x^3+2x+2$ over $\mathbb Z_{17}$, $G=(5,1)$, order 19.}
+$2G$: $\lambda=(3\cdot25+2)/(2\cdot1)=77/2\equiv9\cdot9=81\equiv13$. $x=169-10=159\equiv6$. $y=13(5-6)-1=-14\equiv3$. So $2G=(6,3)$.
+\step{Bob: $d=7$, $Q=7G=(0,6)$. Alice: $M=(10,6)$, $k=3$.}
+$C_1=3G=(10,6)$. $kQ=21G=2G=(6,3)$. $C_2=(10,6)+(6,3)=3G+2G=5G=(9,16)$.
+\step{Bob: $7C_1=21G=2G=(6,3)$. $M=(9,16)-(6,3)=(9,16)+(6,14)=(10,6)$.}
+\answer{Ciphertext: the two points $(10,6)$ and $(9,16)$. (By chance $M=C_1$ here.)}
+\end{pyq}
+
+\begin{pyq}{The same $k$ on an elliptic curve}{NIT Silchar, CS-434 End-sem Nov 2023, Q6}{10 marks}
+\question{Eve knows an old ciphertext $\{kG,\,P_{m1}+kP_b\}=\{(13,16),(28,19)\}$ with $P_{m1}=(23,23)$, on $y^2=x^3+2x+1$ modulo 41. A new ciphertext is $\{(13,16),(26,9)\}$. Find $P_{m2}$.}
+\step{The first point is the same, so the same $k$ was used, and $kP_b$ is the same.}
+\step{$kP_b=(28,19)-(23,23)=(28,19)+(23,18)$, because $-23\equiv18$.}
+$\lambda=(18-19)/(23-28)=1/5\equiv33$. $x=33^2-28-23=1038\equiv13$. $y=33(28-13)-19=476\equiv25$. So $kP_b=(13,25)$.
+\step{$P_{m2}=(26,9)-(13,25)=(26,9)+(13,16)$.}
+$\lambda=(16-9)/(13-26)=7/(-13)\equiv31$. $x=961-26-13=922\equiv20$. $y=31(26-20)-9=177\equiv13$.
+\answer{$P_{m2}=(20,13)$. Lesson: never use $k$ twice.}
+\end{pyq}
+
+\begin{pyq}{Chosen ciphertext attack}{NIT Trichy, CSPC63 End-sem May 2025, Q4(a)}{5 marks}
+\question{Alice uses Bob's RSA key ($e=7$, $n=143$) to send $P=8$ as $C=57$. Show how Eve can find the plaintext with a chosen-ciphertext attack if she has access to Bob's computer.}
+\step{Eve picks $X=2$ and computes $Y=C\cdot X^e=57\cdot2^7=57\cdot128=7296\equiv3\pmod{143}$.}
+\step{She asks Bob's computer to decrypt $Y=3$ (it looks harmless). It returns $Z=3^d$. Here $\phi=120$, $d=103$, $Z=16$.}
+\step{$Z=(C\cdot X^e)^d=P\cdot X$. So $P=Z/X=16/2=8$.}
+\answer{$P=8$. It works because RSA is multiplicative. OAEP padding stops it.}
+\end{pyq}
+
+\begin{pyq}{HMAC with a 512-bit digest}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q3(c); the same words in CS-422 End-sem May 2023, Q4(b)}{4 and 3 marks}\label{q:hmac}
+\question{With a neat diagram, explain the steps of the HMAC algorithm for a message with a maximum length of less than $2^{128}$ bits that produces a 512-bit message digest.}
+Less than $2^{128}$ bits and a digest of 512 bits means that the hash is \textbf{SHA-512}. Its block has $b=1024$ bits.
+\cfig{\begin{tikzpicture}[font=\small,node distance=7mm]
+\node[bx](k){$K^+$ (1024 bits)};\node[draw,circle,thick,inner sep=2pt,right=of k](x){$+$};\node[above=4mm of x](i){$ipad$};\node[bx,right=of x](s){$S_i\ \|\ M$};\node[bx,right=of s](h){SHA-512};\node[right=of h](o){512 bits};
+\node[bx,below=16mm of k](k2){$K^+$ (1024 bits)};\node[draw,circle,thick,inner sep=2pt,right=of k2](x2){$+$};\node[above=4mm of x2](i2){$opad$};\node[bx,right=of x2](s2){$S_o\ \|\ $inner hash};\node[bx,right=of s2](h2){SHA-512};\node[bx,right=of h2](o2){HMAC\\512 bits};
+\foreach\x/\y in{k/x,i/x,x/s,s/h,h/o,k2/x2,i2/x2,x2/s2,s2/h2,h2/o2}\draw[->,thick](\x)--(\y);\draw[->,thick](o.south)|-($(s2.north)+(0,0.35)$)--(s2.north);
+\end{tikzpicture}}{HMAC with SHA-512}
+\step{Fill the key with zeros on the right to 1024 bits: $K^+$. (A longer key is hashed first.)}
+\step{$S_i=K^+\oplus ipad$ (36 hex, 128 times).}
+\step{Put the message behind $S_i$ and hash: inner hash, 512 bits.}
+\step{$S_o=K^+\oplus opad$ (5C hex, 128 times).}
+\step{Put the inner hash behind $S_o$ and hash again. The result is the HMAC.}
+\answer{HMAC \emph{authenticates}; it does not encrypt, although the question says ``encrypting''. Why two hashes: with one hash $H(K\|M)$ an attacker could add more blocks to the message (length extension).}
+\end{pyq}
+
+\begin{pyq}{Hash and the birthday attack}{NIT Hamirpur, CS-422 End-sem May 2023, Q4(a), first part}{part of 4 marks}
+\question{Is there any relationship between the hash function and the birthday attack?}
+\step{Yes. The birthday attack looks for \emph{any} two messages with the same hash. With digest length $n$ it needs about $2^{n/2}$ tries, not $2^n$.}
+\step{The attack: Mallory writes $2^{n/2}$ harmless versions of a contract and $2^{n/2}$ bad versions (extra spaces, other words). With probability above one half, a good and a bad one have the same hash.}
+\step{The boss signs the good one. The signature is valid for the bad one too, because only the hash is signed.}
+\answer{Therefore the digest must be long: 256 bits give $2^{128}$ work. MD5 with 128 bits gives only $2^{64}$.}
+\end{pyq}
+
+\begin{pyq}{Changing a message without changing its hash}{NIT Hamirpur, CSD-410 End-sem Dec 2014, Q6}{60-mark paper, marks not printed}
+\question{Davies--Price scheme with DES: $H_i=H_{i-1}\oplus E(M_i,H_{i-1})$. DES has the complement property: if $Y=E(K,X)$, then $Y'=E(K',X')$. Show how a message $M_1,\dots,M_n$ can be altered without altering its hash code.}
+($'$ means: all bits flipped. The message block $M_i$ is the DES key.)
+\step{Replace $M_1$ by $M_1'$ and the start value $H_0$ by $H_0'$ (here the attacker may choose the start value).}
+\step{$H_1^{new}=H_0'\oplus E(M_1',H_0')=H_0'\oplus(E(M_1,H_0))'$.}
+\step{Flipping both parts of an XOR changes nothing: $a'\oplus b'=a\oplus b$.}
+So $H_1^{new}=H_0\oplus E(M_1,H_0)=H_1$.
+\step{From $H_1$ on everything is the same. So $M_1',M_2,\dots,M_n$ with $H_0'$ has the same hash code.}
+\answer{Shown. Cure: fix the start value in the standard, and do not use a cipher with such a property.}
+\end{pyq}
+
+\begin{pyq}{Keccak and the sponge}{NIT Hamirpur, CSD-410 End-sem Dec 2014, Q10, and supplementary Dec 2014, Q4(b)}{5 marks in the supplementary}\label{q:keccak}
+\question{Describe the KECCAK algorithm and the sponge function. How does the sponge construction make KECCAK the next generation hash function?}
+\cfig{\begin{tikzpicture}[font=\small]
+\foreach\i in{0,1,2,3}{\node[bx,minimum height=16mm](f\i)at(\i*3.2,0){$f$};}
+\foreach\i/\j in{0/1,1/2,2/3}{\draw[->,thick]([yshift=4mm]f\i.east)--([yshift=4mm]f\j.west);\draw[->,thick]([yshift=-5mm]f\i.east)--([yshift=-5mm]f\j.west);}
+\node at(-1.9,0.4){$r$: 0};\node at(-1.9,-0.5){$c$: 0};\draw[->,thick](-1.5,0.4)--([yshift=4mm]f0.west);\draw[->,thick](-1.5,-0.5)--([yshift=-5mm]f0.west);
+\foreach\x/\l in{-1/{$M_1$},1.6/{$M_2$}}{\node(m)at(\x,1.5){\l};\draw[->,thick](m)--(\x,0.45);}
+\foreach\x/\l in{4.8/{$Z_1$},8/{$Z_2$}}{\node(z)at(\x,1.5){\l};\draw[<-,thick](z)--(\x,0.45);}
+\draw[dashed,gray](3.9,-1.2)--(3.9,1.9);\node at(1,-1.35){absorb};\node at(7,-1.35){squeeze};
+\end{tikzpicture}}{Sponge: the message blocks go in, then the output is taken out}
+\step{The state has $b=r+c=1600$ bits. $r$ = \emph{rate} (touches the message), $c$ = \emph{capacity} (never touched from outside). For SHA3-256: $r=1088$, $c=512$.}
+\step{\textbf{Absorb:} pad the message, cut it into blocks of $r$ bits. XOR each block into the rate part, then apply the permutation $f$.}
+\step{\textbf{Squeeze:} read $r$ bits of output; if more are needed, apply $f$ again.}
+\step{$f$ (Keccak-$f$[1600]) treats the state as $5\times5$ words of 64 bits. It has 24 rounds of five steps: $\theta$ (mix columns), $\rho$ (rotate words), $\pi$ (move words), $\chi$ (non-linear), $\iota$ (add a constant).}
+\step{Why ``next generation'': it is not Merkle--Damg\aa rd like MD5 and SHA-2, so their attacks do not carry over; length extension is impossible because the capacity stays hidden; the output can have any length (SHAKE); the security $2^{c/2}$ can be chosen; it is fast in hardware. NIST chose it in 2012 and made it SHA-3 in 2015.}
+\end{pyq}
+
+\begin{pyq}{X.509: purpose, format, chain}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q1(c); CS-741 (M.Tech) End-sem May 2022, Q4(b)}{2 and 5 marks}
+\question{What is the purpose of the X.509 standard? Show the format. Explain its authentication procedures and the certificate chain.}
+\step{Purpose: to bind a public key to a name, signed by a certification authority (CA). So nobody can offer his own key as the key of your bank.}
+\step{Format: version, serial number, signature algorithm, issuer name, validity (from, to), subject name, subject's public key, extensions (version 3), signature of the CA.}
+\step{Authentication: \emph{one-way} (A sends one signed message with time stamp and nonce), \emph{two-way} (B answers with A's nonce), \emph{three-way} (A returns B's nonce, so clocks need not agree).}
+\step{Chain: I trust CA $X_1$. $X_1$ signed the certificate of $X_2$, and $X_2$ signed that of B. Written $X_1\langle\langle X_2\rangle\rangle\,X_2\langle\langle B\rangle\rangle$. I check the first with $X_1$'s known key, take $X_2$'s key from it, and check the second. The start is a \emph{root} certificate that is stored in the browser.}
+\step{A stolen key: the CA puts the serial number on a revocation list (CRL), or answers online (OCSP).}
+\end{pyq}
+
+\begin{pyq}{Checking an RSA signature}{NIT Silchar, CS-434 End-sem Nov 2023, Q3(b)}{5 marks}
+\question{$p=13$, $q=7$, public key of the sender 41. Message $m=37$ arrives with signature 46. Accept or discard?}
+\step{$n=91$. Check: compute $46^{41}\bmod91$ and compare with 37.}
+\step{$46^2=2116\equiv23$. $46^4\equiv529\equiv74$. $46^8\equiv5476\equiv16$. $46^{16}\equiv256\equiv74$. $46^{32}\equiv16$.}
+\step{$41=32+8+1$. $16\cdot16=256\equiv74$. $74\cdot46=3404\equiv37$.}
+\answer{The result is 37, the same as the message: \textbf{accept}.}
+\end{pyq}

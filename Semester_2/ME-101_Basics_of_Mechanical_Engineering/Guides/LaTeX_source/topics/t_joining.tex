@@ -1,0 +1,91 @@
+% ===================== CONCEPT: Joining =====================
+\section{Metal joining: arc welding, soldering, brazing}\label{sec:joining}
+\idea{Welding melts the \emph{parts themselves} so that they become one piece. Brazing and soldering melt only a \emph{filler metal}, which flows into the gap and sticks like a metal glue. The parts stay solid.}
+\life{A steel gate is arc welded; a bicycle frame or a refrigerator's copper pipe is brazed; the parts on a phone's circuit board are soldered.}
+
+\subsection{Types of joining processes}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily,n/.style={draw,rounded corners,align=center,fill=mainc!6,inner sep=3pt}]
+\node[n] (r) at (0,0) {\textbf{Metal joining}}; \node[n] (a) at (-5,-1.1) {\textbf{Temporary}\\bolts, screws, keys}; \node[n] (b) at (3,-1.1) {\textbf{Permanent}};
+\node[n] (c) at (-2.4,-2.4) {Fusion welding\\(parts melt): arc, gas,\\laser, TIG, MIG}; \node[n] (d) at (1.3,-2.4) {Pressure (solid-state)\\welding: forge, friction;\\spot welding uses both}; \node[n] (e) at (4.7,-2.4) {Brazing, soldering\\(only filler melts)}; \node[n] (f) at (7.4,-2.4) {Riveting,\\adhesives};
+\foreach \x/\y in {r/a,r/b,b/c,b/d,b/e,b/f}{\draw[-{Latex[length=1.5mm]}] (\x) -- (\y);}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Arc welding}
+An electric arc (a continuous spark of about $5000$--$6000^\circ$C) jumps between the electrode and the work. It melts the edges of the parts and the tip of the electrode. The two melts mix and freeze as one piece.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\draw[thick,fill=gray!30] (0,0) rectangle (9,1); \fill[orange!50] (4.2,1) .. controls (4.4,0.35) and (5.6,0.35) .. (5.8,1) -- cycle; \fill[gray!65] (0,1) .. controls (0,1.35) .. (0.3,1.35) -- (4.0,1.35) .. controls (4.3,1.3) .. (4.6,0.95) .. controls (4.4,0.4) .. (3.9,0.4) -- (0,0.4) -- cycle; \fill[brown!50] (0,1.35) rectangle (3.9,1.55);
+\draw[thick,fill=blue!15,rotate around={-25:(5.3,1.5)}] (5.05,1.5) rectangle (5.55,4.2); \draw[thick,fill=gray!70,rotate around={-25:(5.3,1.5)}] (5.2,1.35) rectangle (5.4,4.6);
+\draw[very thick,yellow!80!orange,decorate,decoration={zigzag,segment length=2pt,amplitude=1.5pt}] (5.25,1.4) -- (5.0,0.9); \fill[blue!10,opacity=0.6] (5.1,1.4) ellipse (1.1 and 0.55);
+\draw[load] (5.0,3.4) -- (6.1,3.4) node[pos=0,left] {direction of travel};
+\foreach \a/\b/\c/\d/\t in {6.0/2.9/8.0/3.9/core wire (melts and fills the joint),6.35/3.0/8.0/3.4/flux coating,5.9/1.55/8.0/2.6/gas shield from burning flux,5.1/1.15/8.0/2.1/arc,5.2/0.7/8.0/1.6/molten weld pool}{\draw[gray!50!black] (\a,\b) -- (\c,\d) node[right] {\t};}
+\node at (7.6,0.5) {parent metal}; \node[white] at (2,0.85) {weld bead}; \draw[gray!50!black] (1.5,1.5) -- (1.2,2.2) node[above] {slag (removed with a hammer)};
+\end{tikzpicture}
+\end{center}
+\textbf{Shielded metal arc welding (SMAW, ``stick'' welding)} uses a short coated electrode. The coating (flux) burns to gas that keeps air away, cleans the metal, and forms \textbf{slag} which protects the hot weld while it cools.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Type & Electrode and shield & Use\\
+\midrule
+SMAW (stick) & coated electrode that melts; gas and slag from the flux & gates, bridges, repair work\\
+MIG (GMAW) & bare wire fed continuously, melts; argon or CO$_2$ gas & car bodies, factories\\
+TIG (GTAW) & tungsten electrode that does \emph{not} melt; argon gas & thin stainless steel, aluminium, aircraft\\
+SAW & bare wire under a layer of flux powder & thick plates, ships, pipes\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Joint types:} butt, lap, T, corner, edge.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\foreach \i/\t in {0/butt,1/lap,2/T,3/corner,4/edge}{\node at (\i*2.7+0.8,-0.4) {\t};}
+\draw[thick,fill=gray!25] (0,0.2) rectangle (0.75,0.5) (0.85,0.2) rectangle (1.6,0.5); \fill[orange!80!black] (0.7,0.2) rectangle (0.9,0.56);
+\draw[thick,fill=gray!25] (2.7,0) rectangle (3.8,0.3) (3.2,0.3) rectangle (4.3,0.6); \fill[orange!80!black] (3.0,0.3) -- (3.2,0.3) -- (3.2,0.5) -- cycle;
+\draw[thick,fill=gray!25] (5.4,0) rectangle (7.0,0.3) (6.05,0.3) rectangle (6.35,1.1); \fill[orange!80!black] (5.85,0.3) -- (6.05,0.3) -- (6.05,0.5) -- cycle (6.55,0.3) -- (6.35,0.3) -- (6.35,0.5) -- cycle;
+\draw[thick,fill=gray!25] (8.4,0) rectangle (9.5,0.3) (8.1,0) rectangle (8.4,1.1); \fill[orange!80!black] (8.4,0.3) -- (8.6,0.3) -- (8.4,0.5) -- cycle;
+\draw[thick,fill=gray!25] (11.2,0) rectangle (11.45,1.1) (11.5,0) rectangle (11.75,1.1); \fill[orange!80!black] (11.35,1.1) rectangle (11.6,1.2);
+\end{tikzpicture}
+\end{center}
+\textbf{Heat of the arc.} Heat input per mm of weld $H=\dfrac{\eta VI}{v}$. With $V=25$ V, $I=150$ A, speed $v=5$ mm/s and efficiency $\eta=0.8$:
+\begin{calc}
+H &= \dfrac{0.8\times25\times150}{5}\\
+H &= 600\unit{J/mm}
+\end{calc}
+
+\textbf{Advantages:} strong, leak-proof, cheap equipment, portable. \textbf{Limits:} heat distorts the parts, needs skill, ultraviolet light needs eye and skin protection, welds must be inspected.
+
+\subsection{Soldering and brazing}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\draw[thick,fill=gray!30] (0,0) rectangle (4,0.5); \draw[thick,fill=gray!30] (1.8,0.62) rectangle (6,1.12); \fill[yellow!70!orange] (1.8,0.5) rectangle (4,0.62); \draw[thick,fill=yellow!70!orange,rotate around={30:(1.7,0.6)}] (0.1,0.6) rectangle (1.7,0.75);
+\draw[load,orange!80!black] (3,-0.9) -- (3,-0.1) node[pos=0,below] {heat the parts, not the filler}; \draw[gray!50!black] (3.5,0.56) -- (6.6,0.3) node[right,align=left] {molten filler is drawn into the thin gap\\by \textbf{capillary action} (gap about 0.05--0.15 mm)}; \node at (0.2,-0.5) {filler rod}; \draw[gray!50!black] (0.5,-0.05) -- (0.2,-0.35);
+\end{tikzpicture}
+\end{center}
+\textbf{Steps (both):} clean the surfaces $\to$ apply flux (removes oxide, helps wetting; rosin for soldering, borax for brazing) $\to$ close-fitting parts with a small gap $\to$ heat $\to$ feed the filler $\to$ cool $\to$ remove flux.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & Soldering & Brazing & Arc welding\\
+\midrule
+Filler melts & below $450^\circ$C & above $450^\circ$C, below melting point of the parts & at the melting point of the parts\\
+Do the parts melt? & no & no & yes\\
+Filler & tin--lead; lead-free tin--silver--copper & copper--zinc (brass), silver alloys & similar to the parts\\
+Strength & lowest & medium & highest\\
+Distortion & almost none & small & most\\
+Unlike metals? & yes & yes (steel to copper) & difficult\\
+Works hot? & no & up to a few hundred $^\circ$C & yes\\
+Uses & circuit boards, wires, thin sheet & pipe fittings, bicycle frames, carbide tool tips & structures, ships, vehicles\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{traps}
+``Brazing melts the base metal a little'' & No. Only the filler melts. This is the main difference from welding.\\
+Calling the $450^\circ$C the temperature of the parts & It is the melting (liquidus) temperature of the \emph{filler}.\\
+TIG electrode melts & The tungsten electrode does not melt; filler is added separately if needed.\\
+\end{traps}
+\begin{fullmarks}{(5 marks) Compare soldering, brazing and welding; describe arc welding \hfill in the syllabus, not yet asked}
+Table with five rows \mk{2.5}; labelled arc-welding sketch \mk{1}; principle in two lines \mk{1}; one use of each \mk{0.5}.
+\end{fullmarks}
+\howasked{No available paper has a question from this section. It is named in the syllabus (``Types of Metal Joining Processes, Arc Welding, Soldering, Brazing''), so prepare the comparison table and the arc-welding sketch.}

@@ -1,0 +1,41 @@
+\begin{sq}{19}{Poynting's theorem and the Poynting vector}
+\qtext{State and derive Poynting's theorem (integral and differential form). Define the Poynting vector and explain each term. Show that its time average is the intensity and that the electric and magnetic energy densities in an EM wave are equal.}
+\asked{You must derive the energy balance of an electromagnetic field in differential and integral form, explain every term in words, and then prove two short facts about the average intensity and the energy densities.}
+\method{Dot Faraday's law with $\vec H$ and the Ampère--Maxwell law with $\vec E$, then subtract.}
+\plain{\textbf{Statement:} the rate at which the electromagnetic energy stored in a volume decreases equals the energy flowing out through its surface per second plus the work done per second on the charges inside. We prove it by building the quantity $\nabla\cdot(\vec E\times\vec H)$ from the two curl laws.}
+\step{Start from the two curl laws:
+\calc{\nabla\times\vec E&=-\mu\pd{\vec H}{t}&&(1)\\\nabla\times\vec H&=\vec J+\eps\pd{\vec E}{t}&&(2)} \mk{1}}
+\step{We want energy terms such as $H^2$ and $E^2$. So take the dot product of (1) with $\vec H$, and of (2) with $\vec E$:
+\calc{\vec H\cdot(\nabla\times\vec E)&=-\mu\,\vec H\cdot\pd{\vec H}{t}&&(3)\\\vec E\cdot(\nabla\times\vec H)&=\vec E\cdot\vec J+\eps\,\vec E\cdot\pd{\vec E}{t}&&(4)}}
+\step{\textbf{Subtract (4) from (3).} There is a standard identity for the left side:
+\[\nabla\cdot(\vec E\times\vec H)=\vec H\cdot(\nabla\times\vec E)-\vec E\cdot(\nabla\times\vec H).\]
+So the subtraction gives
+\[\nabla\cdot(\vec E\times\vec H)=-\mu\,\vec H\cdot\pd{\vec H}{t}-\eps\,\vec E\cdot\pd{\vec E}{t}-\vec J\cdot\vec E.\qquad(5)\] \mk{2}}
+\step{\textbf{Rewrite the time derivatives.} By the product rule the derivative of $H^2=\vec H\cdot\vec H$ is $2\vec H\cdot\partial\vec H/\partial t$. Therefore
+\calc{\mu\,\vec H\cdot\pd{\vec H}{t}&=\pd{}{t}\left(\tfrac12\mu H^2\right)\\\eps\,\vec E\cdot\pd{\vec E}{t}&=\pd{}{t}\left(\tfrac12\eps E^2\right).}}
+\step{\textbf{Give the two quantities names.} The energy stored in one cubic metre is $u=\frac12\eps E^2+\frac12\mu H^2$. The \textbf{Poynting vector} is $\vec S=\vec E\times\vec H$. Then (5) reads $\nabla\cdot\vec S=-\partial u/\partial t-\vec J\cdot\vec E$. Rearranged, this is the \textbf{differential form}:
+\keyf{\nabla\cdot\vec S+\pd ut=-\vec J\cdot\vec E} \mk{2}}
+\step{\textbf{Integral form.} Add this up over a volume $V$ (integrate). The divergence theorem turns the first term into the outflow through the surface $A$:
+\[\int_V\nabla\cdot\vec S\,dV=\oint_A\vec S\cdot d\vec A.\]
+Move the energy term to the left and the other two to the right:
+\keyf{-\frac{d}{dt}\int_V u\,dV=\oint_A\vec S\cdot d\vec A+\int_V\vec J\cdot\vec E\,dV} \mk{2}}
+\step{\textbf{Meaning of each term.}
+\pts{\item Left side: the rate at which the stored field energy goes down.
+\item First term on the right: the energy leaving through the surface each second.
+\item Second term on the right: the energy given to charges each second (heat in a resistor).}
+So the theorem is conservation of energy. The magnitude of $\vec S$ is the power per square metre (W/m$^2$), and its direction is the direction of energy flow. \mk{1}}
+\step{\textbf{The average of $S$ is the intensity.} In a plane wave
+\[S=E_0H_0\sin^2(\omega t-kz).\]
+The time average of $\sin^2$ is $\frac12$, and $H_0=\dfrac{B_0}{\mu_0}=\dfrac{E_0}{\mu_0c}$. So
+\calc{\avg S&=\frac12E_0H_0\\&=\frac{E_0^2}{2\mu_0c}.}
+This is the average power per unit area, which is what we call intensity. \mk{1}}
+\step{\textbf{Equal energy densities.} Start with the magnetic part and put in $B=E/c$ and $c^2=1/(\mu_0\eps_0)$:
+\calc{u_B&=\frac{B^2}{2\mu_0}\\&=\frac{E^2}{2\mu_0c^2}\\&=\frac{E^2}{2\mu_0}\times\mu_0\eps_0\\&=\frac12\eps_0E^2=u_E.} \mk{1}}
+\ans{$\vec S=\vec E\times\vec H$;\ $\nabla\cdot\vec S+\partial u/\partial t=-\vec J\cdot\vec E$;\ intensity $\avg S=\frac12E_0H_0$;\ $u_E=u_B$.}
+\begin{traps}
+Wrong sign on $\vec J\cdot\vec E$ & energy given to charges is a loss for the field\\
+$S=\vec E\cdot\vec H$ & $\vec S$ is a cross product, a vector along the direction of travel\\
+Giving only one form & papers ask for the integral form (4 marks) and the differential form (3 marks) separately
+\end{traps}
+\tip{Under the final equation, name each term in words: stored energy, outflow, heat. That is the ``physical interpretation'' mark.}
+\end{sq}

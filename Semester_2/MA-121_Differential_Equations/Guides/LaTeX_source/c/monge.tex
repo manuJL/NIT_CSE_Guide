@@ -1,0 +1,37 @@
+\subsection{Monge's method for $Rr+Ss+Tt=V$}\label{t:monge}
+\begin{topic}[all three new-scheme ends]{Monge's method: from zero}
+\begin{idea}For a second-order equation $Rr+Ss+Tt=V$ (where $R,S,T,V$ may contain $x,y,z,p,q$), Monge looks for an \textbf{intermediate integral}: a first-order equation $u=f(v)$ that implies the second-order one. Then that first-order equation is solved by Lagrange's method.\end{idea}
+
+\begin{life}Climbing two steps at once is hard; Monge finds a landing (the first-order intermediate integral) so you can climb one step at a time.\end{life}
+
+\textbf{Numbers first.} For $r=a^2t$ with $a=2$, try $z=(y+2x)^3$: $z_{xx}=24(y+2x)$ and $z_{yy}=6(y+2x)$, and indeed $24=4\times6$. \checkmark
+
+\keyf{\lambda\text{-equation: }R\dd y^2-S\dd x\dd y+T\dd x^2=0;\qquad R\dd p\dd y+T\dd q\dd x-V\dd x\dd y=0}
+
+\recognise{
+second order, not linear with constant coefficients, or ``by Monge's method'' & this method (M01, M02, M03)\\
+$\lambda$-equation has two different factors & two intermediate integrals or $z=f(u)+g(v)$ (M02)\\
+a factor equals $p\dd x+q\dd y=\dd z$ & then $z=$ constant along it (M03)\\}
+
+\begin{recipe}
+\item Write $R,S,T,V$.
+\item Solve the $\lambda$-equation (factorise); each factor gives $u=$ constant.
+\item Use a factor in the second equation; find an exact differential: intermediate integral $u_1=f(v_1)$.
+\item Solve that first-order PDE by Lagrange (or combine two intermediate integrals).
+\end{recipe}
+
+\begin{remember}``$R\dd y^2-S\dd x\dd y+T\dd x^2$'': the middle sign is minus.\end{remember}
+
+\asked{End 2024 $r=a^2t$; End 2025 $2x^2r-5xys+2y^2t+2(px+qy)=0$ with a touching surface (7 marks); End 2026 $q(yq+z)r-p(2yq+z)s+yp^2t+p^2q=0$.}
+
+\begin{fullmarks}[5 marks]$R,S,T,V$ (0.5); $\lambda$-equation factorised (1); intermediate integral (1.5); Lagrange solution (1.5); final form (0.5).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{a wave-type equation}
+\question{Solve $9r-4t=0$ by Monge's method.}
+\step{$R=9$, $S=0$, $T=-4$: $9\dd y^2-4\dd x^2=0$, so $3\dd y=\pm2\dd x$: $3y-2x=c$ and $3y+2x=c$.}
+\step{As in M01 the intermediate integrals lead to arbitrary functions of these.}
+\ans{$z=\phi_1(3y+2x)+\phi_2(3y-2x)$.}
+\end{example}
+\fi

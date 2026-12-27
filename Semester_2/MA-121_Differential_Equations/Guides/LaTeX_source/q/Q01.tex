@@ -1,0 +1,22 @@
+\begin{pyq}{Q01}{Homogeneous linear PDE: polynomial right side}{Mid 2020 (old) Q5(a), 2 marks}
+\question{Solve $r+(a+b)s+ab\,t=xy$.}
+
+\what{$z=\text{CF}+\text{PI}$, where $r=z_{xx}$, $s=z_{xy}$, $t=z_{yy}$.}
+
+\method{Operator form with $\D=\partial_x$, $\D'=\partial_y$ $\to$ auxiliary equation in $m$ (put $\D=m$, $\D'=1$) $\to$ CF $=\sum\phi_i(y+m_ix)$ $\to$ PI by expanding $\frac{1}{f(\D,\D')}$ in powers of $\frac{\D'}{\D}$.}
+
+\step{Operator form: $\big(\D^2+(a+b)\D\D'+ab\D'^2\big)z=xy$. Auxiliary equation $m^2+(a+b)m+ab=(m+a)(m+b)=0$, so $m=-a,-b$. \mk{0.5 mark}}
+
+\step{CF $=\phi_1(y-ax)+\phi_2(y-bx)$. \mk{0.5 mark}}
+
+\step{PI $=\dfrac{1}{\D^2\big(1+\frac{(a+b)\D'}{\D}+\frac{ab\D'^2}{\D^2}\big)}xy=\dfrac1{\D^2}\Big(1-\dfrac{(a+b)\D'}{\D}+\dots\Big)xy$. Higher terms vanish because $\D'^2(xy)=0$.}
+
+\step{$\frac1{\D^2}xy=\frac{x^3y}{6}$ (integrate twice in $x$, $y$ fixed). $\frac{(a+b)\D'}{\D^3}xy=(a+b)\frac1{\D^3}x=\frac{(a+b)x^4}{24}$. \mk{1 mark}}
+
+\ans{$z=\phi_1(y-ax)+\phi_2(y-bx)+\dfrac{x^3y}{6}-\dfrac{(a+b)x^4}{24}$.}
+\verify{SymPy: the PI satisfies $z_{xx}+(a+b)z_{xy}+abz_{yy}=xy$.}
+\traps{
+CF $\phi_1(y+ax)+\phi_2(y+bx)$ & The roots are $-a,-b$, so the arguments are $y-ax$, $y-bx$.\\
+}
+\tip{for a polynomial right side, expand in powers of $\D'/\D$ and stop when the derivatives kill the polynomial.}
+\end{pyq}

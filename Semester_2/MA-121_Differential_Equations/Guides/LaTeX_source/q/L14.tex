@@ -1,0 +1,20 @@
+\begin{pyq}{L14}{Inverse transform of $\frac1{s^3+9s}$}{Mid 2026 Q5(b), 2.5 marks}
+\question{Find the inverse Laplace transform of $\dfrac{1}{s^3+9s}$.}
+
+\what{$f(t)$.}
+
+\method{Factor $s(s^2+9)$ $\to$ partial fractions $\to$ table. (Alternative: $\frac1s\cdot\frac1{s^2+9}$ means integrate $\frac{\sin3t}3$ from $0$ to $t$.)}
+
+\step{$s^3+9s=s(s^2+9)$. Write $\dfrac{1}{s(s^2+9)}=\dfrac As+\dfrac{Bs+C}{s^2+9}$, so $1=A(s^2+9)+(Bs+C)s$. \mk{0.5 mark}}
+
+\step{$s=0$: $A=\frac19$. Compare $s^2$: $A+B=0$, so $B=-\frac19$. Compare $s$: $C=0$. \mk{1 mark}}
+
+\step{$\dfrac1{9s}-\dfrac19\cdot\dfrac{s}{s^2+9}\ \to\ \dfrac19-\dfrac19\cos3t$. \mk{1 mark}}
+
+\ans{$\Linv\Big\{\dfrac1{s^3+9s}\Big\}=\dfrac{1-\cos3t}{9}$.}
+\verify{second route: $\int_0^t\frac{\sin3u}3\dd u=\frac{1-\cos3t}9$. Same.}
+\traps{
+$\Linv\{\frac{1}{s^2+9}\}=\sin3t$ & It is $\frac13\sin3t$; the table has $\frac{3}{s^2+9}$.\\
+}
+\tip{a factor $\frac1s$ in front means ``integrate from $0$ to $t$'': a quick check.}
+\end{pyq}

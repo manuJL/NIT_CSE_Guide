@@ -1,0 +1,1360 @@
+% ===================== Concepts Book, Unit 4 (helper B) =====================
+% Local helpers (prefix uB). \uBrow[cell distance]{label}{value/style,...}
+%   style 0 = normal cell, 1 = orange (changed / being looked at), 2 = green (final / sorted), 3 = grey (empty)
+\tikzset{uBs0/.style={cell},uBs1/.style={hcell},uBs2/.style={cell,fill=remc!28},uBs3/.style={cell,fill=gray!12,text=gray}}
+\providecommand{\uBrow}[3][0.9]{%
+ \begin{tikzpicture}[baseline=(r0.base)]
+ \node[lbl,anchor=east,text width=3.4cm,align=right] at (-0.55,0) {#2};
+ \foreach \v/\h [count=\i from 0] in {#3}{\node[uBs\h] (r\i) at (\i*0.9,0) {\v};}
+ \end{tikzpicture}}
+% same, with the index printed under every cell
+\providecommand{\uBrowi}[3][0.9]{%
+ \begin{tikzpicture}[baseline=(r0.base)]
+ \node[lbl,anchor=east,text width=3.4cm,align=right] at (-0.55,0) {#2};
+ \foreach \v/\h [count=\i from 0] in {#3}{\node[uBs\h] (r\i) at (\i*0.9,0) {\v};\node[idx] at (\i*0.9,-0.58) {\i};}
+ \end{tikzpicture}}
+
+\clearpage
+\section{Unit 4: Lists, tuples, dictionaries and sets}
+
+This unit is about \textbf{storing many values together} in one variable. The syllabus calls this
+``storing aggregate data''. Python gives four ready-made containers: the \textbf{list}, the \textbf{tuple},
+the \textbf{dictionary} and the \textbf{set}. Each one is good at a different job, and the exam loves to ask
+you to compare them.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X l@{}}
+\toprule
+\textbf{Topic} & \textbf{What you will be able to do} & \textbf{Likely marks}\\
+\midrule
+4.1 Using lists & index, slice and change a list; use its methods; explain aliasing and copying & 2--5\\
+4.2 Building lists & build lists with loops and comprehensions; make 2-D lists (matrices) & 3--5\\
+4.3 List traversal & visit every item; write max, second largest, reverse, remove-duplicates programs & 3--5\\
+4.4 Tuples & pack and unpack; explain immutability; compare list and tuple & 2--3\\
+4.5 Dictionaries & count word frequency; use \code{get}, \code{items}; explain hashing & 3--5\\
+4.6 Sets and enumerating & union, intersection, difference; loop over any container; compare all four & 3--5\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ---------------------------------------------------------------------------------
+\subsection{Lists: using lists}
+
+\begin{topic}{Lists}{Predicted: Mid + End, 2--5 marks}
+A \textbf{list} is an \textbf{ordered}, \textbf{mutable} (changeable) collection of values written inside square
+brackets, for example \code{[10, "a", 3.5]}. Every item has a position number called its \textbf{index}, starting
+from 0. Lists are the most used container in Python, so almost every program question in the exam uses one.
+\end{topic}
+
+\begin{idea}
+A list is one variable that holds many values in a row. You can read any item by its position, and you can
+add, remove or change items at any time.
+\end{idea}
+
+\begin{life}
+A train with numbered coaches. Coach 0 is next to the engine. You can attach a coach at the end (append),
+insert one in the middle, take one away, or change the passengers inside any coach.
+\end{life}
+
+\subsubsection{Small example first}
+Let \code{nums = [5, 3, 8]}.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Expression} & \textbf{Result} & \textbf{Why}\\
+\midrule
+\code{nums[0]} & \code{5} & index 0 is the first item\\
+\code{nums[-1]} & \code{8} & negative indices count from the end; $-1$ is the last item\\
+\code{len(nums)} & \code{3} & \code{len} gives the number of items\\
+\code{nums[1:3]} & \code{[3, 8]} & a slice: from index 1 up to, but not including, index 3\\
+\code{3 in nums} & \code{True} & \code{in} checks whether the value is present\\
+\code{nums + [1]} & \code{[5, 3, 8, 1]} & \code{+} joins two lists into a new list\\
+\code{nums * 2} & \code{[5, 3, 8, 5, 3, 8]} & \code{*} repeats the list\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Positive and negative indices}
+Every item has two addresses: a positive index counted from the left (starting at 0) and a negative index
+counted from the right (starting at $-1$).
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \v [count=\i from 0] in {P,Y,T,H,O,N}{
+  \node[cell] (c\i) at (\i*0.9,0) {"\v"};
+  \node[idx,font=\small\color{teal!70!black}] at (\i*0.9,0.6) {\i};
+  \pgfmathtruncatemacro{\n}{\i-6}
+  \node[idx,font=\small\color{warnc}] at (\i*0.9,-0.6) {\n};}
+\node[lbl,anchor=east,teal!70!black] at (-0.6,0.6) {positive index};
+\node[lbl,anchor=east,warnc] at (-0.6,-0.6) {negative index};
+\node[lbl,anchor=east] at (-0.6,0) {\code{word}};
+\end{tikzpicture}
+\end{center}
+So \code{word[0]} and \code{word[-6]} are the same item \code{"P"}, and \code{word[5]} and \code{word[-1]} are
+both \code{"N"}. Asking for \code{word[6]} raises \code{IndexError} because there is no item at index 6.
+
+\subsubsection{General form}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X l@{}}
+\toprule
+\textbf{Part} & \textbf{Meaning} & \textbf{Example}\\
+\midrule
+\code{[ ]} & square brackets make a list; \code{[]} is an empty list & \code{marks = []}\\
+items & any values, separated by commas; types may be mixed & \code{[1, "two", 3.0]}\\
+\code{lst[i]} & the item at index \code{i} (read or change it) & \code{lst[0] = 99}\\
+\code{lst[start:stop:step]} & a slice: a new list from \code{start} up to \code{stop}$-1$ & \code{lst[1:4]}\\
+\code{len(lst)} & number of items & \code{len([4, 5])} is 2\\
+\code{x in lst} & \code{True} if the value \code{x} is in the list & \code{5 in [4, 5]}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Slicing}
+A slice \code{a[start:stop:step]} copies part of the list. The rules:
+\begin{itemize}
+\item \code{start} is included, \code{stop} is \textbf{not} included.
+\item A missing \code{start} means ``from the beginning''; a missing \code{stop} means ``to the end''.
+\item \code{step} jumps over items; a negative step walks backwards, so \code{a[::-1]} is the list reversed.
+\item A slice never raises \code{IndexError}; if the range is empty you simply get \code{[]}.
+\end{itemize}
+
+\begin{center}
+\uBrowi{\code{a}}{10/0,20/0,30/0,40/0,50/0,60/0}\\[3pt]
+\uBrowi{\code{a[1:4]} = \code{[20, 30, 40]}}{10/3,20/1,30/1,40/1,50/3,60/3}\\[3pt]
+\uBrowi{\code{a[::2]} = \code{[10, 30, 50]}}{10/1,20/3,30/1,40/3,50/1,60/3}\\[3pt]
+\uBrowi{\code{a[-3:]} = \code{[40, 50, 60]}}{10/3,20/3,30/3,40/1,50/1,60/1}
+\end{center}
+
+%py title="Slicing a list" trace
+a = [10, 20, 30, 40, 50, 60]
+print(a[1:4], a[:3], a[3:])
+print(a[::2], a[1:5:2])
+print(a[::-1])
+print(a[-3:], a[4:1])
+%end
+
+The last result \code{a[4:1]} is empty: with the normal step of $+1$ you cannot walk from index 4 forward to
+index 1.
+
+\subsubsection{Changing a list: the methods}
+Because a list is \textbf{mutable}, its methods change the list \textbf{in place} (the same list object is changed;
+no new list is made). Watch the list after every operation:
+
+%py title="List methods one after another" trace
+nums = [5, 3, 8]
+nums.append(1)
+nums.insert(0, 9)
+nums[2] = 30
+last = nums.pop()
+nums.remove(30)
+nums.sort()
+print(nums, last, len(nums))
+%end
+
+\begin{center}
+\uBrowi{start}{5/0,3/0,8/0}\\[2pt]
+\uBrowi{\code{append(1)}}{5/0,3/0,8/0,1/1}\\[2pt]
+\uBrowi{\code{insert(0, 9)}}{9/1,5/0,3/0,8/0,1/0}\\[2pt]
+\uBrowi{\code{nums[2] = 30}}{9/0,5/0,30/1,8/0,1/0}\\[2pt]
+\uBrowi{\code{pop()} gives 1}{9/0,5/0,30/0,8/0}\\[2pt]
+\uBrowi{\code{remove(30)}}{9/0,5/0,8/0}\\[2pt]
+\uBrowi{\code{sort()}}{5/2,8/2,9/2}
+\end{center}
+Orange cells are the ones that just changed. Notice how \code{insert(0, 9)} pushes every other item one place to
+the right: this shifting is why inserting at the front is slow for long lists.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X l l@{}}
+\toprule
+\textbf{Method} & \textbf{What it does} & \textbf{Returns} & \textbf{Cost}\\
+\midrule
+\code{append(x)} & adds \code{x} at the end & \code{None} & $O(1)$\\
+\code{extend(seq)} & adds every item of \code{seq} at the end & \code{None} & $O(k)$, $k$ = items added\\
+\code{insert(i, x)} & puts \code{x} at index \code{i}, shifting the rest right & \code{None} & $O(n)$\\
+\code{pop()} & removes and returns the last item & the item & $O(1)$\\
+\code{pop(i)} & removes and returns the item at index \code{i} & the item & $O(n)$\\
+\code{remove(x)} & removes the first \code{x}; \code{ValueError} if absent & \code{None} & $O(n)$\\
+\code{index(x)} & position of the first \code{x} & an int & $O(n)$\\
+\code{count(x)} & how many times \code{x} occurs & an int & $O(n)$\\
+\code{sort()} & sorts the list in place & \code{None} & $O(n\log n)$\\
+\code{reverse()} & reverses in place & \code{None} & $O(n)$\\
+\code{copy()} & a shallow copy (new outer list) & new list & $O(n)$\\
+\code{clear()} & removes every item & \code{None} & $O(n)$\\
+\code{del lst[i]} & a statement that deletes by index or slice & (nothing) & $O(n)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Here $n$ is the length of the list. ``$O(1)$'' means ``takes the same time however long the list is'' and
+``$O(n)$'' means ``time grows in proportion to the length''; Unit 6.2 explains this notation fully.
+
+\subsubsection{Pairs that students confuse}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{First} & \textbf{Second}\\
+\midrule
+\code{append([4, 5])} adds \textbf{one} item, a nested list: \code{[1, [4, 5]]} &
+\code{extend([4, 5])} adds \textbf{two} items: \code{[1, 4, 5]}\\
+\code{remove(x)} deletes by \textbf{value} & \code{pop(i)} and \code{del lst[i]} delete by \textbf{index}
+(\code{pop} also gives the item back)\\
+\code{lst.sort()} changes \code{lst}, returns \code{None} & \code{sorted(lst)} leaves \code{lst} alone and returns a
+\textbf{new} sorted list\\
+\code{lst.reverse()} changes \code{lst} & \code{lst[::-1]} makes a new reversed list\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%py title="append versus extend, sort versus sorted" trace
+x = [3, 1, 2]
+y = x.sort()
+z = sorted(x, reverse=True)
+x.append([4, 5])
+print(x, y, z)
+%end
+
+\subsubsection{Aliasing and copying: the most important picture of this unit}
+A variable does not \emph{contain} a list. It holds a \textbf{reference} (an arrow) to a list object stored somewhere
+in memory. Writing \code{b = a} copies the \textbf{arrow}, not the list. Two names that point to the same object
+are called \textbf{aliases}: a change made through one name is seen through the other.
+
+%py title="Alias versus copy" trace
+a = [1, 2, 3]
+b = a
+c = a[:]
+b.append(4)
+print(a, b, c)
+print(a is b, a is c, a == c)
+%end
+
+\begin{center}
+\begin{tikzpicture}
+\node[var] (a) at (0,0) {a};
+\node[var] (b) at (0,-1.0) {b};
+\node[var] (c) at (0,-2.2) {c};
+\node[obj,minimum width=3cm] (L1) at (3.2,-0.5) {[1, 2, 3, 4]};
+\node[obj,minimum width=3cm] (L2) at (3.2,-2.2) {[1, 2, 3]};
+\draw[ptr] (a) -- (L1.west);
+\draw[ptr] (b) -- (L1.west);
+\draw[ptr] (c) -- (L2.west);
+\node[lbl,anchor=west,text width=6.2cm] at (5.1,-0.5) {one list object, two names: \code{a is b} is \code{True}};
+\node[lbl,anchor=west,text width=6.2cm] at (5.1,-2.2) {a separate copy made by \code{a[:]}; \code{append} on \code{b} did not touch it};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Three ways to copy one level:} \code{a[:]}, \code{a.copy()} and \code{list(a)}. All three make a
+\textbf{shallow copy}: a new outer list whose items are the \emph{same} objects as before. That is fine for numbers
+and strings (they cannot change), but for a list of lists the inner lists are still shared. A \textbf{deep copy}
+(\code{copy.deepcopy}) copies the inner lists too.
+
+%py title="Shallow copy versus deep copy of a nested list"
+import copy
+a = [[1, 2], [3, 4]]
+s = a.copy()
+d = copy.deepcopy(a)
+a[0].append(99)
+print("a:", a)
+print("s:", s)
+print("d:", d)
+%end
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% a
+\node[var] (va) at (0,0) {a};
+\node[cell,minimum width=7mm] (a0) at (1.3,0) {$\bullet$};
+\node[cell,minimum width=7mm] (a1) at (2.0,0) {$\bullet$};
+\draw[ptr] (va) -- (a0.west);
+% s
+\node[var] (vs) at (0,-1.4) {s};
+\node[cell,minimum width=7mm] (s0) at (1.3,-1.4) {$\bullet$};
+\node[cell,minimum width=7mm] (s1) at (2.0,-1.4) {$\bullet$};
+\draw[ptr] (vs) -- (s0.west);
+% shared inner lists
+\node[obj] (i0) at (5.0,0.2) {[1, 2, 99]};
+\node[obj] (i1) at (5.0,-1.4) {[3, 4]};
+\draw[ptr] (a0.center) to[out=40,in=180] (i0.west);
+\draw[ptr] (a1.center) to[out=-20,in=170] (i1.west);
+\draw[ptr] (s0.center) to[out=60,in=190] (i0.west);
+\draw[ptr] (s1.center) to[out=-10,in=180] (i1.west);
+\node[lbl,text width=4.3cm,align=left,anchor=west] at (6.4,-0.6) {shallow copy: two outer lists, but the \textbf{same} inner lists, so \code{99} shows in both};
+% d
+\node[var] (vd) at (0,-3.0) {d};
+\node[cell,minimum width=7mm] (d0) at (1.3,-3.0) {$\bullet$};
+\node[cell,minimum width=7mm] (d1) at (2.0,-3.0) {$\bullet$};
+\draw[ptr] (vd) -- (d0.west);
+\node[obj] (j0) at (3.9,-3.0) {[1, 2]};
+\node[obj] (j1) at (5.6,-3.0) {[3, 4]};
+\draw[ptr] (d0.center) to[out=-40,in=-110] (j0.south);
+\draw[ptr] (d1.center) to[out=-40,in=-110] (j1.south);
+\node[lbl,text width=4.3cm,align=left,anchor=west] at (6.4,-3.0) {deep copy: everything copied, so \code{d} is untouched};
+\end{tikzpicture}
+\end{center}
+
+\subsubsection{The \texorpdfstring{\code{[[0] * 3] * 2}}{[[0]*3]*2} trap}
+\code{[[0] * 3] * 2} makes \textbf{one} inner list and then copies the \emph{reference} to it twice. Both rows are
+the same object, so changing one row changes ``both''. A comprehension makes a fresh inner list each time.
+
+%py title="Why [[0] * 3] * 2 is a trap" trace
+a = [[0] * 3] * 2
+a[0][1] = 5
+b = [[0] * 3 for _ in range(2)]
+b[0][1] = 5
+print(a)
+print(b)
+%end
+
+\begin{center}
+\begin{tikzpicture}
+\node[var] (va) at (0,0) {a};
+\node[cell,minimum width=7mm] (a0) at (1.2,0) {$\bullet$};
+\node[cell,minimum width=7mm] (a1) at (1.9,0) {$\bullet$};
+\draw[ptr] (va) -- (a0.west);
+\node[obj] (r) at (4.4,0) {[0, 5, 0]};
+\draw[ptr] (a0.center) to[out=50,in=150] (r.west);
+\draw[ptr] (a1.center) to[out=-30,in=200] (r.west);
+\node[lbl] at (2.9,-0.9) {\code{a}: both rows are one object};
+\begin{scope}[xshift=7.4cm]
+\node[var] (vb) at (0,0) {b};
+\node[cell,minimum width=7mm] (b0) at (1.2,0) {$\bullet$};
+\node[cell,minimum width=7mm] (b1) at (1.9,0) {$\bullet$};
+\draw[ptr] (vb) -- (b0.west);
+\node[obj] (q0) at (4.0,0.55) {[0, 5, 0]};
+\node[obj] (q1) at (4.0,-0.55) {[0, 0, 0]};
+\draw[ptr] (b0.center) to[out=60,in=180] (q0.west);
+\draw[ptr] (b1.center) to[out=-40,in=180] (q1.west);
+\node[lbl] at (2.6,-1.2) {\code{b}: two separate rows};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{remember}
+\code{b = a} never copies a list. Use \code{a.copy()} for one level and \code{copy.deepcopy(a)} for nested lists.
+\end{remember}
+
+\begin{traps}
+\code{lst = lst.sort()} & \code{sort} returns \code{None}, so \code{lst} becomes \code{None}. Write
+\code{lst.sort()} alone, or \code{lst = sorted(lst)}.\\
+\code{b = a} ``to make a copy'' & it only makes a second name for the same list; changes show in both\\
+\code{lst[len(lst)]} & the last index is \code{len(lst) - 1}; this raises \code{IndexError}\\
+\code{remove(x)} when \code{x} is absent & raises \code{ValueError}; check \code{if x in lst} first\\
+\code{append} two items at once & \code{append(4, 5)} is a \code{TypeError}; use \code{extend([4, 5])}\\
+\end{traps}
+
+\howasked{``Explain any five list methods with examples'' (5 marks); ``Predict the output'' of slicing and
+methods (2--3 marks); ``What is aliasing? How do you copy a list?'' (2--3 marks); ``Differentiate append and
+extend / sort and sorted'' (2 marks).}
+
+\begin{fullmarks}{5 marks: ``Explain any five list methods with examples''}
+\begin{enumerate}
+\item One definition line: ``A list is an ordered, mutable sequence written in square brackets.''
+\item A table \textbf{Method | Purpose | Example | List after}, using \textbf{one} list through all rows
+(as in the state diagram above), so the examiner can follow every change.
+\item Mention what each method \textbf{returns} (most return \code{None}; \code{pop} returns the item).
+\item One line on cost: \code{append} and \code{pop()} are fast, \code{insert(0, x)} is slow because items shift.
+\item Ideal length: one page, with the table as the centre.
+\end{enumerate}
+\end{fullmarks}
+
+\defs{\textbf{List:} an ordered, mutable, indexable sequence that can hold values of mixed types.\\
+\textbf{Index:} the position number of an item, starting from 0 (or from $-1$ at the end).\\
+\textbf{Slice:} a new list made from part of a list, \code{a[start:stop:step]}.\\
+\textbf{Aliasing:} two names referring to the same object.\\
+\textbf{Shallow copy:} a new outer list whose items are the same objects as in the old one.\\
+\textbf{Deep copy:} a copy in which nested objects are copied too.}
+
+\begin{qbox}{Q: Predict the output (methods and slicing)}{Predicted \textbullet{} 3 marks}
+\asked{Predict the output of the program below, showing the list after each line.}
+%py title="Question program" trace
+L = [4, 7, 1]
+L.extend([7, 2])
+L.insert(1, 0)
+print(L.pop(2), L)
+L.remove(7)
+print(L[::-1], L.count(7), L.index(2))
+%end
+\method{Keep one row per line with the list after that line. Remember: \code{insert(i, x)} puts \code{x}
+\emph{at} index \code{i}; \code{remove} deletes only the \emph{first} match.}
+\step{Line 2: \code{extend} adds two items, so \code{L} is \code{[4, 7, 1, 7, 2]}.}
+\step{Line 3: \code{insert(1, 0)} puts 0 at index 1: \code{[4, 0, 7, 1, 7, 2]}.}
+\step{Line 4: \code{pop(2)} removes index 2, which holds 7, and returns it. \code{print} shows \code{7} and the list
+\code{[4, 0, 1, 7, 2]}.}
+\step{Line 5: \code{remove(7)} deletes the only 7 left: \code{[4, 0, 1, 2]}.}
+\step{Line 6: reversed is \code{[2, 1, 0, 4]}; there are now zero 7s; 2 is at index 3.}
+\ans{\code{7 [4, 0, 1, 7, 2]} on the first line and \code{[2, 1, 0, 4] 0 3} on the second (see the real output box).}
+\begin{traps}
+Thinking \code{pop(2)} removes the value 2 & \code{pop} takes an \textbf{index}; \code{remove} takes a value\\
+Thinking \code{print(L.pop(2), L)} shows the old list & the pop happens first, while the arguments are evaluated\\
+\end{traps}
+\tip{Draw the list as boxes with indices under them before each step; most errors are off-by-one index errors.}
+\end{qbox}
+
+% ---------------------------------------------------------------------------------
+\subsection{Building lists: loops and comprehensions}
+
+\begin{topic}{Building lists}{Predicted: Mid + End, 3--5 marks}
+There are two common ways to build a list: start with an empty list and \code{append} inside a loop, or write a
+\textbf{list comprehension}, a one-line expression \code{[expression for item in iterable if condition]}.
+Both give the same list. Lists can also be built with \code{list()}, \code{range}, \code{split} and repetition,
+and a list of lists gives a 2-D table (a matrix).
+\end{topic}
+
+\begin{idea}
+A comprehension is a loop squeezed into square brackets: ``take each item, keep it if the condition is true, and
+put the expression's value into the new list''.
+\end{idea}
+
+\begin{life}
+A factory belt. Raw items come in one by one (the \code{for} part). A checker throws away the bad ones (the
+\code{if} part). A machine reshapes each good one (the expression). Finished items land in a box (the new list).
+\end{life}
+
+\begin{center}
+\begin{tikzpicture}[box/.style={draw=teal!80!black,fill=teal!6,rounded corners=2pt,minimum height=9mm,align=center,font=\sffamily\small,inner sep=3pt}]
+\node[box] (src) at (0,0) {\code{range(1, 6)}\\ 1 2 3 4 5};
+\node[box,fill=tagc!35] (flt) at (3.6,0) {checker\\ \code{if x \% 2 == 1}};
+\node[box,fill=ideac!15] (map) at (7.0,0) {machine\\ \code{x * x}};
+\node[box,fill=remc!20] (out) at (10.2,0) {new list\\ \code{[1, 9, 25]}};
+\draw[ptr] (src) -- node[above,lbl]{\small each \code{x}} (flt);
+\draw[ptr] (flt) -- node[above,lbl]{\small 1, 3, 5} (map);
+\draw[ptr] (map) -- node[above,lbl]{\small 1, 9, 25} (out);
+\end{tikzpicture}
+\end{center}
+
+\subsubsection{Small example first}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Expression} & \textbf{Result} & \textbf{Why}\\
+\midrule
+\code{[x * 2 for x in [1, 2, 3]]} & \code{[2, 4, 6]} & every item is doubled\\
+\code{[x for x in range(10) if x \% 3 == 0]} & \code{[0, 3, 6, 9]} & only multiples of 3 pass the checker\\
+\code{[c.upper() for c in "hi"]} & \code{['H', 'I']} & a string is also iterable\\
+\code{list("abc")} & \code{['a', 'b', 'c']} & \code{list()} turns any iterable into a list\\
+\code{"10 20 30".split()} & \code{['10', '20', '30']} & \code{split} gives a list of \emph{strings}\\
+\code{[0] * 4} & \code{[0, 0, 0, 0]} & repetition makes a list of a fixed size\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{General form}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X l@{}}
+\toprule
+\textbf{Part} & \textbf{Meaning} & \textbf{Example}\\
+\midrule
+expression & the value that goes into the new list for each item & \code{x * x}\\
+\code{for item in iterable} & the loop that supplies the items & \code{for x in range(5)}\\
+\code{if condition} (optional, at the \textbf{end}) & a filter: only items that pass are used & \code{if x > 0}\\
+\code{a if c else b} (at the \textbf{front}) & chooses a value for \emph{every} item; nothing is dropped & \code{"odd" if x \% 2 else "even"}\\
+two \code{for} parts & nested loops; the first \code{for} is the outer loop & \code{for i in A for j in B}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Loop version and comprehension version side by side}
+%py title="The same list built two ways" trace
+squares = []
+for x in range(1, 6):
+    if x % 2 == 1:
+        squares.append(x * x)
+same = [x * x for x in range(1, 6) if x % 2 == 1]
+print(squares, same, squares == same)
+%end
+
+\subsubsection{More shapes of comprehension}
+%py title="Filter, if-else, nested loops, and dict and set comprehensions" trace
+print([(i, j) for i in range(3) for j in range(i)])
+print(["odd" if n % 2 else "even" for n in [3, 4]])
+print([c.upper() for c in "hello" if c not in "aeiou"])
+print({x: x ** 2 for x in range(4)})
+print({x % 3 for x in range(10)})
+%end
+
+For the first line, \code{i} is the outer loop. When \code{i = 0}, \code{range(0)} is empty so nothing is added;
+when \code{i = 1}, \code{j} is 0; when \code{i = 2}, \code{j} is 0 then 1. So the pairs are \code{(1, 0)},
+\code{(2, 0)}, \code{(2, 1)}.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Filter: \code{if} at the end} & \textbf{Choice: \code{if ... else} at the front}\\
+\midrule
+\code{[x for x in L if x > 0]} & \code{[x if x > 0 else 0 for x in L]}\\
+the new list can be \textbf{shorter} than \code{L} & the new list has \textbf{the same length} as \code{L}\\
+no \code{else} allowed here & \code{else} is required here\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{2-D lists (matrices)}
+A list whose items are lists is a table. \code{m[i][j]} means ``row \code{i}, column \code{j}''.
+
+\begin{center}
+\begin{tikzpicture}
+\node[lbl] at (-1.1,0.45) {\code{m}};
+\foreach \r/\row in {0/{1,2,3},1/{4,5,6}}{
+  \node[idx] at (-0.55,-\r*0.75) {row \r};
+  \foreach \v [count=\c from 0] in \row {\node[cell] at (\c*0.9+0.3,-\r*0.75) {\v};}}
+\foreach \c in {0,1,2}{\node[idx] at (\c*0.9+0.3,0.55) {col \c};}
+\node[hcell] at (2*0.9+0.3,-0.75) {6};
+\node[lbl,anchor=west] at (3.2,-0.75) {\code{m[1][2]} is 6};
+\end{tikzpicture}
+\end{center}
+
+%py title="Matrix addition and transpose with nested lists" trace maxrows=18
+A = [[1, 2], [3, 4]]
+B = [[10, 20], [30, 40]]
+S = [[A[i][j] + B[i][j] for j in range(2)] for i in range(2)]
+T = [[A[i][j] for i in range(2)] for j in range(2)]
+print(S)
+print(T)
+%end
+
+The transpose swaps rows and columns: the row index of the answer is the old column index, so the outer loop
+runs over \code{j}.
+
+\begin{traps}
+\code{[x for x in L if x > 0 else 0]} & a filter cannot have \code{else}; move the \code{if ... else} to the front\\
+Forgetting the brackets: \code{x * x for x in L} & without brackets it is not a list (it is a generator inside
+other code, or a syntax error)\\
+Building a matrix with \code{[[0] * 3] * 3} & all rows are the same object (see 4.1); use a comprehension\\
+Reading the nested comprehension in the wrong order & the \textbf{first} \code{for} is the \textbf{outer} loop\\
+\end{traps}
+
+\howasked{``Rewrite this loop as a list comprehension'' (2 marks); ``Predict the output'' of 3--4 comprehensions
+(3 marks); ``Write a program to add / transpose matrices using nested lists'' (3--5 marks).}
+
+\begin{fullmarks}{3 marks: ``What is a list comprehension? Give an example.''}
+Write the general form \code{[expression for item in iterable if condition]}, then the \textbf{loop version and
+the comprehension version side by side} with the same output, and one sentence saying they are equivalent.
+Add one example with a filter and one with \code{if ... else}. About half a page.
+\end{fullmarks}
+
+\defs{\textbf{List comprehension:} a compact expression that builds a new list from an iterable, with an optional
+filter.\\
+\textbf{Iterable:} any object you can loop over with \code{for} (list, string, tuple, range, dict, set, file).\\
+\textbf{Nested list:} a list whose items are lists; used for matrices.}
+
+\begin{qbox}{Q: Even squares and a filtered matrix}{Predicted \textbullet{} 3 marks}
+\asked{Using comprehensions, (a) make the list of squares of the even numbers from 0 to 10, and (b) from the matrix
+\code{[[1, -2], [-3, 4]]} make a matrix in which every negative number is replaced by 0.}
+\method{Part (a) drops items, so the \code{if} goes at the end. Part (b) keeps every item but changes some,
+so the \code{if ... else} goes at the front, inside a nested comprehension (one for rows, one for items).}
+%py title="Answer program"
+evens = [x * x for x in range(0, 11) if x % 2 == 0]
+M = [[1, -2], [-3, 4]]
+clean = [[v if v >= 0 else 0 for v in row] for row in M]
+print(evens)
+print(clean)
+%end
+\step{\code{range(0, 11)} gives 0 to 10 (11 is not included); the filter keeps 0, 2, 4, 6, 8, 10.}
+\step{The expression \code{x * x} squares each kept number.}
+\step{For (b), the outer comprehension walks over rows; the inner one walks over the values of one row.}
+\step{\code{v if v >= 0 else 0} keeps non-negative numbers and turns negatives into 0.}
+\ans{\code{[0, 4, 16, 36, 64, 100]} and \code{[[1, 0], [0, 4]]}.}
+\begin{traps}
+\code{range(0, 10)} & misses 10, because the stop value is not included\\
+\end{traps}
+\tip{Say in words which kind of \code{if} you used and why: ``filter, so at the end'' or ``choice, so at the front''.}
+\end{qbox}
+
+% ---------------------------------------------------------------------------------
+\subsection{List traversal}
+
+\begin{topic}{List traversal}{Predicted: Mid + End, 3--5 marks}
+To \textbf{traverse} a list means to visit every item exactly once, usually from left to right, and do something
+with each item: print it, add it to a total, compare it with the best so far. Almost every ``write a program on
+a list'' question (maximum, second largest, count, reverse, remove duplicates) is a traversal.
+\end{topic}
+
+\begin{idea}
+Walk along the list with a loop and keep one or two ``memory'' variables (a total, the best so far) that you update
+at each item.
+\end{idea}
+
+\begin{life}
+A postman walks down a street and stops at every house in order. At each house they do one job (deliver a letter)
+and remember one thing (how many letters are left).
+\end{life}
+
+\subsubsection{Small example first}
+Let \code{marks = [72, 45, 90]}.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Loop} & \textbf{Gives at each step} & \textbf{Why}\\
+\midrule
+\code{for m in marks} & 72, then 45, then 90 & loops over the \textbf{values}\\
+\code{for i in range(len(marks))} & 0, then 1, then 2 & loops over the \textbf{indices}\\
+\code{for i, m in enumerate(marks)} & (0, 72), (1, 45), (2, 90) & gives index \textbf{and} value\\
+\code{for m in reversed(marks)} & 90, 45, 72 & walks backwards\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{General form: which loop to use}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Loop} & \textbf{Use it when}\\
+\midrule
+\code{for x in lst} & you only \textbf{read} the values\\
+\code{for i in range(len(lst))} & you must \textbf{change} \code{lst[i]}, or look at a neighbour \code{lst[i + 1]}\\
+\code{for i, x in enumerate(lst)} & you need both the position and the value\\
+\code{for a, b in zip(l1, l2)} & you walk two lists together (stops at the shorter one)\\
+\code{while i < len(lst)} & you may jump or stop early in an irregular way\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{The traversal pattern, drawn}
+The loop variable is like a finger pointing at one box at a time. Here we find the largest value without
+using \code{max}: the variable \code{best} remembers the largest value seen so far.
+
+\begin{center}
+\uBrowi{start: \code{best = 72}}{72/1,45/0,90/0,61/0}\\[2pt]
+\uBrowi{look at 45: no change}{72/0,45/1,90/0,61/0}\\[2pt]
+\uBrowi{look at 90: \code{best = 90}}{72/0,45/0,90/1,61/0}\\[2pt]
+\uBrowi{look at 61: no change}{72/0,45/0,90/0,61/1}
+\end{center}
+
+%py title="Largest value by traversal" trace
+marks = [72, 45, 90, 61]
+best = marks[0]
+for m in marks[1:]:
+    if m > best:
+        best = m
+print("largest:", best)
+%end
+
+\subsubsection{Index loops, enumerate and zip}
+%py title="Changing items, and walking with enumerate and zip"
+marks = [72, 45, 90]
+for i in range(len(marks)):
+    marks[i] += 5
+print(marks)
+for i, m in enumerate(marks, start=1):
+    print(f"{i}:{m}", end=" ")
+print()
+names = ["Ana", "Bo", "Cy"]
+for n, m in zip(names, marks):
+    print(n, m, end="; ")
+print()
+print(sum(marks), max(marks), min(marks), sum(marks) / len(marks))
+%end
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \v [count=\i from 0] in {"Ana","Bo","Cy"}{\node[cell,minimum width=12mm] (n\i) at (\i*1.5,0) {\v};}
+\foreach \v [count=\i from 0] in {77,50,95}{\node[cell,minimum width=12mm] (m\i) at (\i*1.5,-1.4) {\v};}
+\foreach \i in {0,1,2}{\draw[thick,ideac,{Stealth}-{Stealth}] (n\i.south) -- (m\i.north);}
+\node[lbl,anchor=east] at (-0.9,0) {\code{names}};
+\node[lbl,anchor=east] at (-0.9,-1.4) {\code{marks}};
+\node[lbl,anchor=west] at (4.0,-0.7) {\code{zip} pairs items with the same index: (\code{"Ana"}, 77), \dots};
+\end{tikzpicture}
+\end{center}
+
+\subsubsection{Changing the loop variable does not change the list}
+In \code{for x in lst: x += 5} the name \code{x} is just a second arrow to the current item. \code{x += 5} makes
+\code{x} point to a \emph{new} number; the list still points to the old one. To change the list, assign to
+\code{lst[i]}.
+
+%py title="Loop variable versus list slot" trace
+lst = [1, 2]
+for x in lst:
+    x += 5
+print(lst)
+for i in range(len(lst)):
+    lst[i] += 5
+print(lst)
+%end
+
+\subsubsection{Classic traversal programs}
+\textbf{Reverse a list in place without \code{reverse()}.} Two indices start at both ends and walk towards each
+other, swapping as they go. This uses no extra list (``in place'').
+
+\begin{center}
+\uBrowi{start: \code{i = 0}, \code{j = 4}}{1/1,2/0,3/0,4/0,5/1}\\[2pt]
+\uBrowi{after swap 1: \code{i = 1}, \code{j = 3}}{5/2,2/1,3/0,4/1,1/2}\\[2pt]
+\uBrowi{after swap 2: \code{i = 2}, \code{j = 2}, stop}{5/2,4/2,3/1,2/2,1/2}
+\end{center}
+
+%py title="Reverse in place with two indices" trace
+a = [1, 2, 3, 4, 5]
+i, j = 0, len(a) - 1
+while i < j:
+    a[i], a[j] = a[j], a[i]
+    i += 1
+    j -= 1
+print(a)
+%end
+
+\textbf{Remove duplicates but keep the order}, and \textbf{rotate right by k}:
+%py title="Remove duplicates keeping order, and rotate" trace
+data = [3, 1, 3, 2, 1]
+seen = []
+for x in data:
+    if x not in seen:
+        seen.append(x)
+r = [1, 2, 3, 4, 5]
+k = 2
+print(seen, r[-k:] + r[:-k])
+%end
+The rotation uses slicing: the last \code{k} items \code{r[-2:]} = \code{[4, 5]} come first, followed by the rest
+\code{r[:-2]} = \code{[1, 2, 3]}.
+
+\begin{traps}
+\code{for x in lst: x += 5} to update the list & \code{x} is only a name for the item; assign \code{lst[i]} instead\\
+\code{range(len(lst) + 1)} & the last index is \code{len(lst) - 1}; the extra step raises \code{IndexError}\\
+\code{lst[i + 1]} inside \code{for i in range(len(lst))} & on the last \code{i} there is no next item; loop to \code{len(lst) - 1}\\
+Removing items from a list while looping over it & items shift left and some are skipped; loop over a copy
+\code{lst[:]} or build a new list\\
+Starting \code{best = 0} for the maximum & fails when every number is negative; start from \code{lst[0]}\\
+\end{traps}
+
+\howasked{``Write a program to find the largest / second largest / average of a list without built-in functions''
+(3--5 marks); ``reverse a list without \code{reverse()}''; ``count positive, negative and zero values'';
+``remove duplicates''.}
+
+\begin{fullmarks}{3--5 marks: a list program}
+Write a \textbf{function} (with a docstring line saying what it returns), traverse the list \textbf{once}, use clear
+names (\code{best}, \code{second}), show a test call with its \textbf{output}, and handle the empty or too-short
+list. End with one line: ``Time complexity $O(n)$, because each item is visited once.''
+\end{fullmarks}
+
+\defs{\textbf{Traversal:} visiting every element of a data structure exactly once.\\
+\textbf{In place:} changing the original list without building a second list.\\
+\textbf{\code{enumerate}:} a built-in that gives (index, item) pairs while looping.}
+
+\begin{qbox}{Q: Second largest distinct value without sorting}{Predicted \textbullet{} 3 marks}
+\asked{Write a function that returns the second largest \textbf{distinct} element of a list, without sorting.
+Return \code{None} if it does not exist.}
+\method{Traverse once with two memory variables: \code{first} (largest so far) and \code{second} (second largest so
+far). A new largest value pushes the old largest down into \code{second}.}
+%py title="Answer program" trace maxrows=30
+def second_largest(a):
+    first = second = None
+    for x in a:
+        if first is None or x > first:
+            second = first
+            first = x
+        elif x != first and (second is None or x > second):
+            second = x
+    return second
+
+print(second_largest([12, 35, 1, 35, 10]))
+print(second_largest([7, 7]))
+%end
+\step{Start both memories at \code{None}, meaning ``nothing seen yet''; this also works for negative numbers.}
+\step{If \code{x} beats \code{first}, the old \code{first} becomes \code{second} and \code{x} becomes \code{first}.}
+\step{Otherwise, if \code{x} is different from \code{first} and beats \code{second}, it becomes \code{second}. The
+test \code{x != first} keeps the answer \emph{distinct}, so the second 35 is ignored.}
+\step{For \code{[7, 7]} there is no second distinct value, so \code{second} stays \code{None}.}
+\ans{\code{12} for \code{[12, 35, 1, 35, 10]} and \code{None} for \code{[7, 7]}; time $O(n)$.}
+\begin{traps}
+Starting both at 0 & wrong for lists of negative numbers\\
+Using \code{sorted(a)[-2]} & not allowed here, and gives 35 (not distinct) for the first list\\
+\end{traps}
+\tip{Always test your function in the answer with a list that has a repeated maximum.}
+\end{qbox}
+
+% ---------------------------------------------------------------------------------
+\subsection{Tuples}
+
+\begin{topic}{Tuples}{Predicted: Mid, 2--3 marks}
+A \textbf{tuple} is an \textbf{ordered, immutable} sequence, usually written with round brackets: \code{(3, 1, 2)}.
+``Immutable'' means that once it is made, its items cannot be replaced, added or removed. Tuples are used for
+fixed records such as a point \code{(x, y)}, for returning several values from a function, and as dictionary keys.
+\end{topic}
+
+\begin{idea}
+A tuple is a list sealed in glass: you can look at every item, slice it and loop over it, but you cannot change it.
+\end{idea}
+
+\begin{life}
+Your date of birth (day, month, year). It is one record of three parts, and it never changes. A shopping list, in
+contrast, changes all the time: that is a list.
+\end{life}
+
+\subsubsection{Small example first}
+Let \code{t = (3, 1, 3, 2)}.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Expression} & \textbf{Result} & \textbf{Why}\\
+\midrule
+\code{t[0]}, \code{t[-1]} & \code{3}, \code{2} & indexing works exactly like a list\\
+\code{t[1:3]} & \code{(1, 3)} & slicing gives a new tuple\\
+\code{t.count(3)} & \code{2} & 3 appears twice\\
+\code{t.index(2)} & \code{3} & first position of the value 2\\
+\code{(5)} & \code{5} (an int) & brackets alone only group; it is not a tuple\\
+\code{(5,)} & \code{(5,)} & the \textbf{comma} makes a tuple\\
+\code{t + (9,)} & \code{(3, 1, 3, 2, 9)} & a \textbf{new} tuple; \code{t} itself is unchanged\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{General form}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X l@{}}
+\toprule
+\textbf{Part} & \textbf{Meaning} & \textbf{Example}\\
+\midrule
+\code{( )} with commas & the commas make the tuple; brackets are often optional & \code{t = 1, 2, 3}\\
+\code{()} & the empty tuple & \code{e = ()}\\
+\code{(x,)} & a one-item tuple needs a trailing comma & \code{one = (5,)}\\
+packing & several values put into one tuple & \code{p = 4, 7}\\
+unpacking & a tuple split into several names & \code{x, y = p}\\
+star unpacking & \code{*name} collects ``the rest'' into a \textbf{list} & \code{first, *rest = t}\\
+methods & only \code{count(x)} and \code{index(x)} & \code{t.count(3)}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Packing and unpacking}
+\begin{center}
+\begin{tikzpicture}
+\node[cell] (v1) at (0,0) {4}; \node[cell] (v2) at (0,-0.8) {7};
+\node[obj,minimum width=1.8cm] (t) at (3.0,-0.4) {(4, 7)};
+\draw[ptr] (v1.east) -- (t.west); \draw[ptr] (v2.east) -- (t.west);
+\node[lbl] at (1.5,0.55) {packing: \code{p = 4, 7}};
+\node[cell] (x) at (6.0,0) {x = 4}; \node[cell] (y) at (6.0,-0.8) {y = 7};
+\draw[ptr] (t.east) -- (x.west); \draw[ptr] (t.east) -- (y.west);
+\node[lbl] at (6.0,0.65) {unpacking: \code{x, y = p}};
+\end{tikzpicture}
+\end{center}
+
+%py title="Tuples: one-item tuple, packing, unpacking, swapping" trace
+t = (3, 1, 3, 2)
+one = (5,)
+not_tuple = (5)
+print(type(one).__name__, type(not_tuple).__name__)
+x, y = 1, 2
+x, y = y, x
+first, *rest = t
+print(x, y, first, rest)
+%end
+
+The swap \code{x, y = y, x} works because the right side is packed into the tuple \code{(2, 1)} first, and only
+then unpacked into \code{x} and \code{y}.
+
+\subsubsection{Immutable, but the items inside may be mutable}
+A tuple stores \textbf{references}. The tuple cannot change which objects it points to, but if one of those
+objects is a list, the list itself can still change.
+
+%py title="A tuple holding a list" trace
+t = (1, [2, 3], "ab")
+t[1].append(4)
+print(t, len(t))
+%end
+
+\begin{center}
+\begin{tikzpicture}
+\node[var] (vt) at (0,0) {t};
+\node[cell,minimum width=8mm] (t0) at (1.3,0) {1};
+\node[cell,minimum width=8mm] (t1) at (2.1,0) {$\bullet$};
+\node[cell,minimum width=8mm] (t2) at (2.9,0) {"ab"};
+\draw[ptr] (vt) -- (t0.west);
+\node[obj] (L) at (2.1,-1.4) {[2, 3, 4]};
+\draw[ptr] (t1.center) -- (L.north);
+\node[lbl,anchor=west,text width=6.5cm] at (4.0,0) {the tuple's three slots are frozen};
+\node[lbl,anchor=west,text width=6.5cm] at (4.0,-1.4) {but the list it points to can still grow: \code{append(4)} works};
+\end{tikzpicture}
+\end{center}
+
+%py title="Trying to change a tuple" err
+t = (1, 2, 3)
+t[0] = 10
+%end
+
+\subsubsection{List versus tuple}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{List} & \textbf{Tuple}\\
+\midrule
+Brackets & \code{[1, 2]} & \code{(1, 2)} (really the comma)\\
+Mutable? & yes: items can be changed, added, removed & no: fixed after creation\\
+Methods & many (\code{append}, \code{sort}, \code{pop} \dots) & only \code{count} and \code{index}\\
+Dictionary key? & no (not hashable) & yes, if all its items are immutable\\
+Memory and speed & a little more memory & a little less memory, slightly faster to create\\
+Typical use & data that grows or changes & fixed records, function returning many values\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{traps}
+\code{(5)} for a one-item tuple & it is just the int 5; write \code{(5,)}\\
+\code{t.append(4)} & \code{AttributeError}: tuples have no \code{append}; make a new tuple \code{t + (4,)}\\
+``A tuple can never change in any way'' & its slots cannot change, but a list inside it can\\
+\code{first, *rest = t} gives \code{rest} as a tuple & the starred name always gets a \textbf{list}\\
+\end{traps}
+
+\howasked{``Differentiate list and tuple'' (3 marks); ``Predict the output'' with a one-item tuple, unpacking or a
+list inside a tuple (2--3 marks); ``Why can a tuple be a dictionary key but a list cannot?'' (2 marks).}
+
+\begin{fullmarks}{3 marks: ``Differentiate between list and tuple''}
+Give the six-row table above, then one line of code for each, for example \code{L = [1, 2]; L[0] = 9} works but
+\code{T = (1, 2); T[0] = 9} raises \code{TypeError}. Finish with ``use a tuple when the data must not change''.
+\end{fullmarks}
+
+\defs{\textbf{Tuple:} an ordered, immutable sequence.\\
+\textbf{Packing / unpacking:} putting several values into one tuple (\code{t = 1, 2}) / taking them out into
+names (\code{a, b = t}).\\
+\textbf{Immutable:} cannot be changed after it is created.}
+
+\begin{qbox}{Q: Predict the output (tuples)}{Predicted \textbullet{} 3 marks}
+\asked{Predict the output.}
+%py title="Question program" trace
+t = (1, [2, 3], "ab")
+t[1].append(4)
+a, *b = t
+print(a, b)
+single = (5,)
+print(type((5)).__name__, single * 3)
+try:
+    t[0] = 10
+except TypeError:
+    print("TypeError")
+%end
+\method{Separate ``changing the tuple'' (not allowed) from ``changing a list inside the tuple'' (allowed).}
+\step{Line 2 changes the list inside the tuple; \code{t} becomes \code{(1, [2, 3, 4], 'ab')}.}
+\step{Line 3: \code{a} gets the first item 1; \code{*b} collects the rest into a list \code{[[2, 3, 4], 'ab']}.}
+\step{Line 6: \code{(5)} is an int; \code{(5,) * 3} repeats the tuple: \code{(5, 5, 5)}.}
+\step{Line 8 tries to replace a slot of the tuple, so \code{TypeError} is raised and caught.}
+\ans{See the output box: \code{1 [[2, 3, 4], 'ab']}, then \code{int (5, 5, 5)}, then \code{TypeError}.}
+\begin{traps}
+Writing \code{b} as a tuple & starred unpacking always makes a list\\
+\end{traps}
+\tip{When a tuple holds a list, draw the arrow from the tuple slot to the list; it makes the answer obvious.}
+\end{qbox}
+
+% ---------------------------------------------------------------------------------
+\subsection{Dictionaries}
+
+\begin{topic}{Dictionaries}{Predicted: Mid + End, 3--5 marks}
+A \textbf{dictionary} (type \code{dict}) stores \textbf{key : value} pairs, for example
+\code{\{"Asha": 78, "Ravi": 45\}}. You find a value by its \textbf{key}, not by a position. Keys are unique and must be
+immutable (hashable). Looking up a key is very fast (on average the same time however big the dictionary is),
+because a dictionary is a \textbf{hash table}. The word-frequency program is the most asked dictionary program.
+\end{topic}
+
+\begin{idea}
+A dictionary is a lookup table: give it a key, it gives back the value stored with that key.
+\end{idea}
+
+\begin{life}
+A real dictionary: you look up a \textbf{word} (the key) to get its \textbf{meaning} (the value). A phone's contact
+list is the same: name $\to$ number. Two contacts cannot have exactly the same name.
+\end{life}
+
+\subsubsection{Small example first}
+Let \code{d = \{"a": 1, "b": 2\}}.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Expression} & \textbf{Result} & \textbf{Why}\\
+\midrule
+\code{d["a"]} & \code{1} & the value stored with key \code{"a"}\\
+\code{d["z"]} & \code{KeyError} & \code{"z"} is not a key\\
+\code{d.get("z")} & \code{None} & \code{get} returns a default instead of an error\\
+\code{d.get("z", 0)} & \code{0} & the default you choose\\
+\code{"b" in d} & \code{True} & \code{in} looks at the \textbf{keys}\\
+\code{2 in d} & \code{False} & 2 is a value, not a key\\
+\code{len(d)} & \code{2} & number of key--value pairs\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{The picture: keys point to values}
+\begin{center}
+\begin{tikzpicture}
+\node[lbl] at (0.6,0.7) {\textbf{keys}};
+\node[lbl] at (4.2,0.7) {\textbf{values}};
+\foreach \k/\v [count=\i from 0] in {"Asha"/78,"Ravi"/45,"Neha"/91}{
+ \node[cell,minimum width=18mm] (k\i) at (0.6,-\i*0.85) {\k};
+ \node[cell,minimum width=14mm,fill=ideac!12] (v\i) at (4.2,-\i*0.85) {\v};
+ \draw[ptr] (k\i.east) -- (v\i.west);}
+\node[lbl,anchor=west,text width=6.5cm] at (5.6,-0.85) {\code{marks = \{"Asha": 78, "Ravi": 45, "Neha": 91\}}\\[2pt]
+\code{marks["Ravi"]} follows the arrow from \code{"Ravi"} and gives 45.};
+\end{tikzpicture}
+\end{center}
+
+\subsubsection{Why lookup is fast: hashing (simplified model)}
+Python turns each key into a whole number called its \textbf{hash} (\code{hash(key)}), then uses that number to
+choose a \textbf{slot} (bucket) in a hidden table. To look up a key later, it computes the same hash and jumps straight to
+that slot instead of searching every pair. In this simplified picture the slot is \code{hash(key) \% 8} for a table of
+8 slots; for small integers \code{hash(n)} is \code{n} itself.
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \i in {0,...,7}{\node[cell,minimum width=26mm] (b\i) at (6.0,-\i*0.62) {}; \node[idx] at (4.4,-\i*0.62) {slot \i};}
+\node[font=\ttfamily\small] at (6.0,-2*0.62) {10 : "Ravi"};
+\node[font=\ttfamily\small] at (6.0,-5*0.62) {21 : "Asha"};
+\node[font=\ttfamily\small] at (6.0,-6*0.62) {37 : "Neha"};
+\node[lbl] (k1) at (0,-1.0) {\code{10 \% 8 = 2}};
+\node[lbl] (k2) at (0,-2.6) {\code{21 \% 8 = 5}};
+\node[lbl] (k3) at (0,-3.6) {\code{37 \% 8 = 5}, taken!};
+\draw[ptr] (k1.east) -- (b2.west);
+\draw[ptr] (k2.east) -- (b5.west);
+\draw[ptr,warnc] (k3.east) -- (b5.west);
+\draw[ptr,warnc] (b5.east) to[out=-30,in=30] node[right,lbl,text width=3.6cm]{collision: try the next free slot} (b6.east);
+\end{tikzpicture}
+\end{center}
+
+When two keys want the same slot it is called a \textbf{collision}; Python then probes other slots. Real CPython
+uses a cleverer probing order and grows the table when it gets about two-thirds full, but the idea is the same.
+This is also why keys must be \textbf{immutable}: if a key could change after being stored, its hash would change and
+Python would look in the wrong slot. So a list (mutable) cannot be a key, but a string, number or tuple of
+immutables can.
+
+\subsubsection{General form}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X l@{}}
+\toprule
+\textbf{Operation} & \textbf{Meaning} & \textbf{If the key is missing}\\
+\midrule
+\code{d[k]} & get the value of key \code{k} & \code{KeyError}\\
+\code{d.get(k, default)} & get the value, or \code{default} (\code{None} if not given) & returns the default\\
+\code{d[k] = v} & add a new pair, or \textbf{replace} the value of an existing key & adds it\\
+\code{del d[k]} & remove the pair & \code{KeyError}\\
+\code{d.pop(k)} & remove the pair and return its value & \code{KeyError} (unless a default is given)\\
+\code{d.keys()}, \code{d.values()}, \code{d.items()} & views of keys, values, (key, value) pairs & ---\\
+\code{k in d} & is \code{k} a \textbf{key}? (values are not checked) & \code{False}\\
+\code{d.update(other)} & copy all pairs of \code{other} into \code{d} & adds them\\
+\code{d.setdefault(k, v)} & return \code{d[k]}; if missing, first store \code{v} & stores \code{v}\\
+\code{\{k: v for ...\}} & dictionary comprehension & ---\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Rules to remember.} Keys are unique: \code{\{"a": 1, "a": 2\}} is \code{\{'a': 2\}} (the later value wins).
+Since Python 3.7 a dictionary \textbf{keeps insertion order}. Values can be anything, including lists and other
+dictionaries.
+
+\subsubsection{Predict the output}
+%py title="Dictionary operations" trace
+d = {"a": 1, "b": 2}
+d["c"] = 3
+d["a"] = 10
+print(d, len(d))
+print(d.get("z"), d.get("z", 0), "b" in d, 2 in d)
+print(d.pop("b"), list(d.items()))
+%end
+
+\subsubsection{The word-frequency program}
+The pattern \code{freq[w] = freq.get(w, 0) + 1} means: ``take the old count (0 if this word is new) and add 1''.
+
+%py title="Counting words with a dictionary" trace
+text = "to be or not to be"
+freq = {}
+for w in text.split():
+    freq[w] = freq.get(w, 0) + 1
+print(freq)
+%end
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\ttfamily\small}]
+\foreach \w/\st [count=\i from 0] in {to/{to:1},be/{to:1  be:1},or/{to:1  be:1  or:1},not/{to:1  be:1  or:1  not:1},to/{to:2  be:1  or:1  not:1},be/{to:2  be:2  or:1  not:1}}{
+ \node[anchor=east,font=\sffamily\small] at (1.9,-\i*0.6) {word \texttt{\w}};
+ \node[draw=teal!80!black,fill=teal!6,anchor=west,minimum height=5.5mm] at (2.2,-\i*0.6) {\st};}
+\end{tikzpicture}
+\end{center}
+
+\subsubsection{Looping over a dictionary}
+%py title="Keys, values, items, sorting by value" trace
+freq = {"to": 2, "be": 2, "or": 1, "not": 1}
+for k in sorted(freq):
+    print(k, freq[k], end=" | ")
+print()
+for k, v in sorted(freq.items(), key=lambda p: p[1], reverse=True):
+    print(k, v, end=" | ")
+print()
+print(list(freq.keys()), list(freq.values()))
+%end
+Sorting by value uses \code{key=lambda p: p[1]}: each item is a pair \code{(word, count)}, and \code{p[1]} is the
+count. Python's sort is \textbf{stable}, so words with equal counts stay in their original order (\code{to} before
+\code{be}).
+
+\subsubsection{Nested dictionaries}
+%py title="A dictionary of records"
+students = {
+    "21BCS001": {"name": "Asha", "marks": [78, 82]},
+    "21BCS002": {"name": "Ravi", "marks": [45, 60]},
+}
+for roll, info in students.items():
+    avg = sum(info["marks"]) / len(info["marks"])
+    print(roll, info["name"], avg)
+%end
+
+\begin{traps}
+\code{d[[1, 2]] = 3} & \code{TypeError: unhashable type: 'list'}; use a tuple \code{(1, 2)} as the key\\
+\code{d["new"] += 1} on a missing key & \code{KeyError}; use \code{d["new"] = d.get("new", 0) + 1}\\
+\code{if 5 in d} to look for a value & \code{in} checks keys only; write \code{5 in d.values()}\\
+Expecting a dictionary to be indexed by position, \code{d[0]} & \code{0} is treated as a key; \code{KeyError} if absent\\
+Changing the size of a dictionary while looping over it & \code{RuntimeError}; loop over \code{list(d)} instead\\
+\end{traps}
+
+\howasked{``Write a program to count the frequency of words / characters using a dictionary'' (5 marks);
+``Store student names and marks; print the topper and the average'' (3--5 marks); ``Predict the output'' with
+\code{get}, \code{pop}, \code{in} (3 marks); ``Why must keys be immutable?'' (2 marks).}
+
+\begin{fullmarks}{5 marks: ``Word frequency using a dictionary''}
+\begin{enumerate}
+\item Definition line: a dictionary maps unique, hashable keys to values.
+\item The program with \code{freq[w] = freq.get(w, 0) + 1}, splitting the text with \code{split()} (and
+\code{lower()} if case should not matter).
+\item Print with \code{items()}, sorted by count if asked.
+\item The real output, and a short trace (word $\to$ dictionary after).
+\item One line: ``each lookup is $O(1)$ on average because a dictionary is a hash table, so the program is $O(n)$
+for $n$ words.''
+\end{enumerate}
+\end{fullmarks}
+
+\defs{\textbf{Dictionary:} a mutable mapping from unique, hashable keys to values.\\
+\textbf{Hashable:} has a hash value that never changes during its life; immutable built-ins (str, int, float,
+tuple of immutables) are hashable.\\
+\textbf{Hash table:} a table where the position of an entry is computed from its key's hash.\\
+\textbf{Collision:} two keys that map to the same slot.}
+
+\begin{qbox}{Q: Word frequency in decreasing order}{Predicted \textbullet{} 5 marks}
+\asked{Write a program to count the frequency of each word in a sentence using a dictionary, and print the words in
+decreasing order of frequency.}
+\method{Build the counts with \code{get(w, 0) + 1}, then sort the \code{items()} by their count, largest first.}
+%py title="Answer program"
+sentence = "the cat and the dog and the bird"
+freq = {}
+for w in sentence.lower().split():
+    freq[w] = freq.get(w, 0) + 1
+for word, n in sorted(freq.items(), key=lambda p: p[1], reverse=True):
+    print(word, n)
+%end
+\step{\code{lower()} makes ``The'' and ``the'' the same word; \code{split()} breaks the sentence at spaces.}
+\step{For each word, \code{freq.get(w, 0)} gives the old count or 0, and we store that plus 1.}
+\step{\code{freq.items()} gives pairs such as \code{('the', 3)}; \code{key=lambda p: p[1]} sorts by the count.}
+\step{\code{reverse=True} puts the largest count first. Equal counts keep their first-seen order because the sort
+is stable.}
+\ans{\code{the 3}, \code{and 2}, then \code{cat 1}, \code{dog 1}, \code{bird 1} (one per line).}
+\begin{traps}
+\code{freq[w] += 1} without initialising & \code{KeyError} on the first occurrence of each word\\
+\code{sorted(freq)} & sorts the \textbf{keys} alphabetically, not by frequency\\
+\end{traps}
+\tip{\code{collections.Counter(words).most\_common()} does the same in one line; mention it as an alternative,
+but write the loop version for marks.}
+\end{qbox}
+
+% ---------------------------------------------------------------------------------
+\subsection{Sets, and enumerating any data structure}
+
+\begin{topic}{Sets and enumerating}{Predicted: Mid + End, 3--5 marks}
+A \textbf{set} is an \textbf{unordered} collection of \textbf{unique} items, written with curly braces:
+\code{\{1, 2, 3\}}. Duplicates are dropped automatically, and membership tests (\code{x in s}) are very fast. Sets
+support the operations of school mathematics: union, intersection, difference. This subsection also covers how to
+\textbf{enumerate} (loop over) the elements of every structure, and the big comparison of list, tuple, dictionary and set.
+\end{topic}
+
+\begin{idea}
+A set answers one question very quickly: ``is this item in the group or not?'' It never stores the same item twice and
+does not remember any order.
+\end{idea}
+
+\begin{life}
+A bag of differently coloured marbles: if you drop in a colour that is already there, nothing changes. Two clubs'
+member lists: ``who is in both clubs?'' is an intersection.
+\end{life}
+
+\subsubsection{Small example first}
+Let \code{A = \{1, 2, 3, 4\}} and \code{B = \{3, 4, 5\}}.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Expression} & \textbf{Result} & \textbf{Why}\\
+\midrule
+\code{\{1, 2, 2, 3\}} & \code{\{1, 2, 3\}} & duplicates vanish\\
+\code{A | B} & \code{\{1, 2, 3, 4, 5\}} & union: in either set\\
+\code{A \& B} & \code{\{3, 4\}} & intersection: in both\\
+\code{A - B} & \code{\{1, 2\}} & difference: in \code{A} but not in \code{B}\\
+\code{A \textasciicircum{} B} & \code{\{1, 2, 5\}} & symmetric difference: in exactly one\\
+\code{\{1, 2\} <= A} & \code{True} & subset: every item of the left is in \code{A}\\
+\code{set()} & empty set & \code{\{\}} would be an empty \textbf{dictionary}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{The four operations as Venn diagrams}
+\newcommand{\uBvenn}[2]{%
+ \begin{tikzpicture}[scale=0.85]
+ \def\A{(0,0) circle (0.95)}\def\B{(1.15,0) circle (0.95)}
+ #1
+ \draw[teal!80!black,thick] \A; \draw[teal!80!black,thick] \B;
+ \node[font=\small] at (-0.45,0) {1 2}; \node[font=\small] at (0.575,0) {3 4}; \node[font=\small] at (1.6,0) {5};
+ \node[lbl] at (-0.6,1.05) {A}; \node[lbl] at (1.75,1.05) {B};
+ \node[lbl] at (0.575,-1.3) {#2};
+ \end{tikzpicture}}
+\begin{center}
+\uBvenn{\fill[tagc!60] \A; \fill[tagc!60] \B;}{\code{A | B} union}\hfill
+\uBvenn{\begin{scope}\clip \A; \fill[tagc!60] \B;\end{scope}}{\code{A \& B} intersection}\hfill
+\uBvenn{\fill[tagc!60] \A; \fill[white] \B;}{\code{A - B} difference}\hfill
+\uBvenn{\fill[tagc!60] \A; \fill[tagc!60] \B; \begin{scope}\clip \A; \fill[white] \B;\end{scope}}{\code{A \textasciicircum{} B} symmetric}
+\end{center}
+
+\subsubsection{General form}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Operator} & \textbf{Method} & \textbf{Meaning}\\
+\midrule
+\code{a | b} & \code{a.union(b)} & items in \code{a} or \code{b} or both\\
+\code{a \& b} & \code{a.intersection(b)} & items in both\\
+\code{a - b} & \code{a.difference(b)} & items in \code{a} only\\
+\code{a \textasciicircum{} b} & \code{a.symmetric\_difference(b)} & items in exactly one of them\\
+\code{a <= b} & \code{a.issubset(b)} & every item of \code{a} is in \code{b}\\
+--- & \code{s.add(x)} & add one item (no effect if present)\\
+--- & \code{s.remove(x)} & remove; \code{KeyError} if absent\\
+--- & \code{s.discard(x)} & remove if present; never an error\\
+--- & \code{s.pop()} & remove and return an arbitrary item\\
+\code{x in s} & --- & membership, $O(1)$ on average\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%py title="Set operations" trace
+A = {1, 2, 3, 4}
+B = {3, 4, 5}
+print(A | B, A & B, A - B, B - A, A ^ B)
+A.add(2)
+A.discard(9)
+print(len(A), {1, 2} <= A, sorted(set("banana")))
+%end
+
+Note that \code{A.add(2)} changes nothing (2 is already there) and \code{discard(9)} gives no error even though 9 is
+missing. \code{set("banana")} keeps one copy of each letter; \code{sorted} turns it into a neat list.
+
+\begin{watch}
+Sets have no order and no index: \code{s[0]} is a \code{TypeError}. When a set of strings is printed, the order can
+even change from one run to the next. In exam answers, print \code{sorted(s)} to get a fixed order.
+\end{watch}
+
+\textbf{Set items must be hashable} (the same rule as dictionary keys, because a set is a hash table of keys without
+values). So \code{\{[1, 2]\}} is a \code{TypeError}. A \textbf{frozenset} is an immutable set; it can itself be
+put inside a set or used as a dictionary key.
+
+\subsubsection{Enumerating the elements of any data structure}
+``Enumerating'' means listing every element one by one. The \code{for} loop works on every container, but what it
+gives you depends on the container.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Structure} & \textbf{Loop} & \textbf{What you get, in what order}\\
+\midrule
+string, list, tuple & \code{for x in s} & items in position order\\
+any sequence & \code{for i, x in enumerate(s)} & (index, item) pairs\\
+dictionary & \code{for k in d} & keys, in insertion order\\
+dictionary & \code{for k, v in d.items()} & (key, value) pairs\\
+dictionary & \code{for v in d.values()} & values only\\
+set & \code{for x in s} & items in \textbf{no guaranteed order}; use \code{sorted(s)}\\
+two sequences & \code{for a, b in zip(s, t)} & pairs, stopping at the shorter\\
+file & \code{for line in f} & one line at a time\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%py title="Enumerating every kind of container" trace
+names = ["Ana", "Bo", "Cy"]
+marks = [88, 92]
+for i, n in enumerate(names, 1):
+    print(i, n, end=" | ")
+print()
+print(list(zip(names, marks)), dict(zip(names, marks)))
+for k, v in {"x": 1, "y": 2}.items():
+    print(k, "->", v)
+%end
+\code{zip} stopped after two pairs because \code{marks} has only two items; \code{"Cy"} is left out.
+
+\subsubsection{Storing aggregate data: comparing the four containers}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{list} & \textbf{tuple} & \textbf{dict} & \textbf{set}\\
+\midrule
+Written as & \code{[1, 2]} & \code{(1, 2)} & \code{\{"a": 1\}} & \code{\{1, 2\}}; empty: \code{set()}\\
+Ordered? & yes & yes & yes (insertion order) & no\\
+Mutable? & yes & no & yes & yes\\
+Duplicates? & allowed & allowed & keys unique, values may repeat & not allowed\\
+Access by & position \code{L[0]} & position \code{T[0]} & key \code{D["a"]} & no indexing\\
+\code{x in ...} cost & $O(n)$ & $O(n)$ & $O(1)$ average & $O(1)$ average\\
+Items must be & anything & anything & keys hashable & hashable\\
+Typical use & a changing sequence & a fixed record & lookup by name or id & unique items, membership\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Cost of common operations (Big-O)}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l l l@{}}
+\toprule
+\textbf{Operation} & \textbf{list} & \textbf{dict} & \textbf{set}\\
+\midrule
+read by index or key & $O(1)$ & $O(1)$ average & ---\\
+add at the end / add a key / add an item & $O(1)$ (amortised) & $O(1)$ average & $O(1)$ average\\
+insert or delete at the front & $O(n)$ & --- & ---\\
+delete by key / item & $O(n)$ (\code{remove}) & $O(1)$ average & $O(1)$ average\\
+membership \code{x in ...} & $O(n)$ & $O(1)$ average & $O(1)$ average\\
+sort & $O(n\log n)$ & --- & ---\\
+\bottomrule
+\end{tabularx}
+\end{center}
+``Amortised'' means: usually instant, and occasionally slower when the list must grow its hidden storage, so that
+the average over many appends is still $O(1)$. ``Average'' for dictionaries and sets means: unless many keys collide.
+
+\begin{traps}
+\code{s = \{\}} for an empty set & that is an empty dictionary; write \code{set()}\\
+\code{s[0]} on a set & \code{TypeError}: sets are not indexable\\
+Adding a list to a set & \code{TypeError: unhashable type: 'list'}; add a tuple instead\\
+Expecting the printed order of a set & no order is guaranteed; use \code{sorted(s)}\\
+\code{remove(x)} for a missing item & \code{KeyError}; \code{discard(x)} is the safe version\\
+\end{traps}
+
+\howasked{``Compare list, tuple, set and dictionary'' (5 marks, very likely); ``Predict the output'' of set
+operations (3 marks); ``Given two lists of roll numbers, print students in both / either / only one club'' (3 marks);
+``Remove duplicates from a list using a set'' (2 marks).}
+
+\begin{fullmarks}{5 marks: ``Compare list, tuple, set and dictionary''}
+The four-column table above is the heart of the answer: give at least six rows (written as, ordered, mutable,
+duplicates, access, typical use). Add one line of code creating each, and one line saying when you would choose each.
+Ideal length: one page.
+\end{fullmarks}
+
+\defs{\textbf{Set:} an unordered, mutable collection of unique hashable items.\\
+\textbf{frozenset:} an immutable set; it is hashable, so it can be a dictionary key.\\
+\textbf{Aggregate data:} several values stored together in one structure (list, tuple, dictionary, set).\\
+\textbf{Enumerate:} to go through the elements of a structure one by one.}
+
+\begin{qbox}{Q: Students in two clubs}{Predicted \textbullet{} 3 marks}
+\asked{Given the roll numbers of students in the Python club and in the robotics club (as lists, possibly with repeats),
+print the students in both clubs, in either club, and only in the Python club.}
+\method{Turn each list into a set (this also removes repeats), then use \code{\&}, \code{|} and \code{-}. Print with
+\code{sorted} so the order is fixed.}
+%py title="Answer program"
+python_club = [101, 104, 107, 110, 104]
+robotics = [104, 105, 110, 112]
+P, R = set(python_club), set(robotics)
+print("both:  ", sorted(P & R))
+print("either:", sorted(P | R))
+print("only Python:", sorted(P - R))
+%end
+\step{\code{set(python\_club)} removes the repeated 104, giving \code{\{101, 104, 107, 110\}}.}
+\step{Intersection keeps the roll numbers in both sets: 104 and 110.}
+\step{Union keeps every roll number that appears in at least one set.}
+\step{Difference \code{P - R} keeps roll numbers that are in \code{P} but not in \code{R}: 101 and 107.}
+\ans{Both: \code{[104, 110]}; either: \code{[101, 104, 105, 107, 110, 112]}; only Python: \code{[101, 107]}.}
+\begin{traps}
+Writing \code{R - P} for ``only Python'' & difference is not symmetric; \code{R - P} is ``only robotics''\\
+\end{traps}
+\tip{Draw the Venn diagram with the numbers placed in the regions; it checks all three answers at once.}
+\end{qbox}

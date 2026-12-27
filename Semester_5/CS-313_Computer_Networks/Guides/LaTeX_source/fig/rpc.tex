@@ -1,0 +1,5 @@
+\cfig{\begin{tikzpicture}[font=\footnotesize,>=stealth]
+\node[bx,minimum width=2.2cm] (c) at (0,1.5){client};\node[bx,minimum width=2.2cm] (cs) at (0,0){client stub};\node[bx,minimum width=2.2cm] (ss) at (7,0){server stub};\node[bx,minimum width=2.2cm,fill=ansgreen!15] (s) at (7,1.5){server function};
+\draw[->,thick] ([xshift=-4mm]c.south)--([xshift=-4mm]cs.north) node[midway,left]{1 call};\draw[->,thick] ([yshift=1.5mm]cs.east)--([yshift=1.5mm]ss.west) node[midway,above]{2 message with parameters};\draw[->,thick] ([xshift=-4mm]ss.north)--([xshift=-4mm]s.south) node[midway,left]{3 call};
+\draw[->,thick,ansgreen] ([xshift=4mm]s.south)--([xshift=4mm]ss.north) node[midway,right]{4 result};\draw[->,thick,ansgreen] ([yshift=-1.5mm]ss.west)--([yshift=-1.5mm]cs.east) node[midway,below]{5 message with the result};\draw[->,thick,ansgreen] ([xshift=4mm]cs.north)--([xshift=4mm]c.south) node[midway,right]{6 return};
+\end{tikzpicture}}{Remote procedure call. The client and the function do not notice the network.}

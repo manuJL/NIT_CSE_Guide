@@ -1,0 +1,8 @@
+\begin{ideabox}Split the path into pieces (iron, gap). Find the ampere-turns each piece needs, and add them.\end{ideabox}
+\textbf{Recipe.}
+\begin{enumerate}\item $B=\Phi/A$ for each piece.\item $H=B/(\mu_0\mu_r)$ for iron (or read $H$ from a table or curve). For air $H=B/\mu_0=795\,775\,B$.\item Ampere-turns of the piece $=H\times l$, with $l$ in metres.\item Add all the pieces in \emph{series}. For \emph{parallel} limbs count only one of them.\item $I=\text{total AT}/N$.\end{enumerate}
+\begin{fig}{}\figCoreGap{$I$}{$N$}{air gap $l_g$}{iron length $l_i$}\end{fig}
+\textbf{Leakage and fringing.} Some flux takes a short cut through the air and never reaches the gap: \textbf{leakage}. Leakage factor $=\dfrac{\text{total flux}}{\text{useful flux}}$, about 1.15 to 1.25. At the gap the flux bulges outwards: \textbf{fringing}. It makes the gap area larger, so $B$ in the gap falls. A common rule is to add the gap length to each side: $(a+l_g)(b+l_g)$.
+\begin{fig}{}\begin{tikzpicture}[scale=0.9]\fill[gray!30,draw=black] (0,0) rectangle (2.5,1.6) (3.6,0) rectangle (6.1,1.6); \foreach \y in {0.3,0.6,0.9,1.2} \draw[main,-Stealth] (1.2,\y)--(4.7,\y); \draw[ideac,thick] (2.5,1.5) .. controls (2.8,2.0) and (3.3,2.0) .. (3.6,1.5) (2.5,0.1) .. controls (2.8,-0.4) and (3.3,-0.4) .. (3.6,0.1); \node[ideac,lab] at (3.05,2.15){fringing flux}; \draw[<->] (2.5,-0.65)--(3.6,-0.65) node[midway,below]{$l_g$};\end{tikzpicture}\end{fig}
+\mistakes{Leaving lengths in cm or mm & $H$ is per metre: convert every length\\ Using $\mu_r$ in the air gap & air has $\mu_r=1$\\ Adding both outer limbs of a shell core & they are in parallel, so count only one}
+

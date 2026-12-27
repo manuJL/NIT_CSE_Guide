@@ -1,0 +1,40 @@
+\subsection{Classification of second-order PDEs}\label{t:classify}
+\begin{topic}[End 2024, End 2026]{Hyperbolic, parabolic, elliptic: from zero}
+\begin{idea}Only the second-order part $Au_{xx}+2Bu_{xy}+Cu_{yy}$ decides the ``character'' of a PDE, exactly as $Ax^2+2Bxy+Cy^2$ decides whether a conic is a hyperbola, parabola or ellipse. The sign of $B^2-AC$ is the test, and it may change from point to point.\end{idea}
+
+\begin{life}Wave (guitar string): hyperbolic, signals travel at finite speed. Heat (a warming rod): parabolic, smoothing forward in time. Steady temperature in a plate: elliptic, every point depends on the whole boundary.\end{life}
+
+\textbf{Numbers first.} $u_{xx}+4u_{xy}+4u_{yy}=0$: $A=1$, $2B=4$, $C=4$; $B^2-AC=4-4=0$: parabolic.
+
+\begin{center}\small\begin{tabular}{llll}\toprule Equation & $A,B,C$ & $B^2-AC$ & Type\\\midrule
+$u_{tt}=c^2u_{xx}$ & $c^2,0,-1$ & $c^2>0$ & hyperbolic\\
+$u_t=ku_{xx}$ & $k,0,0$ & $0$ & parabolic\\
+$u_{xx}+u_{yy}=0$ & $1,0,1$ & $-1<0$ & elliptic\\\bottomrule\end{tabular}\end{center}
+
+\keyf{Au_{xx}+2Bu_{xy}+Cu_{yy}+\dots=0:\quad B^2-AC\ \begin{cases}>0&\text{hyperbolic}\\=0&\text{parabolic}\\<0&\text{elliptic}\end{cases}}
+
+\recognise{
+``classify'' a PDE & compute $A,B,C$ (half the $u_{xy}$ coefficient for $B$)\\
+coefficients depend on $x,y$ & the type changes by region: draw the dividing curve (K01)\\}
+
+\begin{recipe}
+\item Read $A$, $2B$, $C$.
+\item Compute $B^2-AC$ (simplify).
+\item Decide the sign in each region; sketch.
+\end{recipe}
+
+\begin{remember}with the $Ar+Bs+Ct$ convention use $B^2-4AC$; with $Ar+2Bs+Ct$ use $B^2-AC$.\end{remember}
+
+\asked{End 2024 Q9 (explain, 3 marks); End 2026 Q10 (regions, 5 marks).}
+
+\begin{fullmarks}[3--5 marks]General form, the three cases with one example each, then the computation and a labelled sketch of the regions.\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{regions}
+\question{Classify $x^2u_{xx}+(1-y^2)u_{yy}=0$.}
+\step{$A=x^2$, $B=0$, $C=1-y^2$; $B^2-AC=-x^2(1-y^2)$.}
+\step{For $x\ne0$: elliptic where $|y|<1$, hyperbolic where $|y|>1$; parabolic on $x=0$ or $y=\pm1$.}
+\ans{elliptic in the strip $|y|<1$ ($x\neq0$), hyperbolic for $|y|>1$ ($x\ne0$), parabolic on $x=0$ and on $y=\pm1$.}
+\end{example}
+\fi

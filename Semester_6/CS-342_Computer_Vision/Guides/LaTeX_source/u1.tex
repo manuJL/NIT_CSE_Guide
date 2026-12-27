@@ -1,0 +1,87 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: How an image is formed}
+\subsection{Eye and camera}
+\cfig{\begin{tikzpicture}[scale=.95]\draw[thick] (0,0) circle(1.7);\draw[thick,cbblue] (-1.55,.7) .. controls (-2.25,.4) and (-2.25,-.4) .. (-1.55,-.7);\draw[thick,fill=cbblue!15] (-1.15,0) ellipse(.2 and .55);\draw[very thick,ideaorange] (-1.42,.93)--(-1.38,.38) (-1.42,-.93)--(-1.38,-.38);\draw[very thick,trapred] (100:1.58) arc(100:-100:1.58);\draw[line width=3pt,gray] (-25:1.7)--(-25:2.4);\foreach \x/\y/\ty/\t in {-2.05/0/0/{cornea: bends light most},-1.4/.7/1.2/{iris: sets the opening},-1.15/-.35/-1.2/{lens: sharp picture}}{\draw[thin] (\x,\y)--(-3,\ty) node[left,font=\scriptsize]{\t};}\foreach \x/\y/\ty/\t in {1.58/.15/.4/{fovea: most cones},1.1/1.13/1.5/{retina: rods and cones},1.6/-.75/-.9/{blind spot: optic nerve leaves}}{\draw[thin] (\x,\y)--(3,\ty) node[right,font=\scriptsize]{\t};}\end{tikzpicture}}{The human eye. Rods: about 120 million, weak light, no colour. Cones: 6 to 7 million, colour and detail.}
+\subsection{Projection}
+\life{A pinhole camera is a dark box with a tiny hole. Far things become small.}
+\cfig{\begin{tikzpicture}[scale=.9]\draw[->] (0,0)--(9.3,0) node[right]{$Z$};\fill (0,0) circle(2pt) node[below left]{camera centre};\draw[thick,cbblue] (2.2,-1)--(2.2,1.6) node[above,font=\footnotesize]{image plane};\draw[->,very thick,ansgreen] (8,0)--(8,2.4) node[right]{$Y$};\draw[trapred] (0,0)--(8,2.4);\fill[trapred] (2.2,.66) circle(2pt) node[above left]{$y$};\draw[<->] (0,-.55)--(2.2,-.55) node[midway,below]{$f$};\draw[<->] (0,-1.2)--(8,-1.2) node[midway,below]{$Z$};\end{tikzpicture}}{Similar triangles: $y/f=Y/Z$.}
+\keyf{x=f\,\frac XZ,\qquad y=f\,\frac YZ}
+\textbf{Weak perspective:} if the object is flat compared with its distance, divide all points by the same average depth $Z_0$: $x=\frac{f}{Z_0}X$. It is a scaling only; parallel lines stay parallel.
+
+\textbf{Homogeneous coordinates:} write $(x,y)$ as $(x,y,1)$, and $(kx,ky,k)$ means the same point. Then every transformation, also a translation, is one matrix:
+
+{\small\begin{tabularx}{\linewidth}{@{}lcl>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Transformation} & \textbf{Matrix} & \textbf{Free numbers} & \textbf{What stays the same}\\\midrule
+Euclidean (rigid) & $\begin{bmatrix}R&\mathbf t\\\mathbf0&1\end{bmatrix}$ & 3 & lengths, angles ($R$ is orthogonal: $R^TR=I$)\\
+Similarity & $\begin{bmatrix}sR&\mathbf t\\\mathbf0&1\end{bmatrix}$ & 4 & angles, ratios of lengths\\
+Affine & $\begin{bmatrix}A&\mathbf t\\\mathbf0&1\end{bmatrix}$ & 6 & parallel lines\\
+Projective (homography) & any $3\times3$ & 8 & straight lines only\\\bottomrule
+\end{tabularx}}
+
+\smallskip
+A homography needs 4 pairs of points. \emph{Use:} straighten a photo of a page, join photos to a panorama.
+
+\subsection{Vanishing points and two cameras}
+\textbf{Vanishing point:} parallel lines in the world, for example railway tracks, meet in one point of the image. It depends only on the \emph{direction} $(a,b,c)$ of the lines: $\bigl(f\frac ac,f\frac bc\bigr)$. All vanishing points of the directions in one plane lie on a line, the \textbf{vanishing line}; for the ground it is the \emph{horizon}.
+
+\needspace{9\baselineskip}
+\textbf{Two cameras (stereo).} One image does not tell the depth. With two cameras we can compute it.
+\cfig{\begin{tikzpicture}[scale=.95]\coordinate (L) at (0,0);\coordinate (R) at (7,0);\coordinate (P) at (3.6,3.6);\fill[cbblue!8] (L)--(R)--(P)--cycle;\draw (L)--(P)--(R) (L)--(R);\fill (P) circle(2pt) node[above]{$P$};\fill (L) circle(2pt) node[below]{$O_1$};\fill (R) circle(2pt) node[below]{$O_2$};\draw[thick] (.4,-.5)--(.4,1.7)--(2.3,1.3)--(2.3,-.2)--cycle;\draw[thick] (6.6,-.5)--(6.6,1.7)--(4.7,1.3)--(4.7,-.2)--cycle;\draw[trapred,very thick] (.4,0)--(2.3,.98*1.12) (6.6,0)--(4.7,1.12);\node[font=\scriptsize,text=trapred,anchor=west] at (7.4,1.1){red: epipolar lines};\node[font=\scriptsize,anchor=west] at (7.4,.5){$O_1O_2$: baseline};\node[font=\scriptsize,anchor=west,text=cbblue] at (7.4,1.7){blue: epipolar plane};\end{tikzpicture}}{Epipolar geometry. The partner of a point lies on one line of the other image.}
+\begin{itemize}
+\item \textbf{Epipolar constraint:} $\mathbf x_2^TF\,\mathbf x_1=0$, $F$ is the \emph{fundamental matrix} ($3\times3$, rank 2, 7 free numbers). So we search along a line, not in the whole image.
+\item \textbf{Rectification:} transform both images with homographies so that all epipolar lines are horizontal and at the same height. Then the search runs along one row.
+\item \textbf{Depth:} $Z=\dfrac{fB}{d}$, baseline $B$, \emph{disparity} $d=x_1-x_2$. Near things jump more.
+\end{itemize}
+\begin{wex}{depth from two cameras}
+\step{$f=700$ pixels, $B=0.12$ m, $d=21$ pixels: $Z=700\cdot0.12/21=4$ m.}
+\end{wex}
+
+\section{Unit 2: Enhancement and transforms (short)}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Tool} & \textbf{Key point}\\\midrule
+Negative; log; power & $L-1-r$; $c\log(1+r)$ makes dark parts brighter; $c\,r^\gamma$\\
+Equalization & $s_k=(L-1)\cdot$ (share of pixels with level $\le k$), then round\\
+Mean, Gaussian & smooth, but blur edges\\
+Median & removes salt-and-pepper noise, keeps edges; not linear\\
+Laplacian & $\nabla^2f$; sharpen with $f-\nabla^2f$ (centre $-4$)\\
+Fourier transform & image as a sum of waves; convolution becomes multiplication; low-pass smooths, high-pass sharpens. FFT: $O(N\log N)$ instead of $O(N^2)$\\
+Other transforms & cosine transform (JPEG), Walsh--Hadamard ($\pm1$ only), wavelets (place \emph{and} frequency)\\
+Morphology & with a small shape $B$: \emph{dilation} $A\oplus B$ grows, \emph{erosion} $A\ominus B$ shrinks; \emph{opening} (erosion, dilation) removes small dots; \emph{closing} (dilation, erosion) fills small holes\\\bottomrule
+\end{tabularx}}
+
+\needspace{20\baselineskip}
+\subsection{Solved questions for Units 1 and 2}
+\begin{pyq}{From the world to the pixel}{NIT Hamirpur, CS-734 end-sem, May 2023, Q3}{5 marks}
+\question{How many coordinate systems are needed for the relationship between 3D points and their 2D projections? Describe each one and the transformations between them.}
+\cfig{\begin{tikzpicture}[node distance=22mm,scale=.95,transform shape]\node[mod] (a) at (0,0){world\\$(X_w,Y_w,Z_w)$ m};\node[mod] (b) at (4.1,0){camera\\$(X,Y,Z)$ m};\node[mod] (c) at (8.2,0){image plane\\$(x,y)$ mm};\node[mod] (d) at (12.3,0){pixels\\$(u,v)$};\draw[->,thick] (a)--node[above,font=\scriptsize]{$R,\mathbf t$}(b);\draw[->,thick] (b)--node[above,font=\scriptsize]{$f$}(c);\draw[->,thick] (c)--node[above,font=\scriptsize]{$s_x,s_y,o_x,o_y$}(d);\end{tikzpicture}}{Four coordinate systems, three steps.}
+\step{\textbf{World:} fixed in the room; objects and all cameras are described here.}
+\step{\textbf{Camera:} origin in the camera centre, $Z$ along the view. $\mathbf X=R\mathbf X_w+\mathbf t$: 6 \emph{extrinsic} parameters.}
+\step{\textbf{Image plane:} $x=fX/Z$, $y=fY/Z$: perspective projection; the depth is lost.}
+\step{\textbf{Pixels:} $u=x/s_x+o_x$, $v=y/s_y+o_y$: pixel size and centre of the image. \emph{Intrinsic} parameters.}
+\[\begin{bmatrix}ku\\kv\\k\end{bmatrix}=\begin{bmatrix}f_x&0&o_x\\0&f_y&o_y\\0&0&1\end{bmatrix}\bigl[R\;|\;\mathbf t\bigr]\begin{bmatrix}X_w\\Y_w\\Z_w\\1\end{bmatrix}\]
+\step{\emph{Our own numbers:} $f_x=f_y=800$, centre $(320,240)$, camera point $(0.5,-0.2,4)$ m: $u=800\cdot0.125+320=420$, $v=800\cdot(-0.05)+240=200$.}
+\end{pyq}
+\begin{pyq}{Five terms}{NIT Hamirpur, CS-734 end-sem, May 2023, Q7; vanishing line: CS-736, May 2022, Q6}{10 marks; 5 marks}
+\question{Define: vanishing point, weak perspective projection, rectification, epipolar, dilation. (2022) What are vanishing line and vanishing point? Applications?}
+\step{Take the definitions of Unit 1 and of the table in Unit 2, each with a small drawing.}
+\step{\emph{Show the vanishing point:} a line $\mathbf A+\lambda(a,b,c)$ has the image $x=f\frac{A_x+\lambda a}{A_z+\lambda c}$. For $\lambda\to\infty$ this is $f\frac ac$: the start $\mathbf A$ is gone, so all parallel lines meet.}
+\step{\emph{Applications:} find the camera angle and calibrate the camera from a building; lane finding for cars; measure heights in one photo; correct drawings.}
+\step{\emph{Dilation:} $A\oplus B=\{z:\ (\hat B)_z\cap A\neq\emptyset\}$: a pixel becomes 1 if the shape $B$ at this place touches the object. Small gaps close, the object grows.}
+\end{pyq}
+\begin{pyq}{Equalize a histogram}{NIT Hamirpur, CS-734 end-sem, May 2023, Q2}{8 marks}
+\question{Levels 0 to 7 with 190, 250, 210, 160, 80, 60, 30, 20 pixels. Find the equalized histogram and plot both.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrrrr@{}}\toprule Level $k$&0&1&2&3&4&5&6&7\\\midrule Pixels&190&250&210&160&80&60&30&20\\Sum up to $k$ (of 1000)&190&440&650&810&890&950&980&1000\\$7\times$ sum / 1000&1.33&3.08&4.55&5.67&6.23&6.65&6.86&7\\New level&1&3&5&6&6&7&7&7\\\bottomrule\end{tabular}\end{center}
+\cfig{\begin{tikzpicture}[xscale=.62,yscale=.0082]\foreach \x/\v in {0/190,1/250,2/210,3/160,4/80,5/60,6/30,7/20}{\draw[fill=cbblue!35] (\x-.35,0) rectangle (\x+.35,\v);\node[font=\tiny] at (\x,-22){\x};}\draw[->] (-.6,0)--(8,0);\node[font=\scriptsize] at (3.5,300){before};\begin{scope}[xshift=11cm]\foreach \x/\v in {1/190,3/250,5/210,6/240,7/110}{\draw[fill=ansgreen!35] (\x-.35,0) rectangle (\x+.35,\v);}\foreach \x in {0,...,7}{\node[font=\tiny] at (\x,-22){\x};}\draw[->] (-.6,0)--(8,0);\node[font=\scriptsize] at (3.5,300){after};\end{scope}\end{tikzpicture}}{New histogram: level 1: 190, 3: 250, 5: 210, 6: 160 + 80 = 240, 7: 110.}
+\end{pyq}
+\begin{pyq}{Enhancement, Gaussian, median}{NIT Hamirpur, CS-734 end-sem, May 2023, Q1, Q5 and Q6}{8 + 5 + 6 marks}
+\question{(Q1) Enhancement; spatial and frequency domain; equations of negation and log. (Q5) Problem of the median filter with an even number of points. (Q6) Gaussian function: can it suppress noise?}
+\step{(Q1) Enhancement makes an image more useful for a purpose. \emph{Spatial:} work on the pixels, $g=T(f)$. \emph{Frequency:} transform, multiply with a filter $H$, transform back. Negation $O=L-1-I$. Log $O=c\log(1+I)$ with $c=\frac{L-1}{\log L}$, so that $L-1$ goes to $L-1$.}
+\step{(Q5) With an odd number the middle value exists in the window. With an even number there are two middle values. Example 10, 12, 80, 90: the average $(12+80)/2=46$ is a \emph{new} grey level that did not exist, and an edge gets blurred. The window also has no centre pixel, so the image shifts by half a pixel. Remedy: odd windows, or always take the lower one.}
+\step{(Q6) $G(x,y)=\frac1{2\pi\sigma^2}e^{-(x^2+y^2)/2\sigma^2}$: a bell. As a filter it is a weighted average; near pixels count more. It reduces random (Gaussian) noise, but blurs edges, and it is bad against salt-and-pepper noise. It is \emph{separable} (first rows, then columns): $2n$ instead of $n^2$ multiplications. Also used for scale space, Canny, mixtures of Gaussians.}
+\end{pyq}
+\begin{pyq}{Upsampling, eye, morphology}{NIT Hamirpur, CS-736 end-sem, May 2022, Q2, Q3 and Q4}{5 marks each}
+\question{Explain upsampling with an example. Draw the human eye with functions. What is a morphological operator?}
+\step{\emph{Upsampling} makes the image larger: put new pixels between the old ones and fill them. The row 10, 20 becomes 10, 10, 20, 20 (nearest) or 10, 15, 20 (linear). No new detail appears. Used in image pyramids and in networks for segmentation.}
+\step{Eye: the figure at the start of Unit 1. Morphology: last row of the table in Unit 2; add a $3\times3$ example.}
+\end{pyq}

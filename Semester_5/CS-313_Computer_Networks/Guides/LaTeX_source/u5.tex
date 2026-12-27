@@ -1,0 +1,413 @@
+\section{Unit 5: The network layer and the transport layer}
+\subsection{Design issues of the network layer}
+\idea{The data link layer reaches the neighbour. The network layer finds a way through \emph{many} networks to the final machine.}
+\textbf{Issues:} store-and-forward switching (a router receives the whole packet, checks it, and passes it on); the service for the transport layer (independent of the kind of network); datagrams or virtual circuits (Unit 2); routing; congestion; joining different networks.
+
+\textbf{Forwarding} is the quick look into the table for one packet. \textbf{Routing} is the slow work of building the table.
+
+\subsection{IP addresses: classes}
+\idea{An IPv4 address has 32 bits, written as four numbers from 0 to 255. The first part names the network, the rest names the host.}
+\life{A telephone number: city code first, then the number inside the city. Other cities need to know only the city code.}
+
+{\small\begin{tabularx}{\linewidth}{@{}clllXl@{}}\toprule
+\textbf{Class} & \textbf{Bits} & \textbf{First number} & \textbf{Network part} & \textbf{Hosts per network} & \textbf{Default mask}\\\midrule
+A & 0 & 0--127 & 8 bits & $2^{24}-2=16\,777\,214$ & 255.0.0.0\\
+B & 10 & 128--191 & 16 bits & $2^{16}-2=65\,534$ & 255.255.0.0\\
+C & 110 & 192--223 & 24 bits & $2^8-2=254$ & 255.255.255.0\\
+D & 1110 & 224--239 & \multicolumn{3}{l}{multicast groups}\\
+E & 1111 & 240--255 & \multicolumn{3}{l}{reserved}\\\bottomrule
+\end{tabularx}}
+
+\textbf{Two addresses of each network cannot be given to a host:} all host bits 0 (the \emph{network address}) and all host bits 1 (the \emph{broadcast address}).
+
+\textbf{Special addresses.} 127.0.0.1: this computer itself (loopback). Private addresses, not routed on the internet: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.
+
+\subsection{Subnets, CIDR and supernets}
+\textbf{Problem of classes:} class C is too small for a company and class B is far too large, so addresses are wasted and routing tables grow.\par
+\textbf{Subnetting} cuts one network into parts: some host bits become subnet bits. \textbf{CIDR} (classless addressing) forgets the classes: \texttt{a.b.c.d/n} says that the first $n$ bits are the network. \textbf{Supernetting} is the opposite of subnetting: several neighbouring blocks are joined into one with a shorter prefix, so that one line in the routing table is enough.
+\keyf{\text{addresses in a block}=2^{32-n}\qquad\text{usable hosts}=2^{32-n}-2}
+
+\begin{wex}{all facts about 192.168.10.77/27}
+$32-27=5$ host bits, so a block has $2^5=32$ addresses.\par
+Mask: 27 ones $=$ 255.255.255.224 (because $256-32=224$).\par
+Blocks start at 0, 32, 64, 96, \dots\ The number 77 is in the block from 64 to 95.\par
+Network address: 192.168.10.64. \quad Broadcast: 192.168.10.95.\par
+Hosts: 192.168.10.65 to 192.168.10.94, which is 30 hosts.
+\end{wex}
+\tip{Block size $=256-$ the last mask number that is not 255. Write the multiples of the block size and look where the host lies.}
+
+\textbf{VLSM} (variable length subnet mask) gives each subnet its own size. Recipe:
+\begin{enumerate}
+\item Sort the subnets from large to small.
+\item For $h$ hosts find the smallest $2^k\ge h+2$. The prefix is $32-k$.
+\item Put the blocks one after the other. Large blocks first means that each block starts at a multiple of its size.
+\end{enumerate}
+\codefile[vlsm.cpp: the network of CS-324, May 2022]{prog/vlsm.cpp}
+\outfile{prog/vlsm.out}
+
+\textbf{Longest prefix match.} A router may find several lines that fit. It takes the one with the \emph{longest} prefix, because it is the most exact.
+
+\traps{Forgetting the 2 special addresses & 30 hosts fit in /27, but 31 hosts need /26.\\
+Placing small blocks first & Then a large block may start at a wrong address.\\
+Mixing ``number of subnets'' and ``number of hosts'' & Subnets: borrow $s$ bits with $2^s\ge$ subnets. Hosts: keep $k$ bits with $2^k\ge$ hosts $+2$.\\}
+
+\subsection{The IPv4 header}
+\F{iph}
+{\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Field} & \textbf{Meaning}\\\midrule
+Version, IHL & 4; header length in units of 4 bytes (5 to 15, so 20 to 60 bytes)\\
+Total length & header and data in bytes, at most 65\,535\\
+Identification, DF, MF, offset & for fragments: same ID for all parts; DF = don't fragment; MF = more fragments follow; offset in units of \textbf{8 bytes}\\
+TTL & each router subtracts 1; at 0 the packet is dropped (no endless circles)\\
+Protocol & who gets the data: 1 ICMP, 6 TCP, 17 UDP\\
+Checksum & only over the header, new at each router because TTL changes\\\bottomrule
+\end{tabularx}}
+
+\textbf{Fragmentation.} A link has a largest packet size, the \textbf{MTU} (Ethernet: 1500 bytes). A bigger packet is cut.
+\begin{enumerate}
+\item Data per fragment: the largest multiple of 8 that is $\le \text{MTU}-20$.
+\item Offset $=$ (data bytes before this fragment) $/8$.
+\item MF $=1$ for all but the last fragment.
+\item Total length $=$ data $+20$.
+\end{enumerate}
+Only the \emph{destination} joins the fragments again.
+
+\subsection{IPv4 and IPv6}
+\cmp{Point}{IPv4}{IPv6}{
+Address & 32 bits, 192.168.1.5 & 128 bits, 2001:db8::5\\
+Number of addresses & about $4.3\times10^9$ & about $3.4\times10^{38}$\\
+Header & 20 to 60 bytes, 12 fields and options & fixed 40 bytes, 8 fields; options in extension headers\\
+Checksum in the header & yes & no (quicker routers)\\
+Fragmentation & source and routers & only the source\\
+Broadcast & yes & no; multicast and anycast\\
+Configuration & by hand or DHCP & automatic (SLAAC) or DHCPv6\\
+Name of the hop counter & TTL & Hop limit\\
+Neighbour's MAC address & ARP & Neighbour Discovery (ICMPv6)\\}
+\textbf{Short form of an IPv6 address:} remove leading zeros in each group; replace \emph{one} run of zero groups by \texttt{::}. \textbf{Three ways to change over:} dual stack (both), tunnelling (IPv6 packet inside an IPv4 packet), translation.
+
+\subsection{Helpers of IP: ARP, DHCP, ICMP, NAT}
+\begin{itemize}
+\item \textbf{ARP} finds the MAC address for an IP address in the same LAN: ``Who has 10.0.0.5?'' goes to everybody (broadcast), and the owner answers directly (unicast). \textbf{RARP} did the opposite; DHCP replaced it.
+\item \textbf{DHCP} gives a new computer its IP address, mask, router and DNS server, for a limited time (lease). Four messages, \textbf{DORA}: \textbf{D}iscover (broadcast), \textbf{O}ffer, \textbf{R}equest (broadcast), \textbf{A}ck. If several servers offer, the client takes one (usually the first), and its broadcast Request tells the others that they are not chosen. BOOTP, the older protocol, used a fixed table; DHCP can lend addresses.
+\item \textbf{ICMP} carries error messages (destination unreachable, time exceeded, source quench, parameter problem, redirect) and questions (echo request and reply = \texttt{ping}).
+\item \textbf{NAT} lets many private addresses share one public address. The router changes the source address and port and keeps a table to find the way back.
+\end{itemize}
+
+\subsection{Routing algorithms}
+\textbf{Goals:} correct, simple, robust, stable, fair, optimal. \textbf{Non-adaptive} (static) routes are calculated once. \textbf{Adaptive} (dynamic) routes follow the traffic.\par
+\textbf{Optimality principle:} if router $J$ is on the best path from $I$ to $K$, then the best path from $J$ to $K$ is the rest of the same path. So all best paths to one destination form a tree, the \textbf{sink tree}.
+
+\textbf{Shortest path routing:} Dijkstra's algorithm on the graph of routers. \textbf{Flooding:} send each packet to all lines except the one it came from; a hop counter or sequence numbers stop the copies. It wastes much but always finds the shortest way. \textbf{Hot potato:} send the packet to the line with the shortest queue.
+
+\subsubsection*{Distance vector routing (RIP)}
+\idea{Each router tells its \emph{neighbours} its \emph{whole} table: ``I need 5 to X, 9 to Y''. Everybody then chooses the best neighbour.}
+\keyf{D_x(y)=\min_{v\ \text{neighbour of}\ x}\bigl(c(x,v)+D_v(y)\bigr)}
+Here $D_x(y)$ is the distance from $x$ to $y$, and $c(x,v)$ is the cost of the direct line to $v$ (Bellman--Ford equation).
+
+\textbf{Count to infinity.} Good news travels fast, bad news travels slowly.
+\begin{wex}{A -- B -- C, all lines cost 1}
+B knows: A is 1 away. C knows: A is 2 away (through B). Now the line A--B breaks.\par
+C still says ``A is 2 away''. B believes: $1+2=3$. Then C says $1+3=4$, B says 5, and so on.\par
+They count up to ``infinity''. RIP uses 16 as infinity, so it stops there.
+\end{wex}
+\textbf{Remedies:} a small infinity (16); \textbf{split horizon} (do not tell a neighbour a route that you learned from it); \textbf{poisoned reverse} (tell it ``infinity''); \textbf{triggered updates} (send bad news at once). Split horizon does not help in every loop of three or more routers.
+
+\subsubsection*{Link state routing (OSPF)}
+\begin{enumerate}
+\item Discover the neighbours with HELLO packets.
+\item Measure the cost to each neighbour.
+\item Build a link state packet: my name, sequence number, age, list of neighbours with costs.
+\item Send it to \emph{all} routers by flooding.
+\item Run Dijkstra on the complete map.
+\end{enumerate}
+\cmp{Point}{Distance vector}{Link state}{
+What is told & the whole table & only the own lines\\
+To whom & neighbours & everybody (flooding)\\
+Knowledge & only distances & the complete map\\
+Algorithm & Bellman--Ford & Dijkstra\\
+Convergence & slow, count to infinity & fast\\
+Memory and work & small & larger\\
+Example & RIP & OSPF, IS-IS\\}
+
+\textbf{Hierarchical routing.} Routers are grouped into regions. A router knows every router of its own region but only one entry for each other region. Example: 720 routers. One level: 720 entries. With 24 regions of 30 routers: $30+23=53$ entries. The price: some paths become a little longer. In the internet, \textbf{OSPF or RIP} work inside an autonomous system, and \textbf{BGP} (a path vector protocol) between them.
+
+\textbf{Broadcast routing:} flooding, a spanning tree, or \textbf{reverse path forwarding}: a router passes a broadcast packet on only if it came on the line that the router itself uses towards the source. \textbf{Multicast} sends to a group (IGMP manages the members).
+
+\codefile[dv.cpp: distance vector on the network of CS-324, May 2022]{prog/dv.cpp}
+\outfile{prog/dv.out}
+
+\subsection{Congestion control}
+\idea{Congestion means that too many packets are in a part of the network: queues fill, packets are lost, they are sent again, and it gets worse.}
+\cmp{Point}{Flow control}{Congestion control}{
+Protects & one slow receiver & the whole network\\
+Between & one sender and one receiver & all hosts and routers\\
+Example & window field of TCP & choke packets, RED, congestion window\\}
+\textbf{Causes:} many inputs for one output line, slow processors, small buffers, lines with low capacity, lost packets sent again, bursts of traffic.
+
+\textbf{Open loop} (prevent): good rules for sending, dropping and acknowledging. \textbf{Closed loop} (react): watch, report, adjust.
+\begin{itemize}
+\item \textbf{Virtual circuit subnets:} \emph{admission control}: no new circuits until the problem is over, or lead them around the busy part.
+\item \textbf{Warning bit:} the router marks packets, and the receiver tells the sender (today: ECN).
+\item \textbf{Choke packet:} the router sends a packet to the source: ``send less''. \textbf{Hop-by-hop choke packet:} every router on the way back also slows down at once, so the relief comes sooner but needs more buffers.
+\item \textbf{Load shedding:} throw packets away. Old packets are worth more for a file (``wine''), new packets for live video (``milk'').
+\item \textbf{RED (random early detection):} drop some packets by chance \emph{before} the queue is full. TCP senders notice the loss and slow down early.
+\end{itemize}
+\textbf{Traffic shaping} makes the traffic even:
+\cmp{Point}{Leaky bucket}{Token bucket}{
+Picture & a bucket with a hole: water leaves at a constant rate & tokens drip into the bucket; one token pays for one packet or byte\\
+Output & constant rate & bursts are allowed up to the saved tokens\\
+Bucket full & packets are lost & tokens are lost, not packets\\
+Idle time & gives no advantage & saves tokens\\}
+\keyf{\text{longest burst at full speed: }S=\frac{C}{M-\rho}}
+$C$ is the bucket size, $M$ the maximum output rate, and $\rho$ the token rate. (In $S$ seconds, $C+\rho S$ tokens are available and $MS$ are used.)
+
+\subsection{Internetworking}
+Networks differ in addresses, packet size, quality and protocols. \textbf{Repeater/hub} (physical layer), \textbf{bridge/switch} (data link), \textbf{router} (network) and \textbf{gateway} (transport or application) join them. \textbf{Tunnelling:} two networks of the same type are joined through a different one by packing the whole packet inside another packet (a VPN does this too).
+
+\subsection{The transport layer}
+\idea{IP brings the packet to the right \emph{machine}. The transport layer brings the data to the right \emph{program}, and TCP also makes it reliable.}
+\life{The postman brings letters to the house. Somebody in the house gives each letter to the right person: the name on the letter is the port number.}
+\textbf{Port numbers} (16 bits): 0--1023 well known (HTTP 80, HTTPS 443, DNS 53, SMTP 25, FTP 21 and 20, SSH 22, Telnet 23); 1024--49151 registered; 49152--65535 dynamic. \textbf{IP address $+$ port $=$ socket.}
+
+\textbf{Simple service primitives:} LISTEN, CONNECT, SEND, RECEIVE, DISCONNECT. Berkeley sockets: \cc{socket}, \cc{bind}, \cc{listen}, \cc{accept}, \cc{connect}, \cc{send}, \cc{recv}, \cc{close}.
+
+\textbf{Elements of a transport protocol:} addressing (ports); opening a connection when old copies of packets may still travel around (three-way handshake with fresh sequence numbers); closing (the \emph{two-army problem}: no protocol can make both sides completely sure, so we use timers); flow control and buffers; multiplexing; recovery after a crash.
+
+\codefile[echo.cpp: a TCP server and client on one computer]{prog/echo.cpp}
+\outfile{prog/echo.out}
+
+\subsection{UDP and TCP headers}
+\F{tcph}
+{\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{TCP field} & \textbf{Meaning}\\\midrule
+Sequence number & number of the \emph{first data byte} in this segment\\
+Acknowledgement number & the \emph{next} byte that I expect (cumulative)\\
+Header length & in units of 4 bytes; 5 means 20 bytes\\
+Flags & \textbf{SYN} open, \textbf{ACK} the ack field is valid, \textbf{FIN} no more data, \textbf{RST} break off, \textbf{PSH} give to the program at once, \textbf{URG} urgent data\\
+Window size & how many bytes I can still take (flow control)\\
+Checksum & over header, data and a \emph{pseudo-header} with the IP addresses\\\bottomrule
+\end{tabularx}}
+\cmp{Point}{TCP}{UDP}{
+Connection & yes, three-way handshake & no\\
+Reliable, in order & yes: ACKs, timers, sequence numbers & no\\
+Flow and congestion control & yes & no\\
+Unit & stream of bytes & separate datagrams\\
+Header & 20 to 60 bytes & 8 bytes\\
+Broadcast, multicast & no & yes\\
+Speed & slower start, more work & quick\\
+Used by & HTTP/1.1, HTTP/2, FTP, SMTP, SSH & DNS, DHCP, live voice and video, games, QUIC\\}
+\textbf{Similar:} both are transport protocols, use port numbers and a checksum, and send over IP.
+
+\subsection{TCP connection management}
+\F{hand}
+Closing needs four steps, because each direction is closed alone. The side that closes first waits for $2\times$MSL (twice the longest life of a segment) in the state TIME\_WAIT, in case its last ACK was lost.
+\F{states}
+
+\subsection{TCP congestion control}
+The sender keeps a \textbf{congestion window} (cwnd). It may send the \emph{smaller} of cwnd and the receiver's window.
+\begin{enumerate}
+\item \textbf{Slow start:} begin with 1 MSS (largest segment). cwnd doubles each round trip (RTT): 1, 2, 4, 8, \dots\ until the \emph{threshold} (ssthresh).
+\item \textbf{Congestion avoidance:} from the threshold on, cwnd grows by 1 MSS per RTT.
+\item \textbf{Loss by timeout:} threshold $=$ cwnd$/2$, cwnd $=1$, slow start again.
+\item \textbf{Loss shown by 3 duplicate ACKs:} the segment is sent again at once (fast retransmit). \textbf{TCP Reno} sets threshold and cwnd to cwnd$/2$ and continues with step 2 (fast recovery). The older \textbf{TCP Tahoe} goes back to 1.
+\end{enumerate}
+\F{reno}
+\solved{5}
+\begin{pyq}{Distance vector on a five-node network}{NIT Hamirpur, CS-324 end-sem, May 2022, Q3(a)}{5 marks}\label{q:dv}
+\question{Describe the distance vector routing protocol. Which problem makes the protocol take an exceptionally long time to stabilize? Explain for the following example, demonstrating routing tables for hosts C and E.}
+\begin{center}\begin{tikzpicture}[scale=.8]\foreach \n/\x/\y in {A/1.6/2.4,B/5.4/2.6,C/0/0,D/3.8/0,E/7.2/.2}\node[tn] (\n) at (\x,\y){\n};
+\foreach \a/\b/\w in {A/B/18,A/C/21,A/D/12,B/D/5,B/E/11,C/D/15,D/E/17}\draw[thick] (\a)--(\b) node[midway,gw]{\w};\end{tikzpicture}\end{center}
+\step{\textbf{Start:} each router knows only its own lines. C: A 21, D 15. \quad E: B 11, D 17.}
+\step{\textbf{Exchange 1.} C hears from D: ``A 12, B 5, E 17''. To B: $15+5=20$. To E: $15+17=32$. To A: $15+12=27$ is worse than 21.\par
+E hears from B: ``A 18, D 5''. To D: $11+5=16$, better than 17. To A: $\min(11+18,\ 17+12)=29$. To C, from D: $17+15=32$.}
+\step{\textbf{Exchange 2.} Now D knows a better way to E ($5+11=16$), so C gets E: $15+16=31$. B knows A in $5+12=17$ and C in $5+15=20$, so E gets A: $11+17=28$ and C: $11+20=31$.}
+\step{\textbf{Exchange 3:} nothing changes.}
+\begin{center}\small\begin{tabular}{@{}lccccc@{\qquad}lccccc@{}}\toprule
+\textbf{C to} & A & B & D & E & & \textbf{E to} & A & B & C & D &\\\midrule
+cost & 21 & 20 & 15 & 31 & & cost & 28 & 11 & 31 & 16 &\\
+next hop & A & D & D & D & & next hop & B & B & B & B &\\\bottomrule\end{tabular}\end{center}
+\step{\textbf{The problem is count to infinity.} Example: the lines B--E and D--E break. B and D still hear from each other ``I can reach E'' and raise the cost step by step. Remedies: split horizon, poisoned reverse, a small infinity.}
+\answer{Tables as above (they agree with the output of \cc{dv.cpp}); count to infinity.}
+\end{pyq}
+
+\begin{pyq}{New table of router J}{NIT Hamirpur, CSE-380 end-sem (open elective), May 2022, Q6}{8 marks}\label{q:dvj}
+\question{J has the neighbours A, I, H, K with measured delays of 8, 10, 12 and 6 ms. Use the vectors received from them to compute the new routing table of J (cost and neighbour).}
+\begin{center}\small\setlength{\tabcolsep}{4.6pt}\begin{tabular}{@{}lcccccccccccc@{}}\toprule
+\textbf{To} & A & B & C & D & E & F & G & H & I & J & K & L\\\midrule
+from A (+8) & 0 & 12 & 25 & 40 & 14 & 23 & 18 & 17 & 21 & 9 & 24 & 29\\
+from I (+10) & 24 & 36 & 18 & 27 & 7 & 20 & 31 & 20 & 0 & 11 & 22 & 33\\
+from H (+12) & 20 & 31 & 19 & 8 & 30 & 19 & 6 & 0 & 14 & 7 & 22 & 9\\
+from K (+6) & 21 & 28 & 36 & 24 & 22 & 40 & 31 & 19 & 22 & 10 & 0 & 9\\\midrule
+\textbf{J: cost} & 8 & 20 & 28 & 20 & 17 & 30 & 18 & 12 & 10 & 0 & 6 & 15\\
+\textbf{line} & A & A & I & H & I & I & H & H & I & -- & K & K\\\bottomrule\end{tabular}\end{center}
+\step{Example for C: through A $8+25=33$; through I $10+18=28$; through H $12+19=31$; through K $6+36=42$. The smallest is 28, through I.}
+\step{Do the same for each column. The old table of J is not used at all.}
+\answer{The last two rows. (This is the example of Tanenbaum's book.)}
+\end{pyq}
+
+\begin{pyq}{VLSM for a drawn network}{NIT Hamirpur, CS-324 end-sem, May 2022, Q3(b)}{5 marks}\label{q:vlsm}
+\question{Explain the IP addressing schemes used in computer networks. Subnet the network 204.15.5.0/24 for: netA 14 hosts, netB 28, netC 2 (the line between the two routers), netD 7, netE 28.}
+\step{Schemes: classful (table of classes), subnetting, classless (CIDR).}
+\step{Sort: 28, 28, 14, 7, 2. Needed with the two special addresses: 30, 30, 16, 9, 4.}
+\step{Block sizes: 32, 32, 16, 16, 4. Prefixes: /27, /27, /28, /28, /30.}
+{\small\begin{center}\begin{tabular}{@{}lllll@{}}\toprule
+\textbf{Net} & \textbf{Block} & \textbf{Hosts} & \textbf{Broadcast} & \textbf{Mask}\\\midrule
+B & 204.15.5.0/27 & .1 to .30 & .31 & 255.255.255.224\\
+E & 204.15.5.32/27 & .33 to .62 & .63 & 255.255.255.224\\
+A & 204.15.5.64/28 & .65 to .78 & .79 & 255.255.255.240\\
+D & 204.15.5.80/28 & .81 to .94 & .95 & 255.255.255.240\\
+C & 204.15.5.96/30 & .97 to .98 & .99 & 255.255.255.252\\\bottomrule\end{tabular}\end{center}}
+\answer{The table. Addresses from 204.15.5.100 on stay free. 7 hosts need /28, because /29 has only 6 usable addresses.}
+\end{pyq}
+
+\begin{pyq}{The same question at master level}{NIT Hamirpur, CS-600 end-sem (M.Tech.), Dec 2019, Q1}{2+1+2+2+1+2 marks}\label{q:vlsm2}
+\question{200.10.10.0/24, two routers R1 and R2. R1: 8 hosts and 12 hosts. R2: 30 hosts and 20 hosts. Find subnet IDs, ranges, masks, broadcast addresses, the wastage in each subnet, and the number of addresses required between R1 and R2.}
+{\small\begin{center}\begin{tabular}{@{}rlllrr@{}}\toprule
+\textbf{Hosts} & \textbf{Subnet} & \textbf{Usable range} & \textbf{Broadcast} & \textbf{Usable} & \textbf{Unused}\\\midrule
+30 & 200.10.10.0/27 & .1 to .30 & .31 & 30 & 0\\
+20 & 200.10.10.32/27 & .33 to .62 & .63 & 30 & 10\\
+12 & 200.10.10.64/28 & .65 to .78 & .79 & 14 & 2\\
+8 & 200.10.10.80/28 & .81 to .94 & .95 & 14 & 6\\
+2 & 200.10.10.96/30 & .97 to .98 & .99 & 2 & 0\\\bottomrule\end{tabular}\end{center}}
+\answer{The table. The line R1--R2 needs 2 addresses, so a /30. (The other CS-600 paper: 190.0.0.0/16 with 50, 27, 18, 8 hosts gives /26, /27, /27, /28 and /30, at 190.0.0.0, .64, .96, .128 and .144.) A real router interface also needs one address in each subnet; the question does not count it.}
+\end{pyq}
+
+\begin{pyq}{Where does the host send the packet?}{NIT Hamirpur, CS-324 end-sem (Paper A), May 2023, Q3(a)}{5 marks}
+\question{Describe class based and class-less IP addressing. What is the significance of 127.0.0.1 and 10.10.10.1? A host has the address 10.10.10.10, prefix 10.10.10.0/24 and gateway 10.10.10.1. How will it forward packets to (i) 10.10.10.11, (ii) 10.10.11.10, (iii) 10.11.10.10?}
+\step{127.0.0.1 is the loopback address: the packet never leaves the computer. 10.10.10.1 is a private address; here it is the gateway (the router).}
+\step{The host compares the first 24 bits of the destination with 10.10.10.}
+\step{(i) Equal: same network. ARP for 10.10.10.11, then the frame goes directly to it.}
+\step{(ii) 10.10.11 is different. ARP for the \emph{gateway}, and the frame goes to the gateway. The IP destination stays 10.10.11.10.}
+\step{(iii) 10.11.10 is different: also to the gateway.}
+\answer{(i) direct, (ii) and (iii) through 10.10.10.1.}
+\end{pyq}
+
+\begin{pyq}{NAT, longest prefix, and 16 subnets of a class A network}{NIT Hamirpur, CS-324 end-sem (Paper A), May 2023, Q3(b)}{5 marks}\label{q:lpm}
+\question{Two advantages and two disadvantages of NAT. A packet goes to 192.168.2.82; possible matches: 192.168.2.80/29, 192.168.2.64/27, 192.168.2.0/24. Where is it sent? For 14.139.56.4 find (i) the class, (ii) the network address including the subnet if the network is partitioned into 16 subnets, (iii) the CIDR prefix, (iv) the broadcast address.}
+\step{\textbf{NAT, good:} saves public addresses; hides the inner network. \textbf{Bad:} breaks the idea of end-to-end connection (servers and calls from outside are difficult); the router must keep a table and change ports, and some protocols fail.}
+\step{\textbf{Match.} /29 covers .80--.87, /27 covers .64--.95, /24 covers .0--.255. All three fit 82. The longest prefix wins: \textbf{192.168.2.80/29}.}
+\step{\textbf{Class.} The first number 14 is below 128: class A, network 14.0.0.0/8.}
+\step{16 subnets need 4 bits: $8+4=12$. Second number: $139=1000\,1011_2$. Keep the first four bits: $1000\,0000_2=128$.}
+\step{Broadcast: the last $32-12=20$ bits are 1. Second number: $1000\,1111_2=143$.}
+\answer{(i) Class A. (ii) 14.128.0.0. (iii) /12. (iv) 14.143.255.255.}
+\end{pyq}
+
+\begin{pyq}{Two subnets of 192.16.0.0}{NIT Hamirpur, CS-380 end-sem, May 2023, Q4}{5 + 5 marks}
+\question{(a) Explain classful and classless addressing. (b) The network 192.16.0.0 is divided into 2 subnets. Find the number of hosts per subnet and, for the first subnet, the subnet address, first host, last host and broadcast address.}
+\step{192 is between 192 and 223: \textbf{class C}, so the network is 192.16.0.0/24.}
+\step{2 subnets need 1 bit: /25. Host bits: 7. Hosts: $2^7-2=126$.}
+\answer{126 hosts. Subnet 192.16.0.0/25, first host 192.16.0.1, last host 192.16.0.126, broadcast 192.16.0.127. (If your teacher means a /16 block, each half is a /17 with 32\,766 hosts, up to 192.16.127.255. The rule of classes gives /24.)}
+\end{pyq}
+
+\begin{pyq}{Second fragment, handshake, TCP against UDP}{NIT Hamirpur, CS-324 end-sem, May 2022, Q4}{10 marks}\label{q:frag15}
+\question{Important fields in the TCP, UDP and IP headers? A router receives a 1500-byte IPv4 packet with a 20-byte header, ID $x$, MF = 1, DF = 0. The next link has an MTU of 1000 bytes. What are ID, length, offset and flags of the 2nd fragment? Sketch TCP connection initiation and termination. Similarities and differences of TCP and UDP.}
+\step{Data in the packet: $1500-20=1480$ bytes.}
+\step{Data in the first fragment: at most $1000-20=980$; the largest multiple of 8 is 976.}
+\step{Second fragment: $1480-976=504$ bytes of data. Length: $504+20=524$.}
+\step{Offset: $976/8=122$ (plus the offset of the arriving packet, if it was not 0).}
+\step{\textbf{MF stays 1}: the arriving packet was itself a fragment with more to follow. DF = 0. ID = $x$.}
+\step{Add the header figures, the figure of the handshake, and the table TCP against UDP.}
+\answer{ID $x$, length 524, offset 122, MF = 1, DF = 0. The trap is MF.}
+\end{pyq}
+
+\begin{pyq}{Four fragments, and a fragment of a fragment}{NIT Hamirpur, CS-600 end-sem (M.Tech.), Dec 2019, Q6}{5 + 5 marks}\label{q:frag6}
+\question{(i) R1 receives a packet with 600 data bytes and must send it to a network with an MTU of 200 bytes. The header has 20 bytes. Give the offsets, header lengths and total lengths. (ii) The third fragment then reaches router R3, whose next network has an MTU of 100 bytes. What are its MF and offset? How does the receiver identify the fragments?}
+\step{(i) Data per fragment: $200-20=180$; the largest multiple of 8 is 176.}
+{\small\begin{center}\begin{tabular}{@{}crrrrc@{}}\toprule
+\textbf{Fragment} & \textbf{Data} & \textbf{Total} & \textbf{Header} & \textbf{Offset} & \textbf{MF}\\\midrule
+1 & 176 & 196 & 20 & 0 & 1\\ 2 & 176 & 196 & 20 & 22 & 1\\ 3 & 176 & 196 & 20 & 44 & 1\\ 4 & 72 & 92 & 20 & 66 & 0\\\bottomrule\end{tabular}\end{center}}
+\step{(ii) Fragment 3 arrives with MF = 1 and offset 44. R3 can send $100-20=80$ data bytes at a time: 80, 80 and 16 bytes, offsets 44, 54 and 64, total 100, 100 and 36.}
+\step{All three keep MF = 1, because fragment 4 still follows.}
+\step{The receiver collects packets with the same identification, source, destination and protocol. It sorts them by the offset. MF = 0 shows the last part.}
+\answer{See the table; MF = 1 and offset 44 (then 44, 54, 64). (CS-600, Paper 2: 4404 bytes with MTU 1500 gives totals 1500, 1500, 1444 and offsets 0, 185, 370.)}
+\end{pyq}
+
+\begin{pyq}{ARP request and reply}{NIT Hamirpur, CS-600 end-sem, Dec 2019, both papers (Q2(i) and Q9)}{5 marks}\label{q:arp}
+\question{A host with IP 130.23.43.20 and physical address B2:34:55:10:22:10 has a packet for a host with IP 130.23.43.25 and physical address A4:6E:F4:59:83:AB, on the same Ethernet. Show the ARP request and reply in Ethernet frames. What is the difference between proxy ARP and gratuitous ARP?}
+{\small\begin{center}\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Field} & \textbf{Request} & \textbf{Reply}\\\midrule
+Ethernet destination & FF:FF:FF:FF:FF:FF & B2:34:55:10:22:10\\
+Ethernet source & B2:34:55:10:22:10 & A4:6E:F4:59:83:AB\\
+Ethernet type & 0x0806 & 0x0806\\\midrule
+Hardware type, protocol type & 0x0001, 0x0800 & 0x0001, 0x0800\\
+Address lengths & 6 and 4 & 6 and 4\\
+Operation & 1 & 2\\
+Sender MAC & B2:34:55:10:22:10 & A4:6E:F4:59:83:AB\\
+Sender IP & 130.23.43.20 & 130.23.43.25\\
+Target MAC & 00:00:00:00:00:00 & B2:34:55:10:22:10\\
+Target IP & 130.23.43.25 & 130.23.43.20\\\bottomrule\end{tabular}\end{center}}
+\step{The ARP message has 28 bytes, so 18 bytes of padding are added to reach 46.}
+\step{\textbf{Proxy ARP:} a router answers in place of a host in another network and gives its own MAC address. \textbf{Gratuitous ARP:} a host asks for \emph{its own} IP address, to find a double address and to update the tables of the others.}
+\answer{Request: broadcast, operation 1, target MAC unknown. Reply: unicast, operation 2.}
+\end{pyq}
+
+\begin{pyq}{Hierarchical routing, distance vector against link state}{NIT Hamirpur, CSE-380 end-sem (open elective), May 2022, Q2}{8 marks}
+\question{Compare distance vector and link state routing. What is the count to infinity problem and how can it be addressed? How does hierarchical routing reduce the size of the routing table? Explain with a diagram.}
+\step{Write the comparison table and the example A--B--C of this unit.}
+\step{\textbf{Hierarchical routing.} Draw three regions:}
+\begin{center}\begin{tikzpicture}[font=\footnotesize]\foreach \r/\x in {1/0,2/4,3/8}{\draw[dashed,gray] (\x,0) ellipse (1.6 and .85);\node at (\x,1.05){Region \r};\foreach \n/\a/\b in {A/-.9/0,B/0/.35,C/.9/0}\node[tn] (\n\r) at (\x+\a,\b){\n};\draw[thick] (A\r)--(B\r)--(C\r);}\draw[thick] (C1)--(A2) (C2)--(A3);\end{tikzpicture}\end{center}
+\step{Router A in region 1 stores: A, B, C of its own region, one line ``region 2 through C'', one line ``region 3 through C''. This is $3+2=5$ entries in place of 9.}
+\answer{Each router keeps full detail only for its own region. 9 entries become 5; in a big network the gain is much larger (720 become 53).}
+\end{pyq}
+
+\begin{pyq}{Causes of congestion and three methods}{NIT Hamirpur, CSE-380 end-sem (open elective), May 2022, Q3}{9 marks}
+\question{What is network congestion? What factors can cause it? Write short notes on hop-by-hop choke packets, load shedding, and random early detection.}
+\step{\textbf{Definition and causes:} see ``Congestion control'': too many packets; many inputs for one output; slow processor; little memory; slow lines; bursts.}
+\begin{center}\begin{tikzpicture}[font=\footnotesize,>=stealth]\foreach \n/\x in {A/0,E/2.6,F/5.2,D/7.8}\node[tn] (\n) at (\x,0){\n};\draw[thick,->] (A)--(E);\draw[thick,->] (E)--(F);\draw[thick,->] (F)--(D);\foreach \a/\b in {D/F,F/E,E/A}\draw[->,trapred,thick,dashed] (\a) to[bend right=35] (\b);\node[trapred] at (3.9,1.05){choke packet goes back};\node at (7.8,-.6){congested};\end{tikzpicture}\end{center}
+\step{\textbf{Hop-by-hop choke packet.} D is overloaded. The choke packet makes F slow down at once, then E, then A. D feels the relief already after one hop, while F and E store the packets for a while.}
+\step{\textbf{Load shedding.} When the buffers are full, packets are thrown away. Which ones? For a file the new ones, for live video the old ones. Better: the sender marks less important packets.}
+\step{\textbf{RED.} The router watches the \emph{average} queue length. Below a minimum it drops nothing, between minimum and maximum it drops packets by chance, above the maximum all. TCP senders see the loss and slow down before the queue is full.}
+\answer{Choke packets ask, load shedding throws away, RED warns early by a few planned losses.}
+\end{pyq}
+
+\begin{pyq}{A leaky bucket that must not overflow}{NIT Patna, CS5403 end-sem, 2021, Q1(a)}{3 marks}
+\question{Computer A has 19.5 MB to send and transmits it in one burst at 6 Mbps. The routers allow 4 Mbps. With a leaky bucket, how much must the bucket hold so that no data is lost?}
+\step{Length of the burst: $\frac{19.5\times8}{6}=26$ s.}
+\step{In this time $\frac{4\times26}{8}=13$ MB leave the bucket.}
+\step{Left in the bucket at the end of the burst: $19.5-13=6.5$ MB.}
+\answer{6.5 MB.}
+\end{pyq}
+
+\begin{pyq}{Sequence numbers and a congestion window with two losses}{NIT Hamirpur, CS-600 end-sem (M.Tech.), Dec 2019, Q2(ii) and Q3(ii)}{3 + 7 marks}\label{q:cwnd}
+\question{(a) A TCP connection transfers a file of 5000 bytes. The first byte is numbered 10110. What are the sequence numbers of five segments of 1000 bytes? (b) Explain the congestion control algorithm with each phase. Receiver window 64 KB, MSS 1 KB, threshold 32. What is the sequence of segment numbers if a timeout occurs at segment 34 and 3 duplicate ACKs occur at segment 20?}
+\step{(a) 10110, 11110, 12110, 13110, 14110. The last byte is 15109.}
+\step{(b) Slow start: round 1: segment 1. Round 2: 2--3. Round 3: 4--7. Round 4: 8--15. Round 5 (cwnd 16): 16--31.}
+\step{Segment 20 is lost, and 3 duplicate ACKs come. Threshold $=16/2=8$. Segment 20 is sent again at once, and cwnd $=8$ (Reno).}
+\step{Next round: 32--39. Segment 34 runs into a timeout. Threshold $=8/2=4$, cwnd $=1$.}
+\step{Slow start from 34: round: 34. Then 35--36. Then 37--40 (cwnd 4 = threshold). Then one more each round: 41--45, 46--51, \dots}
+\answer{See the steps. The question does not say what the receiver has stored or which TCP version is used, so write your assumptions: TCP Reno, all segments after 34 are sent again.}
+\end{pyq}
+
+\begin{pyq}{Read a TCP header in hexadecimal}{NIT Trichy, CSPC53, Nov 2023, Q5; NIT Patna, May 2024, has the same kind}{3 marks}
+\question{Dump: 05320017 00000001 00000000 500207FF 00000000. Find the source port, destination port, sequence number, acknowledgment number, header length, type of the segment and window size.}
+\step{Cut it into the rows of the header (8 hex digits $=$ 32 bits).}
+\step{Row 1: 0532 $=5\times256+3\times16+2=1330$. \quad 0017 $=16+7=23$.}
+\step{Row 2: sequence number 1. \quad Row 3: acknowledgment number 0.}
+\step{Row 4: 5 $\to 5\times4=20$ bytes. Flags 002 $=000010_2$: only SYN. Window 07FF $=2047$.}
+\answer{Ports 1330 and 23 (Telnet), seq 1, ack 0, header 20 bytes, a SYN segment (opens a connection), window 2047 bytes.}
+\end{pyq}
+
+\begin{pyq}{TCP, UDP or QUIC?}{NIT Hamirpur, CS-324 end-sem (Paper A), May 2023, Q4}{10 marks}\label{q:quic}
+\question{Important fields in the TCP, UDP and IP headers, with diagrams. What is head-of-line blocking? Describe QUIC and how it differs from TCP. Which features of TCP are not in UDP? Which protocol serves best: live streaming video, on-demand video, a multiplayer shooting game, the World Wide Web, VoIP?}
+\step{Draw the three headers and explain the fields.}
+\step{\textbf{Head-of-line blocking:} the first item in a queue is stuck, so all behind it wait. In TCP, one lost segment holds back all later bytes, even if they belong to \emph{another} picture of the page.}
+\step{\textbf{QUIC} (RFC 9000) runs on top of UDP, normally as part of the program. It has several independent streams (a loss stops only its own stream), encryption (TLS 1.3) built in, a start in one round trip (or zero for a known server), and a connection ID, so a change from Wi-Fi to mobile data does not break the connection. HTTP/3 uses it.}
+\step{\textbf{Not in UDP:} connection, ordering, ACKs and repeated sending, flow control, congestion control.}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{Application} & \textbf{Best} & \textbf{Reason and assumption}\\\midrule
+Live streaming & UDP (or QUIC) & late data is useless; a small loss is acceptable\\
+On-demand video & TCP or QUIC & a buffer of some seconds hides delays; the picture should be complete\\
+Shooting game & UDP & newest position matters, old data is useless\\
+Web & QUIC (or TCP) & all bytes needed; many small objects at once\\
+VoIP & UDP & delay must stay below about 150 ms; a lost word piece can be filled\\\bottomrule\end{tabularx}\end{center}}
+\answer{Reliable and complete: TCP or QUIC. Quick and tolerant of loss: UDP.}
+\end{pyq}
+
+\begin{pyq}{A 50-bit ID that is unique in the world}{NIT Hamirpur, CS-324 end-sem (Paper B), May 2023, Q5}{7 marks}
+\question{Every host has a 1-second real-time clock with battery and a globally unique IPv4 address. Each host generates up to 1000 unique identifiers per second. Design a 50-bit globally unique ID. After what period will the identifiers of a host wrap around?}
+\step{Unique in the world: put the 32-bit IP address into the ID. Left: $50-32=18$ bits.}
+\step{1000 identifiers in the same second need a counter: $2^{10}=1024\ge1000$, so 10 bits.}
+\step{Left for the clock: $18-10=8$ bits.}
+\step{The clock part repeats after $2^8=256$ seconds.}
+\answer{ID $=$ 32 bits IP address, 8 bits clock, 10 bits counter. Wrap-around after 256 s. (This is a GATE 2014 question.)}
+\end{pyq}

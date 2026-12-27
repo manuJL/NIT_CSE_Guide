@@ -1,0 +1,137 @@
+% ===================================================================
+% MA-121 Differential Equations: shared preamble for the three books
+% (Mid-Sem Guide, End-Sem Guide, Concepts Book). Compile with lualatex.
+% ===================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\usepackage{amsmath,amssymb,mathtools,cancel}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor,enumitem,array,booktabs,tabularx,multirow,colortbl,xltabular}
+\usepackage{fancyhdr,titlesec,etoolbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc,arrows.meta,positioning,decorations.pathreplacing,patterns,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks,linkcolor=teal!55!black,urlcolor=teal!55!black}
+
+% ---------- colours (one consistent scheme) ----------
+\definecolor{main}{HTML}{0F6E8C}     % teal: section titles, topic boxes
+\definecolor{mainlight}{HTML}{E8F3F7}
+\definecolor{tagc}{HTML}{F2C14E}     % exam-tag text on the title bar
+\definecolor{ansc}{HTML}{2E7D32}     % green answer box
+\definecolor{remc}{HTML}{7B3F99}     % purple remember box
+\definecolor{trapc}{HTML}{C0392B}    % red traps
+\definecolor{methc}{HTML}{D35400}    % orange method line
+\definecolor{ideac}{HTML}{E67E22}
+
+% ---------- spacing ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt}
+\linespread{1.08}
+\allowdisplaybreaks
+\renewcommand{\arraystretch}{1.25}
+\apptocmd{\normalsize}{\setlength\abovedisplayskip{6pt plus 2pt}\setlength\belowdisplayskip{6pt plus 2pt}}{}{}
+\setlist{itemsep=2pt,topsep=3pt}
+
+% ---------- headings ----------
+\titleformat{\section}{\Large\bfseries\sffamily\color{main}}{\thesection}{0.6em}{}[{\color{main}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\bfseries\sffamily\color{main}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\sffamily\color{main!80!black}}{}{0em}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\newcommand{\partbanner}[2]{\clearpage\phantomsection\addcontentsline{toc}{part}{#1\quad #2}%
+  \begin{tcolorbox}[colback=main,colframe=main,coltext=white,arc=2pt,boxsep=6pt]
+  {\Huge\bfseries\sffamily #1}\hfill{\LARGE\sffamily #2}\end{tcolorbox}\markboth{#2}{#2}}
+
+% ---------- running header ----------
+\newcommand{\coursehead}{MA-121 Differential Equations}
+\newcommand{\bookname}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{gray!70!black}\coursehead\ \textbar\ \bookname}
+\fancyhead[R]{\small\sffamily\color{gray!70!black}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\ \ #1}{}}
+
+% ---------- boxes ----------
+% Topic box: title bar carries the exam tags (like the CY-101 guide)
+\newtcolorbox{topic}[2][]{enhanced jigsaw,breakable,enforce breakable,colback=white,colframe=main,arc=2pt,boxrule=0.7pt,
+  fonttitle=\bfseries\sffamily,coltitle=white,colbacktitle=main,
+  title={#2\if\relax\detokenize{#1}\relax\else\ \ {\color{tagc}\normalfont\small[#1]}\fi},
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before={\par\vspace{8pt}\penalty0},after skip=8pt,before upper={\setlength{\parskip}{5pt plus 1pt}}}
+
+% Solved past question: \begin{pyq}{ID}{short title}{source tags}
+\newcounter{stp}
+\newtcolorbox{pyq}[3]{enhanced,breakable,colback=white,colframe=main!85!black,arc=2pt,boxrule=0.8pt,
+  fonttitle=\bfseries\sffamily,coltitle=white,colbacktitle=main!85!black,
+  title={\phantomsection\label{q:#1}#1\ \ #2\hfill{\color{tagc}\normalfont\small #3}},
+  left=7pt,right=7pt,top=5pt,bottom=5pt,before skip=10pt,after skip=10pt,
+  code={\setcounter{stp}{0}},before upper={\setlength{\parskip}{4pt plus 1pt}}}
+
+% The question text, as printed in the paper
+\newcommand{\question}[1]{\begin{tcolorbox}[colback=mainlight,colframe=mainlight,arc=1pt,boxsep=2pt,left=4pt,right=4pt]
+  \textbf{Question.}\ #1\end{tcolorbox}}
+\newcommand{\what}[1]{\par\textbf{What is asked:}\ #1\par}
+\newcommand{\method}[1]{\par\textcolor{methc}{\textbf{Method:}}\ #1\par}
+\newcommand{\step}[1]{\par\stepcounter{stp}\hangindent=1.6em\hangafter=1\textbf{\color{main}Step \arabic{stp}.}\ #1\par}
+\newcommand{\mk}[1]{\hfill{\small\color{methc}\textbf{[#1]}}}
+\newcommand{\ans}[1]{\par\smallskip\begin{tcolorbox}[colback=ansc!7,colframe=ansc,arc=1pt,boxrule=0.8pt,left=5pt,right=5pt,top=3pt,bottom=3pt]
+  \textbf{\color{ansc}Answer:}\ #1\end{tcolorbox}}
+\newcommand{\traps}[1]{\par\smallskip\textbf{\color{trapc}$\triangle$ Traps}\par\nopagebreak
+  {\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+  \textbf{Mistake} & \textbf{Why it is wrong}\\\midrule #1\bottomrule\end{tabularx}}\par}
+\newcommand{\tip}[1]{\par\begin{tcolorbox}[colback=remc!5,colframe=remc!70!black,arc=1pt,boxrule=0.6pt,left=5pt,right=5pt,top=2pt,bottom=2pt]
+  \textbf{\color{remc}Exam tip:}\ #1\end{tcolorbox}}
+\newcommand{\verify}[1]{\par\textbf{\color{ansc}Check:}\ #1\par}
+
+% Idea, Remember, Picture, Full-marks, Watch-out
+\newtcolorbox{idea}{enhanced,breakable,colback=ideac!6,colframe=ideac,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,top=3pt,bottom=3pt,before upper={\textbf{\color{ideac!80!black}Idea:}\ }}
+\newtcolorbox{remember}{enhanced,breakable,colback=remc!5,colframe=remc!70!black,boxrule=0.6pt,arc=1pt,
+  left=6pt,top=3pt,bottom=3pt,before upper={\textbf{\color{remc}Remember:}\ }}
+\newtcolorbox{life}{enhanced,breakable,colback=yellow!6,colframe=yellow!45!black,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,top=3pt,bottom=3pt,before upper={\textbf{\color{yellow!40!black}Daily-life picture:}\ }}
+\newtcolorbox{watch}{enhanced,breakable,colback=trapc!5,colframe=trapc,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,top=3pt,bottom=3pt,before upper={\textbf{\color{trapc}Watch out:}\ }}
+\newtcolorbox{fullmarks}[1][]{enhanced,breakable,colback=ansc!4,colframe=ansc!70!black,arc=2pt,boxrule=0.7pt,
+  fonttitle=\bfseries\sffamily,coltitle=white,colbacktitle=ansc!70!black,
+  title={Full-marks answer\if\relax\detokenize{#1}\relax\else\ \ {\normalfont\small(#1)}\fi},left=6pt,right=6pt}
+\newtcolorbox{fromzero}[1]{enhanced,breakable,colback=yellow!5,colframe=yellow!50!black,arc=2pt,boxrule=0.6pt,
+  fonttitle=\bfseries\sffamily,coltitle=black,colbacktitle=yellow!25,title={From zero: #1},left=6pt,right=6pt}
+
+% "How to recognise this type" table:  \recognise{ rows: clue & what it tells you \\ }
+\newcommand{\recognise}[1]{\par\textbf{\color{main}How to recognise this type}\par\nopagebreak
+  {\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.45\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+  \textbf{If you see \dots} & \textbf{then \dots}\\\midrule #1\bottomrule\end{tabularx}}\par}
+% Recipe: \begin{recipe} \item ... \end{recipe}
+\newenvironment{recipe}{\par\textbf{\color{methc}Recipe}\par\nopagebreak\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.8em]}{\end{enumerate}}
+% Symbol table: \symbols{ $M$ & meaning \\ }
+\newcommand{\symbols}[1]{\par{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+  \textbf{Symbol} & \textbf{Meaning}\\\midrule #1\bottomrule\end{tabularx}}\par}
+
+\newif\ifconcepts
+\newcommand{\asked}[1]{\par\textbf{\color{main}How it is asked:}\ #1\par}
+\newenvironment{example}[1]{\begin{topic}{Worked example: #1}\setcounter{stp}{0}}{\end{topic}}
+% key formula box
+\newcommand{\keyf}[1]{\begin{center}\fcolorbox{main}{mainlight}{\ensuremath{\displaystyle\begin{gathered}#1\end{gathered}}}\end{center}}
+
+% maths helpers
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\D}{\mathrm{D}}
+\newcommand{\Lap}{\mathcal{L}}
+\newcommand{\Linv}{\mathcal{L}^{-1}}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\od}[2]{\frac{\mathrm{d} #1}{\mathrm{d} #2}}
+\newcommand{\chance}[1]{\textbf{#1}}
+\newcommand{\must}{\textbf{\color{trapc}Must}}
+\newcommand{\high}{\textbf{\color{methc}High}}
+\newcommand{\med}{\textbf{\color{main}Medium}}
+\newcommand{\low}{\textbf{\color{gray}Low}}
+\newcommand{\yes}{$\bullet$}
+
+\pgfplotsset{every axis/.append style={font=\small,axis lines=middle,
+  every axis x label/.style={at={(ticklabel* cs:1.02)},anchor=west},
+  every axis y label/.style={at={(ticklabel* cs:1.02)},anchor=south}}}

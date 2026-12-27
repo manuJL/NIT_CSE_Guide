@@ -1,0 +1,232 @@
+%%% c fet1
+\idea{A BJT needs a current at its input. A FET needs only a voltage. The gate voltage makes the conducting channel wider or narrower, like a foot pressing on a garden hose, and almost no current goes into the gate.}
+\subsection{The JFET}
+\begin{topic}[asked in Paper 9, Jul 2022, Mar 2023, Jun 2023, Dec 2024, 2025]{Junction field-effect transistor}
+\oneline{A bar of n-type silicon (the channel) carries current from source to drain, and two p-type gates squeeze it with their depletion regions.}
+\dailylife{Water flows through a soft garden hose. Your foot is the gate voltage. Press harder and less water flows. Press very hard and the flow stops. Your foot does not get wet: no gate current.}
+\fig[n-channel JFET.]{\figJFETstructure}
+\fig{\figJFETsymbols}
+\cb{\textbf{Numbers first} ($I_{DSS}=8$ mA, $V_P=-4$ V):
+\tab{lrrrrr}{$V_{GS}$ (V) & 0 & $-1$ & $-2$ & $-3$ & $-4$\\\midrule
+$1-V_{GS}/V_P$ & 1 & 0.75 & 0.5 & 0.25 & 0\\
+$I_D$ (mA) & 8 & 4.5 & 2 & 0.5 & 0\\}
+Half of the pinch-off voltage gives one quarter of the current, not one half.}
+\keyf{I_D=I_{DSS}\left(1-\frac{V_{GS}}{V_P}\right)^2\qquad g_m=\frac{2I_{DSS}}{|V_P|}\left(1-\frac{V_{GS}}{V_P}\right)}
+\begin{symtab}
+$I_D$ & drain current in saturation & A\\
+$I_{DSS}$ & drain current with the gate shorted to the source ($V_{GS}=0$) & A\\
+$V_{GS}$ & gate--source voltage, zero or negative for an n-channel & V\\
+$V_P$ (or $V_{GS(off)}$) & pinch-off voltage, where $I_D$ becomes zero & V\\
+$g_m$ & transconductance, $\Delta I_D/\Delta V_{GS}$ & S\\
+$r_d$ & drain resistance, $\Delta V_{DS}/\Delta I_D$ & $\Omega$\\
+$\mu$ & amplification factor, $\mu=g_mr_d$ & none\\
+\end{symtab}
+\end{topic}
+%%% c fet2
+\subsection{The MOSFET}
+\begin{topic}[asked in Dec 2023, Dec 2024, 2025 (both), 2026]{MOSFET: enhancement and depletion}
+\oneline{The gate is insulated from the silicon by a thin layer of glass (SiO$_2$) and works through this glass like a capacitor plate.}
+\begin{center}\begin{tabular}{@{}c@{\quad}c@{}}\begin{adjustbox}{max width=0.48\linewidth}\figEMOSstructure[e]\end{adjustbox}&\begin{adjustbox}{max width=0.48\linewidth}\figEMOSstructure[d]\end{adjustbox}\\\small enhancement: no channel at $V_{GS}=0$&\small depletion: channel built in\end{tabular}\end{center}
+\fig{\figMOSsymbols}
+\tabw{lYY}{ & \textbf{Enhancement type} & \textbf{Depletion type}\\\midrule
+Channel at $V_{GS}=0$ & none; made by the gate voltage & built in when it is manufactured\\
+Current at $V_{GS}=0$ & 0 (normally OFF) & $I_{DSS}$ (normally ON)\\
+Gate voltage (n-channel) & positive, above $V_T$ & negative (depletion) or positive (enhancement)\\
+Equation & $I_D=k(V_{GS}-V_T)^2$ & $I_D=I_{DSS}(1-V_{GS}/V_P)^2$\\
+Channel line in symbol & broken & solid\\
+Use & digital circuits, switches & RF amplifiers\\}
+\cb{\textbf{Numbers first} ($k=0.5$ mA/V$^2$, $V_T=2$ V):
+\tab{lrrrrr}{$V_{GS}$ (V) & 1 & 2 & 3 & 4 & 5\\\midrule
+$I_D$ (mA) & 0 & 0 & 0.5 & 2 & 4.5\\}
+\textbf{Regions of an enhancement MOSFET.}
+\tabw{lll}{\textbf{Region} & \textbf{Condition} & \textbf{Current}\\\midrule
+Cut-off & $V_{GS}<V_T$ & $I_D=0$\\
+Triode (ohmic) & $V_{GS}>V_T$, $V_{DS}<V_{GS}-V_T$ & $I_D=k[2(V_{GS}-V_T)V_{DS}-V_{DS}^2]$\\
+Saturation & $V_{GS}>V_T$, $V_{DS}\ge V_{GS}-V_T$ & $I_D=k(V_{GS}-V_T)^2$\\}
+\watchout{The word ``saturation'' has opposite meanings. In a BJT it is the fully ON switch region. In a FET it is the flat region that is used for amplifiers.}}
+\end{topic}
+%%% c fet3
+\subsection{JFET biasing}
+\begin{topic}[numerical in Dec 2025]{Fixed, self and voltage-divider bias of a JFET}
+\oneline{The gate takes no current, so the gate voltage is easy; the drain current then comes from the square-law equation together with $V_{GS}=V_G-I_DR_S$.}
+\begin{center}\begin{tabular}{@{}c@{\qquad}c@{}}\begin{adjustbox}{max width=0.36\linewidth}\figJFETselfbias\end{adjustbox}&\begin{adjustbox}{max width=0.42\linewidth}\figJFETdivider\end{adjustbox}\\\small self bias&\small voltage-divider bias\end{tabular}\end{center}
+\tabw{lYY}{\textbf{Circuit} & \textbf{Gate--source voltage} & \textbf{Drain--source voltage}\\\midrule
+Fixed & $V_{GS}=-V_{GG}$ & $V_{DD}-I_DR_D$\\
+Self & $V_{GS}=-I_DR_S$ & $V_{DD}-I_D(R_D+R_S)$\\
+Divider & $V_{GS}=V_{DD}\dfrac{R_2}{R_1+R_2}-I_DR_S$ & $V_{DD}-I_D(R_D+R_S)$\\}
+\cb{\textbf{Worked example, self bias.} $V_{DD}=20$ V, $R_D=3.3$ k$\Omega$, $R_S=1$ k$\Omega$, $I_{DSS}=8$ mA, $V_P=-6$ V. Put $V_{GS}=-I_D$ (mA and k$\Omega$):
+\calc{I_D&=8\left(1-\frac{I_D}{6}\right)^2\\0&=8I_D^2-132I_D+288\\I_D&=2.59\ \text{mA (the other root, 13.9 mA, is larger than }I_{DSS})}
+So $V_{GS}=-2.59$ V and $V_{DS}=20-2.59\times4.3=8.88$ V.
+\begin{fullmarks}[5 marks]
+Circuit (1). $I_G=0$, so $V_G=0$ (0.5). $V_{GS}=-I_DR_S$ (1). Square-law equation and how to solve it, or the graph with the load line through the origin and the point $(-I_{DSS}R_S/2,\ I_{DSS}/2)$ (1.5). $V_{DS}$ (1).
+\end{fullmarks}}
+\end{topic}
+%%% c fet4
+\subsection{FET amplifiers}
+\begin{topic}[asked in Jun 2023, 2025, 2026]{JFET and MOSFET small-signal amplifiers}
+\oneline{A small gate voltage changes the drain current by $g_mv_{gs}$, and a resistor turns this current back into a larger voltage.}
+\fig[Small-signal model of a common-source amplifier.]{\figFETmodel}
+\tabw{lYYY}{ & \textbf{Common source} & \textbf{Common drain (follower)} & \textbf{Common gate}\\\midrule
+Voltage gain & $-g_m(R_D\parallel r_d)$ & $\dfrac{g_mR_S}{1+g_mR_S}<1$ & $+g_mR_D$\\[8pt]
+Input impedance & $R_G$ & $R_G$ & $R_S\parallel1/g_m$ (low)\\
+Output impedance & $R_D\parallel r_d$ & $R_S\parallel1/g_m$ (low) & $R_D$\\
+Phase shift & $180^\circ$ & $0^\circ$ & $0^\circ$\\
+Similar BJT circuit & CE & CC & CB\\}
+\keyf{A_v=-g_mR_D\ (R_S\text{ by-passed})\qquad A_v=-\frac{g_mR_D}{1+g_mR_S}\ (R_S\text{ not by-passed})}
+\cb{\textbf{Worked example, source follower.} $g_m=2.8$ mS, $R_S=1.2$ k$\Omega$:
+\calc{A_v&=\frac{2.8\times1.2}{1+2.8\times1.2}=\frac{3.36}{4.36}=0.77\\Z_o&=1.2\text{ k}\Omega\parallel357\ \Omega=275\ \Omega}
+The gain is below 1, but the output resistance is small. So it is a buffer.
+\par\textbf{$g_m$ of a MOSFET.} Differentiate $I_D=k(V_{GS}-V_T)^2$: $g_m=2k(V_{GS}-V_T)$. The formulas for the gain are then the same as for the JFET. For the voltage-divider MOSFET amplifier replace $R_G$ by $R_1\parallel R_2$.}
+\end{topic}
+%%% q F01
+\begin{tq}{F01}{n-channel JFET: construction, working, drain and transfer characteristics}{in 6 of 10 end-sems}{End Dec 2024 Q1b (5); End Apr/May 2025 Q8 (5, JFET or MOSFET); End Jun 2023 Q5 (5); End Mar 2023 Q8 (5); End Jul 2022 QV (10); End Paper 9 (undated) Q5a (5); Dec 2014 set A Q3b, set B Q4b}
+\qtext{Explain the construction and working of an n-channel JFET and draw its drain and transfer characteristics. (March 2023: Is the JFET a current- or a voltage-controlled device?)}
+\asked{You must draw the structure, explain pinch-off, draw both curves and write the Shockley equation.}
+\begin{steps}
+\item \textbf{Construction.} An n-type bar has a contact at each end: source S and drain D. Two heavily doped p$^+$ regions on its sides are joined to form the gate G. The space between them is the channel. \fig{\figJFETstructure} \mk{1}
+\item \textbf{$V_{GS}=0$, small $V_{DS}$.} Electrons flow from S to D and the bar behaves like a resistor: $I_D$ rises in proportion to $V_{DS}$ (ohmic region).
+\item \textbf{Pinch-off.} The channel near the drain is more positive than the gate, so the junction there has a larger reverse bias and the depletion region is widest near the drain. At $V_{DS}=|V_P|$ the two regions almost touch. $I_D$ stops rising and stays at $I_{DSS}$. This is the saturation region. \mk{1}
+\item \textbf{$V_{GS}$ negative.} The depletion regions are already wider at the start. The channel is narrower, pinch-off comes earlier (at $V_{DS}=V_{GS}-V_P$) and the current is smaller. At $V_{GS}=V_P$ the channel is closed and $I_D=0$. \mk{1}
+\item \textbf{Characteristics.} \fig{\figJFETchar} \mk{1.5}
+\item \textbf{Equation.}
+\keyf{I_D=I_{DSS}\left(1-\frac{V_{GS}}{V_P}\right)^2} \mk{0.5}
+\item \textbf{Voltage-controlled.} The gate junction is reverse biased, so $I_G\approx0$. The gate \emph{voltage} controls $I_D$. So the JFET is a voltage-controlled device.
+\end{steps}
+\answer{A reverse-biased gate changes the width of the channel. Beyond pinch-off $I_D$ is constant and is given by $I_{DSS}(1-V_{GS}/V_P)^2$.}
+\begin{traps}
+Saying that current stops at pinch-off & The current \emph{stays constant} at pinch-off. It stops only at $V_{GS}=V_P$.\\
+Drawing positive $V_{GS}$ curves & The gate junction must stay reverse biased, so $V_{GS}\le0$ for an n-channel.\\
+\end{traps}
+\examtip{For 10 marks (July 2022) add the symbol of both types, the four regions (ohmic, saturation, cut-off, breakdown), the parameters $g_m$, $r_d$, $\mu=g_mr_d$, and uses.}
+\end{tq}
+%%% q F02
+\begin{tq}{F02}{n-channel depletion MOSFET}{End Dec 2023}{End Dec 2023 Q5a (6)}
+\qtext{Sketch the structure of an n-channel depletion-type MOSFET and explain its principle of operation with neat diagrams. Also sketch its V--I characteristics and circuit symbol.}
+\asked{You must show the built-in channel and explain operation for negative, zero and positive gate voltage.}
+\begin{steps}
+\item \textbf{Structure.} Two n$^+$ regions (S and D) in a p-type substrate are joined by a thin n-channel that is made during manufacture. A layer of SiO$_2$ covers the channel and the metal gate lies on the oxide. \fig{\figEMOSstructure[d]} \mk{2}
+\item \textbf{$V_{GS}=0$.} The channel already exists, so $I_D=I_{DSS}$ flows when $V_{DS}$ is applied. \mk{0.5}
+\item \textbf{$V_{GS}<0$: depletion mode.} The negative gate pushes electrons out of the channel and attracts holes, which recombine with electrons. The channel is depleted and $I_D$ falls. At $V_{GS}=V_P$ it is zero. \mk{1}
+\item \textbf{$V_{GS}>0$: enhancement mode.} The positive gate attracts more electrons into the channel. $I_D$ rises above $I_{DSS}$. This is safe because the oxide insulates the gate. \mk{1}
+\item \textbf{Characteristics}, with $I_D=I_{DSS}(1-V_{GS}/V_P)^2$. \fig{\figDMOSchar} \mk{1}
+\item \textbf{Symbol:} the channel line is \emph{solid}, because the channel exists. \fig{\figMOSsymbols} \mk{0.5}
+\end{steps}
+\answer{A built-in channel makes it normally ON. It works with $V_{GS}$ of both signs: negative reduces and positive increases $I_D$.}
+\end{tq}
+%%% q F03
+\begin{tq}{F03}{n-channel enhancement MOSFET: working and characteristics}{4 of the last 5 end-sems}{End 2026 Q9b (3); End Dec 2025 Q11 (5); End Apr/May 2025 Q8 (5, MOSFET or JFET); End Dec 2024 Q5a (5); Dec 2014 set A Q3a (5), set B Q4a (3)}
+\qtext{Draw and explain the transfer and output characteristics of an n-channel enhancement MOSFET. Describe the operation in the cut-off, triode (linear) and saturation regions with respect to $V_{GS}$ and $V_{DS}$. Explain how the threshold voltage influences the shape of the characteristics.}
+\asked{You must explain how the channel is formed, give three regions with conditions, draw both curves and state the role of $V_T$.}
+\begin{steps}
+\item \textbf{Structure.} Two n$^+$ regions in a p-type substrate, SiO$_2$ on top, and a gate on the oxide. There is \emph{no} channel between S and D. \fig{\figEMOSstructure[e]} \mk{1}
+\item \textbf{Channel formation.} A positive $V_{GS}$ pushes holes away from the surface and attracts electrons to it. When $V_{GS}$ reaches the \textbf{threshold voltage} $V_T$, enough electrons have collected to form an n-type layer, the \emph{inversion layer}. It joins S and D. \mk{1}
+\item \textbf{Regions.}
+\tabw{lYY}{\textbf{Region} & \textbf{Condition} & \textbf{What happens}\\\midrule
+Cut-off & $V_{GS}<V_T$ & no channel, $I_D=0$\\
+Triode & $V_{GS}>V_T$ and $V_{DS}<V_{GS}-V_T$ & channel is complete; it acts as a resistor controlled by the gate; $I_D=k[2(V_{GS}-V_T)V_{DS}-V_{DS}^2]$\\
+Saturation & $V_{GS}>V_T$ and $V_{DS}\ge V_{GS}-V_T$ & channel is pinched off at the drain; $I_D$ is constant, $I_D=k(V_{GS}-V_T)^2$\\} \mk{1}
+\item \textbf{Characteristics.} \fig{\figEMOSchar} \mk{1.5}
+\item \textbf{Effect of $V_T$.} The transfer curve starts at $V_T$. A larger $V_T$ moves the whole curve to the right, so $I_D$ is smaller at the same $V_{GS}$. In the drain curves it moves the pinch-off points $V_{DS}=V_{GS}-V_T$ to the left. \mk{0.5}
+\end{steps}
+\answer{No channel and no current below $V_T$. Above it, $I_D$ first rises (triode) and then becomes constant at $k(V_{GS}-V_T)^2$ (saturation).}
+\begin{traps}
+Starting the transfer curve at the origin & It starts at $V_T$. This is the main difference from the depletion type.\\
+Mixing up triode and saturation & Compare $V_{DS}$ with $V_{GS}-V_T$: smaller means triode, larger means saturation.\\
+\end{traps}
+\end{tq}
+%%% q F04
+\begin{tq}{F04}{Compare FET and BJT}{End Dec 2023, Jun 2023}{End Dec 2023 Q5b (4); End Jun 2023 Q5, second part}
+\qtext{Compare FET and BJT.}
+\asked{Give at least eight clear differences in a table. Half a mark each.}
+\tabw{lYY}{\textbf{Point} & \textbf{BJT} & \textbf{FET}\\\midrule
+Control & current-controlled ($I_B$) & voltage-controlled ($V_{GS}$)\\
+Carriers & electrons and holes (bipolar) & only one kind (unipolar)\\
+Input impedance & low, about 1 k$\Omega$ & very high, $10^9$ to $10^{15}\ \Omega$\\
+Input junction & forward biased & reverse biased (JFET) or insulated (MOSFET)\\
+Equation & $I_C=\beta I_B$, linear & $I_D=I_{DSS}(1-V_{GS}/V_P)^2$, square law\\
+Voltage gain & high & lower\\
+Noise & more & less\\
+Temperature & thermal runaway possible & more stable; no thermal runaway\\
+Size on a chip & larger & smaller, so used in ICs\\
+Terminals & emitter, base, collector & source, gate, drain\\}
+\end{tq}
+%%% q F05
+\begin{sq}{F05}{JFET voltage-divider bias: 16 V, 2.1 M$\Omega$, 270 k$\Omega$}{End Dec 2025}{End Dec 2025 Q10 (5)}
+\qtext{Determine the following for the network: $V_{DD}=16$ V, $R_1=2.1$ M$\Omega$, $R_2=270$ k$\Omega$, $R_D=2.4$ k$\Omega$, $R_S=1.5$ k$\Omega$, $I_{DSS}=8$ mA, $V_P=-4$ V.}
+\given{The printed paper does not list the quantities. A student wrote $I_{DQ}$, $V_{GSQ}$, $V_D$, $V_S$, $V_{DS}$ and $V_{DG}$ on the scan, and the same textbook problem asks for these.}
+\asked{You must find the gate voltage, join it with the square law to get $I_D$, and then find the voltages.}
+\fig{\cktJdiv{2.1 M$\Omega$}{270 k$\Omega$}{2.4 k$\Omega$}{1.5 k$\Omega$}{$+16$ V}}
+\begin{steps}
+\item \textbf{Gate voltage.} The gate takes no current:
+\calc{V_G&=16\times\frac{0.27}{2.1+0.27}\\&=1.82\ \text{V}} \mk{1}
+\item \textbf{Source loop.} $V_{GS}=V_G-I_DR_S=1.82-1.5I_D$ ($I_D$ in mA). \mk{0.5}
+\item \textbf{Square law.}
+\calc{I_D&=8\left(1+\frac{1.82-1.5I_D}{4}\right)^2\\0&=1.125I_D^2-9.734I_D+16.95}
+\item \textbf{Solve.}
+\calc{I_D&=\frac{9.734\pm\sqrt{9.734^2-4\times1.125\times16.95}}{2\times1.125}\\&=2.42\ \text{mA}\quad\text{or}\quad6.24\ \text{mA}}
+With 6.24 mA, $V_{GS}=-7.5$ V, which is beyond $V_P=-4$ V. The JFET would be OFF, so we reject it. $I_{DQ}=2.42$ mA. \mk{1.5}
+\item \textbf{Voltages.}
+\calc{V_{GSQ}&=1.82-1.5\times2.416=-1.80\ \text{V}\\V_D&=16-2.416\times2.4=10.2\ \text{V}\\V_S&=2.416\times1.5=3.62\ \text{V}\\V_{DS}&=10.2-3.62=6.58\ \text{V}\\V_{DG}&=10.2-1.82=8.38\ \text{V}} \mk{2}
+\end{steps}
+\answer{$I_{DQ}=2.42$ mA, $V_{GSQ}=-1.80$ V, $V_D=10.2$ V, $V_S=3.62$ V, $V_{DS}=6.58$ V, $V_{DG}=8.38$ V.}
+\remember{In a graph solution, draw the transfer curve and the line $V_{GS}=V_G-I_DR_S$ through $(1.82\text{ V},0)$ and $(0,1.22\text{ mA})$. They cross at Q.}
+\end{sq}
+%%% q F06
+\begin{sq}{F06}{Self-bias JFET amplifier}{End 2026}{End 2026 Q9a (4)}
+\qtext{In a self-bias JFET amplifier $R_D=2.7$ k$\Omega$, $R_S=1.2$ k$\Omega$, $R_G=5$ M$\Omega$, $I_D=4$ mA, $g_m=2.8$ mS, $C_S=10\ \mu$F. Determine the voltage gain, input impedance and output impedance. Neglect channel-length modulation.}
+\asked{``Neglect channel-length modulation'' means $r_d=\infty$. $C_S$ by-passes $R_S$ for the signal.}
+\begin{steps}
+\item \textbf{Model.} \fig{\figFETmodel} Here $r_d$ is removed because it is infinite. \mk{1}
+\item \textbf{Voltage gain.}
+\calc{A_v&=-g_mR_D\\&=-2.8\text{ mS}\times2.7\text{ k}\Omega\\&=-7.56} \mk{1}
+\item \textbf{Input impedance.} The gate takes no current, so $Z_i=R_G=5$ M$\Omega$. \mk{1}
+\item \textbf{Output impedance.} With $v_i=0$ the current source is open, so $Z_o=R_D=2.7$ k$\Omega$. \mk{1}
+\end{steps}
+\answer{$A_v=-7.56$, $Z_i=5$ M$\Omega$, $Z_o=2.7$ k$\Omega$. (Without $C_S$ the gain would be $-7.56/(1+2.8\times1.2)=-1.73$.)}
+\end{sq}
+%%% q F07
+\begin{sq}{F07}{Drain current of an enhancement NMOS}{End 2025}{End Apr/May 2025 Q9 (5)}
+\qtext{An enhancement-type NMOS transistor has threshold voltage 1.5 V. It conducts a current of 2 mA when $V_{DS}=5$ V and $V_{GS}=3$ V. Find $I_D$ when $V_{DS}=6$ V and $V_{GS}=5$ V.}
+\asked{You must check the region, find $k$ from the first set, and use it in the second.}
+\begin{steps}
+\item \textbf{Region, first set.} $V_{GS}-V_T=3-1.5=1.5$ V. $V_{DS}=5$ V is larger, so it is in saturation. \mk{1}
+\item \textbf{Find $k$.}
+\calc{2&=k(3-1.5)^2\\k&=\frac{2}{2.25}=0.889\ \text{mA/V}^2} \mk{1.5}
+\item \textbf{Region, second set.} $5-1.5=3.5$ V. $V_{DS}=6$ V is larger, so it is again in saturation. \mk{1}
+\item \textbf{Current.}
+\calc{I_D&=0.889\times(3.5)^2\\&=10.9\ \text{mA}} \mk{1.5}
+\end{steps}
+\answer{$I_D=10.9$ mA.}
+\end{sq}
+%%% q F08
+\begin{tq}{F08}{MOSFET as an amplifier (transconductance amplifier)}{End 2025, Jun 2023}{End Apr/May 2025 Q10 (5); End Jun 2023 Q1d (1)}
+\qtext{Discuss the operation of a MOSFET as an amplifier. (June 2023: How is a MOSFET a transconductance amplifier?)}
+\asked{You must draw a common-source amplifier, explain how the voltage is amplified, and derive the gain.}
+\begin{steps}
+\item \textbf{Circuit.} $R_1$ and $R_2$ set $V_{GS}>V_T$, so that the Q-point is in saturation. $C_1$, $C_2$ couple the signal and $C_S$ by-passes $R_S$. \fig{\cktMOSamp} \mk{1.5}
+\item \textbf{Working.} When $v_i$ goes up, $V_{GS}$ rises, $I_D$ rises, the drop in $R_D$ rises and the drain voltage falls. So a small input change gives a large, inverted output change. \mk{1}
+\item \textbf{Transconductance.} The output \emph{current} is controlled by the input \emph{voltage}:
+\[i_d=g_mv_{gs},\qquad g_m=\frac{\Delta I_D}{\Delta V_{GS}}=2k(V_{GS}-V_T)\]
+This is why it is called a transconductance amplifier. \mk{1}
+\item \textbf{Gain.}
+\calc{v_o&=-g_mv_{gs}R_D\\A_v&=-g_mR_D} \mk{1}
+\item \textbf{Example.} $k=0.889$ mA/V$^2$, $V_{GS}=3$ V, $V_T=1.5$ V, $R_D=2$ k$\Omega$:
+\calc{g_m&=2\times0.889\times1.5=2.67\ \text{mS}\\A_v&=-2.67\times2=-5.3} \mk{0.5}
+\end{steps}
+\answer{In saturation, $i_d=g_mv_{gs}$ flows through $R_D$ and gives $A_v=-g_mR_D$. The input impedance is very high ($R_1\parallel R_2$).}
+\end{tq}
+%%% q F09
+\begin{sq}{F09}{Two short JFET sums}{Dec 2014}{Dec 2014 set A Q3b and set B Q4b (part)}
+\qtext{(A) An n-channel JFET has $I_{DSS}=10$ mA and $V_P=-4$ V. Find the minimum $V_{DS}$ for the pinch-off region and $I_D$ for $V_{GS}=-2$ V. (B) A JFET has $I_D=5$ mA, $I_{DSS}=10$ mA, $V_{GS(off)}=-6$ V. Find $V_{GS}$ and $V_P$.}
+\asked{Use the Shockley equation forwards and backwards.}
+\begin{steps}
+\item (A) Pinch-off begins at
+\calc{V_{DS(min)}&=V_{GS}-V_P\\&=-2+4\\&=2\ \text{V}}
+\item Current:
+\calc{I_D&=10\left(1-\frac{-2}{-4}\right)^2\\&=10\times0.25\\&=2.5\ \text{mA}} \mk{2}
+\item (B) Solve for $V_{GS}$:
+\calc{\sqrt{\frac{5}{10}}&=1-\frac{V_{GS}}{-6}\\0.707&=1+\frac{V_{GS}}{6}\\V_{GS}&=-1.76\ \text{V}}
+$V_P$ has the same size as the cut-off voltage: $|V_P|=6$ V. \mk{2}
+\end{steps}
+\answer{(A) $V_{DS}\ge2$ V, $I_D=2.5$ mA. (B) $V_{GS}=-1.76$ V, $|V_P|=6$ V.}
+\end{sq}

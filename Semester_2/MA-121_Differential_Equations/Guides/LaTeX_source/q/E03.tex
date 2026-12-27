@@ -1,0 +1,37 @@
+\begin{pyq}{E03}{Reduce to exact: the form $f(xy)\,y\dd x+g(xy)\,x\dd y=0$}{Mid 2022 (old) Q1, 1+4 marks}
+\question{What is the necessary and sufficient condition for $M\dd x+N\dd y=0$ to be exact? Solve
+\[(x^2y^2+xy+1)\,y\dd x+(x^2y^2-xy+1)\,x\dd y=0\]
+by reducing it to an exact differential equation.}
+
+\what{the condition (1 mark, see D01) and the solution (4 marks).}
+
+\method{Spot the shape $f(xy)\,y\dd x+g(xy)\,x\dd y=0$ $\to$ integrating factor $\dfrac{1}{Mx-Ny}$ $\to$ multiply $\to$ solve.}
+
+\step{\textbf{Condition:} $M\dd x+N\dd y=0$ is exact if and only if $\pd My=\pd Nx$. \mk{1 mark}}
+
+\step{Recognise the shape. The first bracket is a function of the product $xy$ times $y$, the second a function of $xy$ times $x$. For this shape the integrating factor is $1/(Mx-Ny)$.}
+
+\step{Compute $Mx$ and $Ny$:
+\[Mx=x^3y^3+x^2y^2+xy,\qquad Ny=x^3y^3-x^2y^2+xy .\]
+So $Mx-Ny=2x^2y^2$ and the integrating factor is $\dfrac{1}{2x^2y^2}$. \mk{1 mark}}
+
+\step{Multiply and split every fraction into simple pieces:
+\[\Big(\frac y2+\frac1{2x}+\frac1{2x^2y}\Big)\dd x+\Big(\frac x2-\frac1{2y}+\frac1{2xy^2}\Big)\dd y=0 .\]
+Check: both cross-derivatives equal $\frac12-\frac1{2x^2y^2}$, so it is exact. \mk{1 mark}}
+
+\step{Integrate the new $M$ with respect to $x$:
+\[\int\Big(\frac y2+\frac1{2x}+\frac1{2x^2y}\Big)\dd x=\frac{xy}2+\frac12\log x-\frac1{2xy}.\]}
+
+\step{The only $x$-free term of the new $N$ is $-\frac1{2y}$; its integral is $-\frac12\log y$.}
+
+\step{Add, set equal to a constant, multiply by $2$:
+\[xy+\log x-\log y-\frac1{xy}=c .\]\mk{2 marks}}
+
+\ans{$xy-\dfrac1{xy}+\log\dfrac xy=c$.}
+\verify{$u=xy-\frac1{xy}+\log x-\log y$; $u_x\cdot\frac12$ and $u_y\cdot\frac12$ reproduce the multiplied $M$ and $N$ (checked in SymPy).}
+\traps{
+Using $1/(Mx+Ny)$ & That is the rule for homogeneous equations; here $Mx+Ny=2x^3y^3+2xy$ gives a factor that does not work.\\
+Not splitting $\frac{(x^2y^2+xy+1)y}{2x^2y^2}$ into three terms & You cannot integrate a big fraction easily; split it first.\\
+}
+\tip{the tell-tale sign is that the brackets contain only the product $xy$ (like $x^2y^2$, $xy$, $1$) and are multiplied by $y$ and by $x$.}
+\end{pyq}

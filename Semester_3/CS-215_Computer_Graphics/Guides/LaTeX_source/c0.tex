@@ -1,0 +1,98 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 3 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 19 question papers of 3 NITs}
+
+\subsubsection*{Start here}
+Computer graphics turns \emph{numbers} into \emph{pictures}. A scene is a list of points and shapes. The course follows one path: place the shapes, look at them with a camera, cut away what is outside, remove what is hidden, colour what is left, and switch on the right pixels.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Matrix multiplication, $\sin$ and $\cos$, dot and cross product, equation of a line, basic C++.\\
+Leads to & Computer vision, image processing, game programming, CAD, virtual reality.\\
+Used in & Robotics: the same $4\times4$ matrices move a robot arm and place a camera; CAD and 3D printing use the same surfaces and slicing ideas. AI: synthetic images, vision. Security: little direct use. Jobs: games, simulation, graphics drivers, web visualisation. GATE CSE: not a subject of its own; the matrices help in linear algebra.\\
+Books in the syllabus & Rogers, \emph{Procedural Elements for Computer Graphics}; Hearn and Baker, \emph{Computer Graphics}; Rogers, \emph{Mathematical Elements for Computer Graphics}; Foley and van Dam. Exam questions follow Hearn and Baker closely.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Do each algorithm once \emph{by hand} with a table and squared paper. About half of the marks come from such tables and from matrices.
+\item We write points as \textbf{columns} and put the matrix on the \textbf{left}: $P'=MP$. The first operation stands nearest to the point, so it is on the right. Say this at the start of your answer.
+\item For ``explain'' questions learn a sketch plus five short points.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions with their source. The numbers were checked by computer, and the printed programs were compiled and run. Examples of our own are marked.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Read} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur (CS-213, CSD-213, CSO-324, CS-314, CSD-314, MA-213; 2014 to 2023), all end-sem or supplementary & 9 & 6 & 3\\
+NIT Rourkela, CS3304 (2020 to 2024) & 7 & 7 & 0\\
+SVNIT Surat, CO306 (2016, 2020) & 3 & 0 & 3\\\midrule
+\textbf{Total} & \textbf{19} & \textbf{13} & \textbf{6}\\\bottomrule
+\end{tabularx}
+
+All 19 papers were read in full by eye, not only searched. One more file, \fp{NITR_CS3304_End_2021}, is a very blurred screenshot of a multiple-choice test. It could not be read and is not counted.
+
+\watch{\textbf{Old scheme.} No CS-215 paper exists yet. The same subject was CSD-213 (3rd semester) until 2019 and CS-314 (5th semester) in 2022 and 2023. CSO-324 (2018) was an open elective, and MA-213 (2023) was for Mathematics and Computing. The new syllabus is nearly the same as the old questions. We have \textbf{no mid-sem paper of NIT Hamirpur} for this course. With only two other institutes, ``elsewhere'' in this book means Rourkela and Surat, not all NITs.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked at all three institutes & 2D transformations, line drawing, line clipping, projections, 3D transformations, visible surfaces, illumination, circle or ellipse\\
+Asked mainly at NIT Hamirpur & colour models (5 of 9), shading models, B-splines and continuity, antialiasing, shadows, transparency and texture. ``Compare A and B'' and ``short note'' questions are in almost every paper\\
+Asked mainly elsewhere & Rourkela: storage and time calculations in every mid-sem, robot-arm matrices, Hermite curves, shear along turned axes. Surat: polygon filling in all three papers, OpenGL commands\\
+In your syllabus but rarely or never asked & hard-copy devices, GKS, character generation, line and character attributes, point clipping, YIQ (Surat once), XYZ, refraction, simple transparency models\\\bottomrule
+\end{tabularx}
+
+\subsection{Questions that come back at NIT Hamirpur}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.7cm}>{\raggedright\arraybackslash}p{6.6cm}l@{}}\toprule
+\textbf{Question type} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Bresenham's line with numbers & 2018, 2019, 2022 (derivation: Supp.\ 2014) & \ref{q:b22}, \ref{q:b19}\\
+DDA with numbers, or DDA against Bresenham & Supp.\ 2014, 2022, 2023 (two papers) & \ref{q:dda}, \ref{q:cmpdda}\\
+Cohen--Sutherland clipping & 2014 (three papers), 2019, 2022, 2023 (two papers) & \ref{q:cs14}, \ref{q:cs22}, \ref{q:cs23}\\
+Reflection in a line that does not pass through the origin & 2018, 2019, 2022 & \ref{q:mirror}, \ref{q:refl2}\\
+Properties of B\'ezier curves & 2014 (two papers), 2022, 2023 & \ref{q:bezprop}\\
+Continuity conditions & 2022 (two papers), 2023 & \ref{q:cont}\\
+Object space against image space & 2018, 2019, 2022, 2023 & \ref{q:zb}\\
+Depth buffer (z-buffer) algorithm & 2018, 2019, 2023 & \ref{q:zb}\\
+Painter's algorithm, depth sorting & Supp.\ 2014, 2018 & \ref{q:painter}\\
+Ambient, diffuse, specular: formula & Supp.\ 2014, 2022, 2023 & \ref{q:ill}\\
+Parallel against perspective projection & 2014, 2022, 2023 & \ref{q:proj}\\
+Boundary fill against flood fill & 2014, 2023 & \ref{q:fill}\\
+Window to viewport & 2014, 2018, 2022, 2023 & \ref{q:wv}\\
+\end{longtable}
+\textbf{The style.} Most papers have two halves of the same size: one half is numbers (a line, a circle, a matrix, a clipping), the other half is explanation with sketches.
+
+\clearpage
+\section{Ranked topics}
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.6cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 9)} & \textbf{All (of 19)}\\\midrule\endhead\bottomrule\endfoot
+\Must & Line drawing: DDA and Bresenham & 8 & 12\\
+\Must & Curves: B\'ezier, B-spline, continuity & 8 & 11\\
+\Must & 2D transformations and matrices & 7 & 16\\
+\Must & Line clipping: Cohen--Sutherland, Liang--Barsky & 7 & 10\\
+\Must & Visible surfaces: z-buffer, painter, object/image space & 7 & 9\\
+\Must & Illumination and shading & 7 & 9\\
+\Must & Display devices, raster and random scan & 7 & 10\\
+\Must & Projections & 6 & 10\\
+\High & 3D transformations & 5 & 9\\
+\High & Window to viewport & 5 & 7\\
+\High & Colour models & 5 & 6\\
+\High & Circle and ellipse & 4 & 8\\
+\High & Polygon clipping, text clipping & 4 & 7\\
+\High & Frame buffer and resolution calculations & 3 & 9\\
+\High & Polygon filling & 3 & 6\\
+\Medium & Antialiasing & 3 & 3\\
+\Medium & Transparency, shadows, texture & 3 & 3\\
+\Medium & Polygon surface representation & 1 & 1\\
+\Medium & Hermite curves (not named in your syllabus) & 0 & 2\\
+\end{longtable}
+
+\tip{If you have only two days: Bresenham, midpoint circle, Cohen--Sutherland, reflection in a line, window to viewport, z-buffer, Phong formula, B\'ezier properties, parallel against perspective, RGB/CMY. In our nine Hamirpur papers each of these came at least twice.}

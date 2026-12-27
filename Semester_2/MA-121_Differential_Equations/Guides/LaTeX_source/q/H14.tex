@@ -1,0 +1,26 @@
+\begin{pyq}{H14}{Variable coefficients with two known solutions (variation of parameters)}{End 2026 Q2, 5 marks}
+\question{Observing that $x$ and $e^x$ are solutions of $(1-x)y''+xy'-y=0$, solve $(1-x)y''+xy'-y=-(x-1)^2e^{-x}$.}
+
+\what{the general solution. The CF is given; find a PI.}
+
+\method{Divide by the coefficient of $y''$ to get the standard form $y''+Py'+Qy=R$ $\to$ variation of parameters with $y_1=x$, $y_2=e^x$.}
+
+\step{\textbf{Standard form.} Divide by $(1-x)$. The right side becomes
+\[R=\frac{-(x-1)^2e^{-x}}{1-x}=\frac{-(x-1)^2e^{-x}}{-(x-1)}=(x-1)e^{-x}. \]\mk{1 mark}}
+
+\step{\textbf{Wronskian.} $W=y_1y_2'-y_2y_1'=xe^x-e^x=(x-1)e^x$. \mk{1 mark}}
+
+\step{$u_1=-\displaystyle\int\frac{y_2R}{W}\dd x=-\int\frac{e^x(x-1)e^{-x}}{(x-1)e^x}\dd x=-\int e^{-x}\dd x=e^{-x}$.}
+
+\step{$u_2=\displaystyle\int\frac{y_1R}{W}\dd x=\int\frac{x(x-1)e^{-x}}{(x-1)e^x}\dd x=\int xe^{-2x}\dd x=-\Big(\frac x2+\frac14\Big)e^{-2x}$. \mk{1.5 marks}}
+
+\step{PI $=u_1x+u_2e^x=xe^{-x}-\big(\frac x2+\frac14\big)e^{-x}=\big(\frac x2-\frac14\big)e^{-x}$. \mk{1.5 marks}}
+
+\ans{$y=c_1x+c_2e^x+\Big(\dfrac x2-\dfrac14\Big)e^{-x}$.}
+\verify{SymPy: substituting the PI into $(1-x)y''+xy'-y$ gives $-(x-1)^2e^{-x}$.}
+\traps{
+Using $R=-(x-1)^2e^{-x}$ without dividing & The formulas assume the coefficient of $y''$ is $1$.\\
+Sign slip in $\frac{1}{1-x}=-\frac1{x-1}$ & Here two minus signs cancel and $R=(x-1)e^{-x}$.\\
+}
+\tip{``observing that \dots are solutions'' means the CF is handed to you; go straight to variation of parameters.}
+\end{pyq}

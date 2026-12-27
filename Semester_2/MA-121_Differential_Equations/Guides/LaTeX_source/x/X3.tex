@@ -1,0 +1,12 @@
+\begin{pyq}{X3}{PDE failure case $\cos(x+y)$}{MNIT Jaipur End 2026 Q2, 5 marks}
+\question{Find the general solution of $\dfrac{\partial^2z}{\partial x^2}-\dfrac{\partial^2z}{\partial y^2}=\cos(x+y)$.}
+\what{CF + PI, where the usual PI rule gives a zero denominator.}
+\method{$(\D-\D')(\D+\D')$; $\cos(x+y)$ is a function of $y+x$, so the factor $\D-\D'$ fails: multiply by $x$.}
+\step{CF: $m=\pm1$: $\phi_1(y+x)+\phi_2(y-x)$.}
+\step{$\frac1{\D+\D'}\cos(x+y)=\frac12\sin(x+y)$ (the operator multiplies the derivative by $1+1=2$).}
+\step{$\frac{1}{\D-\D'}\frac12\sin(x+y)=\frac x2\sin(x+y)$ (failure rule).}
+\ans{$z=\phi_1(y+x)+\phi_2(y-x)+\dfrac x2\sin(x+y)$.}
+\verify{$z_{xx}-z_{yy}$ of $\frac x2\sin(x+y)$ is $\cos(x+y)$ (SymPy).}
+\traps{Using $\D^2\to-1$, $\D'^2\to-1$ & The denominator becomes $0$: that is the signal for the failure rule.\\}
+\tip{compare Q02 (Mid 2020), the same idea.}
+\end{pyq}

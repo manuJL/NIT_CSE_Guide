@@ -1,0 +1,55 @@
+\begin{sq}{23}{Divergence, curl, conservative fields, Stokes' theorem}
+\qtext{(a) Show $\nabla\cdot(\nabla\times\vec A)=0$ for $\vec A=xy\,\hat x+2yz\,\hat y+3zx\,\hat z$, and $\nabla\times\nabla f=0$ for $f=x^2y^3z^4$. (b) For $\vec A=3x\hat i-4y\hat j+9z\hat k$ find div and curl. (c) Is $\vec F=2xy\,\hat i+(x^2+2z)\,\hat j+y^2\,\hat k$ conservative? (d) Check Stokes' theorem on the unit square in the $yz$-plane for $v_y=2xz+3y^2$, $v_z=4yz^2$.}
+\asked{You must work out divergences and curls by partial differentiation, decide whether a given force field is conservative, and check Stokes' theorem by calculating both of its sides.}
+\method{Write the curl formula first. Then fill in a table with one row for each component, so that each partial derivative stands alone.}
+\plain{A partial derivative such as $\partial(3zx)/\partial x$ means: differentiate with respect to $x$ and treat every other letter as an ordinary number. Here $3z$ is the ``number'' in front of $x$, so the answer is $3z$. If the letter does not appear at all, as in $\partial(2yz)/\partial x$, the answer is 0. That is the only calculus this question needs.}
+\step{\textbf{(a) First field.} Read off the components: $A_x=xy$, $A_y=2yz$, $A_z=3zx$. The curl has three components. Each one is (first derivative) minus (second derivative):
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule Component & Formula & First derivative & Second derivative & First $-$ second\\\midrule
+$x$ & $\dpd{A_z}{y}-\dpd{A_y}{z}$ & $\dpd{(3zx)}{y}=0$ & $\dpd{(2yz)}{z}=2y$ & $0-2y=-2y$\\[12pt]
+$y$ & $\dpd{A_x}{z}-\dpd{A_z}{x}$ & $\dpd{(xy)}{z}=0$ & $\dpd{(3zx)}{x}=3z$ & $0-3z=-3z$\\[12pt]
+$z$ & $\dpd{A_y}{x}-\dpd{A_x}{y}$ & $\dpd{(2yz)}{x}=0$ & $\dpd{(xy)}{y}=x$ & $0-x=-x$\\\bottomrule\end{tabular}\end{center}
+So $\nabla\times\vec A=-2y\,\hat x-3z\,\hat y-x\,\hat z$.}
+\step{\textbf{(a) Divergence of that curl.} Differentiate each component with respect to its own variable:
+\calc{\pd{(-2y)}{x}&=0\w{there is no $x$ in $-2y$}\\\pd{(-3z)}{y}&=0\w{there is no $y$ in $-3z$}\\\pd{(-x)}{z}&=0\w{there is no $z$ in $-x$}.}
+The sum is $0+0+0=0$, so $\nabla\cdot(\nabla\times\vec A)=0$. \mk{2}}
+\step{\textbf{(a) Gradient of $f=x^2y^3z^4$.} The gradient is the vector made of the three partial derivatives. In each one, only one letter is allowed to change:
+\calc{\pd fx&=2x\,y^3z^4\\\pd fy&=3y^2\,x^2z^4\\\pd fz&=4z^3\,x^2y^3.}
+Call these three components $G_x$, $G_y$ and $G_z$.}
+\step{\textbf{(a) Curl of the gradient.} Use the same curl formula with $G$ in place of $A$:
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule Component & Formula & First derivative & Second derivative & First $-$ second\\\midrule
+$x$ & $\dpd{G_z}{y}-\dpd{G_y}{z}$ & $12x^2y^2z^3$ & $12x^2y^2z^3$ & $0$\\[12pt]
+$y$ & $\dpd{G_x}{z}-\dpd{G_z}{x}$ & $8xy^3z^3$ & $8xy^3z^3$ & $0$\\[12pt]
+$z$ & $\dpd{G_y}{x}-\dpd{G_x}{y}$ & $6xy^2z^4$ & $6xy^2z^4$ & $0$\\\bottomrule\end{tabular}\end{center}
+So $\nabla\times\nabla f=0$. The pairs are equal because it does not matter which letter you differentiate by first (``mixed partial derivatives are equal''). \mk{1}}
+\step{\textbf{(b) Divergence} of $\vec A=3x\hat i-4y\hat j+9z\hat k$:
+\calc{\pd{(3x)}{x}&=3\\\pd{(-4y)}{y}&=-4\\\pd{(9z)}{z}&=9.}
+Add them: $\nabla\cdot\vec A=3-4+9=8$.}
+\step{\textbf{(b) Curl.} The curl uses only ``cross'' derivatives, such as $\partial A_z/\partial y$. Here $A_x$ contains only $x$, $A_y$ only $y$ and $A_z$ only $z$. So every cross derivative is 0, and $\nabla\times\vec A=0$.}
+\step{\textbf{(c) Is $\vec F$ conservative?} A force field is conservative if its curl is zero everywhere. The components are $F_x=2xy$, $F_y=x^2+2z$, $F_z=y^2$:
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule Component & Formula & First derivative & Second derivative & First $-$ second\\\midrule
+$x$ & $\dpd{F_z}{y}-\dpd{F_y}{z}$ & $\dpd{(y^2)}{y}=2y$ & $\dpd{(x^2+2z)}{z}=2$ & $2y-2$\\[12pt]
+$y$ & $\dpd{F_x}{z}-\dpd{F_z}{x}$ & $\dpd{(2xy)}{z}=0$ & $\dpd{(y^2)}{x}=0$ & $0$\\[12pt]
+$z$ & $\dpd{F_y}{x}-\dpd{F_x}{y}$ & $\dpd{(x^2+2z)}{x}=2x$ & $\dpd{(2xy)}{y}=2x$ & $0$\\\bottomrule\end{tabular}\end{center}
+So $\nabla\times\vec F=(2y-2)\hat i$. This is not zero everywhere, so $\vec F$ is \textbf{not conservative} as printed. (If the $\hat j$ part were $x^2+2yz$, the second derivative in the first row would be $2y$. Then the curl would be zero and $\vec F$ would be conservative. It may be a misprint.) \mk{1}}
+\step{\textbf{(d) Surface side of Stokes' theorem.} The square lies in the plane $x=0$, and its normal points along $\hat i$. So only the $x$-component of the curl matters:
+\calc{(\nabla\times\vec v)_x&=\pd{v_z}{y}-\pd{v_y}{z}\\
+\pd{(4yz^2)}{y}&=4z^2\\
+\pd{(2xz+3y^2)}{z}&=2x\\
+(\nabla\times\vec v)_x&=4z^2-2x=4z^2\w{because $x=0$}.}
+Now add this up over the square, first along $y$ and then along $z$:
+\calc{\int_0^1\!\int_0^14z^2\,dy\,dz&=\int_0^14z^2\,dz\w{the $y$ integral gives 1}\\&=\left[\frac{4z^3}{3}\right]_0^1\\&=\frac43.}}
+\step{\textbf{(d) Line side.} Go round the four edges in the order shown in the figure. On the square $x=0$, so $v_y=3y^2$ and $v_z=4yz^2$.
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule Edge & What is fixed & Integral & Value\\\midrule
+(1) & $z=0$, $y$ from 0 to 1 & $\int_0^13y^2\,dy$ & $1$\\[4pt]
+(2) & $y=1$, $z$ from 0 to 1 & $\int_0^14z^2\,dz$ & $\frac43$\\[4pt]
+(3) & $z=1$, $y$ from 1 back to 0 & $\int_1^03y^2\,dy$ & $-1$\\[4pt]
+(4) & $y=0$, $z$ from 1 back to 0 & $\int_1^00\,dz$ & $0$\\\bottomrule\end{tabular}\end{center}
+The sum is
+\[1+\frac43-1+0=\frac43.\]
+Both sides equal $\frac43$, so Stokes' theorem checks. \mk{2}}
+\ans{(a) both zero; (b) div $=8$, curl $=0$; (c) not conservative; (d) both sides $=4/3$.}
+\begin{traps}
+Going round the square the wrong way & gives $-4/3$; use the right-hand rule with the normal
+\end{traps}
+\begin{center}\figStokesSquare\end{center}\tip{In part (d) write the four edges as (1), (2), (3), (4) as in the figure. Edge (1): $\int_0^13y^2dy=1$. Edge (2), at $y=1$: $\int_0^14z^2dz=\frac43$. Edge (3) goes backwards: $-1$. Edge (4), at $y=0$: $0$.}
+\end{sq}

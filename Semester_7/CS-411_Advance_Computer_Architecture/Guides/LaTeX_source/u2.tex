@@ -1,0 +1,198 @@
+\section{Unit 2: Pipelining}
+\subsection{The idea and the formulas}
+\idea{Cut the work into stages. A new instruction starts in every cycle, before the older ones are finished.}
+\life{Washing, drying, folding. While load 1 dries, load 2 is washed. One load does not get faster, but more loads are finished per hour.}
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\foreach\i/\n in{0/I1,1/I2,2/I3,3/I4}{\node at(-0.8,-\i*0.62){\n};\foreach\s[count=\k from 0]in{IF,ID,EX,MEM,WB}{\node[draw,thick,fill=cblight,minimum width=11mm,minimum height=5.6mm,inner sep=0]at({(\i+\k)*1.12},-\i*0.62){\s};}}
+\foreach\c in{1,...,8}{\node at({(\c-1)*1.12},0.55){\c};}\node at(-0.8,0.55){cycle};
+\end{tikzpicture}}{Five stages of MIPS: fetch, decode and read registers, execute, memory, write back}
+$k$ = stages, $n$ = instructions, $\tau$ = cycle time.
+\keyf{\tau=\max(\text{stage time})+\text{latch delay}\qquad T_k=(k+n-1)\,\tau\qquad S=\frac{n\,k}{k+n-1}\to k}
+\keyf{\text{efficiency}=\frac Sk\qquad\text{throughput}=\frac n{T_k}\qquad\text{speedup with stalls}=\frac{k}{1+\text{stalls per instruction}}}
+(The formula $S=nk/(k+n-1)$ is for equal stages.)
+\begin{wex}{100 instructions, 5 stages of 2 ns}
+Without pipeline: $100\cdot10=1000$ ns.\par With pipeline: $(5+99)\cdot2=208$ ns.\par $S=1000/208=4.81$. Efficiency $4.81/5=96\%$.
+\end{wex}
+
+\subsection{The MIPS data path}
+\cfig{\begin{tikzpicture}[font=\footnotesize,b/.style={bx,minimum height=11mm,inner sep=3pt},r/.style={draw,fill=gray!35,minimum width=2.2mm,minimum height=30mm,inner sep=0}]
+\node[b](pc)at(0,0){PC};\node[b](im)at(1.7,0){Instr.\\memory};\node[r](r1)at(3.1,0){};\node[b](rf)at(4.6,0.5){Register\\file};\node[b,minimum height=6mm](se)at(4.6,-1.1){Sign extend};\node[r](r2)at(6.3,0){};
+\node[b](alu)at(8,0.2){ALU};\node[r](r3)at(9.5,0){};\node[b](dm)at(11,0){Data\\memory};\node[r](r4)at(12.5,0){};\node[b](mx)at(13.7,0){MUX};
+\draw[->,thick](pc)--(im);\draw[->,thick](im)--(r1);\draw[->,thick](r1.east|-rf)--(rf);\draw[->,thick](r1.east|-se)--(se);\draw[->,thick](rf)--(r2.west|-rf);\draw[->,thick](se)--(r2.west|-se);\draw[->,thick](r2.east|-alu)--(alu);\draw[->,thick](alu)--(r3.west|-alu);\draw[->,thick](r3)--(dm);\draw[->,thick](dm)--(r4);\draw[->,thick](r4)--(mx);
+\draw[->,thick](mx.north)--++(0,1.3)-|(rf.north);\node at(9,2.15){write back};
+\foreach\x/\t in{3.1/IF-ID,6.3/ID-EX,9.5/EX-MEM,12.5/MEM-WB}\node[font=\scriptsize]at(\x,-1.75){\t};
+\end{tikzpicture}}{Data path with the four pipeline registers (grey). They carry the values and control signals of each instruction}
+
+\subsection{Hazards}
+A \textbf{hazard} stops the next instruction from starting on time.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Hazard} & \textbf{Cause} & \textbf{Hardware cure} & \textbf{Software cure}\\\midrule
+Structural & two instructions need the same unit & separate instruction and data cache; more units; pipelined units & other order\\
+Data & an instruction needs a result that is not ready & forwarding (bypass); stall; dynamic scheduling, renaming & other order; \cc{nop}\\
+Control & a branch: which instruction is next? & flush; prediction; branch target buffer & delay slot; loop unrolling\\\bottomrule
+\end{tabularx}}
+
+\needspace{9\baselineskip}
+\textbf{Data hazards} between an earlier instruction $i$ and a later $j$:
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}X>{\raggedright\arraybackslash}p{5.3cm}@{}}\toprule
+\textbf{Name} & \textbf{Danger} & \textbf{Kind}\\\midrule
+RAW, read after write & $j$ reads before $i$ has written & true dependence: real\\
+WAR, write after read & $j$ writes before $i$ has read & anti-dependence: only the \emph{name}; renaming removes it\\
+WAW, write after write & $j$ writes before $i$ writes & output dependence: only the name\\\bottomrule
+\end{tabularx}}
+
+In the simple 5-stage pipeline only RAW occurs, because all write in stage 5 and read in stage 2.
+\begin{wex}{forwarding and the load-use stall}
+\cc{lw \$1, 0(\$2)} then \cc{add \$3, \$1, \$4}. The load has its value at the end of cycle 4 (MEM). The add needs it at the start of cycle 4 (EX). Forwarding cannot go back in time, so \textbf{one stall} stays.
+\begin{center}\small\begin{tabular}{lccccccc}\toprule&1&2&3&4&5&6&7\\\midrule lw&IF&ID&EX&MEM&WB\\add&&IF&ID&\textcolor{trapred}{stall}&EX&MEM&WB\\\bottomrule\end{tabular}\end{center}
+For \cc{add} followed by \cc{sub} forwarding is enough: no stall.
+\end{wex}
+
+\subsection{Branches and prediction}
+Simple ways: \emph{flush} (wait), \emph{predict not taken}, \emph{predict taken}, \emph{delayed branch} (the instruction after the branch is always executed; the compiler fills this slot).\par
+\textbf{1-bit predictor:} do what happened last time. \textbf{2-bit predictor:} change the prediction only after \emph{two} mistakes in a row.
+\cfig{\begin{tikzpicture}[font=\footnotesize,s/.style={draw,thick,ellipse,align=center,fill=cblight,inner sep=2pt,minimum width=24mm}]
+\node[s](a)at(0,0){11\\strongly taken};\node[s](b)at(4.2,0){10\\weakly taken};\node[s,fill=ideaorange!12](c)at(8.4,0){01\\weakly not};\node[s,fill=ideaorange!12](d)at(12.6,0){00\\strongly not};
+\draw[->,thick](a)to[bend left=20]node[above]{N}(b);\draw[->,thick](b)to[bend left=20]node[above]{N}(c);\draw[->,thick](c)to[bend left=20]node[above]{N}(d);
+\draw[->,thick](b)to[bend left=20]node[below]{T}(a);\draw[->,thick](c)to[bend left=20]node[below]{T}(b);\draw[->,thick](d)to[bend left=20]node[below]{T}(c);
+\draw[->,thick](a)edge[loop above]node{T}(a);\draw[->,thick](d)edge[loop above]node{N}(d);
+\end{tikzpicture}}{2-bit predictor. T = branch was taken, N = not taken}
+\begin{wex}{a loop of 10 passes, entered 3 times}
+The branch goes T nine times, then N. Start: ``strongly taken'' (1-bit: taken).\par
+1-bit: wrong at each end, and wrong at the start of the second and third run: $3+2=5$ mistakes in 30.\par
+2-bit: wrong only at the ends: 3 mistakes in 30.
+\end{wex}
+\textbf{Correlating} predictors also use the last few \emph{other} branches. \textbf{Tournament} predictors choose between a local and a global one. \textbf{Tagged} (TAGE) predictors use several history lengths. This order is also the order of quality.\par
+A \textbf{branch target buffer (BTB)} is a small cache: address of the branch $\to$ target address. So the next fetch goes to the right place already in the IF stage.
+
+\subsection{Exceptions}
+Overflow, unknown instruction, page fault, interrupt from a device. The problem in a pipeline: five instructions are open, and a \emph{later} instruction can cause its exception \emph{earlier}.\par
+\textbf{Precise exception:} all instructions before the guilty one are finished, and none after it has changed anything. Steps:
+\begin{enumerate}
+\item Put a trap into the next fetch.
+\item Turn off all writes of the guilty instruction and of those after it.
+\item Save the PC (with a delayed branch: also the PC of the slot), run the handler, and start again.
+\end{enumerate}
+To keep the order right, each instruction carries a status of its exceptions, which is checked only in WB.
+
+\subsection{Arithmetic pipelines and collisions}
+A floating-point adder is a natural pipeline: (1) compare exponents, (2) shift the smaller number, (3) add, (4) normalise and round. A multiplier adds partial products with carry-save adders in stages.\par
+If a pipeline uses a stage twice (non-linear pipeline), two jobs may \textbf{collide}. Method:
+\begin{enumerate}
+\item \textbf{Reservation table:} which stage is busy in which cycle.
+\item \textbf{Forbidden latencies:} distances between two marks in the same row.
+\item \textbf{Collision vector} $C=(C_m\dots C_1)$: $C_i=1$ if $i$ is forbidden.
+\item \textbf{State diagram:} shift right by the latency, OR with the first vector.
+\item The best repeating sequence gives the \textbf{minimal average latency} (MAL).
+\end{enumerate}
+\begin{wex}{collision vector}
+\begin{center}\begin{tabular}{c|cccccc}&0&1&2&3&4&5\\\midrule$S_1$&X&&&&&X\\$S_2$&&X&&X&&\\$S_3$&&&X&&X&\end{tabular}\end{center}
+Distances: row 1: 5. Row 2: 2. Row 3: 2. Forbidden: \{2, 5\}. $C=10010$ (from $C_5$ to $C_1$).\par
+From state 10010 the latencies 1, 3, 4 and 6 are allowed. Latency 3: shift 10010 by 3 $\to$ 00010, OR 10010 $\to$ 10010, the same state. So a new job may start every 3 cycles for ever.\par
+Latency 1 leads to 01001 OR 10010 = 11011; from there only 3 or 6. So no better average exists: MAL = 3.
+\end{wex}
+
+\subsection{Compiler techniques}
+\textbf{Rescheduling} moves an independent instruction into a stall. \textbf{Loop unrolling} copies the body several times: fewer branches, and more instructions to choose from. Costs: longer code, more registers.\par
+\textbf{Software pipelining} mixes parts of different passes in one new loop body. \textbf{Loop fusion} joins two loops over the same data (better locality). \textbf{Trace scheduling} optimises the most likely path.\par
+Latencies that the book of Hennessy and Patterson uses:
+\begin{center}\small\begin{tabular}{llc}\toprule Producer&User&Cycles between them\\\midrule FP ALU operation&other FP ALU operation&3\\FP ALU operation&store double&2\\load double&FP ALU operation&1\\load double&store double&0\\integer ALU&branch&1\\\bottomrule\end{tabular}\end{center}
+\traps{Using the sum of the stages as pipeline cycle & it is the \emph{longest} stage plus the latch\\
+``Forwarding removes all stalls'' & not after a load\\
+Calling WAR a real dependence & only the register name is shared\\
+Forgetting to change the offsets when unrolling & each copy needs $-8$, $-16$, \dots\\}
+
+\solved{2}
+\begin{pyq}{Cycle time of a pipeline}{NIT Hamirpur, CSD-411 End-sem 2019, Q2}{5 marks}
+\question{A pipeline has 4 phases of 60, 50, 90 and 80 ns. The latch delay is 10 ns. Calculate (a) the pipeline cycle time, (b) the non-pipeline execution time.}
+\step{(a) $\tau=\max(60,50,90,80)+10=100$ ns.}
+\step{(b) Without pipeline there are no latches: $60+50+90+80=280$ ns.}
+\step{Speedup for many instructions: $280/100=2.8$, less than 4, because the stages are not equal and the latch costs time. 1000 instructions: $(4+999)\cdot100=100\,300$ ns against $280\,000$ ns, so 2.79.}
+\answer{100 ns and 280 ns.}
+\end{pyq}
+
+\begin{pyq}{Speedup of two other pipelines}{NIT Hamirpur, CS-613 (M.Tech) 2019, Q4, and Dec 2022, Q7}{5 marks each}
+\question{(i) A processor without pipeline: 2.5 GHz, 4 cycles per instruction. With five stages: 2 GHz, no stalls. Speedup? (ii) $N$ add instructions: speedup of a pipelined against a multi-cycle implementation, as a function of $N$.}
+\step{(i) Old: $4/2.5=1.6$ ns per instruction. New: $1/2=0.5$ ns. Speedup $1.6/0.5=3.2$.}
+\step{(ii) In the multi-cycle MIPS an add needs 4 cycles (IF, ID, EX, WB), because it skips MEM. Total $4N$.}
+\step{Pipeline with five stages: $5+(N-1)=N+4$ cycles.}
+\answer{(i) 3.2. (ii) $S=\dfrac{4N}{N+4}$, which goes to 4 for large $N$. (If you count 5 cycles for the add, $S=5N/(N+4)$. Write your assumption.)}
+\end{pyq}
+
+\begin{pyq}{Very many stages, and stalls}{NIT Hamirpur, CS-613 (M.Tech) Dec 2022, Q5}{5 marks}
+\question{No pipeline: cycle time 10 ns, average CPI 1.4. (a) Each added stage costs 20 ps of register delay. What is the best speedup? (b) The pipeline stalls 20\% of the time for 1 cycle and 5\% of the time for 2 cycles. New CPI? Speedup?}
+\step{(a) With $k$ stages the cycle is $10/k+0.02$ ns. For $k\to\infty$ it goes to 0.02 ns.}
+With the same CPI: $S=10/0.02=500$. (With CPI 1 in the pipeline: $14/0.02=700$.)
+\step{(b) Extra cycles: $0.2\cdot1+0.05\cdot2=0.3$. New CPI $1.4+0.3=1.7$.}
+\step{$S=\dfrac{10\cdot1.4}{0.02\cdot1.7}=\dfrac{14}{0.034}=412$.}
+\answer{500 and 412 (with CPI 1: 700 and $14/0.026=538$). The note of the paper allows both.}
+\end{pyq}
+
+\begin{pyq}{Hazards and their remedies}{NIT Hamirpur, CSD-411 End-sem 2019, Q9; CS-613 (M.Tech) 2019, Q9, and Nov 2023, Q3 and Q8}{5 marks each}\label{q:haz}
+\question{What are the different pipeline hazards? Write their categories and the software and hardware remedial action.}
+\step{Define hazard. Name the three categories and write the first table of the section on hazards.}
+\step{One example with code for each:}
+Structural: one memory for instructions and data; \cc{lw} in MEM and another instruction in IF.\par
+Data: \cc{add \$1,\$2,\$3} then \cc{sub \$4,\$1,\$5}: RAW on \$1. Forward from EX/MEM to the ALU.\par
+Control: \cc{beq \$1,\$2,L}: the next fetch is not known until the comparison is done.
+\step{Add the three kinds RAW, WAR, WAW, and the load-use case where one stall stays.}
+\step{Effect: $CPI=1+$ stalls per instruction. Example: 20\% branches with 2 lost cycles: $CPI=1.4$.}
+\end{pyq}
+
+\begin{pyq}{The data path and the jump}{NIT Hamirpur, CSD-411 End-sem 2019, Q6; CS-613 (M.Tech) 2019, Q6; Nov 2023, Q6}{5 marks}\label{q:jump}
+\question{Write and explain the data path of the MIPS architecture. How is a jump instruction executed within the pipeline stages?}
+\step{Draw the data path of this unit and say one sentence for each stage: IF reads the instruction and adds 4 to the PC; ID reads two registers, extends the sign, makes the control signals; EX calculates or compares; MEM loads or stores; WB writes the register.}
+\step{Jump \cc{j target}: IF fetches it, $PC\leftarrow PC+4$.}
+\step{ID: opcode 2 is seen. The target is: upper 4 bits of $PC+4$, then the 26 address bits, then 00.}
+\keyf{PC=(PC+4)_{31..28}\ \|\ address\ \|\ 00}
+\step{The MUX before the PC takes this target. The instruction that was fetched behind the jump is wrong: it is changed to \cc{nop} (flush of IF/ID). Loss: one cycle. With a delay slot nothing is lost.}
+\step{EX, MEM, WB: nothing to do; RegWrite and MemWrite are 0. \cc{jal} also writes the return address into \$31.}
+\end{pyq}
+
+\begin{pyq}{Branch target buffer}{NIT Hamirpur, CSD-411 End-sem Dec 2014, Q4 (the same in the supplementary, Q4)}{10 marks}\label{q:btb}
+\question{A deeply pipelined processor has a BTB for conditional branches only. Misprediction penalty 4 cycles, buffer miss penalty 3 cycles, 90\% hit rate, 90\% accuracy, 15\% branch frequency. How much faster is it than a processor with a fixed branch penalty of 2 cycles? Base CPI 1.}
+\step{Hit but wrong: $0.9\cdot0.1\cdot4=0.36$ cycles.}
+\step{Miss: $0.1\cdot3=0.30$ cycles. Hit and right: 0.}
+\step{Per branch 0.66. Per instruction $0.15\cdot0.66=0.099$. $CPI=1.099$.}
+\step{Fixed penalty: $CPI=1+0.15\cdot2=1.30$.}
+\answer{$1.30/1.099=1.18$. The processor with the buffer is 18\% faster.}
+Similar: Trichy, Nov 2024, Q3(a): prediction accuracy 90\%, hit rate 90\%, penalty 2 for both mistakes: $0.9\cdot0.1\cdot2+0.1\cdot2=0.38$ cycles per branch (taking all branches that miss the buffer as taken).
+\end{pyq}
+
+\begin{pyq}{Unroll, reschedule, VLIW}{NIT Hamirpur, CSD-411 End-sem Dec 2014, Q1; supplementary Dec 2014, Q1 (5 times, 3-way VLIW); CSE-471 supplementary Dec 2014, Q6 (8 times, 3-way)}{10 marks}\label{q:unroll}
+\question{The loop \cc{x[i] = x[i] + s} is: LD F0,0(R1); DADDUI R1,R1,\#-8; ADD.D F4,F0,F2; BNE R1,R2,Loop; S.D F4,8(R1) (delay slot). (a) Unroll it 4 times. (b) Reschedule without stall. (c) Give the schedule for a 4-way VLIW with 2 ALUs and 2 load/store units.}
+\step{(a) Four copies with new registers. Only one DADDUI and one BNE stay.}
+\begin{code}[language={}]{unrolled 4 times, not yet scheduled}
+Loop: L.D F0,0(R1)     ADD.D F4,F0,F2     S.D F4,0(R1)
+      L.D F6,-8(R1)    ADD.D F8,F6,F2     S.D F8,-8(R1)
+      L.D F10,-16(R1)  ADD.D F12,F10,F2   S.D F12,-16(R1)
+      L.D F14,-24(R1)  ADD.D F16,F14,F2   S.D F16,-24(R1)
+      DADDUI R1,R1,#-32
+      BNE R1,R2,Loop
+\end{code}
+\step{(b) First all loads, then all additions, then the stores. The stores after the DADDUI get $+32$.}
+\begin{code}[language={}]{no stall: 14 instructions in 14 cycles, 3.5 cycles per element}
+Loop: L.D F0,0(R1)
+      L.D F6,-8(R1)
+      L.D F10,-16(R1)
+      L.D F14,-24(R1)
+      ADD.D F4,F0,F2
+      ADD.D F8,F6,F2
+      ADD.D F12,F10,F2
+      ADD.D F16,F14,F2
+      S.D F4,0(R1)
+      S.D F8,-8(R1)
+      DADDUI R1,R1,#-32
+      S.D F12,16(R1)        ; 16-32 = -16
+      BNE R1,R2,Loop
+      S.D F16,8(R1)         ; delay slot: 8-32 = -24
+\end{code}
+\step{(c) A load needs 1 cycle distance to its ADD.D, an ADD.D needs 2 to its store (table of latencies).}
+\begin{center}\footnotesize\begin{tabular}{cllll}\toprule Cycle&Load/store 1&Load/store 2&ALU 1&ALU 2\\\midrule
+1&L.D F0,0(R1)&L.D F6,-8(R1)&&\\2&L.D F10,-16(R1)&L.D F14,-24(R1)&DADDUI R1,R1,\#-32&\\3&&&ADD.D F4,F0,F2&ADD.D F8,F6,F2\\4&&&ADD.D F12,F10,F2&ADD.D F16,F14,F2\\5&&&&\\6&S.D F4,32(R1)&S.D F8,24(R1)&BNE R1,R2,Loop&\\7&S.D F12,16(R1)&S.D F16,8(R1)&&\\\bottomrule\end{tabular}\end{center}
+(Reading comes before writing in one cycle, so the loads of cycle 2 still use the old R1. Cycle 7 is the delay slot.)
+\answer{7 cycles for 4 elements: 1.75 per element. 14 operations in 28 places: 50\% used. The original loop needs 6 cycles per element, so VLIW is 3.4 times faster.}
+\textbf{The other two papers} have only \emph{one} load/store unit. Each element needs one load and one store, so at least 2 cycles per element. 5 times: loads in cycles 1--5, ADD.D in 3--7, stores in 6--10: 10 cycles. 8 times: loads 1--8, ADD.D 3--10, stores 9--16: 16 cycles.
+\end{pyq}

@@ -1,0 +1,18 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\node[bx,inner sep=3pt,fill=ansgreen!18,draw=ansgreen] (c) at (5,0){Criminal(West)};
+\node[bx,inner sep=3pt] (a) at (0,-1.4){American(West)};
+\node[bx,inner sep=3pt] (we) at (3.3,-1.4){Weapon(M)};
+\node[bx,inner sep=3pt] (se) at (7,-1.4){Sells(West, M, Nono)};
+\node[bx,inner sep=3pt] (h) at (11,-1.4){Hostile(Nono)};
+\node[bx,inner sep=3pt] (m) at (3.6,-2.8){Missile(M)};
+\node[bx,inner sep=3pt] (o) at (7.2,-2.8){Owns(Nono, M)};
+\node[bx,inner sep=3pt] (e) at (11,-2.8){Enemy(Nono, America)};
+\draw[->,thick] (a)--(c);
+\draw[->,thick] (we)--(c) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{R1};
+\draw[->,thick] (se)--(c);
+\draw[->,thick] (h)--(c);
+\draw[->,thick] (m)--(we) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{R3};
+\draw[->,thick] (m)--(se);
+\draw[->,thick] (o)--(se) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{R2};
+\draw[->,thick] (e)--(h) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{R4};
+\end{tikzpicture}}{The proof tree. Facts are at the bottom and at the left.}

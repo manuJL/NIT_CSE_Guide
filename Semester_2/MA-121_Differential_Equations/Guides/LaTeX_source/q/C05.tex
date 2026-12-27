@@ -1,0 +1,35 @@
+\begin{pyq}{C05}{Clairaut's equation: general and singular solution}{End 2025 Q1(b), 2.5 marks}
+\question{Find the general and singular solution of $y=xp+\dfrac ap$.}
+
+\what{the line family and its envelope.}
+
+\method{Clairaut with $f(p)=a/p$ $\to$ $p\to c$ $\to$ differentiate in $c$, eliminate.}
+
+\step{Recognise $y=px+f(p)$ with $f(p)=a/p$. General solution: $y=cx+\dfrac ac$. \mk{1 mark}}
+
+\step{Differentiate with respect to $c$: $0=x-\dfrac a{c^2}$, so $c^2=\dfrac ax$.}
+
+\step{Rather than taking square roots (and losing a $\pm$), multiply the general solution by $c$: $cy=c^2x+a$. Put $c^2=a/x$: $cy=a+a=2a$, so $c=\dfrac{2a}y$.}
+
+\step{Use $c^2=a/x$ again: $\dfrac{4a^2}{y^2}=\dfrac ax$, that is
+\[y^2=4ax .\]\mk{1.5 marks}}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=6.5cm,height=5cm,xmin=0,xmax=4,ymin=-4.2,ymax=4.2,xlabel=$x$,ylabel=$y$,xtick=\empty,ytick=\empty]
+\foreach \c in {-2,-1,-0.6,0.6,1,2}{\addplot[domain=0:4,gray,thin]{\c*x+1/\c};}
+\addplot[main,very thick,domain=0:4,samples=60]{2*sqrt(x)};
+\addplot[main,very thick,domain=0:4,samples=60]{-2*sqrt(x)};
+\end{axis}
+\end{tikzpicture}
+
+{\small With $a=1$: the lines $y=cx+1/c$ (grey) all touch the parabola $y^2=4x$ (teal).}
+\end{center}
+
+\ans{General solution $y=cx+\dfrac ac$; singular solution $y^2=4ax$.}
+\verify{the line $y=cx+a/c$ meets $y^2=4ax$ where $(cx+a/c)^2=4ax$, i.e.\ $(cx-a/c)^2=0$: a double root, so it touches. Correct.}
+\traps{
+Writing $c=\sqrt{a/x}$ and dropping the $\pm$ & You lose half the parabola; the squaring route in Step 3 avoids this.\\
+}
+\tip{this is the famous ``tangent to a parabola'' result $y=mx+a/m$ from coordinate geometry.}
+\end{pyq}

@@ -1,0 +1,259 @@
+\section{Unit 3: Knowledge, reasoning and planning}
+\subsection{What a good representation needs}
+\cmp{Property}{Meaning}{Example of failure}{
+Representational adequacy & can express all the knowledge that is needed & a table cannot say ``some robot is broken''\\
+Inferential adequacy & new knowledge can be derived & a picture cannot be used for proofs\\
+Inferential efficiency & hints help to find the useful conclusions & millions of useless theorems\\
+Acquisitional efficiency & new knowledge is easy to add & every change needs a programmer\\}
+\textbf{Procedural knowledge} says \emph{how}: a sorting function, the order of steps to start a robot. \textbf{Declarative knowledge} says \emph{what is true}: ``a robot has two arms''. Declarative knowledge is easy to change and can be used in many ways; procedural knowledge is fast.\par
+\textbf{Kinds of knowledge:} objects, events, how to do things (performance), and knowledge about knowledge (\emph{meta-knowledge}: ``I know that I do not know the way'').
+
+\subsection{Propositional logic}
+A proposition is true or false. Connectives: $\lnot$ (not), $\land$ (and), $\lor$ (or), $\to$ (if \dots then), $\leftrightarrow$ (if and only if).
+\keyf{p\to q\ \equiv\ \lnot p\lor q\ \equiv\ \lnot q\to\lnot p\ \text{(contrapositive)}}
+\textbf{Valid} (tautology): always true. \textbf{Satisfiable:} true for at least one assignment. \textbf{Unsatisfiable:} never true. A knowledge base \emph{entails} $\alpha$ ($KB\models\alpha$) if $\alpha$ is true whenever $KB$ is true; the same as: $KB\land\lnot\alpha$ is unsatisfiable. All proofs by resolution use this.
+\cmp{Rule}{From}{Follows}{
+Modus ponens & $p\to q$ and $p$ & $q$\\
+Modus tollens & $p\to q$ and $\lnot q$ & $\lnot p$\\
+Resolution & $p\lor q$ and $\lnot p\lor r$ & $q\lor r$\\}
+\watch{From $p\to q$ and $q$ nothing follows about $p$. ``If it rains the road is wet. The road is wet.'' Perhaps somebody washed a car.}
+
+\subsection{Predicate logic (first-order logic)}
+Now sentences have objects, predicates and quantifiers. \textbf{Two patterns} solve most translations:
+\keyf{\text{All A are B: }\forall x\,(A(x)\to B(x))\qquad\text{Some A is B: }\exists x\,(A(x)\land B(x))}
+\begin{wex}[sentences from NIT Patna and Silchar]{sentences into logic}
+All Romans were either loyal to Caesar or hated him: $\forall x\,(Roman(x)\to loyal(x,Caesar)\lor hate(x,Caesar))$\par
+Not all students like both AI and Compiler: $\lnot\forall x\,(student(x)\to likes(x,AI)\land likes(x,Compiler))$\par
+Every student except George smiles: $\forall x\,(student(x)\land x\ne George\to smiles(x))$\par
+There is no apple which is tasty: $\lnot\exists x\,(apple(x)\land tasty(x))$\par
+Male and female are disjoint: $\forall x\,(male(x)\to\lnot female(x))$
+\end{wex}
+
+\subsection{Clause form}
+A \textbf{clause} is an OR of simple statements. Resolution needs all knowledge as clauses.
+\begin{enumerate}
+\item Remove $\to$: $a\to b$ becomes $\lnot a\lor b$.
+\item Move $\lnot$ inward: $\lnot\forall x\,P=\exists x\,\lnot P$; $\lnot(a\land b)=\lnot a\lor\lnot b$.
+\item Give each quantifier its own variable name.
+\item Move the quantifiers to the left, in the same order.
+\item Remove $\exists$ with \textbf{Skolem} names: $\exists y\,P(y)$ becomes $P(c)$; $\forall x\,\exists y\,mother(y,x)$ becomes $mother(m(x),x)$, because $y$ depends on $x$.
+\item Drop the $\forall$ signs (all variables now mean ``for all'').
+\item Make an AND of ORs: $(a\land b)\lor c=(a\lor c)\land(b\lor c)$.
+\item Each part of the AND is one clause.
+\item Give each clause its own variables.
+\end{enumerate}
+\F{clauseflow}
+\textbf{Unification} finds a substitution that makes two statements equal. $likes(John,x)$ and $likes(y,apple)$: $\{y/John,\ x/apple\}$. $p(x)$ and $p(f(x))$ cannot be unified (\emph{occurs check}).
+\begin{algo}{proof by resolution}
+write all knowledge as clauses
+add the NEGATION of the sentence that you want to prove, also as clauses
+repeat
+    take two clauses with L and not-L, unify them
+    write the resolvent: all the rest, with the substitution
+until the empty clause appears (proved)   or   nothing new comes (not provable)
+\end{algo}
+\textbf{Strategies:} \emph{unit resolution} (one clause has only one literal), \emph{input resolution} (one clause is from the given ones), \emph{linear resolution} (one clause is the last result), \emph{set of support} (one clause comes from the goal).
+
+\subsection{Rules: forward and backward chaining}
+\cmp{Point}{Forward chaining}{Backward chaining}{
+Starts with & facts & the goal\\
+Fires a rule if & its IF part is true & its THEN part is the goal; then the IF parts are new goals\\
+Good for & watching, planning, ``what follows?'' & diagnosis, ``is it true?''\\
+Search & breadth first, often & depth first (Prolog)\\}
+\textbf{Matching:} which rules fit the present state? \emph{Simple} matching compares constants. \emph{With variables} we need unification; the \textbf{RETE} network saves partial matches. \emph{Complex} matching: the condition is not in the state but can be calculated. \emph{Approximate} matching: the condition fits only roughly (``the patient has a high fever'': 39.4\,$^\circ$C?).
+
+\textbf{Prolog} is a language of Horn clauses (at most one positive literal) with backward chaining. \cc{grandpa(X,Z) :- father(X,Y), parent(Y,Z).} means: X is grandpa of Z \emph{if} \dots. Variables begin with a capital letter. \cc{[H|T]} is a list with head H and tail T. \cc{\bs+ p} is true if p cannot be proved (\emph{negation as failure}).
+\codefile[lists.pl: the two Prolog programs asked in Dec 2014]{prog/lists.pl}
+{\small We checked them with our own small Prolog interpreter: \cc{double([1,5,3,9,2],A)} gives \cc{A = [2,10,6,18,4]}, and \cc{find([the,man,closed,the,door,of,the,house],X)} gives \cc{X = [man,door,house]}, as the paper demands.}
+
+\subsection{Semantic networks, frames, scripts, conceptual dependency}
+\F{semnet}
+\textbf{Semantic network:} nodes are things, arrows are relations. \cc{isa} (class in class) and \cc{instance} (thing in class) carry \textbf{inheritance}: what is true for birds is true for Tweety, if nothing nearer says something else.\par
+\textbf{Partitioned network:} normal networks cannot say ``every''. So a part of the network is put into a box (a \emph{space}). A node \textsf{g} (general statement) has a \textsf{form} arrow to the box and a $\forall$ arrow to each variable that means ``every''.\par
+\textbf{Frame:} a record for a typical thing with \textbf{slots} and values, default values, and small programs: \emph{if-needed} (calculate when asked), \emph{if-added}. Frames are ``weak'' structures: they do not say \emph{which} relations must exist.\par
+\textbf{Conceptual dependency (CD)} is a ``strong'' structure: it gives fixed primitive acts and roles, so that sentences with the same meaning get the same picture, in every language.
+\begin{center}\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.6cm}l>{\raggedright\arraybackslash}p{4.6cm}@{}}\toprule\textbf{Act} & \textbf{Meaning} & \textbf{Words}\\\midrule ATRANS & transfer of possession & give, take, buy\\PTRANS & transfer of place & go, bring\\MTRANS & transfer of information & tell, read\\PROPEL & push with force & throw, push\\INGEST & take into the body & eat, drink\\MOVE, GRASP, SPEAK, ATTEND, EXPEL, MBUILD & others & kick, hold, say, look, cry, decide\\\bottomrule\end{tabular}\end{center}
+\textbf{Script:} the usual order of events in a known situation, such as a restaurant. Its parts are in \ref{q:cd}.
+
+\subsection{Temporal and spatial reasoning}
+\textbf{Time.} Treat time as points or as intervals. \textbf{Allen's intervals:} two intervals have exactly one of 13 relations: before, meets, overlaps, starts, during, finishes, their six inverses, and equals.
+\F{allen}
+\begin{wex}{reasoning with intervals}
+Lunch is \emph{before} the lab. The lab \emph{contains} the test (the test is \emph{during} the lab). So lunch is before the test.
+\end{wex}
+In logic, time is an extra argument: $At(robot,room1,t)$. The \textbf{frame problem}: how do we say that everything else stays the same when the robot moves?\par
+\textbf{Space.} Useful relations: left of, inside, touches, near. The system RCC-8 has 8 relations of regions: disconnected, touching from outside, overlapping, equal, inside (touching the border or not), and the two inverses. Example: the cup is inside the box, the box is in the car, so the cup is in the car.
+
+\subsection{Reasoning with probability}
+\idea{Rules are seldom certain. A probability says how strongly we believe something, and Bayes' theorem changes the belief when a new fact arrives.}
+\keyf{P(H\mid E)=\frac{P(E\mid H)\,P(H)}{P(E)}}
+$H$ = hypothesis, $E$ = evidence, $P(H)$ = prior (before), $P(H\mid E)$ = posterior (after). $P(E)$ is the sum of $P(E\mid H_i)P(H_i)$ over all hypotheses.
+\begin{wex}{a test for a rare disease}
+1\% of people are ill. The test finds 90\% of the ill, but says ``ill'' also for 5\% of the healthy.\par
+$P(+)=0.9\times0.01+0.05\times0.99=0.009+0.0495=0.0585$\par
+$P(\text{ill}\mid+)=0.009/0.0585=0.154$\par
+Only 15\%, because healthy people are so many.
+\end{wex}
+\textbf{Bayesian network:} a graph without cycles. Each node is a variable with a table $P(\text{node}\mid\text{parents})$. The joint probability is the product:
+\keyf{P(x_1,\dots,x_n)=\prod_i P(x_i\mid\text{parents}(x_i))}
+\textbf{Three patterns:} \emph{chain} $A\to B\to C$ and \emph{fork} $A\leftarrow B\to C$: $A$ and $C$ are independent \emph{if $B$ is known}. \emph{Collider} $A\to B\leftarrow C$: $A$ and $C$ are independent, but they \emph{become dependent} when $B$ is known (\emph{explaining away}).\par
+\textbf{Certainty factors} (MYCIN): numbers from $-1$ (surely false) to $+1$ (surely true). They are not probabilities, but easy to combine (see \ref{q:cf}).
+
+\subsection{Planning}
+\idea{Find a list of actions that leads from the start to the goal. The search uses the \emph{conditions and effects} of actions, not only whole states.}
+\textbf{STRIPS} describes an action by its precondition list (P), delete list (D) and add list (A).
+\begin{center}\footnotesize\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}\toprule\textbf{Action} & \textbf{P} & \textbf{D} & \textbf{A}\\\midrule STACK(x,y) & CLEAR(y), HOLDING(x) & CLEAR(y), HOLDING(x) & ARMEMPTY, ON(x,y)\\UNSTACK(x,y) & ON(x,y), CLEAR(x), ARMEMPTY & ON(x,y), ARMEMPTY & HOLDING(x), CLEAR(y)\\PICKUP(x) & CLEAR(x), ONTABLE(x), ARMEMPTY & ONTABLE(x), ARMEMPTY & HOLDING(x)\\PUTDOWN(x) & HOLDING(x) & HOLDING(x) & ONTABLE(x), ARMEMPTY\\\bottomrule\end{tabular}\end{center}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}X@{}}\toprule\textbf{Kind of planning} & \textbf{Idea}\\\midrule
+Forward state space & from the start, apply every action that is possible; many useless branches\\
+Backward state space & from the goal, only actions that add a part of the goal (\emph{regression})\\
+Totally ordered & the plan is one fixed list of steps\\
+Goal stack (linear) & solve one goal completely, then the next; can undo its own work\\
+Nonlinear, partially ordered & fix the order of two steps only if necessary (\emph{least commitment})\\
+Hierarchical (ABSTRIPS, HTN) & first a rough plan (``fly to Delhi''), then the details (``book a taxi'')\\\bottomrule\end{tabularx}\end{center}}
+\begin{wex}{the Sussman anomaly: why linear planning is not enough}
+\F{sussman}
+Goal: ON(A,B) and ON(B,C). First ON(A,B): put C away, put A on B. Now ON(B,C) needs B free: undo it. First ON(B,C): put B on C; then A is buried under C: undo again. A \emph{nonlinear} planner mixes the goals: C to the table; B on C; A on B.
+\end{wex}
+\textbf{A partially ordered plan} has steps, order arrows, and \emph{causal links} (step 1 makes $p$ for step 2). A \textbf{threat} is a step that destroys $p$ in between. Move it before step 1 (\emph{demotion}) or after step 2 (\emph{promotion}).
+\F{pop}
+\traps{$\exists x\,(A(x)\to B(x))$ & Use $\land$ with $\exists$. With $\to$ the sentence is true too easily.\\
+Goal not negated & Resolution shows a contradiction: add $\lnot$ goal.\\
+Skolem constant inside $\forall$ & It must be a function of the $\forall$ variables.\\
+$P(H\mid E)=P(E\mid H)$ & Two different things; the prior is missing.\\}
+
+\solved{3}
+\begin{pyq}{It is a pleasant day}{NIT Hamirpur, CSE-413(d) end-sem, Dec 2019, Q7(b)}{5 marks}\label{q:pleasant}
+\question{(1) If you go swimming you will get wet. (2) If it is raining and you are outside then you will get wet. (3) If it is warm and there is no rain then it is a pleasant day. (4) You are not wet. (5) You are outside. (6) It is a warm day. Show by resolution refutation: it is a pleasant day.}
+\step{\textbf{Clauses:} S = swim, W = wet, R = rain, O = outside, M = warm, P = pleasant.\par 1. $\lnot S\lor W$ \quad 2. $\lnot R\lor\lnot O\lor W$ \quad 3. $\lnot M\lor R\lor P$ \quad 4. $\lnot W$ \quad 5. $O$ \quad 6. $M$ \quad 7. $\lnot P$ (negated goal)}
+\step{7 with 3: 8. $\lnot M\lor R$. \qquad 8 with 6: 9. $R$.}
+\step{9 with 2: 10. $\lnot O\lor W$. \qquad 10 with 5: 11. $W$.}
+\step{11 with 4: the empty clause.}
+\answer{Contradiction, so P is true. Sentence 1 was not needed.}
+\end{pyq}
+\begin{pyq}{John carves some pumpkin}{NIT Hamirpur, CS-411 end-sem, Dec 2022, Q3(a); word for word NIT Trichy, end-sem, 12 Dec 2022, Q1(a)}{6 marks}\label{q:pumpkin}
+\question{1. Every child loves every candy. 2. Anyone who loves some candy is not a nutrition fanatic. 3. Anyone who eats any pumpkin is a nutrition fanatic. 4. Anyone who buys any pumpkin either carves it or eats it. 5. John buys a pumpkin. 6. Lifesavers is a candy. 7. (Conclusion) If John is a child, then John carves some pumpkin.}
+\step{\textbf{Logic:}\par 1. $\forall x\forall y\,(child(x)\land candy(y)\to loves(x,y))$\par 2. $\forall x\,(\exists y\,(candy(y)\land loves(x,y))\to\lnot fanatic(x))$\par 3. $\forall x\,(\exists y\,(pumpkin(y)\land eats(x,y))\to fanatic(x))$\par 4. $\forall x\forall y\,(pumpkin(y)\land buys(x,y)\to carves(x,y)\lor eats(x,y))$\par 5. $\exists x\,(pumpkin(x)\land buys(John,x))$ \qquad 6. $candy(L)$\par 7. $child(John)\to\exists x\,(pumpkin(x)\land carves(John,x))$}
+\step{\textbf{Clauses} ($p$ is a Skolem constant for ``a pumpkin''):\par C1 $\lnot child(x)\lor\lnot candy(y)\lor loves(x,y)$\par C2 $\lnot candy(y)\lor\lnot loves(x,y)\lor\lnot fanatic(x)$\par C3 $\lnot pumpkin(y)\lor\lnot eats(x,y)\lor fanatic(x)$\par C4 $\lnot pumpkin(y)\lor\lnot buys(x,y)\lor carves(x,y)\lor eats(x,y)$\par C5a $pumpkin(p)$ \quad C5b $buys(John,p)$ \quad C6 $candy(L)$\par Negated goal: G1 $child(John)$ \quad G2 $\lnot pumpkin(y)\lor\lnot carves(John,y)$}
+\step{G1, C1: $\lnot candy(y)\lor loves(John,y)$. \ With C6: $loves(John,L)$.}
+\step{With C2 and C6: \textbf{$\lnot fanatic(John)$}.}
+\step{C5a, C5b, C4: $carves(John,p)\lor eats(John,p)$. \ With G2 and C5a: $eats(John,p)$.}
+\step{With C3 and C5a: \textbf{$fanatic(John)$}. Contradiction: the empty clause.}
+\answer{Proved. Both parts of the negated goal are used: the child gives ``no fanatic'', and ``does not carve'' gives ``fanatic''.}
+\end{pyq}
+\begin{pyq}{John likes peanuts: what is missing?}{NIT Hamirpur, CSE-700 end-sem, May 2022, Q2; similar NIT Silchar, Dec 2019, Q6(a)}{10 marks}\label{q:peanut}
+\question{(a) What is clause form? Why is it useful? Depict the algorithm. (b) Convert: i. John likes all kinds of food. ii. Apples are food. iii. Chicken are food. iv. Anything anyone eats and isn't killed by is food. v. Bill eats peanuts. vi. Sue eats everything Bill eats. Prove that John likes peanuts. What is the problem in proving it? How can it be fixed?}
+\step{(a) An AND of clauses. Useful because one single rule (resolution) is then enough for all proofs. Diagram: the flow chart of this unit.}
+\step{(b) C1 $\lnot food(x)\lor likes(John,x)$ \quad C2 $food(apples)$ \quad C3 $food(chicken)$\par C4 $\lnot eats(x,y)\lor killedby(x,y)\lor food(y)$ \quad C5 $eats(Bill,peanuts)$\par C6 $\lnot eats(Bill,y)\lor eats(Sue,y)$ \quad G $\lnot likes(John,peanuts)$}
+\step{G, C1: $\lnot food(peanuts)$. \ With C4: $\lnot eats(x,peanuts)\lor killedby(x,peanuts)$. \ With C5: $killedby(Bill,peanuts)$.}
+\step{\textbf{Here we are stuck.} Nothing says that Bill was \emph{not} killed by the peanuts. (With Sue it is the same.)}
+\step{\textbf{Repair:} add ``Bill is still alive'' and ``who is killed is not alive'': C7 $alive(Bill)$, \ C8 $\lnot killedby(x,y)\lor\lnot alive(x)$. Then C8 gives $\lnot alive(Bill)$, and C7 gives the empty clause.}
+\answer{Without the extra fact it cannot be proved. The papers of Silchar and Patna add it: ``\dots\ eats peanuts and is still alive''.}
+\end{pyq}
+\begin{pyq}{West is a criminal}{NIT Patna, end-sem 2021, Q4, and end-sem 2022, Q7}{8 marks}
+\question{It is a crime for an American to sell weapons to hostile nations. The country Nono, an enemy of America, has some missiles, and all of its missiles were sold to it by Colonel West, who is American. Prove by forward and backward chaining that West is a criminal.}
+\step{\textbf{Rules:} R1 $American(x)\land Weapon(y)\land Sells(x,y,z)\land Hostile(z)\to Criminal(x)$\par R2 $Missile(x)\land Owns(Nono,x)\to Sells(West,x,Nono)$\par R3 $Missile(x)\to Weapon(x)$ \qquad R4 $Enemy(x,America)\to Hostile(x)$}
+\step{\textbf{Facts:} $American(West)$, $Missile(M)$, $Owns(Nono,M)$, $Enemy(Nono,America)$.}
+\step{\textbf{Forward:} round 1: R2 gives $Sells(West,M,Nono)$; R3 gives $Weapon(M)$; R4 gives $Hostile(Nono)$. Round 2: R1 gives $Criminal(West)$.}
+\F{west}
+\step{\textbf{Backward:} begin at the top of the same tree: to prove Criminal(West) we need four goals; prove each one from left to right until only facts remain.}
+\answer{The tree is the same. Forward builds it from the leaves, backward from the root.}
+\end{pyq}
+\begin{pyq}{Sentences in Prolog}{NIT Hamirpur, CS-411 end-sem, Dec 2022, Q1(a), (b)}{2 + 4 marks}
+\question{(a) Differentiate procedural and declarative knowledge. (b) Write in Prolog: $\forall x:\lnot tasty(x)\lor\lnot edible(x)\lor food(x)$; \ $\forall x: pigeon(x)\land sparrow(x)\to bird(x)$. How would you represent $\forall x: dog(x)\to\lnot tiger(x)$?}
+\step{The first formula is $tasty(x)\land edible(x)\to food(x)$.}
+\begin{code}{Prolog}
+food(X) :- tasty(X), edible(X).
+bird(X) :- pigeon(X), sparrow(X).
+\end{code}
+\step{The third formula has a \emph{negative} conclusion. A Prolog rule cannot have it. Two ways: \cc{not\_tiger(X) :- dog(X).}, or write nothing and use negation as failure: \cc{\bs+ tiger(rex)} is true because it cannot be proved.}
+\answer{Positive conclusions become rules. Negative ones need a new predicate or negation as failure.}
+\end{pyq}
+\begin{pyq}{Conflict resolution and matching}{NIT Hamirpur, CS-411 end-sem, Dec 2022, Q3(b); CSE-700, May 2022, Q3(a)}{4 marks; part of 10}\label{q:conf}
+\question{When does a conflict between rules arise? Discuss the strategies to resolve it. (May 2022: explain complex and approximate matching.)}
+\step{\textbf{When:} matching finds several rules that fit the present state (the \emph{conflict set}). Only one can fire.}
+\step{\textbf{By the rule:} the first in the list; the more special one (``bird and penguin'' before ``bird'').}
+\step{\textbf{By the objects:} the rule for the most important object. ELIZA answers to ``my mother'' before ``I''.}
+\step{\textbf{By the state:} try each rule and take the best result (heuristic). Also: the newest fact first (recency); never the same rule on the same data twice (refraction).}
+\step{\textbf{Matching:} complex: from ``car moves at 70'' and ``limit 50'' calculate ``too fast''. Approximate: a noisy word is compared with known words; the nearest one wins.}
+\answer{Rule order, special before general, importance, recency, refraction, best result.}
+\end{pyq}
+\begin{pyq}{Partitioned semantic networks}{NIT Hamirpur, CS-411 end-sem, Dec 2022, Q2(a); CSE-700, May 2022, Q1(b)}{5 marks}\label{q:psn}
+\question{Explain semantic networks and partitioned semantic networks. Draw: Every thief in the village has stolen from the house. (May 2022: John tells his students a lot of useful things; Marcus hated every Roman ruler.)}
+\F{thief}
+\step{Read it: g is a general statement. For \emph{every} t in the box (a thief of the village) there is a theft s with this t as thief and the house H as victim. H is outside the box, because it is \emph{the same} house for all.}
+\F{marcus}
+\step{Marcus is outside the box (one person); the ruler r is inside with $\forall$.}
+\step{``John tells \dots'': no ``every'' is needed. One node \textsf{tell} (instance of Telling) with agent John, receiver ``students of John'', object ``useful things'' (amount: many).}
+\answer{Rule: things that are the same for all stay outside; things that change with the $\forall$ variable go inside.}
+\end{pyq}
+\begin{pyq}{Intersection search}{NIT Hamirpur, CS-411 end-sem, Dec 2022, Q2(b); CSE-700, May 2022, Q3(c)}{part of 5 marks}\label{q:inter}
+\question{What is intersection search in semantic networks? Give an example. What are frames? Discuss the conflict when considering frames as sets and as instances.}
+\step{\textbf{Intersection search:} to find how two things are connected, send a signal out from both nodes along all arrows. Where the signals meet is the relation. Example (network of this unit): from \emph{Tweety} and \emph{Wing}: Tweety $\to$ Canary $\to$ Bird $\leftarrow$ Wing. Answer: a wing is a part of a bird, and Tweety is a bird.}
+\step{\textbf{Set or instance:} the frame \emph{Cricket team} can be seen as a \emph{set} (its members are players) and as an \emph{instance} (it is one member of the class of all teams).}
+\step{The conflict: ``11 members'' belongs to the team itself, but ``carries a bat'' belongs to each player. If players inherit everything, a player gets 11 members.}
+\step{\textbf{Solution:} separate slots. Values for the set itself are normal slots. Values for the members are marked with a star (*) and only these are inherited. The class of classes is called a \emph{metaclass}.}
+\answer{Two signals meet; and: a class has own slots and slots for its members.}
+\end{pyq}
+\begin{pyq}{Peter as a frame}{NIT Hamirpur, CS-411 end-sem, 1 Dec 2023, Q3; frames also 2019, Q7(a)}{5 marks; 3 marks}\label{q:frame}
+\question{Explain frame representation. Represent: Peter is an engineer by profession, his age is 25, he lives in the city London, and the country is England.}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule\multicolumn{3}{c}{\textbf{Frame: Peter}}\\\midrule\textbf{Slot} & \textbf{Facet} & \textbf{Value}\\\midrule instance & value & Person\\profession & value & Engineer\\age & value & 25\\ & range & 0 to 120\\city & value & London\\country & value & England\\ & if-needed & look up the country of the city\\\bottomrule\end{tabular}\end{center}
+\step{Explain: slot = property, facet = kind of information, \emph{default} from the class Person (for example: legs = 2), \emph{if-needed} = a small program.}
+\answer{A table with slots and values, one parent (Person), and one sentence about inheritance.}
+\end{pyq}
+\begin{pyq}{Conceptual dependency and scripts}{NIT Hamirpur, CSE-700 end-sem, May 2022, Q4}{10 marks}\label{q:cd}
+\question{(a) What is CD? Why is it called a strong slot-and-filler structure? Show: i. John is taking the book from Mary. ii. Sally fed her fat cat. (b) What are the major components of a script?}
+\step{\textbf{Strong}, because the primitive acts, the roles (actor, object, from, to, instrument) and the arrows are fixed and have a fixed meaning.}
+\F{cd}
+\step{(i) \emph{Taking} is ATRANS: the possession of the book goes from Mary to John. The actor is also John. The letter \textsf{k} means ``is going on now''.}
+\step{(ii) \emph{Fed}: Sally moved food to the cat (PTRANS, past = \textsf{p}); this caused the cat to INGEST the food. ``Her'' is a possession link, ``fat'' a state of the cat.}
+\step{(b) \textbf{Script (restaurant):} \emph{entry conditions} (customer is hungry and has money), \emph{result} (not hungry, less money), \emph{props} (table, menu, food, bill), \emph{roles} (customer, waiter, cook), \emph{track} (variant: fast food or fine restaurant), \emph{scenes} (entering, ordering, eating, leaving).}
+\answer{Six components: entry conditions, results, props, roles, track, scenes. A script fills in what a story does not say.}
+\end{pyq}
+\begin{pyq}{Certainty factors of three rules}{NIT Hamirpur, CSE-700 end-sem, May 2022, Q3(b)}{part of 10 marks}\label{q:cf}
+\question{Three rules (A, B, C) give evidence for a single hypothesis D. Derive the expression for the certainty factor.}
+\step{For two positive factors, the second one can only reduce the remaining doubt $1-CF_1$:\par $CF_{12}=CF_1+CF_2(1-CF_1)=CF_1+CF_2-CF_1CF_2$}
+\step{So $1-CF_{12}=(1-CF_1)(1-CF_2)$: the doubts are multiplied.}
+\step{Third rule: $1-CF=(1-CF_1)(1-CF_2)(1-CF_3)$.}
+\step{Multiply out: $CF=CF_1+CF_2+CF_3-CF_1CF_2-CF_1CF_3-CF_2CF_3+CF_1CF_2CF_3$.}
+\step{Example (our own numbers): 0.4, 0.5, 0.6 give $1-0.6\times0.5\times0.4=0.88$. The order of the rules does not matter.}
+\step{If both are negative: $CF_1+CF_2(1+CF_1)$. With different signs: $(CF_1+CF_2)/(1-\min(|CF_1|,|CF_2|))$. A rule with a doubtful condition: $CF$ of the rule times $\max(0, CF\text{ of the condition})$.}
+\answer{$CF=1-(1-CF_1)(1-CF_2)(1-CF_3)$ for three positive factors.}
+\end{pyq}
+\begin{pyq}{The bag with four balls}{NIT Hamirpur, CS-411 end-sem, 1 Dec 2023, Q4}{10 marks}
+\question{What is a Bayesian network? A bag contains 4 balls. Two balls are drawn at random without replacement and are found to be blue. What is the probability that all balls in the bag are blue?}
+\step{Hypotheses: $H_k$ = the bag has $k$ blue balls, $k=0,1,2,3,4$. We know nothing more, so give each the same prior $\frac15$. \emph{Write this assumption down.}}
+\step{$P(E\mid H_k)=\binom k2/\binom42$: \quad $0,\ 0,\ \frac16,\ \frac36,\ \frac66$.}
+\step{$P(E)=\frac15\left(\frac16+\frac36+\frac66\right)=\frac15\cdot\frac{10}6=\frac13$.}
+\step{$P(H_4\mid E)=\dfrac{\frac15\cdot1}{\frac13}=\dfrac35$.}
+\answer{0.6. (With another prior, each ball blue with probability $\frac12$, the answer is $\frac14$. This shows why the assumption must be written.)}
+\end{pyq}
+\begin{pyq}{Independence in two Bayesian networks}{NIT Hamirpur, CSE-413(d) end-sem, Dec 2019, Q6}{2 + 2 marks}
+\question{G1: B $\to$ A $\leftarrow$ C, A $\to$ D. \ G2: A $\to$ B, A $\to$ D, A $\to$ C. Name the graph(s) that imply: (i) B is conditionally independent of D given A; (ii) B is independent of C.}
+\F{bn}
+\step{(i) G1: B $\to$ A $\to$ D is a chain, A blocks it. G2: B $\leftarrow$ A $\to$ D is a fork, A blocks it. \textbf{Both.}}
+\step{(ii) G1: B $\to$ A $\leftarrow$ C is a collider; nothing is known about A, so the way is closed. \textbf{Yes.} G2: a fork with A not known: the way is open. \textbf{No.}}
+\answer{(i) G1 and G2. (ii) only G1.}
+\end{pyq}
+\begin{pyq}{A small network with numbers}{NIT Trichy, end-sem, Dec 2022, Q3(b)}{5 marks}
+\question{X $\to$ Y, X $\to$ U, X and Y $\to$ V. P(X)=0.35, P(Y\textbar X)=0.25, P(Y\textbar$\lnot$X)=0.1, P(U\textbar X)=0.55, P(U\textbar$\lnot$X)=0.35, P(V\textbar X,Y)=0.65, \dots\ Compute P(X\textbar Y) and P(X,Y,U,V).}
+\step{$P(Y)=0.25\times0.35+0.1\times0.65=0.0875+0.065=0.1525$}
+\step{$P(X\mid Y)=0.0875/0.1525=0.574$}
+\step{$P(X,Y,U,V)=0.35\times0.25\times0.55\times0.65=0.0313$}
+\answer{0.574 and 0.0313.}
+\end{pyq}
+\begin{pyq}{Evil Robot: planning as logic}{NIT Hamirpur, CS-411 mid-term, Sep 2022, Q2}{15 marks}
+\question{Evil Robot has the chemicals A and B in containers 1 and 2. He must mix them in container 3. He uses a propositional planning system. (a) How is the problem represented? (b) Describe an algorithm that finds a plan. (c) Why can precondition axioms be necessary? Give an example.}
+\step{(a) One proposition for each fact at each time: $At(A,1)^0$ = ``A is in container 1 at time 0''. One for each action: $Move(A,1,3)^0$.\par \textbf{Start:} $At(A,1)^0\land At(B,2)^0\land\lnot At(A,2)^0\land\lnot At(A,3)^0\land\lnot At(B,1)^0\land\lnot At(B,3)^0$.\par \textbf{Goal:} $At(A,3)^T\land At(B,3)^T$.}
+\step{\textbf{What an action changes} (successor-state axiom), for example:\par $At(A,3)^{t+1}\leftrightarrow Move(A,1,3)^t\lor Move(A,2,3)^t\lor(At(A,3)^t\land\lnot Move(A,3,1)^t\land\lnot Move(A,3,2)^t)$}
+\step{(b) \textbf{SATPLAN:} for $T=0,1,2,\dots$: build the formula start $\land$ axioms for all times $<T$ $\land$ goal at $T$; give it to a SAT solver; if a model exists, the true $Move$ propositions are the plan. With one action at a time it stops at $T=2$: $Move(A,1,3)^0$, $Move(B,2,3)^1$.}
+\step{(c) The axioms say what happens \emph{after} a move, but not when a move is \emph{possible}. A model could contain $Move(A,2,3)^0$, although A is not in 2: the goal appears by magic. So add a \textbf{precondition axiom}: $Move(A,2,3)^t\to At(A,2)^t$. Often also: not two actions at the same time.}
+\answer{Facts with time stamps, SAT for growing $T$, and preconditions to forbid impossible moves.}
+\end{pyq}
+\begin{pyq}{Goal stack planning}{NIT Patna, end-sem 2021, Q2; 2022, Q4; 2024, Q5(b) (no numbers given; the blocks are our own choice)}{5 marks}
+\question{Explain Goal Stack Planning for the block world with a suitable diagram. Also explain partial order planning.}
+\F{gsp}
+\step{Put the goals ON(B,D) and ON(C,A) on a stack. Take the top goal; if it is false, replace it by an action that adds it, with its preconditions on top.}
+\step{ON(B,D): needs STACK(B,D), which needs CLEAR(D) (true) and HOLDING(B). HOLDING(B): UNSTACK(B,A), possible now.}
+\step{ON(C,A): needs STACK(C,A): CLEAR(A) (true now) and HOLDING(C): PICKUP(C).}
+\answer{UNSTACK(B,A), STACK(B,D), PICKUP(C), STACK(C,A). For partial order planning: least commitment, causal links, threats, promotion and demotion (see the section on planning).}
+\end{pyq}

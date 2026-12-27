@@ -1,0 +1,18 @@
+\begin{tikzpicture}[scale=1,every node/.append style={font=\footnotesize}]
+\node[tn,font=\footnotesize,minimum size=8mm] (A) at (0,0){A};
+\node[tn,font=\footnotesize,minimum size=8mm] (B) at (3,0){B};
+\node[tn,font=\footnotesize,minimum size=8mm] (C) at (1.5,-2.2){C};
+\node[tn,font=\footnotesize,minimum size=8mm] (D) at (6,0){D};
+\node[tn,font=\footnotesize,minimum size=8mm,double,double distance=1.1pt] (E) at (9,0){E};
+\draw[->,thick] ([shift={(-0.95,0)}]A.center)--(A);
+\draw[->,thick] (A) to[] node[above]{a}(B);
+\draw[->,thick] (A) to[] node[left]{b}(C);
+\draw[->,thick] (B) edge[loop above] node{a} (B);
+\draw[->,thick] (B) to[bend left=14] node[above]{b}(D);
+\draw[->,thick] (D) to[bend left=14] node[below]{a}(B);
+\draw[->,thick] (D) to[] node[above]{b}(E);
+\draw[->,thick] (E) to[bend right=38] node[above]{a}(B);
+\draw[->,thick] (E) to[bend left=30] node[below]{b}(C);
+\draw[->,thick] (C) edge[loop left] node{b} (C);
+\draw[->,thick] (C) to[] node[right]{a}(B);
+\end{tikzpicture}

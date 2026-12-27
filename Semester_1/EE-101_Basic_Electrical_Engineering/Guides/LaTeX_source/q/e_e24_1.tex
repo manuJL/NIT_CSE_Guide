@@ -1,0 +1,12 @@
+\begin{qbox}{Superposition with three sources}{End 2024 Q1, 5 marks}
+\asked{Find $V_o$ across the 5\ohm\ resistor by superposition.}
+\begin{cir}\draw (0,0) to[vs=4 V] (0,2.6) to[R,l=$2\,\Omega$] (2.6,2.6) to[R,l=$3\,\Omega$] (5.4,2.6) to[R,l=$1\,\Omega$] (8,2.6) to[R,l=$5\,\Omega$,v=$V_o$] (8,0)--(0,0); \draw (2.6,2.6)--(2.6,4) to[I,l=3 A] (5.4,4)--(5.4,2.6); \draw (5.4,0) to[vs=5 V] (5.4,1.3) to[R,l=$4\,\Omega$] (5.4,2.6); \nd{2.6,2.6}{below}{P} \nd{5.4,2.6}{above right}{Q}\end{cir}
+\method{$V_o=\frac56V_Q$ always (divider 1\ohm\ and 5\ohm). So find $V_Q$ for each source. Seen from Q there are three branches: $2+3=5$\ohm, 4\ohm\ and $1+5=6$\ohm.}
+\step{Common factor: $\frac15+\frac14+\frac16=0.6167$ S.\mk{0.5}}
+\step{\textbf{4 V alone:} $V_Q=\dfrac{4/5}{0.6167}=1.297$ V, so $V_o'=1.081$ V.\mk{1}}
+\step{\textbf{3 A alone:} 3 A beside 3\ohm\ is 9 V in the 5\ohm\ branch. $V_Q=\dfrac{9/5}{0.6167}=2.919$ V, so $V_o''=2.432$ V.\mk{1.5}}
+\step{\textbf{5 V alone:} $V_Q=\dfrac{5/4}{0.6167}=2.027$ V, so $V_o'''=1.689$ V.\mk{1}}
+\step{$V_o=1.081+2.432+1.689=5.20$ V.\mk{1}}
+\ans{$V_o=5.20$ V.}
+\traps{Treating the 3 A as flowing to ground & it only pushes from P to Q}
+\end{qbox}

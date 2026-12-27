@@ -1,0 +1,12 @@
+\begin{qbox}{Mesh analysis with an 8 V and a 2 A source}{Mid Feb 2022 (set A) Q1a, 5 marks}
+\asked{Find the three mesh currents.}
+\begin{cir}\draw (0,0) to[vs=12 V] (0,2.6); \draw (4,2.6) to[vsr=8 V] (0,2.6); \draw (4,2.6) to[I,l=2 A] (8,2.6) to[R,l=$3\,\Omega$] (8,0)--(0,0); \draw (4,2.6) to[R,l=$5\,\Omega$] (4,0); \draw (0,2.6)--(0,4.7) to[R,l=$6\,\Omega$] (8,4.7)--(8,2.6); \mesh{1.8,1.1}{$I_1$} \mesh{6.2,1.1}{$I_2$} \mesh{4,3.7}{$I_3$}\end{cir}
+\step{Mesh 1: $12-8-5(I_1-I_2)=0$, so $I_1-I_2=0.8$.\mk{1}}
+\step{Source equation: $I_2-I_3=2$.\mk{1}}
+\step{Supermesh 2--3: $8-6I_3-3I_2-5(I_2-I_1)=0$.\mk{1.5}}
+\step{Put $5(I_2-I_1)=-4$ and $I_3=I_2-2$:
+\begin{align*}8-6I_2+12-3I_2+4&=0\\I_2&=\frac{24}{9}=2.667\text{ A} .\end{align*}\mkd{1}}
+\step{$I_1=3.467$ A and $I_3=0.667$ A.\mk{0.5}}
+\ans{$I_1=3.467$ A, $I_2=2.667$ A, $I_3=0.667$ A.}
+\traps{Writing KVL through the 2 A source & its voltage is unknown; go round it}
+\end{qbox}

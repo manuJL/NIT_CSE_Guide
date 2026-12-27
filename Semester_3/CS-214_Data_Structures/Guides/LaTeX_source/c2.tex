@@ -1,0 +1,281 @@
+\section{Unit 2: Arrays, sparse matrices, stacks and queues}
+\subsection{Arrays and the address formula}
+\idea{An array keeps items of the same type side by side, so the computer can \emph{calculate} where any item is. It does not have to search.}
+\life{Seats in a cinema: if row A starts at seat 1 and every row has 15 seats, you can calculate the ticket number of row C, seat 4 without counting: $15+15+4=34$.}
+
+\textbf{One dimension.} If the first index is $L$, the base address is $B$ and each item takes $w$ bytes:
+\keyf{\text{address of }A[i]=B+w\,(i-L)}
+
+\textbf{Two dimensions.} Memory is one long line, so the rows must be placed one after another (\textbf{row-major}, used by C and C++), or the columns (\textbf{column-major}).
+
+\cfig{\begin{tikzpicture}
+\foreach \r in {0,1}\foreach \c in {0,1,2}{\pgfmathtruncatemacro{\a}{\r*3+\c+1}\node[cell] at (\c*0.9,-\r*0.75){\a};}
+\node[font=\small] at (0.9,0.75){the matrix};
+\foreach \v [count=\i from 0] in {1,2,3,4,5,6}{\node[\ifnum\i<3 cellx\else cell\fi] at (4+\i*0.9,0){\v};}\node[font=\small,anchor=west] at (9.2,0){row-major};
+\foreach \v/\s [count=\i from 0] in {1/x,4/x,2/,5/,3/x,6/x}{\node[cell\s] at (4+\i*0.9,-1){\v};}\node[font=\small,anchor=west] at (9.2,-1){column-major};
+\end{tikzpicture}}{The same $2\times3$ matrix stored in two ways. Green marks the first row (top) and alternate columns (bottom).}
+
+For $A[L_1..U_1][L_2..U_2]$ with $M=U_1-L_1+1$ rows and $N=U_2-L_2+1$ columns:
+\keyf{\text{row-major: }B+w\big[(i-L_1)N+(j-L_2)\big]\qquad\text{column-major: }B+w\big[(j-L_2)M+(i-L_1)\big]}
+
+\begin{wex}{one address both ways}
+Take $A[0..3][0..3]$, base 1000, 4 bytes for each item. Find $A[2][3]$.
+
+Row-major: skip 2 full rows of 4 items, then 3 items.
+\[1000+4\,(2\times4+3)=1000+44=1044\]
+Column-major: skip 3 full columns of 4 items, then 2 items.
+\[1000+4\,(3\times4+2)=1000+56=1056\]
+\end{wex}
+
+\textbf{Three dimensions}, $B[l_1..][l_2..][l_3..]$ with sizes $d_1,d_2,d_3$. Row-major: $\big[(i-l_1)d_2+(j-l_2)\big]d_3+(k-l_3)$ items come before. Column-major: $\big[(k-l_3)d_2+(j-l_2)\big]d_1+(i-l_1)$ items come before.
+
+\traps{Using the number of rows in the row-major formula & In row-major you skip whole \emph{rows}, so you multiply by the length of a row, which is the number of \emph{columns}.\\
+Forgetting that an index can start at 1 or at a negative number & Always subtract the lower bound first.\\}
+
+\subsection{Structures and arrays of structures}
+A \textbf{structure} groups items of different types under one name. An \textbf{array of structures} is a table: one structure for each row.
+\begin{code}{an array of structures}
+struct Student { int roll; char name[20]; float cgpa; };
+Student cls[60];              // 60 records side by side
+cls[3].cgpa = 8.7f;           // field cgpa of the fourth record
+\end{code}
+The compiler can add empty bytes (\textbf{padding}) between fields, so use \cc{sizeof(Student)}, not your own sum.
+
+\subsection{Sparse matrices}
+\idea{When most entries are zero, store only the non-zero ones: their row, column and value.}
+
+The first line of a \textbf{triplet} table holds the number of rows, columns and non-zero values. After it there is one line for each non-zero value, sorted by row and then by column.
+
+\textbf{When is it worth it?} A normal $m\times n$ matrix needs $mn$ cells. A triplet table with $t$ non-zero values needs $3(t+1)$ cells. So it saves memory when $3(t+1)<mn$.
+
+The \textbf{linked form} keeps one node for each non-zero value. In the \textbf{orthogonal list} every node has two links: \textit{right} (next in the same row) and \textit{down} (next in the same column).
+
+\textbf{Fast transpose.} Swapping row and column of every line gives the transpose, but the lines are then in the wrong order. The fast method first counts how many values each column has. That tells it where each line must go, so it needs only one more pass. The time is $O(\text{columns}+t)$.
+
+\codefile[sparse.cpp: fast transpose of the matrix in question S6]{prog/sparse.cpp}
+\outfile{prog/sparse.out}
+
+\subsection{Stacks}
+\idea{A stack lets you add and remove only at one end, the \textbf{top}. The last item in is the first item out (LIFO).}
+\life{A pile of plates in the hostel mess: you put a plate on top and you take a plate from the top.}
+
+\cfig{\begin{tikzpicture}
+\foreach \x/\l/\s in {0/empty/{},2.6/push 5/{5},5.2/push 8/{5,8},7.8/push 3/{5,8,3},10.4/pop gives 3/{5,8}}{
+\draw[thick,cbblue] (\x-.55,2.3)--(\x-.55,0)--(\x+.55,0)--(\x+.55,2.3);
+\foreach \v [count=\i from 0] in \s {\node[cellx,minimum height=6mm] at (\x,\i*.65+.36){\v};}
+\node[font=\small] at (\x,-.4){\l};}
+\end{tikzpicture}}{A stack after each operation.}
+
+With an array, keep one integer \cc{top}, which starts at $-1$.
+\begin{itemize}
+\item \textbf{push}: if \cc{top} is the last index, report \textbf{overflow}; otherwise add 1 to \cc{top} and store.
+\item \textbf{pop}: if \cc{top} is $-1$, report \textbf{underflow}; otherwise read the item and subtract 1 from \cc{top}.
+\end{itemize}
+Both take $O(1)$ time. With a linked list, the head node is the top; there is no overflow until memory ends.
+
+\textbf{Two stacks in one array.} Let one grow from the left (\cc{top1} starts at $-1$) and the other from the right (\cc{top2} starts at $n$). The array is full only when \cc{top1 + 1 == top2}. No cell is wasted. (Asked at NIT Kurukshetra 2018 and 2019, NIT Rourkela 2019 and 2024, NIT Silchar 2019.)
+
+\textbf{Where stacks are used:} function calls and recursion, undo, matching brackets, changing and evaluating expressions, depth first search.
+
+\subsection{Infix, postfix and prefix}
+\idea{We write $A+B$ (infix). A computer likes $AB+$ (postfix), because it needs no brackets and no priority rules.}
+
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Infix} & \textbf{Postfix (operator after)} & \textbf{Prefix (operator before)}\\\midrule
+$A+B$ & $A\,B\,+$ & $+\,A\,B$\\
+$A+B*C$ & $A\,B\,C\,*\,+$ & $+\,A\,*\,B\,C$\\
+$(A+B)*C$ & $A\,B\,+\,C\,*$ & $*\,+\,A\,B\,C$\\\bottomrule
+\end{tabular}
+
+\textbf{By hand:} put a bracket round every operation, then move each operator to its own closing bracket (postfix) or its own opening bracket (prefix), and remove the brackets. The letters never change their order.
+
+\textbf{By stack (infix to postfix).} Read from left to right:
+\begin{algo}{infix to postfix with a stack}
+for each symbol x of the infix expression
+    if x is an operand            then write x to the output
+    if x is "("                   then push x
+    if x is ")"                   then pop to the output until "(" is found; remove "("
+    if x is an operator
+        while the top is an operator with higher priority than x,
+              or equal priority and x is left-associative
+            pop it to the output
+        push x
+pop everything that is left to the output
+\end{algo}
+Priority: \cc{\^{}} (or $\uparrow$) is highest, then \cc{* /}, then \cc{+ -}. The power operator is \textbf{right-associative}: $a\uparrow b\uparrow c$ means $a\uparrow(b\uparrow c)$, so an equal \cc{\^{}} is \emph{not} popped.
+
+\begin{wex}{trace of $A*(B+C)-D$}
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Read} & \textbf{Stack (top at the right)} & \textbf{Output}\\\midrule
+$A$ & & $A$\\
+$*$ & $*$ & $A$\\
+$($ & $*\ ($ & $A$\\
+$B$ & $*\ ($ & $A\,B$\\
+$+$ & $*\ (\ +$ & $A\,B$\\
+$C$ & $*\ (\ +$ & $A\,B\,C$\\
+$)$ & $*$ & $A\,B\,C\,+$\\
+$-$ & $-$ & $A\,B\,C\,+\,*$\\
+$D$ & $-$ & $A\,B\,C\,+\,*\,D$\\
+end & & $A\,B\,C\,+\,*\,D\,-$\\\bottomrule
+\end{tabular}
+\end{wex}
+
+\textbf{Evaluating postfix.} Read from left to right. Push every number. At an operator, pop two numbers: the \textbf{first} one popped is the \textbf{right} operand. Push the result.
+
+\codefile[stackexp.cpp: conversion and evaluation]{prog/stackexp.cpp}
+\outfile{prog/stackexp.out}
+
+\textbf{Infix to prefix with the same algorithm:} reverse the expression, exchange ``('' and ``)'', convert to postfix (but now pop on equal priority only for right-associative operators), and reverse the answer.
+
+\textbf{Matching brackets.} Push every opening bracket. At a closing bracket, pop and check that the types match. The expression is correct when no check fails \emph{and} the stack is empty at the end.
+
+\subsection{Recursion and the stack}
+A function that calls itself needs a \textbf{base case}, where it stops, and a step that moves towards it. Each call puts an \textbf{activation record} (its local variables and its return address) on the system stack. So recursion of depth $n$ uses $O(n)$ memory even when you declare no array. In \textbf{tail recursion} the recursive call is the last action, and a loop can replace it.
+
+\subsection{Queues and circular queues}
+\idea{A queue adds at the \textbf{rear} and removes at the \textbf{front}. The first item in is the first item out (FIFO).}
+\life{The line at the bank: new people join at the back and the person at the front is served.}
+
+\textbf{The problem with a simple array queue.} After some removals the front cells are empty, but the rear is at the end, so the queue says it is full. A \textbf{circular queue} lets the rear go round to index 0 again, using the remainder operator \cc{\%}.
+
+\cfig{\begin{tikzpicture}
+\foreach \i in {0,...,7}{\pgfmathsetmacro{\a}{90-\i*45}\pgfmathsetmacro{\b}{90-(\i+1)*45}
+\pgfmathtruncatemacro{\on}{(\i>=6)||(\i<=1)}
+\ifnum\on=1 \fill[ansgreen!18] (\a:1.7) arc(\a:\b:1.7)--(\b:.9) arc(\b:\a:.9)--cycle;\fi
+\draw[thick,cbblue] (\a:.9)--(\a:1.7);\node[idx] at ({\a-22.5}:2.0){\i};}
+\draw[thick,cbblue] circle(1.7) circle(.9);
+\node[font=\small] at ({90-6.5*45}:1.3){A};\node[font=\small] at ({90-7.5*45}:1.3){B};\node[font=\small] at (67.5:1.3){C};\node[font=\small] at (22.5:1.3){D};
+\draw[->,thick,trapred] ({90-6.5*45}:3)--({90-6.5*45}:2.3) node[pos=0,left,font=\small]{front = 6};
+\draw[->,thick,trapred] (-22.5:3)--(-22.5:2.3) node[pos=0,right,font=\small]{rear = 2 (next free cell)};
+\end{tikzpicture}}{Four items A, B, C, D in a circular queue of 8 cells. They cross the end of the array.}
+
+\codefile[cqueue.cpp: one cell is always left empty, so ``full'' and ``empty'' look different]{prog/cqueue.cpp}
+\outfile{prog/cqueue.out}
+
+\watch{Two conventions are in use. In this program \cc{rear} is the \emph{next free} cell, so count $=(\text{rear}-\text{front}+N)\bmod N$. In many books (and in S9 below) REAR is the \emph{last filled} cell, so count $=(\text{REAR}-\text{FRONT}+N)\bmod N+1$. Write in your answer which one you use.}
+
+\textbf{Deque (double ended queue):} add and remove at both ends. \emph{Input-restricted}: adding only at one end. \emph{Output-restricted}: removing only at one end.
+
+\textbf{Priority queue:} the item with the highest priority leaves first. With an unsorted array, insert is $O(1)$ and delete is $O(n)$. With a sorted list, insert is $O(n)$ and delete is $O(1)$. With a heap (Unit 6), both are $O(\log n)$.
+
+\traps{Testing overflow with \cc{rear == N-1} in a circular queue & The rear can go round. Test \cc{(rear+1) \% N == front}.\\
+Popping the operands in the wrong order & For $8\ 3\ -$ the first pop gives 3. The answer is $8-3=5$, not $3-8$.\\
+Popping \cc{\^{}} when another \cc{\^{}} arrives & Power is right-associative.\\}
+
+\solved{2}
+\begin{pyq}{Address of $A[i][j]$}{NIT Hamirpur, CS-201 end-sem (set A), Dec 2022, Q2}{2 marks}
+\question{$A$ is declared as array $[1\dots10][1\dots15]$ of integer. Each integer takes one memory location. The array is stored in row-major order and the first element is stored at location 100. What is the address of $A[i][j]$?}
+\step{Before row $i$ there are $i-1$ full rows. Each row has 15 items.}
+\step{In row $i$, there are $j-1$ items before column $j$.}
+\step{Add everything to the base address.}
+\[100+15(i-1)+(j-1)\]
+\[=100+15i-15+j-1\]
+\answer{The address is $15i+j+84$. Check with $i=1,\ j=1$: $15+1+84=100$, which is correct.}
+\end{pyq}
+
+\begin{pyq}{Array and linked form of a sparse matrix}{NIT Hamirpur, CS-201 end-sem, Nov 2023, Q1}{5 marks}
+\question{Represent the given matrix in the form of array and linked list. What kind of matrix is it? Justify your answer.}
+\[\begin{bmatrix}0&9&0&0&0&4&0&0\\0&0&6&0&0&0&1&0\\0&0&0&5&0&0&1&0\\0&0&0&0&0&0&3&0\\0&0&6&0&0&0&0&0\end{bmatrix}\]
+\step{Count the entries. There are $5\times8=40$ entries and only 8 are not zero. That is 20\%, so it is a \textbf{sparse matrix}.}
+\step{Make the triplet table. Indices start from 0.}
+
+{\small\begin{tabular}{@{}l|ccccccccc@{}}\toprule
+ & size line & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\\midrule
+Row & 5 & 0 & 0 & 1 & 1 & 2 & 2 & 3 & 4\\
+Column & 8 & 1 & 5 & 2 & 6 & 3 & 6 & 6 & 2\\
+Value & 8 & 9 & 4 & 6 & 1 & 5 & 1 & 3 & 6\\\bottomrule
+\end{tabular}}
+
+\step{Draw the linked form: one list for each row. A node holds column, value and a link.}
+\begin{center}\begin{tikzpicture}
+\foreach \r/\l in {0/{1/9,5/4},1/{2/6,6/1},2/{3/5,6/1},3/{6/3},4/{2/6}}{
+ \node[cell,minimum width=16mm] (r) at (0,-\r*.95){row \r};\coordinate (p) at (r.east);
+ \foreach \c/\v [count=\k] in \l {\node[cell,minimum width=7mm] (a) at (\k*3,-\r*.95){\c};\node[cell,minimum width=7mm] (b) at (\k*3+.7,-\r*.95){\v};\node[cell,minimum width=5mm] (d) at (\k*3+1.3,-\r*.95){};\draw[->,thick] (p)--(a.west);\coordinate (p) at (d.center);\xdef\last{\k}}
+ \draw[thick] ([xshift=-2mm]p|-d.south)--([xshift=2mm]p|-d.north);}
+\end{tikzpicture}\end{center}
+\step{Compare memory. The full matrix needs 40 cells. The triplet table needs $3\times(8+1)=27$ cells.}
+\answer{It is a sparse matrix, because 32 of the 40 entries are zero. The triplet form saves 13 cells here, and more for bigger matrices.}
+\end{pyq}
+
+\begin{pyq}{Infix to postfix and prefix}{NIT Hamirpur, CS-201 end-sem, Dec 2020, Q6(a)}{3 marks}
+\question{Translate, by algorithm and hand, the infix expression $((A+B)/D)\uparrow((E-F)*G)$ into postfix and prefix.}
+\textbf{By hand.}
+\step{Change the inner brackets first: $(A+B)$ becomes $AB+$, and $(E-F)$ becomes $EF-$.}
+\step{Next level: $(AB+)/D$ becomes $AB+D/$, and $(EF-)*G$ becomes $EF-G*$.}
+\step{Last operator: put $\uparrow$ at the end. This gives $AB+D/EF-G*\uparrow$.}
+\step{For prefix do the same with the operator in front: $+AB$, then $/+ABD$; $-EF$, then $*-EFG$; and last $\uparrow/+ABD*-EFG$.}
+
+\textbf{By algorithm.} The important moments of the stack are:
+
+{\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Read} & \textbf{Stack} & \textbf{Output}\\\midrule
+$((A+B$ & $(\ (\ +$ & $A\,B$\\
+$)$ & $($ & $A\,B\,+$\\
+$/\,D$ & $(\ /$ & $A\,B\,+\,D$\\
+$)$ & empty & $A\,B\,+\,D\,/$\\
+$\uparrow$ & $\uparrow$ & $A\,B\,+\,D\,/$\\
+$((E-F$ & $\uparrow\ (\ (\ -$ & $A\,B\,+\,D\,/\,E\,F$\\
+$)$ & $\uparrow\ ($ & $A\,B\,+\,D\,/\,E\,F\,-$\\
+$*\,G$ & $\uparrow\ (\ *$ & $A\,B\,+\,D\,/\,E\,F\,-\,G$\\
+$)$ & $\uparrow$ & $A\,B\,+\,D\,/\,E\,F\,-\,G\,*$\\
+end & empty & $A\,B\,+\,D\,/\,E\,F\,-\,G\,*\,\uparrow$\\\bottomrule
+\end{tabular}}
+\answer{Postfix: $A\,B\,+\,D\,/\,E\,F\,-\,G\,*\,\uparrow$. \quad Prefix: $\uparrow\,/\,+\,A\,B\,D\,*\,-\,E\,F\,G$.}
+\end{pyq}
+
+\begin{pyq}{Power is right-associative}{NIT Hamirpur, CS-201 end-sem (set C), Dec 2022, Q3; again in CS-201, Nov 2023, Q1(c)}{2 marks}\label{q:pf}
+\question{The operators $+,-,\times$ are left-associative and $\wedge$ is right-associative. The priority from highest to lowest is $\wedge,\times,+,-$. Find the postfix form of $a+b\times c-d\wedge e\wedge f$.}
+\step{Highest priority first, starting from the right: $e\wedge f$ becomes $e\,f\,\wedge$. Then $d\wedge(\dots)$ becomes $d\,e\,f\,\wedge\,\wedge$.}
+\step{$b\times c$ becomes $b\,c\,\times$.}
+\step{Addition: $a+(b\,c\,\times)$ becomes $a\,b\,c\,\times\,+$.}
+\step{Subtraction last: write the left part, the right part, then $-$.}
+\answer{$a\,b\,c\,\times\,+\,d\,e\,f\,\wedge\,\wedge\,-$. The two power signs stand together. That is the sign of a right-associative operator.}
+\end{pyq}
+
+\begin{pyq}{Evaluate a postfix expression}{NIT Hamirpur, CS-201 end-sem (set C), Dec 2022, Q2}{2 marks}
+\question{Evaluate the postfix expression $10\ \ 5\ +\ 60\ \ 6\ /\ *\ 8\ -$.}
+
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Read} & \textbf{What we do} & \textbf{Stack after it}\\\midrule
+10, 5 & push both & 10, 5\\
+$+$ & $10+5=15$ & 15\\
+60, 6 & push both & 15, 60, 6\\
+$/$ & $60/6=10$ & 15, 10\\
+$*$ & $15\times10=150$ & 150\\
+8 & push & 150, 8\\
+$-$ & $150-8=142$ & 142\\\bottomrule
+\end{tabular}
+\answer{The value is 142.}
+\end{pyq}
+
+\begin{pyq}{How many elements are in a circular queue?}{NIT Hamirpur, CS-201 end-sem, Dec 2020, Q6(b)}{2 marks}
+\question{A queue is kept in a circular array with $N=12$ cells. Find the number of elements if (i) FRONT = 4, REAR = 8; (ii) FRONT = 10, REAR = 3; (iii) FRONT = 5, REAR = 6 and then two elements are deleted.}
+Here REAR is the last filled cell, so count $=(\text{REAR}-\text{FRONT}+N)\bmod N+1$.
+\step{(i) $(8-4+12)\bmod12+1=4+1=5$.}
+\step{(ii) $(3-10+12)\bmod12+1=5+1=6$. The filled cells are 10, 11, 12, 1, 2, 3.}
+\step{(iii) $(6-5+12)\bmod12+1=2$. After two deletions, $2-2=0$.}
+\answer{(i) 5, (ii) 6, (iii) 0. The queue is empty in case (iii), and the program must then reset FRONT and REAR to their ``empty'' value.}
+\end{pyq}
+
+\begin{pyq}{Queue and stack operations}{NIT Hamirpur, CS-201 end-sem (set A), Dec 2022, Q5}{3 marks}
+\question{On an empty queue: enqueue(21), enqueue(24), dequeue(), enqueue(28), enqueue(32), q = dequeue(). On an empty stack: push(54), push(52), pop(), push(55), push(62), s = pop(). Find q, s and q + s.}
+\step{Queue: 21, 24 $\to$ remove 21 $\to$ 24, 28, 32 $\to$ remove 24. So $q=24$.}
+\step{Stack: 54, 52 $\to$ remove 52 $\to$ 54, 55, 62 $\to$ remove 62. So $s=62$.}
+\answer{$q=24$, $s=62$ and $q+s=86$.}
+\end{pyq}
+
+\begin{pyq}{Use a stack to recognise a string}{NIT Hamirpur, CS-306 end-sem, Oct 2020, Q1(b); again in CS-201, May 2023 and Nov 2023}{5 marks}\label{q:wcw}
+\question{How can a stack be used to recognise the strings aca, bcb, abcba, bacab, abbcbba? Show the contents of the stack for abcba.}
+\step{See the pattern. Every string is $w\,c\,w^R$: some letters, then the middle mark \cc{c}, then the same letters in reverse order.}
+\step{Method: push every letter until \cc{c} comes. After \cc{c}, pop one letter for each input letter and compare. Accept if all match and the stack becomes empty exactly at the end.}
+
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Read} & \textbf{Action} & \textbf{Stack (top at the right)}\\\midrule
+a & push & a\\
+b & push & a b\\
+c & middle: change to matching & a b\\
+b & pop b, it matches & a\\
+a & pop a, it matches & empty\\\bottomrule
+\end{tabular}
+\answer{The input is finished and the stack is empty, so abcba is accepted. A stack works because it gives letters back in reverse order.}
+\end{pyq}

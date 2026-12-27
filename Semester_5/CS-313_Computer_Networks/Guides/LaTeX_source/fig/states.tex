@@ -1,0 +1,6 @@
+\cfig{\begin{tikzpicture}[font=\scriptsize,>=stealth]
+\foreach \n/\x/\y/\t in {c/-2/0/CLOSED,l/8.6/0/LISTEN,ss/-2/-1.7/{SYN\_SENT},sr/8.6/-1.7/{SYN\_RCVD},e/3.3/-2.9/ESTABLISHED,f1/-2/-4.4/{FIN\_WAIT\_1},f2/-2/-5.9/{FIN\_WAIT\_2},tw/3.3/-5.9/{TIME\_WAIT},cw/8.6/-4.4/{CLOSE\_WAIT},la/8.6/-5.9/{LAST\_ACK}}\node[key] (\n) at (\x,\y){\t};
+\draw[->] (c)--(l) node[midway,above]{server: listen};\draw[->] (c)--(ss) node[midway,left]{connect / send SYN};\draw[->] (l)--(sr) node[midway,right]{get SYN / send SYN+ACK};\draw[->] (sr)--(e) node[midway,above,sloped]{get ACK};\draw[->] (ss)--(e) node[midway,above,sloped]{get SYN+ACK / ACK};
+\draw[->] (e)--(f1) node[midway,above,sloped]{close / FIN};\draw[->] (f1)--(f2) node[midway,left]{get ACK};\draw[->] (f2)--(tw) node[midway,above]{get FIN / ACK};\draw[->] (e)--(cw) node[midway,above,sloped]{get FIN / ACK};\draw[->] (cw)--(la) node[midway,right]{close / FIN};
+\node at (3.3,-5.3){after 2 MSL: CLOSED};\node at (8.6,-6.5){get ACK: CLOSED};
+\end{tikzpicture}}{Simplified state diagram of TCP. Left: the client that closes first. Right: the server.}

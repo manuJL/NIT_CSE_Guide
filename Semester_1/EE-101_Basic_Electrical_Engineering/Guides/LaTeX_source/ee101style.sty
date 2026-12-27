@@ -1,0 +1,167 @@
+% ee101style.sty -- shared look for the three EE-101 v3 books
+% (Mid-Sem Guide, End-Sem Guide, Concepts Book). Compile with pdflatex.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ee101style}[2026/12/22 EE-101 guide style]
+
+\RequirePackage[a4paper,margin=2cm,headheight=14pt]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs,tabularx,array,multirow,longtable}
+\RequirePackage{enumitem}
+\RequirePackage{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage[american,siunitx]{circuitikz}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc,arrows.meta,positioning,decorations.pathreplacing,patterns,angles,quotes}
+\RequirePackage{etoolbox}
+\RequirePackage{needspace}
+\RequirePackage{hyperref}
+
+% ---------- colours (teal scheme, like the CY-101 guide) ----------
+\definecolor{main}{RGB}{0,105,125}      % teal: headings, box frames
+\definecolor{mainlight}{RGB}{225,242,245}
+\definecolor{tagc}{RGB}{255,214,140}     % exam tags in title bars
+\definecolor{ideac}{RGB}{230,120,0}      % orange: Idea
+\definecolor{remc}{RGB}{30,130,60}       % green: Remember / Answer
+\definecolor{warnc}{RGB}{190,30,45}      % red: Watch out / Traps
+\definecolor{fullc}{RGB}{110,50,140}     % purple: Full-marks answer
+\definecolor{zeroc}{RGB}{160,130,0}      % yellow-brown: From zero
+\hypersetup{colorlinks,linkcolor=main!70!black,urlcolor=main!70!black}
+
+% ---------- text layout ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\linespread{1.08}
+\allowdisplaybreaks
+\normallineskiplimit=2pt \normallineskip=4pt \lineskiplimit=2pt \lineskip=4pt
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.18}
+
+\pgfplotsset{wav/.style={axis lines=middle,xticklabel style={fill=white,inner sep=1pt,font=\small},yticklabel style={font=\small},cycle list={{main,very thick,mark=none}}}}
+% ---------- headings ----------
+\titleformat{\section}{\sffamily\Large\bfseries\color{main}}{\thesection}{0.6em}{}[\vspace{-2pt}{\color{main}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{main}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{main!80!black}}{\thesubsubsection}{0.6em}{}
+\pretocmd{\section}{\Needspace{12\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{5\baselineskip}}{}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\setcounter{tocdepth}{2}\setcounter{secnumdepth}{2}
+
+% Part headings: "Part A  The evidence"
+\newcommand{\bookpart}[2]{%
+  \clearpage\phantomsection\addcontentsline{toc}{part}{Part #1\quad #2}%
+  {\raggedright\hyphenpenalty10000\sffamily\bfseries\color{main}\huge Part #1\quad{\color{black}#2}\par}\vspace{2pt}{\color{main}\rule{\linewidth}{1.5pt}}\par\vspace{8pt}}
+
+% ---------- running headers ----------
+\newcommand{\bookname}{EE-101 Basic Electrical Engineering}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{main!70!black}\bookname}
+\fancyhead[R]{\small\sffamily\color{main!70!black}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+% ---------- boxes ----------
+\newcounter{stp}
+% Topic / question box: \begin{qbox}{Title}{tags} ... \end{qbox}
+\newtcolorbox{qbox}[2]{enhanced,breakable,colback=white,colframe=main,boxrule=0.7pt,arc=1.5pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\sffamily\bfseries\small,
+  before upper={\setcounter{stp}{0}},
+  title={#1\ifstrempty{#2}{}{\hfill{\color{tagc}\mdseries[#2]}}}}
+% Lighter box for worked examples inside concept sections
+\newtcolorbox{exbox}[2]{enhanced,breakable,colback=mainlight!40,colframe=main!60,boxrule=0.5pt,arc=1.5pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,fonttitle=\sffamily\bfseries\small,coltitle=black,colbacktitle=main!18,
+  before upper={\setcounter{stp}{0}},
+  title={#1\ifstrempty{#2}{}{\hfill{\color{main!80!black}\mdseries[#2]}}}}
+% Idea / Remember / Watch out: left-bar boxes
+\newtcolorbox{ideabox}{enhanced,breakable,colback=ideac!7,colframe=ideac!7,borderline west={3pt}{0pt}{ideac},
+  arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{\color{ideac}Idea: }}}
+\newtcolorbox{rembox}{enhanced,breakable,colback=remc!7,colframe=remc!7,borderline west={3pt}{0pt}{remc},
+  arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{\color{remc}Remember: }}}
+\newtcolorbox{warnbox}{enhanced,breakable,colback=warnc!6,colframe=warnc!6,borderline west={3pt}{0pt}{warnc},
+  arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{\color{warnc}Watch out: }}}
+\newtcolorbox{lifebox}{enhanced,breakable,colback=main!5,colframe=main!5,borderline west={3pt}{0pt}{main},
+  arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\textbf{\color{main}Daily-life picture: }}}
+% From zero (concept from scratch)
+\newtcolorbox{zero}[1]{enhanced,breakable,colback=yellow!6,colframe=zeroc,boxrule=0.6pt,arc=1.5pt,
+  fonttitle=\sffamily\bfseries\small,title={From zero: #1}}
+% Full-marks answer (what to write in the exam)
+\newtcolorbox{fullmarks}[1]{enhanced,breakable,colback=fullc!4,colframe=fullc,boxrule=0.7pt,arc=1.5pt,
+  fonttitle=\sffamily\bfseries\small,before upper={\setcounter{stp}{0}},title={Full-marks answer: #1}}
+
+% ---------- solved-question parts ----------
+\newcommand{\asked}[1]{\par\textbf{\color{main!80!black}What is asked: }#1\par}
+\newcommand{\method}[1]{\par\textbf{\color{ideac!90!black}Method: }#1\par}
+\newcommand{\step}[1]{\par\stepcounter{stp}\hangindent=1.3em\hangafter=1\textbf{Step \arabic{stp}.} #1\par}
+\newcommand{\mk}[1]{\hfill{\color{fullc}\small\textsf{[#1]}}}   % marks carried by a step
+\newcommand{\mkd}[1]{\par\nobreak\vspace{-1.75\baselineskip}\noindent\hfill{\color{fullc}\small\textsf{[#1]}}\par}  % marks beside a display
+\BeforeBeginEnvironment{qbox}{\needspace{15\baselineskip}}
+\newcommand{\pastq}[1]{\needspace{23\baselineskip}\subsection{#1}}
+\newcommand{\ans}[1]{\par\smallskip\noindent\fcolorbox{remc}{remc!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{\color{remc!70!black}Answer: }#1}}\setcounter{stp}{0}\par\smallskip}
+% Traps: \traps{Mistake & Why it is wrong \\ ...}
+\newcommand{\traps}[1]{\par\smallskip\noindent{\color{warnc}\textbf{\textsf{Traps}}}\par\nopagebreak
+  \noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+  \textbf{Mistake} & \textbf{Why it is wrong}\\\midrule #1\\\bottomrule\end{tabularx}\par}
+\newcommand{\tip}[1]{\par\noindent\textbf{\color{remc!80!black}Exam tip: }#1\par}
+\newcommand{\asks}[1]{\par\noindent\textbf{\color{main}How it is asked: }#1\par}
+% Symbol table: \symtab{ $V$ & voltage & volt (V) \\ ... }
+\newcommand{\symtab}[1]{\par\smallskip\noindent\begin{tabularx}{\linewidth}{@{}>{\centering\arraybackslash}p{2.2cm}X>{\raggedright\arraybackslash}p{3.6cm}@{}}\toprule
+  \textbf{Symbol} & \textbf{Meaning} & \textbf{Unit}\\\midrule #1\\\bottomrule\end{tabularx}\par\smallskip}
+% Key formula box (centred, framed)
+\newcommand{\keyf}[1]{\par\smallskip\begin{center}\fcolorbox{main}{mainlight}{\ensuremath{\displaystyle #1}}\end{center}\par}
+
+% Question text (italic), Given line, Remember line inside a question box
+\newcommand{\ques}[1]{\par{\itshape #1}\par}
+\newcommand{\given}[1]{\par\textbf{\color{main!80!black}Given: }#1\par}
+\newcommand{\remline}[1]{\par\noindent\textbf{\color{remc}Remember: }#1\par}
+\newcommand{\chk}[1]{\par\noindent\textbf{\color{main}Check: }#1\par}
+\newcommand{\readas}[1]{\par\noindent\textbf{\color{zeroc}How the figure was read: }#1\par}
+\newcommand{\mistakes}[1]{\par\smallskip\noindent{\color{warnc}\textbf{\textsf{Common mistakes}}}\par\nopagebreak
+  \noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+  \textbf{Mistake} & \textbf{Why it is wrong}\\\midrule #1\\\bottomrule\end{tabularx}\par}
+\newcommand{\unitbanner}[2]{\clearpage\phantomsection\addcontentsline{toc}{part}{#1\quad #2}%
+  {\sffamily\bfseries\color{main}\LARGE #1\quad{\color{black}#2}\par}\vspace{2pt}{\color{main}\rule{\linewidth}{1.2pt}}\par\vspace{6pt}}
+\newenvironment{cir}{\par\smallskip\begin{center}\begin{circuitikz}}{\end{circuitikz}\end{center}\par}
+\newcommand{\nd}[3]{\node[circ,label=#2:{#3}] at (#1){};}
+\newcommand{\gnd}[1]{\node[ground] at (#1){};}
+% centred circuit / picture with a caption: \begin{fig}{caption} ... \end{fig}
+\newenvironment{fig}[1]{\def\figcap{#1}\par\smallskip\begin{center}}{\ifx\figcap\empty\else\par\nopagebreak\smallskip{\small\sffamily\color{main!70!black}\figcap}\fi\end{center}\par}
+% mesh-current arrow: \mesh{x,y}{label}
+\newcommand{\mesh}[2]{\draw[-Stealth, main, thick] ($(#1)+(-0.42,-0.25)$) arc[start angle=211, end angle=-60, radius=0.48]; \node[main] at (#1) {#2};}
+
+% ---------- units / small helpers ----------
+\newcommand{\ohm}{\ensuremath{\,\Omega}}
+\newcommand{\pang}[1]{\ensuremath{\angle #1^\circ}}
+\newcommand{\phas}[1]{\ensuremath{\mathbf{#1}}}
+\newcommand{\Vth}{\ensuremath{V_{\mathrm{Th}}}}
+\newcommand{\Rth}{\ensuremath{R_{\mathrm{Th}}}}
+\newcommand{\IN}{\ensuremath{I_{\mathrm{N}}}}
+\newcommand{\RN}{\ensuremath{R_{\mathrm{N}}}}
+\newcommand{\Vrms}{\ensuremath{V_{\mathrm{rms}}}}
+\newcommand{\Irms}{\ensuremath{I_{\mathrm{rms}}}}
+\newcommand{\Vav}{\ensuremath{V_{\mathrm{av}}}}
+\newcommand{\Iav}{\ensuremath{I_{\mathrm{av}}}}
+
+% circuitikz defaults
+\ctikzset{bipoles/length=1.1cm, resistors/scale=0.8, sources/scale=0.9, label/align=smart}
+
+% Title page helper: \maketitlepage{Subtitle}{tagline}
+\newcommand{\booktitle}[2]{%
+  \thispagestyle{empty}
+  {\sffamily\bfseries\color{main}\fontsize{30}{36}\selectfont Basic Electrical Engineering\par}
+  \vspace{4pt}{\sffamily\color{main}\Large EE-101\quad #1\par}
+  \vspace{10pt}{\color{main}\rule{\linewidth}{1pt}}\par
+  \vspace{4pt}{\sffamily\color{main!80!black}\large #2\par}\vspace{10pt}}
+
+\newenvironment{paper}[1]{\par\noindent\colorbox{black!62}{\parbox{\dimexpr\linewidth-2\fboxsep}{\strut\color{white}\sffamily\bfseries #1}}\par\nopagebreak\begin{enumerate}[label=\textbf{Q\arabic*.},itemsep=8pt]}{\end{enumerate}\noindent{\color{black!62}\rule{\linewidth}{0.8pt}}\par}
+\newcommand{\mrk}[1]{\hfill\textbf{[#1]}}
+\NewDocumentEnvironment{keytab}{m +b}{\needspace{12\baselineskip}\subsection*{#1}\begin{center}\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}\toprule \textbf{Q} & \textbf{Answer} & \textbf{Solved in Section}\\\midrule #2\\\bottomrule\end{tabularx}\end{center}}{}
+\newcommand{\rh}[1]{\rotatebox{90}{\footnotesize #1}}
+\input{figs}
+\endinput

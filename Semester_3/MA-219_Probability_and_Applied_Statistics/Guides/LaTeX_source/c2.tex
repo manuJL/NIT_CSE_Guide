@@ -1,0 +1,133 @@
+\clearpage
+\section{Unit 2: The important distributions}
+\idea{A few distributions fit most problems. The work in the exam is to recognise which one it is.}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.3cm}lll@{}}\toprule
+\textbf{Name} & \textbf{PMF or PDF} & \textbf{Mean} & \textbf{Variance} & \textbf{MGF}\\\midrule\endhead\bottomrule\endfoot
+Binomial & $\binom nxp^xq^{n-x}$, $x=0..n$ & $np$ & $npq$ & $(q+pe^t)^n$\\
+Poisson & $e^{-\lambda}\lambda^x/x!$, $x=0,1,..$ & $\lambda$ & $\lambda$ & $e^{\lambda(e^t-1)}$\\
+Geometric & $q^{x-1}p$, $x=1,2,..$ & $1/p$ & $q/p^2$ & $\frac{pe^t}{1-qe^t}$\\
+Negative binomial & $\binom{x-1}{r-1}p^rq^{x-r}$, $x\ge r$ & $r/p$ & $rq/p^2$ & $\left(\frac{pe^t}{1-qe^t}\right)^r$\\
+Uniform & $\frac1{b-a}$, $a<x<b$ & $\frac{a+b}2$ & $\frac{(b-a)^2}{12}$ & $\frac{e^{bt}-e^{at}}{t(b-a)}$\\
+Exponential & $\lambda e^{-\lambda x}$, $x>0$ & $1/\lambda$ & $1/\lambda^2$ & $\frac\lambda{\lambda-t}$\\
+Gamma & $\frac{\lambda^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-\lambda x}$, $x>0$ & $\alpha/\lambda$ & $\alpha/\lambda^2$ & $\left(\frac\lambda{\lambda-t}\right)^\alpha$\\
+Weibull & $\alpha\beta x^{\beta-1}e^{-\alpha x^\beta}$, $x>0$ & $\alpha^{-1/\beta}\,\Gamma\!\left(1+\frac1\beta\right)$ & see below & --\\
+Normal & $\frac1{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}$ & $\mu$ & $\sigma^2$ & $e^{\mu t+\sigma^2t^2/2}$\\
+\end{longtable}
+Weibull variance: $\alpha^{-2/\beta}\left[\Gamma(1+\frac2\beta)-\Gamma^2(1+\frac1\beta)\right]$. $\Gamma(n)=(n-1)!$ and $\Gamma(\frac12)=\sqrt\pi$. Books use different letters for gamma and Weibull. Write your formula first, then put in the numbers.
+
+\subsection{Which distribution is it?}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl@{}}\toprule
+\textbf{The question says} & \textbf{Use}\\\midrule
+$n$ independent trials, two results each, count the successes & binomial\\
+Number of events in a time or an area; or $n$ large, $p$ small ($\lambda=np$) & Poisson\\
+Number of trials up to the \emph{first} success & geometric\\
+Number of trials up to the $r$-th success & negative binomial\\
+Waiting time until the next Poisson event; no memory & exponential\\
+Waiting time until the $\alpha$-th Poisson event & gamma\\
+Lifetime of a part that becomes older (or better) with time & Weibull\\
+Sum or mean of many small effects; heights, errors, marks & normal\\
+``At random between $a$ and $b$'' & uniform\\\bottomrule
+\end{tabularx}
+
+\subsection{Discrete distributions}
+\textbf{Binomial, derivation of the MGF.} $M(t)=\sum\binom nx(pe^t)^xq^{n-x}=(q+pe^t)^n$. \ $M'(0)=np(q+p)^{n-1}=np$. \ $M''(0)=n(n-1)p^2+np$. So $\Var X=n(n-1)p^2+np-n^2p^2=np(1-p)=npq$.
+
+\textbf{From binomial to Poisson.} Let $n\to\infty$ and $p\to0$ with $np=\lambda$. Then $\binom nxp^xq^{n-x}\to e^{-\lambda}\lambda^x/x!$. Rule of thumb: $n\ge20$, $p\le0.05$.
+
+\subsection{Continuous distributions}
+\textbf{Memoryless property.} For the exponential distribution $P(X>s+t\mid X>s)=\frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}=e^{-\lambda t}=P(X>t)$. \life{If you wait for a taxi that comes ``without memory'', then after ten minutes of waiting you are no closer than at the beginning.}
+
+\textbf{Weibull:} $P(X>x)=e^{-\alpha x^\beta}$. With $\beta=1$ it is the exponential distribution; with $\beta>1$ the failure rate grows (wear).
+
+\textbf{Normal distribution.} Every normal variable is changed into the \textbf{standard normal} $Z$:
+\keyf{Z=\frac{X-\mu}\sigma\sim N(0,1)}
+\cfig{\begin{tikzpicture}[yscale=2.2]
+\fill[cbteal!18]plot[domain=-2:2,samples=50](\x*1.4,{exp(-\x*\x/2)})--(2.8,0)--(-2.8,0)--cycle;\fill[ideaorange!35]plot[domain=-1:1,samples=40](\x*1.4,{exp(-\x*\x/2)})--(1.4,0)--(-1.4,0)--cycle;
+\draw[very thick,cbblue]plot[domain=-3.3:3.3,samples=80](\x*1.4,{exp(-\x*\x/2)});\draw[->](-5,0)--(5.2,0)node[right]{$z$};\foreach \x in {-3,...,3}\draw(\x*1.4,.02)--(\x*1.4,-.03)node[below]{\footnotesize$\x$};\node at (0,.4){68.3\%};\node[right] at (3,.6){between $-2$ and 2: 95.4\%};\node[right] at (3,.35){between $-3$ and 3: 99.7\%};\end{tikzpicture}}{The standard normal curve is symmetric. The total area is 1, and each half is 0.5.}
+
+\remember{Look at your table first: some tables give $P(0<Z<z)$, others $P(Z<z)$. The old Hamirpur papers print the values $P(0<Z<z)$ in the question. Values worth knowing: $P(Z>1.645)=0.05$, $P(Z>1.96)=0.025$, $P(Z>2.576)=0.005$.}
+
+\subsection{Function of a random variable}
+Let $Y=g(X)$. \textbf{Safe way:} $F_Y(y)=P(g(X)\le y)$, solve for $X$, differentiate. \textbf{Short way} for a strictly rising or falling $g$:
+\keyf{f_Y(y)=f_X(x)\left|\frac{dx}{dy}\right|,\quad x=g^{-1}(y)}
+\begin{wex}{$Y=X^2$ for a standard normal $X$}
+$F_Y(y)=P(-\sqrt y\le X\le\sqrt y)=2F_X(\sqrt y)-1$. Differentiate: $f_Y(y)=\frac{1}{\sqrt y}\,f_X(\sqrt y)=\frac{1}{\sqrt{2\pi y}}e^{-y/2}$, $y>0$. This is the chi-square distribution with 1 degree of freedom.
+\end{wex}
+\textbf{Inverse transformation:} if $U$ is uniform on $(0,1)$, then $X=-\frac1\lambda\ln U$ is exponential with rate $\lambda$. This is how programs make random waiting times.
+
+\traps{Poisson: rate for the wrong time & 6 per minute means $\lambda=3$ for half a minute.\\
+Geometric: is $x$ the number of trials or of failures? & Say it in the first line.\\
+$N(0,2)$: is 2 the variance or $\sigma$? & In most books it is the variance. Write your choice.\\
+$P(X\ge3)=1-P(X\le3)$ & For discrete variables it is $1-P(X\le2)$.\\}
+
+\solved{2}
+\begin{pyq}{Binomial from mean and variance}{NIT Hamirpur: CSS-210 supplementary, Dec 2014, Q3; MA-212 end-sem, Dec 2022, Q1. The first numbers also at NIT Rourkela, end-sem 2022}{6; 4 marks}\label{q:bin}
+\question{(a) Mean 16, variance 8. Find $P(X\ge3)$. (b) Mean 4, variance $\frac43$. Find $P(X\ge1)$.}
+\step{(a) $np=16$ and $npq=8$. Divide: $q=\frac12$, $p=\frac12$, $n=32$.}
+\step{$P(X\ge3)=1-\frac{\binom{32}0+\binom{32}1+\binom{32}2}{2^{32}}=1-\frac{1+32+496}{2^{32}}=1-\frac{529}{2^{32}}$.}
+\step{(b) $q=\frac13$, $p=\frac23$, $n=6$. $P(X\ge1)=1-\left(\frac13\right)^6=\frac{728}{729}$.}
+\answer{(a) $1-529/2^{32}\approx0.9999999$; (b) $728/729=0.9986$.}
+\end{pyq}
+
+\begin{pyq}{Six dice, 729 times}{NIT Hamirpur, CSS-210 end-sem, Dec 2019, Q5}{5 marks}
+\question{Find mean, variance and MGF of the binomial distribution. Six dice are thrown 729 times. How many times do you expect at least 3 dice to show 5 or 6?}
+\step{Mean, variance, MGF: see the derivation in this unit.}
+\step{Success = 5 or 6: $p=\frac13$, $n=6$. $P(X\ge3)=\frac{\binom63 2^3+\binom64 2^2+\binom65 2+1}{3^6}=\frac{160+60+12+1}{729}=\frac{233}{729}$.}
+\answer{$729\cdot\frac{233}{729}=233$ times.}
+\end{pyq}
+
+\begin{pyq}{Poisson: bulbs, queries, spare chips}{NIT Hamirpur: CSS-210 supplementary, Dec 2014, Q4; CSS-210 end-sem, Dec 2014, Q8(b) and Q4}{6; 3; 4 marks}
+\question{(a) 2\% of the bulbs are defective. Find the probability of exactly 10 defective bulbs among 200 ($e^{-2}=0.13534$). (b) Queries come with rate 6 per minute. Probability of fewer than 3 in half a minute? (c) Chips fail with a rate of one in about 5 weeks. Two spare chips are there; new ones come in 8 weeks. Probability that the system is down for a week or more during the next 8 weeks?}
+\step{(a) $\lambda=200\cdot0.02=4$. $P(10)=\frac{e^{-4}4^{10}}{10!}=\frac{0.018317\cdot1048576}{3628800}=0.0053$.}
+\step{(b) $\lambda=6\cdot\frac12=3$. $P(X<3)=e^{-3}\left(1+3+\frac92\right)=0.0498\cdot8.5=0.4232$.}
+\step{(c) The system stops at the \emph{third} failure. It is down for a week or more if the third failure comes in the first 7 weeks. $\lambda=7/5=1.4$.}
+\step{$P(X\ge3)=1-e^{-1.4}\left(1+1.4+\frac{1.96}2\right)=1-0.2466\cdot3.38=0.1665$.}
+\answer{(a) 0.0053, (b) 0.4232, (c) 0.1665.}
+\end{pyq}
+
+\begin{pyq}{Geometric and negative binomial}{NIT Hamirpur: MA-215 supplementary, Dec 2014, Q2; MA-212 end-sem, Dec 2022, Q3 and Q5}{4 to 6 marks each}\label{q:geo}
+\question{(a) A soldier hits with probability 0.7. Find the probability that he first hits at the 10th shot, in less than 4 shots, in an even number of shots. (b) A person believes a rumour with probability 0.6. Find the probability that the tenth person to hear it is the third to believe it. (c) Find mean and variance of the geometric distribution. (d) 40\% of the people buy a computer; 5 computers. Probability that the last one is sold to the 11th person; that all are sold on or before the 6th?}
+\step{(a) 10th: $0.3^9\cdot0.7=1.38\times10^{-5}$. \ Less than 4: $1-0.3^3=0.973$.}
+\step{Even: $qp+q^3p+\dots=\frac{qp}{1-q^2}=\frac{q}{1+q}=\frac{0.3}{1.3}=0.231$.}
+\step{(b) Among the first 9 people exactly 2 believe, and then the 10th believes: $\binom92\,0.6^2\,0.4^7\cdot0.6=36\cdot0.216\cdot0.0016384=0.0127$.}
+\step{(c) $\E(X)=p\sum xq^{x-1}=p\cdot\frac{1}{(1-q)^2}=\frac1p$. \ $\E[X(X-1)]=pq\sum x(x-1)q^{x-2}=\frac{2pq}{(1-q)^3}=\frac{2q}{p^2}$.}
+\step{$\Var X=\frac{2q}{p^2}+\frac1p-\frac1{p^2}=\frac{2q+p-1}{p^2}=\frac q{p^2}$.}
+\step{(d) $\binom{10}4\,0.4^5\,0.6^6=0.1003$. \ On or before the 6th: $0.4^5+\binom54\,0.4^5\,0.6=0.4^5\cdot4=0.0410$.}
+\answer{See the steps.}
+\end{pyq}
+
+\begin{pyq}{Exponential: MGF, and a constant}{NIT Hamirpur: CSS-210 end-sem, Dec 2019, Q6; MA-212 end-sem, Nov 2023, Q3(b)}{5; 5 marks}
+\question{(a) Find the MGF of an exponential random variable, its mean and variance. (b) $X$ is exponential with parameter $\lambda$. Find $k$ with $\frac{P(X>k)}{P(X\le k)}=a$.}
+\step{(a) $M(t)=\int_0^\infty e^{tx}\lambda e^{-\lambda x}dx=\frac{\lambda}{\lambda-t}$ for $t<\lambda$.}
+\step{$M'(t)=\frac{\lambda}{(\lambda-t)^2}$, so $\E(X)=\frac1\lambda$. \ $M''(t)=\frac{2\lambda}{(\lambda-t)^3}$, so $\E(X^2)=\frac2{\lambda^2}$. \ $\Var X=\frac2{\lambda^2}-\frac1{\lambda^2}=\frac1{\lambda^2}$.}
+\step{(b) $\frac{e^{-\lambda k}}{1-e^{-\lambda k}}=a$. Then $e^{-\lambda k}(1+a)=a$.}
+\answer{(b) $k=\frac1\lambda\ln\frac{1+a}{a}$.}
+\end{pyq}
+
+\begin{pyq}{Weibull radio tubes; gamma milk}{NIT Hamirpur: CSS-210 end-sem, Dec 2014, Q5; MA-212 end-sem, Nov 2023, Q3(a)}{4; 5 marks}
+\question{(a) The life (in years) of each of 6 tubes follows a Weibull distribution with $\alpha=25$, $\beta=2$. Probability that no tube must be replaced in the first two months? (b) The milk consumption above 20\,000 gallons is a gamma variate with $\alpha=2$ and $\beta=0.0001$. The stock is 30\,000 gallons. Probability that it is not enough?}
+\step{(a) Two months $=\frac16$ year. One tube survives with $P(X>\frac16)=e^{-25/36}=0.4994$.}
+\step{Six independent tubes: $e^{-6\cdot25/36}=e^{-4.167}=0.0155$.}
+\step{(b) We need $P(Y>10\,000)$ for the excess $Y$ with density $\beta^2ye^{-\beta y}$.}
+\step{Integrate by parts: $P(Y>y)=e^{-\beta y}(1+\beta y)$. With $\beta y=1$: $2e^{-1}=0.7358$.}
+\answer{(a) 0.0155, (b) 0.7358.}
+\end{pyq}
+
+\begin{pyq}{Normal distribution: heart rate}{NIT Hamirpur, MA-212 end-sem, Dec 2022, Q8. The two-condition type is asked at NIT Rourkela and NIT Silchar}{8 marks}
+\question{The heart rate is normal with mean 70 and standard deviation 10. Out of 500 people, how many are (a) over 88, (b) below 63? (c) Beyond which rate are 15\%? (d) How many are outside $\mu\pm3\sigma$?}
+\step{(a) $z=\frac{88-70}{10}=1.8$. $P(Z>1.8)=0.5-0.4641=0.0359$. $500\cdot0.0359=18$.}
+\step{(b) $z=-0.7$. $P(Z<-0.7)=0.5-0.2580=0.2420$. $500\cdot0.2420=121$.}
+\step{(c) The area 0.15 on the right belongs to $z=1.036$. $x=70+10.36\approx80$.}
+\step{(d) $P(|Z|>3)=0.0027$; $500\cdot0.0027=1.35$.}
+\answer{18; 121; 80 beats per minute; about 1 person.}
+\end{pyq}
+
+\begin{pyq}{Two proofs}{NIT Hamirpur, MA-212 end-sem, Nov 2023, Q2}{5 + 5 marks}
+\question{(a) $X_1$, $X_2$ are independent geometric variables with the same $p$. Show that $X_1$, given $X_1+X_2=n$, is uniform. (b) Show for the normal distribution $\mu_{2n}=\sigma^2(2n-1)\mu_{2n-2}$.}
+\step{(a) $P(X_1=k,X_2=n-k)=q^{k-1}p\cdot q^{n-k-1}p=p^2q^{n-2}$ for $k=1,\dots,n-1$. This does not depend on $k$.}
+\step{$P(X_1+X_2=n)=(n-1)p^2q^{n-2}$. Divide: $P(X_1=k\mid X_1+X_2=n)=\frac1{n-1}$. This is the uniform distribution.}
+\step{(b) Put $z=x-\mu$: $\mu_{2n}=\frac1{\sigma\sqrt{2\pi}}\int z^{2n}e^{-z^2/2\sigma^2}dz$. Write $z^{2n}=z^{2n-1}\cdot z$ and note $\int ze^{-z^2/2\sigma^2}dz=-\sigma^2e^{-z^2/2\sigma^2}$.}
+\step{Integrate by parts. The boundary term is 0. What is left is $\sigma^2(2n-1)\frac1{\sigma\sqrt{2\pi}}\int z^{2n-2}e^{-z^2/2\sigma^2}dz$.}
+\answer{(b) So $\mu_{2n}=\sigma^2(2n-1)\mu_{2n-2}$. With $\mu_0=1$: $\mu_2=\sigma^2$, $\mu_4=3\sigma^4$.}
+\end{pyq}

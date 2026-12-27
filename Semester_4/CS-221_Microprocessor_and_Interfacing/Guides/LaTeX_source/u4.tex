@@ -1,0 +1,151 @@
+\section{Unit 4: Data transfer and support chips}
+\subsection{Three ways to move data}
+\idea{Programmed: the CPU asks again and again. Interrupt: the device calls. DMA: a separate controller moves the data and the CPU only starts it.}
+\life{Waiting for a parcel: you look out of the window every minute (programmed), you wait for the bell (interrupt), or a helper brings all parcels in and tells you when it is done (DMA).}
+\begin{tabularx}{\linewidth}{@{}p{3cm}XXX@{}}\toprule
+ & \textbf{Programmed I/O} & \textbf{Interrupt} & \textbf{DMA}\\\midrule
+CPU during the transfer & busy, tests READY & free until the call & free, but without the bus at times\\
+Path of a byte & device $\to$ A $\to$ memory & device $\to$ A $\to$ memory & device $\to$ memory\\
+Extra hardware & least & a little & DMA controller\\
+Good for & slow, simple devices & keyboard, sensors & disk, network, large blocks\\\bottomrule
+\end{tabularx}
+
+\subsection{Memory-mapped and I/O-mapped I/O}
+\cmp{Point}{Memory-mapped I/O}{I/O-mapped I/O}{Address & 16 bits, shares the 64 KB & 8 bits, 256 input and 256 output ports\\ Instructions & All memory instructions: LDA, STA, MOV A,M, even ADD M & Only IN and OUT\\ Signals & \bb{MEMR}, \bb{MEMW} (IO/\bb{M} $=0$) & \bb{IOR}, \bb{IOW} (IO/\bb{M} $=1$)\\ Decoder & Larger & Smaller\\ T states & 13 (STA) or 7 (MOV M,A) & 10\\}
+
+\subsection{Handshake}
+\idea{Two devices of different speed tell each other: ``data are here'' and ``I have them''.}
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\small}]
+\node[bx,minimum height=2.2cm,minimum width=2cm] (d) at (0,0){input\\device};\node[bx,fill=ansgreen!12,minimum height=2.2cm,minimum width=2.4cm] (p) at (6,0){port\\(8155 or 8255)};\node[bx,minimum height=2.2cm,minimum width=2cm] (c) at (12,0){8085};
+\draw[->,line width=1.5pt] (d.east|-0,0.8)--node[above]{8 data lines}(p.west|-0,0.8);\draw[->,thick] (d.east|-0,0)--node[above]{1. \bb{STB}: data are here}(p.west|-0,0);\draw[->,thick] (p.west|-0,-0.8)--node[above]{2. IBF: buffer is full}(d.east|-0,-0.8);
+\draw[->,thick] (p.east|-0,0.5)--node[above]{3. INTR: please read}(c.west|-0,0.5);\draw[->,thick] (c.west|-0,-0.5)--node[above]{4. \bb{RD}, IBF falls}(p.east|-0,-0.5);
+\end{tikzpicture}}}{Input with handshake}
+\textbf{Output} works the other way: the CPU writes. The port says \bb{OBF} (output buffer full). The device takes the byte and answers \bb{ACK}. The port asks for the next byte with INTR.
+
+\subsection{8255: three parallel ports}
+\idea{The 8255 (programmable peripheral interface) gives 24 I/O pins: ports A, B and C of 8 bits. One control word chooses the direction and the mode.}
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=8mm,minimum width=2.8cm}]
+\node[b] (db) at (0,1.2){data bus buffer};\node[b,minimum height=1.6cm] (rw) at (0,-1.4){read/write\\control logic};
+\node[b,fill=ansgreen!12] (ga) at (4.6,1.9){group A control};\node[b,fill=ansgreen!12] (gb) at (4.6,-1.9){group B control};
+\node[b] (pa) at (9.2,2.4){port A (8)};\node[b] (cu) at (9.2,0.9){port C upper (4)};\node[b] (cl) at (9.2,-0.7){port C lower (4)};\node[b] (pb) at (9.2,-2.2){port B (8)};
+\draw[line width=2pt,cbblue] (2.4,-0.05)--(6.9,-0.05) ;\draw[<->,thick] (db.east)-|(2.4,-0.05);\draw[line width=2pt,cbblue] (6.9,2.4)--(6.9,-2.2);\foreach \n in {pa,cu,cl,pb}\draw[<->,thick] (6.9,0|-\n.west)--(\n.west);
+\draw[->,thick] (rw.east)-|(3,-1)|-(gb.west);\draw[->,thick] (rw.east)-|(3,1.9)--(ga.west);
+\draw[<->,thick] (-3,1.2)node[left]{D$_7$--D$_0$}--(db.west);\draw[->,thick] (-3,-1.4)node[left,align=right]{\bb{RD}, \bb{WR}, \bb{CS}\\A$_1$, A$_0$, RESET}--(rw.west);
+\foreach \n/\t in {pa/PA$_7$--PA$_0$,cu/PC$_7$--PC$_4$,cl/PC$_3$--PC$_0$,pb/PB$_7$--PB$_0$}\draw[<->,thick] (\n.east)--++(0.8,0)node[right]{\t};
+\end{tikzpicture}}}{Block diagram of the 8255}
+A$_1$A$_0$ choose: 00 port A, 01 port B, 10 port C, 11 control register.
+\cfig{\begin{tikzpicture}\foreach \i/\t/\u in {0/1/mode set,1/M/A mode,2/M/A mode,3/A/port A,4/CU/C upper,5/M/B mode,6/B/port B,7/CL/C lower}{\draw[thick,cbblue,fill=cblight] (\i*1.6,0) rectangle (\i*1.6+1.6,0.7);\node[font=\small] at (\i*1.6+0.8,0.35){\t};\node[font=\footnotesize] at (\i*1.6+0.8,0.95){\pgfmathparse{int(7-\i)}D$_{\pgfmathresult}$};\node[font=\footnotesize] at (\i*1.6+0.8,-0.25){\u};}\end{tikzpicture}}{Control word of the 8255. Direction: 1 $=$ input, 0 $=$ output. Remember: 1 looks like I, 0 looks like O.}
+\textbf{Mode 0:} simple input or output. \textbf{Mode 1:} with handshake; port C gives the handshake pins. \textbf{Mode 2:} port A in both directions with handshake. \textbf{BSR (bit set/reset):} if D$_7=0$, the word changes one pin of port C: D$_3$D$_2$D$_1$ is the pin, D$_0$ is the new value.
+\begin{wex}{two control words}
+All ports output, mode 0: $1000\,0000=$ 80H.
+
+Set PC$_0$: $0\,000\,000\,1=$ 01H. Reset PC$_0$: 00H. Sending 01H and 00H in turn, with a delay between, makes a lamp on PC$_0$ blink. (Asked: NIT Rourkela, end-sem 2022, Q1(c).)
+\end{wex}
+
+\subsection{8155: RAM, ports and timer}
+The 8155 has 256 bytes of RAM, ports A and B (8 bits), port C (6 bits), and a 14-bit timer. It connects directly to AD$_7$--AD$_0$, because it has its own latch for ALE. IO/\bb{M} chooses RAM or ports. In handshake mode port C gives, for port A: PC$_0$ $=$ A INTR, PC$_1$ $=$ A BF (buffer full), PC$_2$ $=$ \bb{A STB}; and PC$_3$, PC$_4$, PC$_5$ do the same for port B.
+
+\subsection{8251: serial communication}
+\cmp{Point}{Asynchronous}{Synchronous}{Clock & Each side has its own & One common clock\\ Marks & Start bit and stop bit for every character & Sync characters before a block\\ Extra bits & Many (2 or more for 8) & Few\\ Speed & Lower & Higher\\ Use & Keyboard, serial port & Fast links between machines\\}
+\begin{wex}{efficiency of asynchronous sending}
+8 data bits, 1 start, 1 stop: 10 bits for each character. At 9600 bits per second: $9600/10=960$ characters per second. Efficiency: $8/10=80\%$.
+\end{wex}
+
+\subsection{8259A: interrupt controller}
+\idea{Eight devices, one INTR line. The 8259A collects the requests, picks the most important one, and gives the CPU the address of its routine.}
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=9mm,minimum width=2.5cm}]
+\node[b] (irr) at (9.4,0){IRR\\requests};\node[b,fill=ideaorange!15] (pr) at (6,0){priority resolver};\node[b] (isr) at (2.6,0){ISR\\in service};\node[b,minimum width=9.3cm] (imr) at (6,-1.6){IMR: mask register};\node[b,minimum width=9.3cm] (cl) at (6,1.6){control logic};
+\node[b] (db) at (-1.6,1.6){data bus buffer};\node[b] (rw) at (-1.6,0){read/write logic};\node[b] (ca) at (-1.6,-1.6){cascade buffer,\\comparator};
+\draw[->,thick] (irr)--(pr);\draw[->,thick] (pr)--(isr);\draw[->,thick] (irr.south|-imr.north)--(irr.south);\draw[->,thick] (pr.north)--(pr.north|-cl.south);\draw[->,thick] (isr.north)--(isr.north|-cl.south);
+\draw[->,thick] (12.2,0)node[right]{IR$_0$--IR$_7$}--(irr.east);\draw[->,thick] (4.6,2.05)--++(0,0.7)node[above]{INT};\draw[<-,thick] (7.4,2.05)--++(0,0.7)node[above]{\bb{INTA}};
+\draw[<->,thick] (db.west)--++(-0.7,0)node[left]{D$_7$--D$_0$};\draw[<-,thick] (rw.west)--++(-0.7,0)node[left,align=right]{\bb{RD}, \bb{WR},\\A$_0$, \bb{CS}};\draw[<->,thick] (ca.west)--++(-0.7,0)node[left,align=right]{CAS$_0$--CAS$_2$\\\bb{SP}/\bb{EN}};
+\end{tikzpicture}}}{Block diagram of the 8259A}
+\textbf{IRR} (interrupt request register) stores who asks. \textbf{ISR} (in-service register) stores who is being served. \textbf{IMR} (interrupt mask register) blocks lines. One master and eight slaves handle 64 devices.
+
+\textbf{ICWs} (initialisation command words) are sent once, in order. \textbf{OCWs} (operation command words) at any time: OCW1 sets masks, OCW2 sends the end of interrupt (EOI) and rotates priorities, OCW3 sets the special mask and poll modes and chooses IRR or ISR for reading.
+
+\subsection{DMA}
+\textbf{Sequence:} (1) the device raises DRQ. (2) The controller asks the CPU for the bus: HOLD. (3) The CPU ends its machine cycle, lets the buses float, and answers HLDA. (4) The controller sends \bb{DACK} to the device, puts out the address and the control signals. (5) Data go directly between device and memory. (6) After the last byte it takes HOLD away and gives TC (terminal count).
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\small}]
+\node[bx,minimum height=1.6cm,minimum width=2.2cm] (c) at (0,0){8085};\node[bx,fill=ideaorange!15,minimum height=1.6cm,minimum width=2.4cm] (d) at (5.2,0){DMA controller\\8257};\node[bx,minimum height=1.6cm,minimum width=2.2cm] (v) at (10.6,0){device};\node[bx,fill=ansgreen!12,minimum width=2.4cm] (m) at (5.2,-3){memory};
+\draw[->,thick] (d.west|-0,0.4)--node[above]{HOLD}(c.east|-0,0.4);\draw[->,thick] (c.east|-0,-0.4)--node[below]{HLDA}(d.west|-0,-0.4);\draw[->,thick] (v.west|-0,0.4)--node[above]{DRQ}(d.east|-0,0.4);\draw[->,thick] (d.east|-0,-0.4)--node[below]{\bb{DACK}}(v.west|-0,-0.4);
+\draw[->,thick] (d)--node[left]{address, \bb{MEMR} or \bb{MEMW}}(m);\draw[<->,line width=1.6pt,cbblue] (m.east)-|node[pos=0.25,above]{data}(v.south);
+\end{tikzpicture}}}{Direct memory access}
+
+\subsection{Solved questions for Unit 4}
+\begin{pyq}{8255 and a control word}{NIT Hamirpur, CS-212, November 2023, Q1. Block diagram also in CS-214, December 2014, Q4(A)}{4 marks}
+\question{Explain the 8255 programmable peripheral interface. Give the control word for: ports A and B input, port C output, all in mode 0.}
+\step{Draw the block diagram. Name group A (port A, C upper) and group B (port B, C lower), the data bus buffer and the control logic.}
+\step{D$_7=1$ (mode set). D$_6$D$_5=00$ (A mode 0). D$_4=1$ (A input). D$_3=0$ (C upper output).}
+\step{D$_2=0$ (B mode 0). D$_1=1$ (B input). D$_0=0$ (C lower output).}
+\step{Together $1001\,0010=$ 92H. Program: \texttt{MVI A,92H}, then \texttt{OUT} to the control register.}
+\answer{Control word 92H.}
+\end{pyq}
+\begin{pyq}{8255 with handshake}{NIT Rourkela, CS3005 end-sem, 2019, Q3(c); asked again in 2020 and 2024}{3 marks}
+\question{Initialise the 8255: port A output with handshake, port B input with handshake, C lower output, C upper input. The control register is at 55H.}
+\step{Handshake means mode 1: D$_6$D$_5=01$, D$_2=1$.}
+\step{A output: D$_4=0$. C upper input: D$_3=1$. B input: D$_1=1$. C lower output: D$_0=0$.}
+\step{Word: $1\,01\,0\,1\,1\,1\,0=1010\,1110=$ AEH.}
+\answer{\texttt{MVI A,AEH} and \texttt{OUT 55H}.}
+\end{pyq}
+\needspace{26\baselineskip}\begin{pyq}{Block diagram of the 8251}{NIT Hamirpur, CS-212, November 2023, Q9 (5 marks); CSD-214, December 2019 (no227), Q3(a) (6 marks); CS-214, December 2014, Q4(B) (6 marks)}{5 marks}
+\question{Draw and explain the block diagram of the 8251 USART. Explain the transmitter, receiver and modem sections.}
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=9mm,minimum width=2.9cm}]
+\node[b] (db) at (0,3){data bus buffer};\node[b] (rw) at (0,1){read/write\\control logic};\node[b] (mo) at (0,-1){modem control};
+\node[b,fill=ansgreen!12] (tb) at (6,3){transmit buffer\\(parallel to serial)};\node[b] (tc) at (6,1.7){transmit control};\node[b,fill=ideaorange!15] (rb) at (6,0.2){receive buffer\\(serial to parallel)};\node[b] (rc) at (6,-1.1){receive control};
+\draw[line width=2pt,cbblue] (3,3.2)--(3,-1.2);\foreach \n in {db,rw,mo}\draw[<->,thick] (\n.east)--(3,0|-\n.east);\foreach \n in {tb,tc,rb,rc}\draw[<->,thick] (3,0|-\n.west)--(\n.west);
+\draw[->,thick] (tb.east)--++(0.8,0)node[right]{TxD};\draw[<->,thick] (tc.east)--++(0.8,0)node[right]{TxRDY, TxE, \bb{TxC}};\draw[<-,thick] (rb.east)--++(0.8,0)node[right]{RxD};\draw[<->,thick] (rc.east)--++(0.8,0)node[right]{RxRDY, \bb{RxC}, SYNDET};
+\draw[<->,thick] (db.west)--++(-0.7,0)node[left]{D$_7$--D$_0$};\draw[<-,thick] (rw.west)--++(-0.7,0)node[left,align=right]{\bb{RD}, \bb{WR}, C/\bb{D},\\\bb{CS}, CLK, RESET};\draw[<->,thick] (mo.west)--++(-0.7,0)node[left,align=right]{\bb{DSR}, \bb{DTR},\\\bb{CTS}, \bb{RTS}};
+\end{tikzpicture}}}{Block diagram of the 8251A}
+\step{Transmitter: takes a byte from the CPU, adds start, parity and stop bits, and shifts it out on TxD. TxRDY: ready for the next byte. TxE: completely empty.}
+\step{Receiver: waits for a start bit on RxD, collects the bits, tests parity, and says RxRDY. Errors: parity, overrun, framing.}
+\step{Modem: \bb{DTR} and \bb{RTS} go out (``I am here'', ``may I send?''). \bb{DSR} and \bb{CTS} come in (``I am here too'', ``yes, send'').}
+\step{Programming: after RESET first the \emph{mode} word (baud factor, character length, parity, stop bits), then the \emph{command} word (switch transmitter and receiver on). Both with C/\bb{D} $=1$.}
+\answer{Diagram, three sections, two control words.}
+\end{pyq}
+\begin{pyq}{8155 handshake}{NIT Hamirpur, CSD-214, December 2019 (no227), Q3(b)}{4 marks}
+\question{Discuss the 8155 data input and data output handshake signals.}
+\step{Three signals for each port, on port C: \bb{STB} (strobe, from the device), BF (buffer full, to the device), INTR (to the CPU).}
+\step{Input: the device puts data and pulls \bb{STB} low. BF goes high: ``wait''. When \bb{STB} goes high again, INTR goes high. The CPU reads the port; then INTR and BF fall.}
+\step{Output: INTR asks the CPU for a byte. The CPU writes; INTR falls and BF goes high: ``data are ready''. The device takes the byte and pulls \bb{STB} low as an answer. BF falls; at the end of \bb{STB}, INTR rises again.}
+\answer{The same three pins serve both directions. For output, \bb{STB} has the role of an acknowledge.}
+\end{pyq}
+\begin{pyq}{Priority modes of the 8259}{NIT Hamirpur, CS-212, December 2022, Q7}{5 marks}
+\question{Explain the various priority modes provided in the 8259.}
+\step{\textbf{Fully nested} (normal): IR$_0$ highest, IR$_7$ lowest. A higher request can interrupt a lower routine.}
+\step{\textbf{Special fully nested}: for a master with slaves. A second, higher request from the \emph{same} slave is also accepted.}
+\step{\textbf{Automatic rotation}: a device that was served gets the lowest priority. Fair for equal devices.}
+\step{\textbf{Specific rotation}: the program says which line is lowest. If IR$_4$ is lowest, IR$_5$ is highest.}
+\step{\textbf{Special mask}: also lower lines are accepted during a routine, except the masked ones.}
+\step{\textbf{Poll}: no INT pin; the CPU reads from the 8259 which line asks.}
+\answer{Six modes, one sentence each, with one example of rotation.}
+\end{pyq}
+\begin{pyq}{8259: diagram and initialisation}{NIT Hamirpur, CS-214, December 2014, Q5(B). Diagram also in the supplementary paper, Q4(A)}{5 marks}
+\question{Draw the block diagram of the 8259 and give the flow chart of its initialisation sequence.}
+\cfig{\begin{tikzpicture}[node distance=5mm,every node/.append style={font=\footnotesize},b/.style={bx,minimum width=5.6cm,minimum height=7mm},d/.style={draw=ideaorange,fill=ideaorange!10,thick,diamond,aspect=3,inner sep=1pt}]
+\node[b] (1) {ICW1 (A$_0=0$, D$_4=1$): edge or level, single or cascade};\node[b,below=of 1] (2) {ICW2 (A$_0=1$): vector address, high part};\node[d,below=of 2] (q) {cascade? (SNGL $=0$)};\node[b,below=of q] (3) {ICW3: which lines have slaves};\node[d,below=of 3] (r) {IC4 $=1$?};\node[b,below=of r] (4) {ICW4: 8085 or 8086, automatic EOI};\node[b,fill=ansgreen!12,below=of 4] (5) {ready: OCWs and interrupts};
+\draw[->,thick] (1)--(2);\draw[->,thick] (2)--(q);\draw[->,thick] (q)--node[right]{yes}(3);\draw[->,thick] (3)--(r);\draw[->,thick] (r)--node[right]{yes}(4);\draw[->,thick] (4)--(5);
+\draw[->,thick] (q.east)--node[above]{no}++(2.4,0)|-(r.east);\draw[->,thick] (r.west)--node[above]{no}++(-2.6,0)|-(5.west);
+\end{tikzpicture}}{Initialisation of the 8259A}
+\answer{Use the block diagram above and this chart. ICW1 and ICW2 are always sent; ICW3 and ICW4 only if needed.}
+\end{pyq}
+\begin{pyq}{Modes of DMA transfer}{NIT Hamirpur, CS-212, December 2022, Q6 (5 marks); CS-214, December 2014, Q5(A) (5 marks)}{5 marks}
+\question{What are the modes of DMA transfer? Which control signals are used when the DMA controller is in the master mode?}
+\step{\textbf{Burst (block):} the controller keeps the bus until the whole block is moved. Fastest; the CPU waits.}
+\step{\textbf{Cycle stealing:} one byte, then the bus goes back to the CPU, then the next byte. The CPU is only slowed down.}
+\step{\textbf{Transparent (hidden):} the controller uses the bus only when the CPU does not need it, for example while it decodes. No time lost, but slow and with more hardware.}
+\step{Master mode signals: HRQ/HOLD and HLDA; A$_{15}$--A$_0$ as outputs; \bb{MEMR}, \bb{MEMW}, \bb{IOR}, \bb{IOW} as outputs; \bb{DACK}; AEN (switches the CPU latches off), ADSTB (stores the high address), TC, MARK, READY.}
+\step{Memory to device: \bb{MEMR} and \bb{IOW}. Device to memory: \bb{IOR} and \bb{MEMW}.}
+\answer{Three modes with one drawback each + the signal list.}
+\end{pyq}
+\begin{pyq}{DMA registers, and copying 100 bytes to a device}{NIT Hamirpur, CS-212, November 2023, Q8}{5 marks}
+\question{Draw the interface of the DMA controller, define its registers and modes. Write a program to copy 100 bytes of data from F000H to an output device at address FFH.}
+\step{Interface: the DMA figure above. Registers of the 8257, for each of 4 channels: address register (16 bits) and terminal count register (14 bits for the count $N-1$, 2 bits for the direction). Common: mode set register and status register.}
+\step{Program with the CPU, which fits the port address FFH:}
+\end{pyq}
+\codefile[copy.asm]{prog/copy.asm}
+\outfile{prog/copy.out}
+\needspace{8\baselineskip}
+The same transfer with an 8257 whose registers begin at port 80H (our assumption, because the paper gives no address):
+\codefile[dma.asm]{prog/dma.asm}
+\outfile{prog/dma.out}

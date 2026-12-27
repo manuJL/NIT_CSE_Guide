@@ -1,0 +1,86 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 7 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 15 question papers}
+
+\subsubsection*{Start here}
+A shop, a bank or a hospital collects data for years. A \textbf{data warehouse} keeps these data clean and ready for questions. \textbf{Data mining} finds patterns in them that nobody asked for: ``who buys bread also buys butter''. This is one of the easiest courses of semester 7 to score in, because most marks come from about eight \emph{calculations} that return each year.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Databases and SQL (CS-312), basic probability (Bayes' rule), logarithms to base 2, mean and standard deviation.\\
+Leads to & CS-433 Big Data Analytics, machine learning, deep learning, business intelligence.\\
+Used in & Data analyst and data scientist jobs, online shops (recommendations), banks (fraud), medicine. GATE DA paper: warehousing, decision trees, clustering, naive Bayes are in its syllabus.\\
+Course books & \textbf{Han and Kamber}, \emph{Data Mining: Concepts and Techniques} (most past questions are its exercises); Anahory and Murray for the warehouse units. Tan, Steinbach and Kumar is not on the list, but three questions of 2022 come from its exercises.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1. Learn the \Must\ topics first.
+\item Do each calculation on paper, with the answer covered. Speed matters: 10 marks in about 30 minutes.
+\item Learn the comparison tables for the 2-mark parts.
+\item Use the formula sheet and the summary in the last week.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions with their source. Boxes marked \textbf{our own example} were written for this book. All numbers were checked with a program. Marks are the ones printed in the papers; no official marking scheme is known.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+
+{\small\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+\textbf{NIT Hamirpur, this course}: CSD-421 (May 2018, two papers of May 2022: B.Tech and dual degree), CS-421 (May 2023) & 4 & 4 & 0\\
+\textbf{NIT Hamirpur, near courses}: CS-432 Data Analytics (B.Tech CSE, 2022, 2023), CS-719 Data Mining (M.Tech, 2020) & 3 & 3 & 0\\
+NIT Patna CS6403 (end-sem 2021, mid-sem and end-sem 2022) & 3 & 3 & 0\\
+NIT Trichy CSPE14 (two papers of 2021), CSPE64 Data Analytics (test 2022) & 3 & 3 & 0\\
+NIT Delhi CSB 352 Data Mining (mid-sem and end-sem 2023) & 2 & 2 & 0\\\midrule
+\textbf{Total} & \textbf{15} & \textbf{15} & \textbf{0}\\\bottomrule
+\end{tabularx}}
+
+All tables and figures in the Hamirpur papers were checked on the page images. In the old scheme the course was in semester 8.
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once (set by hand). ``Ham.*'' means the three near courses of Hamirpur.
+
+\F{topics}
+
+\subsection{What this tells you}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & \textbf{a decision tree by hand} (9 of 15 papers, all 7 of Hamirpur); \textbf{Apriori} (8 of 15); naive Bayes (6); a schema diagram (5)\\
+Asked mainly at NIT Hamirpur & number of cuboids and chunks, closed and maximal item sets, hierarchical F-measure, PageRank by hand, pairs of terms to differentiate, single-link dendrogram\\
+Asked elsewhere, not in your syllabus & recommendation systems, adwords, streams (Delhi, Trichy); LSTM and attention (Patna 2021)\\
+In your syllabus, but rarely or never asked & warehouse manager, ROLAP and MOLAP servers, tuning and testing, grid-based and model-based clustering, rough sets, genetic algorithms\\\bottomrule
+\end{tabularx}}
+
+\clearpage
+\subsection{Questions that come back}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7cm}>{\raggedright\arraybackslash}p{5.8cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+ID3 on the weather table with 10 days (Sunny, Cloudy, Rainy) & \textbf{Hamirpur CS-421 May 2023 and CS-432 Dec 2023, the same table} & \ref{q:id3}\\
+Single-link dendrogram for E, A, C, B, D & \textbf{Hamirpur CS-421 May 2023 and CS-432 Dec 2023, the same table} & \ref{q:dend}\\
+Transactions MONKEY, DONKEY, MAKE, MUCKY, COOKIE, 60\% and 80\% & \textbf{Hamirpur CS-719 2020 and CSD-421 2022, the same data} & \ref{q:fp}\\
+Hierarchical F-measure of p1 to p8 & \textbf{Hamirpur CS-719 2020 and CSD-421 2022} & \ref{q:hf}\\
+PageRank by hand & Hamirpur CS-719 2020, CSD-421 2022; Delhi 2023 & \ref{q:pr}\\
+k-means with A1 to A8 and seeds A1, A4, A7 & Hamirpur CSD-421 2022, Patna 2022 & \ref{q:km}\\
+Schema for a given business, then OLAP operations & Hamirpur 2018, 2020, 2023; Trichy 2021 (twice) & \ref{q:star}, \ref{q:olap}\\
+Golf data (sunny, overcast, rainy) & Hamirpur 2018 (Gini), Patna 2022 (information gain), Trichy 2021 (naive Bayes) & \ref{q:gini}, \ref{q:nb}\\
+Three V's of big data; MapReduce & Hamirpur CS-432 2022 and 2023 & no (CS-433)\\
+\end{longtable}}
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item 50 or 60 marks, 3 hours, 5 to 9 compulsory questions. No choice.
+\item Three or four calculations of 8 to 10 marks: frequent item sets, a decision tree, clustering, often one special topic (cube size, PageRank, F-measure).
+\item The rest is short theory of 4 or 5 marks. In 2022 one paper began with ten parts of 1 mark (fill in, true or false).
+\item ``Assume missing data suitably'': write your assumption.
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+\Must: 3 of the 4 Hamirpur papers of this course, or 2 of them and at least 5 of all 15, or at least 6 of all. \High: 2 of 4, or at least 3 of all. \Medium: the rest that was seen. Topics that were never asked still belong to the syllabus.
+
+{\small\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.2cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 4)} & \textbf{All (of 15)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}}

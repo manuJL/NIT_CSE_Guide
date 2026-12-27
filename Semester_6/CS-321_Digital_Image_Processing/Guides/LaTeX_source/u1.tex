@@ -1,0 +1,149 @@
+\clearpage
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction and basics}
+\subsection{What a digital image is}
+\idea{An image is a function $f(x,y)$: at each place $(x,y)$ it has a brightness. A \textbf{digital image} has a finite number of places (\textbf{pixels}) and a finite number of brightness values (\textbf{gray levels}).}
+\life{Look at a wall of small coloured tiles from far away: you see a picture. Go near, and you see only tiles, each with one colour.}
+
+An image with $M$ rows and $N$ columns and $k$ bits per pixel has $L=2^k$ gray levels, from $0$ (black) to $L-1$ (white). It needs
+\keyf{b=M\times N\times k\ \text{bits}}
+A colour image has three such tables (red, green, blue).
+
+\subsection{Fundamental steps}
+\cfig{\begin{tikzpicture}[scale=.83,transform shape,bb/.style={bx,minimum width=27mm,minimum height=10mm}]
+\foreach \i/\t in {0/{Image\\acquisition},1/{Enhancement},2/{Restoration},3/{Colour\\processing},4/{Wavelets,\\multi-resolution}}{\node[bb] (a\i) at (\i*3.5,0){\t};}
+\foreach \i/\t in {4/{Compression},3/{Morphological\\processing},2/{Segmentation},1/{Representation,\\description},0/{Recognition}}{\node[bb] (b\i) at (\i*3.5,-3.2){\t};}
+\node[bb,fill=ideaorange!12,draw=ideaorange,minimum width=120mm] (k) at (7,-1.6){Knowledge base: what do we know about the problem?};
+\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[->,thick] (a\i)--(a\j);}\draw[->,thick] (a4)--++(2.2,0)|-(b4);\foreach \i/\j in {4/3,3/2,2/1,1/0}{\draw[->,thick] (b\i)--(b\j);}
+\foreach \i in {1,2,3}{\draw[<->,gray] (a\i)--(a\i|-k.north);\draw[<->,gray] (b\i)--(b\i|-k.south);}
+\draw[->,thick] (b0)--++(0,-1.1) node[below,font=\small]{result: ``this is a car''};
+\end{tikzpicture}}{The fundamental steps of digital image processing.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{Step} & \textbf{Task} & \textbf{Example: reading a number plate}\\\midrule
+Acquisition & get the image from a sensor, digitize it & a camera takes the photo\\
+Enhancement & make it look better for this purpose (matter of taste) & more contrast\\
+Restoration & undo a \emph{known} damage with a mathematical model & remove motion blur\\
+Colour processing & use colour as information & find the white or yellow plate\\
+Wavelets & describe the image at several sizes & quick search in a small copy\\
+Compression & store with fewer bits & send the photo to the server\\
+Morphology & work with shapes & close holes in letters\\
+Segmentation & divide it into parts & cut out each letter\\
+Description & turn each part into numbers (features) & height, number of holes\\
+Recognition & give a name to it & ``this is 8''\\\bottomrule
+\end{tabularx}}
+
+\subsection{Elements of an image processing system}
+Light source and object $\to$ \textbf{sensor} (camera, scanner) $\to$ \textbf{digitizer} (turns voltage into numbers) $\to$ \textbf{computer} with \textbf{software}, \textbf{special hardware} (GPU) and \textbf{mass storage} $\to$ \textbf{display} and \textbf{printer}; a \textbf{network} connects them.
+
+\textbf{Image acquisition.} Three ways: a \emph{single sensor} that moves over the object; a \emph{line of sensors} (flat scanner, satellite), where the object or the line moves; an \emph{array of sensors} (CCD or CMOS chip of a camera), which takes the whole image at once. Each sensor turns light into a voltage that is proportional to the light.
+
+\textbf{Image model.} What we see is light that falls on a thing, times the part that the thing reflects:
+\keyf{f(x,y)=i(x,y)\,r(x,y),\qquad 0<i<\infty,\quad 0<r<1}
+$i$ is the \textbf{illumination}; it changes slowly. $r$ is the \textbf{reflectance}; it changes quickly at edges (black velvet about 0.01, snow about 0.93).
+
+\subsection{The eye}
+The retina has about 6--7 million \textbf{cones} (colour, day) and 75--150 million \textbf{rods} (dim light, no colour). The eye can adapt to a very large range of light, about $10^{10}$, but not at the same time.
+
+\needspace{9\baselineskip}
+\textbf{Perceived brightness is not a simple function of intensity.} Two examples prove it:
+\begin{itemize}
+\item \textbf{Mach bands:} at the border between two gray stripes the eye sees an extra bright and an extra dark line, although the intensity inside each stripe is constant.
+\item \textbf{Simultaneous contrast:} the same gray square looks lighter on a black ground than on a white one.
+\end{itemize}
+\cfig{\begin{tikzpicture}\foreach \i/\g in {0/90,1/70,2/50,3/30,4/10}{\fill[black!\g] (\i*1,0) rectangle (\i+1,1.5);}\node[font=\scriptsize] at (2.5,-.3){Mach bands: five constant stripes};
+\foreach \x/\g in {6.5/95,9/50,11.5/8}{\fill[black!\g] (\x,0) rectangle (\x+2,1.5);\fill[black!45] (\x+.65,.4) rectangle (\x+1.35,1.1);}\node[font=\scriptsize] at (10,-.3){the three small squares have the same gray};\end{tikzpicture}}{Two effects of the eye.}
+
+\textbf{Brightness discrimination.} Let $I$ be the background and $\Delta I$ the smallest change that a person notices in half of the trials. The \textbf{Weber ratio} is $\Delta I/I$. In dim light the ratio is \emph{large}: a big change is needed, so discrimination is \emph{poor}. In good light it is small. The reason is that rods work in dim light, and cones, which are finer, work in bright light. (CS-323, May 2023, Q5(e).)
+
+\textbf{Dynamic range} is the ratio of the largest measurable intensity to the smallest detectable one. \textbf{Contrast} is the difference between the highest and the lowest level in one image.
+
+\subsection{Sampling and quantization}
+\idea{\textbf{Sampling} chooses the places: how many pixels? \textbf{Quantization} chooses the values: how many gray levels?}
+\cfig{\begin{tikzpicture}[scale=.95]
+\draw[->] (0,0)--(6.4,0) node[right,font=\small]{position};\draw[->] (0,0)--(0,2.6) node[above,font=\small]{brightness};
+\draw[very thick,cbblue] plot[smooth] coordinates {(0,.5)(1,1.4)(2,2.1)(3,1.5)(4,.7)(5,1.1)(6,1.9)};
+\foreach \x in {0,.75,...,6}{\draw[dashed,gray] (\x,0)--(\x,2.3);}\foreach \y in {.5,1,1.5,2}{\draw[dotted,trapred] (0,\y)--(6.2,\y);}
+\node[font=\scriptsize,text=gray,align=center] at (3,-.35){gray lines: sampling};\node[font=\scriptsize,text=trapred,anchor=west] at (6.3,1.5){red lines: quantization};\end{tikzpicture}}{One row of an image. After sampling and quantization only points on the crossing grid are left.}
+\pic{quant.pdf}{Too few levels: \emph{false contours} in smooth areas. Too few pixels: a \emph{checkerboard} effect.}
+\textbf{False contouring} means that lines appear in a smooth area where no edge exists, because neighbouring levels are too far apart. It is seen when there are about 16 levels or fewer.
+
+\subsection{Interpolation}
+When an image is enlarged, rotated or shrunk, we need values at places \emph{between} the pixels.
+\begin{itemize}
+\item \textbf{Nearest neighbour:} take the closest pixel. Fast, but steps are visible.
+\item \textbf{Bilinear:} mix the 4 nearest pixels: $v=ax+by+cxy+d$. Smooth.
+\item \textbf{Bicubic:} use 16 pixels. Keeps fine detail better; standard in photo programs.
+\end{itemize}
+\begin{wex}{bilinear interpolation}
+Pixels: $f(0,0)=10,\ f(1,0)=20,\ f(0,1)=30,\ f(1,1)=40$. Find $f(0.5,\,0.25)$.
+\step{Along $x$ in the first row: $10+0.5\,(20-10)=15$. In the second row: $30+0.5\,(40-30)=35$.}
+\step{Between the rows: $15+0.25\,(35-15)=20$.}
+\end{wex}
+
+\subsection{Relationships between pixels}
+\textbf{Neighbours} of $p=(x,y)$: $N_4(p)$ are the 4 pixels beside, above and below. $N_D(p)$ are the 4 diagonal ones. $N_8(p)$ are all 8.
+
+\textbf{Adjacency.} $V$ is the set of values that we accept, for example $V=\{1\}$. Two pixels $p$ and $q$ with values in $V$ are
+\begin{itemize}
+\item \textbf{4-adjacent} if $q$ is in $N_4(p)$;
+\item \textbf{8-adjacent} if $q$ is in $N_8(p)$;
+\item \textbf{m-adjacent} (mixed) if $q$ is in $N_4(p)$, or if $q$ is in $N_D(p)$ \emph{and} $p$ and $q$ have no common 4-neighbour with a value in $V$.
+\end{itemize}
+m-adjacency removes the double paths that 8-adjacency allows.
+
+\cfig{\begin{tikzpicture}\foreach \s/\t in {0/{pixels of value 1},3.6/{8-paths: two ways},7.2/{m-path: one way}}{\begin{scope}[xshift=\s cm]\px{{0,1,1},{0,1,0},{0,0,1}}\node[font=\scriptsize] at (.6,-1.75){\t};\end{scope}}
+\begin{scope}[xshift=3.6cm]\draw[trapred,thick] (1.2,0)--(.6,0)--(.6,-.6)--(1.2,-1.2) (1.2,0)--(.6,-.6);\end{scope}\begin{scope}[xshift=7.2cm]\draw[ansgreen,very thick] (1.2,0)--(.6,0)--(.6,-.6)--(1.2,-1.2);\end{scope}\end{tikzpicture}}{Why m-adjacency exists. The diagonal between the top right pixel and the centre is not allowed, because the pixel at the top centre is a common 4-neighbour.}
+
+\textbf{Connected component:} all pixels that can be reached from one pixel by a path. \textbf{Boundary} of a region: its pixels that have a neighbour outside.
+
+\textbf{Distances} between $p=(x,y)$ and $q=(s,t)$:
+\begin{align*}
+D_e&=\sqrt{(x-s)^2+(y-t)^2} &&\text{Euclidean}\\
+D_4&=|x-s|+|y-t| &&\text{city block: a diamond}\\
+D_8&=\max(|x-s|,|y-t|) &&\text{chessboard: a square}
+\end{align*}
+
+\subsection{Imaging geometry and mathematical tools}
+A camera is modelled as a \textbf{pinhole}. A point $(X,Y,Z)$ in space falls on the image plane at
+\keyf{x=\lambda\frac{X}{Z},\qquad y=\lambda\frac{Y}{Z}}
+$\lambda$ is the focal length and $Z$ the distance. An object at double distance looks half as large. (This form has the image plane in front of the lens, so there is no minus sign.)
+
+\textbf{Tools:} \emph{array product} (element by element) and \emph{matrix product} are different. An operation $H$ is \textbf{linear} if $H(af+bg)=aH(f)+bH(g)$: the mean filter is linear; the median is not. \textbf{Averaging} $K$ noisy images of the same scene reduces the noise variance to $\sigma^2/K$ (medicine, astronomy). \textbf{Subtracting} two images shows what changed (blood vessels after a contrast liquid; theft from a shelf).
+
+\solved{1}
+\begin{pyq}{Fundamental steps with a block diagram}{NIT Hamirpur, CS-323 end-sem, May 2022 (paper 349), Q1; also CSD-323, May 2018, Q1(a)}{5 marks}\label{q:steps}
+\question{Explain the fundamental steps of digital image processing with the help of a block diagram.}
+\step{Draw the diagram from the section above: two rows of boxes and the knowledge base in the middle.}
+\step{Write one sentence for each step, and carry \emph{one example} through all of them (the number plate).}
+\step{Close with two remarks: the output of the first row is an image, the output of the last steps is a description; and not every task needs every step.}
+\end{pyq}
+\begin{pyq}{How long does an image need?}{NIT Hamirpur, CS-323 end-sem, May 2023, Q1}{5 marks}
+\question{Data is sent in packets of a start bit, a byte (8 bits) and a stop bit. (a) How many minutes would it take to transmit a $1024\times1024$ image with 256 gray levels using a 56k baud modem? (b) What would the time be at 750k baud?}
+\step{256 levels $=2^8$, so one pixel is 8 bits and needs one packet.}
+\step{One packet has $1+8+1=10$ bits.}
+\step{Bits to send: $1024\times1024\times10=10{,}485{,}760$.}
+\step{(a) $10{,}485{,}760/56{,}000=187.2$ s $=3.12$ minutes.}
+\step{(b) $10{,}485{,}760/750{,}000=13.98$ s.}
+\answer{(a) about 3.1 minutes; (b) about 14 seconds.}
+\end{pyq}
+\begin{pyq}{Adjacency of five pixels}{NIT Hamirpur, CS-323 end-sem, May 2022 (paper 349), Q3}{5 marks}\label{q:adj}
+\question{$V=\{0,2,3\}$. Is $p$ (a) 4-adjacent to $q_1$, (b) 8-adjacent to $q_2$, (c) 4-adjacent to $q_3$, (d) m-adjacent to $q_2$, (e) m-adjacent to $q_3$?}
+\cfig{\begin{tikzpicture}[scale=1.25,transform shape]\px{{0,1,1,2,3},{1,1,2,0,1},{2,2,3,3,2},{1,3,0,0,1},{0,0,2,0,1}}\draw[trapred,very thick] (1.5,-1.5) rectangle (2.1,-2.1);\draw[cbblue,very thick] (1.5,-.9) rectangle (2.1,-1.5) (2.1,-.9) rectangle (2.7,-1.5) (2.1,-1.5) rectangle (2.7,-2.1);
+\node[font=\tiny,text=trapred] at (1.62,-2.02){$p$};\node[font=\tiny,text=cbblue] at (1.66,-1.42){$q_1$};\node[font=\tiny,text=cbblue] at (2.26,-1.42){$q_2$};\node[font=\tiny,text=cbblue] at (2.26,-2.02){$q_3$};\end{tikzpicture}}{The image segment. $p=0$, $q_1=3$, $q_2=2$, $q_3=1$.}
+\step{(a) \textbf{Yes.} $q_1$ is directly above $p$, and both values (0 and 3) are in $V$.}
+\step{(b) \textbf{Yes.} $q_2$ is a diagonal neighbour, and $2\in V$.}
+\step{(c) \textbf{No.} $q_3$ is beside $p$, but its value 1 is not in $V$.}
+\step{(d) \textbf{No.} $q_2$ is diagonal, so look at the common 4-neighbours: $q_1=3$ and $q_3=1$. Since $3\in V$, the diagonal is not allowed.}
+\step{(e) \textbf{No.} The value 1 is not in $V$.}
+\answer{Yes, yes, no, no, no. Always test the value first; then the position.}
+\end{pyq}
+\begin{pyq}{Quantized line of pixels}{NIT Hamirpur, CS-323 end-sem, May 2023, Q4}{5 marks}
+\question{Consider an 8-pixel line of intensity data, \{108, 139, 135, 244, 172, 173, 56, 99\}. It is uniformly quantized with 4-bit accuracy. Compute the rms error and the rms signal-to-noise ratio. (The paper prints 5108 and 996; the brackets were misprinted.)}
+\step{8 bits to 4 bits: keep the four highest bits. The step is $2^4=16$, so $\hat f=16\lfloor f/16\rfloor$.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrrrr@{}}\toprule $f$&108&139&135&244&172&173&56&99\\$\hat f$&96&128&128&240&160&160&48&96\\error $e$&12&11&7&4&12&13&8&3\\$e^2$&144&121&49&16&144&169&64&9\\\bottomrule\end{tabular}\end{center}
+\step{Sum of $e^2$: $716$. $e_{rms}=\sqrt{716/8}=\sqrt{89.5}=9.46$.}
+\step{Sum of $\hat f^{\,2}$: $162{,}304$.}
+\[SNR_{rms}=\sqrt{\frac{162{,}304}{716}}=\sqrt{226.7}=15.06\]
+\answer{rms error 9.46 gray levels; rms signal-to-noise ratio 15.06.}
+\end{pyq}

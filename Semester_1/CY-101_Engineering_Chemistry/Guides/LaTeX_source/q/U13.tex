@@ -1,0 +1,21 @@
+\begin{pyq}{U13}
+\question{State and explain the Beer--Lambert law with its expression. What are its significance and limitations?}
+\asked{Give the statement, the derivation, the meaning of each symbol, the uses and the limits.}
+\method{Two laws are joined: Lambert (thickness) and Beer (concentration).}
+\cfig{\figBeerLambert}{Light loses intensity as it crosses the solution. In this guide the path length is written $l$.}
+\step{\textbf{Statement.} When monochromatic light passes through a solution, the fall in intensity with thickness is proportional to the intensity at that point and to the concentration of the solution. \mk{1}}
+\step{\textbf{Think of thin slices.} In a very thin slice of thickness $dx$ the intensity falls by a small amount $-dI$. This amount is larger when more light arrives ($I$), when more molecules are present ($c$), and when the slice is thicker ($dx$):}
+\[ -dI = k\,I\,c\,dx \]
+\step{\textbf{Collect the $I$ terms} on the left so that each side has one variable:}
+\[ -\frac{dI}{I} = k\,c\,dx \]
+\step{\textbf{Add up all the slices} (this is what integration does) from $x=0$, where the intensity is $I_0$, to $x=l$, where it is $I$:}
+\[ \ln\frac{I_0}{I} = k\,c\,l \]
+\step{\textbf{Change to base 10.} Divide by 2.303 and call $k/2.303=\eps$: \mk{1}}
+\keyf{A=\log_{10}\frac{I_0}{I}=\log_{10}\frac{1}{T}=\eps\,c\,l}
+\symtab{$A$ & absorbance & no unit\\ $I_0$, $I$ & intensity entering and leaving & same unit\\ $T=I/I_0$ & transmittance & no unit\\ \eps & molar absorptivity (molar extinction coefficient) & L\,mol$^{-1}$\,cm$^{-1}$\\ $c$ & concentration & mol\,L$^{-1}$\\ $l$ & path length & cm\\}
+\step{\textbf{Significance.} $A$ is directly proportional to $c$. A graph of $A$ against $c$ is a straight line through the origin with slope $\eps l$. So the law is used to find unknown concentrations and to follow reactions.}
+\step{\textbf{Limitations.} \mk{1} (a) The light must be monochromatic. (b) The solution must be dilute, below about 0.01\,M. (c) The solute must not associate, dissociate, react or fluoresce. (d) The solution must be clear, because cloudy solutions scatter light.}
+\answer{$A=\log(I_0/I)=\eps cl$. Absorbance is directly proportional to concentration and to path length, for monochromatic light and dilute solutions.}
+\traps{Saying transmittance is proportional to concentration & Only the \emph{absorbance} is. $T=10^{-\eps cl}$ falls on a curve.\\ Writing $A=\log(I/I_0)$ & This gives a negative number. $I_0$ is on top.\\}
+\tip{The ``major limitation'' asked in July 2021 is that the law holds only for dilute solutions.}
+\end{pyq}

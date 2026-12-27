@@ -1,0 +1,32 @@
+\begin{sq}{10}{Discrepancy in Ampère's law; displacement current}
+\qtext{What was the discrepancy in Ampère's law? How did Maxwell modify it? What is displacement current and what is its magnitude? Show with a charging capacitor that it keeps the current continuous.}
+\asked{You must show the contradiction in Ampère's law, show how Maxwell removed it, give the formula for displacement current, and check it on a charging capacitor.}
+\method{Divergence of $\nabla\times\vec H=\vec J$ $\to$ clash with continuity $\to$ add a term whose divergence is $\partial\rho/\partial t$.}
+\plain{Current flows in the wires of a charging capacitor but no charge crosses the gap. Amp\`ere's old law then gives two different answers for the same loop. Maxwell saw that the electric field in the gap is growing, and that this growing field has to count as a current.}
+\step{\textbf{The old (static) law} says that currents make magnetic fields:
+\[\oint\vec H\cdot d\vec l=I_{\rm enc}\qquad\text{or, at a point,}\qquad\nabla\times\vec H=\vec J.\] \mk{1}}
+\step{\textbf{The contradiction.} Take the divergence of both sides. The divergence of a curl is always zero, so the old law forces
+\[\nabla\cdot\vec J=0.\]
+But the equation of continuity (S9) says
+\[\nabla\cdot\vec J=-\pd{\rho}{t}.\]
+This is \emph{not} zero while charge builds up on capacitor plates. So for changing fields the old law breaks conservation of charge. The figure shows the same thing: surface $S_1$ gives the current $I$, surface $S_2$ gives $0$, although both belong to the same loop. \mk{1}}
+\step{\textbf{The fix.} Add an unknown term $\vec X$ to the law, $\nabla\times\vec H=\vec J+\vec X$, and find what it must be. Taking the divergence gives $0=\nabla\cdot\vec J+\nabla\cdot\vec X$. Use continuity for $\nabla\cdot\vec J$:
+\[\nabla\cdot\vec X=\pd{\rho}{t}.\]
+Now replace $\rho$ by Gauss's law, $\rho=\nabla\cdot\vec D$:
+\calc{\nabla\cdot\vec X&=\pd{}{t}(\nabla\cdot\vec D)\\&=\nabla\cdot\pd{\vec D}{t}.}
+So the simplest choice is $\vec X=\pd{\vec D}{t}$. \mk{1}}
+\step{\textbf{The Ampère--Maxwell law} is therefore
+\[\nabla\times\vec H=\vec J+\pd{\vec D}{t}.\]
+In integral form, with $I_c$ the ordinary (conduction) current,
+\[\oint\vec H\cdot d\vec l=I_c+\frac{d}{dt}\int\vec D\cdot d\vec A.\]}
+\step{\textbf{Check with a capacitor.} Between plates of area $A$ that carry the charge $q$ the field is $E=\dfrac{q}{\eps_0A}$. The displacement current in the gap is
+\calc{I_d&=\eps_0A\,\frac{dE}{dt}\\&=\eps_0A\times\frac1{\eps_0A}\frac{dq}{dt}\\&=\frac{dq}{dt}=I.}
+It equals the current in the wire, so the current is continuous. \mk{1}}
+\step{\textbf{Meaning.} A changing electric field makes a magnetic field, just as a changing magnetic field makes an electric field (Faraday). Together these two effects predict electromagnetic waves. \mk{1}}
+\ans{$\nabla\times\vec H=\vec J+\partial\vec D/\partial t$; displacement current $I_d=\eps_0\,d\Phi_E/dt=\eps_0A\,dE/dt$, equal to the conduction current in the wire.}
+\begin{traps}
+``Displacement current is moving charge'' & it is a changing electric field, not a flow of charge\\
+Writing $\partial\vec E/\partial t$ without $\eps_0$ & in vacuum $J_d=\eps_0\,\partial E/\partial t$ (units A/m$^2$)
+\end{traps}
+\tip{For 5 marks give five things, one mark each: static law, contradiction, fix, capacitor picture, ``this predicts EM waves''.}
+\end{sq}

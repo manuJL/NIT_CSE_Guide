@@ -1,0 +1,7 @@
+\cfig{\begin{tikzpicture}[font=\footnotesize,>=stealth]
+\foreach \i/\t/\o in {0/{Lexical analysis}/tokens,1/{Syntax analysis}/{parse tree},2/{Semantic analysis}/{checked tree},3/{Intermediate code generation}/{three-address code},4/{Code optimisation}/{better code},5/{Code generation}/{machine code}}{\node[bx,minimum width=5cm,inner sep=3.5pt] (p\i) at (0,-.98*\i){\t};\node[anchor=west,font=\scriptsize,text=gray!50!black] at (.1,-.98*\i-.5){\o};}
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5}\draw[->,thick] (p\i)--(p\j);\draw[->,thick] (0,.8)--(p0) node[midway,right,font=\scriptsize]{characters};\draw[->,thick] (p5)--(0,-5.75);
+\node[bx,fill=ansgreen!15,minimum height=4.6cm,align=center] (s) at (-5,-2.45){Symbol\\table};\node[bx,fill=trapred!12,minimum height=4.6cm,align=center] (e) at (5,-2.45){Error\\handler};
+\foreach \i in {0,...,5}{\draw[<->,gray] (p\i.west)--(p\i.west-|s.east);\draw[<->,gray] (p\i.east)--(p\i.east-|e.west);}
+\draw[decorate,decoration={brace,amplitude=5pt}] (6.3,.3)--(6.3,-3.25) node[midway,right=6pt]{front end};\draw[decorate,decoration={brace,amplitude=5pt}] (6.3,-3.6)--(6.3,-5.2) node[midway,right=6pt]{back end};
+\end{tikzpicture}}{The six phases of a compiler. All of them use the symbol table and the error handler.}

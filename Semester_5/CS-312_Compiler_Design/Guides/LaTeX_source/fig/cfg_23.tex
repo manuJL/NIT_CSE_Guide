@@ -1,0 +1,17 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\node[bx,align=left] (B1) at (0,0){\textcolor{gray!40!black}{\scriptsize\bfseries B1}\ \ 1: i = 1};
+\node[bx,align=left] (B2) at (0,-1.1){\textcolor{gray!40!black}{\scriptsize\bfseries B2}\ \ 2: if i $>$ n goto 12};
+\node[bx,align=left] (B3) at (0,-2.2){\textcolor{gray!40!black}{\scriptsize\bfseries B3}\ \ 3: j = 1};
+\node[bx,align=left] (B4) at (0,-3.3){\textcolor{gray!40!black}{\scriptsize\bfseries B4}\ \ 4: if j $>$ n goto 10};
+\node[bx,align=left] (B5) at (-2.6,-5.3){\textcolor{gray!40!black}{\scriptsize\bfseries B5}\ \ 5: t1 = B * C\\\phantom{\scriptsize\bfseries B0}\ \ 6: A = t1 / D\\\phantom{\scriptsize\bfseries B0}\ \ 7: t2 = j + 1\\\phantom{\scriptsize\bfseries B0}\ \ 8: j = t2; \ 9: goto 4};
+\node[bx,align=left] (B6) at (3.4,-4.9){\textcolor{gray!40!black}{\scriptsize\bfseries B6}\ \ 10: i = i + 1\\\phantom{\scriptsize\bfseries B0}\ \ 11: goto 2};
+\node[bx,align=left] (B7) at (5.6,-1.1){\textcolor{gray!40!black}{\scriptsize\bfseries B7}\ \ 12: end};
+\draw[->,thick] (B1) -- (B2);
+\draw[->,thick] (B2) -- (B3);
+\draw[->,thick] (B3) -- (B4);
+\draw[->,thick] (B4) -- (B5);
+\draw[->,thick] (B4) -- (B6);
+\draw[->,thick] (B2) -- (B7);
+\draw[->,thick] (B5.west) to[out=130,in=190,looseness=1.3] (B4.west);
+\draw[->,thick] (B6.north) to[out=70,in=-20] (B2.east);
+\end{tikzpicture}}{Two loops: B4--B5 inside, B2--B3--B4--B6 (with B5) outside.}

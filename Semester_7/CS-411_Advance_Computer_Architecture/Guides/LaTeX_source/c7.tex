@@ -1,0 +1,55 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+Real questions that are not solved above, or solved only in part. The codes are file names in the collection of papers. \fp{CSD-} and \fp{CS-} files are from NIT Hamirpur (\fp{CS-613} is M.Tech), \fp{NITT} is NIT Trichy.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.4cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{Paper}\\\midrule\endhead\bottomrule\endfoot
+1 & Unroll the loop 5 times and write the full 3-way VLIW schedule & \fp{CSD-411_Supp_Dec_2014}, Q1\\
+2 & Unroll the loop 8 times, no stall; 3-way VLIW & \fp{CS-471_Supp_Dec_2014}, Q6\\
+3 & Program b in the three caches: write index and tag of each reference & \fp{CS-471_Supp_Dec_2014}, Q4\\
+4 & Outputs of sign-extend and shift-left-2 for 00000000100000100000100000101010 & \fp{CS-471_Supp_Dec_2014}, Q3\\
+5 & Tomasulo with latencies 5, 16, 30: full table and register status & \fp{CSD-411_Supp_Dec_2014}, Q5\\
+6 & Basic features of a MIPS processor & \fp{CS-613_End_Dec_2019_no85}, Q3\\
+7 & Hardwired and microprogrammed control; efficiency of a pipeline & \fp{CS-613_End_Dec_2022_ArchLargeSystems}\\
+8 & Cache organisation and its types; physical and virtual address, with diagram & \fp{CS-613_End_Dec_2023_no162}, Q10\\
+9 & Average time and cost of the hierarchy with your own hit ratios & \fp{CS-613_End_Dec_2023_no162}, Q7\\
+10 & Rename the registers of a loop with T registers & \fp{NITT_CA_End_2024}\\
+11 & The loop of \ref{q:two} on one pipeline: write the code with stalls & \fp{NITT_CA_End_2024}\\
+12 & Pipeline chart for LW, ADDI, SUB, SW, BNZ without forwarding & Trichy, Cycle Test 2, Oct 2024\\
+13 & Critical word first for a 1 MB L2 cache with 64-byte blocks & Trichy, Cycle Test 2, Oct 2024\\
+14 & Three improvements that can be used for 30\%, 45\% and 25\% of the time & Trichy, Cycle Test 1, Aug 2024\\
+15 & Sum of 9 $\times$ 9 matrices on 10 and 40 processors & Trichy, Cycle Test 1, Aug 2024\\
+\end{longtable}}
+\tip{Answers. (3) 11, 10 and 11 misses. (4) Fields: op 0, a register instruction; sign-extend gives 0000082A hex; shift-left-2 gives 20820A8 hex. (5) See the end of \ref{q:tom}: finished in cycle 52. (11) 25 cycles.}
+
+\clearpage
+\section{Formula sheet}
+\begin{multicols}{2}\small
+\textbf{Performance}\par $T=IC\cdot CPI/f$\par $CPI=\sum f_iCPI_i$;\ \ $MIPS=f_{MHz}/CPI$\par Amdahl $S=1/((1-f)+f/s)$\par limit $1/(1-f)$\par $n$ processors: $S=1/\sum_iF(i,p)/i$\par Gustafson $S=n-\alpha(n-1)$\par $E\propto CV^2$, $P\propto CV^2f$\medskip
+
+\textbf{Pipeline}\par $\tau=\max(t_i)+t_{latch}$\par $T=(k+n-1)\tau$\par $S=nk/(k+n-1)$ (equal stages)\par efficiency $S/k$\par $CPI=1+$ stalls per instruction\par with stalls $S=k/(1+\text{stalls})$\par BTB: $h(1-a)p_{wrong}+(1-h)p_{miss}$\par Forbidden latency = distance in a row\medskip
+
+\textbf{Vector}\par $S=1/(1-v+v/s)$\par time $\approx$ convoys $\times$ length + start-up
+
+\columnbreak
+\textbf{Cache}\par offset $=\log_2B$\par sets $=C/(B\cdot k)$, index $=\log_2$ sets\par tag = address $-$ index $-$ offset\par directory = blocks $\times$ tag bits\par $t=t_{hit}+m\cdot penalty$\par two levels: $t_1+m_1(t_2+m_2t_{mem})$\par hierarchy: $h_1t_1+(1-h_1)h_2t_2+\dots$\par cost $=\sum c_is_i$\medskip
+
+\textbf{Virtual memory}\par pages $=2^{\text{address bits}-\text{offset}}$\par table = pages $\times$ entry size\par $h(t_{TLB}+t_m)+(1-h)(t_{TLB}+2t_m)$\medskip
+
+\textbf{Networks} ($n$ nodes: diameter, bisection)\par ring $n/2$, 2\par mesh $2(\sqrt n-1)$, $\sqrt n$\par torus $\sqrt n$, $2\sqrt n$\par hypercube $\log_2n$, $n/2$\par full 1, $n^2/4$\par Omega: $\frac n2\log_2n$ switches\medskip
+
+\textbf{Systolic} $n\times n$ product: $3n-2$ steps
+\end{multicols}
+
+\section{One-page summary}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}X@{}}\toprule
+\textbf{Unit} & \textbf{What you must be able to say or do}\\\midrule
+1 Performance & Only time counts. CPI and MIPS can mislead (example ready!). Amdahl: share of the \emph{old} time. RISC and CISC table. Three MIPS formats.\\
+2 Pipelining & Cycle = longest stage + latch. Three hazards with hardware and software cures. One stall stays after a load. BTB calculation. Unroll with new registers and new offsets. Precise exceptions. Collision vector.\\
+3 Memory & Inclusion, coherence, locality. Tag, index, offset. Hit and miss table. Three Cs and their cures. High-order and low-order interleaving. TLB, page table, FIFO, LRU, optimal.\\
+4 ILP & Superscalar (hardware) and VLIW (compiler). Tomasulo: issue, execute, write; table with cycles. ROB for speculation. Five pictures of multithreading. Vector and array. Flynn.\\
+5 Shared memory & MSI states. True and false sharing. LL and SC lock. Coherence is about one address, consistency about the order of several. Diameter and bisection of ring, mesh, cube. XOR routing.\\
+6 Distributed & Directory. Cluster and MPI. Data flow (operands ready), reduction (result demanded), systolic (pumped through a grid).\\\bottomrule
+\end{tabularx}}
+
+\remember{In the exam: write the formula, put in the numbers, write the unit. If a figure is missing, write ``Assume \dots''. Every theory answer gets one diagram and one table.}

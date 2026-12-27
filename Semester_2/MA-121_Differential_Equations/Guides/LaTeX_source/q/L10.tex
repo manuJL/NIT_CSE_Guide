@@ -1,0 +1,20 @@
+\begin{pyq}{L10}{Evaluate $\int_0^\infty te^{-2t}\cos t\dd t$ by Laplace}{Mid 2025 Q5(b), 2.5 marks}
+\question{Evaluate $\displaystyle\int_0^\infty te^{-2t}\cos t\dd t$ using the Laplace transform.}
+
+\what{a number: this is $\Lap\{t\cos t\}$ at $s=2$.}
+
+\method{Multiplication by $t$: $\Lap\{tf(t)\}=-\dfrac{\dd}{\dd s}F(s)$ $\to$ put $s=2$.}
+
+\step{$\Lap\{\cos t\}=\dfrac{s}{s^2+1}$.}
+
+\step{$\Lap\{t\cos t\}=-\dfrac{\dd}{\dd s}\dfrac{s}{s^2+1}=-\dfrac{(s^2+1)-s\cdot2s}{(s^2+1)^2}=\dfrac{s^2-1}{(s^2+1)^2}$. \mk{1.5 marks}}
+
+\step{The integral is $\int_0^\infty e^{-2t}(t\cos t)\dd t=\Lap\{t\cos t\}$ at $s=2$: $\dfrac{4-1}{25}=\dfrac3{25}$. \mk{1 mark}}
+
+\ans{$\displaystyle\int_0^\infty te^{-2t}\cos t\dd t=\frac{3}{25}$.}
+\verify{SymPy integrates directly: $3/25$.}
+\traps{
+Forgetting the minus sign in $-\frac{\dd}{\dd s}$ & You would get $-\frac3{25}$.\\
+}
+\tip{the $e^{-2t}$ inside tells you the value of $s$.}
+\end{pyq}

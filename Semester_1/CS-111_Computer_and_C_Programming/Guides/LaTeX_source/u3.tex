@@ -1,0 +1,174 @@
+\clearpage
+\section{Unit 3: From problem to plan}
+\subsection{Six steps to a program}
+\idea{Think first, type later.}
+\begin{enumerate}
+\item \textbf{Understand} the problem: what goes in, what comes out?
+\item \textbf{Plan:} write an algorithm or draw a flowchart.
+\item \textbf{Code:} write the plan in C.
+\item \textbf{Compile} and correct the syntax errors.
+\item \textbf{Test} with easy and with strange input: 0, negative, very large.
+\item \textbf{Document} and maintain: comments, later changes.
+\end{enumerate}
+\textbf{Kinds of errors.} \emph{Syntax error:} the compiler does not understand (a missing \cc{;}). \emph{Run-time error:} the program stops while running (division by zero). \emph{Logical error:} it runs, but the answer is wrong. The last kind is the hardest to find.
+
+\subsection{Algorithm}
+\idea{An algorithm is a recipe: a finite list of clear steps that leads from input to output.}
+A good algorithm has five properties: \textbf{input}, \textbf{output}, \textbf{definite} steps (only one meaning), \textbf{finite} (it ends), \textbf{effective} (each step can really be done).
+
+\begin{wex}{largest of three numbers}
+\begin{enumerate}
+\item Start. Read $a,b,c$.
+\item Put $m=a$.
+\item If $b>m$, put $m=b$.
+\item If $c>m$, put $m=c$.
+\item Print $m$. Stop.
+\end{enumerate}
+Test with $4,9,7$: $m=4$, then 9, stays 9. Correct.
+\end{wex}
+
+\subsection{Flowchart}
+\idea{A flowchart is the same plan as a drawing.}
+\begin{center}
+\begin{tikzpicture}
+\node[ft](a) at (0,0){Start / Stop};\node[right,font=\small] at (1.6,0){oval: begin and end};
+\node[fio](b) at (0,-1.1){Read $n$};\node[right,font=\small] at (1.6,-1.1){parallelogram: input or output};
+\node[fp](c) at (0,-2.2){$s=s+n$};\node[right,font=\small] at (1.6,-2.2){rectangle: calculation};
+\node[fd](d) at (8.3,-0.1){$n>0$?};\node[right,font=\small] at (9.9,-0.1){diamond: question};
+\draw[fa](7.6,-1.4)--(9.0,-1.4);\node[right,font=\small] at (9.9,-1.4){arrow: direction};
+\node[draw=cbblue,thick,circle,minimum size=6mm,font=\footnotesize](e) at (8.3,-2.3){A};\node[right,font=\small] at (9.9,-2.3){circle: connects two parts};
+\end{tikzpicture}
+\end{center}
+\textbf{Rules:} one Start and one Stop; arrows go down or to the right if possible; a diamond has exactly two exits marked Yes and No; lines do not cross.
+
+\subsection{Pseudocode}
+Pseudocode is written like a program, but in simple words. No compiler checks it.
+\begin{algo}{sum of the numbers 1 to n}
+read n
+sum = 0
+for i = 1 to n do
+    sum = sum + i
+print sum
+\end{algo}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{Algorithm} & \textbf{Pseudocode} & \textbf{Flowchart}\\\midrule
+Form & numbered steps in plain language & lines like a program: if, while, for & symbols and arrows\\
+Good for & the idea & turning into code quickly & seeing the way through the plan\\
+Weak point & can be unclear & no fixed rules & large plans need much paper\\\bottomrule
+\end{tabularx}}
+
+\traps{A diamond with one exit & It needs two, with Yes and No.\\
+A loop without a change of the counter & It never ends. In the drawing one box must change $i$ or $n$.\\
+Writing \cc{scanf} in a flowchart & Write ``Read $n$''. A flowchart does not belong to a language.\\
+Forgetting special cases & Test 0, 1 and the last value.\\}
+
+\howasked{In all Hamirpur papers since 2019. The mid-sem asks for flowchart \emph{and} algorithm or pseudocode, 3 + 3 marks. Subjects: prime test, octal to binary, digits, pass and fail, areas, a series.}
+
+\solved{3}
+\begin{pyq}{Is a number prime?}{NIT Hamirpur, CS-101 mid-sem, Jan 2021, Q4}{3+3 marks}
+\question{Draw the flowchart and write the algorithm to find whether a given user input number is prime or not.}
+\begin{center}
+\begin{tikzpicture}[scale=0.92,transform shape]
+\node[ft](s) at (0,0){Start};\node[fio](r) at (0,-1.05){Read $n$};\node[fd](z) at (0,-2.4){$n<2$?};\node[fp](i) at (0,-3.8){$i=2$};\node[fd](q) at (0,-5.2){$i\times i\le n$?};\node[fd](d) at (0,-7.1){remainder of\\$n\div i=0$?};\node[fp](p) at (-3.6,-7.1){$i=i+1$};
+\node[fio](np) at (5.0,-4.2){Print ``not prime''};\node[fio](pr) at (5.0,-5.9){Print ``prime''};\node[ft](e) at (8.4,-5.2){Stop};
+\draw[fa](s)--(r);\draw[fa](r)--(z);\draw[fa](z)--node[yn,right]{No}(i);\draw[fa](i)--(q);\draw[fa](q)--node[yn,right]{Yes}(d);
+\draw[fa](d)--node[yn,above]{No}(p);\draw[fa](p)|-(q);\draw[fa](z)-|node[yn,above,near start]{Yes}(np);
+\draw[fa](q.east)--node[yn,above,near start]{No}(2.55,-5.2)|-(pr.west);\draw[fa](d.east)--node[yn,above,near start]{Yes}(3.0,-7.1)|-(np.west);
+\draw[fa](np)-|(e);\draw[fa](pr)-|(e);
+\end{tikzpicture}
+\end{center}
+\step{Read $n$. If $n<2$, print ``not prime'' and stop.}
+\step{Put $i=2$.}
+\step{While $i\times i\le n$: if $n$ divided by $i$ leaves the remainder 0, print ``not prime'' and stop; else add 1 to $i$.}
+\step{If the loop ends without a divisor, print ``prime''. Stop.}
+\answer{It is enough to test up to $\sqrt n$: if $n=p\cdot q$, one of the two factors is not larger than $\sqrt n$.}
+\end{pyq}
+\prog{The same plan in C (input: 91)}{prime}
+
+\begin{pyq}{Octal to binary}{NIT Hamirpur, CS-101 mid-sem, Jan 2021, Q5}{3+3 marks}
+\question{Draw the flowchart and write the pseudocode to convert a user input octal number to the binary number system.}
+\begin{minipage}{0.4\linewidth}\centering
+\begin{tikzpicture}[scale=0.85,transform shape]
+\node[ft](s) at (0,0){Start};\node[fio](r) at (0,-1.05){Read octal number};\node[fd](q) at (0,-2.5){digit\\left?};\node[fp](d) at (0,-4.1){$d$ = next digit\\from the left};\node[fio](p) at (0,-5.5){Print 3 bits of $d$:\\$d/4,\ (d/2)\bmod2,\ d\bmod2$};\node[ft](e) at (3.1,-2.5){Stop};
+\draw[fa](s)--(r);\draw[fa](r)--(q);\draw[fa](q)--node[yn,right]{Yes}(d);\draw[fa](d)--(p);\draw[fa](q)--node[yn,above]{No}(e);\draw[fa](p.west)--(-2.9,-5.5)|-(q.west);
+\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}{0.56\linewidth}
+\begin{algo}{octal to binary}
+read the octal number as a text s
+for each digit d of s, from the left do
+    b1 = d / 4            (whole division)
+    b2 = (d / 2) mod 2
+    b3 = d mod 2
+    print b1, b2, b3
+\end{algo}
+The reason: 1 octal digit is always 3 bits.
+\end{minipage}
+\answer{Example 725: $7\to111$, $2\to010$, $5\to101$. Result 111010101.}
+\end{pyq}
+\prog{Octal to binary (input: 725)}{octbin}
+
+\begin{pyq}{Sum of digits until one digit is left}{NIT Hamirpur, CS-101 end-sem, Dec 2019, Q3}{5 marks}\label{q:root}
+\question{Write an algorithm and draw a flowchart to compute the sum of digits of a positive integer until the sum becomes a single digit. (1234 gives 1, 5678 gives 8.)}
+\begin{minipage}{0.47\linewidth}\centering
+\begin{tikzpicture}[scale=0.8,transform shape]
+\node[ft](s) at (0,0){Start};\node[fio](r) at (0,-1){Read $n$};\node[fd](o) at (0,-2.4){$n>9$?};\node[fp](z) at (0,-3.8){$sum=0$};\node[fd](w) at (0,-5.2){$n>0$?};\node[fp](c) at (0,-6.8){$sum=sum+n\bmod10$\\$n=n/10$};\node[fp](b) at (3.2,-5.2){$n=sum$};\node[fio](p) at (-3.2,-2.4){Print $n$};\node[ft](e) at (-3.2,-3.8){Stop};
+\draw[fa](s)--(r);\draw[fa](r)--(o);\draw[fa](o)--node[yn,right]{Yes}(z);\draw[fa](o)--node[yn,above]{No}(p);\draw[fa](p)--(e);\draw[fa](z)--(w);\draw[fa](w)--node[yn,right]{Yes}(c);\draw[fa](w)--node[yn,above]{No}(b);\draw[fa](b)|-(o);\draw[fa](c.west)--(-2.2,-6.8)|-(w.west);
+\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}{0.5\linewidth}
+\step{Read $n$.}
+\step{While $n>9$ do steps 3 to 5.}
+\step{Put $sum=0$.}
+\step{While $n>0$: add the last digit ($n\bmod10$) to $sum$; remove it ($n=n/10$).}
+\step{Put $n=sum$.}
+\step{Print $n$. Stop.}
+
+Trace 5678: $5+6+7+8=26$, then $2+6=8$.
+\end{minipage}
+\answer{Two loops, one inside the other. The inner one adds the digits, the outer one repeats this until one digit is left.}
+\end{pyq}
+\prog{In C (input: 5678)}{digroot}
+
+\begin{pyq}{Pass and fail}{NIT Hamirpur, CS-101 end-sem, June 2023, Q4}{5 marks}
+\question{Draw a flowchart to read the marks of 10 students. A student passes if the marks are greater than 50. Count and output the number of passing and failing students.}
+\begin{center}
+\begin{tikzpicture}[scale=0.88,transform shape]
+\node[ft](s) at (0,0){Start};\node[fp](z) at (0,-1.1){$i=1$, $pass=0$, $fail=0$};\node[fd](q) at (0,-2.6){$i\le10$?};\node[fio](r) at (4.0,-2.6){Read marks};\node[fd](m) at (7.6,-2.6){marks $>50$?};\node[fp](p) at (7.6,-0.9){$pass=pass+1$};\node[fp](f) at (7.6,-4.3){$fail=fail+1$};\node[fp](i) at (11.6,-2.6){$i=i+1$};\node[fio](o) at (0,-4.3){Print $pass$, $fail$};\node[ft](e) at (0,-5.4){Stop};
+\draw[fa](s)--(z);\draw[fa](z)--(q);\draw[fa](q)--node[yn,above]{Yes}(r);\draw[fa](r)--(m);\draw[fa](m)--node[yn,right]{Yes}(p);\draw[fa](m)--node[yn,right]{No}(f);\draw[fa](p)-|(i);\draw[fa](f)-|(i);\draw[fa](q)--node[yn,right]{No}(o);\draw[fa](o)--(e);
+\draw[fa](i.east)--(12.8,-2.6)--(12.8,-6.1)--(-2.7,-6.1)--(-2.7,-2.6)--(q.west);
+\end{tikzpicture}
+\end{center}
+\answer{One counter $i$ for the loop and two counters for the result. Marks of exactly 50 count as fail, because the question says ``greater than 50''.}
+\end{pyq}
+
+\begin{pyq}{One hundred rectangles}{NIT Hamirpur, CS-101 mid-sem, Jan 2023, Q2}{5+3 marks}
+\question{(a) Given one hundred pairs of length and breadth of rectangles, obtain an algorithm to find all rectangles whose area is greater than their perimeter. (b) Extend it to find the average area of the rectangles found.}
+\begin{algo}{area greater than perimeter, with average}
+count = 0
+total = 0
+for i = 1 to 100 do
+    read L, B
+    area = L * B
+    perimeter = 2 * (L + B)
+    if area > perimeter then
+        print L, B
+        count = count + 1        (new for part b)
+        total = total + area     (new for part b)
+if count > 0 then
+    print total / count          (new for part b)
+else
+    print "no such rectangle"
+\end{algo}
+\step{Test with the example of the paper: $L=5$, $B=4$: area 20, perimeter 18, so it is printed.}
+\answer{Part (b) needs a counter and a sum. Test $count>0$ before you divide: this is where marks are lost.}
+\end{pyq}
+
+\begin{pyq}{A series}{NIT Hamirpur, CS-101 end-sem, Feb 2023, Q10}{5 marks}
+\question{Design an algorithm with a natural number $n$ as input which calculates $S=\frac12+\frac14+\frac16+\dots+\frac1n$ and writes the result.}
+\step{The denominators are the even numbers $2,4,6,\dots,n$. So the step of the loop is 2.}
+\step{Read $n$. Put $S=0$ and $k=2$.}
+\step{While $k\le n$: $S=S+\frac1k$, then $k=k+2$.}
+\step{Print $S$. Stop.}
+\answer{For $n=6$: $0.5+0.25+0.1667=0.9167$. State the assumption that $n$ is even. If $n$ is odd, this loop stops at $n-1$.}
+\end{pyq}
+\prog{The series in C (input: 6)}{series}

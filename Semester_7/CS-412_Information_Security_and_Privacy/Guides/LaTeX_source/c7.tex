@@ -1,0 +1,78 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real questions}
+Solve these without help. The file name gives the course code or institute, the exam and the year. Codes that start with CS, CSD or MA are NIT Hamirpur papers (MA-411 is for Mathematics and Computing); NITP is Patna, NITT is Trichy, NITS is Silchar and NITD is Delhi.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{8.9cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & The whole paper, in 3 hours & \fp{CSD-410_End_Dec_2019_no53}\\
+2 & The whole paper, in 3 hours & \fp{CS-422_End_May_2023_no176}\\
+3 & gcd of 2740 and 1760; inverse of 8 in $Z_{10}$ (Q4, Q5) & \fp{MA-411_End_Dec_2023_no65}\\
+4 & Smallest number of pets: remainders 2, 6, 0 for 5, 7, 11 (Q1) & \fp{NITD_Combined_Sem8_End_2023}, page 1\\
+5 & Four congruences: 6 (11), 13 (16), 9 (21), 19 (25) (Q3a) & \fp{NITS_CS434_Mid_2023_Oct}\\
+6 & Inverse of 1234 mod 4321 (Q3b); Diffie--Hellman $q=71$, $a=7$ (Q4b) & \fp{NITS_CS434_End_2022_Nov}\\
+7 & Hill cipher: decrypt BUAXMLIYK (Q4a) & \fp{NITS_CS434_End_2023_Nov}\\
+8 & S-DES: decrypt 11110101 with key 1010111101 (Q3); Miller--Rabin for 289 (Q1) & \fp{NITS_CS434_Mid_2024_Sep}\\
+9 & Playfair: LASTQUESTION with LEMONS (Q1a) & \fp{NITP_IS_Mid_2025}, page 2\\
+10 & Vigen\`ere: decrypt LXFOPVEFRN with LEMON; Playfair with MONARCHY (Q4) & \fp{NITP_Combined_Sem5_Mid_2026}, page 2\\
+11 & RSA: $e=13$, $n=221$: $p,q,d$; encrypt HELLO (Q3) & \fp{NITP_IS_Mid_2023}\\
+12 & Diffie--Hellman: 353, 3, 97, 233 (Q3) & \fp{NITP_IS_Mid_2025}\\
+13 & Two-round Feistel cipher with $F=1111$ (Q6) & \fp{NITP_IS_Mid_2025}, page 2\\
+14 & RSA signatures with $p=809$, $q=751$, $d=23$: show $S=S_1S_2$ (Q5a) & \fp{NITT_Crypto_End_2025}\\
+15 & Public key for private key 3 on $y^2=x^3-10x+21$ mod 557, $G=(2,3)$ (Q9) & \fp{NITS_CS434_Supp_2024_Jul}\\
+16 & Kerberos in three steps; Kerberos against SSL; X.509 (Q2) & \fp{NITD_Combined_Sem8_End_2023}, page 2\\
+17 & Sybil attack; misbehaving nodes; secure routing (Q2, Q3) & \fp{CSE-733_End_Dec_2022}\\
+18 & DES structure; critical points of a Feistel cipher (Q3) & \fp{CS-741_End_May_2022_no392}\\
+\end{longtable}}
+\tip{Answers to check. No.~3: 20; no inverse, because $\gcd(8,10)=2$. No.~4: 132. No.~5: 89469. No.~6: $-1082\equiv3239$; $Y_A=51$, $Y_B=4$, $K=30$. No.~7: PRIMETIME (row vectors). No.~8: 11001101; composite, base 2 shows it ($289=17^2$). No.~9: ES CP RP LA YT NL. No.~10: ATTACKATDA; INSTRUMENTSZ. No.~11: 13, 17, $d=133$; 176 4 24 24 209. No.~12: 40, 248, 160. No.~13: rounds give 1100 0110 and 0110 0011; after the last swap 0011 0110. No.~14: 223388, 5627, product 572264. No.~15: $(44,294)$.}
+
+\clearpage
+\section{Formula and algorithm sheet}
+{\small\begin{multicols}{2}
+\textbf{Caesar:} $C=P+k$. \textbf{Affine:} $C=aP+b$, $P=a^{-1}(C-b)$. \textbf{Hill:} $C=PK$, $K^{-1}=\det^{-1}\mathrm{adj}K$ (all mod 26).\par
+\textbf{Inverses mod 26:} 3--9, 5--21, 7--15, 11--19, 17--23, 25--25.\par
+\textbf{Playfair:} row right, column down, else rectangle.\par
+\textbf{Euclid:} $\gcd(a,b)=\gcd(b,a\bmod b)$. Extended: $ax+by=1$ gives $x=a^{-1}\bmod b$.\par
+\textbf{CRT:} $x=\sum a_iM_iy_i\bmod M$, $M_i=M/m_i$, $y_i=M_i^{-1}\bmod m_i$.\par
+\textbf{Totient:} $\phi(pq)=(p-1)(q-1)$; $\phi(p^k)=p^k-p^{k-1}$.\par
+\textbf{Fermat:} $a^{p-1}\equiv1$. \textbf{Euler:} $a^{\phi(n)}\equiv1$.\par
+\textbf{Miller--Rabin:} $n-1=2^kq$; $a^q\in\{1,n-1\}$ or a square gives $n-1$: probably prime.\par
+\textbf{Primitive root:} $g^{(p-1)/r}\ne1$ for each prime $r\mid p-1$.\par
+\textbf{Feistel:} $L_i=R_{i-1}$, $R_i=L_{i-1}\oplus F(R_{i-1},K_i)$.\par
+\textbf{DES:} 64/56 bits, 16 rounds, 48-bit round keys. S-box: row $b_1b_6$, column $b_2..b_5$.\par
+\textbf{AES:} 128-bit block; 10/12/14 rounds; Sub, Shift, Mix, Add; no Mix at the end.\par
+\textbf{3DES:} $E_{K1}D_{K2}E_{K1}$.\par
+\textbf{CBC:} $C_i=E(P_i\oplus C_{i-1})$. \textbf{CTR:} $C_i=P_i\oplus E(ctr_i)$.\par
+\textbf{BBS:} $x\to x^2\bmod n$, last bit.\par
+\textbf{RSA:} $ed\equiv1\bmod\phi$; $C=M^e$; $M=C^d$.\par
+\textbf{DH:} $K=g^{X_AX_B}\bmod p$.\par
+\textbf{ElGamal:} $C_1=g^k$, $C_2=MY^k$; $M=C_2(C_1^{X})^{-1}$.\par
+\textbf{ECC:} $\lambda=\frac{3x^2+a}{2y}$ or $\frac{\Delta y}{\Delta x}$; $x_R=\lambda^2-x_P-x_Q$; $y_R=\lambda(x_P-x_R)-y_P$.\par
+\textbf{Birthday:} $\approx1.18\sqrt N$; hash of $n$ bits: $2^{n/2}$.\par
+\textbf{HMAC:} $H(K^+\oplus opad\|H(K^+\oplus ipad\|M))$.\par
+\textbf{DSA:} $r=(g^k\bmod p)\bmod q$, $s=k^{-1}(H+xr)$.\par
+\textbf{WEP:} $C=(M\|CRC)\oplus RC4(IV\|K)$, IV 24 bits.\par
+\textbf{Risk:} $ALE=SLE\cdot ARO$.\par
+\end{multicols}}
+
+\section{One-page summary}
+\begin{enumerate}
+\item \textbf{CIA:} secret, unchanged, reachable. X.800: attacks, mechanisms, services.
+\item \textbf{Passive} attacks: prevent. \textbf{Active} attacks: detect.
+\item \textbf{Classical ciphers:} Hill, Playfair, rail fence, columnar, affine, Vigen\`ere. \emph{The most frequent topic of all 32 papers.}
+\item \textbf{One-time pad:} perfect, but the key is as long as the text.
+\item \textbf{Group, ring, field:} one operation; two operations; also division.
+\item \textbf{Number tools:} Euclid, CRT, Euler, square and multiply, Miller--Rabin.
+\item \textbf{Feistel:} decryption = same machine, keys reversed.
+\item \textbf{DES} is too short; \textbf{AES} is the standard. Confusion = S-box, diffusion = mixing.
+\item \textbf{Modes:} never ECB; CBC decrypts in parallel; CTR does both.
+\item \textbf{RSA:} check $\gcd(e,\phi)=1$ first. \textbf{DH} needs signatures against the man in the middle.
+\item \textbf{ElGamal and ECC:} never use $k$ twice.
+\item \textbf{Hash:} one-way, weak and strong collision resistance; birthday $2^{n/2}$. Sponge = SHA-3.
+\item \textbf{HMAC} (same question in 2019 and 2023): key filled, ipad, hash, opad, hash.
+\item \textbf{Signature} = private key of the sender. \textbf{Certificate} = signature of the CA on a public key.
+\item \textbf{Kerberos:} AS, TGS, service. Tickets and time stamps.
+\item \textbf{PGP:} sign, compress, encrypt, radix-64. \textbf{IPsec:} AH no secrecy, ESP secrecy; tunnel = new header.
+\item \textbf{TLS:} hello, certificate, key, finished. Know which feature stops which attack.
+\item \textbf{WEP:} short IV, RC4, CRC. Cure: WPA2 or WPA3.
+\item \textbf{IDS:} signature or anomaly; host or network. \textbf{Honeypot:} every visitor is suspicious.
+\end{enumerate}

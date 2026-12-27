@@ -1,0 +1,21 @@
+\begin{tikzpicture}[scale=1,every node/.append style={font=\footnotesize}]
+\node[tn,font=\footnotesize,minimum size=8mm] (q0) at (0,0){$q_0$};
+\node[tn,font=\footnotesize,minimum size=8mm] (q1) at (3.4,1.6){$q_1$};
+\node[tn,font=\footnotesize,minimum size=8mm] (q2) at (7.2,1.6){$q_2$};
+\node[tn,font=\footnotesize,minimum size=8mm] (q3) at (3.4,-1.6){$q_3$};
+\node[tn,font=\footnotesize,minimum size=8mm] (q4) at (7.2,-1.6){$q_4$};
+\node[tn,font=\footnotesize,minimum size=8mm] (q5) at (10.4,0){$q_5$};
+\node[tn,font=\footnotesize,minimum size=8mm,double,double distance=1.1pt] (qf) at (0,-2.6){$q_f$};
+\draw[->,thick] ([shift={(-0.95,0)}]q0.center)--(q0);
+\draw[->,thick] (q0) to[] node[above left]{a/$\sqcup$, R}(q1);
+\draw[->,thick] (q0) to[] node[below left,pos=0.6]{b/$\sqcup$, R}(q3);
+\draw[->,thick] (q1) edge[loop above] node{a/a,R; b/b,R} (q1);
+\draw[->,thick] (q3) edge[loop below] node{a/a,R; b/b,R} (q3);
+\draw[->,thick] (q1) to[] node[above]{$\sqcup/\sqcup$, L}(q2);
+\draw[->,thick] (q3) to[] node[below]{$\sqcup/\sqcup$, L}(q4);
+\draw[->,thick] (q2) to[] node[above right]{a/$\sqcup$, L}(q5);
+\draw[->,thick] (q4) to[] node[below right]{b/$\sqcup$, L}(q5);
+\draw[->,thick] (q5) edge[loop right] node{\shortstack{a/a,L\\b/b,L}} (q5);
+\draw[->,thick] (q5) to[] node[above]{$\sqcup/\sqcup$, R}(q0);
+\draw[->,thick] (q0) to[] node[left]{$\sqcup/\sqcup$, S}(qf);
+\end{tikzpicture}

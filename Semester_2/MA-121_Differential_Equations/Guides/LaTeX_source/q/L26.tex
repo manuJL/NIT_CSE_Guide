@@ -1,0 +1,23 @@
+\begin{pyq}{L26}{Laplace with unit step functions}{End 2021 (old) Q6, 5 marks}
+\question{Solve $2\dfrac{\dd^2y}{\dd t^2}+\dfrac{\dd y}{\dd t}+2y=H(t-5)-H(t-20)$, $y(0)=0$, $y'(0)=0$, where $H$ is the unit step function.}
+
+\what{$y(t)$ for a force switched on at $t=5$ and off at $t=20$.}
+
+\method{$\Lap\{H(t-a)\}=\frac{e^{-as}}s$ $\to$ $Y(s)$ $\to$ invert $\frac{1}{s(2s^2+s+2)}$ $\to$ second shifting theorem.}
+
+\step{$(2s^2+s+2)Y=\dfrac{e^{-5s}-e^{-20s}}{s}$, so $Y=\big(e^{-5s}-e^{-20s}\big)F(s)$ with $F=\dfrac{1}{s(2s^2+s+2)}$. \mk{1 mark}}
+
+\step{Partial fractions: $F=\dfrac1{2s}-\dfrac{s+\frac12}{2\big(s^2+\frac s2+1\big)}$, and $s^2+\frac s2+1=\big(s+\frac14\big)^2+\frac{15}{16}$. \mk{1.5 marks}}
+
+\step{Write $s+\frac12=(s+\frac14)+\frac14$. Then
+\[g(t)=\Linv\{F\}=\frac12\Big[1-e^{-t/4}\Big(\cos\frac{\sqrt{15}t}4+\frac1{\sqrt{15}}\sin\frac{\sqrt{15}t}4\Big)\Big].\]\mk{1.5 marks}}
+
+\step{Second shifting: $\Linv\{e^{-as}F\}=g(t-a)H(t-a)$. \mk{1 mark}}
+
+\ans{$y(t)=g(t-5)H(t-5)-g(t-20)H(t-20)$ with $g$ as in Step 3.}
+\verify{SymPy: $2g''+g'+2g=1$, $g(0)=g'(0)=0$.}
+\traps{
+Shifting with $e^{-5t}$ & The step $H(t-5)$ delays in time; it multiplies the transform by $e^{-5s}$.\\
+}
+\tip{solve once for a unit step at $t=0$ (the function $g$), then just delay and subtract.}
+\end{pyq}

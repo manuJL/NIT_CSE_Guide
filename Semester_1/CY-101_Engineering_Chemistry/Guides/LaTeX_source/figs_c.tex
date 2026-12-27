@@ -1,0 +1,317 @@
+% ==========================================================
+% Figures part C: thermal, microscopy, phase rule, materials,
+% green chemistry, old-syllabus topics
+% ==========================================================
+\tikzset{blk/.style={draw,thick,rounded corners=2pt,fill=cylight,align=center,font=\footnotesize,minimum height=0.95cm,inner sep=4pt}}
+
+% ---------- TGA instrument ----------
+\newcommand{\figTGAblock}{%
+\begin{tikzpicture}
+ \node[blk,text width=2.3cm] (bal) at (0,2.6) {Microbalance (thermobalance)};
+ \draw[very thick,fill=orange!15] (-1.5,-0.2) rectangle (1.5,1.5);
+ \node[slbl,anchor=west] at (1.55,1.3) {furnace};
+ \draw[thick] (0,2.1) -- (0,0.75); \draw[thick,fill=gray!30] (-0.55,0.75) -- (0.55,0.75) -- (0.4,0.45) -- (-0.4,0.45) -- cycle;
+ \fill[brown!70] (-0.35,0.75) rectangle (0.35,0.92); \draw[thin] (0.35,0.85) -- (1.75,0.75) node[anchor=west,slbl] {sample in pan};
+ \draw[arr,cyteal] (-2.6,0.2) -- (-1.55,0.2); \node[slbl,anchor=east,align=right] at (-2.6,0.2) {purge gas\\ (\ce{N2} or air)};
+ \node[blk,text width=2.4cm] (rec) at (5.3,2.6) {Recorder: mass against temperature};
+ \node[blk,text width=2.4cm] (prog) at (5.3,0) {Temperature programmer (e.g.\ 10\,\si{\celsius}/min)};
+ \draw[arr] (bal) -- node[above,slbl]{mass signal} (rec); \draw[arr] (prog) -- node[below,slbl]{controls heating} (1.5,0);
+ \draw[arr] (prog) -- node[right,slbl]{temperature} (rec);
+\end{tikzpicture}}
+
+% ---------- TGA curve of calcium oxalate monohydrate ----------
+\newcommand{\figTGAcurve}{%
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=6.2cm,xmin=0,xmax=1000,ymin=30,ymax=110,xlabel={temperature (\si{\celsius})},ylabel={mass left (\%)},axis lines=left,label style={font=\small},tick label style={font=\footnotesize},ytick={38.4,68.5,87.7,100},yticklabels={38.4,68.5,87.7,100},clip=false]
+ \addplot[very thick,cyteal,smooth,tension=0.25] coordinates {(20,100)(110,100)(145,97)(185,89)(215,87.7)(300,87.7)(400,87.7)(440,85)(490,71)(520,68.5)(600,68.5)(670,67)(740,55)(790,40)(815,38.4)(900,38.4)(980,38.4)};
+ \node[slbl,anchor=south west] at (axis cs:10,100.5) {\ce{CaC2O4.H2O}};
+ \node[slbl,anchor=south] at (axis cs:345,88) {\ce{CaC2O4}}; \node[slbl,anchor=south] at (axis cs:610,69) {\ce{CaCO3}}; \node[slbl,anchor=south] at (axis cs:915,39) {CaO};
+ \node[slbl,anchor=west,cyblue] at (axis cs:175,97.5) {$-$\ce{H2O} (12.3\,\%)}; \node[slbl,anchor=west,cyblue] at (axis cs:485,79) {$-$CO (19.2\,\%)}; \node[slbl,anchor=west,cyblue] at (axis cs:765,54) {$-$\ce{CO2} (30.1\,\%)};
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- DTA block diagram ----------
+\newcommand{\figDTAblock}{%
+\begin{tikzpicture}
+ \draw[very thick,fill=orange!15] (0,0) rectangle (4.4,2.6); \node[slbl] at (2.2,2.35) {furnace};
+ \draw[thick,fill=brown!45] (0.7,0.75) rectangle (1.5,1.6); \node[slbl] at (1.1,1.18) {S};
+ \draw[thick,fill=white] (2.9,0.75) rectangle (3.7,1.6); \node[slbl] at (3.3,1.18) {R};
+ \node[slbl] at (1.1,0.45) {sample}; \node[slbl] at (3.3,0.45) {\ce{Al2O3}};
+ \draw[thick,red!70!black] (1.1,1.6) -- (1.1,1.95) -- (3.3,1.95) -- (3.3,1.6); \node[slbl,red!70!black] at (2.2,1.75) {thermocouples};
+ \node[blk,text width=1.7cm] (amp) at (6.9,1.9) {$\Delta T$ amplifier}; \node[blk,text width=2.2cm] (rec) at (10.2,1.9) {Recorder: $\Delta T$ against $T$};
+ \draw[arr] (3.3,1.95) -- (amp.west); \node[slbl,anchor=south] at (6.9,2.5) {$\Delta T=T_S-T_R$}; \draw[arr] (amp) -- (rec);
+ \node[blk,text width=2.6cm] (prog) at (2.2,-1.1) {Temperature programmer}; \draw[arr] (prog) -- (2.2,0);
+ \node[blk,text width=2.4cm] (gas) at (6.9,0.2) {Gas control (\ce{N2} or air)}; \draw[arr] (gas) -- (4.4,0.2);
+\end{tikzpicture}}
+
+% ---------- DTA curve ----------
+\newcommand{\figDTAcurve}{%
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=5.4cm,xmin=0,xmax=100,ymin=-1.75,ymax=1.5,axis lines=left,xtick=\empty,ytick={0},yticklabels={0},xlabel={temperature $\rightarrow$},ylabel={$\Delta T=T_S-T_R$},label style={font=\small},tick label style={font=\footnotesize},clip=false]
+ \addplot[very thick,cyteal,domain=0:100,samples=300] {0.10/(1+exp(-(x-16)*0.8)) + 1.0*exp(-((x-38)/3.4)^2) - 1.15*exp(-((x-60)/3.2)^2) + 0.95*exp(-((x-83)/4)^2)};
+ \draw[dashed,gray] (axis cs:0,0) -- (axis cs:100,0);
+ \node[slbl,align=center] at (axis cs:15,0.52) {glass transition\\ (small base-line shift)};
+ \node[slbl,align=center] at (axis cs:38,1.38) {crystallisation\\ (exothermic, up)};
+ \node[slbl,align=center] at (axis cs:60,-1.32) {melting (endothermic, down)};
+ \node[slbl,align=center] at (axis cs:84,1.32) {oxidation\\ (exothermic, up)};
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- DSC (power compensated) ----------
+\newcommand{\figDSCblock}{%
+\begin{tikzpicture}
+ \draw[very thick,fill=orange!12] (0,0) rectangle (2.3,2.2); \draw[very thick,fill=orange!12] (3.1,0) rectangle (5.4,2.2);
+ \draw[thick,fill=brown!45] (0.7,0.9) rectangle (1.6,1.35); \node[slbl] at (1.15,1.7) {sample S}; \draw[thick,fill=white] (3.8,0.9) rectangle (4.7,1.35); \node[slbl] at (4.25,1.7) {reference R};
+ \draw[thick,red!70!black,decorate,decoration={zigzag,segment length=5pt,amplitude=2pt}] (0.5,0.45) -- (1.8,0.45); \draw[thick,red!70!black,decorate,decoration={zigzag,segment length=5pt,amplitude=2pt}] (3.6,0.45) -- (4.9,0.45);
+ \node[slbl,anchor=north] at (1.15,-0.02) {heater 1}; \node[slbl,anchor=north] at (4.25,-0.02) {heater 2};
+ \node[blk,text width=4.4cm] (con) at (2.7,-1.4) {Controller keeps $T_S=T_R$ by changing the power}; \draw[arr] (1.15,-0.85) -- (1.15,-0.42); \draw[arr] (4.25,-0.85) -- (4.25,-0.42);
+ \node[blk,text width=2.8cm] (rec) at (9.1,-1.4) {Recorder: heat flow $dH/dt$ against $T$}; \draw[arr] (con) -- node[above,slbl]{power difference} (rec);
+ \node[blk,text width=2.6cm] (prog) at (9.1,1.1) {Temperature programmer}; \draw[arr] (prog) -- (5.4,1.1);
+\end{tikzpicture}}
+
+% ---------- AFM ----------
+\newcommand{\figAFM}{%
+\begin{tikzpicture}[scale=1.0]
+ \draw[thick,fill=gray!20] (0,2.05) rectangle (1.1,2.6); \node[slbl,anchor=south] at (0.5,2.62) {holder};
+ \draw[line width=2.5pt,gray!70] (1.1,2.3) -- (4.2,2.15); \node[slbl,anchor=north] at (2.2,2.15) {cantilever (spring)};
+ \fill[black] (3.95,2.12) -- (4.35,2.12) -- (4.15,1.25) -- cycle; \draw[thin] (4.25,1.7) -- (5.1,1.75) node[anchor=west,slbl] {sharp tip};
+ \draw[thick] plot[smooth] coordinates {(1.5,1.0)(2.0,1.1)(2.6,0.95)(3.2,1.12)(3.8,1.05)(4.15,1.2)(4.6,1.0)(5.2,1.12)(5.8,0.98)(6.4,1.05)};
+ \fill[brown!25] plot[smooth] coordinates {(1.5,1.0)(2.0,1.1)(2.6,0.95)(3.2,1.12)(3.8,1.05)(4.15,1.2)(4.6,1.0)(5.2,1.12)(5.8,0.98)(6.4,1.05)} -- (6.4,0.55) -- (1.5,0.55) -- cycle; \node[slbl] at (2.6,0.75) {sample};
+ \draw[thick,fill=cylight] (1.5,0) rectangle (6.4,0.55); \node[slbl] at (3.95,0.27) {piezoelectric scanner ($x$, $y$, $z$)};
+ \draw[thick,fill=red!20] (1.6,4.6) rectangle (2.7,5.1); \node[slbl] at (2.15,4.85) {laser};
+ \draw[thick,red] (2.5,4.6) -- (4.05,2.25); \draw[arr,red] (4.05,2.25) -- (5.7,4.55);
+ \draw[thick,fill=cylight] (5.3,4.55) rectangle (6.6,5.15); \draw (5.95,4.55)--(5.95,5.15); \draw (5.3,4.85)--(6.6,4.85); \node[slbl,anchor=south] at (5.95,5.15) {four-part photodiode};
+ \node[blk,text width=2.4cm] (fb) at (9.1,3.2) {Feedback electronics (keeps force constant)}; \draw[arr] (6.6,4.85) -| (fb.north); \draw[arr] (fb.south) |- node[pos=0.75,below,slbl]{$z$ signal} (6.4,0.27);
+ \node[blk,text width=1.9cm] (pc) at (12.2,3.2) {Computer: 3D height map}; \draw[arr] (fb) -- (pc);
+\end{tikzpicture}}
+
+% ---------- Force-distance ----------
+\newcommand{\figForce}{%
+\begin{tikzpicture}
+\begin{axis}[clip=false,width=9cm,height=4.9cm,xmin=0.85,xmax=3,ymin=-1.6,ymax=2.4,axis lines=left,xtick=\empty,ytick={0},yticklabels={0},xlabel={tip--sample distance $\rightarrow$},ylabel={force},label style={font=\small},tick label style={font=\footnotesize}]
+ \addplot[very thick,cyteal,domain=0.985:3,samples=200] {6*(1/x^12-1/x^6)*0.9};
+ \draw[gray] (axis cs:0.85,0) -- (axis cs:3,0);
+ \node[slbl,anchor=west] at (axis cs:1.02,1.7) {repulsive: contact mode}; \node[slbl,anchor=west] at (axis cs:1.42,-0.95) {attractive: non-contact mode};
+ \draw[<->,ideaorange] (axis cs:1.0,-1.48) -- (axis cs:1.7,-1.48); \node[slbl,ideaorange,anchor=west] at (axis cs:1.72,-1.42) {tapping mode swings across both};
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- SEM ----------
+\newcommand{\figSEM}{%
+\begin{tikzpicture}[scale=0.92]
+ \draw[thick,gray] (-1.7,-0.3) rectangle (1.7,8.0); \node[slbl,gray,rotate=90] at (-2.0,4) {column under high vacuum};
+ \draw[thick,fill=gray!30] (-0.5,7.1) rectangle (0.5,7.7); \draw (0.5,7.4) -- (2.3,7.4) node[anchor=west,slbl] {electron gun (tungsten filament)};
+ \draw[thick,fill=yellow!30] (-0.8,6.35) rectangle (-0.2,6.55); \draw[thick,fill=yellow!30] (0.2,6.35) rectangle (0.8,6.55); \draw (0.8,6.45) -- (2.3,6.45) node[anchor=west,slbl] {anode (accelerates electrons, 1--30 kV)};
+ \draw[thick,fill=blue!15] (0,5.3) ellipse (0.95 and 0.22); \draw (0.95,5.3) -- (2.3,5.3) node[anchor=west,slbl] {condenser lens (magnetic)};
+ \draw[thick,fill=green!15] (-0.9,4.0) rectangle (-0.45,4.4); \draw[thick,fill=green!15] (0.45,4.0) rectangle (0.9,4.4); \draw (0.9,4.2) -- (2.3,4.2) node[anchor=west,slbl] {scanning coils (move the beam line by line)};
+ \draw[thick,fill=blue!15] (0,3.0) ellipse (0.95 and 0.22); \draw (0.95,3.0) -- (2.3,3.0) node[anchor=west,slbl] {objective lens (focuses to a fine spot)};
+ \draw[cyblue,very thick] (0,7.1) -- (0,0.62);
+ \draw[thick,fill=brown!35] (-0.9,0.3) rectangle (0.9,0.6); \draw[thick,fill=gray!30] (-1.1,0) rectangle (1.1,0.3); \node[slbl] at (-0.05,0.13) {stage};
+ \draw (0.9,0.45) -- (2.3,0.2) node[anchor=west,slbl] {sample (conducting or gold-coated)};
+ \draw[arr,red!70!black,decorate,decoration={snake,amplitude=1pt,segment length=6pt,post length=4pt}] (0.05,0.65) -- (1.15,1.55);
+ \draw[thick,fill=red!15] (1.1,1.4) rectangle (1.6,1.95); \draw[arr] (1.6,1.7) -- (2.6,1.7) node[anchor=west,slbl] {detector of secondary electrons $\to$ amplifier $\to$ screen};
+\end{tikzpicture}}
+
+% ---------- Phase diagram of water ----------
+\newcommand{\figWaterPD}{%
+\begin{tikzpicture}[scale=1.0]
+ \fill[blue!7] (0.6,0.35) .. controls (1.8,0.6) and (2.8,1.1) .. (3.6,2.0) -- (3.0,5.8) -- (0.05,5.8) -- (0.05,0.25) -- cycle;
+ \fill[cyteal!14] (3.6,2.0) .. controls (5.2,2.6) and (6.7,3.6) .. (7.8,5.0) -- (7.8,5.8) -- (3.0,5.8) -- cycle;
+ \draw[arr] (0,0) -- (9.6,0); \node[slbl,anchor=west] at (9.6,0) {temperature}; \draw[arr] (0,0) -- (0,6.3) node[above,slbl] {pressure};
+ \draw[very thick,cyblue] (0.6,0.35) .. controls (1.8,0.6) and (2.8,1.1) .. (3.6,2.0); \draw[very thick,cyblue] (3.6,2.0) .. controls (5.2,2.6) and (6.7,3.6) .. (7.8,5.0); \draw[very thick,cyblue] (3.6,2.0) -- (3.0,5.8);
+ \draw[thick,dashed,cyblue] (3.6,2.0) .. controls (3.0,1.8) and (2.6,1.62) .. (2.1,1.5);
+ \fill (3.6,2.0) circle (2.2pt); \fill (7.8,5.0) circle (2.2pt);
+ \node[lbl,anchor=north west] at (3.65,1.98) {O}; \node[lbl,anchor=south west] at (7.8,5.0) {A}; \node[lbl,anchor=north] at (0.6,0.32) {B}; \node[lbl,anchor=south] at (3.0,5.8) {C}; \node[lbl,anchor=east] at (2.1,1.5) {A$'$};
+ \node[lbl,align=center] at (1.5,4.3) {ICE (solid)\\ $F=2$}; \node[lbl,align=center] at (5.0,4.3) {WATER (liquid)\\ $F=2$}; \node[lbl,align=center] at (9.2,2.6) {VAPOUR (gas)\\ $F=2$};
+ \draw[dotted,thick] (0,2.0) -- (3.6,2.0) -- (3.6,0); \node[slbl,anchor=east] at (0,2.0) {4.58 mm}; \node[slbl,anchor=north] at (3.6,0) {0.0098\,\si{\celsius}};
+ \draw[dotted,thick] (0,5.0) -- (7.8,5.0) -- (7.8,0); \node[slbl,anchor=east] at (0,5.0) {218 atm}; \node[slbl,anchor=north east] at (7.95,0) {374\,\si{\celsius}};
+ \draw[dotted] (0,3.55) -- (6.33,3.55) -- (6.33,0); \node[slbl,anchor=east] at (0,3.55) {1 atm}; \node[slbl,anchor=north] at (6.1,0) {100\,\si{\celsius}};
+ \node[slbl,cyblue,rotate=38,anchor=south] at (5.7,3.12) {boiling curve}; \node[slbl,cyblue,rotate=-81,anchor=south] at (3.25,4.65) {melting curve}; \node[slbl,cyblue,rotate=30,anchor=north] at (2.3,0.95) {sublimation curve};
+ \draw (3.6,2.0) -- (4.6,0.75) node[anchor=west,slbl,fill=white,inner sep=1pt] {triple point, $F=0$}; \node[slbl,anchor=west,align=left] at (8.0,4.7) {critical\\ point};
+ \draw (2.3,1.55) -- (1.5,2.35) node[anchor=south,slbl,align=center] {supercooled water\\ (metastable)};
+\end{tikzpicture}}
+
+% ---------- Lead-silver eutectic ----------
+\newcommand{\figEutectic}{%
+\begin{tikzpicture}[scale=1.0]
+ \fill[cyteal!14] (0,1.9) .. controls (0.4,1.6) .. (0.9,1.2) .. controls (3.2,2.6) and (6.2,3.9) .. (8,5.4) -- (8,6) -- (0,6) -- cycle;
+ \draw[thick] (0,0) rectangle (8,6);
+ \draw[very thick,cyblue] (0,1.9) .. controls (0.4,1.6) .. (0.9,1.2); \draw[very thick,cyblue] (0.9,1.2) .. controls (3.2,2.6) and (6.2,3.9) .. (8,5.4); \draw[thick] (0,1.2) -- (8,1.2);
+ \fill (0.9,1.2) circle (2.2pt); \node[lbl,anchor=north] at (0.9,1.18) {O}; \draw (0.95,1.15) -- (1.9,0.8) node[anchor=west,slbl] {eutectic point: 303\,\si{\celsius}, 2.6\,\% Ag, $F=0$};
+ \node[lbl,anchor=east] at (0,1.9) {327\,\si{\celsius}\ A}; \node[lbl,anchor=west] at (8,5.4) {B\ 961\,\si{\celsius}}; \node[lbl,anchor=east] at (0,1.2) {303\,\si{\celsius}};
+ \node[lbl,align=center] at (3.4,5.1) {liquid (molten Pb + Ag)\\ $F=2$}; \node[lbl,align=center] at (5.7,2.4) {solid Ag + liquid\\ $F=1$};
+ \draw (0.25,1.42) -- (1.5,3.1) node[anchor=south,slbl,align=center] {solid Pb + liquid\\ $F=1$};
+ \node[slbl] at (4,0.35) {solid Pb + solid Ag (eutectic mixture and crystals)};
+ \node[lbl,anchor=north] at (0,-0.05) {100\,\% Pb}; \node[lbl,anchor=north] at (8,-0.05) {100\,\% Ag}; \node[slbl] at (4,-0.35) {composition $\rightarrow$ more silver}; \node[slbl,rotate=90] at (-1.55,3.8) {temperature};
+\end{tikzpicture}}
+
+% ---------- Nanomaterial dimensions ----------
+\newcommand{\figNanoDim}{%
+\begin{tikzpicture}[scale=0.95]
+ \shade[ball color=cyteal!60] (0,0.6) circle (0.35); \shade[ball color=cyteal!60] (0.7,1.1) circle (0.25);
+ \fill[cyteal!50,draw=black] (2.9,0.45) rectangle (5.0,0.75); \fill[cyteal!30,draw=black] (5.0,0.6) ellipse (0.08 and 0.15);
+ \fill[cyteal!40,draw=black] (6.4,0.4) -- (8.1,0.4) -- (8.8,1.2) -- (7.1,1.2) -- cycle;
+ \fill[cyteal!25,draw=black] (10,0.1) rectangle (11.3,1.4); \fill[cyteal!40,draw=black] (10,1.4) -- (10.4,1.75) -- (11.7,1.75) -- (11.3,1.4) -- cycle; \fill[cyteal!55,draw=black] (11.3,0.1) -- (11.7,0.45) -- (11.7,1.75) -- (11.3,1.4) -- cycle; \foreach \x/\y in {10.3/0.4,10.8/0.7,10.4/1.05,11.0/1.15,11.05/0.35} {\fill[white] (\x,\y) circle (0.09);}
+ \node[slbl,align=center,anchor=north] at (0.3,-0.1) {\textbf{0D}\\ no large dimension\\ quantum dot, \ce{C60}}; \node[slbl,align=center,anchor=north] at (4.0,-0.1) {\textbf{1D}\\ one large dimension\\ nanotube, nanowire}; \node[slbl,align=center,anchor=north] at (7.6,-0.1) {\textbf{2D}\\ two large dimensions\\ graphene, thin film}; \node[slbl,align=center,anchor=north] at (11.0,-0.1) {\textbf{3D}\\ three large dimensions\\ nanocomposite};
+\end{tikzpicture}}
+
+% ---------- cutting a cube ----------
+\newcommand{\figCubes}{%
+\begin{tikzpicture}[scale=0.8]
+ \newcommand{\cubee}[4]{\fill[cyteal!25,draw=black] (##1,##2) rectangle ++(##3,##3); \fill[cyteal!40,draw=black] (##1,##2+##3) -- ++(##4,##4) -- ++(##3,0) -- ++(-##4,-##4) -- cycle; \fill[cyteal!55,draw=black] (##1+##3,##2) -- ++(##4,##4) -- ++(0,##3) -- ++(-##4,-##4) -- cycle;}
+ \cubee{0}{0}{2}{0.6}
+ \foreach \x in {5.2,6.6} \foreach \y in {0,1.4} {\cubee{\x}{\y}{1}{0.3}}
+ \draw[arr] (3.0,1.1) -- (4.8,1.1); \node[slbl] at (3.9,1.4) {cut}; \node[slbl,align=center] at (1.2,-0.6) {one cube, side 1 m\\ area 6 m$^2$, volume 1 m$^3$}; \node[slbl,align=center] at (6.6,-0.6) {eight cubes, side 0.5 m\\ area 12 m$^2$, volume 1 m$^3$};
+\end{tikzpicture}}
+
+% ---------- graphene lattice ----------
+\newcommand{\figGraphene}{%
+\begin{tikzpicture}[scale=0.55]
+ \foreach \i in {0,...,5} \foreach \j in {0,...,2} {\pgfmathsetmacro{\x}{1.732*\i+0.866*mod(\j,2)} \pgfmathsetmacro{\y}{1.5*\j}
+  \draw[thick,cyblue] (\x,\y+1) -- (\x+0.866,\y+0.5) -- (\x+0.866,\y-0.5) -- (\x,\y-1) -- (\x-0.866,\y-0.5) -- (\x-0.866,\y+0.5) -- cycle;
+  \foreach \a in {30,90,...,330} {\fill ({\x+0.98*cos(\a)},{\y+0.98*sin(\a)}) circle (2.6pt);}}
+\end{tikzpicture}}
+
+% ---------- CVD ----------
+\newcommand{\figCVD}{%
+\begin{tikzpicture}[scale=0.95]
+ \fill[orange!20,draw=black] (1.6,1.2) rectangle (7.0,1.7); \fill[orange!20,draw=black] (1.6,-0.5) rectangle (7.0,0); \node[slbl] at (4.3,1.45) {tube furnace, 600--1000\,\si{\celsius}};
+ \draw[thick] (0,0) -- (8.6,0); \draw[thick] (0,1.2) -- (8.6,1.2); \draw[thick,fill=gray!30] (3.2,0.05) rectangle (5.8,0.25);
+ \foreach \x in {3.4,3.8,...,5.6} {\fill[red!70!black] (\x,0.32) circle (0.07); \draw[line width=1.6pt] (\x,0.38) -- (\x,0.95);}
+ \draw[arr,cyteal] (-1.0,0.6) -- (1.4,0.6); \node[slbl,anchor=east,align=right] at (-1.0,0.6) {\ce{C2H2} or \ce{CH4}\\ + \ce{H2}/Ar}; \draw[arr,cyteal] (7.2,0.6) -- (9.4,0.6) node[anchor=west,slbl] {exhaust gases};
+ \draw (5.6,0.75) -- (6.6,2.1) node[anchor=west,slbl] {growing nanotubes}; \draw (3.4,0.32) -- (2.2,-1.0) node[anchor=east,slbl] {Fe, Co or Ni catalyst particle}; \draw (5.2,0.12) -- (6.0,-1.0) node[anchor=west,slbl] {substrate (Si or \ce{Al2O3})};
+\end{tikzpicture}}
+
+% ---------- Arc discharge ----------
+\newcommand{\figArc}{%
+\begin{tikzpicture}[scale=0.95]
+ \draw[very thick,rounded corners=4pt] (0,0) rectangle (8,2.8); \node[slbl] at (4,3.05) {chamber filled with helium at low pressure (about 100--500 mm Hg)};
+ \fill[black!70] (-0.6,1.0) rectangle (3.4,1.4); \fill[black!70] (4.2,0.9) rectangle (8.6,1.5); \node[slbl,white] at (1.6,1.2) {graphite anode ($+$)}; \node[slbl,white] at (6.2,1.2) {graphite cathode ($-$)};
+ \fill[yellow!80!orange] (3.4,1.2) -- (3.65,1.5) -- (3.7,1.3) -- (4.2,1.45) -- (3.95,1.15) -- (4.2,0.95) -- (3.75,1.05) -- (3.6,0.9) -- cycle; \draw (3.8,1.45) -- (3.8,1.95) node[above,slbl] {electric arc (carbon vapour)};
+ \foreach \x/\y in {1/0.35,2/0.25,3.1/0.4,4.6/0.3,5.6/0.42,6.8/0.28} {\fill[gray] (\x,\y) circle (0.08);} \node[slbl,anchor=north] at (4,-0.05) {soot on the walls (fullerenes) and deposit on the cathode (nanotubes)};
+\end{tikzpicture}}
+
+% ---------- Doping ----------
+\newcommand{\figBands}{%
+\begin{tikzpicture}[scale=0.92]
+ \foreach \x/\t in {0/{intrinsic (pure Si)},4.9/{n-type (Si + P)},9.8/{p-type (Si + B)}} {\fill[blue!10,draw=black] (\x,2.6) rectangle (\x+3.2,3.4); \fill[gray!35,draw=black] (\x,0) rectangle (\x+3.2,0.8); \node[slbl] at (\x+1.6,3.15) {conduction band}; \node[slbl] at (\x+1.6,0.22) {valence band}; \node[lbl] at (\x+1.6,-0.4) {\t};}
+ \foreach \x in {0.45,2.75} {\fill (\x,2.75) circle (2pt); \draw[fill=white] (\x,0.62) circle (2pt); \draw[arr,thin] (\x,0.75) -- (\x,2.65);} \node[slbl] at (1.6,1.7) {gap 1.1 eV};
+ \draw[dashed,thick,red!70!black] (4.9,2.3) -- (8.1,2.3); \node[slbl,red!70!black] at (6.5,2.0) {donor level (P)}; \foreach \x in {5.4,6.2,7.0,7.7} {\fill (\x,2.78) circle (2pt);}
+ \draw[dashed,thick,red!70!black] (9.8,1.1) -- (13.0,1.1); \node[slbl,red!70!black] at (11.4,1.42) {acceptor level (B)}; \foreach \x in {10.3,11.1,11.9,12.6} {\draw[fill=white] (\x,0.62) circle (2pt);}
+ \node[slbl] at (6.5,-0.95) {$\bullet$ = electron \qquad $\circ$ = hole (missing electron)};
+\end{tikzpicture}}
+\newcommand{\figDopeLattice}{%
+\begin{tikzpicture}[scale=0.8,atm/.style={circle,draw,fill=gray!15,inner sep=1.5pt,minimum size=0.62cm,font=\footnotesize}]
+ \foreach \ox/\lab/\col in {0/P/red!25,7/B/blue!20} {\foreach \i in {0,1,2} \foreach \j in {0,1,2} {\node[atm] (a\i\j) at (\ox+1.5*\i,1.3*\j) {Si};} \node[atm,fill=\col] at (\ox+1.5,1.3) {\lab};
+  \foreach \i in {0,1,2} {\draw[double,double distance=2pt] (a\i0)--(a\i1); \draw[double,double distance=2pt] (a\i1)--(a\i2);} \foreach \j in {0,1,2} {\draw[double,double distance=2pt] (a0\j)--(a1\j); \draw[double,double distance=2pt] (a1\j)--(a2\j);}}
+ \fill[red] (2.15,1.95) circle (3pt); \draw (2.2,1.95) -- (3.8,3.3) node[anchor=south,slbl] {fifth electron, free to move}; \draw[thick,blue,fill=white] (9.25,1.75) circle (3pt); \draw (9.3,1.8) -- (10.9,3.3) node[anchor=south,slbl] {hole (bond with one electron)};
+ \node[slbl] at (1.5,-0.8) {n-type: Group 15 atom}; \node[slbl] at (8.5,-0.8) {p-type: Group 13 atom};
+\end{tikzpicture}}
+
+% ---------- Solar cell ----------
+\newcommand{\figSolar}{%
+\begin{tikzpicture}[scale=0.95]
+ \fill[blue!18,draw=black] (0,1.9) rectangle (7,2.5); \fill[yellow!25,draw=black] (0,1.5) rectangle (7,1.9); \fill[red!12,draw=black] (0,0.3) rectangle (7,1.5); \fill[gray!60,draw=black] (0,0) rectangle (7,0.3);
+ \foreach \x in {0.7,2.3,3.9,5.5} {\fill[gray!80,draw=black] (\x,2.5) rectangle (\x+0.35,2.75);}
+ \node[slbl] at (1.6,2.2) {thin n-type silicon}; \node[slbl] at (1.7,1.7) {junction (field region)}; \node[slbl] at (1.6,0.9) {p-type silicon}; \node[slbl,white] at (3.5,0.15) {metal back contact ($+$)};
+ \foreach \x in {1.4,3.0,4.6} {\draw[arr,orange,decorate,decoration={snake,amplitude=1.5pt,segment length=7pt,post length=5pt}] (\x-0.7,4.1) -- (\x+0.05,2.8);} \node[slbl,orange!80!black] at (1.2,4.3) {sunlight ($h\nu>E_g$)};
+ \fill (4.6,1.72) circle (2.2pt); \draw[arr,thin] (4.6,1.78) -- (4.6,2.35) node[right,slbl] {$e^-$ up}; \draw[fill=white] (5.5,1.7) circle (2.2pt); \draw[arr,thin] (5.5,1.62) -- (5.5,0.95) node[left,slbl] {$h^+$ down};
+ \draw[thick] (5.85,2.62) -- (8.6,2.62) -- (8.6,1.75); \draw[thick,fill=white] (8.6,1.35) circle (0.4); \node at (8.6,1.35) {L}; \draw[thick] (8.6,0.95) -- (8.6,0.15) -- (7,0.15); \draw[earr] (7.2,2.85) -- (8.3,2.85); \node[slbl,cyblue] at (7.75,3.1) {$e^-$}; \node[slbl,anchor=west] at (9.05,1.35) {load}; \draw (4.1,2.75) -- (5.0,3.6) node[anchor=west,slbl] {metal finger contacts ($-$)};
+\end{tikzpicture}}
+
+% ---------- TiO2 photocatalysis ----------
+\newcommand{\figTiO}{%
+\begin{tikzpicture}[scale=0.95]
+ \draw[thick,fill=cyteal!8] (3.5,2) ellipse (3.0 and 2.5); \draw[very thick] (1.9,3.3) -- (5.1,3.3); \draw[very thick] (1.9,0.8) -- (5.1,0.8); \node[slbl] at (3.5,3.6) {conduction band ($e^-$)}; \node[slbl] at (3.5,0.5) {valence band ($h^+$)}; \node[lbl] at (3.5,-0.15) {\ce{TiO2} particle};
+ \draw[arr] (3.0,0.85) -- (3.0,3.25); \node[slbl,align=left] at (4.2,2.05) {3.2 eV\\ (anatase)}; \draw[arr,violet,decorate,decoration={snake,amplitude=2pt,segment length=8pt,post length=5pt}] (-1.2,2.05) -- (2.85,2.05); \node[slbl,violet,anchor=south,align=center] at (-0.8,2.25) {UV light\\ $\lambda<388$ nm};
+ \draw[arr,blue!70!black] (5.1,3.3) .. controls (6.4,3.9) .. (7.4,3.5); \node[slbl,anchor=west] at (7.4,3.45) {\ce{O2 + e- -> O2^{.-}} (superoxide)}; \draw[arr,red!70!black] (5.1,0.8) .. controls (6.4,0.2) .. (7.4,0.6); \node[slbl,anchor=west] at (7.4,0.6) {\ce{H2O + h+ -> ^{.}OH + H+} (hydroxyl)};
+ \draw[arr] (9.2,3.1) -- (9.2,2.4); \draw[arr] (9.2,0.95) -- (9.2,1.6); \node[draw,fill=yellow!15,rounded corners=2pt,slbl] at (9.2,2.0) {pollutant $\to$ \ce{CO2 + H2O}};
+\end{tikzpicture}}
+
+% ---------- Polymers ----------
+\newcommand{\figPolymers}{%
+\begin{tabular}{@{}c@{\qquad}c@{}}
+\chemfig{-[:30]=[:-30]-[:30]=[:-30]-[:30]=[:-30]-[:30]} & \chemfig{*5((-[,0.8])-\chembelow{N}{H}-(-[,0.8])=-=)}\\[14pt]
+{\footnotesize \emph{trans}-polyacetylene} & {\footnotesize polypyrrole (repeat unit)}\\[8pt]
+\chemfig{*5((-[,0.8])-S-(-[,0.8])=-=)} & \chemfig{-[,0.8]*6(-=-(-\chemabove{N}{H}-[,0.8])=-=)}\\[4pt]
+{\footnotesize polythiophene (repeat unit)} & {\footnotesize polyaniline (repeat unit)}
+\end{tabular}}
+
+% ---------- Composite ----------
+\newcommand{\figComposite}{%
+\begin{tikzpicture}[scale=0.85]
+ \foreach \x/\t in {0/{particle-reinforced\\ (concrete)},4.6/{fibre-reinforced\\ (glass fibre + polyester)},9.2/{laminate (structural)\\ (plywood)}} {\fill[cyteal!15,draw=black] (\x,0) rectangle (\x+3.4,2); \node[slbl,align=center,anchor=north] at (\x+1.7,-0.1) {\t};}
+ \foreach \x/\y in {0.5/0.5,1.1/1.4,1.6/0.7,2.2/1.5,2.7/0.6,3.0/1.2,0.4/1.6} {\fill[gray!70,draw=black] (\x,\y) circle (0.18);}
+ \foreach \y in {0.3,0.65,...,1.8} {\draw[line width=2pt,gray!80] (4.75,\y) -- (7.85,\y);}
+ \foreach \y in {0.4,0.8,1.2,1.6} {\draw (9.2,\y)--(12.6,\y);} \foreach \x in {9.5,9.9,...,12.4} {\draw[gray] (\x,0.4)--(\x+0.15,0.8); \draw[gray] (\x,1.2)--(\x+0.15,1.6);}
+ \draw (5.4,1.17) -- (5.0,2.5) node[above,slbl] {fibre (reinforcement)}; \draw (7.3,0.85) -- (8.0,2.5) node[above,slbl] {matrix};
+\end{tikzpicture}}
+
+% ---------- Cement kiln ----------
+\newcommand{\figKiln}{%
+\begin{tikzpicture}[scale=0.95]
+ \draw[thick,fill=orange!10] (0,2.2) -- (9.5,1.0) -- (9.5,2.0) -- (0,3.2) -- cycle;
+ \draw (3.0,1.82) -- (3.0,2.82); \draw (6.2,1.42) -- (6.2,2.42); \draw[thick,->] (4.4,3.15) arc (200:-20:0.35); \node[slbl] at (4.75,3.75) {slow rotation};
+ \node[slbl,align=center] at (1.5,2.55) {drying zone\\ up to 400\,\si{\celsius}}; \node[slbl,align=center] at (4.6,2.13) {calcination zone\\ about 1000\,\si{\celsius}}; \node[slbl,align=center] at (7.85,1.72) {clinkering zone\\ 1400--1500\,\si{\celsius}};
+ \draw[arr] (-0.9,3.9) -- (0.15,3.1); \node[slbl,anchor=south] at (-0.9,3.9) {raw mix (slurry or meal)}; \draw[arr,red!70!black] (11.0,1.7) -- (9.6,1.5); \node[slbl,anchor=west,align=left] at (11.0,1.8) {burning fuel\\ and hot air}; \draw[arr] (9.3,0.95) -- (9.3,0.2); \node[slbl,anchor=north] at (9.0,0.2) {clinker to cooler, then grinding with 2--3\,\% gypsum}; \draw[arr,gray] (0.0,2.5) -- (-1.2,2.3); \node[slbl,anchor=east] at (-1.2,2.3) {waste gases};
+\end{tikzpicture}}
+
+% ---------- Liquid crystals ----------
+\newcommand{\figLC}{%
+\begin{tikzpicture}[scale=0.85,mol/.style={fill=cyteal!50,draw=black,rounded corners=1pt}]
+ \begin{scope} \foreach \x/\y/\a in {0.3/0.4/4,0.9/0.9/-6,0.4/1.5/5,1.3/0.3/-3,1.6/1.3/7,2.1/0.7/-5,2.2/1.7/3,1.0/2.0/-4} {\begin{scope}[shift={(\x,\y)},rotate=\a] \draw[mol] (-0.09,-0.3) rectangle (0.09,0.3);\end{scope}} \node[slbl,align=center,anchor=north] at (1.2,-0.1) {\textbf{nematic}\\ same direction,\\ no layers}; \end{scope}
+ \begin{scope}[xshift=4.3cm] \foreach \y in {0.4,1.15,1.9} \foreach \x in {0.2,0.6,...,2.4} {\draw[mol] (\x-0.09,\y-0.3) rectangle (\x+0.09,\y+0.3);} \node[slbl,align=center,anchor=north] at (1.2,-0.1) {\textbf{smectic}\\ same direction\\ and in layers}; \end{scope}
+ \begin{scope}[xshift=8.6cm] \foreach \y/\w in {0.2/0.60,0.7/0.45,1.2/0.15,1.7/0.45,2.2/0.60} \foreach \x in {0.4,1.4,2.4} {\draw[mol] (\x-\w/1.5,\y-0.09) rectangle (\x+\w/1.5,\y+0.09);} \draw[<->] (3.1,0.2) -- node[right,slbl] {half pitch} (3.1,2.2); \node[slbl,align=center,anchor=north] at (1.4,-0.1) {\textbf{cholesteric}\\ direction turns from\\ layer to layer (helix)}; \end{scope}
+\end{tikzpicture}}
+
+% ---------- Transesterification ----------
+\newcommand{\figBiodiesel}{%
+\begin{center}\small\setchemfig{atom sep=2em}
+\begin{tabular}{@{}c@{\ }c@{\ }c@{\ }c@{\ }c@{\ }c@{\ }c@{}}
+\begin{tabular}{@{}l@{}}\ce{CH2-O-CO-R^1}\\ \ \rule[-3pt]{0.4pt}{10pt}\\ \ce{CH-O-CO-R^2}\\ \ \rule[-3pt]{0.4pt}{10pt}\\ \ce{CH2-O-CO-R^3}\end{tabular} & $+$ & \ce{3CH3OH} & \ce{->[\ce{NaOH or KOH}][\text{about 60\,\si{\celsius}}]} & \begin{tabular}{@{}l@{}}\ce{CH3-O-CO-R^1}\\[4pt] \ce{CH3-O-CO-R^2}\\[4pt] \ce{CH3-O-CO-R^3}\end{tabular} & $+$ & \begin{tabular}{@{}l@{}}\ce{CH2-OH}\\ \ \rule[-3pt]{0.4pt}{10pt}\\ \ce{CH-OH}\\ \ \rule[-3pt]{0.4pt}{10pt}\\ \ce{CH2-OH}\end{tabular}\\[34pt]
+{\footnotesize triglyceride (oil or fat)} & & {\footnotesize methanol} & & {\footnotesize 3 methyl esters (biodiesel)} & & {\footnotesize glycerol}
+\end{tabular}\end{center}}
+
+% ---------- Lubrication ----------
+\newcommand{\figLub}{%
+\begin{tikzpicture}[scale=0.9]
+ \fill[gray!45,draw=black] (0,1.7) rectangle (5.4,2.4); \fill[gray!45,draw=black] (0,0) rectangle (5.4,0.7); \fill[yellow!30] (0,0.7) rectangle (5.4,1.7); \node[slbl] at (2.7,1.2) {thick oil film (over 1000 \AA)}; \node[slbl] at (2.7,2.05) {moving surface}; \node[slbl] at (2.7,0.35) {fixed surface}; \draw[arr] (3.9,2.65) -- (5.2,2.65); \node[slbl,align=center,anchor=north] at (2.7,-0.1) {(a) thick-film (hydrodynamic)};
+ \begin{scope}[xshift=7cm] \fill[gray!45,draw=black] (0,2.4) -- (0,1.45) -- (0.8,1.3) -- (1.6,1.5) -- (2.5,1.28) -- (3.4,1.5) -- (4.4,1.3) -- (5.4,1.45) -- (5.4,2.4) -- cycle; \fill[gray!45,draw=black] (0,0) -- (0,0.9) -- (0.8,1.08) -- (1.6,0.85) -- (2.5,1.06) -- (3.4,0.85) -- (4.4,1.08) -- (5.4,0.9) -- (5.4,0) -- cycle;
+  \draw[line width=1.6pt,yellow!70!orange] (0,1.42) -- (0.8,1.26) -- (1.6,1.46) -- (2.5,1.24) -- (3.4,1.46) -- (4.4,1.26) -- (5.4,1.42); \draw[line width=1.6pt,yellow!70!orange] (0,0.94) -- (0.8,1.12) -- (1.6,0.89) -- (2.5,1.1) -- (3.4,0.89) -- (4.4,1.12) -- (5.4,0.94); \node[slbl] at (2.7,2.05) {moving surface}; \node[slbl] at (2.7,0.35) {fixed surface}; \node[slbl,align=center,anchor=north] at (2.7,-0.1) {(b) thin-film (boundary): one or two\\ adsorbed layers of oil molecules}; \end{scope}
+\end{tikzpicture}}
+
+% ---------- Activated sludge ----------
+\newcommand{\figSludge}{%
+\begin{tikzpicture}[node distance=0.75cm]
+ \node[blk,text width=1.9cm] (a) {Settled sewage}; \node[blk,text width=2.5cm,right=of a] (b) {Aeration tank (air blown in, 4--6 h)}; \node[blk,text width=2.2cm,right=of b] (c) {Settling tank}; \node[blk,text width=2.4cm,right=of c] (d) {Clean effluent, chlorinated};
+ \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr,brown] (c.south) -- ++(0,-0.75) -| node[pos=0.25,below,slbl]{activated sludge returned} (b.south); \node[slbl,anchor=west] at ($(c.south)+(0.15,-0.4)$) {excess sludge to digester};
+\end{tikzpicture}}
+
+% ---------- Ring-current fields ----------
+\newcommand{\figRingCurrent}{%
+\begin{tikzpicture}[scale=0.9]
+ \draw[arr] (-0.6,-1.2) -- (-0.6,1.6) node[above,slbl] {$B_0$};
+ \begin{scope}[xshift=2.3cm] \node[slbl] at (0,-1.35) {H}; \node[slbl] at (0,1.35) {H}; \draw[thick] (0,-1.15)--(0,-0.55); \draw[thick] (0,0.55)--(0,1.15); \draw[very thick] (-0.08,-0.35)--(-0.08,0.35); \draw[very thick] (0,-0.35)--(0,0.35); \draw[very thick] (0.08,-0.35)--(0.08,0.35); \node[slbl] at (0,0.47) {C}; \node[slbl] at (0,-0.47) {C}; \draw[cyteal,thick] (0,0) ellipse (0.75 and 0.22); \draw[arr,red!70!black] (0.35,1.7) -- (0.35,1.0); \node[slbl,red!70!black,anchor=west,align=left] at (0.45,1.35) {induced field\\ opposes $B_0$}; \node[slbl,align=center] at (0.2,-2.05) {alkyne H on the axis:\\ shielded, $\delta$ 2--3}; \end{scope}
+ \begin{scope}[xshift=8.0cm] \draw[thick] (-0.9,0) -- (-0.45,0.3) -- (0.45,0.3) -- (0.9,0) -- (0.45,-0.3) -- (-0.45,-0.3) -- cycle; \draw[cyteal,thick] (0,0.45) ellipse (0.9 and 0.22); \draw[thick] (0.9,0) -- (1.5,0) node[anchor=west,slbl] {H}; \draw[thick] (-0.9,0) -- (-1.5,0) node[anchor=east,slbl] {H}; \draw[arr,red!70!black] (0,1.5) -- (0,0.75); \draw[arr,red!70!black] (1.68,0.35) -- (1.68,1.15); \node[slbl,red!70!black,anchor=west,align=left] at (1.85,0.85) {induced field\\ adds to $B_0$}; \node[slbl,align=center] at (0.2,-1.25) {aromatic H outside the ring:\\ deshielded, $\delta$ 7--8}; \end{scope}
+\end{tikzpicture}}
+
+% ---------- NMR stick spectra ----------
+\newcommand{\nmrpeaks}[4]{% #1 centre ppm, #2 list of heights, #3 count-1, #4 label
+ \foreach \h [count=\k from 0] in {#2} {\draw[thick,cyblue] ({(12-#1)+0.07*(\k-#3/2)},0) -- ++(0,\h);} \node[slbl,align=center,anchor=south] at ({12-#1},1.55) {#4};}
+\newcommand{\figNMRsig}[1]{%
+\begin{tikzpicture}[xscale=1.9,yscale=0.9]
+ \draw[thick] (6.8,0) -- (12.3,0); \foreach \d in {0,...,5} {\draw ({12-\d},0.06) -- ({12-\d},-0.06) node[below,font=\tiny] {\d};} \node[slbl] at (9.5,-0.6) {$\delta$ (ppm)}; #1 \draw[thick,gray] (12,0) -- (12,0.6); \node[font=\tiny,gray,anchor=south] at (12.1,0.6) {TMS};
+\end{tikzpicture}}
+
+% ---------- Bond as a spring ----------
+\newcommand{\figSpring}{%
+\begin{tikzpicture}[scale=0.9]
+ \shade[ball color=red!50] (0,0) circle (0.38); \shade[ball color=gray!50] (3.6,0) circle (0.28); \draw[thick,decorate,decoration={coil,aspect=0.4,segment length=5pt,amplitude=5pt}] (0.38,0) -- (3.32,0); \node[slbl] at (0,-0.65) {mass $m_1$}; \node[slbl] at (3.6,-0.65) {mass $m_2$}; \node[slbl] at (1.85,0.5) {bond = spring, stiffness $k$};
+\end{tikzpicture}}
+
+% ---------- Weight ratio: small anode large cathode ----------
+\newcommand{\figLactones}{%
+\begin{tabular}{@{}c@{\hspace{0.9cm}}c@{\hspace{1.4cm}}c@{\hspace{0.9cm}}c@{}}
+\chemfig{*6(---O-(=[2]O)--)} & \chemfig{*6(---O-(=[2]O)-=)} & \chemfig{*6(-=-(-OH)=(-COOH)-=)} & \chemfig{*6(-(-HO)=-=(-COOH)-=)}\\[2pt]
+{\footnotesize (A) saturated lactone} & {\footnotesize (B) conjugated lactone} & {\footnotesize (C) \emph{ortho} (salicylic acid)} & {\footnotesize (D) \emph{para} acid}
+\end{tabular}}

@@ -1,0 +1,378 @@
+\clearpage
+\section{Unit 1: Software, values, variables and expressions}
+This unit is the alphabet of programming: what a program is, how Python runs it, what values and variables are,
+how to read input and print nicely, and how Python works out an expression.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Topic} & \textbf{What you will be able to do} & \textbf{Likely marks}\\
+\midrule
+1.1 Software and Python & explain compiler vs interpreter, bytecode, error types & 2--5\\
+1.2 Values and types & name the types, convert between them & 2--3\\
+1.3 Variables and identifiers & draw names and objects; judge identifiers & 2--3\\
+1.4 Input and print & read numbers, use \code{sep} and \code{end} & 2--3\\
+1.5 String formatting & f-strings, \code{format}, \code{\%} & 2--3\\
+1.6 Operators and precedence & evaluate any expression step by step & 3--5\\
+1.7 Classic arithmetic programs & temperature, interest, digits, swap & 3--5\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Software, programs and how Python runs}
+\begin{idea}Hardware is the machine; \textbf{software} is the set of programs that tell it what to do. A \textbf{program} is a precise list of instructions. Python's \textbf{interpreter} turns your source code into bytecode and runs it one instruction at a time.\end{idea}
+\begin{life}A compiler is a translator who translates a whole book before you read it. An interpreter is a translator standing next to you, translating one sentence at a time.\end{life}
+
+\textbf{Small example first.}
+\begin{pycode}{Line 1 runs, line 2 fails, line 3 never runs}
+print("Hello")
+print(10 / 0)
+print("never reached")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Hello
+Traceback (most recent call last):
+  File "program.py", line 2, in <module>
+ZeroDivisionError: division by zero
+\end{pyout}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm]
+\node[fproc] (s) {source \code{.py}}; \node[fproc,right=of s] (b) {bytecode \code{.pyc}}; \node[fproc,right=of b] (v) {Python Virtual Machine}; \node[fterm,right=of v] (o) {output};
+\draw[fl] (s)--node[above,lbl]{compile}(b); \draw[fl] (b)--node[above,lbl]{interpret}(v); \draw[fl] (v)--(o);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Word} & \textbf{Meaning}\\
+\midrule
+system software & runs the machine: operating system, compilers, drivers\\
+application software & does a user's task: browser, editor, games\\
+source code & the program text you write\\
+syntax error & grammar mistake; found before running, nothing runs\\
+runtime error (exception) & happens while running; stops the program at that line\\
+logic error & program runs but the answer is wrong\\
+interactive mode / script mode & \code{>>>} one statement at a time / a saved \code{.py} file\\
+IDE & editor with run and debug tools (IDLE, VS Code, PyCharm)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{traps}
+``Python is purely interpreted'' & it compiles to bytecode first, then interprets the bytecode\\
+Calling a missing colon a runtime error & it is a syntax error: not even the first line runs\\
+\end{traps}
+\howasked{``Differentiate compiler and interpreter'' (5); ``How does Python execute a program?'' (3); ``Types of errors with examples'' (3).}
+\begin{fullmarks}{5 marks: ``Compiler versus interpreter; how Python runs a program''}
+One-line definition of each; a 5-row comparison table (translation, executable file, error reporting, speed of running, speed of development); the four-box diagram; the 3-line program above with its output; conclusion: ``Python compiles to bytecode, which the PVM interprets.'' About one page.
+\end{fullmarks}
+\defs{\textbf{Program:} an ordered set of instructions for a computer.\quad \textbf{Interpreter:} executes source code statement by statement.\quad \textbf{Bytecode:} the machine-independent code that Python compiles to.\quad \textbf{Algorithm:} a finite sequence of unambiguous steps that solves a problem.}
+
+\subsection{Values and data types}
+\begin{idea}Every value has a \textbf{type}, and the type decides which operations make sense: you can add two numbers, join two strings, but not add a number to a string.\end{idea}
+\begin{life}Kitchen containers: you can pour two cups of milk together, but ``adding'' milk to a string of beads makes no sense.\end{life}
+\textbf{Small example first.}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Expression} & \textbf{Result} & \textbf{Why}\\
+\midrule
+\code{type(7)} & \code{int} & whole number\\
+\code{type(7.0)} & \code{float} & has a decimal point\\
+\code{type("7")} & \code{str} & in quotes: text\\
+\code{int("7") + 1} & \code{8} & convert text to a number first\\
+\code{str(7) + "1"} & \code{"71"} & joining text\\
+\code{int(3.99)} & \code{3} & \code{int()} cuts off the fraction\\
+\code{float("2")} & \code{2.0} & \\
+\code{bool(0)}, \code{bool("0")} & \code{False}, \code{True} & zero is false; any non-empty string is true\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{pycode}{Types and conversions}
+for v in (365, 3.14, 2 + 3j, True, "Asha", [1, 2], (1, 2), {"a": 1}, {1, 2}, None):
+    print(type(v).__name__, end=" ")
+print()
+print(int("42") + 1, float("2.5") * 2, str(10) + "0", int(-3.99), round(2.675, 2))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+int float complex bool str list tuple dict set NoneType 
+43 5.0 100 -3 2.67
+\end{pyout}
+\begin{traps}
+\code{int("3.5")} & raises \code{ValueError}; use \code{float("3.5")} first\\
+``\code{round(2.675, 2)} is 2.68'' & binary floats store 2.67499\dots, so it gives 2.67\\
+\end{traps}
+\howasked{``List the standard data types of Python'' (2); ``Which data type for each value?'' (5, BIT End 2023); output of conversions (2).}
+\begin{fullmarks}{3 marks: ``Standard data types''}
+A table: type, example, mutable or not; group them: numbers (int, float, complex, bool), sequences (str, list, tuple), mapping (dict), set, \code{None}. One line: ``\code{type(x)} tells the type''.
+\end{fullmarks}
+\defs{\textbf{Data type:} the kind of a value, which fixes its allowed operations.\quad \textbf{Type conversion (casting):} making a value of another type, e.g.\ \code{int("5")}.}
+
+\subsection{Variables and identifiers}
+\begin{idea}A \textbf{variable} is a name bound to an object. \code{x = 5} creates the object 5 and ties the name \code{x} to it. Python is \textbf{dynamically typed}: the name has no fixed type; the object has.\end{idea}
+\begin{life}Name tags on boxes: you can move a tag to another box at any time.\end{life}
+\begin{center}
+\begin{tikzpicture}
+\node[var] (a) at (0,0.4) {a}; \node[var] (b) at (0,-0.4) {b};
+\node[obj] (o) at (2.2,0) {10};
+\draw[ptr] (a)--(o); \draw[ptr] (b)--(o);
+\node[lbl,anchor=west] at (3,0) {\code{a = 10; b = a}: two names, one object.};
+\node[var] (a2) at (7.6,0.4) {a}; \node[var] (b2) at (7.6,-0.4) {b};
+\node[obj] (o1) at (9.6,0.4) {11}; \node[obj] (o2) at (9.6,-0.4) {10};
+\draw[ptr] (a2)--(o1); \draw[ptr] (b2)--(o2);
+\node[lbl,anchor=west] at (10.3,0) {after \code{a = a + 1}};
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{Assignment forms}
+a, b, c = 5, 10, 15
+a, b, c = c, a, b
+x = y = 7
+x += 1
+total = (1 + 2 +
+         3)
+print(a, b, c, x, y, total)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+15 5 10 8 7 6
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{a\ =\ 5}}, \chg{\texttt{b\ =\ 10}}, \chg{\texttt{c\ =\ 15}} & \\
+2 & 2 & \chg{\texttt{a\ =\ 15}}, \chg{\texttt{b\ =\ 5}}, \chg{\texttt{c\ =\ 10}} & \\
+3 & 3 & \texttt{a\ =\ 15}, \texttt{b\ =\ 5}, \texttt{c\ =\ 10}, \chg{\texttt{x\ =\ 7}}, \chg{\texttt{y\ =\ 7}} & \\
+4 & 4 & \texttt{a\ =\ 15}, \texttt{b\ =\ 5}, \texttt{c\ =\ 10}, \chg{\texttt{x\ =\ 8}}, \texttt{y\ =\ 7} & \\
+5 & 5 & \texttt{a\ =\ 15}, \texttt{b\ =\ 5}, \texttt{c\ =\ 10}, \texttt{x\ =\ 8}, \texttt{y\ =\ 7}, \chg{\texttt{total\ =\ 6}} & \\
+6 & 7 & \texttt{a\ =\ 15}, \texttt{b\ =\ 5}, \texttt{c\ =\ 10}, \texttt{x\ =\ 8}, \texttt{y\ =\ 7}, \texttt{total\ =\ 6} & \texttt{15\ 5\ 10\ 8\ 7\ 6}\\
+\end{tracetab}
+\textbf{Multiple assignment} evaluates the right side completely before assigning, so \code{a, b = b, a} swaps. A long statement can continue on the next line inside brackets, or after a backslash \code{\textbackslash}.
+
+\textbf{Identifier rules:} letters, digits and \code{\_}; not starting with a digit; no spaces or symbols; not a keyword; case-sensitive. Conventions: \code{snake\_case} for variables and functions, \code{CapWords} for classes, \code{UPPER\_CASE} for constants.
+\begin{pycode}{Keywords of Python}
+import keyword
+print(len(keyword.kwlist), keyword.kwlist[:12])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+35 ['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def']
+\end{pyout}
+\begin{traps}
+``\code{x = y = 7} then \code{x += 1} changes \code{y}'' & integers are immutable: \code{x} moves to 8, \code{y} stays 7\\
+\code{my-var = 1} & the hyphen is a minus sign: syntax error\\
+\end{traps}
+\howasked{``Find the valid identifiers'' (2--3, BIT Mid 2022); ``What is dynamic typing?'' (2); output of swaps (2).}
+\begin{fullmarks}{3 marks: ``Rules for identifiers, with examples''}
+The five rules as a numbered list; three valid and three invalid names, each with the broken rule; one line on keywords.
+\end{fullmarks}
+\defs{\textbf{Variable:} a name that refers to an object.\quad \textbf{Identifier:} a user-defined name.\quad \textbf{Keyword:} a reserved word with a fixed meaning.\quad \textbf{Dynamic typing:} the type is decided at run time by the object.}
+
+\subsection{User input and print}
+\begin{idea}\code{input(prompt)} shows the prompt and returns what the user types \textbf{as a string}. \code{print(*items, sep=" ", end="\textbackslash n")} prints items separated by \code{sep}, then \code{end}.\end{idea}
+\begin{life}A receptionist writes down whatever you say as text; turning ``25'' into the number 25 is your job.\end{life}
+\begin{pycode}{Reading and printing}
+a, b = map(int, input("Two integers: ").split())
+r = float(input("Radius: "))
+print(a + b, a - b, a * b, a / b, a // b, a % b, sep=" | ")
+print("A", "B", end="")
+print("C")
+print("Area =", 3.14159 * r * r)
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+Two integers: 12 5
+Radius: 3.5
+17 | 7 | 60 | 2.4 | 2 | 2
+A BC
+Area = 38.4844775
+\end{pyout}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Part} & \textbf{Meaning}\\
+\midrule
+\code{input("Radius: ")} & prints the prompt, waits, returns a \code{str}\\
+\code{.split()} & cuts the string at spaces into a list of strings\\
+\code{map(int, \dots)} & converts each piece to \code{int}\\
+\code{sep}, \code{end} & separator between items (default space), text at the end (default new line)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{traps}
+\code{n = input(); n + 1} & \code{str + int} is a \code{TypeError}\\
+\code{print("Sum" + 5)} & use a comma or \code{str(5)}\\
+\end{traps}
+\howasked{``What do \code{input} and \code{print} return? Role of \code{sep} and \code{end}'' (2); find-the-error questions (3).}
+\begin{fullmarks}{2 marks: ``input() and print()''}
+\code{input} returns a string (convert with \code{int}/\code{float}); \code{print} returns \code{None}; one line each on \code{sep} and \code{end} with a 2-line example and its output.
+\end{fullmarks}
+\defs{\textbf{Prompt:} the message shown by \code{input}.\quad \textbf{Type casting:} converting the string from \code{input} to a number.}
+
+\subsection{String formatting}
+\begin{idea}Formatting builds a string with values placed inside it, with control over width, alignment and decimal places.\end{idea}
+\begin{life}A form with blanks: the template stays, the values fill the blanks.\end{life}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Spec} & \textbf{Example} & \textbf{Result}\\
+\midrule
+\code{.2f} & \code{f"\{3.14159:.2f\}"} & \code{3.14}\\
+width 6, right & \code{f"\{42:>6\}"} & \code{\ \ \ \ 42}\\
+left, centre & \code{f"\{'ab':<5\}|"}, \code{f"\{'ab':\^{}6\}|"} & \code{ab\ \ \ |}, \code{\ \ ab\ \ |}\\
+zero pad & \code{f"\{7:03d\}"} & \code{007}\\
+thousands & \code{f"\{1234567:,\}"} & \code{1,234,567}\\
+percent & \code{f"\{0.256:.1\%\}"} & \code{25.6\%}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{pycode}{Three styles, same result}
+name, m = "Riya", 91.456
+print(f"{name} got {m:.1f}")
+print("{} got {:.1f}".format(name, m))
+print("%s got %.1f" % (name, m))
+print(f"|{name:>8}|{m:<8.2f}|{len(name):^5}|")
+print(f"{1234567:,} {0.256:.1%} {255:b} {255:x}")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Riya got 91.5
+Riya got 91.5
+Riya got 91.5
+|    Riya|91.46   |  4  |
+1,234,567 25.6% 11111111 ff
+\end{pyout}
+\begin{traps}
+\code{\%d} with 91.456 & truncates to 91 (no rounding)\\
+\end{traps}
+\howasked{``Explain three ways of formatting output'' (3); output of format specifiers (2).}
+\begin{fullmarks}{3 marks: ``Ways of formatting''}
+The three styles side by side, each with one line of code and its output; a small table of specifiers (\code{.2f}, width, \code{<} \code{>} \code{\^{}}, \code{0} padding).
+\end{fullmarks}
+\defs{\textbf{f-string:} a string literal prefixed with \code{f} whose \code{\{expressions\}} are evaluated.\quad \textbf{Format specifier:} the part after \code{:} that controls width and precision.}
+
+\subsection{Operators, expressions and precedence}
+\begin{idea}An \textbf{expression} combines values and operators into a new value. \textbf{Precedence} decides which operator goes first; \textbf{associativity} decides the order among equals (left to right, except \code{**}).\end{idea}
+\begin{life}BODMAS from school, extended with a few more operators.\end{life}
+\textbf{Small example first.}
+\begin{center}\small
+\begin{tabular}{@{}llp{7.5cm}@{}}
+\toprule
+\textbf{Expression} & \textbf{Value} & \textbf{Why}\\
+\midrule
+\code{7 / 2}, \code{7 // 2}, \code{7 \% 2} & 3.5, 3, 1 & true division, floor division, remainder\\
+\code{-7 // 2}, \code{-7 \% 2} & $-4$, 1 & floor rounds towards $-\infty$; $-7 = 2(-4) + 1$\\
+\code{2 ** 3 ** 2} & 512 & right to left: $2^{9}$\\
+\code{5 > 3 and 2}, \code{0 or "x"} & 2, \code{"x"} & \code{and}/\code{or} return an operand\\
+\code{6 \& 3}, \code{6 | 3}, \code{6 \^{} 3}, \code{6 << 1} & 2, 7, 5, 12 & bitwise on 110 and 011\\
+\code{1 < 3 < 2} & \code{False} & chained: \code{1 < 3 and 3 < 2}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}clX@{}}
+\toprule
+\textbf{Level} & \textbf{Operators, highest first} & \textbf{Category}\\
+\midrule
+1 & \code{()} & grouping\\
+2 & \code{**} & exponent (right to left)\\
+3 & \code{+x -x \~{}x} & unary\\
+4 & \code{* / // \%} & multiplicative\\
+5 & \code{+ -} & additive\\
+6 & \code{<< >>}, then \code{\&}, then \code{\^{}}, then \code{|} & shifts, bitwise\\
+7 & \code{== != < > <= >= is in} & comparison, identity, membership\\
+8, 9, 10 & \code{not}, \code{and}, \code{or} & logical\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Assignment operators \code{=}, \code{+=}, \code{-=}, \dots{} are statements, evaluated last. The walrus \code{:=} assigns inside an expression.
+\begin{pycode}{Step-by-step evaluation}
+r1 = 2 + 3 * 4 ** 2 // 5 - 1
+r2 = 10 - 4 - 3
+r3 = not 3 > 2 or 4 == 4.0
+r4 = 17 % 5 * 2 ** 2
+print(r1, r2, r3, r4)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+10 3 True 8
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{r1\ =\ 10}} & \\
+2 & 2 & \texttt{r1\ =\ 10}, \chg{\texttt{r2\ =\ 3}} & \\
+3 & 3 & \texttt{r1\ =\ 10}, \texttt{r2\ =\ 3}, \chg{\texttt{r3\ =\ True}} & \\
+4 & 4 & \texttt{r1\ =\ 10}, \texttt{r2\ =\ 3}, \texttt{r3\ =\ True}, \chg{\texttt{r4\ =\ 8}} & \\
+5 & 5 & \texttt{r1\ =\ 10}, \texttt{r2\ =\ 3}, \texttt{r3\ =\ True}, \texttt{r4\ =\ 8} & \texttt{10\ 3\ True\ 8}\\
+\end{tracetab}
+\step{\code{r1}: $4^2 = 16$; $3 \times 16 = 48$; $48 /\!/ 5 = 9$; $2 + 9 - 1 = 10$.}
+\step{\code{r2}: left to right: $(10 - 4) - 3 = 3$.}
+\step{\code{r3}: comparisons first: \code{not True or True} $=$ \code{False or True} $=$ \code{True}.}
+\step{\code{r4}: \code{**} first: $2^2 = 4$; then \code{\%} and \code{*} left to right: $17 \,\%\, 5 = 2$, $2\times4 = 8$.}
+\begin{traps}
+\code{-2 ** 2} $= 4$ & \code{**} binds tighter than unary minus: $-4$\\
+\code{//} rounds towards zero & it rounds down: $-7 /\!/ 2 = -4$\\
+\end{traps}
+\howasked{``Evaluate step by step'' (3--5, NITJ End 2024); outputs with \code{//} and \code{\%} (2); ``Explain operators in Python'' (5, MNITJ End 2023).}
+\begin{fullmarks}{5 marks: ``Explain operators in Python''}
+A table of the seven categories (arithmetic, comparison, logical, bitwise, assignment, membership \code{in}, identity \code{is}) with one example and result each; the precedence table; one expression evaluated step by step.
+\end{fullmarks}
+\defs{\textbf{Operator:} a symbol that computes a value from operands.\quad \textbf{Precedence:} which operator is applied first.\quad \textbf{Associativity:} the order among operators of equal precedence.\quad \textbf{Short-circuit:} \code{and}/\code{or} stop as soon as the answer is known.}
+
+\subsection{Arithmetic examples: the classic programs}
+\begin{idea}Most early programs are ``read, compute with a formula, print''. Write the formula in maths first, then translate it.\end{idea}
+\begin{life}A recipe: ingredients (input), method (formula), dish (output).\end{life}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Task} & \textbf{Formula} & \textbf{Python}\\
+\midrule
+Celsius to Fahrenheit & $F = \frac{9}{5}C + 32$ & \code{f = 9 / 5 * c + 32}\\
+Simple interest & $I = \frac{PRT}{100}$ & \code{i = p * r * t / 100}\\
+Compound amount & $A = P(1 + \frac{R}{100})^T$ & \code{a = p * (1 + r / 100) ** t}\\
+Seconds to h:m:s & $h = s /\!/ 3600$, $m = (s \,\%\, 3600) /\!/ 60$ & \code{divmod}\\
+Circle & $A = \pi r^2$, $C = 2\pi r$ & \code{math.pi}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{pycode}{Four classic programs}
+import math
+c = float(input("Celsius: "))
+print(f"Fahrenheit: {9 / 5 * c + 32:.1f}")
+p, r, t = 10000, 8, 3
+print("Simple interest:", p * r * t / 100, " Compound amount:", round(p * (1 + r / 100) ** t, 2))
+s = int(input("Seconds: "))
+h, rest = divmod(s, 3600)
+m, sec = divmod(rest, 60)
+print(f"{h}:{m:02d}:{sec:02d}")
+radius = 7
+print(f"area {math.pi * radius ** 2:.2f}, circumference {2 * math.pi * radius:.2f}")
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+Celsius: 37
+Fahrenheit: 98.6
+Simple interest: 2400.0  Compound amount: 12597.12
+Seconds: 3725
+1:02:05
+area 153.94, circumference 43.98
+\end{pyout}
+\begin{traps}
+\code{9 / 5 * c + 32} written as \code{9 // 5 * c + 32} & \code{9 // 5} is 1, giving a wrong answer\\
+\end{traps}
+\howasked{``Write a program to \dots'' (3) with a formula; ``convert time into minutes'' (BIT End 2022).}
+\begin{fullmarks}{3 marks: a formula program}
+The formula in maths; the program (input, compute, print with formatting); one sample run with the exact output.
+\end{fullmarks}
+\begin{qbox}{Q: Swap two numbers in three ways}{Predicted \textbullet{} BIT End 2022 \textbullet{} 3 marks}
+\begin{pycode}{Answer program}
+a, b = 4, 9
+t = a; a = b; b = t          # with a temporary
+a, b = b, a                  # tuple swap
+a = a + b; b = a - b; a = a - b   # arithmetic
+print(a, b)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+9 4
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{a\ =\ 4}}, \chg{\texttt{b\ =\ 9}} & \\
+2 & 2 & \chg{\texttt{a\ =\ 9}}, \chg{\texttt{b\ =\ 4}}, \chg{\texttt{t\ =\ 4}} & \\
+3 & 3 & \chg{\texttt{a\ =\ 4}}, \chg{\texttt{b\ =\ 9}}, \texttt{t\ =\ 4} & \\
+4 & 4 & \chg{\texttt{a\ =\ 9}}, \chg{\texttt{b\ =\ 4}}, \texttt{t\ =\ 4} & \\
+5 & 5 & \texttt{a\ =\ 9}, \texttt{b\ =\ 4}, \texttt{t\ =\ 4} & \texttt{9\ 4}\\
+\end{tracetab}
+\step{The temporary variable keeps the old \code{a} while \code{a} is overwritten.}
+\step{The tuple swap evaluates \code{(b, a)} first, then assigns both.}
+\step{Three swaps bring the values back to $a = 9$, $b = 4$; the trace shows each step.}
+\ans{After the three swaps: \code{9 4}.}
+\tip{The tuple swap is the Pythonic answer; show the temporary-variable one too.}
+\end{qbox}

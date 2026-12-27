@@ -1,0 +1,54 @@
+\section{Unit 3: Analog modulation}
+\subsection{Why modulation, serial and parallel}
+\textbf{Parallel:} $n$ bits at once on $n$ wires: fast, but only for short ways (the wires do not agree in time). \textbf{Serial:} one wire. \emph{Asynchronous}: start and stop bit for each character. \emph{Synchronous}: long blocks with a common clock.
+
+\idea{Modulation: a high-frequency carrier takes the message with it. The message changes the amplitude, the frequency or the phase of the carrier.}
+\textbf{Reasons:} (1) antenna size: about $\lambda/4$. For 3 kHz this is 25 km, for 3 MHz 25 m. (2) Many stations at the same time (different carriers). (3) Less noise, longer range.
+\cfig{\input{fig/amfm}}{The same message with AM and FM. The dashed line is the envelope.}
+\subsection{Amplitude modulation}
+\keyf{s(t)=A_c\,[1+m\cos(2\pi f_mt)]\cos(2\pi f_ct),\qquad m=\frac{A_m}{A_c},\qquad B=2f_m}
+The product of two cosines gives two new frequencies, the \textbf{sidebands} $f_c-f_m$ and $f_c+f_m$, each with amplitude $\frac{mA_c}2$. If $m>1$ (overmodulation), the envelope is destroyed.
+\keyf{P_c=\frac{A_c^2}{2R},\qquad \text{each sideband: }P_c\frac{m^2}4,\qquad P_t=P_c\left(1+\frac{m^2}2\right)}
+The carrier has no information, but takes at least two thirds of the power. So: \textbf{DSB-SC} (no carrier), \textbf{SSB} (one sideband only, $B=f_m$), \textbf{VSB} (one sideband and a small rest of the other: easier filter; old television pictures).
+\begin{pyq}{Power in AM}{NIT Hamirpur, CSD-315, December 2014, Q5 (6 marks); supplementary paper, Q5 (6 marks)}{6 marks}
+\question{Why is modulation needed? Derive the power in AM. An AM signal with a 1 kW carrier has 200 W in each sideband. Find the percentage modulation. (Supplementary: 1.5 kW and 300 W.)}
+\step{Reasons: the three above.}
+\step{$s(t)=A_c\cos\omega_ct+\frac{mA_c}2\cos(\omega_c+\omega_m)t+\frac{mA_c}2\cos(\omega_c-\omega_m)t$.}
+\step{A cosine with amplitude $A$ gives the power $\frac{A^2}{2R}$. So $P_c=\frac{A_c^2}{2R}$ and each sideband $\frac{(mA_c/2)^2}{2R}=P_c\frac{m^2}4$.}
+\step{Sum: $P_t=P_c(1+\frac{m^2}4+\frac{m^2}4)=P_c(1+\frac{m^2}2)$.}
+\step{Numbers: $1000\cdot\frac{m^2}4=200$, so $m^2=0.8$ and $m=0.894$.}
+\step{Supplementary: $1500\cdot\frac{m^2}4=300$, again $m^2=0.8$.}
+\answer{89.4\% in both papers.}
+\end{pyq}
+\subsection{Frequency and phase modulation}
+\keyf{s(t)=A_c\cos(2\pi f_ct+\beta\sin2\pi f_mt),\qquad \beta=\frac{\Delta f}{f_m},\qquad B\approx2(\Delta f+f_m)\ \text{(Carson)},\qquad P=\frac{A_c^2}{2R}}
+$\Delta f$ is the largest change of the frequency; it depends on the message \emph{amplitude}. The power does not depend on the message. In PM the phase follows the message itself, in FM the frequency follows it (the phase follows its integral).
+\cmp{Point}{AM}{FM}{Noise & sensitive & strong against noise: limiter cuts amplitude\\ Bandwidth & $2f_m$, small & $2(\Delta f+f_m)$, large\\ Power & changes with $m$ & constant\\ Range, use & 535--1605 kHz, long range & 88--108 MHz, short range, music\\ Receiver & simple & more complex\\}
+\begin{pyq}{Reading an FM and an AM equation}{NIT Rourkela, CS3001 end-sem, 2022, Q2(ii) and Q3(ii)}{10 marks}
+\question{(a) $s=30\cos(8\pi\times10^5t+9\sin(2\pi\times10^2t))$: find the frequency deviation, bandwidth and power. (b) $s=20[1+0.6\cos(2\pi\times10^4t)]\cos(4\pi\times10^6t)$: find the carrier power, the sideband power and the bandwidth.}
+\step{(a) $\beta=9$, $f_m=100$ Hz, $f_c=400$ kHz. $\Delta f=\beta f_m=900$ Hz.}
+\step{$B=2(900+100)=2000$ Hz. $P=30^2/2=450$ W (for $R=1\ \Omega$).}
+\step{(b) $A_c=20$, $m=0.6$, $f_m=10$ kHz, $f_c=2$ MHz. $P_c=20^2/2=200$ W.}
+\step{Both sidebands: $200\cdot\frac{0.6^2}2=36$ W. $B=2\cdot10=20$ kHz.}
+\answer{(a) 900 Hz, 2 kHz, 450 W. (b) 200 W, 36 W, 20 kHz. (Load 1 $\Omega$ assumed.)}
+\end{pyq}
+\begin{pyq}{Indirect method of making FM}{NIT Hamirpur, CSD-315, December 2014, Q3 (6 marks). The direct method: supplementary paper, Q1}{6 marks}
+\question{Explain with a block diagram the indirect method for generating FM.}
+\cfig{\resizebox{0.98\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=9mm}]
+\node[b] (i) at (0,0){integrator};\node[b] (m) at (3,0){balanced\\modulator};\node[circle,draw=cbblue,thick] (a) at (5.6,0){$+$};\node[b,fill=ansgreen!12] (x) at (8.5,0){frequency\\multiplier $\times n$};\node[b] (mix) at (11.4,0){mixer};\node[b] (p) at (14,0){power\\amplifier};
+\node[b,fill=ideaorange!15] (o) at (3,-2.2){crystal oscillator};\draw[->,thick] (-2,0)node[left]{message}--(i);\draw[->,thick] (i)--(m);\draw[->,thick] (m)--(a);\draw[->,thick] (a)--node[above]{NBFM}(x);\draw[->,thick] (x)--(mix);\draw[->,thick] (mix)--(p);\draw[->,thick] (p)--++(1.5,0)node[right]{WBFM};\draw[->,thick] (o)--node[left]{}(m);\node[b] (ph) at (5.6,-2.2){$90^\circ$ shift};\draw[->,thick] (o)--(ph);\draw[->,thick] (ph)--(a);
+\node[b] (o2) at (11.4,-2.2){oscillator 2};\draw[->,thick] (o2)--(mix);\end{tikzpicture}}}{Armstrong's indirect method}
+\step{The message is integrated and phase-modulates a carrier from a \emph{crystal}. Because $\beta$ is very small ($<0.3$), $\cos(\omega t+\beta\sin\omega_mt)\approx\cos\omega t-\beta\sin\omega_mt\,\sin\omega t$: a carrier plus a $90^\circ$ shifted DSB-SC signal. This is narrow-band FM.}
+\step{The multiplier makes $f_c$ and $\Delta f$ both $n$ times larger. The mixer moves $f_c$ to the wanted value without changing $\Delta f$.}
+\step{Good: very stable carrier. Weak: many stages, some noise.}
+\answer{Block diagram + three steps. Compare: the \emph{direct} method changes the capacitance (varactor diode) of the oscillator; simple, but the carrier drifts.}
+\end{pyq}
+\begin{pyq}{Five short questions}{NIT Hamirpur, CSD-315, December 2014, Q9 (each 2 marks); (f) from the supplementary paper, Q9(c)}{10 marks}
+\question{(a) Can both sidebands be suppressed in AM? (b) Frequency range of AM and FM broadcast? (c) Quantization? (d) Drawbacks of binary PSK? (e) Coherent and non-coherent detection? (f) Sampling process?}
+\step{(a) No. The information is only in the sidebands. One of them, or the carrier, may be removed.}
+\step{(b) AM: 535 to 1605 kHz (medium wave). FM: 88 to 108 MHz.}
+\step{(c) Rounding each sample to the nearest of $L$ levels. The error is at most half a step.}
+\step{(d) The receiver must know the phase of the carrier; only 1 bit per symbol, so more bandwidth than QPSK.}
+\step{(e) Coherent: the receiver has a copy of the carrier with the same phase; better with noise. Non-coherent: no copy (envelope detector); simple.}
+\step{(f) Measuring the signal at equal times $T_s$; to rebuild it, $f_s\ge2f_{max}$.}
+\end{pyq}

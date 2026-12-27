@@ -1,0 +1,24 @@
+\begin{sq}{45}{Attenuation: types of loss, windows, numerical}
+\qtext{What is attenuation? Discuss the main losses in optical fibres. Define the transparent window. How does light interact with matter (intensity versus distance)? Numerical: loss 0.5 dB/km, input 1 mW, length 15 km: output power?}
+\asked{You must explain why the signal gets weaker along a fibre (three kinds of loss), define the transparent windows, and calculate the power that comes out of one fibre.}
+\method{The loss in decibel is $\alpha L=10\log_{10}\dfrac{P_{\rm in}}{P_{\rm out}}$, where $\alpha$ is the loss in dB/km. Turned round, this is $P_{\rm out}=P_{\rm in}\times10^{-\alpha L/10}$.}
+\step{\textbf{Attenuation} is the loss of optical power as light travels along the fibre. It is measured in decibel per kilometre (dB/km). \textbf{Intensity and distance:} in any material the intensity falls exponentially (the Beer--Lambert law):
+\[I(x)=I_0\,e^{-\alpha' x},\]
+where $\alpha'$ is the attenuation coefficient of the material (per metre). \mk{1}}
+\step{\textbf{Absorption losses.} There are two kinds:
+\pts{\item \emph{intrinsic}: the glass itself absorbs ultraviolet and far-infrared light;
+\item \emph{extrinsic}: impurities absorb. The worst are OH$^-$ (water) ions, with a peak near 1.38 $\mu$m, and metal ions such as iron and copper.} \mk{1}}
+\step{\textbf{Scattering losses.} Tiny variations of density and composition are frozen into the glass and scatter the light (Rayleigh scattering). This loss varies as $1/\lambda^4$, so it is largest at short wavelengths. Defects and bubbles scatter light too. \mk{1}}
+\step{\textbf{Bending losses.} In a sharp curve (a macrobend) the ray meets the wall at less than $\theta_c$ and leaks out (figure). Tiny kinks from cabling (microbends) do the same. Joints between fibres (splices and connectors) also lose some light. \mk{1}}
+\step{\textbf{Transparent windows} are the ranges of wavelength with low loss that are used for communication:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule Window & Wavelength & Why it is used\\\midrule
+First & 850 nm & cheap sources and detectors\\Second & 1310 nm & very low dispersion\\Third & 1550 nm & lowest loss, about 0.2 dB/km\\\bottomrule\end{tabular}\end{center}}
+\step{\textbf{Numerical.} First find the total loss:
+\calc{\alpha L&=0.5\ \text{dB/km}\times15\ \text{km}\\&=7.5\ \text{dB}.}
+Then find the output power:
+\calc{P_{\rm out}&=P_{\rm in}\times10^{-7.5/10}\\&=1\ \text{mW}\times10^{-0.75}\\&=1\ \text{mW}\times0.178\\&=0.178\ \text{mW}.} \mk{1}}
+\ans{Attenuation $=$ power loss per km (dB/km); losses are absorption, scattering ($\propto1/\lambda^4$) and bending; windows at 850, 1310, 1550 nm; $P_{\rm out}=0.178$ mW.}
+\begin{traps}
+$P_{\rm out}=P_{\rm in}-7.5$ & dB is a logarithmic ratio, not milliwatts
+\end{traps}
+\end{sq}

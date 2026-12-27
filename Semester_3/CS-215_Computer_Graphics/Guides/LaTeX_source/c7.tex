@@ -1,0 +1,79 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+NIT Hamirpur files are in \fp{Previous_Year_Papers_Web/NIT_Hamirpur/Sem_3/CS-215_Computer_Graphics/}. The others are in \fp{Previous_Year_Papers_Web/Other_NITs/Sem_3/CS-215_Computer_Graphics/}.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{10.3cm}>{\raggedright\arraybackslash}p{5cm}@{}}\toprule
+ & \textbf{Question, and the answer to check} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q1(a): Bresenham from (5,5) to (13,9). \emph{(5,5) (6,6) (7,6) (8,7) (9,7) (10,8) (11,8) (12,9) (13,9), with $p=0$ moving both} & \fp{CSO-324_End_May_2018_no277}\\
+2 & Q1(c): triangle (0,0), (5,0), (2,5) with $S_x=2$, $S_y=1$. \emph{(0,0), (10,0), (4,5)} & \fp{CSO-324_End_May_2018_no277}\\
+3 & Q1(b): circle with $r=9$ in the first quadrant. \emph{(0,9) (1,9) (2,9) (3,8) (4,8) (5,7) (6,7), then exchange $x$ and $y$} & \fp{CSD-213_Supp_Dec_2014}\\
+4 & Q1(a), (b): retracing; colour CRT and its two techniques & \fp{CSD-213_End_Dec_2014}\\
+5 & Q3(b): Weiler--Atherton against Sutherland--Hodgman with an example & \fp{CSD-213_End_Dec_2014}\\
+6 & Q2(b): scan-line fill; rows through a corner; why an edge list & \fp{CSD-213_End_Dec_2019_no197}\\
+7 & Q12: perspective projection, classes, anomalies & \fp{CS-213_Supp_Dec_2014}\\
+8 & Q2(b): polygon surface representation, the most efficient one & \fp{CS-314_End_Dec_2022}\\
+9 & Q5, Q6: projection taxonomy; four kinds of 3D rotation & \fp{CSD-314_End_Dec_2022}\\
+10 & C-1: BSP tree with an example & \fp{MA-213_End_Nov_2023_MnC}\\
+11 & Q1: time to load a printer page, 300 dpi, A4, 32-bit computer with $10^6$ instructions per second. \emph{8.7 million dots; about 0.27 s, if one instruction moves 32 dots of 1 bit} & \fp{NITR_CS3304_Mid_2020}\\
+12 & Q1(a), (c): pixel density of a 163.9 cm screen with $3840\times2160$; point size for 12 inch and 1280 pixels. \emph{68.3 ppi; 0.0094 inch} & \fp{NITR_CS3304_Mid_2023}\\
+13 & Q1(d), (f): loading $640\times480\times12$ bits at 100\,000 bps; access time per pixel at 30 fps. \emph{36.9 s; 0.109 $\mu$s} & \fp{NITR_CS3304_Mid_2023}\\
+14 & Q5: unit square becomes $(0,0),(4,0),(12,4),(8,4)$. \emph{$\mthree{4&8\\0&4}$} & \fp{NITR_CS3304_Mid_2022}\\
+15 & Q6: shrink a square with the centre $(p,q)$ to one half. \emph{$S=\frac12$, last column $(\frac p2,\frac q2)$} & \fp{NITR_CS3304_Mid_2022}\\
+16 & Q2: ray $(1,1,1)+t(-1,-1,-1)$ and the unit sphere. \emph{$t=1\pm\frac1{\sqrt3}$: 0.423 and 1.577} & \fp{NITR_CS3304_End_2022}\\
+17 & Q3(b): Bresenham from (20,10) to (30,5). \emph{(20,10) (21,9) (22,9) (23,8) (24,8) (25,7) (26,7) (27,6) (28,6) (29,5) (30,5), with $p=0$ moving both} & \fp{SVNIT_CO306_Mid_2020}\\
+18 & Q2(2): window $(-3,1)$ to $(2,6)$; clip $(-4,2)(-1,7)$ and $(-1,5)(3,8)$. \emph{$(-3,3.67)$ to $(-1.6,6)$; $(-1,5)$ to $(0.33,6)$} & \fp{SVNIT_CO306_Mid_2016}\\
+\end{longtable}}
+\textbf{One question that we do not solve:} CSD-213 (2019), Q4(a), asks to turn ``the given tetrahedron'' about the $x$-axis so that its base lies on the $xz$ plane. The figure is missing in our copy, and with the numbers of Q5 the base cannot be brought there by a turn about $x$ only.
+
+\clearpage
+\section{Formula sheet}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+Frame buffer & bits $=$ width $\cdot$ height $\cdot$ depth; \ row time $=1/(\text{refresh}\cdot\text{rows})$; \ table: $2^b$ entries\\
+DDA & steps $=\max(|\Delta x|,|\Delta y|)$; add $\Delta x/$steps, $\Delta y/$steps; round\\
+Bresenham & $p_0=2\Delta y-\Delta x$; \ $p<0$: $+2\Delta y$; \ $p\ge0$: $y{+}1$, $+2\Delta y-2\Delta x$; steep: exchange $x,y$\\
+Circle & $p_0=1-r$; \ $p<0$: $+2x+1$; \ $p\ge0$: $y{-}1$, $+2x+1-2y$ (new values); stop at $x\ge y$\\
+Ellipse & $p_1=r_y^2-r_x^2r_y+\frac14r_x^2$ until $2r_y^2x\ge2r_x^2y$; \ $p_2=r_y^2(x+\frac12)^2+r_x^2(y-1)^2-r_x^2r_y^2$\\
+Fixed point & $T(h,k)\,M\,T(-h,-k)$\\
+Mirror line & $T(0,c)R(\theta)S(1,-1)R(-\theta)T(0,-c)$; \ $P-2k(a,b)$, $k=\frac{ax_0+by_0+c}{a^2+b^2}$\\
+Window, viewport & $x_v=x_{v,min}+(x_w-x_{w,min})\frac{\Delta x_v}{\Delta x_w}$\\
+Cohen--Sutherland & OR $=0$ accept; AND $\ne0$ reject; otherwise cut\\
+Liang--Barsky & $p=(-\Delta x,\Delta x,-\Delta y,\Delta y)$; $q=(x_1-x_{min},x_{max}-x_1,y_1-y_{min},y_{max}-y_1)$; $r=q/p$\\
+Any axis & $T^{-1}R_x(-\alpha)R_y(-\beta)R_z(\theta)R_y(\beta)R_x(\alpha)T$\\
+Perspective & $x_p=\frac x{1+z/d}$ (COP at $z=-d$, plane $z=0$)\\
+Oblique & $x+zL_1\cos\phi$, $y+zL_1\sin\phi$; cavalier $L_1=1$, cabinet $L_1=\frac12$\\
+Plane & $\vec N=(V_2-V_1)\times(V_3-V_1)$, $D=-\vec N\cdot V_1$; back face: $\vec V\cdot\vec N\ge0$\\
+B\'ezier & $(1-u)^3,\ 3u(1-u)^2,\ 3u^2(1-u),\ u^3$; \ $P'(0)=n(P_1-P_0)$\\
+B-spline & degree $k-1$; $n+k+1$ knots; $C^{k-2}$; local control: $k$ pieces\\
+z-buffer & paint if $z<$ depth; along a row $z'=z-\frac AC$\\
+Phong & $K_aI_a+\sum f(D)I_p[K_d(\vec N\cdot\vec L)+K_s(\vec R\cdot\vec V)^n]$, $\vec R=2(\vec N\cdot\vec L)\vec N-\vec L$\\
+Colour & $C=1-R$, $M=1-G$, $Y=1-B$; \ brightness $0.299R+0.587G+0.114B$\\
+Glass & $I=(1-k_t)I_{refl}+k_tI_{trans}$; \ $\eta_i\sin\theta_i=\eta_r\sin\theta_r$\\\bottomrule
+\end{tabularx}
+
+\clearpage
+\section{One-page summary}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{If the question says} & \textbf{Do this}\\\midrule
+rasterise, scan convert a line & write $\Delta x$, $\Delta y$, $p_0$; table with $k$, $p$, pixel; draw the grid\\
+circle with centre $(x_c,y_c)$ & work around the origin; add the centre; mirror 8 times\\
+about a point, in a mirror & move to the origin, do it, move back; check one point\\
+several transformations & right to left; multiply once; then all points\\
+clip a line & codes first; then OR, AND; then cut\\
+clip a polygon & Sutherland--Hodgman table; concave: Weiler--Atherton\\
+project & similar triangles; divide by $w$\\
+properties of a curve & end points, tangents, convex hull, degree, affine, global or local\\
+hidden surfaces & object or image space? z-buffer: no sorting; painter: sorting\\
+illumination & figure with $\vec N,\vec L,\vec R,\vec V$; three parts; explain each constant\\
+shading & flat: polygon; Gouraud: corners, brightness; Phong: pixels, normals\\
+colour model & where it is used, basic colours, formula, one example\\
+short note & definition, sketch, three points, one use\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{Last check before you give in the paper}
+\begin{itemize}
+\item Did you write the rule for $p=0$, the bit order of the region code, and the side of the matrix?
+\item Does the last pixel equal the given end point?
+\item Is the clipped point inside the window?
+\item Does each sketch have labels?
+\end{itemize}
+\remember{Our evidence is 9 papers from NIT Hamirpur and 10 from two other NITs. It shows what was asked before. It does not promise what will be asked in your year.}

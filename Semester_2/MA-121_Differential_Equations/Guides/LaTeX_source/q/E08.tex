@@ -1,0 +1,30 @@
+\begin{pyq}{E08}{Exact equation with a minus sign in front of $N$}{End 2025 Q1(a), 2.5 marks}
+\question{Solve $(2x^3-xy^2-2y+3)\dd x-(x^2y+2x)\dd y=0$.}
+
+\what{the general solution of a first-order equation written as $M\dd x+N\dd y=0$.}
+
+\method{Take the minus sign into $N$, test exactness, integrate.}
+
+\step{Read off the parts. The minus sign belongs to $N$:
+\[M=2x^3-xy^2-2y+3,\qquad N=-(x^2y+2x)=-x^2y-2x .\]}
+
+\step{Test exactness:
+\[\pd My=-2xy-2,\qquad \pd Nx=-2xy-2 .\]
+They are equal, so the equation is \textbf{exact}. \mk{1 mark}}
+
+\step{Integrate $M$ with respect to $x$ ($y$ held constant):
+\[\int M\dd x=\frac{x^4}{2}-\frac{x^2y^2}{2}-2xy+3x .\]}
+
+\step{Look in $N=-x^2y-2x$ for terms without $x$. There are none, so nothing is added.}
+
+\step{Set the result equal to a constant and multiply by $2$:
+\[\frac{x^4}{2}-\frac{x^2y^2}{2}-2xy+3x=c\ \Longrightarrow\ x^4-x^2y^2-4xy+6x=C.\]\mk{1.5 marks}}
+
+\ans{$x^4-x^2y^2-4xy+6x=C$.}
+\verify{$u=x^4-x^2y^2-4xy+6x$: $u_x=4x^3-2xy^2-4y+6=2M$, $u_y=-2x^2y-4x=2N$.}
+\traps{
+Taking $N=x^2y+2x$ (dropping the minus) & Then $N_x=2xy+2\neq M_y$ and you wrongly conclude ``not exact''.\\
+Integrating $3$ as $3$ instead of $3x$ & Integration with respect to $x$ turns a constant $3$ into $3x$.\\
+}
+\tip{whenever the paper writes ``$-(\dots)\dd y$'', rewrite it as $+N\dd y$ with $N=-(\dots)$ before testing.}
+\end{pyq}

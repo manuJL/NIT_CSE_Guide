@@ -1,0 +1,16 @@
+\begin{qbox}{Reduce a circuit by source transformation}{Mid Feb 2022 (set B) Q2, 5 marks}
+\asked{Find the current $I$ in the 12\ohm\ resistor by repeated source transformation.}
+\begin{cir}\draw (0,0) to[R,l=$12\,\Omega$,i>^=$I$] (0,3)--(8.4,3); \draw (2.6,0) to[vs=180 V] (2.6,1.5) to[R,l=$24\,\Omega$] (2.6,3); \draw (5.2,3) to[I,l=45 A] (5.2,0); \draw (8.4,3) to[vs=30 V] (7,3); \draw (8.4,3) to[R,l=$2\,\Omega$] (10.6,3) to[R,l=$4\,\Omega$] (10.6,0)--(0,0); \draw (10.6,3)--(12.6,3); \draw (12.6,0) to[is=15 A] (12.6,3); \draw (12.6,0)--(10.6,0); \nd{5.2,3}{above}{T} \nd{10.6,3}{above}{R}\end{cir}
+\method{Work from the right. Turn each source into the form that lets it join its neighbour.}
+\step{15 A beside 4\ohm\ becomes $15\times4=60$ V in series with 4\ohm.\mk{0.5}}
+\step{Series: $60+30=90$ V (positive toward T) behind $4+2=6$\ohm.\mk{0.5}}
+\step{Back to a current source: $90/6=15$ A into T, with 6\ohm\ beside it.\mk{0.5}}
+\step{180 V behind 24\ohm\ becomes $180/24=7.5$ A into T, with 24\ohm\ beside it.\mk{0.5}}
+\step{Add the currents into T: $15+7.5-45=-22.5$ A.\mk{1}}
+\step{Parallel resistance: $6\parallel24=4.8$\ohm.\mk{0.5}}
+\step{As a voltage: $22.5\times4.8=108$ V, with the bottom positive, behind 4.8\ohm.\mk{0.5}}
+\step{One loop: $I=\dfrac{108}{4.8+12}=6.43$ A.\mk{1}}
+\chk{nodal: $V_T=-77.14$ V, so $I=77.14/12=6.43$ A upward.}
+\ans{$I=6.43$ A in the marked (upward) direction.}
+\traps{Losing the sign of the 45 A & it leaves T, so it is negative when the others are positive\\ Transforming a source through the wanted 12\ohm & keep the element you are asked about outside every transformation}
+\end{qbox}

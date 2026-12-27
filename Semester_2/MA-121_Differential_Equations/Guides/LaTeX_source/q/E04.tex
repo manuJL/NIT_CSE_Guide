@@ -1,0 +1,27 @@
+\begin{pyq}{E04}{Reduce to exact: the form $f(xy)\,y\dd x+g(xy)\,x\dd y=0$}{End 2023 (old) Q1(a), 2.5 marks}
+\question{Solve $(1+xy)\,y\dd x+(1-xy)\,x\dd y=0$.}
+
+\what{the general solution.}
+
+\method{Shape $f(xy)\,y\dd x+g(xy)\,x\dd y=0$ $\to$ integrating factor $1/(Mx-Ny)$ $\to$ exact.}
+
+\step{$M=(1+xy)y=y+xy^2$ and $N=(1-xy)x=x-x^2y$. Test: $M_y=1+2xy$, $N_x=1-2xy$; not equal, so not exact.}
+
+\step{The brackets depend only on $xy$, so use $1/(Mx-Ny)$:
+\[Mx-Ny=(xy+x^2y^2)-(xy-x^2y^2)=2x^2y^2 .\]\mk{1 mark}}
+
+\step{Multiply by $\dfrac1{2x^2y^2}$ and split:
+\[\Big(\frac1{2x^2y}+\frac1{2x}\Big)\dd x+\Big(\frac1{2xy^2}-\frac1{2y}\Big)\dd y=0 .\]
+Both cross-derivatives equal $-\frac1{2x^2y^2}$: exact.}
+
+\step{$\displaystyle\int\Big(\frac1{2x^2y}+\frac1{2x}\Big)\dd x=-\frac1{2xy}+\frac12\log x$.}
+
+\step{$x$-free term of the new $N$: $-\frac1{2y}$, integral $-\frac12\log y$. Add, set $=c$, multiply by $2$. \mk{1.5 marks}}
+
+\ans{$\log\dfrac xy-\dfrac1{xy}=c$.}
+\verify{$u=\log x-\log y-\frac1{xy}$: $u_x=\frac1x+\frac1{x^2y}$, $u_y=-\frac1y+\frac1{xy^2}$, which is $2\times$ the multiplied parts.}
+\traps{
+Forgetting that $\int\frac{1}{x^2}\dd x=-\frac1x$ & The minus sign is lost easily; $\frac{\dd}{\dd x}(-\frac1x)=\frac1{x^2}$.\\
+}
+\tip{this is E03 with the $x^2y^2$ term removed; same factor $1/(2x^2y^2)$.}
+\end{pyq}

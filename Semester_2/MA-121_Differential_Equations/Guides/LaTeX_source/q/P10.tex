@@ -1,0 +1,34 @@
+\begin{pyq}{P10}{Charpit's method}{End 2026 Q7, 5 marks}
+\question{Using Charpit's method, find the complete integral of \ $z^2(x^2p^2+q^2)=1$.}
+
+\what{a complete integral (two constants).}
+
+\method{Five partial derivatives $\to$ Charpit's equations $\to$ pair $\dd q$ with $\dd z$ to get $qz=a$ $\to$ $p$ from the PDE $\to$ integrate $z\dd z$.}
+
+\step{Let $f=x^2p^2z^2+q^2z^2-1$. Then
+\[f_x=2xp^2z^2,\quad f_y=0,\quad f_z=2z(x^2p^2+q^2),\quad f_p=2x^2pz^2,\quad f_q=2qz^2 .\] \mk{1 mark}}
+
+\step{Charpit's auxiliary equations:
+\[\frac{\dd p}{f_x+pf_z}=\frac{\dd q}{f_y+qf_z}=\frac{\dd z}{-pf_p-qf_q}=\frac{\dd x}{-f_p}=\frac{\dd y}{-f_q}. \] \mk{1 mark}}
+
+\step{Take the $\dd q$ and $\dd z$ fractions. Write $K=x^2p^2+q^2$:
+\[\frac{\dd q}{0+q\cdot 2zK}=\frac{\dd z}{-2x^2p^2z^2-2q^2z^2}=\frac{\dd z}{-2z^2K}.\]
+Cancel $2zK$: \ $\dfrac{\dd q}{q}=-\dfrac{\dd z}{z}$, so $\log q=-\log z+\log a$ and \ $qz=a$.}
+
+\step{Put $qz=a$ into the PDE: $x^2p^2z^2+a^2=1$, so \ $pz=\dfrac{\sqrt{1-a^2}}{x}$. \mk{1 mark}}
+
+\step{Multiply $\dd z=p\dd x+q\dd y$ by $z$:
+\[z\dd z=(pz)\dd x+(qz)\dd y=\frac{\sqrt{1-a^2}}{x}\dd x+a\dd y .\]}
+
+\step{Integrate each side. \mk{2 marks}}
+
+\ans{$\dfrac{z^2}{2}=\sqrt{1-a^2}\,\log x+ay+b$.}
+
+\verify{SymPy (with $a=\tfrac12$): $z=\sqrt{2(\frac{\sqrt3}{2}\log x+\frac y2+b)}$ satisfies $z^2(x^2p^2+q^2)=1$.}
+
+\traps{
+Copying the End 2024 answer ($q=ap$) & That was $z^2(p^2z^2+q^2)=1$; here $x$ appears, $f_x\neq0$, and the useful pair is different.\\
+Integrating $p\dd x$ with $p$ still containing $z$ & Multiply by $z$ first; then $pz$ and $qz$ are free of $z$.\\
+}
+\tip{End 2024 and End 2026 used equations that look alike but solve differently. Practise both until the choice of pair is automatic.}
+\end{pyq}

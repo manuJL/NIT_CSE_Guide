@@ -1,0 +1,83 @@
+\section{Unit 2: Sensors, actuators and interfaces}
+\subsection{Sensors and transducers}
+\textbf{Transducer:} changes one form of energy into another. \textbf{Sensor:} a transducer (with circuit) that gives a \emph{signal} about a physical quantity. \textbf{Actuator:} changes a signal into movement or heat. So a loudspeaker is a transducer and an actuator, but not a sensor.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{4.8cm}X@{}}\toprule
+\textbf{Quantity} & \textbf{Sensor} & \textbf{Principle}\\\midrule
+Temperature & thermistor, LM35, thermocouple & resistance or voltage changes\\
+Distance & ultrasonic HC-SR04 & time of echo: $d=vt/2$\\
+Movement of people & PIR & infrared of warm bodies changes\\
+Near object & IR sensor & LED sends, photodiode sees reflection\\
+Light & LDR & resistance falls with light\\
+Force, weight & strain gauge, load cell & stretched wire: higher resistance\\
+Acceleration & MEMS accelerometer & small mass changes a capacitance\\
+Gas & MQ-2 & surface reaction changes resistance\\\bottomrule
+\end{tabularx}}
+
+\textbf{Kinds:} active (makes own signal: thermocouple) and passive (needs supply: thermistor); analog and digital; contact and non-contact. (Some books call sensors that send out energy ``active''. Say which meaning you use.)\par
+\textbf{Electrodes and biosensors:} an electrode changes ion current in the body to electron current (ECG with Ag/AgCl electrodes). A \emph{biosensor} = biological part (enzyme, antibody) + transducer + electronics. Example: glucose strip: enzyme glucose oxidase gives a current that grows with the sugar.
+\subsection{Characteristics}
+\textbf{Static} (input constant): range, \emph{sensitivity} (output per input), \emph{resolution} (smallest visible step), accuracy (near to truth), precision (repeatable), linearity, hysteresis, drift. \textbf{Dynamic} (input changes): response time, time constant $\tau$ (63.2\% after $\tau$, 95\% after $3\tau$), bandwidth, damping.
+\cfig{\begin{tikzpicture}\begin{axis}[width=6.2cm,height=4cm,xlabel={true value},ylabel={output},xmin=0,xmax=10,ymin=0,ymax=12,grid=major,grid style={gray!25},xtick=\empty,ytick=\empty,legend style={font=\scriptsize,at={(1.05,0.5)},anchor=west}]
+\addplot[ansgreen,very thick,domain=0:10]{x};\addplot[ideaorange,thick,dashed,domain=0:10]{x+1.5};\addplot[cbblue,thick,domain=0:10,samples=40]{x+0.09*x*(10-x)*0.5};\addplot[trapred,thick,domain=0:10,samples=40]{x-0.09*x*(10-x)*0.5};\legend{ideal,offset error,hysteresis: falling,hysteresis: rising}\end{axis}\end{tikzpicture}}{Offset is always the same; hysteresis depends on the direction}
+\textbf{Choose a sensor by:} quantity and range, accuracy, speed, output type, power, size, surroundings (water, heat), price, life.
+\subsection{Signal conditioning and data acquisition}
+sensor $\to$ \textbf{amplify} $\to$ \textbf{filter} $\to$ \textbf{sample and hold} $\to$ \textbf{multiplexer and ADC} $\to$ controller. (With several channels the multiplexer stands before the common ADC.)
+\keyf{\text{step}=\frac{V_{ref}}{2^n}\qquad f_s>2f_{max}}
+\begin{wex}{LM35 on an Arduino}
+10 bit, 5 V: step $5/1024=4.88$ mV. LM35 gives 10 mV per degree, so one step is $0.49^\circ$C. Reading 82: $82\cdot4.88=400$ mV: $40^\circ$C. Better: reference 1.1 V, step $0.11^\circ$C.
+\end{wex}
+\textbf{Interfaces:} I\textsuperscript{2}C: 2 wires, many devices with address. SPI: 4 wires, fast. UART: 2 wires, two devices. PWM: digital pin acts like analog. \textbf{Interfacing challenges:} 3.3 V against 5 V; a motor needs more current than a pin gives (about 20 mA): use transistor or driver, and a diode against voltage peaks; noise; common ground.
+\subsection{Actuators}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.6cm}X@{}}\toprule
+\textbf{Energy} & \textbf{Example} & \textbf{Remark}\\\midrule
+Electric & DC motor, servo (angle), stepper (steps) & clean, exact\\
+Hydraulic (oil) & digger, brakes & very strong, leaks\\
+Pneumatic (air) & bus door, gripper & fast, cheap, less exact\\
+Thermal, magnetic & bimetal, shape memory; relay, solenoid & simple\\\bottomrule
+\end{tabularx}}
+
+\subsection{Sensor node and topologies}
+\textbf{Node} = sensor unit (sensor + ADC), processing unit (CPU, memory), radio, power unit; optional: GPS, motor, solar cell.
+\cfig{\begin{tikzpicture}[font=\footnotesize,n/.style={circle,draw,thick,fill=cblight,minimum size=4mm,inner sep=0},g/.style={n,fill=ideaorange!50}]
+\node[g](a)at(0,0){};\foreach\w in{0,72,144,216,288}{\node[n](x)at(\w:1){};\draw(a)--(x);}\node at(0,-1.6){star};
+\begin{scope}[xshift=4.3cm]\node[g](r)at(0,1){};\node[n](l)at(-0.8,0){};\node[n](m)at(0.8,0){};\draw(r)--(l)(r)--(m);\foreach\p/\q in{l/-1.2,l/-0.5,m/0.5,m/1.2}{\node[n](y)at(\q,-0.9){};\draw(\p)--(y);}\node at(0,-1.6){tree};\end{scope}
+\begin{scope}[xshift=8.6cm]\node[g](p)at(0,1){};\node[n](q)at(-1,0.2){};\node[n](s)at(1,0.2){};\node[n](t)at(-0.6,-0.9){};\node[n](u)at(0.6,-0.9){};\draw(p)--(q)(p)--(s)(q)--(s)(q)--(t)(s)--(u)(t)--(u)(q)--(u);\node at(0,-1.6){mesh};\end{scope}
+\end{tikzpicture}}{Topologies. Orange: gateway or coordinator}
+Star: simple, little delay, one hop; the centre is critical (LoRaWAN, Wi-Fi). Tree: larger area. Mesh: several ways, repairs itself, but relays use battery (Zigbee). \textbf{Placing nodes:} on a grid (planned) or at random (thrown from the air); each point should be seen by at least one sensor, and radio range at least twice the sensing range keeps the network connected.
+\traps{Sensor = transducer & a sensor is one kind of transducer\\
+Precision = accuracy & precise values can all be wrong by the same offset\\
+Sampling exactly at $2f_{max}$ & take more; else \emph{aliasing}\\
+Motor directly on a pin & needs a driver\\}
+
+\solved{2}
+\begin{pyq}{Program: temperature and servo motor}{NIT Hamirpur, CS-749 (M.Tech) May 2022, Q2}{8 marks}
+\question{Read a temperature sensor on an Arduino. Above $40^\circ$C move a servo between 0 and 180 degrees for 20 seconds.}
+\pyfile[Arduino program (syntax checked by compiling for the Uno; not tested on a real board)]{prog/fan.ino}
+\step{Circuit: LM35 output to A0; servo signal to pin 9; servo supply from an own 5 V source with common ground.}
+\end{pyq}
+
+\begin{pyq}{Sensors, actuators and energy types}{NIT Patna, CS7401 Mid 2022, Q4 and CS54117 Mid 2023, Q3 (same text)}{5 marks each}\label{q:act}
+\question{Explain with a diagram how sensors and actuators interact with the physical world. Classify actuators by energy type.}
+\step{Draw the loop: physical world $\to$ sensor $\to$ conditioning, ADC $\to$ controller $\to$ driver $\to$ actuator $\to$ physical world.}
+\step{Example: room $27^\circ$C $\to$ controller compares with $24^\circ$C $\to$ relay starts the cooler $\to$ temperature falls $\to$ the sensor sees it (feedback).}
+\step{Then the actuator table.}
+\end{pyq}
+
+\begin{pyq}{Errors of sensors}{NIT Patna, CS54117 Mid 2023, Q6; also Mid 2022, Q2 and Mid 2024, Q3}{5 marks}\label{q:err}
+\question{Explain offset, hysteresis, quantisation and aliasing error, and deviation.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{6.2cm}X@{}}\toprule\textbf{Error}&\textbf{Meaning and example}&\textbf{Cure}\\\midrule Offset&output not 0 at input 0; scale shows 200 g when empty&subtract (tare)\\Hysteresis&other value when rising than when falling&better material, middle of both\\Quantisation&value rounded to a step; at most half a step&more bits\\Aliasing&sampled too slowly: 9 Hz sampled with 10 Hz looks like 1 Hz&$f_s>2f_{max}$, low-pass filter first\\Deviation&difference from the ideal line or from the mean&calibration\\\bottomrule\end{tabularx}}
+\end{pyq}
+
+\begin{pyq}{Design: smart server room}{NIT Patna, CS54117 Mid Oct 2026, Q1}{10 marks}
+\question{Measure temperature, humidity, smoke, intruders; above $24^\circ$C start cooling; at alarm sound, light and locked doors; send live data to the cloud and alerts to the phone. List parts, draw, name application protocols.}
+\cfig{\begin{tikzpicture}[font=\scriptsize,b/.style={draw,thick,fill=cblight,minimum width=26mm,minimum height=5.5mm},o/.style={b,fill=ideaorange!18}]
+\foreach\i/\t in{0/temperature + humidity,1/smoke,2/PIR: intruder}{\node[b](s\i)at(0,-\i*0.8){\t};}\node[draw,very thick,minimum width=22mm,minimum height=20mm](c)at(4.4,-0.8){controller};\foreach\i/\t in{0/relay: cooler,1/siren and light,2/door lock}{\node[o](a\i)at(8.8,-\i*0.8){\t};}
+\foreach\i in{0,1,2}{\draw[->,thick](s\i.east)--(s\i.east-|c.west);\draw[->,thick](a\i.west-|c.east)--(a\i.west);}
+\node[b](g)at(4.4,-2.7){Wi-Fi, gateway};\node[b](m)at(1.6,-3.9){cloud dashboard};\node[b](p)at(7.4,-3.9){phone of the admin};\draw[->,thick](c)--(g);\draw[->,thick](g)--node[left]{MQTT, QoS 0}(m);\draw[->,thick](g)--node[right]{MQTT QoS 1, HTTPS push}(p);
+\end{tikzpicture}}{Local decisions stay in the controller, so they work without internet}
+\step{Values every few seconds with QoS 0 (one lost value is no problem); alarm with QoS 1 or 2. All over TLS.}
+\step{For fire: do not lock people in. The door lock must open from inside. A good answer says this, because the text asks for a locked door.}
+\end{pyq}

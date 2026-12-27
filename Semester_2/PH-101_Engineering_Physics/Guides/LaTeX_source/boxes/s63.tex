@@ -1,0 +1,32 @@
+\begin{sq}{63}{Kronig--Penney model}
+\qtext{Give the assumptions of the Kronig--Penney model; write the Schrödinger equation in each region; plot $P\frac{\sin\alpha a}{\alpha a}+\cos\alpha a$ against $\alpha a$; discuss the effect of $P$ and $\alpha$; find the limits $P\to\infty$ and $P\to0$; draw E against $k$. [1+2+1+1+1+1+1]}
+\asked{You must describe the model, write its two equations, explain its graph, and find the two limits. It is a 6 to 8 mark descriptive derivation.}
+\method{Two regions, two equations, one joining condition. Then read the graph.}
+\plain{An electron passes a regular row of walls. For some energies the waves reflected from the walls cancel and it travels freely (allowed band). For other energies the reflected waves add up and turn it back (forbidden gap).}
+\step{\textbf{Assumptions} (figure).
+\pts{\item The crystal is one-dimensional.
+\item The potential is a regular row of rectangular wells. In a well ($0<x<a$) $V=0$. In a barrier ($-b<x<0$) $V=V_0$. The pattern repeats after the distance $a+b$.
+\item Electrons do not interact with each other.} \mk{1}}
+\step{\textbf{Schrödinger equation in the well} ($V=0$):
+\[\frac{d^2\psi}{dx^2}+\alpha^2\psi=0,\qquad\alpha^2=\frac{2mE}{\hbar^2}.\]
+\textbf{Schrödinger equation in the barrier} ($V=V_0$, with $E<V_0$):
+\[\frac{d^2\psi}{dx^2}-\beta^2\psi=0,\qquad\beta^2=\frac{2m(V_0-E)}{\hbar^2}.\] \mk{2}}
+\step{\textbf{Join the two regions.} Use Bloch's form, and demand that $\psi$ and $d\psi/dx$ are continuous at the edges. This gives four equations with four unknown constants, and they have a solution only for certain energies. The full algebra is long, and the papers do not ask for it. For thin, high barriers ($b\to0$, $V_0\to\infty$, with $V_0b$ fixed) the condition becomes
+\keyf{P\,\frac{\sin\alpha a}{\alpha a}+\cos\alpha a=\cos ka,\qquad P=\frac{mV_0ba}{\hbar^2}}
+$P$ measures the strength of the barriers, that is, how strongly the electrons are bound. \mk{1}}
+\step{\textbf{Plot} (figure). Draw the left side against $\alpha a$. The right side, $\cos ka$, always lies between $-1$ and $+1$. So only those values of $\alpha a$ are allowed for which the left side is also between $-1$ and $+1$ (green strips). They are the \textbf{allowed bands}. All others are \textbf{forbidden gaps}. \mk{1}}
+\step{\textbf{Effect of $\alpha$ and $P$.} When $\alpha a$ (and so the energy) grows, the term $P\sin\alpha a/(\alpha a)$ shrinks. So the bands get wider and the gaps narrower. A larger $P$ makes the bands narrower. \mk{1}}
+\step{\textbf{Limit $P\to\infty$} (electrons tightly bound). The left side can stay finite only if
+\calc{\sin\alpha a&=0\\\alpha a&=n\pi\\\alpha&=\frac{n\pi}{a}.}
+Put this into $E=\hbar^2\alpha^2/2m$ and use $\hbar=h/2\pi$:
+\calc{E&=\frac{\hbar^2}{2m}\times\frac{n^2\pi^2}{a^2}\\&=\frac{n^2h^2}{8ma^2}.}
+These are sharp levels: the particle-in-a-box result.
+
+\textbf{Limit $P\to0$} (free electrons). The first term disappears:
+\calc{\cos\alpha a&=\cos ka\\\alpha&=k\\E&=\frac{\hbar^2k^2}{2m}.}
+This is a continuous parabola, with no gaps. \mk{2}}
+\step{\textbf{$E$--$k$ diagram} (figure in S72). It is this parabola broken into pieces, with gaps at $k=\pm n\pi/a$.}
+\ans{$P\frac{\sin\alpha a}{\alpha a}+\cos\alpha a=\cos ka$; allowed bands where the left side is between $-1$ and $1$; $P\to\infty$ gives box levels, $P\to0$ gives free electrons.}
+\begin{traps}Putting $P\to0$ for tightly bound electrons & $P$ is the strength of the barrier: $P\to0$ is a free electron\\
+Saying $\cos ka$ may be 3 & a cosine lies between $-1$ and $+1$; this is why gaps exist\end{traps}\tip{Even if you forget the algebra, the two Schr\"odinger equations, the final condition, the graph and the two limits give about 7 of the 8 marks.}
+\end{sq}

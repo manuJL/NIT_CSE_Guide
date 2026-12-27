@@ -1,0 +1,56 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction and decision functions}
+\subsection{A pattern recognition system}
+\idea{Measure, describe with a few numbers, decide.}
+\life{A fruit seller sorts apples and oranges with closed eyes: weight and roughness (features) are enough.}
+\cfig{\begin{tikzpicture}[font=\footnotesize,b/.style={draw,thick,fill=cblight,minimum height=10mm,minimum width=20mm,align=center}]
+\foreach\i/\t in{0/sensing,1/{preprocess,\\segment},2/{feature\\extraction},3/{feature\\selection},4/{classifier}}{\node[b](n\i)at(\i*2.75,0){\t};}
+\foreach\a/\b in{0/1,1/2,2/3,3/4}\draw[->,thick](n\a)--(n\b);\draw[->,thick](n4)--(12.6,0)node[right]{class};
+\node[b,fill=ideaorange!18](t)at(8.25,-1.6){training data};\draw[->,thick](t)--(n3);\draw[->,thick](t)-|(n4);
+\end{tikzpicture}}{Blocks of a typical system. The lower box works only while learning}
+\textbf{Example, car number:} camera $\to$ cut out the plate and each character $\to$ height, holes, strokes $\to$ keep the useful ones $\to$ ``8''.\par
+\textbf{Problems of design:} which features? how much training data? noise and missing parts; which model, how complex (overfitting)? cost of errors; does the world change later?\par
+\textbf{Approaches:} \emph{template matching} (compare with a stored sample), \emph{statistical} (probability and distance), \emph{structural or syntactic} (parts and rules, like grammar), \emph{neural}.
+\subsection{Decision functions}
+A pattern is a point $x=(x_1,\dots,x_n)$. A decision function $d(x)$ gives a number; its sign or size decides.
+\keyf{d(x)=w_1x_1+w_2x_2+\dots+w_nx_n+w_{n+1}=w^Tx\qquad(x\text{ extended by a }1)}
+$d(x)=0$ is the border: a line, a plane, a hyperplane. Distance of a point from it: $|d(x)|/\lVert w_0\rVert$, where $w_0$ is $w$ without the last number.
+\begin{wex}{one line}
+$d(x)=x_1+2x_2-6$. Point (4,3): $d=4$: class 1. Point (1,1): $d=-3$: class 2. Distance of (4,3): $4/\sqrt5=1.79$.
+\end{wex}
+\needspace{9\baselineskip}
+\textbf{Several classes $M$:}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{2.2cm}XX@{}}\toprule
+\textbf{Case} & \textbf{Functions} & \textbf{Rule} & \textbf{Remark}\\\midrule
+1: one against the rest & $M$ & class $i$ if only $d_i(x)>0$ & unclear regions\\
+2: pairs & $M(M-1)/2$ & class $i$ if $d_{ij}(x)>0$ for all $j$ & fewer unclear regions\\
+3: largest wins & $M$ & class $i$ if $d_i(x)>d_j(x)$ for all $j$ & no unclear region\\\bottomrule
+\end{tabularx}}
+
+\textbf{Generalised functions:} $d(x)=\sum w_if_i(x)$ with $f=x_1^2,x_1x_2,\dots$ It is curved in $x$, but linear in the new features. A polynomial of degree $r$ in $n$ variables needs $\binom{n+r}{r}$ weights: $n=2,r=2$: 6.
+\subsection{Pattern space and weight space}
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\draw[->](-0.2,0)--(3.6,0)node[right]{$x_1$};\draw[->](0,-0.2)--(0,2.8)node[above]{$x_2$};\foreach\p in{(0.5,0.6),(0.9,0.4),(1.1,0.9)}\fill[cbblue]\p circle(2pt);\foreach\p in{(2.3,1.9),(2.8,1.6),(2.6,2.4)}\draw[trapred,thick]\p circle(2pt);\draw[very thick](0.3,2.6)--(3,0);\node at(1.7,-0.7){pattern space: points = patterns};
+\begin{scope}[xshift=8.6cm,yshift=1.2cm]\draw[->](-1.9,0)--(2.2,0)node[right]{$w_1$};\draw[->](0,-1.5)--(0,1.7)node[above]{$w_2$};\fill[ansgreen!30](0,0)--(1.7,0.55)--(1.25,1.5)--cycle;\draw[thick](-1.7,-0.55)--(1.7,0.55);\draw[thick](-1.2,-1.44)--(1.25,1.5);\node[ansgreen]at(1.05,0.8){all good $w$};\node at(0,-1.9){weight space: lines = patterns};\end{scope}
+\end{tikzpicture}}{The same problem seen twice}
+In weight space each training pattern gives a plane $w^Tx=0$ through the origin. The solutions lie in a \textbf{cone}: if $w$ is good, $2w$ is good too. Learning means: walk into this cone.\par
+\textbf{Making it:} the perceptron rule changes $w$ only at an error: $w\leftarrow w+cx$ (class 1 wrong), $w\leftarrow w-cx$ (class 2 wrong).
+\traps{``$d(x)$ is the class'' & only its sign or the largest value\\
+Forgetting the added 1 & then every line goes through the origin\\
+Curved border = non-linear learning & linear in the weights, so the same rules work\\}
+
+\solved{1}
+\begin{pyq}{Problems and approaches}{NIT Arunachal Pradesh, CS 404 End 2024, Q2; NIT Delhi, ECLB 477 Mid 2023, Q2(b)}{5 and 2 marks}
+\question{Explain five fundamental problems in the design of a pattern recognition system. Which different approaches exist?}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}XX@{}}\toprule\textbf{Problem}&\textbf{Effect}&\textbf{Cure}\\\midrule Sensing and noise&wrong measurements&filter, better sensor\\Segmentation&two letters seen as one&cut by gaps, try several cuts\\Choice of features&classes overlap&expert knowledge, selection\\Too few data for many features&learns noise&reduce dimension, more data\\Cost and speed&too late or too expensive&simple first stage, exact second stage\\\bottomrule\end{tabularx}}
+
+\step{Approaches: template, statistical, structural, neural: one sentence and one example each.}
+\end{pyq}
+
+\begin{pyq}{Perceptron and weight vector}{our own model question, not from a paper}{6 marks}
+\question{Class 1: (2,1). Class 2: (0,1). Find a decision function by the perceptron rule, $c=1$, start $w=(0,0,0)$, error if the sign is wrong or 0.}
+\begin{center}\small\begin{tabular}{llll}\toprule Pattern&$w^Tx$&Error?&New $w$\\\midrule(2,1,1)&0&yes, add&(2,1,1)\\(0,1,1)&2&yes, subtract&(2,0,0)\\(2,1,1)&4&no&(2,0,0)\\(0,1,1)&0&yes, subtract&(2,$-1$,$-1$)\\(2,1,1)&2&no&(2,$-1$,$-1$)\\(0,1,1)&$-2$&no&(2,$-1$,$-1$)\\\bottomrule\end{tabular}\end{center}
+\answer{$d(x)=2x_1-x_2-1$.}
+\end{pyq}

@@ -1,0 +1,80 @@
+\section{Unit 6: Distributed memory and other models}
+\watch{In the papers this unit was almost never asked: only the networks of Unit 5 and the idea of superlinear speedup. Learn the pictures and the comparison tables.}
+\subsection{Distributed shared memory}
+\idea{Each node has its own part of the memory, but all parts form one address space. Near memory is fast, far memory is slow: NUMA.}
+A bus is too slow for many nodes, so snooping is not possible. Instead a \textbf{directory} beside each memory notes for every block its state and \emph{which nodes have a copy}.
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\foreach\i in{0,1,2}{\node[bx,minimum width=30mm](n\i)at(\i*4.6,1){Node \i: cores\\and caches};\node[bx,minimum width=30mm,fill=ideaorange!12](m\i)at(\i*4.6,-0.4){Memory part \i\\+ directory};\draw[<->,thick](n\i)--(m\i);\draw[<->,thick](m\i)--(\i*4.6,-1.5);}
+\draw[ultra thick](-1.8,-1.5)--(11,-1.5)node[midway,below]{interconnection network};
+\end{tikzpicture}}{Distributed shared memory with directories}
+\begin{wex}{a write with a directory}
+Block $B$ lives in node 0. Nodes 1 and 2 have copies: state shared, sharers \{1, 2\}. Node 1 writes. (1) Node 1 asks node 0. (2) Node 0 sends an invalidate to node 2. (3) Node 2 confirms. (4) The directory notes: exclusive, owner 1. Messages go only to nodes with a copy, not to all.
+\end{wex}
+\cmp{Point}{Snooping}{Directory}{
+Information & in each cache & in a table beside the memory\\
+Message & to all (broadcast) & only to the sharers\\
+Network & bus & any\\
+Size & a few cores & hundreds of nodes\\
+Price & bus traffic & memory for the table, more steps\\}
+
+\subsection{Cluster computers}
+A \textbf{cluster} = complete computers, each with its own operating system, joined by a fast network. They exchange \textbf{messages} (MPI: \cc{MPI\_Send}, \cc{MPI\_Recv}, \cc{MPI\_Bcast}, \cc{MPI\_Reduce}).\par
+Gains: cheap parts, easy to extend, a broken node does not stop the rest. Problems: slow messages, administration. Kinds: high availability, load balancing, high performance (Beowulf).
+\cmp{Point}{Shared memory (SMP)}{Cluster}{
+Communication & load and store & send and receive\\
+Programming & threads, OpenMP & MPI\\
+Errors & races, locks & wrong or missing messages\\
+Growth & tens of cores & thousands of nodes\\
+Failure & often stops all & one node only\\}
+Message time: $t=t_{start}+\dfrac{\text{size}}{\text{bandwidth}}$. Example: 2 $\mu$s start, 1 MB at 10 GB/s ($10^6/10^{10}$ s $=100\,\mu$s): 102 $\mu$s. Therefore: few large messages, not many small ones.
+
+\subsection{Data flow computers}
+In a von Neumann machine a \emph{program counter} says what comes next. In a \textbf{data flow} machine an instruction runs as soon as \emph{all its operands} (tokens) have arrived. There is no program counter and no shared variable that changes.
+\cfig{\begin{tikzpicture}[font=\footnotesize,o/.style={circle,draw,thick,fill=cblight,minimum size=8mm}]
+\foreach\x/\t in{0/a,1.4/b,3/c,4.4/d}\node(\t)at(\x,1.8){$\t$};\node[o](p)at(0.7,0.7){$+$};\node[o](m)at(3.7,0.7){$-$};\node[o](t)at(2.2,-0.5){$\times$};
+\draw[->,thick](a)--(p);\draw[->,thick](b)--(p);\draw[->,thick](c)--(m);\draw[->,thick](d)--(m);\draw[->,thick](p)--(t);\draw[->,thick](m)--(t);\draw[->,thick](t)--(2.2,-1.4);
+\node[right,text width=7.2cm]at(5.6,0.3){$(a+b)\times(c-d)$: $+$ and $-$ fire together, then $\times$. 2 steps instead of 3.};
+\end{tikzpicture}}{A data flow graph}
+\textbf{Static}: one token per arc (one loop pass at a time). \textbf{Dynamic (tagged token)}: tokens carry the number of the pass, so many passes run together. Problem: finding matching tokens is expensive. The idea lives on inside Tomasulo's algorithm.
+
+\subsection{Reduction computers}
+\textbf{Demand driven:} an operation runs only when its \emph{result is needed}. The expression is replaced step by step (reduced), as in functional languages. $(2+3)\times(7-1)\to5\times6\to30$. \emph{String reduction} copies the expression, \emph{graph reduction} shares common parts by pointers.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}XXX@{}}\toprule
+\textbf{Point} & \textbf{Control flow} & \textbf{Data flow} & \textbf{Reduction}\\\midrule
+Starts when & the program counter arrives & operands are ready & the result is demanded\\
+Also called & von Neumann & data driven, eager & demand driven, lazy\\
+Gain & full control, simple & very high parallelism & only needed work is done\\
+Price & little parallelism & overhead for tokens, difficult with arrays & sending of demands\\\bottomrule
+\end{tabularx}}
+
+\subsection{Systolic arrays}
+\idea{Data are pumped through a grid of simple cells in the rhythm of the clock, like blood by the heart. Each cell multiplies, adds, and passes the numbers on. Every number is read from memory once and used many times.}
+\cfig{\begin{tikzpicture}[font=\footnotesize,c/.style={draw,thick,fill=cblight,minimum width=19mm,minimum height=9mm}]
+\foreach\i in{1,2}\foreach\j in{1,2}\node[c](c\i\j)at(\j*3.2,-\i*1.6){$c_{\i\j}$};
+\foreach\i in{1,2}{\draw[->,thick](c\i1)--(c\i2);\draw[->,thick](c\i2.east)--++(0.7,0);}
+\foreach\j in{1,2}{\draw[->,thick](c1\j)--(c2\j);\draw[->,thick](c2\j.south)--++(0,-0.5);}
+\draw[->,thick](1.2,-1.6)node[left]{$a_{12},a_{11}$}--(c11);\draw[->,thick](1.2,-3.2)node[left]{$a_{22},a_{21},0$}--(c21);
+\draw[->,thick](3.2,-0.4)node[above]{$b_{11}$, then $b_{21}$}--(c11);\draw[->,thick](6.4,-0.4)node[above]{$0,\ b_{12}$, then $b_{22}$}--(c12);
+\end{tikzpicture}}{Systolic product $C=AB$ of $2\times2$ matrices. Rows of $A$ come from the left, columns of $B$ from above, each one step later}
+\begin{wex}{time by time, $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$, $B=\begin{pmatrix}5&6\\7&8\end{pmatrix}$}
+\begin{center}\small\begin{tabular}{ccccc}Step&$c_{11}$&$c_{12}$&$c_{21}$&$c_{22}$\\\midrule1&$1\cdot5=5$&&&\\2&$+2\cdot7=19$&$1\cdot6=6$&$3\cdot5=15$&\\3&&$+2\cdot8=22$&$+4\cdot7=43$&$3\cdot6=18$\\4&&&&$+4\cdot8=50$\end{tabular}\end{center}
+An $n\times n$ product needs $3n-2$ steps on $n^2$ cells (here 4), against $n^3$ multiplications one by one. Google's TPU uses such an array for neural networks.
+\end{wex}
+\traps{Data flow = demand driven & data flow: \emph{ready} operands start it; reduction: \emph{demand} starts it\\
+``NUMA has no shared memory'' & it has one address space, with different times\\
+Cluster = SMP & each cluster node has its own operating system and memory\\}
+
+\subsubsection*{Question that was asked, and two that fit the syllabus}
+\begin{pyq}{Superlinear speedup}{NIT Hamirpur, CS-613 (M.Tech) Dec 2022}{short part}
+\question{Is a speedup larger than the number of processors possible?}
+\step{In theory no: one processor could imitate all the others, one after the other.}
+\step{In practice yes, sometimes: (1) with $p$ processors there is $p$ times more cache, and the data fit in at last. (2) In a search one processor finds the answer early and all stop.}
+\step{Example (our numbers): one processor, data do not fit: 100 s. Four processors, each part fits in its cache: 20 s. Speedup $5>4$.}
+\end{pyq}
+\begin{wex}{compare snooping and directory protocols}
+Not found in the papers we have. Answer with the figure of the distributed machine, the example of the write, and the comparison table (6 to 8 sentences).
+\end{wex}
+\begin{wex}{control flow, data flow and reduction for $(a+b)\times(c-d)$}
+Not found in the papers we have. Control flow: 3 instructions, one after the other. Data flow: $+$ and $-$ fire when $a,b,c,d$ arrive, then $\times$. Reduction: the result is demanded, so $\times$ demands its two operands, these demand $a,b,c,d$; then the values come back. Add the table.
+\end{wex}

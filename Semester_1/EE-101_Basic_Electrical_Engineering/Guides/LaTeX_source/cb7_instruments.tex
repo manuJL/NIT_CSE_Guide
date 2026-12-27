@@ -1,0 +1,64 @@
+% ================= UNIT 4: instruments =================
+\unitbanner{Unit 4}{Measuring instruments}
+\section{Classification and the three torques}\label{sec:instr}
+\begin{ideabox}A pointer meter is a tug of war. The quantity being measured pulls the pointer; a spring pulls it back. It stops where the two pulls are equal.\end{ideabox}
+\begin{lifebox}A kitchen spring balance does the same: the weight pulls down, the spring pulls up, and the pointer rests where they balance.\end{lifebox}
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule Class & Meaning & Example\\\midrule Absolute & gives the answer in terms of its own constants; no scale in amperes & tangent galvanometer\\ Secondary: indicating & pointer shows the value now & ammeter, voltmeter, wattmeter\\ Secondary: recording & draws the value against time & recorder in a substation\\ Secondary: integrating & adds up over time & energy meter\\\bottomrule\end{tabularx}\end{center}
+\input{fm/torques}
+\asks{End Jul 2021 Q4b.}
+
+\section{PMMC instrument and galvanometer}\label{sec:pmmc}
+\begin{ideabox}A small coil sits between the poles of a permanent magnet. Current makes it turn, and twice the current turns it twice as far.\end{ideabox}
+\textbf{Numbers first} ($N=100$, $B=0.06$ T, coil $4\times3$ cm, spring $25\times10^{-7}$ N\,m per degree):
+\begin{center}\begin{tabular}{@{}ccc@{}}\toprule Current & Torque $NBIA$ & Deflection\\\midrule 5 mA & $3.6\times10^{-5}$ N\,m & $14.4^\circ$\\ 10 mA & $7.2\times10^{-5}$ N\,m & $28.8^\circ$\\ 25 mA & $18\times10^{-5}$ N\,m & $72^\circ$\\\bottomrule\end{tabular}\end{center}
+\input{fm/pmmc}
+\symtab{$N$ & turns of the coil & --\\ $B$ & flux density in the gap & T\\ $A=l\times d$ & area of the coil & m$^2$\\ $K$ & spring constant & N\,m per degree (or per rad)}
+\begin{exbox}{Example: torque on a coil}{End Dec 2024 Q10b}
+24 turns, width 3 cm, axial length 2 cm, $B=0.5$ T, current 10 mA.
+\step{Area $A=0.03\times0.02=6\times10^{-4}$ m$^2$.}
+\step{$T_d=NBIA=24\times0.5\times0.01\times6\times10^{-4}=7.2\times10^{-5}$ N\,m.}
+\ans{$7.2\times10^{-5}$ N\,m.}
+\end{exbox}
+\asks{End Jul 2021 Q4a, Feb 2023 Q4b--c, Dec 2023 Q5a, Dec 2024 Q10b, 2025 Q8, May 2026 Q8; Mid Feb 2022 (set A) Q4b.}
+
+\section{Moving-iron instrument}\label{sec:mi}
+\begin{ideabox}A coil pulls a piece of soft iron, whichever way the current flows. So this meter works on AC and on DC.\end{ideabox}
+\input{fm/mi}
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule Point & PMMC & Moving iron\\\midrule Works on & DC only & AC and DC\\ Scale & uniform ($\theta\propto I$) & crowded at the low end ($\theta\propto I^2$)\\ Damping & eddy current & air friction\\ Reads & average value & rms value\\ Cost & high & low\\\bottomrule\end{tabularx}\end{center}
+\textbf{Repulsion type:} two iron pieces lie inside the coil, one fixed and one on the spindle. The current magnetises both in the same way, so they push each other apart.
+\asks{End 2024 Q7, End Jun 2023 Q7, End (undated) Q4a.}
+
+\section{Ammeter, voltmeter, shunt and multiplier}\label{sec:range}
+\begin{ideabox}An ammeter goes in series, so it must have almost no resistance. A voltmeter goes in parallel, so it must have a very large resistance.\end{ideabox}
+\input{fm/range}
+\begin{exbox}{Example: one meter used in two ways}{End Mar 2021 Q4B}
+A moving-coil meter has $R_m=5$\ohm\ and needs 75 mV for full scale. Make it read 30 A, then 250 V.
+\step{Full-scale current: $I_m=\dfrac{0.075}{5}=15$ mA.}
+\step{Shunt current: $30-0.015=29.985$ A.}
+\step{$R_{sh}=\dfrac{0.075}{29.985}=0.0025$\ohm\ in parallel.}
+\step{$R_{se}=\dfrac{250}{0.015}-5=16\,662$\ohm\ in series.}
+\ans{Shunt 2.5 m\ohm; multiplier 16.66 k\ohm.}
+\end{exbox}
+\mistakes{Connecting an ammeter across a supply & its resistance is tiny, so it would burn at once\\ Mixing up shunt and multiplier & shunt: small and parallel; multiplier: large and series}
+\asks{End Mar 2021 Q4B, End Feb 2023 Q4b, End (undated) Q4b.}
+
+\section{Wattmeter and energy meter}\label{sec:watt}
+\begin{ideabox}Power needs two facts at once, current and voltage. So a wattmeter has two coils. An energy meter is a wattmeter that keeps turning and counts.\end{ideabox}
+\input{fm/dyn}
+\input{fm/indwatt}
+\input{fm/energy}
+\begin{exbox}{Example: energy meter constant}{practice}
+A meter has 600 revolutions per kWh. Its disc makes 10 turns in 40 s.
+\step{Energy in 10 turns $=10/600=0.01667$ kWh $=60\,000$ J.}
+\step{Power $=60\,000/40=1500$ W.}
+\ans{The load is 1500 W.}
+\end{exbox}
+\begin{exbox}{Example: wattmeter reading}{Mid 2023 Q6}
+$120\angle30^\circ$ V feeds $\phas Z=(4-j2)+(j9\parallel12)$\ohm\ through a wattmeter.
+\step{$j9\parallel12=\dfrac{j108}{12+j9}=4.32+j5.76$\ohm.}
+\step{$\phas Z=8.32+j3.76=9.13\angle24.32^\circ$\ohm.}
+\step{$I=120/9.13=13.14$ A.}
+\step{Reading $=VI\cos\varphi=120\times13.14\times\cos24.32^\circ=1437$ W.}
+\ans{1437 W.}
+\end{exbox}
+\asks{Dynamometer: Mid Feb 2022 (set A) Q4a. Induction wattmeter: End Dec 2023 Q5b. Energy meter: End Mar 2021 Q4A, End Jun 2023 Q6.}

@@ -1,0 +1,177 @@
+% ===================== SOLVED PAST QUESTIONS: bending and torsion =====================
+\subsection{Solved past questions: bending and torsion}
+\begin{pyq}[label={q:som1}]{Span of a cantilever from the allowed bending stress}{End May 2024 Q6 \textbullet\ 4 marks}
+A cantilever of length $L$ carries 40 kN at the free end. The section is rectangular, 500 mm deep, with $I = 7\times10^8\unit{mm^4}$. If the maximum stress is 120 N/mm$^2$, find the span.
+\tcblower
+\asked{Find the length $L$ of the cantilever for which the bending stress just reaches 120 N/mm$^2$.}
+\method{find the largest moment that the section can carry from $M=\sigma I/y$. Then use $M_{\max}=WL$, the moment at the wall of a cantilever with an end load.}
+\step{Find the distance from the neutral axis (the middle) to the outer surface.}
+\begin{calc}
+y_{\max} &= \dfrac{500}{2} = 250\unit{mm}
+\end{calc}
+\step{Find the largest moment that the section can carry.}
+\begin{calc}
+M &= \dfrac{\sigma I}{y} = \dfrac{120\times7\times10^8}{250}\\
+M &= 3.36\times10^8\unit{N\,mm}
+\end{calc}
+\step{Put this moment equal to $WL$ and solve for $L$.}
+\begin{calc}
+40\,000\,L &= 3.36\times10^8\\
+L &= \dfrac{3.36\times10^8}{40\,000} = 8400\unit{mm}\\
+L &= 8.4\unit{m}
+\end{calc}
+\ans{$L = 8.4$ m.}
+\begin{traps}
+Using $y = 500$ mm & $y$ is measured from the neutral axis: half the depth.\\
+Using $WL/4$ & That is a simply supported beam with a central load.\\
+\end{traps}
+\tip{Keep N and mm all the way; the answer comes out in mm. Convert to metres only at the end.}
+\end{pyq}
+
+\begin{pyq}[label={q:som2}]{Square section turned on its diagonal}{End May 2026 Q10 \textbullet\ 4 marks}
+A cantilever of length $l$ has a square section of side $a$. With the sides vertical and horizontal, the maximum bending stress is $\sigma$. By what factor does it change when the square is rotated so that its diagonal is vertical?
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[thick,fill=mainc!8] (0,0) rectangle (1.6,1.6); \draw[dashed] (-0.3,0.8) -- (1.9,0.8); \node[below] at (0.8,0) {$a$};
+\begin{scope}[xshift=4cm,yshift=0.8cm]
+\draw[thick,fill=mainc!8] (0,-1.13) -- (1.13,0) -- (0,1.13) -- (-1.13,0) -- cycle; \draw[dashed] (-1.45,0) -- (1.45,0);
+\draw[dim] (1.5,0) -- (1.5,1.13) node[midway,right] {$a/\sqrt2$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find the ratio $\sigma_2/\sigma_1$ of the maximum bending stresses, when the same bending moment acts on the square in its two positions.}
+\method{the moment $M$ is the same, so compare the section moduli $Z=I/y_{\max}$. The stress is $\sigma=M/Z$.}
+\step{Position 1 (sides horizontal). Find $I$, then $y_{\max}$, then $Z$.}
+\begin{calc}
+I_1 &= \dfrac{a\cdot a^3}{12} = \dfrac{a^4}{12}\\
+y_1 &= \dfrac a2\\
+Z_1 &= \dfrac{I_1}{y_1} = \dfrac{a^4}{12}\times\dfrac2a = \dfrac{a^3}{6}
+\end{calc}
+\step{Position 2 (diagonal vertical). See the square as two triangles that stand on the horizontal diagonal. Find their base and height.}
+\begin{calc}
+b &= \sqrt2\,a\\
+h &= \dfrac{a}{\sqrt2}
+\end{calc}
+\step{Find $I$ of the two triangles about their common base, with $I=bh^3/12$ for each.}
+\begin{calc}
+h^3 &= \dfrac{a^3}{2\sqrt2}\\
+I_2 &= 2\times\dfrac{bh^3}{12} = 2\times\dfrac{1}{12}\times\sqrt2\,a\times\dfrac{a^3}{2\sqrt2}\\
+I_2 &= 2\times\dfrac{a^4}{24} = \dfrac{a^4}{12}
+\end{calc}
+\step{Compare: $I_2=I_1$. A square has the same $I$ in every position. Only the distance to the farthest point changes. It is now a corner.}
+\begin{calc}
+y_2 &= \dfrac{a}{\sqrt2}
+\end{calc}
+\step{Find the new section modulus.}
+\begin{calc}
+Z_2 &= \dfrac{I_2}{y_2} = \dfrac{a^4}{12}\times\dfrac{\sqrt2}{a}\\
+Z_2 &= \dfrac{\sqrt2\,a^3}{12}
+\end{calc}
+\step{Divide the two stresses. $M$ cancels.}
+\begin{calc}
+\dfrac{\sigma_2}{\sigma_1} &= \dfrac{M/Z_2}{M/Z_1} = \dfrac{Z_1}{Z_2}\\
+\dfrac{Z_1}{Z_2} &= \dfrac{a^3}{6}\times\dfrac{12}{\sqrt2\,a^3} = \dfrac{2}{\sqrt2}\\
+\dfrac{\sigma_2}{\sigma_1} &= \sqrt2 = 1.414
+\end{calc}
+\ans{The maximum bending stress \textbf{increases} by a factor $\sqrt2 \approx 1.414$ (it becomes $\sqrt2\,\sigma$). This matches the official key.}
+\begin{traps}
+Thinking $I$ changes & It does not; only $y_{\max}$ grows from $a/2$ to $a/\sqrt2$.\\
+Answering $1/\sqrt2$ & A bigger $y_{\max}$ with the same $I$ means a \emph{smaller} $Z$, hence a \emph{bigger} stress.\\
+\end{traps}
+\tip{The length $l$ and the load do not matter: the same $M$ acts in both cases.}
+\end{pyq}
+
+\begin{pyq}[label={q:som4}]{Solid shaft from power, strength and stiffness}{End Dec 2023 Q2(a) \textbullet\ 3 marks}
+A solid shaft transmits 75 kW at 200 rpm. Find the diameter if the twist must not exceed $1^\circ$ in 2 m and the shear stress is limited to 50 MN/m$^2$. $G = 100$ GN/m$^2$.
+\tcblower
+\asked{Find the shaft diameter that keeps both limits: the shear stress and the angle of twist.}
+\method{find the torque from the power. The stress limit gives one diameter and the twist limit gives another. Choose the larger one.}
+\step{Find the torque from $P=2\pi NT/60$.}
+\begin{calc}
+T &= \dfrac{60P}{2\pi N} = \dfrac{60\times75\,000}{2\pi\times200}\\
+T &= 3581\unit{N\,m}\\
+T &= 3.581\times10^6\unit{N\,mm}
+\end{calc}
+\step{Strength condition. Put the maximum shear stress equal to 50 N/mm$^2$ and solve for $d$.}
+\begin{calc}
+\dfrac{16T}{\pi d^3} &= 50\\
+d^3 &= \dfrac{16\times3.581\times10^6}{\pi\times50} = 3.648\times10^5\\
+d &= \sqrt[3]{3.648\times10^5} = 71.4\unit{mm}
+\end{calc}
+\step{Stiffness condition. First change the allowed twist to radians.}
+\begin{calc}
+\theta &= 1\times\dfrac{\pi}{180} = 0.01745\unit{rad}
+\end{calc}
+\step{Find the $J$ that is needed for this twist in $L=2000$ mm.}
+\begin{calc}
+J &= \dfrac{TL}{G\theta} = \dfrac{3.581\times10^6\times2000}{100\,000\times0.01745}\\
+J &= 4.104\times10^6\unit{mm^4}
+\end{calc}
+\step{Find the diameter from $J=\pi d^4/32$.}
+\begin{calc}
+d^4 &= \dfrac{32J}{\pi} = \dfrac{32\times4.104\times10^6}{\pi} = 4.180\times10^7\\
+d &= \sqrt[4]{4.180\times10^7} = 80.4\unit{mm}
+\end{calc}
+\step{Choose the larger value, 80.4 mm. It keeps both limits. At 71.4 mm the shaft would twist too much.}
+\ans{$d = 80.4$ mm (a standard 81 or 85 mm shaft would be chosen).}
+\begin{traps}
+Using $\theta = 1$ (degree) directly & Convert: $1^\circ = \pi/180 = 0.01745$ rad.\\
+Giving 71.4 mm as the answer & At 71.4 mm the twist would exceed $1^\circ$; stiffness governs here.\\
+\end{traps}
+\tip{Always state which condition governs (``stiffness governs'').}
+\end{pyq}
+
+\begin{pyq}[label={q:som5}]{Hollow shaft from power with a peak torque}{End Dec 2025 Q6(b), the ``or'' choice \textbullet\ 6 marks}
+Write the expressions for the shear stress, deflection and stiffness of a helical spring. A hollow shaft with inner/outer diameter ratio $3/8$ transmits 600 kW at 110 rpm; the maximum torque is 20\% greater than the mean. The shear stress must not exceed 63 MN/m$^2$ and the twist in 3 m must not exceed $1.4^\circ$. Find the external diameter. $G = 84$ GN/m$^2$.
+\tcblower
+\asked{Write the three spring formulas, and find the external diameter $D$ (and the internal diameter $d$) of the hollow shaft.}
+\method{find the maximum torque from the power. Strength and stiffness each give a value of $D$. Take the larger one.}
+\step{Write the spring formulas: shear stress, deflection and stiffness. ($W$ load, $R$ mean coil radius, $d$ wire diameter, $n$ number of coils.)}
+\begin{calc}
+\tau &= \dfrac{16WR}{\pi d^3}\\
+\delta &= \dfrac{64WR^3n}{Gd^4}\\
+k &= \dfrac W\delta = \dfrac{Gd^4}{64R^3n}
+\end{calc}
+\step{Find the mean torque from the power.}
+\begin{calc}
+T_{mean} &= \dfrac{60\times600\,000}{2\pi\times110} = 52\,087\unit{N\,m}
+\end{calc}
+\step{The maximum torque is 20\% greater. Change it to N\,mm.}
+\begin{calc}
+T_{\max} &= 1.2\times52\,087 = 62\,504\unit{N\,m}\\
+T_{\max} &= 6.250\times10^7\unit{N\,mm}
+\end{calc}
+\step{Write $J$ with only one unknown. The inner diameter is $\frac38D=0.375D$.}
+\begin{calc}
+J &= \dfrac{\pi}{32}\left(D^4-(0.375D)^4\right)\\
+1-0.375^4 &= 0.9802\\
+J &= \dfrac{\pi D^4}{32}\times0.9802
+\end{calc}
+\step{Strength condition: put the stress at the outer surface equal to 63 N/mm$^2$.}
+\begin{calc}
+\dfrac{16T_{\max}}{\pi D^3\times0.9802} &= 63\\
+D^3 &= \dfrac{16\times6.250\times10^7}{\pi\times63\times0.9802} = 5.155\times10^6\\
+D &= \sqrt[3]{5.155\times10^6} = 172.7\unit{mm}
+\end{calc}
+\step{Stiffness condition: change the allowed twist to radians, then find the $J$ that is needed.}
+\begin{calc}
+\theta &= 1.4\times\dfrac{\pi}{180} = 0.02443\unit{rad}\\
+J &= \dfrac{TL}{G\theta} = \dfrac{6.250\times10^7\times3000}{84\,000\times0.02443}\\
+J &= 9.137\times10^7\unit{mm^4}
+\end{calc}
+\step{Find $D$ from this $J$.}
+\begin{calc}
+D^4 &= \dfrac{32J}{\pi\times0.9802} = \dfrac{32\times9.137\times10^7}{\pi\times0.9802} = 9.495\times10^8\\
+D &= \sqrt[4]{9.495\times10^8} = 175.5\unit{mm}
+\end{calc}
+\step{Take the larger value, $D=175.5$ mm, and find the inner diameter.}
+\begin{calc}
+d &= 0.375\times175.5 = 65.8\unit{mm}
+\end{calc}
+\ans{External diameter $\approx 175.5$ mm (say 176 mm); internal $\approx 65.8$ mm. Stiffness governs.}
+\begin{traps}
+Designing with the mean torque & The shaft must survive the peak: use $T_{\max} = 1.2\,T_{mean}$.\\
+\end{traps}
+\tip{Write $J = \frac{\pi D^4}{32}(1-k^4)$ once; both conditions then need only one unknown, $D$.}
+\end{pyq}

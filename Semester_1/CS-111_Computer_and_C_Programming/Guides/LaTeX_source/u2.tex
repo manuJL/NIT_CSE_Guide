@@ -1,0 +1,94 @@
+\clearpage
+\section{Unit 2: Programming languages}
+\subsection{Kinds of languages}
+\idea{The CPU understands only numbers. Every other language must be translated.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Generation} & \textbf{Name} & \textbf{What it is, with an example}\\\midrule
+First & Machine language & binary instructions, different for every CPU: \cc{10110000 01100001}\\
+Second & Assembly language & short words for the machine instructions: \cc{MOV AL, 61h}\\
+Third & High-level language & near to English and algebra: C, Fortran, Java, Python: \cc{c = a + b;}\\
+Fourth & Very high-level & you say \emph{what} you want, not how: SQL: \cc{SELECT name FROM student}\\
+Fifth & Logic languages & you give facts and rules: Prolog\\\bottomrule
+\end{tabularx}
+
+\cmp{Point}{Low-level (first, second)}{High-level (third and later)}{Portable? & no, made for one CPU & yes, after a new translation\\ Speed & very fast, full control & a little slower\\ Work for you & long, many mistakes & short, easy to read\\ Knowledge needed & registers and addresses & mostly the problem itself\\}
+
+C is sometimes called a \emph{middle-level} language: it reads like a high-level language, but pointers and bit operators reach down to the memory.
+
+\subsection{From source file to running program}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm,every node/.style={font=\footnotesize}]
+\node[bx](s){Source file\\\cc{prog.c}};\node[fp,right=of s](pp){Pre-\\processor};\node[fp,right=of pp](c){Compiler};\node[fp,right=of c](a){Assembler};\node[bx,right=of a](o){Object file\\\cc{prog.o}};
+\node[fp,below=9mm of o](l){Linker};\node[bx,left=of l](e){Executable\\\cc{a.out}, \cc{prog.exe}};\node[fp,left=of e](ld){Loader};\node[bx,left=of ld,fill=ansgreen!10,draw=ansgreen](r){Program runs\\in RAM};
+\node[bx,right=of l,fill=gray!10,draw=gray](lib){Library\\(\cc{printf})};
+\foreach \x/\y in {s/pp,pp/c,c/a,a/o,o/l,l/e,e/ld,ld/r,lib/l}\draw[fa](\x)--(\y);
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}The way of a C program. White boxes are tools, coloured boxes are files.}
+\end{center}
+\begin{itemize}
+\item \textbf{Source file:} the text that you type, \cc{prog.c}.
+\item \textbf{Object file:} the machine code of this one file, \cc{prog.o}. It cannot run yet, because \cc{printf} is still missing.
+\item \textbf{Linker:} joins object files and libraries to one executable file.
+\item \textbf{Loader:} the part of the operating system that copies the executable file into main memory and starts it.
+\end{itemize}
+\begin{code}[language=bash]{Two ways to the program (typed in a terminal)}
+gcc -c prog.c        # stops after the object file prog.o
+gcc prog.o -o prog   # links to the executable file prog
+gcc prog.c -o prog   # both steps in one
+./prog               # runs it
+\end{code}
+
+\subsection{Three translators}
+\life{A compiler translates a whole book and gives you the new book. An interpreter stands beside you and translates sentence after sentence, each time again.}
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{Compiler} & \textbf{Interpreter} & \textbf{Assembler}\\\midrule
+Input & high-level program & high-level program & assembly program\\
+Work & translates the whole program first & translates and runs one statement after the other & changes each short word to its machine instruction\\
+Output & object file & no file; it runs directly & object file\\
+Errors & shows all after the check & stops at the first wrong line & shows all\\
+Speed of the run & fast & slow & fast\\
+Example & C, C++ & Python, shell & NASM\\\bottomrule
+\end{tabularx}}
+
+\traps{``The compiler runs the program'' & It only translates. The operating system runs the result.\\
+``An object file can be executed'' & It is machine code, but the links to the library are missing.\\
+Mixing linker and loader & The linker makes the executable file. The loader brings it into memory.\\}
+
+\howasked{``Differentiate between compiler and interpreter, source file and object file'' (Dec 2019). ``Compiler, assembler, interpreter'' (Jan 2023). ``What is an object file? What are the different ways in which we can reach object file from source file?'' (June 2023).}
+
+\solved{2}
+\begin{pyq}{Compiler, assembler, interpreter}{NIT Hamirpur, CS-101 mid-sem, Jan 2023, Q3(i); similar end-sem Dec 2019, Q2(ii)}{part of 6 marks}\label{q:comp}
+\question{Define and differentiate compiler, assembler and interpreter.}
+\step{Define each in one sentence. All three translate a program to a form that the CPU can execute.}
+\step{Give at least four differences: input, output, moment of translation, errors, speed. Use the table above.}
+\step{Give one example for each.}
+\answer{Compiler: whole high-level program to object code, once. Interpreter: statement by statement at run time, no object file. Assembler: assembly language to machine code, one instruction for one.}
+\end{pyq}
+
+\begin{pyq}{Five differences in one question}{NIT Hamirpur, CS-101 end-sem, Dec 2019, Q2}{5 marks}
+\question{Differentiate between (i) application and system software, (ii) compiler and interpreter, (iii) software and firmware, (iv) assembly and machine language, (v) source file and object file.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+(i) & Application software helps the user with a task: a word processor. & System software runs the computer: operating system, compiler.\\
+(ii) & Compiler: whole program at once, makes an object file, fast run. & Interpreter: line by line, no object file, slow run.\\
+(iii) & Software is loaded from a disk into RAM and is easy to change. & Firmware stays in ROM or flash of the device.\\
+(iv) & Assembly: words such as \cc{ADD}; needs an assembler. & Machine: only 0 and 1; the CPU executes it directly.\\
+(v) & Source: text in C, made by a person, \cc{.c}. & Object: machine code, made by the compiler, \cc{.o}.\\\bottomrule
+\end{tabularx}}
+\answer{Five pairs, one mark for each is likely: write two clear lines and an example for every pair.}
+\end{pyq}
+
+\begin{pyq}{Ways to the object file, generations}{NIT Hamirpur, CS-101 end-sem, June 2023, Q1 (second part) and Q2 (first part)}{parts of 5 marks each}
+\question{What is an object file? In which ways can we reach the object file from the source file? What are the generations of programming languages?}
+\step{An object file holds the machine code of one source file, before linking.}
+\step{Way 1: a high-level source goes through the \emph{compiler}. Way 2: an assembly source goes through the \emph{assembler}. Way 3: the compiler first writes assembly text and the assembler makes the object file (\cc{gcc} does this).}
+\step{An interpreter makes no object file.}
+\step{Generations: the table at the start of this unit, one example for each.}
+\answer{Compiler, assembler, or both one after the other. Five generations: machine, assembly, high-level, query-type (SQL), logic (Prolog).}
+\end{pyq}
+
+\begin{pyq}{Linker and loader}{NIT Patna, CS14106 (IT workshop) mid-sem, Sep 2024, Q3(b); end-sem 2024, Q1(b)}{4 and 5 marks}
+\question{Explain the role of linkers and loaders. How does the loader load an executable program into memory?}
+\step{Linker: joins the object files, finds the address of every function that is used in one file and defined in another, adds the library code, and writes the executable file.}
+\step{Loader: (1) reads the header of the executable file to learn its size; (2) asks for memory; (3) copies code and data to it; (4) corrects addresses if needed (this joining of names to addresses is called \emph{binding}); (5) jumps to the start of the program.}
+\answer{Linker: object files $\to$ executable file (before the run). Loader: executable file $\to$ memory (at the start of the run).}
+\end{pyq}

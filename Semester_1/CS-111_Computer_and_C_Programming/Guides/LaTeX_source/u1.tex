@@ -1,0 +1,195 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: The computer and its numbers}
+\subsection{The parts of a computer}
+\idea{A computer takes data in, works on it, stores it, and gives results out.}
+\life{A kitchen. The door is the input, the cook is the CPU, the worktop is the main memory, the store room is the hard disk, and the serving window is the output.}
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+\node[bx,minimum width=2.6cm,minimum height=1.3cm](in) at (0,0){Input unit\\\footnotesize keyboard, mouse};
+\node[bx,minimum width=4.6cm,minimum height=1.0cm,fill=ideaorange!10,draw=ideaorange](cu) at (5.3,1.2){Control unit (CU)};
+\node[bx,minimum width=4.6cm,minimum height=1.0cm,fill=ideaorange!10,draw=ideaorange](alu) at (5.3,-0.1){Arithmetic logic unit (ALU)};
+\node[bx,minimum width=4.6cm,minimum height=0.8cm,fill=ideaorange!10,draw=ideaorange](reg) at (5.3,-1.25){Registers};
+\draw[thick,dashed,gray](2.7,-1.85)rectangle(7.9,2.25);\node[font=\small\sffamily,text=gray!50!black] at (5.3,1.98){CPU};
+\node[bx,minimum width=2.6cm,minimum height=1.3cm](out) at (10.6,0){Output unit\\\footnotesize screen, printer};
+\node[bx,minimum width=5.2cm,minimum height=0.9cm,fill=ansgreen!10,draw=ansgreen](mm) at (5.3,-2.95){Main memory (RAM, ROM)};
+\node[bx,minimum width=5.2cm,minimum height=0.9cm,fill=gray!10,draw=gray](sm) at (5.3,-4.35){Secondary memory (disk, SSD)};
+\draw[->,very thick,cbblue](in)--(2.7,0);\draw[->,very thick,cbblue](7.9,0)--(out);
+\draw[<->,very thick,cbblue](5.3,-1.85)--(mm);\draw[<->,very thick,cbblue](mm)--(sm);
+\draw[->,dashed,trapred](2.7,1.3)-|(in.north);\draw[->,dashed,trapred](7.9,1.3)-|(out.north);
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}Thick arrows carry data. Dashed red arrows carry control signals.}
+\end{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Part} & \textbf{Its work}\\\midrule
+Input unit & turns what you give (keys, clicks, sound) into binary signals\\
+Control unit & fetches each instruction from memory, decodes it and tells the other parts what to do\\
+ALU & does the arithmetic ($+,-,\times,\div$) and the logic (AND, OR, comparisons)\\
+Registers & a few very fast places inside the CPU for the numbers in use now\\
+Main memory & holds the running program and its data\\
+Secondary memory & keeps programs and files when the power is off\\
+Output unit & turns binary results into something people can read\\\bottomrule
+\end{tabularx}
+\remember{The order of the work is \textbf{fetch, decode, execute, store}. This is the instruction cycle.}
+
+\subsection{Memory}
+\idea{Fast memory is expensive, so there is little of it. Slow memory is cheap, so there is much of it.}
+\cfig{\begin{tikzpicture}
+\foreach \y/\w/\t in {3/1.7/Registers,2.2/2.9/Cache (SRAM),1.4/4.1/Main memory (DRAM),0.6/5.3/SSD and hard disk,-0.2/6.5/Tape and optical disc}{\draw[thick,cbblue,fill=cblight](-\w/2-0.4,\y)--(\w/2+0.4,\y)--(\w/2,\y+0.7)--(-\w/2,\y+0.7)--cycle;\node[font=\small] at(0,\y+0.35){\t};}
+\draw[->,thick,trapred](4.5,-0.2)--(4.5,3.7)node[midway,right,align=left,font=\small]{faster,\\more cost\\for each bit};
+\draw[->,thick,ansgreen](-4.5,3.7)--(-4.5,-0.2)node[midway,left,align=right,font=\small]{larger,\\cheaper};
+\end{tikzpicture}}{The memory pyramid.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xlll@{}}\toprule
+\textbf{Memory} & \textbf{Technology} & \textbf{Usual size} & \textbf{Speed} & \textbf{Keeps data without power?}\\\midrule
+Register & flip-flops in the CPU & some hundred bytes & fastest & no\\
+Cache & SRAM & kB to MB & very fast & no\\
+RAM & DRAM (must be refreshed) & GB & fast & no (volatile)\\
+ROM & fixed at the factory or flash & MB & slower than RAM & yes\\
+SSD & flash & GB to TB & medium & yes\\
+Hard disk & magnetic & TB & slow & yes\\\bottomrule
+\end{tabularx}}
+
+\cmp{Point}{RAM}{ROM}{Use & running programs and data & start-up program (firmware)\\ Writing & read and write & normally only read\\ Power off & contents lost & contents stay\\}
+
+\subsection{Hardware, software, firmware}
+\begin{itemize}
+\item \textbf{Hardware:} everything that you can touch: keyboard, CPU, disk.
+\item \textbf{Software:} programs. \emph{System software} runs the computer (operating system, compiler, drivers). \emph{Application software} works for the user (browser, spreadsheet, game).
+\item \textbf{Firmware:} a program stored in ROM or flash \emph{inside} a device. It stands between hardware and software. Examples: the start-up program (BIOS/UEFI), the program in a washing machine.
+\end{itemize}
+
+\subsection{Number systems}
+\idea{In base $b$ each place is worth $b$ times the place on its right.}
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule
+\textbf{System} & \textbf{Base} & \textbf{Digits}\\\midrule
+Binary & 2 & 0, 1\\
+Octal & 8 & 0 to 7\\
+Decimal & 10 & 0 to 9\\
+Hexadecimal & 16 & 0 to 9, then A=10, B=11, C=12, D=13, E=14, F=15\\\bottomrule
+\end{tabular}\end{center}
+
+\textbf{Rule 1: any base to decimal.} Multiply each digit by the value of its place and add.
+\begin{wex}{from binary to decimal}
+$\bas{1101.01}{2}=1\cdot8+1\cdot4+0\cdot2+1\cdot1+0\cdot\frac12+1\cdot\frac14=13.25$
+\end{wex}
+\textbf{Rule 2: decimal to any base $b$.} For the whole part divide by $b$ again and again and read the remainders \emph{from bottom to top}. For the fraction multiply by $b$ and read the whole parts \emph{from top to bottom}.
+\begin{wex}{13.375 to binary}
+\begin{tabular}{@{}ll@{\qquad\qquad}ll@{}}
+$13\div2=6$ & remainder 1 & $0.375\times2=0.75$ & take 0\\
+$6\div2=3$ & remainder 0 & $0.75\times2=1.5$ & take 1\\
+$3\div2=1$ & remainder 1 & $0.5\times2=1.0$ & take 1, stop\\
+$1\div2=0$ & remainder 1 &&
+\end{tabular}
+
+Upwards: 1101. Downwards: 011. So $13.375=\bas{1101.011}{2}$.
+\end{wex}
+\textbf{Rule 3: between binary, octal and hexadecimal.} One octal digit = 3 bits. One hexadecimal digit = 4 bits. Group from the point outwards and fill with zeros.
+\begin{wex}{grouping}
+$\bas{1011110}{2}$: in threes $001\,011\,110=\bas{136}{8}$; in fours $0101\,1110=\bas{5E}{16}$.
+\end{wex}
+\textbf{Rule 4: between two strange bases} (7 to 9, 16 to 5): go through decimal.
+
+\subsection{Binary arithmetic}
+\begin{center}
+\begin{tabular}{@{}cc@{\qquad}cc@{\qquad}cc@{}}\toprule
+\multicolumn{2}{c}{\textbf{Add}} & \multicolumn{2}{c}{\textbf{Subtract}} & \multicolumn{2}{c}{\textbf{Multiply}}\\\midrule
+$0+0$ & 0 & $0-0$ & 0 & $0\times0$ & 0\\
+$0+1$ & 1 & $1-0$ & 1 & $0\times1$ & 0\\
+$1+1$ & 0, carry 1 & $1-1$ & 0 & $1\times0$ & 0\\
+$1+1+1$ & 1, carry 1 & $0-1$ & 1, borrow 1 & $1\times1$ & 1\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Negative numbers and complements}
+\idea{A computer subtracts by adding. $A-B$ becomes $A+(\text{complement of }B)$.}
+\life{A clock: going 3 hours back is the same as going 9 hours forward. 9 is the ``12's complement'' of 3.}
+\begin{itemize}
+\item \textbf{1's complement:} turn every bit around.
+\item \textbf{2's complement:} 1's complement plus 1. Shortcut: from the right copy up to and including the first 1, then turn the rest around.
+\item \textbf{9's complement} of a decimal number: take each digit from 9. \textbf{10's complement:} 9's complement plus 1.
+\end{itemize}
+\textbf{To find $A-B$ with 2's complement:} (1) write both with the same number of bits; (2) add $A$ and the 2's complement of $B$; (3) if a carry leaves on the left, drop it: the answer is positive; (4) if there is no carry, the answer is negative: take the 2's complement again and write a minus sign.
+\begin{wex}{$9-5$ with 5 bits}
+$9=01001$, $5=00101$. 2's complement of 5: $11010+1=11011$. Sum: $01001+11011=1\,00100$. Drop the carry: $00100=4$.
+\end{wex}
+
+\traps{Reading the remainders from top to bottom & The first remainder is the \emph{last} digit.\\
+Grouping bits from the left end & Group from the point: $1011110$ is $001\,011\,110$, not $101\,111\,0$.\\
+Using numbers of different length in 2's complement & First fill with zeros to the same length, also one place for the sign.\\
+Writing 10 to 15 as two digits in base 12 or 16 & 10 is A, 11 is B.\\}
+
+\howasked{Block diagram: 5 of 6 Hamirpur papers, 5 or 6 marks. Conversions: three small parts for 5 or 6 marks. Complement: 3 marks (Jan 2023), part of 5 marks (Dec 2014).}
+
+\solved{1}
+\begin{pyq}{The question that came five times}{NIT Hamirpur, CS-101 mid-sem Jan 2021 Q1 (6), mid-sem Jan 2023 Q1a (5), end-sem Feb 2023 Q2 (5); similar in Dec 2014 and June 2023}{5 or 6 marks}\label{q:block}
+\question{Draw the block diagram of a computer system and discuss its components.}
+\step{Draw the diagram of the first section: input, CPU with CU, ALU and registers, output, main memory, secondary memory. Mark data and control arrows.}
+\step{Write one or two lines for each part. Example: ``The control unit fetches and decodes the instructions and controls all other units. It does not calculate.''}
+\step{Say how they work together: input goes to main memory; the CU fetches an instruction from there; the ALU calculates; the result goes back to memory and then to the output.}
+\answer{Diagram with six labelled blocks, one line for each block, and the cycle fetch--decode--execute--store.}
+\end{pyq}
+
+\begin{pyq}{Memory: types and comparison}{NIT Hamirpur, CS-101 end-sem, Dec 2019, Q1}{5 marks}
+\question{What is the role of memory in computers? Discuss different types of memories. Compare them on cost, technology, size, speed.}
+\step{Role: memory holds the instructions and the data. The CPU can only work on what is in main memory. Results also go there.}
+\step{Types: \emph{primary} (registers, cache, RAM, ROM) and \emph{secondary} (hard disk, SSD, optical disc). Primary memory is reached directly by the CPU; most of it is volatile.}
+\step{Compare with the table of the section on memory. One sentence for the rule: the faster the memory, the higher the cost for each bit and the smaller the size.}
+\answer{Cost per bit and speed: registers $>$ cache $>$ RAM $>$ SSD $>$ hard disk. Size: the opposite order.}
+\end{pyq}
+
+\begin{pyq}{System and application software, firmware}{NIT Hamirpur, CS-101 mid-sem, Jan 2023, Q3(ii); end-sem Dec 2019, Q2}{part of 6 marks}\label{q:firm}
+\question{Define and differentiate hardware, software and firmware.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{Hardware} & \textbf{Software} & \textbf{Firmware}\\\midrule
+What & physical parts & programs on a disk, loaded into RAM & programs in ROM or flash of a device\\
+Change & by replacing a part & easy: install, update & seldom, with a special update\\
+Example & CPU, keyboard & operating system, browser & BIOS, program of a printer\\\bottomrule
+\end{tabularx}}
+\answer{Hardware is the body, software the instructions, firmware the software built into the hardware. For Dec 2019 add: system software serves the computer, application software serves the user.}
+\end{pyq}
+
+\begin{pyq}{Conversion between unusual bases}{NIT Hamirpur, CS-101 mid-sem, Jan 2021, Q2}{3 $\times$ 2 = 6 marks}
+\question{Convert (i) $\bas{2B9.8A}{16}$ to base 5, (ii) $\bas{5642.432}{7}$ to base 9, (iii) $\bas{765.765}{8}$ to base 12.}
+\step{\textbf{(i)} To decimal: $2\cdot256+11\cdot16+9=697$. Fraction: $\frac8{16}+\frac{10}{256}=0.5390625$.}
+\step{To base 5: $697=5\cdot139+2$, $139=5\cdot27+4$, $27=5\cdot5+2$, $5=5\cdot1+0$, $1$. Upwards: 10242. Fraction: $0.5390625\times5=2.695$, $0.695\times5=3.477$, $0.477\times5=2.383$, $0.383\times5=1.914$: 0.2321\dots}
+\step{\textbf{(ii)} $5\cdot343+6\cdot49+4\cdot7+2=2039$. Fraction: $\frac47+\frac3{49}+\frac2{343}=0.63848$. To base 9: 2715, and 0.5664\dots}
+\step{\textbf{(iii)} $7\cdot64+6\cdot8+5=501$. Fraction: $\frac78+\frac6{64}+\frac5{512}=0.978516$. To base 12: $501=12\cdot41+9$, $41=12\cdot3+5$: 359. Fraction: $\times12$: 11.742 (B), 8.906 (8), 10.875 (A), 10.5 (A), 6.0 (6).}
+\answer{(i) $\bas{10242.2321\ldots}{5}$ \quad (ii) $\bas{2715.5664\ldots}{9}$ \quad (iii) $\bas{359.B8AA6}{12}$ (exact)}
+\end{pyq}
+
+\begin{pyq}{Small conversions}{NIT Hamirpur, CS-101 mid-sem Jan 2023, Q3(iii); CSD-113 end-sem Dec 2014, Q1(b)}{parts of 6 and 5 marks}
+\question{(a) $\bas{110.101}{2}$ to decimal; (b) $\bas{10010011110110}{2}$ to base 16; (c) $\bas{152}{8}$ to decimal; (d) $\bas{110101110}{2}$ to octal; (e) $\bas{A4BB}{16}$ to decimal.}
+\step{(a) $4+2+\frac12+\frac18=6.625$.}
+\step{(b) Groups of four from the right: $10\;0100\;1111\;0110=2\,4\,F\,6$.}
+\step{(c) $1\cdot64+5\cdot8+2=106$. \quad (d) $110\;101\;110=656$.}
+\step{(e) $10\cdot4096+4\cdot256+11\cdot16+11=40960+1024+176+11=42171$.}
+\answer{(a) 6.625 (b) $\bas{24F6}{16}$ (c) 106 (d) $\bas{656}{8}$ (e) 42171}
+\end{pyq}
+
+\begin{pyq}{Multiply, divide, subtract}{NIT Hamirpur, CS-101 mid-sem Jan 2021, Q3; CSD-113 end-sem Dec 2014, Q1(b)}{2 $\times$ 3 = 6 marks}\label{q:arith}
+\question{(i) Multiply 111011 by 1101. (ii) Divide 10101110 by 111. (iii) Subtract 1111 from 10010. (iv) $1111\times110$. (v) $24-20$ with 2's complement.}
+
+\begin{minipage}[t]{0.47\linewidth}(i)\par\ttfamily\small\begin{tabular}{@{}r@{}}111011\\x\ \ 1101\\\hline111011\\000000\ \\111011\ \ \\111011\ \ \ \\\hline1011111111\end{tabular}\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}(ii)\par\ttfamily\small\begin{tabular}{@{}l@{}}111 ) 10101110 ( 11000\\\ \ \ \ \ \ \ 111\\\ \ \ \ \ \ \ ----\\\ \ \ \ \ \ \ \ 111\\\ \ \ \ \ \ \ \ 111\\\ \ \ \ \ \ \ \ ----\\\ \ \ \ \ \ \ \ \ \ \ 110 (remainder)\end{tabular}\end{minipage}
+
+\step{Check in decimal. (i) $59\times13=767$. (ii) $174=7\cdot24+6$.}
+\step{(iii) $10010-1111$: $18-15=3$, that is 11. \quad (iv) $15\times6=90=1011010$.}
+\step{(v) With 6 bits: $24=011000$, $20=010100$. 2's complement of 20: $101011+1=101100$. Sum: $011000+101100=1\,000100$. Drop the carry.}
+\answer{(i) 1011111111 (ii) quotient 11000, remainder 110 (iii) 11 (iv) 1011010 (v) 000100 = 4}
+\end{pyq}
+
+\begin{pyq}{A negative result}{NIT Hamirpur, CS-101 mid-sem, Jan 2023, Q1(b)}{3 marks}\label{q:neg}
+\question{Show the step-wise solution for the subtraction $28-55$ with the 2's complement method and show the result in decimal.}
+\step{8 bits: $28=00011100$, $55=00110111$.}
+\step{2's complement of 55: $11001000+1=11001001$.}
+\step{Add: $00011100+11001001=11100101$. There is no carry, so the result is negative.}
+\step{2's complement of the result: $00011010+1=00011011=27$.}
+\answer{$28-55=-27$}
+\end{pyq}
+
+\begin{pyq}{10's complement}{NIT Hamirpur, CS-101 end-sem, June 2023, Q2 (second part)}{part of 5 marks}
+\question{As we have 2's complement in binary, we have 10's complement in decimal. Find the 10's complement of 314700.}
+\step{9's complement: $999999-314700=685299$.}
+\step{Add 1: $685300$. (Shortcut: copy the zeros at the end, take the last other digit from 10, the rest from 9.)}
+\answer{685300. Check: $314700+685300=1000000$.}
+\end{pyq}

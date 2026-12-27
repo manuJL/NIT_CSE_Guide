@@ -1,0 +1,267 @@
+% figs2.tex -- corrected versions of some figures in figs.tex, and extra figures
+\renewcommand{\figLineCharge}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[phred,very thick] (-2.5,0) -- (2.5,0) node[right,lbl,phred]{wire, line charge $\lambda$ (C/m)};
+ \draw[phblue,thick] (-1.5,0) ellipse (0.25 and 0.8) (1.5,0) ellipse (0.25 and 0.8);
+ \draw[phblue,thick] (-1.5,0.8) -- (1.5,0.8) (-1.5,-0.8) -- (1.5,-0.8);
+ \foreach \x in {-1,0,1} {\draw[arr,phorange] (\x,0.8) -- (\x,1.4); \draw[arr,phorange] (\x,-0.8) -- (\x,-1.4);}
+ \node[lbl,phorange] at (0,1.6) {$\vec E$ points straight out};
+ \draw[<->] (2.0,0.02) -- (2.0,0.8) node[midway,right,slbl]{radius $s$};
+ \draw[<->] (-1.5,-1.65) -- (1.5,-1.65) node[midway,below,slbl]{length $\ell$};
+ \node[lbl,phblue,anchor=east,align=right] at (-2.0,0.7) {Gaussian\\cylinder};
+\end{tikzpicture}}
+\newcommand{\figCoax}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phred!25] (0,0) circle (0.7); \draw[thick,phred] (0,0) circle (0.7); \draw[very thick,phblue] (0,0) circle (1.6);
+ \node[slbl] at (0,-0.35) {$+\rho$}; \foreach \a in {0,45,...,315} \node[slbl,phblue] at (\a:1.78) {$-$};
+ \draw[-{Stealth}] (0,0) -- (0.7,0) node[midway,above,slbl]{$a$}; \draw[-{Stealth}] (0,0) -- (120:1.6) node[pos=0.72,right,slbl]{$b$};
+ \node[slbl] at (0,-2.15) {end view of the cable};
+ \begin{axis}[at={(3.6cm,-1.6cm)},width=7.4cm,height=4.7cm,axis lines=left,xlabel={$s$},ylabel={$|E|$},xmin=0,xmax=4,ymin=0,ymax=1.25,
+  xtick={1,2.3},xticklabels={$a$,$b$},ytick={1},yticklabels={$\frac{\rho a}{2\eps_0}$},label style={font=\small},tick label style={font=\small},clip=false]
+  \addplot[very thick,phblue,domain=0:1]{x}; \addplot[very thick,phblue,domain=1:2.3,samples=40]{1/x};
+  \addplot[very thick,phblue,domain=2.3:3.9]{0.01}; \draw[dashed,phblue] (axis cs:2.3,0.43) -- (axis cs:2.3,0);
+  \node[font=\scriptsize] at (axis cs:0.36,0.72) {$\propto s$}; \node[font=\scriptsize] at (axis cs:1.8,0.8) {$\propto 1/s$}; \node[font=\scriptsize] at (axis cs:3.1,0.13) {zero outside};
+ \end{axis}
+\end{tikzpicture}}
+\newcommand{\figSphereField}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phred!20] (0,0) circle (1.4); \draw[thick,phred] (0,0) circle (1.4); \draw[dashed,thick,phblue] (0,0) circle (0.8);
+ \draw[-{Stealth}] (0,0) -- (0.8,0) node[midway,above,slbl]{$r$}; \draw[-{Stealth}] (0,0) -- (-130:1.4) node[pos=0.75,right,slbl]{$R$};
+ \node[slbl,phblue] at (0,1.0) {Gaussian sphere}; \node[slbl] at (0,-1.7) {charge $Q$ spread evenly};
+ \begin{axis}[at={(3.2cm,-1.5cm)},width=6.6cm,height=4.3cm,axis lines=left,xlabel={$r$},ylabel={$|E|$},xmin=0,xmax=3.5,ymin=0,ymax=1.2,xtick={1},xticklabels={$R$},ytick=\empty,label style={font=\small},tick label style={font=\small}]
+  \addplot[very thick,phblue,domain=0:1]{x}; \addplot[very thick,phblue,domain=1:3.4,samples=40]{1/x^2};
+  \node[font=\scriptsize] at (axis cs:0.4,0.75) {$\propto r$}; \node[font=\scriptsize] at (axis cs:2.1,0.5) {$\propto1/r^2$};
+ \end{axis}
+\end{tikzpicture}}
+\newcommand{\figCavities}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[gray!35] (0,0) circle (1.7); \draw[thick] (0,0) circle (1.7);
+ \fill[white] (-0.7,0.35) circle (0.55) (0.65,-0.45) circle (0.65); \draw[thick] (-0.7,0.35) circle (0.55) (0.65,-0.45) circle (0.65);
+ \draw[dashed,phred,thick] (-0.7,0.35) circle (0.7);
+ \fill[phred] (-0.7,0.35) circle (1.5pt) node[above,slbl]{$q_a$}; \fill[phred] (0.65,-0.45) circle (1.5pt) node[above,slbl]{$q_b$};
+ \node[slbl,anchor=west,align=left] at (2.1,1.0) {outer surface carries $+(q_a+q_b)$};
+ \node[slbl,anchor=west,align=left] at (2.1,0.35) {inside the metal $\vec E=0$};
+ \node[slbl,anchor=west,align=left,phred] at (2.1,-0.3) {dashed: Gaussian surface in the metal,\\so the wall of cavity $a$ carries $-q_a$};
+\end{tikzpicture}}
+\newcommand{\figPolarise}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phyellow!15] (0,0) rectangle (4,2); \draw (0,0) rectangle (4,2);
+ \draw[very thick,phred] (-0.35,-0.1) -- (-0.35,2.1); \draw[very thick,phblue] (4.35,-0.1) -- (4.35,2.1);
+ \foreach \y in {0.3,0.8,1.3,1.8} {\node[slbl,phred] at (-0.6,\y) {$+$}; \node[slbl,phblue] at (4.6,\y) {$-$};}
+ \foreach \x in {0.55,1.5,2.45,3.4} \foreach \y in {0.4,1.0,1.6} {\draw[fill=white,rounded corners=3pt] (\x-0.35,\y-0.15) rectangle (\x+0.35,\y+0.15); \node[slbl,phblue] at (\x-0.18,\y) {$-$}; \node[slbl,phred] at (\x+0.18,\y) {$+$};}
+ \draw[arr,phorange] (1,2.35) -- (3,2.35) node[right,slbl]{applied field $\vec E$};
+ \node[slbl,align=center] at (2,-0.5) {each molecule is stretched into a small dipole ($-$ $+$);\\free charge sits on the plates, bound charge on the faces of the slab};
+\end{tikzpicture}}
+\newcommand{\figInducedE}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phblue!12] (0,0) circle (1.3); \draw[thick,phblue] (0,0) circle (1.3);
+ \foreach \x/\y in {0/0,0.6/0.5,-0.6/0.5,0.6/-0.5,-0.6/-0.5} {\draw[phblue] (\x,\y) circle (2.5pt); \fill[phblue] (\x,\y) circle (0.8pt);}
+ \draw[very thick,phorange,-{Stealth}] (0.9,0) arc (0:-330:0.9);
+ \node[slbl,anchor=west,align=left] at (1.7,0.7) {$\odot$: $\vec B$ points up at you and is growing};
+ \node[slbl,anchor=west,align=left,phorange] at (1.7,0.1) {induced $\vec E$ runs clockwise (Lenz's law)};
+ \node[slbl,anchor=west,align=left,phblue] at (1.7,-0.5) {field region of radius $R$};
+\end{tikzpicture}}
+\newcommand{\figStokesSquare}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[-{Stealth}] (-0.3,0) -- (3.2,0) node[right,slbl]{$y$}; \draw[-{Stealth}] (0,-0.3) -- (0,2.7) node[above,slbl]{$z$};
+ \fill[phblue!12] (0,0) rectangle (2,2); \draw[thick] (0,0) rectangle (2,2);
+ \draw[arr,phred] (0.5,0) -- (1.4,0) node[midway,below,slbl]{(1)}; \draw[arr,phred] (2,0.5) -- (2,1.4) node[midway,right,slbl]{(2)};
+ \draw[arr,phred] (1.5,2) -- (0.6,2) node[midway,above,slbl]{(3)}; \draw[arr,phred] (0,1.5) -- (0,0.6) node[midway,left,slbl]{(4)};
+ \node[slbl,align=center] at (1,1) {surface $x=0$\\normal: $\hat i$}; \node[slbl] at (2,-0.2) {1}; \node[slbl] at (-0.2,2) {1};
+\end{tikzpicture}}
+\newcommand{\figSkin}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=9cm,height=4.4cm,axis lines=middle,xlabel={depth $z$},ylabel={$E$},xmin=0,xmax=4.4,ymin=-1.1,ymax=1.25,xtick={1},xticklabels={$\delta$},ytick=\empty,label style={font=\small},tick label style={font=\small},x label style={anchor=north east}]
+ \addplot[phblue,very thick,domain=0:4.2,samples=200]{exp(-x)*cos(deg(6*x))}; \addplot[phred,dashed,domain=0:4.2]{exp(-x)}; \addplot[phred,dashed,domain=0:4.2]{-exp(-x)};
+ \node[font=\scriptsize,phred,anchor=west] at (axis cs:1.05,0.55) {envelope $E_0e^{-z/\delta}$: 37\% left at $z=\delta$};
+\end{axis}
+\end{tikzpicture}}
+\renewcommand{\figFibreTIR}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[gray!20] (0,-1.7) rectangle (7.2,1.7); \fill[phblue!12] (0,-1.2) rectangle (7.2,1.2);
+ \draw[thick] (0,1.2) -- (7.2,1.2) (0,-1.2) -- (7.2,-1.2) (0,-1.7) -- (0,1.7); \draw[dashed] (-2.5,0) -- (7.2,0);
+ \draw[phred,very thick] (-2.0,-1.1) -- (0,0); \draw[phred,very thick,-{Stealth[length=2.6mm]}] (-2.0,-1.1) -- (-0.9,-0.495);
+ \draw[phred,very thick] (0,0) -- (2.6,1.2) -- (7.2,-0.92); \draw[phred,very thick,-{Stealth[length=2.6mm]}] (2.6,1.2) -- (4.3,0.416);
+ \draw[dashed] (2.6,1.2) -- (2.6,-0.5);
+ \draw (-0.8,0) arc (180:209:0.8); \node[slbl] at (-1.05,-0.27) {$\theta_a$};
+ \draw (0.9,0) arc (0:24.8:0.9); \node[slbl] at (1.2,0.22) {$\theta_r$};
+ \draw (2.6,0.55) arc (270:204.8:0.65); \node[slbl] at (2.22,0.42) {$\theta$};
+ \node[slbl] at (2.6,-0.68) {normal to the wall}; \node[slbl,anchor=east] at (-0.6,1.4) {outside, index $n_0$ (air)}; \node[slbl,anchor=east] at (-2.55,0) {axis};
+ \node[slbl] at (5.9,1.45) {cladding, index $n_2$}; \node[slbl] at (5.9,-1.45) {cladding, index $n_2$}; \node[slbl] at (4.9,-0.95) {core, index $n_1>n_2$};
+ \node[slbl,align=left,anchor=west] at (4.6,0.75) {total reflection\\if $\theta\ge\theta_c$};
+\end{tikzpicture}}
+\newcommand{\figTIRthree}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \i/\t/\c in {0/{$\theta_1<\theta_c$: some light gets out}/1,1/{$\theta_1=\theta_c$: ray skims the surface}/2,2/{$\theta_1>\theta_c$: all light reflected}/3}{
+ \begin{scope}[xshift=\i*4.9cm]
+  \fill[phblue!15] (-1.8,-1.5) rectangle (1.8,0); \draw[thick] (-1.8,0) -- (1.8,0); \draw[dashed] (0,-1.4) -- (0,1.2);
+  \node[slbl] at (-1.35,-1.3) {$n_1$}; \node[slbl] at (-1.35,0.3) {$n_2<n_1$}; \node[slbl] at (0,-1.8) {\t};
+ \end{scope}}
+ \draw[arr,phred] (-0.7,-1.4) -- (0,0); \draw[arr,phred] (0,0) -- (0.95,1.0); \node[slbl] at (-0.17,-0.75) {$\theta_1$}; \node[slbl] at (0.2,0.65) {$\theta_2$};
+ \begin{scope}[xshift=4.9cm]\draw[arr,phred] (-1.15,-1.4) -- (0,0); \draw[arr,phred] (0,0) -- (1.7,0.03); \node[slbl] at (-0.22,-0.75) {$\theta_c$}; \node[slbl] at (0.65,0.3) {$\theta_2=90^\circ$};\end{scope}
+ \begin{scope}[xshift=9.8cm]\draw[arr,phred] (-1.7,-1.2) -- (0,0); \draw[arr,phred] (0,0) -- (1.7,-1.2); \node[slbl] at (-0.3,-0.6) {$\theta_1$}; \node[slbl] at (0.3,-0.6) {$\theta_1$};\end{scope}
+\end{tikzpicture}}
+\renewcommand{\figCompton}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[dashed] (0,0) -- (3.2,0);
+ \draw[photon] (-3.4,0) -- (-0.15,0); \node[lbl,phred] at (-2.1,0.4) {X-ray photon in: $h\nu$, $\lambda$};
+ \node[elec,inner sep=2.6pt] at (0,0) {}; \node[lbl,phblue] at (-1.3,-0.4) {electron at rest};
+ \draw[photon] (0.1,0.08) -- (2.8,1.55); \node[lbl,phred,anchor=west] at (2.9,1.55) {scattered photon: $h\nu'$, longer $\lambda'$};
+ \draw[arr,phblue] (0.1,-0.08) -- (2.4,-1.35); \node[lbl,phblue,anchor=west] at (2.5,-1.35) {recoil electron: momentum $p$};
+ \draw (1.1,0) arc (0:28:1.1); \node[lbl] at (1.45,0.33) {$\phi$}; \draw (0.8,0) arc (0:-29:0.8); \node[lbl] at (1.15,-0.27) {$\theta$};
+\end{tikzpicture}}
+\newcommand{\figDavisson}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[thick,fill=gray!15] (-0.5,2.3) rectangle (0.5,3.3); \node[slbl,align=center] at (0,2.8) {electron\\gun};
+ \draw[arr,phblue] (0,2.3) -- (0,0.1); \node[slbl,phblue,anchor=east,align=right] at (-0.15,1.5) {beam accelerated\\through 54 V};
+ \fill[phyellow!35] (-1.3,-0.7) rectangle (1.3,0); \draw[thick] (-1.3,-0.7) rectangle (1.3,0); \node[slbl] at (0,-0.35) {nickel crystal};
+ \draw[arr,phred] (0,0) -- (1.75,1.47); \draw[thick,fill=phred!15,rotate around={40:(1.9,1.6)}] (1.75,1.35) rectangle (2.45,1.85); \node[slbl,anchor=west] at (2.6,1.75) {movable detector};
+ \draw (0,0.9) arc (90:40:0.9); \node[slbl] at (0.5,1.12) {$\phi$};
+ \begin{axis}[at={(5.4cm,-0.6cm)},width=6.2cm,height=4.4cm,axis lines=left,xlabel={angle $\phi$},ylabel={electrons counted},xmin=0,xmax=90,ymin=0,ymax=1.2,xtick={50},xticklabels={$50^\circ$},ytick=\empty,label style={font=\scriptsize},tick label style={font=\small}]
+  \addplot[very thick,phblue,domain=5:88,samples=80]{0.9*exp(-x/14)+0.75*exp(-((x-50)/8)^2)+0.08}; \draw[dashed] (axis cs:50,0) -- (axis cs:50,0.87); \node[font=\scriptsize] at (axis cs:62,1.02) {peak at 54 V};
+ \end{axis}
+\end{tikzpicture}}
+\newcommand{\figTriangle}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[-{Stealth}] (-0.4,0) -- (5,0) node[right,lbl]{$x$}; \draw[-{Stealth}] (0,-0.2) -- (0,2.3) node[above,lbl]{$\Psi(x,0)$};
+ \fill[phblue!12] (0,0) -- (1.6,1.7) -- (1.6,0) -- cycle; \draw[very thick,phblue] (0,0) -- (1.6,1.7) -- (4.2,0);
+ \draw[dashed] (1.6,0) -- (1.6,1.7) (0,1.7) -- (1.6,1.7); \node[lbl] at (1.6,-0.25) {$a$}; \node[lbl] at (4.2,-0.25) {$b$}; \node[lbl] at (-0.3,1.7) {$A$}; \node[slbl] [anchor=west] at (1.9,1.85) {peak at $x=a$: most likely place};
+\end{tikzpicture}}
+\renewcommand{\figKPpotential}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[-{Stealth}] (-0.4,0) -- (9.6,0) node[right,lbl]{$x$}; \draw[-{Stealth}] (0,-0.2) -- (0,2.1) node[above,lbl]{$V(x)$};
+ \draw[very thick,phblue] (0,0) \foreach \k in {0,1,2,3} { -- ({2.2*\k+1.6},0) -- ({2.2*\k+1.6},1.4) -- ({2.2*\k+2.2},1.4) -- ({2.2*\k+2.2},0)};
+ \draw[dashed] (0,1.4) -- (1.6,1.4); \node[slbl] at (-0.3,1.4) {$V_0$}; \node[slbl] at (0.8,0.22) {$V=0$};
+ \draw[<->] (0,-0.35) -- (1.6,-0.35) node[midway,below,slbl]{well, width $a$}; \draw[<->] (1.6,-0.35) -- (2.2,-0.35) node[midway,below,slbl]{$b$};
+ \draw[<->] (3.8,1.75) -- (6.0,1.75) node[midway,above,slbl]{one period $a+b$};
+ \foreach \k in {0,1,2,3} \node[circle,fill=phred!60,inner sep=1.8pt] at ({2.2*\k+0.8},-1.0) {}; \node[slbl,anchor=west] at (7.7,-1.0) {ion at each well};
+\end{tikzpicture}}
+\renewcommand{\figKPplot}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=14cm,height=6cm,axis lines=middle,xmin=0,xmax=14.6,ymin=-2.6,ymax=6.2,xlabel={$\alpha a$},ytick={-1,1},xtick={3.1416,6.2832,9.4248,12.5664},xticklabels={$\pi$,$2\pi$,$3\pi$,$4\pi$},
+ tick label style={font=\small,fill=white,inner sep=1pt},label style={font=\small},x label style={anchor=north},clip=false,axis on top]
+ \fill[phgreen!22] (axis cs:2.2843,-1.9) rectangle (axis cs:3.1416,3.2); \fill[phgreen!22] (axis cs:4.7612,-1.9) rectangle (axis cs:6.2832,3.2);
+ \fill[phgreen!22] (axis cs:7.4637,-1.9) rectangle (axis cs:9.4248,3.2); \fill[phgreen!22] (axis cs:10.3266,-1.9) rectangle (axis cs:12.5664,3.2);
+ \addplot[very thick,phblue,domain=0.05:14.4,samples=260]{4.712*sin(deg(x))/x+cos(deg(x))};
+ \addplot[phred,dashed,thick,domain=0:14.4]{1}; \addplot[phred,dashed,thick,domain=0:14.4]{-1};
+ \node[font=\scriptsize,anchor=west] at (axis cs:1.5,5.2) {blue curve: $P\,\dfrac{\sin\alpha a}{\alpha a}+\cos\alpha a$ (drawn for $P=3\pi/2$)};
+ \node[font=\scriptsize,phgreen!70!black,anchor=west] at (axis cs:3.4,3.8) {green strips: curve lies between $-1$ and $+1$, so these energies are allowed};
+ \node[font=\scriptsize,anchor=north] at (axis cs:7.0,-2.0) {white gaps between the strips = forbidden energies};
+\end{axis}
+\end{tikzpicture}}
+\renewcommand{\figEk}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[-{Stealth}] (-3.4,0) -- (3.6,0) node[right,lbl]{$k$}; \draw[-{Stealth}] (0,-0.1) -- (0,4.4) node[above,lbl]{$E$};
+ \fill[phred!15] (-3.1,0.68) rectangle (3.1,1.08); \fill[phred!15] (-3.1,2.45) rectangle (3.1,2.85);
+ \draw[gray,dashed] plot[domain=-3.05:3.05,samples=60] (\x,{0.36*\x*\x+0.02});
+ \draw[very thick,phblue] plot[domain=-1.5:1.5,samples=40] (\x,{0.34+0.34*(-cos(120*\x))});
+ \foreach \s in {1,-1} {\draw[very thick,phblue] (\s*1.5,1.08) .. controls (\s*1.75,1.10) and (\s*2.0,1.45) .. (\s*2.25,1.85) .. controls (\s*2.5,2.2) and (\s*2.75,2.45) .. (\s*3.0,2.45);}
+ \foreach \x/\t in {1.5/{\pi/a},3.0/{2\pi/a},-1.5/{-\pi/a},-3.0/{-2\pi/a}} {\draw[dotted,thick] (\x,0) -- (\x,3.6); \node[slbl] at (\x,-0.28) {$\t$};}
+ \node[slbl,phred] at (0,0.88) {forbidden gap}; \node[slbl,phred] at (0,2.65) {forbidden gap}; \node[slbl,fill=white,inner sep=1pt] at (0.95,3.6) {dashed: free electron}; \node[slbl,anchor=west] at (3.2,1.7) {allowed band 2}; \node[slbl,anchor=west] at (3.2,0.35) {allowed band 1};
+\end{tikzpicture}}
+\newcommand{\figDirectIndirect}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \i/\d/\t in {0/0/{Direct gap (GaAs)},1/0.9/{Indirect gap (Si, Ge)}}{\begin{scope}[xshift=\i*6.2cm]
+  \draw[-{Stealth}] (-1.9,-1.4) -- (2.3,-1.4) node[right,lbl]{$k$}; \draw[-{Stealth}] (-1.9,-1.4) -- (-1.9,2.6) node[above,lbl]{$E$};
+  \draw[very thick,phblue] plot[domain=-1.3:1.3,samples=30] (\x,{-0.4*\x*\x-0.2}); \draw[very thick,phred] plot[domain=-0.95:0.95,samples=30] ({\x+\d},{0.7*\x*\x+1.0});
+  \node[lbl] at (0,3.0) {\textbf{\t}}; \node[slbl,phblue] at (0,-1.15) {valence band}; \node[slbl,phred] at (\d,2.0) {conduction band}; \end{scope}}
+ \draw[photon] (0,1.0) -- (0,-0.15); \node[slbl,anchor=west] at (0.12,0.4) {photon $h\nu=E_g$};
+ \begin{scope}[xshift=6.2cm] \draw[arr,dashed] (0.9,1.0) -- (0.05,-0.15); \node[slbl,anchor=west,align=left] at (0.85,0.4) {needs a phonon (lattice\\kick) to change $k$: heat}; \end{scope}
+\end{tikzpicture}}
+\renewcommand{\figEffMass}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \i/\l in {0/{E},1/{v},2/{m^*}} {\begin{scope}[xshift=\i*5cm] \draw[-{Stealth}] (-1.8,0) -- (2.0,0) node[right,lbl]{$k$}; \draw[-{Stealth}] (0,-1.4) -- (0,1.9) node[above,lbl]{$\l$}; \draw[dotted] (0.75,-1.3) -- (0.75,1.6) (-0.75,-1.3) -- (-0.75,1.6); \node[slbl,anchor=north] at (1.5,-0.05) {$\pi/a$}; \node[slbl,anchor=north] at (-1.55,-0.05) {$-\pi/a$}; \end{scope}}
+ \draw[very thick,phblue] plot[domain=-1.5:1.5,samples=50] (\x,{0.65*(1-cos(120*\x))});
+ \begin{scope}[xshift=5cm]\draw[very thick,phgreen] plot[domain=-1.5:1.5,samples=50] (\x,{1.0*sin(120*\x)});\end{scope}
+ \begin{scope}[xshift=10cm]\draw[very thick,phred] plot[domain=-0.58:0.58,samples=40] (\x,{0.5/cos(120*\x)}); \draw[very thick,phred] plot[domain=0.92:1.5,samples=40] (\x,{0.5/cos(120*\x)}); \draw[very thick,phred] plot[domain=-1.5:-0.92,samples=40] (\x,{0.5/cos(120*\x)});\end{scope}
+ \node[slbl] at (0,-1.75) {energy: one band}; \node[slbl] at (5,-1.75) {velocity: slope of $E$}; \node[slbl,align=center] at (10,-1.85) {mass: positive near the bottom,\\negative near the top of the band};
+\end{tikzpicture}}
+\renewcommand{\figBandsClassify}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \i/\n in {0/{Metal},1/{Semiconductor},2/{Insulator}} \node[lbl] at (\i*4.4+1.3,4.6) {\textbf{\n}};
+ \fill[phblue!40] (0,0) rectangle (2.6,1.5); \fill[phred!14] (0,1.1) rectangle (2.6,2.2); \fill[phblue!25] (0,1.1) rectangle (2.6,1.5); \draw[thick] (0,0) rectangle (2.6,1.5) (0,1.1) rectangle (2.6,2.2);
+ \node[slbl] at (1.3,0.5) {valence band}; \node[slbl] at (1.3,1.85) {conduction band}; \node[slbl] at (1.3,1.3) {overlap};
+ \begin{scope}[xshift=4.4cm]\filldraw[thick,fill=phblue!40] (0,0) rectangle (2.6,1.2); \filldraw[thick,fill=phred!14] (0,2.0) rectangle (2.6,3.1); \node[slbl] at (1.3,0.6) {valence band (full)}; \node[slbl] at (1.3,2.75) {conduction band};
+  \foreach \x in {0.6,1.3,2.0} {\node[elec] at (\x,2.2) {}; \draw[fill=white] (\x,1.0) circle (2pt);} \draw[<->] (2.85,1.2) -- (2.85,2.0) node[midway,right,slbl]{$E_g\approx1$ eV};\end{scope}
+ \begin{scope}[xshift=8.8cm]\filldraw[thick,fill=phblue!40] (0,0) rectangle (2.6,1.2); \filldraw[thick,fill=phred!14] (0,3.1) rectangle (2.6,4.1); \node[slbl] at (1.3,0.6) {valence band (full)}; \node[slbl] at (1.3,3.6) {conduction (empty)}; \draw[<->] (1.3,1.2) -- (1.3,3.1) node[midway,right,slbl]{$E_g>4$ eV};\end{scope}
+ \node[slbl] at (1.3,-0.3) {bands overlap}; \node[slbl] at (5.7,-0.3) {small gap}; \node[slbl] at (10.1,-0.3) {large gap};
+\end{tikzpicture}}
+\renewcommand{\figBandFormation}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[-{Stealth}] (0,0) -- (8.2,0) node[below left,slbl]{distance between atoms}; \draw[-{Stealth}] (0,0) -- (0,4.2) node[above,slbl]{energy};
+ \fill[phred!14] (1.0,2.7) rectangle (2.4,3.7); \fill[phblue!30] (1.0,0.6) rectangle (2.4,1.5);
+ \foreach \y in {2.7,2.9,3.1,3.3,3.5,3.7} \draw[phred] (1.0,\y) -- (2.4,\y) .. controls (3.6,\y) and (4.2,3.2) .. (5.2,3.2);
+ \foreach \y in {0.6,0.78,0.96,1.14,1.32,1.5} \draw[phblue] (1.0,\y) -- (2.4,\y) .. controls (3.6,\y) and (4.2,1.05) .. (5.2,1.05);
+ \draw[very thick,phred] (5.2,3.2) -- (7.4,3.2); \draw[very thick,phblue] (5.2,1.05) -- (7.4,1.05);
+ \node[slbl] at (6.4,3.4) {sharp level}; \node[slbl] at (6.4,1.25) {sharp level}; \node[slbl] at (6.4,0.45) {atoms far apart}; \draw[<->] (1.7,1.5) -- (1.7,2.7) node[midway,right,slbl]{forbidden gap}; \draw[dashed] (1.7,0) -- (1.7,0.6); \node[slbl] at (1.7,-0.25) {spacing in the crystal};
+ \node[slbl,phred] at (1.7,3.9) {upper band}; \node[slbl,phblue] at (1.7,0.4) {lower band};
+\end{tikzpicture}}
+\newcommand{\figDopingLevels}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \i/\n/\y in {0/{Intrinsic}/1.5,1/{n-type (donors)}/2.15,2/{p-type (acceptors)}/0.85}{\begin{scope}[xshift=\i*4.6cm]
+  \filldraw[thick,fill=phred!14] (0,2.5) rectangle (2.8,3.1); \filldraw[thick,fill=phblue!35] (0,-0.1) rectangle (2.8,0.5); \draw[dashed,very thick,phorange] (0,\y) -- (2.8,\y) node[right,slbl]{$E_F$}; \node[lbl] at (1.4,3.45) {\textbf{\n}}; \node[slbl] at (1.4,2.8) {conduction band}; \node[slbl] at (1.4,0.2) {valence band};\end{scope}}
+ \foreach \x in {0.3,0.8,...,2.6} {\draw[phgreen,very thick] (4.6+\x,2.32) -- ++(0.25,0); \draw[phgreen,very thick] (9.2+\x,0.66) -- ++(0.25,0);}
+ \node[slbl,phgreen] at (6.0,1.85) {donor level}; \node[slbl,phgreen] at (10.6,1.15) {acceptor level};
+\end{tikzpicture}}
+\newcommand{\figPNbands}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[very thick,phred] (0,2.9) -- (2.4,2.9) .. controls (3.1,2.9) and (3.3,2.0) .. (4.0,2.0) -- (6.4,2.0) node[right,slbl]{$E_c$}; \draw[very thick,phblue] (0,1.3) -- (2.4,1.3) .. controls (3.1,1.3) and (3.3,0.4) .. (4.0,0.4) -- (6.4,0.4) node[right,slbl]{$E_v$};
+ \draw[dashed,very thick,phorange] (0,1.6) -- (6.4,1.6) node[right,slbl]{$E_F$: one straight line}; \node[lbl] at (1.0,3.25) {p side}; \node[lbl] at (5.4,3.25) {n side}; \draw[dotted] (2.4,0) -- (2.4,3.1) (4.0,0) -- (4.0,3.1); \node[slbl] at (3.2,-0.15) {depletion region};
+ \draw[dashed] (4.0,2.9) -- (5.0,2.9); \draw[<->] (4.8,2.0) -- (4.8,2.9) node[midway,right,slbl]{$eV_0$};
+\end{tikzpicture}}
+\newcommand{\figOctant}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[-{Stealth}] (0,0) -- (3.4,0) node[right,lbl]{$n_x$}; \draw[-{Stealth}] (0,0) -- (0,3.4) node[above,lbl]{$n_y$};
+ \fill[phblue!15] (0,0) -- (2.75,0) arc (0:90:2.75) -- cycle; \draw[very thick,phblue] (2.75,0) arc (0:90:2.75);
+ \foreach \x in {0.5,1.0,...,3.0} \foreach \y in {0.5,1.0,...,3.0} \fill[phred] (\x,\y) circle (1.3pt);
+ \draw[arr] (0,0) -- (40:2.75) node[midway,above,sloped,slbl]{radius $n$}; \node[slbl,anchor=west,align=left] at (3.6,2.4) {each dot = one allowed state\\(two electrons, spin up and down)}; \node[slbl,anchor=west,align=left] at (3.6,1.2) {dots inside the curve have energy below $E$;\\in 3-D this is one-eighth of a sphere};
+\end{tikzpicture}}
+\renewcommand{\figHcT}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=7.2cm,height=5cm,axis lines=left,xlabel={temperature $T$},ylabel={magnetic field $H$},xmin=0,xmax=1.35,ymin=0,ymax=1.25,xtick={1},xticklabels={$T_c$},ytick={1},yticklabels={$H_c(0)$},label style={font=\small},tick label style={font=\small}]
+ \addplot[very thick,phblue,domain=0:1,samples=60,name path=A]{1-x^2}; \path[name path=B] (axis cs:0,0) -- (axis cs:1,0); \addplot[phblue!12] fill between[of=A and B];
+ \node[font=\scriptsize] at (axis cs:0.4,0.4) {superconducting}; \node[font=\scriptsize,align=center] at (axis cs:0.95,0.95) {normal metal\\(field too strong or\\temperature too high)};
+\end{axis}
+\end{tikzpicture}}
+\renewcommand{\figTypeIIHT}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=7.4cm,height=5cm,axis lines=left,xlabel={temperature $T$},ylabel={magnetic field $H$},xmin=0,xmax=1.35,ymin=0,ymax=1.2,xtick={1},xticklabels={$T_c$},ytick={0.32,1},yticklabels={$H_{c1}(0)$,$H_{c2}(0)$},label style={font=\small},tick label style={font=\small}]
+ \addplot[very thick,phred,domain=0:1,samples=60]{1-x^2}; \addplot[very thick,phblue,domain=0:1,samples=60]{0.32*(1-x^2)};
+ \node[font=\scriptsize] at (axis cs:0.33,0.13) {Meissner: $B=0$}; \node[font=\scriptsize] at (axis cs:0.33,0.58) {mixed (vortex)}; \node[font=\scriptsize] at (axis cs:1.05,0.85) {normal};
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\figPerfectVsSuper}{%
+\begin{tikzpicture}[scale=\figscale]
+ \node[lbl] at (1.2,1.9) {\textbf{Perfect conductor}}; \node[lbl] at (7.6,1.9) {\textbf{Superconductor}};
+ \foreach \xs/\t in {0/{cooled in field},2.6/{field removed}} \node[slbl] at (\xs,-1.45) {\t}; \foreach \xs/\t in {6.4/{cooled in field},9.0/{field removed}} \node[slbl] at (\xs,-1.45) {\t};
+ \foreach \x in {-0.6,-0.3,0,0.3,0.6} \draw[phblue,-{Stealth[length=1.6mm]}] (\x,-1.1) -- (\x,1.3); \draw[thick,fill=gray!25,fill opacity=0.6] (0,0) circle (0.65);
+ \draw[thick,fill=gray!25,fill opacity=0.6] (2.6,0) circle (0.65); \foreach \s in {1,-1} {\draw[phblue] (2.6,-0.65) .. controls (2.6+\s*0.1,1.5) and (2.6+\s*1.2,1.5) .. (2.6+\s*1.1,0) .. controls (2.6+\s*1.2,-1.4) and (2.6+\s*0.1,-1.4) .. (2.6,-0.65);} \node[slbl,phred] at (2.6,0) {$B$ trapped};
+ \begin{scope}[xshift=6.4cm]\foreach \s in {1,-1} {\draw[phblue,-{Stealth[length=1.6mm]}] (\s*0.3,-1.1) .. controls (\s*0.35,-0.75) and (\s*0.78,-0.5) .. (\s*0.78,0) .. controls (\s*0.78,0.5) and (\s*0.35,0.75) .. (\s*0.3,1.3); \draw[phblue,-{Stealth[length=1.6mm]}] (\s*0.6,-1.1) .. controls (\s*0.65,-0.75) and (\s*0.95,-0.5) .. (\s*0.95,0) .. controls (\s*0.95,0.5) and (\s*0.65,0.75) .. (\s*0.6,1.3);} \draw[thick,fill=gray!25] (0,0) circle (0.65) node[slbl]{$B=0$};\end{scope}
+ \draw[thick,fill=gray!25] (9.0,0) circle (0.65) node[slbl]{$B=0$};
+\end{tikzpicture}}
+\newcommand{\figRing}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[line width=5pt,phteal!45] (0,0) ellipse (1.3 and 0.45); \draw[arr,phred] (-0.5,-0.62) -- (0.6,-0.62) node[right,slbl]{current $I$ keeps flowing for years, no battery}; \draw[arr,phblue] (0,0) -- (0,1.0) node[above,slbl]{$\vec B$ made by the ring};
+\end{tikzpicture}}
+\newcommand{\figCoherence}{%
+\begin{tikzpicture}[scale=\figscale]
+ \node[slbl,anchor=east] at (-0.2,1.2) {ordinary lamp}; \node[slbl,anchor=east] at (-0.2,0) {laser};
+ \foreach \y/\p in {1.5/0,1.2/70,0.9/200} \draw[phorange,thick] plot[domain=0:1.8,samples=50] (\x,{\y+0.11*sin(400*\x+\p)}) plot[domain=1.8:4.0,samples=60] (\x,{\y+0.11*sin(520*\x+3*\p+40)}) plot[domain=4.0:6,samples=60] (\x,{\y+0.11*sin(350*\x+2*\p)});
+ \foreach \y in {0.3,0,-0.3} \draw[phred,thick] plot[domain=0:6,samples=140] (\x,{\y+0.11*sin(420*\x)});
+ \node[slbl,anchor=west] at (6.2,1.2) {crests jump about: phase is random}; \node[slbl,anchor=west] at (6.2,0) {all crests in step: coherent};
+\end{tikzpicture}}
+\newcommand{\figFibreSensor}{%
+\begin{tikzpicture}[scale=\figscale,every node/.style={slbl}]
+ \node[draw,thick,fill=phorange!15,align=center] (a) at (0,0) {LED or\\laser diode}; \node[draw,thick,fill=phgreen!12,align=center] (b) at (4.6,0) {region that feels temperature,\\pressure, strain or bending}; \node[draw,thick,fill=phblue!12,align=center] (c) at (9.2,0) {photodiode\\measures the change};
+ \draw[arr,phred] (a) -- node[above]{fibre} (b); \draw[arr,phred] (b) -- node[above]{fibre} (c); \node at (4.6,-0.9) {the measured quantity changes the light's intensity, phase or wavelength};
+\end{tikzpicture}}
+\newcommand{\figUltrasonic}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[thick,fill=phblue!12] (0,0) rectangle (0.5,2); \draw[very thick] (-0.15,0.1) -- (-0.15,1.9) (0.65,0.1) -- (0.65,1.9); \node[slbl] at (0.25,-0.3) {quartz plate between two electrodes};
+ \draw[thick] (-0.15,1) -- (-1.4,1); \draw[thick,fill=gray!12] (-3.6,0.5) rectangle (-1.4,1.5); \node[slbl,align=center] at (-2.5,1) {oscillator\\(AC at $f$)}; \draw[thick] (0.65,1.7) -- (1.1,1.7) -- (1.1,2.5) -- (-2.5,2.5) -- (-2.5,1.5);
+ \foreach \r in {0.5,0.85,1.2} \draw[phred,thick] (1.0,1) ++(-40:\r) arc (-40:40:\r); \node[slbl,phred,anchor=west] at (2.4,1) {ultrasound};
+\end{tikzpicture}}
+\newcommand{\figBoxWave}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[very thick] (0,2.1) -- (0,0) -- (4,0) -- (4,2.1); \fill[pattern=north east lines] (-0.25,0) rectangle (0,2.1) (4,0) rectangle (4.25,2.1); \node[slbl] at (2,0.2) {inside: $V=0$}; \node[slbl,anchor=east] at (-0.35,1.2) {$V=\infty$}; \node[slbl,anchor=west] at (4.35,1.2) {$V=\infty$}; \node[elec,inner sep=2.5pt] at (1.4,1.0) {}; \draw[arr] (1.55,1.0) -- (2.4,1.0); \node[slbl] at (0,-0.25) {$x=0$}; \node[slbl] at (4,-0.25) {$x=L$};
+\end{tikzpicture}}

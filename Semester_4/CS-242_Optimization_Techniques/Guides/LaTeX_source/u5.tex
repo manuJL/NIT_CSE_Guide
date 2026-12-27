@@ -1,0 +1,85 @@
+\section{Unit 5: Many variables with constraints}
+\subsection{Direct methods}
+\textbf{Random search:} make random points, throw away the forbidden ones, keep the best. Easy, but slow.
+
+\textbf{Sequential linear programming (cutting plane):} replace $f$ and $g$ near the present point by their tangents, solve the linear problem, move there, and repeat.
+\keyf{g(X)\approx g(X_k)+\nabla g(X_k)^T(X-X_k)\le0}
+\begin{wex}{maximize $x$ subject to $x^2\le2$, $0\le x\le2$}
+Start: $x=2$. $g=x^2-2=2>0$, $g'=4$. Tangent: $2+4(x-2)\le0$, so $x\le1.5$.
+
+At 1.5: $0.25+3(x-1.5)\le0$, so $x\le1.4167$. Then 1.41422. The answer is $\sqrt2=1.41421$.
+\end{wex}
+\cmp{Good}{SLP}{Remark}{Works for & convex problems, many constraints & uses the fast simplex method\\ Weak & points are not feasible until the end & may jump if $f$ is strongly curved\\}
+\subsection{Transformation and penalty methods}
+\textbf{Change of variables:} if $x\ge0$, put $x=y^2$. If $a\le x\le b$, put $x=a+(b-a)\sin^2y$. The new variable $y$ is free.
+
+\idea{Penalty: add a fine to $f$ when a rule is broken. Then solve a problem \emph{without} constraints, again and again, with a stronger fine.}
+\cmp{Point}{Exterior penalty}{Interior penalty (barrier)}{New function & $f+r_k\sum\max(0,g_j)^2$ & $f-r_k\sum\frac1{g_j}$ \ or \ $f-r_k\sum\ln(-g_j)$\\ $r_k$ & grows: $1,10,100,\dots$ & falls: $1,0.1,0.01,\dots$\\ Points come from & outside (forbidden side) & inside (allowed side)\\ Start & any point & must be feasible\\ Equality constraints & possible: $r_k\,l^2$ & not possible\\ Stop early & solution breaks a rule & solution can be used\\}
+\life{Exterior: you may walk on the grass, but the fine grows. Interior: an electric fence pushes you back before you touch the border.}
+\begin{wex}{minimize $x^2$ subject to $x\ge1$, both ways}
+Here $g=1-x\le0$. The answer is clearly $x=1$, $f=1$.
+
+\textbf{Exterior:} $\phi=x^2+r(1-x)^2$ for $x<1$. $\phi'=2x-2r(1-x)=0$ gives $x=\frac r{1+r}$.
+
+\textbf{Interior (log):} $\phi=x^2-r\ln(x-1)$. $\phi'=2x-\frac r{x-1}=0$ gives $x=\frac{1+\sqrt{1+2r}}2$.
+\begin{center}\small\begin{tabular}{@{}lcccc@{}}\toprule Exterior: $r$ & 1 & 10 & 100 & 1000\\ $x$ & 0.5 & 0.909 & 0.990 & 0.999\\\midrule Interior: $r$ & 1 & 0.1 & 0.01 & 0.001\\ $x$ & 1.366 & 1.048 & 1.005 & 1.0005\\\bottomrule\end{tabular}\end{center}
+\end{wex}
+\cfig{\begin{tikzpicture}\begin{axis}[width=10cm,height=5.8cm,xmin=0,xmax=2,ymin=0,ymax=4,axis lines=left,xlabel=$x$,ylabel=$\phi$,legend style={font=\footnotesize,at={(1.03,1)},anchor=north west,draw=none},ticklabel style={font=\footnotesize}]
+\addplot[domain=0:2,samples=60,thick,gray]{x^2};\addlegendentry{$x^2$}
+\addplot[domain=0:1,samples=60,thick,trapred]{x^2+10*(1-x)^2};\addlegendentry{exterior, $r=10$}
+\addplot[domain=1.0005:2,samples=200,thick,cbblue]{x^2-0.1*ln(x-1)};\addlegendentry{interior, $r=0.1$}
+\draw[dashed] (axis cs:1,0)--(axis cs:1,4);\end{axis}\end{tikzpicture}}{The two penalty functions for $x\ge1$}
+\howasked{No paper of our collection asks penalty methods. With 7 hours in the syllabus, expect one question: ``Minimize $f$ subject to $g\le0$ by the exterior (interior) penalty method.'' Solve as above: $\phi$, derivative, $x(r)$, limit, small table.}
+\textbf{A real question that touches this unit:} KKT conditions with two constraints, solved in Unit 2, give the exact answer that a penalty method comes near to. For the exterior method $\lambda\approx2r\max(0,g)$. In our example: $2r(1-x)=\frac{2r}{1+r}\to2$, and KKT gives $2x-\lambda=0$, so $\lambda=2$ too.
+
+\section{Unit 6: Methods that copy nature}
+\idea{Classical methods walk down into the nearest valley. If there are many valleys, use many points or chance to find the deepest one. There is no guarantee, but the result is usually good.}
+\subsection{Simulated annealing}
+\life{A blacksmith cools metal slowly. Hot atoms still move and find good places; cold atoms stay.}
+Take a random neighbour. If it is better, go there. If it is worse by $\Delta f$, go there only with probability
+\keyf{P=e^{-\Delta f/T}}
+and lower the temperature $T$ slowly.
+\begin{wex}{acceptance at three temperatures, $\Delta f=2$}
+$T=10$: $e^{-0.2}=0.82$. \quad $T=2$: $e^{-1}=0.37$. \quad $T=0.5$: $e^{-4}=0.018$. Hot: nearly everything is allowed. Cold: only improvements.
+\end{wex}
+\subsection{Genetic algorithm}
+Points are \emph{individuals}, coded as strings (chromosomes). One generation: \textbf{selection} (good ones more often), \textbf{crossover} (mix two parents), \textbf{mutation} (change a bit with small probability). \textbf{Elitism} keeps the best one unchanged.
+\begin{wex}{one generation for: maximize $x^2$, $x=0\dots31$}
+\begin{center}\small\begin{tabular}{@{}ccccc@{}}\toprule String & $x$ & $x^2$ & Probability & Expected copies\\\midrule 01101 & 13 & 169 & 0.14 & 0.58\\ 11000 & 24 & 576 & 0.49 & 1.97\\ 01000 & 8 & 64 & 0.06 & 0.22\\ 10011 & 19 & 361 & 0.31 & 1.23\\\midrule Sum & & 1170 & 1 & 4\\\bottomrule\end{tabular}\end{center}
+Crossover of $1100|0$ and $1001|1$ after bit 4: $11001$ (25, value 625) and $10010$ (18). The best value goes from 576 to 625. Mutation of the third bit of 11001 gives 11101 (29, value 841).
+\end{wex}
+(The numbers of this example are the classic ones of D. Goldberg's textbook.)
+\subsection{Particle swarm optimization}
+\life{A flock of birds looks for food. Each bird remembers its own best place and sees the best place of the flock.}
+\keyf{v\leftarrow w\,v+c_1r_1(p_{own}-x)+c_2r_2(p_{flock}-x),\qquad x\leftarrow x+v}
+$w$ is the inertia (about 0.7), $c_1,c_2$ about 1.5 to 2, and $r_1,r_2$ are new random numbers from 0 to 1.
+\begin{wex}{one step of one bird}
+$x=2$, $v=1$, own best 3, flock best 5, $w=0.5$, $c_1=c_2=2$, $r_1=0.5$, $r_2=0.25$.
+
+$v=0.5+2\cdot0.5\cdot(3-2)+2\cdot0.25\cdot(5-2)=0.5+1+1.5=3$. New $x=2+3=5$.
+\end{wex}
+\subsection{All three in one program}
+The function has about one hundred local minima. The best one is $f(1,-2)=0$.
+\codefile[evo.py]{prog/evo.py}
+\outfile{prog/evo.out}
+\begin{pyq}{An optimizer from nature: Spotted Hyena}{NIT Hamirpur, CS-725 (M.Tech), December 2019, Q8}{5 marks}
+\question{Write the algorithm to solve the unit commitment problem or the feature selection problem using the Spotted Hyena Optimizer. Draw the flow chart.}
+\step{This method (Dhiman and Kumar, 2017) is \emph{not} in your syllabus, but it has the same shape as particle swarm. Four ideas: encircle, hunt, attack, search.}
+\step{Encircle the prey (best point) $X_p$: \ $D=|B\cdot X_p-X|$, \ $X_{new}=X_p-E\cdot D$, with $B=2r_1$, $E=2h\,r_2-h$, and $h$ falling from 5 to 0.}
+\step{Hunt: take the average of a group of the best hyenas as the new position. $|E|<1$: attack (search near). $|E|>1$: look elsewhere.}
+\step{Feature selection: a position is a vector with one number for each feature. Feature $i$ is used if a squashing function (sigmoid) of its number is above 0.5. The fitness is a small error of the classifier plus a small fine for each used feature.}
+\begin{algo}{Any swarm method (SHO, PSO)}
+make n random positions; compute the fitness of each; remember the best
+for t = 1 to T do
+    update the control number (h or w)
+    for each individual do
+        move it towards the best positions, with random factors
+        push it back into the allowed range; compute its fitness
+    update the best positions
+return the best position
+\end{algo}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=7mm}]
+\node[b] (a) at (0,0){random positions};\node[b] (c) at (3.6,0){fitness, best};\node[b] (m) at (7.2,0){move towards best};\node[draw=ideaorange,fill=ideaorange!10,thick,diamond,aspect=2,inner sep=1pt] (q) at (10.8,0){$t<T$?};\node[b,fill=ansgreen!12] (e) at (13.4,0){best};
+\draw[->,thick] (a)--(c);\draw[->,thick] (c)--(m);\draw[->,thick] (m)--(q);\draw[->,thick] (q)--node[above]{no}(e);\draw[->,thick] (q.south)|-(3.6,-1.4)node[pos=0.75,above]{yes}--(c.south);\end{tikzpicture}}{Flow chart of a swarm method}
+\answer{Algorithm, four formulas, how a position codes a solution, flow chart.}
+\end{pyq}

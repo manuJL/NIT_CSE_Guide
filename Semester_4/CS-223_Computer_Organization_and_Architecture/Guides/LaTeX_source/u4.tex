@@ -1,0 +1,125 @@
+\section{Unit 4: Control design}
+\subsection{What the control unit does}
+\idea{The data path can do many things. The control unit switches on the right wires at the right clock pulse, so that the instruction is carried out.}
+\life{The data path is an orchestra. The control unit is the conductor: it plays no instrument, but it says who plays now.}
+
+\begin{wex}{control steps of \texttt{ADD R1, (R3)} on a single internal bus}
+The instruction adds the memory word at the address in R3 to R1.
+\begin{enumerate}
+\item PC out, MAR in, Read, select 4, Add, Z in \hfill (send the address; PC $+4$)
+\item Z out, PC in, wait for memory
+\item MDR out, IR in \hfill (the instruction is fetched)
+\item R3 out, MAR in, Read
+\item R1 out, Y in, wait for memory
+\item MDR out, select Y, Add, Z in
+\item Z out, R1 in, End
+\end{enumerate}
+Only one register can put its value on the bus in each step. That is why it takes seven steps.
+\end{wex}
+
+\subsection{Hardwired control}
+The control signals are made by logic gates. Their inputs are the decoded instruction, the step counter, the status flags and outside signals.
+
+\cfig{\begin{tikzpicture}[every node/.append style={font=\small}]
+\node[bx] (ir) at (0,0){IR};\node[bx] (id) at (2.7,0){Instruction\\decoder};\node[bx,minimum height=2.4cm,minimum width=3cm,fill=ansgreen!12] (g) at (6.6,-0.4){Logic gates\\(AND, OR)};\node[bx] (c) at (6.6,2){Step counter and decoder};\node[bx] (f) at (2.7,-1.5){Flags, interrupt};
+\draw[->,thick] (ir)--(id);\draw[->,thick] (id)--(id-|g.west);\draw[->,thick] (c)--node[right,font=\footnotesize]{$T_1,T_2,\dots$}(g);\draw[->,thick] (f.east)--(f.east-|g.west);\foreach \y in {0.3,-0.1,-0.5,-0.9}\draw[->,thick] (8.1,\y)--++(1.1,0);\node[anchor=west,font=\footnotesize] at (9.3,-0.3){control signals};
+\end{tikzpicture}}{Hardwired control unit}
+
+\textbf{How to get the gates.} For each signal, list every step and instruction where it is needed, and OR them. In our example, with $T_1$ to $T_7$ as the steps, the signal ``Z in'' is needed in $T_1$ for all instructions and in $T_6$ for ADD:
+\[Z_{in}=T_1+T_6\cdot ADD+\dots\]
+
+\textbf{State table method.} Treat the control unit as a finite state machine. (1)~Write one state for each step. (2)~Make a table: present state, inputs, next state, output signals. (3)~Give binary codes to the states and find the flip-flop equations. This is the sequential-circuit design of Digital Electronics.
+
+\subsection{Control of a multiplier}
+The shift-and-add multiplier is the usual small example of the state table method. Its registers are $A$, $Q$, $M$ and a counter.
+
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\node[ge] (s0) at (0,0){$S_0$};\node[ge] (s1) at (3.6,0){$S_1$};\node[ge] (s2) at (7.2,0){$S_2$};\node[ge] (s3) at (10.8,0){$S_3$};
+\draw[->,thick] (s0) edge[loop left] node{start $=0$} (s0) (s0) edge node[above]{start $=1$} (s1) (s1) edge node[above]{always} (s2) (s2) edge node[above]{always}(s3) (s3) edge[bend left=28] node[below]{count $\ne0$} (s2) (s3) edge[bend right=32] node[above]{count $=0$} (s0);
+\end{tikzpicture}}{States of a multiplier control. $S_0$: wait. $S_1$: clear $A$, set the counter. $S_2$: if $Q_0=1$ then $A\leftarrow A+M$; count down. $S_3$: shift right.}
+
+\begin{tabular}{@{}llll@{}}\toprule
+Present state & Input & Next state & Signals on\\\midrule
+$S_0$ & start $=0$ & $S_0$ & --\\ $S_0$ & start $=1$ & $S_1$ & --\\ $S_1$ & any & $S_2$ & clear $A$, load counter\\ $S_2$ & any & $S_3$ & add (only if $Q_0=1$), count down\\ $S_3$ & count $\neq0$ & $S_2$ & shift\\ $S_3$ & count $=0$ & $S_0$ & shift\\\bottomrule
+\end{tabular}
+
+\subsection{Microprogrammed control}
+\idea{Write the control signals of each step as a row of bits and keep the rows in a small, fast memory. Then the control unit just reads row after row, like a tiny computer inside the computer.}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Word} & \textbf{Meaning}\\\midrule
+Control word & The 0s and 1s of all control signals in one step\\
+Micro-instruction & One word of the control memory: control word + how to find the next address\\
+Microprogram & The micro-instructions of all instructions\\
+Micro-routine & The micro-instructions of one machine instruction\\
+Control memory & The (usually read-only) memory that holds the microprogram\\
+CAR & Control address register: which micro-instruction to read\\
+CDR & Control data register: the micro-instruction now being used\\\bottomrule
+\end{tabularx}
+
+\cfig{\begin{tikzpicture}[node distance=7mm,every node/.append style={font=\small}]
+\node[bx] (s){Sequencer: next\\address generator};\node[bx,right=of s] (c){CAR};\node[bx,right=of c,minimum height=1.5cm] (m){Control\\memory};\node[bx,right=of m] (d){CDR};
+\draw[->,thick] (s)--(c);\draw[->,thick] (c)--(m);\draw[->,thick] (m)--(d);\draw[->,thick] (d.east)--++(0.9,0) node[right,font=\footnotesize,align=left]{control\\signals};\draw[->,thick] (d.south)--++(0,-0.9)-|node[near start,below,font=\footnotesize]{next address part}(s.south);\draw[->,thick] (-3,0) node[left,font=\footnotesize,align=right]{IR,\\flags}--(s);
+\end{tikzpicture}}{Microprogrammed control unit}
+
+\cmp{Point}{Hardwired}{Microprogrammed}{Made of & Gates, flip-flops, decoders & Control memory and a sequencer\\ Speed & Faster & Slower: a memory read for each step\\ To change or add an instruction & New circuit & Change the microprogram\\ Complex instruction sets & Hard to design & Easy\\ Finding errors & Hard & Easier\\ Chip area for a simple CPU & Small & Larger\\ Usual use & RISC & CISC\\}
+
+\textbf{Horizontal and vertical.} A \emph{horizontal} micro-instruction has one bit per control signal: long words, many signals at once, no decoder. A \emph{vertical} one stores a code for the signal: short words, but a decoder is needed and few signals can be on together.
+
+\begin{wex}{control memory size}
+A CPU has 60 control signals and 1000 micro-instructions. Each micro-instruction also has 2 condition bits and a next address.
+
+Next address: $1000\le2^{10}$, so 10 bits.
+
+Horizontal word: $60+2+10=72$ bits. Size: $1000\times72=72\,000$ bits.
+
+If only one signal may be on at a time, a code of 6 bits is enough ($2^6=64\ge60$). The word becomes $6+2+10=18$ bits.
+\end{wex}
+
+\subsection{Address sequencing}
+After each micro-instruction, the next address in the control memory comes from one of four places:
+\begin{enumerate}
+\item \textbf{Next one in order:} CAR $\leftarrow$ CAR $+1$.
+\item \textbf{Branch:} an address written in the micro-instruction, taken always or only if a status bit is 1.
+\item \textbf{Mapping:} the opcode is turned into the start address of its micro-routine.
+\item \textbf{Subroutine return:} the address saved in the subroutine register (SBR).
+\end{enumerate}
+
+\begin{wex}{mapping an opcode}
+In Mano's example the opcode has 4 bits and the control memory has 128 words (7 address bits). The rule is $0\,xxxx\,00$: a 0, the opcode, two 0s.
+
+Opcode $0010$ gives address $0\,0010\,00=0001000_2=8$.
+
+Opcode $0011$ gives $0001100_2=12$. So each instruction gets 4 words for its routine.
+\end{wex}
+
+\subsection{Solved questions for Unit 4}
+\begin{pyq}{Microprogram sequencer and mapping}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no15), Q5(b). Also CS-221, May 2022, Q7: ``Explain control memory. Discuss address sequencing for a control memory'' (5 marks)}{6 marks}
+\question{Discuss the operation of a microprogram sequencer with the help of a diagram. What do you understand by the mapping process?}
+\step{Definition: the microprogram sequencer is the circuit that finds the address of the next micro-instruction.}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\small}]
+\node[bx,minimum width=8.8cm] (mx) at (3.3,0){Multiplexer 1 ($4\times1$)};\node[bx] (inc) at (9.8,-1.1){$+1$};\node[bx,minimum width=3cm] (car) at (3.3,-1.2){CAR};\node[bx,minimum width=5cm] (cm) at (3.3,-3.2){Control memory};\node[bx,fill=ansgreen!12] (lg) at (-3.1,-1.2){Input logic};\node[bx] (m2) at (-3.1,-3.2){Multiplexer 2\\(status bits)};\node[bx] (sbr) at (4.9,1.5){SBR};
+\foreach \x/\t in {0.2/{mapped\\opcode},2.4/{branch\\address}}{\node[font=\footnotesize,align=center] (t) at (\x,1.5){\t};\draw[->,thick] (t)--(\x,0.33);}
+\draw[->,thick] (sbr)--(4.9,0.33);\draw[->,thick] (mx)--(car);\draw[->,thick] (car)--(cm);\draw[->,thick] (3.3,-2)-|(inc.south);\fill (3.3,-2) circle(1.6pt);\draw[->,thick] (inc.north)|-(7.2,1)--(7.2,0.33);\draw[->,thick] (7.2,1)-|(6.4,1.5)--(sbr.east);\draw[->,thick] (lg.north)|-node[above,font=\footnotesize,pos=0.75]{select}(mx.west);\draw[->,thick] (m2)--(lg);\draw[->,thick] (cm.west)--node[above,font=\footnotesize]{CD, BR bits}(m2.east);
+\end{tikzpicture}}{Microprogram sequencer (after Mano). SBR is the subroutine register.}
+\step{Multiplexer 1 chooses the source of the next address: CAR $+1$, the branch address, SBR, or the mapped opcode.}
+\step{Multiplexer 2 tests one status bit. The input logic uses this bit and the BR (branch type) field to choose the input of multiplexer 1.}
+\step{For a CALL, the incremented address is saved in SBR first. For a return, SBR is chosen.}
+\step{Mapping: the opcode of the machine instruction is changed into the start address of its micro-routine, for example $0010\to0001000$. This can be done by fixed wiring or by a small ROM.}
+\answer{The sequencer = 4 address sources + test of a status bit. Mapping = opcode to routine address.}
+\end{pyq}
+
+\begin{pyq}{Hardwired against microprogrammed}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no21), Q1}{4 marks}
+\question{Explain the difference between microprogrammed control unit and hardwired control unit.}
+\step{Write one sentence on each: signals come from gates (hardwired), or from words stored in a control memory (microprogrammed).}
+\step{Copy four rows of the comparison table: speed, change, complexity, use. For 4 marks four clear differences are enough.}
+\answer{Hardwired is faster but fixed. Microprogrammed is slower but easy to change.}
+\end{pyq}
+
+\begin{pyq}{Bits saved by vertical microprogramming}{NIT Rourkela, CS2002 end-sem, 2023, Q2(b)}{3 marks}
+\question{An instruction set of a processor has 125 control signals. Find the maximum number of bits that can be saved if the control unit is designed using vertical microprogramming over horizontal microprogramming.}
+\step{Horizontal: one bit for each signal: 125 bits.}
+\step{Vertical: a code for 125 signals. $2^6=64$ is too few and $2^7=128$ is enough: 7 bits.}
+\step{Saving: $125-7=118$ bits in each control word.}
+\answer{118 bits per control word (if only one signal is needed at a time).}
+\end{pyq}

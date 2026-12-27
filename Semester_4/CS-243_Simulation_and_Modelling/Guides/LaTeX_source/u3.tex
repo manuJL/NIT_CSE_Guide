@@ -1,0 +1,118 @@
+\section{Unit 3: Queuing models}
+\idea{Customers arrive, wait, are served, leave. Two events change everything: arrival and departure.}
+\begin{pyq}{Characteristics and notation of queues}{NIT Hamirpur, CSD-311, 2019, Q1(ii); December 2014, Q1(E); supplementary paper, Q9(i) and Q1(B)}{5 marks}
+\question{Explain the characteristics of a queuing system and the notation A|B|c|N|K. Name long-run measures of performance.}
+\step{\textbf{Characteristics:} calling population (finite or not), arrival process, system capacity, queue behaviour (leave, change line) and discipline (FIFO, LIFO, priority), service times, number of servers.}
+\step{\textbf{Notation:} A: time between arrivals; B: service time; c: servers; N: places in the system; K: population. M: exponential, D: constant, E$_k$: Erlang, G: general. Example M|M|1|$\infty$|$\infty$, short M/M/1.}
+\step{\textbf{Measures:} $L$ (mean number in the system), $L_Q$ (in the line), $w$, $w_Q$ (mean times), $\rho$ (part of the time the server is busy). Little's law: $L=\lambda w$.}
+\step{M/M/1 with $\rho=\lambda/\mu<1$: $L=\frac{\rho}{1-\rho}$, \ $w=\frac1{\mu-\lambda}$, \ $w_Q=\frac{\rho}{\mu-\lambda}$.}
+\answer{Six characteristics, five letters, five measures.}
+\end{pyq}
+\cfig{\resizebox{0.95\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=8mm},q/.style={b,fill=ideaorange!15}]
+\node[b,fill=cbblue!12] (a) at (0,0){\textbf{arrival}};\node[b] (a0) at (0,-1.3){plan next arrival};\node[q] (a1) at (0,-2.7){server busy?};\node[b] (a2) at (-2.3,-4.2){line $+1$};\node[b] (a3) at (2.3,-4.2){server busy;\\plan departure};
+\draw[->,thick] (a)--(a0);\draw[->,thick] (a0)--(a1);\draw[->,thick] (a1)--node[left]{yes}(a2);\draw[->,thick] (a1)--node[right]{no}(a3);
+\node[b,fill=cbblue!12] (d) at (8,0){\textbf{departure}};\node[q] (d1) at (8,-2){line empty?};\node[b] (d2) at (5.7,-4.2){server idle};\node[b] (d3) at (10.3,-4.2){line $-1$;\\plan departure};
+\draw[->,thick] (d)--(d1);\draw[->,thick] (d1)--node[left]{yes}(d2);\draw[->,thick] (d1)--node[right]{no}(d3);\end{tikzpicture}}}{Flowcharts of the two event routines}
+\textbf{Event graph:} circles are events, an arrow means ``this event plans that event''.
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize},e/.style={circle,draw=cbblue,thick,minimum size=15mm,align=center}]
+\node[e] (a) at (0,0){arrival};\node[e] (s) at (4.6,0){start};\node[e] (d) at (9.2,0){departure};\draw[->,thick] (-1.9,0)--(a);
+\draw[->,thick] (a) to[out=120,in=60,looseness=5] node[above]{next gap}(a);\draw[->,thick] (a)--node[above]{if server idle}(s);\draw[->,thick] (s)--node[above]{service time}(d);\draw[->,thick] (d) to[out=-140,in=-40] node[below]{if line not empty}(s);\end{tikzpicture}}{Event graph of the single-server queue}
+\begin{pyq}{Grocery store with one counter}{NIT Hamirpur, CSD-311, December 2014, Q7 and supplementary paper, Q5}{5 marks}
+\question{Times between arrivals: 3, 2, 6, 4, 4, 5, 8. Service times: 3, 5, 5, 8, 4, 6, 2, 3 minutes. The first customer comes at 0. Make the table for eight customers. Find the average waiting time, the idle time of the server and the average service time.}
+\begin{center}\small\begin{tabular}{@{}rrrrrrrr@{}}\toprule Customer & Gap & Arrival & Service & Start & Wait & End & Idle\\\midrule
+1&--&0&3&0&0&3&0\\2&3&3&5&3&0&8&0\\3&2&5&5&8&3&13&0\\4&6&11&8&13&2&21&0\\5&4&15&4&21&6&25&0\\6&4&19&6&25&6&31&0\\7&5&24&2&31&7&33&0\\8&8&32&3&33&1&36&0\\\midrule Sum&32&&36&&25&&0\\\bottomrule\end{tabular}\end{center}
+\step{Start $=\max$(arrival, end before). Idle $=$ start $-$ end before.}
+\step{Average wait: $25/8=3.125$ minutes. Average service: $36/8=4.5$ minutes. Idle: 0.}
+\step{Also useful: time in the system $(25+36)/8=7.625$; part of customers who wait: $6/8=0.75$.}
+\answer{3.125 minutes; 0 minutes; 4.5 minutes.}
+\end{pyq}
+\subsection{Inventory model}
+\textbf{EOQ (asked December 2014, Q8(i)).} With constant demand $D$ per year, order cost $K$ and holding cost $h$ per unit and year, the cost is $\frac{KD}Q+\frac{hQ}2$. The derivative is zero at
+\keyf{Q^*=\sqrt{\frac{2KD}h}}
+Our own example: $D=1000$, $K=50$, $h=4$: $Q^*=\sqrt{25\,000}=158$ units.
+
+\textbf{Events of the model:} demand, review (order if needed), delivery. A review plans the delivery after the lead time, and the next review.
+\begin{pyq}{Order-up-to inventory, 15 days}{NIT Hamirpur, CSD-311, December 2014, Q4}{5 marks}
+\question{Maximum level $M=11$, review every 5 days. Start with 3 units; 8 units arrive in two days' time. Demand 0--4 with 0.10, 0.25, 0.35, 0.20, 0.10. Lead time 1, 2, 3 days with 0.5, 0.3, 0.2. Numbers for demand: 24, 35, 65, 25, 8, 85, 77, 68, 28, 5, 92, 55, 49, 69, 70; for lead time: 5, 0, 3. Find the average ending inventory and the days with shortage.}
+\step{Demand ranges: 01--10: 0; 11--35: 1; 36--70: 2; 71--90: 3; 91--00: 4. Lead time: 1--5: 1 day; 6--8: 2; 9--0: 3.}
+\step{Rules (as in the book of Banks): an order is made at the end of day 5; with lead time $l$ it can be used after $l$ full days. Units that are missing are delivered later. Order $=11-\text{end}+\text{shortage}$.}
+\begin{center}\small\begin{tabular}{@{}l*{15}{r}@{}}\toprule Day&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15\\\midrule
+Begin&3&2&9&7&6&6&8&5&3&2&2&0&0&3&1\\Demand&1&1&2&1&0&3&3&2&1&0&4&2&2&2&2\\End&2&1&7&6&6&3&5&3&2&2&0&0&0&1&0\\Shortage&0&0&0&0&0&0&0&0&0&0&2&4&6&0&1\\Order&&&&&5&&&&&9&&&&&12\\Lead&&&&&1&&&&&3&&&&&1\\\bottomrule\end{tabular}\end{center}
+\step{Day 14: 9 units come, 6 go to old customers, 3 are left at the start.}
+\step{Sum of the ending units: 38. Average: $38/15=2.53$.}
+\answer{2.53 units; shortage on 4 days (11, 12, 13, 15). Write your rules down: other rules give other numbers.}
+\end{pyq}
+
+\section{Unit 4: Random numbers}
+\idea{A computer makes \emph{pseudo}-random numbers: a formula, but the numbers look random. The same seed gives the same row, which helps to find bugs.}
+\textbf{Wanted:} uniform on $[0,1)$, independent, long period, fast, repeatable.
+\textbf{Errors (asked twice in 2014):} not uniform; only discrete values; mean or variance too high or low; dependence (neighbours similar, numbers in rising or falling groups, several above the mean followed by several below).
+\begin{wex}{mid-square method with seed 5731}
+$5731^2=32\,\mathbf{8443}\,61$: next number 8443. Then $8443^2=71\,\mathbf{2842}\,49$: 2842. Then $2842^2=08\,\mathbf{0769}\,64$: 0769. Weak: it can fall to 0 or run in a short circle.
+\end{wex}
+\textbf{Residue method (linear congruential generator):}
+\keyf{X_{i+1}=(aX_i+c)\bmod m,\qquad R_i=X_i/m}
+\textbf{Full period} $m$ if ($c\ne0$): $c$ and $m$ have no common factor; $a-1$ is divisible by every prime factor of $m$; and by 4, if 4 divides $m$.
+\begin{pyq}{Congruential generator and maximum period}{NIT Hamirpur, CSD-311, supplementary, December 2014, Q6}{5 marks}
+\question{What is the role of maximum density and maximum period? With seed 45, multiplier 21, increment 49 and modulus 40, generate five random numbers.}
+\step{\textbf{Density:} the values $0,\frac1m,\frac2m,\dots$ should leave only small gaps: large $m$. \textbf{Period:} the row should repeat as late as possible: good $a$, $c$, $m$.}
+\step{$X_1=(21\cdot45+49)\bmod40=994\bmod40=34$, $R_1=0.850$.}
+\step{$X_2=(21\cdot34+49)\bmod40=763\bmod40=3$, $R_2=0.075$.}
+\step{$X_3=112\bmod40=32$, $R_3=0.800$. \quad $X_4=721\bmod40=1$, $R_4=0.025$.}
+\step{$X_5=70\bmod40=30$, $R_5=0.750$.}
+\answer{0.850, 0.075, 0.800, 0.025, 0.750. The period is full: 40 (49 has no factor 2 or 5; $a-1=20$ is divisible by 2, 5 and 4).}
+\end{pyq}
+\begin{pyq}{Arithmetic congruential generator}{NIT Hamirpur, CSD-311, December 2014, Q2}{5 marks}
+\question{Generate 10 random numbers with $r_1=987$, $r_2=535$, $m=1000$.}
+\step{Rule: $r_{i+2}=(r_i+r_{i+1})\bmod m$.}
+\step{$987+535=1522\to522$; \ $535+522=1057\to57$; \ $522+57=579$; \ $57+579=636$; \ $579+636=1215\to215$; and so on.}
+\answer{522, 57, 579, 636, 215, 851, 66, 917, 983, 900. (Divide by 1000 for numbers in $[0,1)$.)}
+\end{pyq}
+\subsection{Testing random numbers}
+All tests work the same way: assume that the numbers are good ($H_0$), compute one number, compare it with a table. \textbf{Larger than the table: reject.}
+\begin{pyq}{Kolmogorov--Smirnov test}{NIT Hamirpur, CSD-311, 2019, Q3(i) (5 marks) and 2020, Q3 (10 marks)}{10 marks}
+\question{Test 0.15, 0.94, 0.05, 0.51, 0.29 for uniformity. $\alpha=0.05$, $D_\alpha=0.565$.}
+\begin{center}\small\begin{tabular}{@{}lrrrrr@{}}\toprule $i$&1&2&3&4&5\\\midrule sorted $Y_i$&0.05&0.15&0.29&0.51&0.94\\$i/N$&0.20&0.40&0.60&0.80&1.00\\$i/N-Y_i$&0.15&0.25&\textbf{0.31}&0.29&0.06\\$Y_i-(i-1)/N$&0.05&$-0.05$&$-0.11$&$-0.09$&\textbf{0.14}\\\bottomrule\end{tabular}\end{center}
+\step{$D=\max(0.31,\,0.14)=0.31$.}
+\step{$0.31<0.565$: the hypothesis is not rejected.}
+\answer{$D=0.31$; uniformity is not rejected. (Not ``proved'': five numbers are few.)}
+\end{pyq}
+\textbf{Chi-square test:} cut the values into classes; $O_i$ observed, $E_i$ expected, each $E_i$ at least 5.
+\keyf{\chi^2_0=\sum_i\frac{(O_i-E_i)^2}{E_i},\qquad \text{degrees of freedom}=k-1-s}
+$k$ is the number of classes, $s$ the number of parameters taken from the data.
+\begin{pyq}{Chi-square test for a Poisson distribution}{NIT Hamirpur, CSD-311, December 2014, Q9(ii)}{5 marks}
+\question{Explain the chi-square goodness-of-fit test. Apply it to a Poisson assumption with $\alpha=3.64$, 100 data and the observed frequencies 12, 10, 19, 17, 10, 8, 7, 5, 5, 3, 3, 1 (for 0, 1, \dots, 11).}
+\step{Here $\alpha=3.64$ is the \emph{mean} of the Poisson distribution, not the level. $E_x=100\,\frac{e^{-3.64}3.64^x}{x!}$.}
+\step{Classes with $E<5$ are joined: 0 with 1, and 7 with all above.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrrr@{}}\toprule $x$&0--1&2&3&4&5&6&$\ge7$\\\midrule $O$&22&19&17&10&8&7&17\\$E$&12.18&17.39&21.10&19.20&13.98&8.48&7.66\\$(O-E)^2/E$&7.91&0.15&0.80&4.41&2.56&0.26&11.38\\\bottomrule\end{tabular}\end{center}
+\step{Sum: $\chi^2_0=27.47$. (With $E$ rounded as in the book: 27.69.)}
+\step{Degrees of freedom: $7-1-1=5$. Table for 5\%: 11.07.}
+\answer{$27.5>11.07$: the Poisson assumption is rejected.}
+\end{pyq}
+\begin{pyq}{Poker test}{NIT Hamirpur, CSD-311, December 2014, Q3}{5 marks}
+\question{10\,000 numbers with four digits: 5120 all different, 4230 one pair, 560 two pairs, 75 three of a kind, 15 four of a kind. Independent at $\alpha=0.05$?}
+\step{Probabilities: all different $\frac{10\cdot9\cdot8\cdot7}{10^4}=0.504$; one pair $\binom42\frac{9\cdot8}{10^3}=0.432$; two pairs $3\cdot\frac9{10^3}=0.027$; three $4\cdot\frac9{10^3}=0.036$; four $\frac1{10^3}=0.001$.}
+\begin{center}\small\begin{tabular}{@{}lrrrrr@{}}\toprule &different&one pair&two pairs&three&four\\\midrule $O$&5120&4230&560&75&15\\$E$&5040&4320&270&360&10\\$(O-E)^2/E$&1.27&1.88&311.48&225.63&2.50\\\bottomrule\end{tabular}\end{center}
+\step{Sum: 542.75. Degrees of freedom: 4. Table: 9.49.}
+\answer{$542.75>9.49$: independence is rejected.}
+\end{pyq}
+\textbf{Runs up and down.} Write $+$ if the next number is larger, else $-$. $a$ is the number of runs (groups of equal signs) for $N$ numbers. $\mu=\frac{2N-1}3$, $\sigma^2=\frac{16N-29}{90}$, $Z=\frac{a-\mu}\sigma$; reject if $|Z|>1.96$. This is the simple test on the \emph{number} of runs. (The supplementary paper 2014, Q7, asks for the \emph{length} of runs, but its number sequence is missing.)
+\subsection{Rank tests (asked in 2019 and 2020, not in your syllabus)}
+\begin{pyq}{Kruskal--Wallis test}{NIT Hamirpur, CSD-311, 2019, Q3(ii) (5 marks) and 2020, Q4 (10 marks)}{10 marks}
+\question{Units of three operators in 9 shifts. Operator 1: 29, 34, 34, 20, 32, 45, 42, 24, 35. Operator 2: 30, 21, 23, 25, 44, 37, 34, 19, 38. Operator 3: 26, 36, 41, 48, 27, 39, 28, 46, 15. Is there a difference at 0.05? (Table: 5.991.)}
+\step{Rank all 27 values together. Equal values get the mean rank: 34 appears three times (places 14, 15, 16), so each gets 15.}
+\step{Operator 1: 11, 15, 15, 3, 13, 25, 23, 6, 17: $R_1=128$.}
+\step{Operator 2: 12, 4, 5, 7, 24, 19, 15, 2, 20: $R_2=108$.}
+\step{Operator 3: 8, 18, 22, 27, 9, 21, 10, 26, 1: $R_3=142$. Check: $128+108+142=378=\frac{27\cdot28}2$.}
+\step{$H=\frac{12}{27\cdot28}\cdot\frac{128^2+108^2+142^2}9-3\cdot28=85.03-84=1.03$.}
+\answer{$1.03<5.991$: no significant difference.}
+\end{pyq}
+\begin{pyq}{Mann--Whitney U test}{NIT Hamirpur, CSD-311, 2019, Q5 and 2020, Q5}{10 marks}
+\question{Branch 1 (20 values): 87, 76, 57, 50, 43, 73, 40, 90, 75, 85, 91, 68, 73, 79, 59, 50, 35, 82, 73, 66. Branch 2 (18 values): 78, 55, 92, 71, 25, 62, 45, 77, 34, 50, 83, 97, 53, 89, 74, 30, 54, 32. Is the first population stochastically larger? ($\alpha=0.05$, $Z=1.64$)}
+\step{Rank all 38 values together. Ties: 50 three times (rank 10), 73 three times (rank 22).}
+\step{Rank sums: $R_1=418$, $R_2=323$. Check: $741=\frac{38\cdot39}2$.}
+\step{$U=R_1-\frac{n_1(n_1+1)}2=418-210=208$.}
+\step{$\mu=\frac{n_1n_2}2=180$, \quad $\sigma=\sqrt{\frac{n_1n_2(n_1+n_2+1)}{12}}=\sqrt{1170}=34.21$.}
+\step{$Z=\frac{208-180}{34.21}=0.82$.}
+\answer{$0.82<1.64$: not rejected. Branch 1 is not shown to be larger.}
+\end{pyq}

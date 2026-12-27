@@ -1,0 +1,11 @@
+\begin{fullmarks}{The torques in an indicating instrument (5 marks)}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule Torque & What it does & How it is produced\\\midrule
+\textbf{Deflecting} $T_d$ & moves the pointer from zero; proportional to the quantity measured (or its square) & magnetic effect (PMMC, moving iron, dynamometer), induction, heating or electrostatic effect\\
+\textbf{Controlling} $T_c$ & opposes the deflection, so that each value has one position; brings the pointer back to zero & \emph{Spring control:} two hair springs, $T_c=K\theta$. \emph{Gravity control:} a small weight, $T_c=K\sin\theta$\\
+\textbf{Damping} & stops the pointer from swinging about its final position; acts only while the pointer moves & \emph{Air friction} (vane or piston), \emph{eddy currents} (metal former or disc in a magnet), \emph{fluid friction}\\\bottomrule\end{tabularx}\end{center}
+\mk{3}\par
+\textbf{Balance:} the pointer rests where $T_d=T_c$.\mk{0.5}
+\begin{fig}{Response of the pointer after switching on}\begin{tikzpicture}\begin{axis}[width=8.5cm,height=4.3cm,xlabel={time},ylabel={deflection},xmin=0,xmax=10,ymin=0,ymax=1.75,xtick=\empty,ytick={1},yticklabels={final},axis lines=left,legend style={font=\scriptsize,at={(1.02,0.95)},anchor=north west}]
+\addplot[warnc,thick,domain=0:10,samples=120]{1-exp(-0.3*x)*cos(deg(2*x))}; \addlegendentry{underdamped (swings)}\addplot[remc,very thick,domain=0:10,samples=80]{1-(1+1.6*x)*exp(-1.6*x)}; \addlegendentry{critically damped (best)}\addplot[main,thick,dashed,domain=0:10,samples=80]{1-exp(-0.35*x)}; \addlegendentry{overdamped (slow)}
+\end{axis}\end{tikzpicture}\end{fig}\mk{1.5}
+\end{fullmarks}

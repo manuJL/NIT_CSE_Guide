@@ -1,0 +1,272 @@
+\section{Unit 5: Association rules and classification}
+\subsection{Support, confidence, lift}
+\idea{Which things are bought together, and how sure is the rule?}
+\keyf{support(A\Rightarrow B)=\frac{\#(A\cup B)}{N}\qquad confidence=\frac{\#(A\cup B)}{\#A}\qquad lift=\frac{P(A\cup B)}{P(A)\,P(B)}}
+$\#(A\cup B)$ = number of baskets with \emph{all} items of $A$ and $B$. A rule is \textbf{strong} if both limits are reached. Lift $>1$: they help each other; $=1$: independent; $<1$: they avoid each other.
+\begin{wex}{a strong rule that misleads}
+1000 customers: 600 buy tea, 750 coffee, 400 both. Tea $\Rightarrow$ coffee: support 40\%, confidence $400/600=66.7\%$. It looks good, but 75\% buy coffee anyway. Lift $=0.4/(0.6\cdot0.75)=0.89<1$: tea drinkers buy \emph{less} coffee.
+\end{wex}
+\subsection{Apriori}
+\textbf{Apriori property:} if a set is frequent, all its subsets are frequent. So if \{beer\} is rare, no larger set with beer needs to be counted.
+\begin{wex}[steps]{the Apriori algorithm}
+\begin{enumerate}
+\item Count single items; keep the frequent ones: $L_1$.
+\item \textbf{Join:} make candidates $C_{k}$ from pairs in $L_{k-1}$ that differ only in the last item.
+\item \textbf{Prune:} delete a candidate if one of its $(k-1)$-subsets is not in $L_{k-1}$.
+\item Read the database, count, keep the frequent ones: $L_k$. Repeat until nothing is left.
+\item \textbf{Rules:} for each frequent set $S$ and each part $A$: $A\Rightarrow S-A$ if $\#S/\#A\ge$ minimum confidence.
+\end{enumerate}
+\end{wex}
+Weak points: many readings of the database, many candidates. Improvements: hashing, removing useless transactions, partitions, samples.
+
+\subsection{FP-growth}
+\idea{Read the database only twice and store it as a compact tree. No candidates.}
+\begin{enumerate}
+\item Count the items. Order them by falling frequency, drop rare ones.
+\item Insert each transaction in this order; common beginnings share the path, counts go up.
+\item From the rarest item upwards: collect the paths above it (\textbf{conditional pattern base}), build a small tree from them, and read off the frequent sets.
+\end{enumerate}
+\cmp{Point}{Apriori}{FP-growth}{
+Database read & once for each size $k$ & twice\\
+Candidates & many & none\\
+Memory & candidate lists & the tree; it must fit in memory\\
+Direction & level by level & divide and conquer\\}
+
+\subsection{Closed and maximal sets; constraints; correlation}
+\textbf{Closed:} no larger set has the \emph{same} support. \textbf{Maximal:} no larger set is \emph{frequent}. Every maximal set is closed. From the closed sets all supports can be found again; from the maximal ones only the list of frequent sets.\par
+\textbf{Constraint-based mining:} the user limits the search. \emph{Anti-monotone} (sum of prices $\le100$: once broken, always broken; stop early), \emph{monotone} (sum $\ge100$: once true, always true), \emph{succinct} (contains a TV). \textbf{Meta rule}: the form of the rule is given.\par
+\textbf{Kinds of rules:} one or several dimensions (age $\wedge$ income $\Rightarrow$ buys), one or several levels (milk; milk of brand X), yes/no or quantities.
+
+\subsection{Classification: the frame}
+Two steps: \textbf{learn} a model from training data with known classes; \textbf{use} it on new data. Always test on \emph{other} data. \textbf{Prediction} (regression) gives a number.
+\begin{center}\small\begin{tabular}{lcc}\toprule&predicted $+$&predicted $-$\\\midrule real $+$&TP&FN\\real $-$&FP&TN\\\bottomrule\end{tabular}\end{center}
+\keyf{accuracy=\frac{TP+TN}{all}\quad precision=\frac{TP}{TP+FP}\quad recall=\frac{TP}{TP+FN}\quad F_1=\frac{2PR}{P+R}}
+\textbf{k-fold cross-validation:} cut the data into $k$ parts; each part is the test set once. \textbf{Bagging}: many models vote. \textbf{Boosting}: each new model works on the errors of the last.
+
+\subsection{Decision tree induction}
+\idea{Ask first the question that separates the classes best. Repeat in each branch.}
+\keyf{Info(D)=-\sum p_i\log_2p_i\quad Info_A(D)=\sum_j\frac{|D_j|}{|D|}Info(D_j)\quad Gain(A)=Info(D)-Info_A(D)}
+\keyf{SplitInfo_A=-\sum\frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}\qquad GainRatio=\frac{Gain}{SplitInfo}\qquad Gini(D)=1-\sum p_i^2}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3cm}X@{}}\toprule
+\textbf{Measure} & \textbf{Used in} & \textbf{Choose} & \textbf{Weak point}\\\midrule
+Information gain & ID3 & largest & likes attributes with many values (roll number!)\\
+Gain ratio & C4.5 & largest & likes very uneven splits\\
+Gini index & CART (two branches) & smallest after the split & slow with many classes\\\bottomrule
+\end{tabularx}}
+
+\textbf{Numbers as attributes:} sort, try the middle between neighbours as limit. \textbf{Overfitting:} the tree learns noise. \emph{Pre-pruning}: stop early. \emph{Post-pruning}: cut branches later (better, slower).
+\begin{center}\small\begin{tabular}{c|cccccccc}Yes : No&1:1&1:2&1:3&2:3&1:4&3:4&1:5&9:5\\\midrule Info&1&0.918&0.811&0.971&0.722&0.985&0.650&0.940\end{tabular}\end{center}
+
+\subsection{Bayesian classification}
+\keyf{P(C|x)\propto P(C)\prod_iP(x_i|C)}
+Choose the class with the largest product. \textbf{``Naive''}: it assumes that the attributes do not depend on each other inside a class. If one count is 0, the whole product is 0; \textbf{Laplace correction}: add 1 to each count. \textbf{Bayesian networks} drop the naive assumption: a graph shows which attribute depends on which.
+
+\subsection{Rule-based and associative classification}
+\textbf{Rules:} IF age = young AND job = no THEN class = no. \emph{Coverage} = share of rows where the IF part is true; \emph{accuracy} = share of these with the right class. Rules come from a tree (one rule for each leaf) or directly by \textbf{sequential covering}: learn one rule, remove its rows, repeat. If several rules fit: take the most specific, or the first in the list.\par
+\textbf{Associative classification (CBA, CMAR):} find association rules whose right side is a class; sort them by confidence, then support; the first that fits decides.
+
+\subsection{Back propagation}
+\cfig{\begin{tikzpicture}[font=\footnotesize,n/.style={circle,draw,thick,fill=cblight,minimum size=6mm,inner sep=0}]
+\foreach\i in{1,2,3}\node[n](x\i)at(0,2-\i*0.9+0.45){$x_\i$};\foreach\i in{1,2}\node[n](h\i)at(3,2-\i*0.95){};\node[n](o)at(6,0.6){$o$};
+\foreach\i in{1,2,3}\foreach\j in{1,2}\draw[->](x\i)--(h\j);\foreach\j in{1,2}\draw[->](h\j)--(o);
+\draw[->,very thick,trapred](5.8,-0.7)--(0.2,-0.7)node[midway,below]{2. error backwards, change the weights};\draw[->,very thick,cbblue](0.2,2)--(5.8,2)node[midway,above]{1. signal forwards};
+\end{tikzpicture}}{Network with one hidden layer}
+Output of a unit: $o=\dfrac1{1+e^{-net}}$, $net=\sum w_ix_i+\theta$. Error of an output unit: $Err=o(1-o)(t-o)$; of a hidden unit: $Err_j=o_j(1-o_j)\sum_kErr_kw_{jk}$. Change: $\Delta w_{ij}=l\cdot Err_j\cdot o_i$, with learning rate $l$.
+\begin{wex}{one step of one unit}
+$x=1$, $w=0.5$, $\theta=0$, target $t=1$, $l=0.5$. $o=1/(1+e^{-0.5})=0.622$. $Err=0.622\cdot0.378\cdot0.378=0.0887$. New $w=0.5+0.5\cdot0.0887\cdot1=0.544$; $\theta=0.044$.
+\end{wex}
+Good: handles noise, all kinds of functions. Bad: slow training, hard to explain.
+
+\subsection{Support vector machines}
+\idea{Of all lines that separate two classes, take the one with the widest free street.}
+\cfig{\begin{tikzpicture}[font=\footnotesize,scale=0.85]
+\draw[->](-0.5,0)--(4.4,0)node[right]{$x_1$};\draw[->](0,-0.5)--(0,3.6)node[above]{$x_2$};
+\draw[very thick,cbblue](-0.4,2.4)--(2.4,-0.4);\draw[dashed](0.7,3.3)--(4.2,-0.2);\draw[dashed](-0.5,0.5)--(0.5,-0.5);
+\foreach\p in{(2,2),(3,2.6),(3.5,1.6)}\fill[trapred]\p circle(3pt);\foreach\p in{(0,0),(-0.4,-0.4)}\fill[ansgreen]\p circle(3pt);
+\draw[<->](0.05,0.05)--(1.95,1.95)node[midway,right=2pt]{margin 2.83};
+\end{tikzpicture}}{Support vectors $(2,2)$ and $(0,0)$; the line is $x_1+x_2=2$}
+Line: $w\cdot x+b=0$; the edges are $w\cdot x+b=\pm1$; margin $=2/\lVert w\rVert$. Maximise it, so minimise $\frac12\lVert w\rVert^2$ with $y_i(w\cdot x_i+b)\ge1$. In the figure $w=(0.5,0.5)$, $b=-1$: margin $2/0.707=2.83$.\par
+\textbf{Slack variables} $\xi_i$ allow some errors (price $C$). \textbf{Kernel}: works in a higher space without calculating it (polynomial, RBF), so curved borders are possible.
+
+\subsection{Lazy learners and prediction}
+\textbf{k-nearest neighbour:} stores all data and waits. For a new point take the $k$ nearest ones; the majority wins. Normalise first; choose $k$ odd and by test. Fast to train, slow to use. \textbf{Case-based reasoning}: finds similar solved cases.\par
+\textbf{Linear regression:} $y=a+bx$ with $b=\dfrac{\sum(x-\bar x)(y-\bar y)}{\sum(x-\bar x)^2}$, $a=\bar y-b\bar x$.
+\begin{wex}{regression}
+$x$: 1, 2, 3, 4; $y$: 2, 3, 5, 6. $\bar x=2.5$, $\bar y=4$. $b=7/5=1.4$, $a=4-3.5=0.5$. For $x=5$: $y=7.5$.
+\end{wex}
+\cmp{Point}{Linear regression}{Logistic regression}{
+Output & a number & a probability 0 to 1, then a class\\
+Function & line & $1/(1+e^{-(a+bx)})$\\
+Fitted by & least squares & maximum likelihood\\
+Example & price of a house from its size & loan paid back or not from income\\}
+\traps{Confidence of $A\Rightarrow B$ = that of $B\Rightarrow A$ & divide by the count of the \emph{left} side\\
+Counting an item twice in one basket & once only\\
+Largest Gini & take the \emph{smallest} Gini after the split\\
+High accuracy = good model & with 95\% ``no'' a model that always says no has 95\%\\}
+
+\solved{5}
+\begin{pyq}{Apriori with six transactions}{NIT Hamirpur, CS-421 End-sem May 2023, Q2}{10 marks}\label{q:ap}
+\question{T1: I1, I2, I3. T2: I2, I3, I4. T3: I4, I5. T4: I1, I2, I4. T5: I1, I2, I3, I5. T6: I1, I2, I3, I4. Minimum support 50\%, minimum confidence 60\%. Find all frequent item sets with Apriori.}
+\step{Minimum count: $0.5\cdot6=3$.}
+\step{$C_1$: I1 4, I2 5, I3 4, I4 4, I5 2. I5 leaves. $L_1$ = \{I1\}, \{I2\}, \{I3\}, \{I4\}.}
+\step{$C_2$: I1I2 4, I1I3 3, I1I4 2, I2I3 4, I2I4 3, I3I4 2. $L_2$ = I1I2, I1I3, I2I3, I2I4.}
+\step{$C_3$: join gives I1I2I3 and I2I3I4. I2I3I4 is pruned, because I3I4 is not frequent. I1I2I3: T1, T5, T6 = 3. $L_3$ = \{I1I2I3\}.}
+\step{Rules from \{I1, I2, I3\} (count 3):}
+\begin{center}\small\begin{tabular}{lcc@{\qquad}lcc}Rule&&Confidence&Rule&&Confidence\\\midrule I1,I3 $\Rightarrow$ I2&3/3&100\%&I1 $\Rightarrow$ I2,I3&3/4&75\%\\I1,I2 $\Rightarrow$ I3&3/4&75\%&I3 $\Rightarrow$ I1,I2&3/4&75\%\\I2,I3 $\Rightarrow$ I1&3/4&75\%&I2 $\Rightarrow$ I1,I3&3/5&60\%\end{tabular}\end{center}
+\answer{Frequent: 4 single items, 4 pairs, and \{I1, I2, I3\}. All six rules reach 60\%. From pairs: I1 $\Rightarrow$ I2 and I3 $\Rightarrow$ I2 have 100\%.}
+\end{pyq}
+
+\begin{pyq}{Apriori on a grocery store}{NIT Hamirpur, CS-432 Data Analytics, End-sem Dec 2022, Q2(a)}{8 marks}
+\question{T1: H,B,K. T2: H,B. T3: H,C,P. T4: P,C. T5: P,K. T6: H,C,P. Support 33.33\%, confidence 60\%. Show candidates and frequent sets for each scan, all rules, and the strong ones sorted by confidence.}
+\step{Minimum count $0.3333\cdot6=2$.}
+\step{Scan 1: H 4, B 2, K 2, C 3, P 4. All are frequent.}
+\step{Scan 2: ten pairs. HB 2, HC 2, HP 2, CP 3 are frequent. HK 1, BK 1, KP 1, BC 0, BP 0, KC 0 are not.}
+\step{Scan 3: the join of HC and HP gives HCP (CP is frequent, so it stays); HBC and HBP are pruned. HCP 2: frequent.}
+\step{Rules, sorted:}
+\begin{center}\small\begin{tabular}{lcc@{\qquad}lcc}Rule&&Confidence&Rule&&Confidence\\\midrule B $\Rightarrow$ H&2/2&100\%&C $\Rightarrow$ H&2/3&66.7\%\\C $\Rightarrow$ P&3/3&100\%&C $\Rightarrow$ H,P&2/3&66.7\%\\H,C $\Rightarrow$ P&2/2&100\%&C,P $\Rightarrow$ H&2/3&66.7\%\\H,P $\Rightarrow$ C&2/2&100\%&H $\Rightarrow$ B, C, P or C,P&2/4&50\%: not strong\\P $\Rightarrow$ C&3/4&75\%&P $\Rightarrow$ H; P $\Rightarrow$ H,C&2/4&50\%: not strong\end{tabular}\end{center}
+\answer{Final frequent sets: H, B, K, C, P, HB, HC, HP, CP, HCP. Eight strong rules.}
+\end{pyq}
+
+\begin{pyq}{The same item several times in a basket}{NIT Hamirpur, CSD-421 End-sem May 2018, Q4}{5 marks}
+\question{Usual algorithms count only distinct items. Four cakes and three jugs of milk in one basket can be important. How can frequent item sets be mined with quantities? Propose a change, for example to Apriori.}
+\step{Write each entry as (item, quantity). A set such as \{(cake, 2), (milk, 3)\} is \emph{supported} by a basket that has \emph{at least} these quantities.}
+\step{Scan 1: for each item find the largest quantity $m$ for which (item, $m$) is still frequent. If (cake, 4) is frequent, so are (cake, 3), (cake, 2), (cake, 1): the Apriori property holds here too.}
+\step{Join and prune as usual, but a set contains each item once, with one quantity; replacing a quantity by a smaller one must also give a frequent set.}
+\step{Example (our own): baskets \{4 cake, 1 milk\}, \{2 cake, 3 milk\}, \{2 cake, 1 milk\}, minimum count 2. (cake, 2) 3, (cake, 3) 1, (milk, 1) 3, (milk, 2) 1. Result: \{(cake, 2), (milk, 1)\} with count 3.}
+\step{FP-growth: use nodes ``cake:2'' as own items. To keep the number small, group quantities (1, 2--3, 4 and more).}
+\end{pyq}
+
+\begin{pyq}{FP-tree}{NIT Hamirpur, CSD-421 End-sem May 2022, Q3; the same data in CS-719 (M.Tech) Dec 2020, Q3}{10 and 8 marks}\label{q:fp}
+\question{T1: E,K,M,N,O,Y. T2: D,E,K,N,O,Y. T3: A,E,K,M. T4: C,K,M,U,Y. T5: C,E,I,K,O,O. Minimum support 60\%, minimum confidence 80\%. Build the FP-tree and find the strong association rules.}
+\step{Minimum count $0.6\cdot5=3$. Counts: K 5, E 4, M 3, O 3 (T5 counts once), Y 3. The others are rare.}
+\step{Ordered: T1 K,E,M,O,Y. T2 K,E,O,Y. T3 K,E,M. T4 K,M,Y. T5 K,E,O.}
+\cfig{\begin{tikzpicture}[font=\footnotesize,n/.style={draw,thick,rounded corners=2pt,fill=cblight,inner sep=3pt},level distance=9mm,sibling distance=30mm,edge from parent/.style={draw,thick}]
+\node[n]{root}child{node[n]{K:5}child{node[n]{E:4}child{node[n]{M:2}child{node[n]{O:1}child{node[n]{Y:1}}}}child{node[n]{O:2}child{node[n]{Y:1}}}}child{node[n]{M:1}child{node[n]{Y:1}}}};
+\end{tikzpicture}}{FP-tree}
+\begin{center}\small\begin{tabular}{llll}\toprule Item&Conditional pattern base&Conditional tree&Frequent sets\\\midrule Y&KEMO:1, KEO:1, KM:1&K:3&KY 3\\O&KEM:1, KE:2&K:3, E:3&KO 3, EO 3, KEO 3\\M&KE:2, K:1&K:3&KM 3\\E&K:4&K:4&KE 4\\\bottomrule\end{tabular}\end{center}
+\step{Rules with confidence of at least 80\%:}
+E $\Rightarrow$ K 4/4, K $\Rightarrow$ E 4/5 = 80\%, M $\Rightarrow$ K, Y $\Rightarrow$ K, O $\Rightarrow$ K, O $\Rightarrow$ E, O $\Rightarrow$ E,K, E,O $\Rightarrow$ K, K,O $\Rightarrow$ E (each 3/3 = 100\%).
+\step{The M.Tech paper wants the form item1 $\wedge$ item2 $\Rightarrow$ item3: E,O $\Rightarrow$ K and K,O $\Rightarrow$ E, each with support 60\%, confidence 100\%. (E,K $\Rightarrow$ O has only 3/4 = 75\%.)}
+\step{Efficiency: Apriori reads the database three times here and tests ten pairs; FP-growth reads it twice and has no candidates.}
+\end{pyq}
+
+\begin{pyq}{Closed and maximal sets}{NIT Hamirpur, CSD-421 End-sem May 2018, Q3 and Q6}{14 and 4 marks}
+\question{t1: A,B,C,D. t2: A,B,C,F. t3: A,C,F. t4: B,C,D. Minimum support 2. (a) Trace Apriori. (b) List all maximal and closed patterns. (c) A rule with the highest confidence. (d) F and D are class labels, A, B, C binary attributes: decision tree and information gain of the root.}
+\step{(a) $L_1$: A 3, B 3, C 4, D 2, F 2. $L_2$: AB 2, AC 3, AF 2, BC 3, BD 2, CD 2, CF 2 (AD, BF, DF are rare). $L_3$: ABC 2, ACF 2, BCD 2.}
+\step{(b) Maximal: ABC, ACF, BCD. Closed: C (4), AC (3), BC (3), ABC, ACF, BCD (2). For example A (3) is not closed, because AC also has 3.}
+\step{(c) For example A $\Rightarrow$ C: 3/3 = 100\%.}
+\step{(d) t1 D, t2 F, t3 F, t4 D: $Info=1$. Split on A: A = 1 has \{D, F, F\}, Info 0.918; A = 0 has \{D\}, Info 0. $Gain=1-\frac34\cdot0.918=0.311$. B gives the same, C gives 0.}
+Tree: A = 0 $\to$ D. A = 1: B = 0 $\to$ F; B = 1 $\to$ one D and one F, no decision possible.
+\step{Q6, use: the closed sets hold the full information in a shorter list; algorithms such as CLOSET stop early. The maximal ones are the shortest list but lose the supports.}
+\end{pyq}
+
+\begin{pyq}{Questions about a basket}{NIT Hamirpur, CSD-421 End-sem May 2022 (dual degree), Q1}{10 marks}
+\question{T1: Milk, Beer, Diapers. T2: Bread, Butter, Milk. T3: Milk, Diapers, Cookies. T4: Bread, Butter, Cookies. T5: Beer, Cookies, Diapers. T6: Milk, Diapers, Bread, Butter. T7: Bread, Butter, Diapers. T8: Beer, Diapers. T9: Milk, Diapers, Bread, Butter. T10: Beer, Cookies. (A) Maximum number of rules? (B) Maximum size of frequent sets (support $>0$)? (C) Expression for the number of sets of size 3? (D) A pair with equal confidence both ways? (E) The set of size $\ge2$ with the largest support?}
+\step{(A) $d=6$ items. $R=3^d-2^{d+1}+1=729-128+1=602$. (Each item is left, right or absent; remove the cases with an empty side.)}
+\step{(B) 4, the longest transaction.}
+\step{(C) $\binom63=20$.}
+\step{(D) The two items need equal counts: Bread and Butter (5 and 5, always together, 100\%). Beer and Cookies (4 and 4) also.}
+\step{(E) \{Bread, Butter\}: 5 of 10. (Milk and Diapers: 4.)}
+(The paper prints ``Bear'' in T1; we read it as Beer.)
+\end{pyq}
+
+\begin{pyq}{ID3 on the weather table}{NIT Hamirpur, CS-421 End-sem May 2023, Q3; CS-432 End-sem Dec 2023, Q3(a) (the same table)}{10 marks}\label{q:id3}
+\question{Build a decision tree with ID3: will the game be played?}
+\begin{center}\footnotesize\begin{tabular}{rllllc@{\qquad}rllllc}\toprule Day&Weather&Temp.&Hum.&Wind&Play&Day&Weather&Temp.&Hum.&Wind&Play\\\midrule1&Sunny&Hot&High&Weak&No&6&Rainy&Cool&Normal&Strong&No\\2&Cloudy&Hot&High&Weak&Yes&7&Rainy&Mild&High&Weak&Yes\\3&Sunny&Mild&Normal&Strong&Yes&8&Sunny&Hot&High&Strong&No\\4&Cloudy&Mild&High&Strong&Yes&9&Cloudy&Hot&Normal&Weak&Yes\\5&Rainy&Mild&High&Strong&No&10&Rainy&Mild&High&Strong&No\\\bottomrule\end{tabular}\end{center}
+\step{5 Yes, 5 No: $Info(D)=1$.}
+\step{Weather: Sunny 1:2 (0.918), Cloudy 3:0 (0), Rainy 1:3 (0.811). $Info=0.3\cdot0.918+0.4\cdot0.811=0.600$. Gain \textbf{0.400}.}
+\step{Temperature: Hot 2:2 (1), Mild 3:2 (0.971), Cool 0:1 (0). $0.4+0.485=0.885$. Gain 0.115.}
+\step{Humidity: High 3:4 (0.985), Normal 2:1 (0.918). $0.690+0.275=0.965$. Gain 0.035.}
+\step{Wind: Weak 3:1 (0.811), Strong 2:4 (0.918). $0.325+0.551=0.875$. Gain 0.125.}
+\step{Root = Weather. Cloudy: always Yes.}
+\step{Rainy (days 5, 6, 7, 10; Info 0.811): Wind separates completely (Weak: day 7 Yes; Strong: No). Gain 0.811, the largest.}
+\step{Sunny (days 1, 3, 8; Info 0.918): Temperature and Humidity both separate completely (gain 0.918 each). We take Humidity.}
+\cfig{\begin{tikzpicture}[font=\footnotesize,n/.style={draw,thick,ellipse,fill=cblight,inner sep=2pt},l/.style={draw,thick,fill=ansgreen!15,inner sep=3pt},level distance=12mm,level 1/.style={sibling distance=42mm},level 2/.style={sibling distance=20mm},edge from parent/.style={draw,thick,->}]
+\node[n]{Weather}child{node[n]{Humidity}child{node[l]{No}edge from parent node[left]{High}}child{node[l]{Yes}edge from parent node[right]{Normal}}edge from parent node[left]{Sunny\ }}child{node[l]{Yes}edge from parent node[right]{Cloudy}}child{node[n]{Wind}child{node[l]{Yes}edge from parent node[left]{Weak}}child{node[l]{No}edge from parent node[right]{Strong}}edge from parent node[right]{\ Rainy}};
+\end{tikzpicture}}{The finished tree; all 10 days are classified correctly}
+\end{pyq}
+
+\begin{pyq}{ID3 with rows that contradict each other}{NIT Hamirpur, CS-432 Data Analytics, End-sem Dec 2022, Q4(a)}{8 marks}
+\question{14 patients with fever, breathing issues, cough; class infected. Rows (F, B, C: class): YYY:Y, NNN:N, YNY:N, YYN:Y, YYY:Y, YYN:Y, NNY:N, YYN:Y, YNY:N, NYY:N, NYY:Y, YNY:Y, NNY:N, NYY:Y. Build the ID3 tree.}
+\step{8 Yes, 6 No: $Info=0.985$.}
+\step{Fever: Y 6:2 (0.811), N 2:4 (0.918). $0.857$. Gain 0.128.}
+\step{Breathing: Y 7:1 (0.544), N 1:5 (0.650). $0.589$. Gain \textbf{0.396}.}
+\step{Cough: Y 5:5 (1), N 3:1 (0.811). $0.946$. Gain 0.039.}
+\step{Root = breathing issues. Next in both branches: fever (gains 0.199 and 0.191, larger than cough with 0.092 and 0.048).}
+\step{Breathing Y, fever Y: 5 Yes. Breathing Y, fever N: 2 Yes, 1 No, all with cough Y: no attribute can separate them, so the \emph{majority} decides: Yes.}
+\step{Breathing N, fever N: 3 No. Breathing N, fever Y: 1 Yes, 2 No, all with cough Y: majority No.}
+\answer{Because both leaves say the same, the tree shrinks to one question: breathing issues yes $\to$ infected, no $\to$ not infected. 12 of 14 rows are right.}
+\end{pyq}
+
+\begin{pyq}{Information gain and gain ratio on the golf data}{NIT Patna, CS6403 End-sem 2022, Q2}{4 and 8 marks}
+\question{Explain the gain ratio. Find the information of Outlook, Temperature, Humidity and Wind for the root (14 days, 9 yes, 5 no).}
+Yes : No. Outlook: sunny 2:3, overcast 4:0, rainy 3:2. Temperature: hot 2:2, mild 4:2, cool 3:1. Humidity: high 3:4, normal 6:1. Wind: false 6:2, true 3:3.
+\begin{center}\small\begin{tabular}{lcccc}\toprule&$Info_A$&Gain&SplitInfo&Gain ratio\\\midrule
+Outlook&0.694&0.247&1.577&0.156\\Temperature&0.911&0.029&1.557&0.019\\Humidity&0.788&0.152&1.000&0.152\\Wind&0.892&0.048&0.985&0.049\\\bottomrule\end{tabular}\end{center}
+\answer{Outlook is the root by gain and by gain ratio. (The scan of the table was read by text recognition; the counts are those of the well-known golf data.)}
+\end{pyq}
+
+\begin{pyq}{Loan approval}{NIT Hamirpur, CSD-421 End-sem May 2022, Q4}{10 marks}
+\question{15 persons with Age, Job, Owns house, Credit rating. Yes for 9 (rows 3, 4, 8 to 14), No for 6. Construct a decision tree.}
+The table in short (Yes : No): Age: young 2:3, middle 3:2, old 4:1. Job: true 5:0, false 4:6. House: true 6:0, false 3:6. Credit: fair 1:4, good 4:2, excellent 4:0.
+\step{$Info(D)=-0.6\log_20.6-0.4\log_20.4=0.971$.}
+\step{Age: $\frac5{15}(0.971+0.971+0.722)=0.888$. Gain 0.083.}
+\step{Job: $\frac{10}{15}\cdot0.971=0.647$. Gain 0.324.}
+\step{House: $\frac9{15}\cdot0.918=0.551$. Gain \textbf{0.420}.}
+\step{Credit: $\frac5{15}\cdot0.722+\frac6{15}\cdot0.918=0.608$. Gain 0.363.}
+\step{Root = House. True $\to$ Yes (6). False: 9 rows, Info 0.918. Job separates them completely: true $\to$ Yes (rows 3, 13, 14), false $\to$ No (6 rows).}
+\answer{Owns a house? Yes $\to$ loan. No: has a job? Yes $\to$ loan, no $\to$ no loan. Age and credit rating are not needed.}
+\end{pyq}
+
+\begin{pyq}{Gini index with numbers}{NIT Hamirpur, CSD-421 End-sem May 2018, Q1}{7 marks}\label{q:gini}
+\question{Use the Gini index for the 14 golf days: outlook, temperature, humidity (numbers), windy; class play. Data (outlook, temp., hum., windy, play): s 85 85 f no; s 80 90 t no; o 83 86 f yes; r 70 96 f yes; r 68 80 f yes; r 65 70 t no; o 64 65 t yes; s 72 95 f no; s 69 70 f yes; r 75 80 f yes; s 75 70 t yes; o 72 90 t yes; o 81 75 f yes; r 71 91 t no.}
+\step{9 yes, 5 no: $Gini=1-(9/14)^2-(5/14)^2=0.459$.}
+\step{Outlook: s 2:3 (0.48), o 4:0 (0), r 3:2 (0.48). $\frac{10}{14}\cdot0.48=\mathbf{0.343}$.}
+\step{Windy: false 6:2 (0.375), true 3:3 (0.5): 0.429.}
+\step{Humidity: best limit 82.5: $\le$ 6:1 (0.245), $>$ 3:4 (0.490): 0.367. Temperature: best limit 84: 0.396.}
+\step{Root = outlook (the smallest value).}
+\step{Sunny: humidity limit 77.5 (values 70, 70 yes; 85, 90, 95 no): Gini 0. Rainy: windy false 3 yes, true 2 no: Gini 0.}
+\answer{overcast $\to$ yes. sunny: humidity $\le77.5$ $\to$ yes, else no. rainy: windy $\to$ no, else yes. (Pure CART makes only two branches: first overcast against the rest, 0.357; also the smallest of all.)}
+\end{pyq}
+
+\begin{pyq}{Gini with three classes}{NIT Hamirpur, CS-719 (M.Tech) Dec 2020, Q6}{8 marks}
+\question{X Y Z Class: TTT I; FFF II; TTF III; TFT I; FTF III; FFF II; FFT I; TFF II; FTF III; TTF III. Gain in the Gini index for X, Y, Z? Which is the root? Build the tree.}
+\step{Classes I 3, II 3, III 4: $Gini=1-0.09-0.09-0.16=0.66$.}
+\step{X: T (2,1,2) 0.64; F (1,2,2) 0.64. After: 0.64, gain 0.02.}
+\step{Y: T (1,0,4) 0.32; F (2,3,0) 0.48. After: 0.40, gain 0.26.}
+\step{Z: T (3,0,0) 0; F (0,3,4) 0.490. After: 0.343, gain \textbf{0.317}.}
+\answer{Root Z. Z = T $\to$ I. Z = F: Y = T $\to$ III, Y = F $\to$ II. No errors.}
+\end{pyq}
+
+\begin{pyq}{A rare class: accuracy is not enough}{NIT Hamirpur, CSD-421 End-sem May 2022 (dual degree), Q3}{10 marks}
+\question{Rows (X, Y): number of $+$ / $-$. Y = 0: X = 0: 0/100, X = 1: 0/0, X = 2: 0/100. Y = 1: 10/100, 10/0, 10/100. Y = 2: 0/100, 0/0, 0/100. (A) Build a tree. Does it capture ``$+$ is Y = 1'' and ``$-$ is X = 0 or 2''? (B) Accuracy, precision, recall, $F_1$ for $+$. (C) New tree with cost 1 for calling a $-$ row $+$, and (number of $-$)/(number of $+$) for calling a $+$ row $-$. (D) The measures again.}
+\step{(A) 30 $+$, 600 $-$: $Gini=0.0907$. Split on X: 0 and 2 have 10:300, 1 has 10:0. After: 0.0614. Split on Y: after 0.0828. So X is the root.}
+X = 1 $\to+$. X = 0 or 2 $\to-$ (even below Y = 1 there are 10 against 100). The tree captures $-$, but not $+$.
+\step{(B) $TP=10$, $FN=20$, $FP=0$, $TN=600$. Accuracy $610/630=96.8\%$, precision 100\%, recall $33.3\%$, $F_1=0.5$.}
+\step{(C) Cost of missing a $+$: $600/30=20$. Leaf X = 0, Y = 1: calling it $-$ costs $10\cdot20=200$; calling it $+$ costs $100\cdot1$. So $+$. The new tree says $+$ if Y = 1 (and for X = 1). It captures $+$.}
+\step{(D) $TP=30$, $FN=0$, $FP=200$, $TN=400$. Accuracy $430/630=68.3\%$, precision $30/230=13.0\%$, recall 100\%, $F_1=0.23$.}
+(The paper writes the cost as $C(i,j)$ without saying which index is the real class. We use the only reading that makes sense for a rare class.)
+\end{pyq}
+
+\begin{pyq}{Naive Bayes: apples and tennis}{NIT Hamirpur, CSD-421 End-sem May 2022, Q5; NIT Trichy, CSPE14 2021 (even), Q3}{8 and 10 marks}\label{q:nb}
+\question{(i) Ten apples (size, colour, shape: good?): 1 S,Green,Irr: No; 2 L,Red,Irr: Yes; 3 L,Red,Circle: Yes; 4 L,Green,Circle: No; 5 L,Green,Irr: No; 6 S,Red,Circle: Yes; 7 L,Green,Irr: No; 8 S,Red,Irr: No; 9 S,Green,Circle: No; 10 L,Red,Circle: Yes. For x = (Small, Red, Circle) find $P(No|x)$. (ii) The usual 14 tennis days; predict Rain, Mild, Normal, Strong.}
+\step{(i) No: 6 of 10. $P(S|No)=3/6$, $P(Red|No)=1/6$, $P(Circle|No)=2/6$. Product $0.6\cdot\frac36\cdot\frac16\cdot\frac26=0.0167$.}
+\step{Yes: 4 of 10. $P(S|Yes)=1/4$, $P(Red|Yes)=4/4$, $P(Circle|Yes)=3/4$. Product $0.4\cdot\frac14\cdot1\cdot\frac34=0.075$.}
+\step{$P(No|x)=0.0167/(0.0167+0.075)=0.18$. The apple is good.}
+\step{(ii) Yes: $\frac9{14}\cdot\frac39\cdot\frac49\cdot\frac69\cdot\frac39=0.0212$. No: $\frac5{14}\cdot\frac25\cdot\frac25\cdot\frac15\cdot\frac35=0.0069$.}
+\answer{(i) $P(No|x)=2/11=0.18$. (ii) Play = Yes, with $0.0212/0.0281=75.5\%$.}
+\end{pyq}
+
+\begin{pyq}{Short theory on classification and rules}{NIT Hamirpur, CS-421 May 2023, Q6; CSD-421 May 2018, Q2; CSD-421 May 2022, Q1 (parts), Q2}{5, 3, 10 $\times$ 1 and 4 marks}
+\question{(a) Why is naive Bayes ``naive''? Main ideas. (b) Advantages and disadvantages of decision trees. (c) How to reduce the number of rules? (d) One-mark parts.}
+\step{(a) It assumes independent attributes inside each class. This is seldom true, but it makes counting easy: only $P(x_i|C)$ are needed, and the result is often good. Write the formula, the choice of the largest product, and the Laplace correction.}
+\step{(b) Good: easy to read, no scaling, numbers and categories, fast. Bad: overfitting, small changes give another tree, borders only parallel to the axes, step-by-step choice is not always the best tree.}
+\step{(c) Higher limits; closed or maximal sets; lift and $\chi^2$; meta rules and constraints; remove rules that follow from more general ones; group similar rules.}
+\step{(d) Visualisation shows the knowledge to the user. A text with several classes at once: multi-label classification. Regression analysis is the statistical method used most for prediction. Tight coupling joins mining with the database. Fuzzy truth values lie from 0 to 1, classical ones are 0 or 1. The closed-set statement is true. No candidates: FP-growth. SVM errors: slack variables. Impurity: entropy or Gini.}
+\end{pyq}
+
+\subsection{Check your answers with a program}
+The program below counts item sets and gains for any table. It uses only standard Python. It prints the numbers of \ref{q:ap} and \ref{q:id3}.
+\pyfile[Apriori and information gain]{prog/mining.py}
+\outfile{prog/mining.txt}

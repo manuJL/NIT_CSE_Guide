@@ -1,0 +1,27 @@
+\begin{sq}{9}{Equation of continuity}
+\qtext{State and prove the equation of continuity (conservation of charge) and give its physical meaning. Show how it leads to displacement current.}
+\asked{You must derive the equation of continuity, $\nabla\cdot\vec J+\partial\rho/\partial t=0$, explain what it means, and show how it leads to displacement current.}
+\method{Outflow of current $=$ decrease of charge inside; then divergence theorem.}
+\plain{Charge is like water. If water leaves a tank through its walls, the level inside must fall by exactly that amount. The equation of continuity says the same for charge at every point.}
+\step{\textbf{Statement in words.} The current leaving a closed surface equals the rate at which the charge inside goes down:
+\[\oint\vec J\cdot d\vec A=-\frac{dQ}{dt}.\]
+Here $\vec J$ is the current per square metre. The minus sign says that outflow makes $Q$ smaller. \mk{1}}
+\step{\textbf{Write $Q$ as a volume sum}, $Q=\int\rho\,dV$. The surface does not move, so the time derivative acts only on $\rho$:
+\[\oint\vec J\cdot d\vec A=-\int\pd{\rho}{t}\,dV.\]}
+\step{\textbf{Use the divergence theorem} to turn the left side into a volume sum too:
+\[\int(\nabla\cdot\vec J)\,dV=-\int\pd{\rho}{t}\,dV.\]
+This is true for every volume, so the quantities inside must be equal at every point:
+\[\nabla\cdot\vec J=-\pd{\rho}{t}\qquad\Rightarrow\qquad\nabla\cdot\vec J+\pd{\rho}{t}=0.\] \mk{2}}
+\step{\textbf{Second way, from Maxwell's equations} (use this if the question says so). Start with the Ampère--Maxwell law and take the divergence of both sides:
+\[\nabla\cdot(\nabla\times\vec H)=\nabla\cdot\vec J+\nabla\cdot\pd{\vec D}{t}.\]
+The divergence of a curl is always zero, so the left side is 0. On the right, change the order of the space and time derivatives:
+\[0=\nabla\cdot\vec J+\pd{}{t}(\nabla\cdot\vec D).\]
+Gauss's law says $\nabla\cdot\vec D=\rho$, so
+\[0=\nabla\cdot\vec J+\pd{\rho}{t}.\] \mk{1}}
+\step{\textbf{Meaning.} Charge is conserved at every point: charge can leave a region only by crossing its boundary as a current. For a steady current nothing builds up, so $\nabla\cdot\vec J=0$.}
+\step{\textbf{Link with displacement current.} The old Ampère law $\nabla\times\vec H=\vec J$ gives $\nabla\cdot\vec J=0$ \emph{always}, even while charge is building up. That contradicts the equation of continuity, so Maxwell added the term $\partial\vec D/\partial t$ (S10). \mk{1}}
+\ans{$\nabla\cdot\vec J+\dfrac{\partial\rho}{\partial t}=0$ (integral form $\oint\vec J\cdot d\vec A=-dQ/dt$): charge is conserved.}
+\begin{traps}
+Sign: $\nabla\cdot\vec J=+\partial\rho/\partial t$ & outflow makes the charge inside decrease
+\end{traps}
+\end{sq}

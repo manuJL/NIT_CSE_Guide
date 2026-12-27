@@ -1,0 +1,12 @@
+\begin{qbox}{Supernode with an independent source}{Mid (undated) Q1, 6 marks}
+\asked{Find the three node voltages.}
+\begin{cir}\draw (0,0) to[is=8 A] (0,2.5)--(2,2.5) to[R,l=$40\,\Omega$] (5,2.5) to[vs=24 V] (8,2.5)--(10.2,2.5); \draw (2,2.5) to[R,l=$8\,\Omega$] (2,0); \draw (5,2.5) to[R,l=$16\,\Omega$] (5,0); \draw (8,2.5) to[R,l=$16\,\Omega$] (8,0); \draw (10.2,0) to[isr=4 A] (10.2,2.5); \draw (0,0)--(10.2,0); \gnd{3.5,0} \nd{2,2.5}{above}{1} \nd{5,2.5}{above}{2} \nd{8,2.5}{above}{3}\end{cir}
+\step{Source equation: $V_3=V_2+24$.\mk{1}}
+\step{Node 1: $\dfrac{V_1}{8}+\dfrac{V_1-V_2}{40}=8$, so $6V_1-V_2=320$.\mk{1.5}}
+\step{Supernode 2--3:
+\begin{align*}\frac{V_1-V_2}{40}+4&=\frac{V_2}{16}+\frac{V_2+24}{16}\\2V_1-12V_2&=-200 .\end{align*}\mkd{2}}
+\step{From node 1, $V_2=6V_1-320$. Then $2V_1-72V_1+3840=-200$, so $V_1=57.71$ V.\mk{0.5}}
+\step{$V_2=26.29$ V and $V_3=50.29$ V.\mk{1}}
+\ans{$V_1=57.71$ V, $V_2=26.29$ V, $V_3=50.29$ V.}
+\traps{Writing separate KCL at nodes 2 and 3 & the current in the 24 V source is unknown; use a supernode}
+\end{qbox}

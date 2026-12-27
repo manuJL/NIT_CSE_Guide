@@ -1,0 +1,170 @@
+\clearpage
+\section{Unit 5: Visible surfaces, light and shading}
+\idea{Two questions for each pixel: \textbf{Which surface is in front?} and \textbf{How bright is it?}}
+\textbf{Visual realism} means that a picture looks like a photo. It needs: perspective, hidden parts removed, light and shading, shadows, texture, transparency, and no staircase edges.
+
+\subsection{Object space and image space}
+\cmp{Point}{Object-space methods}{Image-space methods}{Compare & objects or surfaces with each other & depths at each pixel\\Work & for $n$ objects about $n^2$ comparisons & about $n\cdot N$ for $N$ pixels\\Accuracy & exact, does not depend on the screen & as good as the resolution\\Enlarging the picture & no new calculation of visibility & must be done again\\Examples & back-face removal (and hidden-line methods) & depth buffer, scan line, area subdivision\\}
+The \textbf{painter's algorithm} is a mixture: it sorts in object space and paints in image space.
+
+\textbf{Coherence} saves work, because neighbouring things are similar. \emph{Scan-line coherence}: the next row looks almost like this row. \emph{Area coherence}: a small area often shows only one surface. \emph{Depth coherence}: along a plane the depth changes by a constant amount.
+
+\subsection{Back-face removal}
+For a closed solid object, faces whose outside points away from the viewer cannot be seen.
+\keyf{\vec V\cdot\vec N\ \ge0\ \Rightarrow\ \text{back face, remove it}\qquad(\vec V=\text{direction from the eye to the face})}
+If the viewer looks along the negative $z$-axis, only the $z$ part of the normal is needed: $C\le0$ means back face.
+\begin{wex}{A cube}
+The viewer looks in the direction $\vec V=(-1,-1,-1)$. Face $+x$ has $\vec N=(1,0,0)$: $\vec V\cdot\vec N=-1<0$, visible. Face $-x$ has $(-1,0,0)$: $+1$, back face. So $+x$, $+y$, $+z$ are visible: three of six.
+\end{wex}
+\textbf{Limits} (asked in 2014): it removes only about half of the faces. It is complete only for \emph{one convex} object. For concave objects or several objects a front face can still be hidden by another front face. It is also wrong for open or transparent objects. So it is used as a fast \emph{first} step.
+
+\subsection{Depth buffer (z-buffer)}
+\idea{Each pixel remembers the depth of the nearest surface so far. A new surface is painted only where it is nearer.}
+\life{Many people hold up posters. The camera notes for each point: ``nearest poster so far: 5 m''. A poster at 3 m replaces it; a poster at 7 m is ignored. The order of the people does not matter.}
+\begin{algo}{depth buffer}
+for each pixel: depth[x][y] = infinity;  frame[x][y] = background colour
+for each polygon do
+    for each pixel (x, y) inside the projected polygon do
+        find the depth z of the polygon at (x, y)
+        if z < depth[x][y] then
+            depth[x][y] = z
+            frame[x][y] = colour of the polygon at (x, y)
+\end{algo}
+Here $z$ is the distance from the viewer. Hearn and Baker use the opposite direction: start value 0, and the \emph{larger} $z$ wins. Write which one you use.
+
+\textbf{Depth along a row.} From $Ax+By+Cz+D=0$ we get $z=\frac{-Ax-By-D}C$. One pixel to the right: $z'=z-\frac AC$. Only one addition.
+\codefile[zbuffer.cpp: a flat wall and a sloping wall]{prog/zbuffer.cpp}
+\outfile{prog/zbuffer.out}
+Wall \cc{b} has the depth $0.5x+1.5$. At $x=4,5,6$ it is $3.5,\,4,\,4.5$, nearer than 5, so \cc{b} wins. At $x=7$ both are 5, and the first one stays.
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Good} & \textbf{Bad}\\\midrule
+Simple; every GPU has it in hardware & Needs memory for one depth per pixel\\
+No sorting; any order of polygons & A pixel may be painted many times\\
+Surfaces may cut each other & Only one surface per pixel: no transparency, staircase edges\\
+Time grows only linearly & Limited depth accuracy: flicker of nearly equal surfaces\\\bottomrule
+\end{tabularx}
+
+\textbf{A-buffer} (asked 2018) solves the transparency and edge problem: each pixel points to a \emph{list} of surfaces with colour, opacity, depth and covered area. At the end the colours in the list are mixed.
+
+\subsection{Scan-line method}
+Work row by row. Keep an edge table and a polygon table; each polygon has a \textbf{flag} (in or out). Go along the row; at each edge turn the flag of its polygon. If one flag is on: paint this polygon. If two or more are on: compare the depths and paint the nearest. Neighbouring rows often have the same order of edges, so old depth results can be used again (\emph{scan-line coherence}). It needs a depth buffer for one row only.
+
+\subsection{Priority: depth sorting, the painter's algorithm}
+\begin{enumerate}
+\item Sort all surfaces by their greatest depth.
+\item Paint from the back to the front. Near surfaces cover the far ones.
+\end{enumerate}
+If the depth ranges of $S$ (farthest) and another surface $S'$ overlap, make these tests. If \emph{one} is true, $S$ may be painted first:
+(1) their $x$ or $y$ ranges do not overlap; (2) $S$ is completely behind the plane of $S'$; (3) $S'$ is completely in front of the plane of $S$; (4) their projections do not overlap. If all fail, exchange $S$ and $S'$ and test again.
+\cfig{\begin{tikzpicture}[scale=.8,every node/.style={font=\footnotesize}]
+\fill[ideaorange!50](0,0) circle(1);\fill[cbteal!60](.7,-.9) rectangle(2.2,.5);\fill[ansgreen!60](1.5,-.2)--(3,-.9)--(2.7,1)--cycle;\node at(1.4,-1.6){sun, then house, then tree};
+\begin{scope}[xshift=7.4cm]\fill[ideaorange!55](-.3,-.9)--(.1,-1.1)--(2.1,.9)--(1.7,1.1)--cycle;\fill[ansgreen!55](1.9,-1.1)--(2.3,-.8)--(.5,1.2)--(.1,.9)--cycle;\fill[cbteal!65](-.6,-.75)--(-.6,-.3)--(2.5,-.5)--(2.5,-.95)--cycle;\begin{scope}\clip(-.4,-1.2) rectangle(.6,0);\fill[ideaorange!55](-.3,-.9)--(.1,-1.1)--(2.1,.9)--(1.7,1.1)--cycle;\end{scope}\node at(1,-1.7){each one covers the next: cut one};\end{scope}\end{tikzpicture}}{Left: normal painting. Right: a cycle. No order is correct, so one surface must be divided.}
+
+\subsection{Area subdivision (Warnock)}
+Look at the whole window. It is ``easy'' if (a) no surface is in it, (b) only one surface touches it, or (c) one surface covers it and is in front of all others. Then paint it. Otherwise divide it into \textbf{four equal parts} and repeat, down to one pixel; there take the nearest surface. This uses \emph{area coherence}.
+
+A surface can be to an area: \emph{surrounding}, \emph{overlapping}, \emph{inside}, or \emph{outside}.
+
+\subsection{BSP tree}
+\textbf{Binary space partitioning} (asked 2023). Take one polygon; its plane cuts the space into \emph{front} and \emph{back}. Put it in the root, and do the same with the polygons on both sides. Polygons that cross the plane are cut. To draw for any eye position: at each node, first draw the side \emph{away} from the eye, then the node, then the side of the eye. The tree is built once; when only the eye moves, it is used again. This was used in early 3D games with fixed rooms.
+\cfig{\begin{tikzpicture}[scale=.8,every node/.style={font=\footnotesize},level distance=1.5cm,level 1/.style={sibling distance=3.6cm}]
+\draw[cbblue,very thick](0,1)--(4,1)node[right]{A};\draw[ansgreen,very thick](1,2)--(2.6,2.6)node[right]{B};\draw[trapred,very thick](1.4,.2)--(3,-.3)node[right]{C};\draw[->](.3,1)--(.3,1.5);\node at(.3,1.8){front};\fill(3.6,3.2) circle(.08)node[right]{eye};
+\begin{scope}[xshift=9cm,yshift=2.2cm]\node[draw,circle]{A}child{node[draw,circle]{B}edge from parent node[left=3pt]{front}}child{node[draw,circle]{C}edge from parent node[right=3pt]{back}};\end{scope}\node at(13.5,1){order: C, A, B};\end{tikzpicture}}{The eye is in front of A: draw the back side (C), then A, then the front side (B).}
+
+\subsection{Light sources and the illumination model}
+\textbf{Point source:} light goes out from one point (a lamp). \textbf{Distributed source:} a large area (a tube light); its shadows have soft edges. \textbf{Directional:} very far away (the sun); all rays are parallel.
+\cfig{\begin{tikzpicture}[scale=1.25,every node/.style={font=\footnotesize},>=latex]
+\draw[very thick,gray](-3,0)--(3,0);\fill[gray!20](-3,-.25) rectangle(3,0);\draw[->,thick](0,0)--(0,2)node[above]{$\vec N$ normal};\draw[->,thick,ideaorange](0,0)--(-1.35,1.35)node[left]{$\vec L$ to the light};\draw[->,thick,trapred](0,0)--(1.35,1.35)node[right]{$\vec R$ reflection};\draw[->,thick,cbblue](0,0)--(2,.75)node[right]{$\vec V$ to the viewer};\draw(0,.7)arc(90:135:.7);\node at(-.35,.95){$\theta$};\draw(0,.75)arc(90:45:.75);\node at(.38,.98){$\theta$};\draw[trapred](.75,.75)arc(45:20.5:1.06);\node[trapred] at(1.18,.68){$\phi$};\end{tikzpicture}}{Four unit vectors at a surface point.}
+\begin{itemize}
+\item \textbf{Ambient:} general light from everywhere, after many reflections. The same on all sides: $I=K_aI_a$.
+\item \textbf{Diffuse:} a rough surface (paper, chalk) sends light equally in all directions. The brightness depends only on the angle of the light, not on the viewer (Lambert): $I=K_dI_p\cos\theta=K_dI_p(\vec N\cdot\vec L)$.
+\item \textbf{Specular:} a smooth surface shows a bright spot (highlight) near the mirror direction: $I=K_sI_p\cos^{n}\phi=K_sI_p(\vec R\cdot\vec V)^{n}$. A large $n$ (100 or more) means very shiny and a small spot.
+\end{itemize}
+$\vec R=2(\vec N\cdot\vec L)\vec N-\vec L$. \ \textbf{Phong model} with $m$ light sources and attenuation with the distance $D$:
+\keyf{I=K_aI_a+\sum_{i=1}^{m}f(D_i)\,I_{p,i}\left[K_d(\vec N\cdot\vec L_i)+K_s(\vec R_i\cdot\vec V)^{n}\right],\qquad f(D)=\min\left(1,\frac1{a_0+a_1D+a_2D^2}\right)}
+If $\vec N\cdot\vec L<0$, the light is behind the surface: use 0 for diffuse and specular. For colour, calculate three times: red, green, blue.
+
+\textbf{Blinn--Phong:} use the half vector $\vec H=\frac{\vec L+\vec V}{|\vec L+\vec V|}$ and $(\vec N\cdot\vec H)^n$ in place of $(\vec R\cdot\vec V)^n$. This is easier to calculate. For the same highlight size it needs a larger $n$.
+\begin{wex}{Brightness of one point}
+$\vec N=(0,0,1)$, $\vec L=(0,0.6,0.8)$, $\vec V=(0,0,1)$. $I_a=0.2$, $I_p=1$, $K_a=0.5$, $K_d=0.6$, $K_s=0.3$, $n=10$, no attenuation.
+
+$\vec N\cdot\vec L=0.8$. \quad $\vec R=2\cdot0.8\,(0,0,1)-(0,0.6,0.8)=(0,-0.6,0.8)$. \quad $\vec R\cdot\vec V=0.8$, and $0.8^{10}=0.107$.
+
+$I=0.5\cdot0.2+0.6\cdot0.8+0.3\cdot0.107=0.100+0.480+0.032=0.612$.
+\end{wex}
+
+\subsection{Shading a polygon (polygon rendering methods)}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{Flat (constant)} & \textbf{Gouraud} & \textbf{Phong}\\\midrule
+Calculate light & once per polygon & at each corner & at each pixel\\
+Interpolate & nothing & \emph{intensities} & \emph{normal vectors}\\
+Result & edges are visible & smooth & smooth, with correct highlights\\
+Weak point & looks like a cut stone & highlights inside a polygon are lost; Mach bands & slow: many vector calculations\\
+Speed & fastest & middle & slowest\\\bottomrule
+\end{tabularx}
+
+\textbf{Mach bands:} the eye exaggerates sudden changes of the brightness, so bright or dark stripes appear at polygon borders. The normal at a corner is the \emph{average} of the normals of the polygons that meet there.
+\begin{wex}{Gouraud interpolation}
+Corner intensities: $I_1=0.2$ at height $y=0$, $I_2=0.8$ at $y=10$. On this edge at $y=4$: $I=0.2+\frac{4}{10}(0.8-0.2)=0.44$. In the same way take the right edge, say 0.64. In the middle of the row: $\frac{0.44+0.64}2=0.54$.
+\end{wex}
+\traps{Phong \emph{model} and Phong \emph{shading} mixed up & The model is the light formula. Shading is the interpolation of normals.\\ Vectors without length 1 & Divide each vector by its length first.\\ ``z-buffer needs sorting'' & It does not. The painter's algorithm needs it.\\ Sign in the back-face test & Say whether $\vec V$ goes to the face or to the eye.\\}
+
+\solved{5}
+\begin{pyq}{Object space and image space; depth buffer}{NIT Hamirpur, CSD-213 end-sem 2019 Q5(b); CSO-324 (2018) Q3(c), Q4(c); MA-213 (2023) B-2; CSD-314 (2022) Q8; CS-314 (2023) Q4(b)}{5 marks}\label{q:zb}
+\question{Differentiate the two groups of methods. Explain the depth-buffer algorithm step by step. State its drawback, and how the A-buffer overcomes it.}
+\step{Give the comparison table of this unit.}
+\step{Two memories: frame buffer (colour), depth buffer (distance). Start: background and infinity.}
+\step{Write the algorithm. Say that $z$ along a row changes by the constant $-\frac AC$.}
+\step{Small example with one row: wall $a$ has the depth 5 at $x=4,5,6$; wall $b$ has 3.5, 4, 4.5. After $a$ the depths are 5, 5, 5. After $b$: 3.5, 4, 4.5 with the colour $b$. In the other order the result is the same.}
+\step{Drawback: only one opaque surface per pixel. The A-buffer keeps a linked list of surfaces for each pixel, with opacity and covered area. So transparency and antialiasing are possible.}
+\answer{Table, algorithm, example, drawback (memory, no transparency), A-buffer.}
+\end{pyq}
+
+\begin{pyq}{Depth sorting and its name}{NIT Hamirpur, CS-213 supplementary, December 2014, Q8; CSO-324 (2018), Q4(b)}{5 marks}\label{q:painter}
+\question{Explain the depth sorting method. Why is it called the painter's algorithm?}
+\step{Sort by greatest depth. Paint the farthest first.}
+\step{If depth ranges overlap: four tests (see theory). If all fail, exchange the two and test again. Mark an exchanged surface; if it would be exchanged a second time, there is a cycle: cut it.}
+\step{Name: an oil painter first paints the sky, then the mountains, then the trees. New paint covers the old paint. The algorithm writes into the frame buffer in the same way.}
+\step{Good: simple idea, transparency possible (back to front). Bad: sorting time, cyclic overlap, hidden parts are painted for nothing.}
+\answer{Sort, test, paint from back to front; with the sketch of sun, house, tree.}
+\end{pyq}
+
+\needspace{20\baselineskip}\begin{pyq}{Area subdivision on a figure}{NIT Hamirpur, CSO-324 end-sem, May 2018, Q4(a); scan line: Q4(d)}{5 marks}
+\question{Explain area subdivision and apply it to the figure: a rectangle at the upper left and a triangle at the right (separate).}
+\begin{center}\begin{tikzpicture}[scale=.75,every node/.style={font=\footnotesize}]
+\foreach\i in{0,1}{\begin{scope}[xshift=\i*8cm]\draw[thick](0,0) rectangle(6,4);\fill[cbteal!50](.6,2.35) rectangle(2.4,3.4);\fill[ideaorange!50](2.7,.7)--(4.6,.7)--(3.65,3)--cycle;\end{scope}}
+\begin{scope}[xshift=8cm]\draw[trapred,very thick](3,0)--(3,4)(0,2)--(6,2);\node at(.4,3.7){1};\node at(5.6,3.7){2};\node at(.4,.4){3};\node at(5.6,.4){4};\end{scope}\node at(3,-.4){start};\node at(11,-.4){after one division};\end{tikzpicture}\end{center}
+\step{Whole window: two surfaces are in it, so it is not easy. Divide into four.}
+\step{Part 1: only the rectangle. Paint the background, then the rectangle.}
+\step{Part 2: only the upper piece of the triangle. Part 3: only a small corner of the triangle. Part 4: only the triangle. All have one surface, so all are easy.}
+\step{If in another picture two surfaces were still in one part, we would divide this part again, at most down to one pixel. For $1024\times1024$ pixels that is 10 divisions, because $2^{10}=1024$.}
+\answer{One division is enough for this figure (positions read from the scan).}
+\end{pyq}
+
+\begin{pyq}{Back-face removal and its limits}{NIT Hamirpur, CS-213 supplementary, December 2014, Q6; SVNIT Surat, end-sem 2016, Q3(6)}{3; 8 marks}
+\question{What is the back-face removal algorithm? Describe its limitations.}
+\step{For each polygon: find $\vec N$ (corners anticlockwise from outside) with the cross product.}
+\step{Find $\vec V$ from the eye to the polygon. If $\vec V\cdot\vec N\ge0$, remove the polygon.}
+\step{Example: triangle $(0,0,0)$, $(0,1,0)$, $(1,0,0)$: $\vec N=(0,1,0)\times(1,0,0)=(0,0,-1)$. The viewer looks along $-z$: $\vec V=(0,0,-1)$, $\vec V\cdot\vec N=1>0$: back face.}
+\step{Limits: complete only for one convex solid; does not find front faces hidden by others; not for open or transparent objects.}
+\answer{A fast first step that removes about half of the polygons.}
+\end{pyq}
+
+\begin{pyq}{Ambient, diffuse, specular; combined formula}{NIT Hamirpur, CS-213 supplementary 2014 Q7; CS-314 end-sem 2023 Q4(b); CS-314 end-sem 2022 Q5(b); CSD-213 end-sem 2014 Q4(b)}{4 to 5 marks}\label{q:ill}
+\question{Define diffuse reflection, specular reflection and ambient light. Write the formula for one point source of intensity $I_0$ at the distance $D$; then for several sources. Define all constants.}
+\step{Give the three definitions, each with one everyday object: room light, chalk, a metal ball.}
+\step{One source: \[I=K_aI_a+\frac{I_0}{a_0+a_1D+a_2D^2}\left[K_d(\vec N\cdot\vec L)+K_s(\vec R\cdot\vec V)^n\right]\]}
+\step{Many sources: add the second part for every source, as in the boxed formula.}
+\step{Constants: $K_a,K_d,K_s$ between 0 and 1, how much the material reflects; $I_a$ ambient intensity; $n$ shininess; $a_0,a_1,a_2$ attenuation. Vectors: draw the figure with $\vec N,\vec L,\vec R,\vec V$.}
+\answer{The formula with the figure. Without explained symbols you lose marks, because the question asks for them.}
+\end{pyq}
+
+\begin{pyq}{Gouraud against Phong; all polygon rendering methods}{NIT Hamirpur, CSD-213 supplementary 2014, Q4(a) and Q5(b); CS-314 end-sem 2022, Q5(b)}{5 marks}
+\question{How does Phong shading overcome the drawback of Gouraud shading? Merits and demerits. Explain all polygon rendering methods.}
+\step{Flat, Gouraud, Phong: use the table.}
+\step{Gouraud calculates light only at the corners. If a highlight lies in the middle of a polygon, no corner sees it, and it disappears.}
+\step{Phong interpolates the \emph{normal}: $\vec N=\frac{y-y_2}{y_1-y_2}\vec N_1+\frac{y_1-y}{y_1-y_2}\vec N_2$ along an edge, then along the row. It makes the length 1 and uses the light formula at \emph{each pixel}. So the highlight appears at the right place, and Mach bands become weaker.}
+\step{Merit: realistic. Demerit: much more calculation for each pixel. (GPUs do it today in the fragment shader.) \textbf{Fast Phong shading} uses a Taylor series to save time.}
+\answer{Gouraud interpolates brightness; Phong interpolates normals.}
+\end{pyq}

@@ -1,0 +1,49 @@
+% Part B, Unit 5 (first part): classical free electron theory (Drude) -- also in the Mid-Sem guide
+\section[Unit 5a: Classical free electrons]{Unit 5a: Classical free electron theory (Drude model)}
+
+\idea{Picture the electrons in a metal as a gas of tiny balls rattling around inside a box of fixed positive ions, like air molecules in a room. An electric field gives them a slow \emph{drift} on top of their fast random motion; collisions with ions keep stopping them. From that simple picture Drude got Ohm's law.}
+
+\begin{center}\figDrude\end{center}
+
+\begin{sq}{61}{Drude model: assumptions, conductivity, mobility, successes and failures}
+\qtext{State the assumptions of the classical free electron theory. Derive the electrical conductivity and mobility. Give its successes (merits) and failures. Define relaxation time. Numerical: $\sigma_{\rm Cu}=0.95\,\sigma_{\rm Ag}$ and $n_{\rm Ag}=0.70\,n_{\rm Cu}$: find $\tau_{\rm Cu}/\tau_{\rm Ag}$.}
+\asked{You must list the assumptions of the classical theory (2 marks), derive conductivity and mobility (2), give the successes (2) and the failures (2), and calculate one ratio.}
+\method{Use Newton's law for one electron between two collisions to get its average extra speed (the drift velocity). Then multiply by the number of electrons and the charge to get the current.}
+\step{\textbf{Assumptions.}
+\pts{\item The valence electrons are free to move through the whole metal, like the molecules of a gas.
+\item They do not attract or repel each other. The ions act on them only during collisions.
+\item The potential inside the metal is constant, so an electron feels no force from the ions between collisions.
+\item The electrons obey classical (Maxwell--Boltzmann) statistics, with the average energy $\frac32kT$.
+\item Collisions are random. The mean time between them is the \textbf{relaxation time} $\tau$.} \mk{2}}
+\step{\textbf{Drift velocity.} In a field $E$ the force on an electron has the size $eE$. Newton's law gives its acceleration:
+\[a=\frac{eE}{m}.\]
+It speeds up for a time $\tau$ (on average) and then loses this extra speed in a collision. The average extra velocity is the drift velocity:
+\calc{v_d&=a\,\tau\\&=\frac{eE\tau}{m}.} \mk{1}}
+\step{\textbf{Current density.} The charge passing through 1 m$^2$ each second is (number per m$^3$)$\times$(charge)$\times$(speed):
+\calc{J&=n\,e\,v_d\\&=n\,e\times\frac{eE\tau}{m}\\&=\frac{ne^2\tau}{m}\,E.}
+Ohm's law says $J=\sigma E$. Compare the two to get the \textbf{conductivity}. The \textbf{mobility} $\mu$ is the drift velocity for each unit of field, $v_d/E$:
+\keyf{\sigma=\frac{ne^2\tau}{m},\qquad \mu=\frac{v_d}{E}=\frac{e\tau}{m},\qquad\sigma=ne\mu} \mk{2}}
+\step{\textbf{Relaxation time} $\tau$ is the time in which the drift velocity falls to $1/e$ of its value after the field is switched off. For metals it is about $10^{-14}$ s.}
+\step{\textbf{Successes.}
+\pts{\item It explains Ohm's law.
+\item It explains why metals conduct electricity and heat well.
+\item It gives the Wiedemann--Franz law: $\kappa/(\sigma T)$ is the same constant for all metals ($\kappa$ is the thermal conductivity).
+\item It explains why metals are opaque and shiny.} \mk{2}}
+\step{\textbf{Failures.}
+\pts{\item It predicts an electronic specific heat of $\frac32R$ per mole, about 100 times the measured value.
+\item It predicts that resistivity varies as $\sqrt T$, but experiment gives $\rho\propto T$.
+\item It cannot explain why some metals have a positive Hall coefficient.
+\item It cannot explain why some solids are insulators or semiconductors.
+\item It gives a wrong paramagnetic susceptibility and too short mean free paths.}
+The quantum (Sommerfeld) theory with Fermi--Dirac statistics repairs the specific heat and the mean free path. Band theory explains the Hall sign and the insulators. \mk{2}}
+\step{\textbf{Numerical.} Solve $\sigma=ne^2\tau/m$ for $\tau$:
+\[\tau=\frac{m\sigma}{ne^2}.\]
+Divide copper by silver. The constants $m$ and $e^2$ cancel:
+\calc{\frac{\tau_{\rm Cu}}{\tau_{\rm Ag}}&=\frac{\sigma_{\rm Cu}}{\sigma_{\rm Ag}}\times\frac{n_{\rm Ag}}{n_{\rm Cu}}\\&=0.95\times0.70\\&=0.665.} \mk{2}}
+\ans{$\sigma=ne^2\tau/m$, $\mu=e\tau/m$; successes: Ohm's law, conductivities, Wiedemann--Franz; failures: specific heat, $\rho\propto T$, Hall sign, insulators; $\tau_{\rm Cu}/\tau_{\rm Ag}=0.665$.}
+\begin{traps}
+Writing $\tau_{\rm Cu}/\tau_{\rm Ag}=0.95/0.70$ & $\tau\propto\sigma/n$, and $n_{\rm Ag}/n_{\rm Cu}=0.70$, so you multiply\\
+Confusing drift speed with random thermal speed & the drift is about mm/s, the thermal speed about $10^5$ m/s
+\end{traps}
+\tip{Papers split this as assumptions [2], conductivity and mobility [1+1], successes [2], failures [2]. Give at least four assumptions, two successes and two failures.}
+\end{sq}

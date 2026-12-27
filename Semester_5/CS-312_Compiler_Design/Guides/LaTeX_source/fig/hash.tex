@@ -1,0 +1,5 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\foreach \i in {0,...,4}{\node[cell,minimum width=1cm] (h\i) at (0,-.6*\i){};\node[font=\scriptsize] at (-.8,-.6*\i){\i};}
+\foreach \n/\r/\x/\t in {a/1/3/{rate \textbar\ real},b/1/6.4/{sum \textbar\ int},c/3/3/{i \textbar\ int}}\node[bx,minimum width=2.2cm,inner sep=2.5pt] (\n) at (\x,-.6*\r){\t};
+\draw[->,thick] (0,-.6)--(a);\draw[->,thick] (a)--(b);\draw[->,thick] (0,-1.8)--(c);\fill (0,-.6) circle(1.5pt) (0,-1.8) circle(1.5pt);
+\end{tikzpicture}}{A hash table with chains. The hash function gives the row. Names with the same row stand in one list.}

@@ -1,0 +1,202 @@
+\section{Unit 2: CPU scheduling}
+\subsection{Words and formulas}
+\idea{Many processes are ready but there is one CPU. The scheduler decides who goes next. Different rules make different people happy.}
+\life{One barber, many customers. Serve in order of arrival? Serve the quickest haircut first? Give everybody ten minutes in turn? Each rule has a name below.}
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Word} & \textbf{Meaning}\\\midrule
+Arrival time & When the process enters the ready queue\\
+Burst time & How much CPU time it needs\\
+Completion time & When it finishes\\
+Turnaround time & Completion time $-$ arrival time (whole stay)\\
+Waiting time & Turnaround time $-$ burst time (time spent in the ready queue)\\
+Response time & First time on the CPU $-$ arrival time\\
+Throughput & Number of processes finished per unit time\\
+CPU utilisation & Part of the time that the CPU is busy\\\bottomrule
+\end{tabularx}
+
+\keyf{\text{Turnaround}=\text{Completion}-\text{Arrival}\qquad \text{Waiting}=\text{Turnaround}-\text{Burst}}
+
+\textbf{Non-preemptive}: once a process has the CPU, it keeps it until it ends or waits. \textbf{Preemptive}: the OS may take the CPU away.
+
+\howasked{``Define the following terms: Arrival Time, Burst Time, Waiting Time, Response Time, Turnaround Time, and Completion Time'' (NIT Hamirpur, MA-224, May 2023, Q4, 3 marks).}
+
+\subsection{First come, first served (FCFS)}
+The process that arrives first runs first, to the end.
+
+\begin{wex}{the convoy effect}
+P1 needs 24 ms, P2 needs 3 ms and P3 needs 3 ms. All arrive at time 0.
+
+\textbf{Order P1, P2, P3:}
+\FC{g_fcfsA}
+Average waiting time $=\frac{0+24+27}{3}=17$ ms.
+
+\textbf{Order P2, P3, P1:}
+\FC{g_fcfsB}
+Average waiting time $=\frac{0+3+6}{3}=3$ ms.
+
+The jobs are the same. One long job in front makes all the short ones wait. This is the \textbf{convoy effect}: many cars behind one slow truck.
+\end{wex}
+
+\subsection{Shortest job first (SJF) and shortest remaining time first (SRTF)}
+\textbf{SJF}: when the CPU is free, take the ready process with the smallest burst. \textbf{SRTF} is the preemptive form: at every arrival, compare the new burst with the \emph{remaining} time of the running process.
+
+SJF gives the smallest possible average waiting time when all jobs are present at the start. Its two problems: the burst time is not known in advance, and long jobs may starve.
+
+\textbf{Guessing the next burst.} The OS uses an exponential average. Here $t_n$ is the last real burst, $\tau_n$ is the last guess, and $\alpha$ is a number between 0 and 1.
+\keyf{\tau_{n+1}=\alpha\,t_n+(1-\alpha)\,\tau_n}
+
+With $\alpha=0.5$, $\tau_n=10$ and $t_n=6$, the next guess is $0.5\times6+0.5\times10=8$.
+
+\subsection{Priority scheduling}
+The ready process with the highest priority runs. Most books and papers use a \emph{small number for a high priority}. If the paper does not say so, write your assumption.
+
+\textbf{Starvation} means a low-priority process may never run. \textbf{Aging} cures it: raise the priority of a process a little for each period it waits.
+
+\subsection{Round robin (RR)}
+Each process gets a fixed time slice, the \textbf{quantum} $q$. If it is not finished, it goes to the back of the queue. RR is fair and gives good response time.
+
+\begin{wex}{round robin with $q=4$ on the same three jobs}
+\FC{g_rrA}
+P1 waits 6, P2 waits 4 and P3 waits 7. The average is $\frac{17}{3}=5.67$ ms.
+\end{wex}
+
+\begin{itemize}
+\item If $q$ is very large, RR becomes FCFS.
+\item If $q$ is very small, most of the time goes in context switches.
+\item With $n$ processes and quantum $q$, nobody waits more than $(n-1)q$ for the next turn.
+\end{itemize}
+
+\remember{In RR, when a process is stopped at the same moment as a new one arrives, most books put the \textbf{new arrival first} in the queue and the stopped process behind it. We follow this rule. Write it in your answer.}
+
+\subsection{Multilevel queue and multilevel feedback queue}
+\textbf{Multilevel queue.} The ready queue is split into several queues, for example system, interactive and batch. Each queue has its own rule. Each process stays in one queue for ever. Between the queues there is fixed priority or a share of time (such as 80\% and 20\%).
+
+\textbf{Multilevel feedback queue.} The same, but a process may \emph{move}. A process that uses its full quantum drops to a lower queue. A process that waits too long is lifted up. So the OS learns which jobs are short without being told.
+
+\cfig{\begin{tikzpicture}[q/.style={draw=cbblue,thick,fill=cblight,minimum width=5.4cm,minimum height=8mm,font=\small}]
+\node[q] (a) at (0,0){Queue 0: RR, $q=8$ ms};\node[q] (b) at (0,-1.5){Queue 1: RR, $q=16$ ms};\node[q] (c) at (0,-3){Queue 2: FCFS};
+\node[font=\small] (in) at (-5,0){new process};\draw[->,thick] (in)--(a);
+\foreach \x in {a,b,c}\draw[->,thick] (\x.east)--++(1.6,0) node[right,font=\small]{CPU};
+\draw[->,thick,trapred] (a.south)--node[right,font=\footnotesize]{not finished in 8 ms}(b.north);\draw[->,thick,trapred] (b.south)--node[right,font=\footnotesize]{not finished in 16 ms}(c.north);
+\draw[->,thick,ansgreen] (c.west)--++(-1.2,0) |- node[pos=0.25,left,font=\footnotesize]{waited too long (aging)}(b.west);
+\end{tikzpicture}}{A multilevel feedback queue with three queues}
+
+\cmp{Point}{Multilevel queue}{Multilevel feedback queue}{Can a process change queue? & No & Yes\\ Starvation & Possible in low queues & Avoided by aging\\ Overhead & Low & Higher\\ Must know the job type first? & Yes & No, it learns from behaviour\\}
+
+\subsection{Comparing the algorithms}
+\begin{tabularx}{\linewidth}{@{}p{2.5cm}p{2.2cm}Xp{3.6cm}@{}}\toprule
+\textbf{Algorithm} & \textbf{Preemptive?} & \textbf{Good point} & \textbf{Bad point}\\\midrule
+FCFS & No & Simple; no starvation & Convoy effect\\
+SJF & No & Least average waiting (all jobs present) & Starvation; burst unknown\\
+SRTF & Yes & Even smaller waiting & Starvation; more switches\\
+Priority & Both & Important work first & Starvation, cured by aging\\
+RR & Yes & Fair; good response & Average turnaround often high\\
+Feedback queue & Yes & Works without knowing burst times & Many settings to choose\\\bottomrule
+\end{tabularx}
+
+\textbf{Algorithm evaluation} is choosing an algorithm for a system. There are four ways:
+\begin{itemize}
+\item \textbf{Deterministic modelling:} take one fixed set of jobs and calculate, as we do in the exam.
+\item \textbf{Queueing models:} use arrival and service rates. Little's formula says $n=\lambda W$: average queue length $=$ arrival rate $\times$ average waiting time.
+\item \textbf{Simulation:} run a program that acts like the system (your OS Lab Experiment 3).
+\item \textbf{Implementation:} put it in a real OS and measure.
+\end{itemize}
+
+\subsection{Multiple-processor scheduling}
+\begin{itemize}
+\item \textbf{Asymmetric}: one processor does all scheduling; the others only run user code. Simple, but the master can become a bottleneck.
+\item \textbf{Symmetric (SMP)}: each processor schedules itself, from one common queue or from its own queue. All common systems do this.
+\item \textbf{Processor affinity}: keep a process on the same CPU, because its data is still in that CPU's cache. \emph{Soft} affinity tries; \emph{hard} affinity promises.
+\item \textbf{Load balancing}: move work from busy CPUs to idle ones. \emph{Push} migration is done by a checking task; in \emph{pull} migration an idle CPU takes a waiting process. It works against affinity.
+\end{itemize}
+
+\subsection{Real-time scheduling}
+A periodic task needs $t$ units of CPU every $p$ units of time. It uses the fraction $t/p$ of the CPU.
+
+\textbf{Rate monotonic (RM):} a shorter period means a higher, fixed priority. With $n$ tasks it surely works when
+\keyf{\sum_{i=1}^{n}\frac{t_i}{p_i}\le n\left(2^{1/n}-1\right)}
+For $n=2$ the limit is $2(\sqrt2-1)=0.83$. Above this limit it may or may not work; you must draw it.
+
+\textbf{Earliest deadline first (EDF):} the task whose deadline is nearest runs first. It works whenever $\sum t_i/p_i\le1$ (when a deadline is the end of the period).
+
+\subsection{Solved questions for Unit 2}
+\begin{pyq}{SJF and SRTF with arrival times}{NIT Hamirpur, MA-224 end-sem, May 2023, Q5 (Mathematics and Computing)}{3 + 3 marks}
+\question{Find the average waiting time, average turnaround time, and response time using Gantt chart. Apply SJF (non-preemptive) and SRTF (preemptive). Processes (arrival, burst): p1 (2, 1), p2 (1, 5), p3 (4, 1), p4 (0, 6), p5 (2, 3).}
+\textbf{Part 1: SJF}
+\step{At time 0 only p4 is present. SJF does not preempt, so p4 runs from 0 to 6.}
+\step{At time 6 all others are waiting. The bursts are p1: 1, p3: 1, p5: 3, p2: 5. p1 and p3 are equal, so take the earlier arrival, p1.}
+\FC{g_sjf23}
+\FC{t_sjf23}
+\textbf{Part 2: SRTF}
+\step{At time 1, p2 arrives with 5. p4 has 5 left. They are equal, so p4 goes on (no useless switch).}
+\step{At time 2, p1 (1) and p5 (3) arrive. p4 has 4 left. The smallest is p1, so p1 runs from 2 to 3.}
+\step{At time 3 the smallest is p5 (3). At time 4, p3 arrives with 1, and p5 has 2 left, so p3 runs from 4 to 5.}
+\step{Then p5 finishes its 2 units. Then p4 (4 left) and at last p2 (5).}
+\FC{g_srtf23}
+\FC{t_srtf23}
+\answer{SJF: average turnaround 7.8, waiting 4.6, response 4.6. SRTF: average turnaround 6.6, waiting 3.4, response 2.2.}
+\end{pyq}
+
+\begin{pyq}{SJF and priority, all arriving together}{NIT Hamirpur, MA-224 end-sem, May 2022, Q4 (Mathematics and Computing)}{6 marks}
+\question{For the following set of processes find the average waiting time and turnaround time using Gantt chart for (i) SJF and (ii) Priority scheduling. Burst times p1..p5: 5, 3, 8, 2, 1. Priorities p1..p5: 5, 4, 3, 1, 2. The processes arrived in the order p2, p1, p4, p3, p5.}
+\step{No arrival times are given, only an order. So we take all arrivals as time 0 and use the order only to break ties. We take 1 as the highest priority.}
+\step{SJF: sort by burst: p5 (1), p4 (2), p2 (3), p1 (5), p3 (8).}
+\FC{g_sjf22}
+\FC{t_sjf22}
+\step{Priority: sort by priority number: p4 (1), p5 (2), p3 (3), p2 (4), p1 (5).}
+\FC{g_prio22}
+\FC{t_prio22}
+\answer{SJF: average waiting 4.2, average turnaround 8. Priority: average waiting 6, average turnaround 9.8. SJF is better here, as expected.}
+\end{pyq}
+
+\begin{pyq}{CPU idle time when I/O overlaps}{NIT Hamirpur, CS-222 end-sem, May 2022 (no236), Q3. The same question is in NIT Rourkela, CS3009 mid-sem, 2023, Q2(b)}{5 marks}
+\question{Three processes, all arriving at time zero, have total execution times of 10, 20 and 30 units. Each spends the first 20\% of its time doing I/O, the next 70\% computing, and the last 10\% doing I/O again. The OS uses shortest remaining compute time first, and schedules a new process when the running process blocks on I/O or finishes its compute burst. All I/O can be overlapped as much as possible. For what percentage of time does the CPU remain idle?}
+\step{Split each total into its three parts.}
+
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Process & Total & First I/O (20\%) & Compute (70\%) & Last I/O (10\%)\\\midrule
+P1 & 10 & 2 & 7 & 1\\ P2 & 20 & 4 & 14 & 2\\ P3 & 30 & 6 & 21 & 3\\\bottomrule
+\end{tabular}
+\step{All three start their I/O at time 0, in parallel. P1 is ready at 2, P2 at 4 and P3 at 6.}
+\step{The CPU is idle from 0 to 2. P1 computes from 2 to 9.}
+\step{P2 (14) is smaller than P3 (21). P2 computes from 9 to 23. P3 computes from 23 to 44.}
+\step{P3 does its last I/O from 44 to 47. The CPU is idle in this time. P1 and P2 finished their last I/O long before.}
+\cfig{\begin{tikzpicture}[x=0.29cm]
+\foreach \a/\b/\c/\t in {0/2/white/idle,2/9/cblight/P1,9/23/ansgreen!15/P2,23/44/ideaorange!15/P3,44/47/white/idle}{\draw[thick,cbblue,fill=\c] (\a,0) rectangle (\b,0.75);\node[font=\footnotesize] at ({(\a+\b)/2},0.37){\t};\node[below,font=\scriptsize] at (\a,0){\a};}\node[below,font=\scriptsize] at (47,0){47};
+\end{tikzpicture}}{Use of the CPU}
+\step{Idle time $=2+3=5$ units out of 47.}
+\[\frac{5}{47}\times100=10.6\%\]
+\answer{The CPU is idle for about 10.6\% of the time.}
+\end{pyq}
+
+\begin{pyq}{Round robin with the queue shown}{NIT Rourkela, CS3009 mid-sem, 2023, Q3(b)}{3 marks}
+\question{Five processes (arrival, burst): P1 (0, 5), P2 (1, 3), P3 (2, 1), P4 (3, 2), P5 (4, 3). Round robin with time quantum 2. Calculate the average waiting time and average turnaround time. Also show the queue.}
+\step{Keep a list of the ready queue. A new arrival joins before a process that is stopped at the same moment.}
+
+\begin{tabular}{@{}rll@{}}\toprule
+Time & Runs & Queue when that slice ends\\\midrule
+0--2 & P1 (3 left) & P2, P3, P1\\
+2--4 & P2 (1 left) & P3, P1, P4, P5, P2\\
+4--5 & P3 (done) & P1, P4, P5, P2\\
+5--7 & P1 (1 left) & P4, P5, P2, P1\\
+7--9 & P4 (done) & P5, P2, P1\\
+9--11 & P5 (1 left) & P2, P1, P5\\
+11--12 & P2 (done) & P1, P5\\
+12--13 & P1 (done) & P5\\
+13--14 & P5 (done) & empty\\\bottomrule
+\end{tabular}
+\FC{g_rr23}
+\FC{t_rr23}
+\answer{Average waiting time 5.8 units, average turnaround time 8.6 units.}
+\end{pyq}
+
+\begin{pyq}{Rate-monotonic or not?}{NIT Kurukshetra, CSPC202 end-sem, Dec 2022 (reappear, Set2 file), Q2. The same numbers are in eight Kurukshetra papers from 2019 to 2025}{part of Q2}
+\question{Consider two processes P1 and P2, where $p_1=50$, $t_1=25$, $p_2=75$ and $t_2=30$. Can these two processes be scheduled using rate-monotonic scheduling?}
+\step{Find the CPU use: $\frac{25}{50}+\frac{30}{75}=0.5+0.4=0.9$.}
+\step{The safe limit for two tasks is 0.83. Since $0.9>0.83$, we must check by drawing.}
+\step{P1 has the shorter period, so it has the higher priority. P1 runs 0--25. P2 runs 25--50 and still needs 5.}
+\step{At 50, P1 comes again and runs 50--75. The deadline of P2 is 75, but it has 5 units left. It misses.}
+\step{EDF: at 50, P2 has deadline 75 and P1 has deadline 100. So P2 continues 50--55, then P1 runs 55--80, and all deadlines are met, because $0.9\le1$.}
+\answer{No. With rate monotonic, P2 misses its deadline at time 75. With earliest deadline first, both can be scheduled.}
+\end{pyq}

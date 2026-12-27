@@ -1,0 +1,14 @@
+\begin{qbox}{Supermesh with a dependent source (asked three times)}{Mid 2023 Q2, End Dec 2024 Q2, End 2025 Q2}
+\asked{Find the mesh currents $i_1$, $i_2$ and $i_3$.}
+\begin{cir}\draw (0,0) to[vs=12 V] (0,5)--(8,5) to[R,l=$8\,\Omega$] (8,2.5); \draw (8,0) to[dsr=$2v_o$] (8,2.5); \draw (4,5) to[R,l=$2\,\Omega$,v=$v_o$] (4,2.5) to[R,l=$4\,\Omega$] (4,0); \draw (4,2.5) to[I,l=3 A] (8,2.5); \draw (0,0)--(8,0); \mesh{1.8,2.5}{$i_1$} \mesh{6.2,3.8}{$i_2$} \mesh{6,1.1}{$i_3$}\end{cir}
+\step{Control: $v_o=2(i_1-i_2)$. Source equation: $i_3-i_2=3$.\mk{1}}
+\step{Mesh 1: $12=2(i_1-i_2)+4(i_1-i_3)$, so $3i_1-i_2-2i_3=6$.\mk{1}}
+\step{Supermesh 2--3, with $2v_o=4(i_1-i_2)$:
+\begin{align*}8i_2+4(i_1-i_2)+4(i_3-i_1)+2(i_2-i_1)&=0\\-i_1+3i_2+2i_3&=0 .\end{align*}\mkd{1.5}}
+\step{Add the last two: $2i_1+2i_2=6$, so $i_1=3-i_2$.\mk{0.5}}
+\step{In the supermesh: $-(3-i_2)+3i_2+2(i_2+3)=0$, so $6i_2=-3$ and $i_2=-0.5$ A.\mk{0.5}}
+\step{$i_1=3.5$ A and $i_3=2.5$ A.\mk{0.5}}
+\chk{$v_o=2(3.5+0.5)=8$ V, so the source is 16 V. Then $i_2=(12-16)/8=-0.5$ A.}
+\ans{$i_1=3.5$ A, $i_2=-0.5$ A, $i_3=2.5$ A.}
+\traps{Writing $v_o=2i_1$ & the 2\ohm\ is shared, so its current is $i_1-i_2$}
+\end{qbox}

@@ -1,0 +1,160 @@
+\section{Unit 5: Code optimisation}
+\subsection{What optimisation means}
+\idea{Change the code so that it does the \textbf{same work} with less time or space. Safety comes first: the result must be equal for every input.}
+\life{You must go to the bank and to the post office. One trip for both is cheaper than two. The result is the same.}
+\cmp{Point}{Local}{Global}{
+Looks at & one basic block & all blocks of a function, with the flow graph\\
+Tool & DAG, value numbers & data-flow analysis\\
+Example & common subexpression inside a block & a value from an earlier block is used again\\}
+\textbf{Machine independent:} works on intermediate code (common subexpressions, code motion). \textbf{Machine dependent:} works on target code (registers, peephole).
+
+\subsection{Basic blocks and flow graphs}
+\idea{A \textbf{basic block} is a piece of code that is always run from its first to its last line: no jump into it, no jump out of its middle.}
+\begin{algo}{find the basic blocks}
+leaders: 1. the first instruction
+         2. every target of a jump
+         3. every instruction directly after a jump
+block  : from one leader up to the line before the next leader
+\end{algo}
+\textbf{Flow graph:} blocks are nodes. Edge B$_i\to$ B$_j$ if B$_i$ ends with a jump to B$_j$, or if B$_j$ simply follows and B$_i$ does not end with a \cc{goto}. A \textbf{loop} has a header that is the only entrance, and a back edge to it.
+
+\subsection{Principal sources of optimisation}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Name} & \textbf{Before} & \textbf{After}\\\midrule
+Common subexpression & \cc{t1 = 4*i; t3 = 4*i} & \cc{t1 = 4*i; t3 = t1}\\
+Copy propagation & \cc{x = t3; a[t2] = x} & \cc{x = t3; a[t2] = t3}\\
+Constant folding & \cc{x = 3 * 4} & \cc{x = 12}\\
+Constant propagation & \cc{n = 10; t = n - 1} & \cc{n = 10; t = 10 - 1}\\
+Dead code elimination & \cc{x = t3;} (x is not used later) & (nothing)\\
+Algebraic laws & \cc{x + 0}, \cc{x * 1}, \cc{x * 0} & \cc{x}, \cc{x}, \cc{0}\\
+Strength reduction & \cc{x * 2}, \ \cc{x ** 2} & \cc{x + x}, \ \cc{x * x}\\\bottomrule\end{tabularx}\end{center}}
+\subsection{Loop optimisation}
+Programs spend most of their time in small inner loops. So we make the loop body shorter, even if the code before the loop grows.
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Name} & \textbf{Before} & \textbf{After}\\\midrule
+Code motion (loop invariant) & \cc{while (i <= limit-2) i++;} & \cc{t = limit-2; while (i <= t) i++;}\\
+Strength reduction on an induction variable & \cc{i = i+1; t = 4*i;} & \cc{t = t+4;}\\
+Induction variable elimination & \cc{if i < n} (i is needed only here) & \cc{if t < 4*n}\\
+Loop unrolling & \cc{for (i=0; i<100; i++) f(i);} & \cc{for (i=0; i<100; i+=2) \{f(i); f(i+1);\}}\\
+Loop jamming (fusion) & two loops with the same range & one loop with both bodies\\\bottomrule\end{tabularx}\end{center}}
+An \textbf{induction variable} changes by a constant amount in each round (\cc{i = i + 1}, and so also \cc{t = 4*i}).
+\watch{Loop jamming is allowed only if the second loop does not need values that the first loop makes in a \emph{later} round.}
+
+\subsection{The DAG of a basic block, and value numbers}
+\begin{algo}{build the DAG}
+for each instruction  x = y op z
+    find the nodes that now carry the names y and z (or make leaves y0, z0)
+    if there is already a node (op, node y, node z) use it, else make it
+    take the label x away from its old node ; write x at this node
+\end{algo}
+From the DAG you see: \textbf{common subexpressions} (a node with two uses), \textbf{leaves} (values that come from outside), and \textbf{dead code} (a root without a live label).\par
+\textbf{Value numbers} do the same with a table. Each value gets a number. The key (op, number of y, number of z) is looked up in a hash table. If it exists, the value has already been calculated.
+\begin{wex}{value numbers for a = b + c; \ d = b; \ e = d + c}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule \textbf{Line} & \textbf{Key} & \textbf{Number}\\\midrule
+b, c & first use & b = 1, c = 2\\a = b + c & (+, 1, 2) is new & a = 3\\d = b & copy & d = 1\\e = d + c & (+, 1, 2) is known: 3 & e = 3, so \cc{e = a}\\\bottomrule\end{tabular}\end{center}
+The texts \cc{b + c} and \cc{d + c} are different, but the values are equal. Value numbers find this.
+\end{wex}
+\textbf{Algebraic laws} help too: $x+y=y+x$, so sort the two numbers before the search. $2*x=x+x$. For real numbers, $(a+b)+c=a+(b+c)$ is not exact: do not use it without permission.\par
+\textbf{Arrays:} after \cc{a[j] = y}, an older \cc{a[i]} is no longer safe, because $i$ and $j$ can be equal. The same is true after a write through a pointer or a function call.
+
+\subsection{Global data-flow analysis}
+\idea{Ask one question at each point of the program and let the answers flow along the arrows of the flow graph until nothing changes.}
+\cmp{Point}{Reaching definitions}{Live variables}{
+Question & Which assignments can still be valid here? & Whose value will still be needed?\\
+Direction & forward & backward\\
+At a meeting point & union of OUT of the predecessors & union of IN of the successors\\
+Inside a block & OUT = gen $\cup$ (IN $-$ kill) & IN = use $\cup$ (OUT $-$ def)\\
+Used for & constant propagation, ud-chains & register allocation, dead code\\}
+\textbf{gen:} the last definition of each variable in the block. \textbf{kill:} all other definitions of these variables. \textbf{use:} variables read before they are written in the block. \textbf{def:} variables written in the block.\par
+\textbf{Available expressions} is the third classic problem: forward, but with \emph{intersection}, because the value must exist on \emph{every} path. It finds global common subexpressions.\par
+A \textbf{ud-chain} lists for one \emph{use} all definitions that reach it. A \textbf{du-chain} lists for one definition all its uses.
+\traps{Line after a conditional jump is no leader & It is one (rule 3).\\
+Common subexpression although an operand has changed & In \cc{t=b+c; b=1; u=b+c} the two are different.\\
+Removing an assignment ``because x is not used here'' & Look whether x is live at the \emph{end} of the block.\\}
+
+\solved{5}
+\begin{pyq}{Twelve lines: blocks and flow graph}{NIT Hamirpur, CSD-314 end-sem, Dec 2019, Q5(c), and End 2020, Q5(c)}{2.5 marks}\label{q:bb}
+\question{Identify the basic blocks and show the flow graph with justification: 1 i=0; 2 n=10; 3 t1=n$-$1; 4 if i\textgreater t1 goto (12); 5 t2=i*i; 6 t3=4*i; 7 t4=a[t3]; 8 t4=t2; 9 t5=i+1; 10 i=t5; 11 goto (3); 12 return}
+\step{Leaders: 1 (first line), 3 (target of 11), 5 (after the jump in 4), 12 (target of 4 and after the jump in 11).}
+\step{Blocks: B1 = 1--2, \ B2 = 3--4, \ B3 = 5--11, \ B4 = 12.}
+\F{cfg_12}
+\answer{4 blocks, 4 edges, one loop \{B2, B3\}. (\cc{t1 = n-1} is loop invariant and can move to B1.)}
+\end{pyq}
+
+\begin{pyq}{A for loop with a while loop inside}{NIT Hamirpur, CS-313 end-sem, Nov 2023, Q4(a)}{6 marks}
+\question{Write the TAC, the basic blocks and the control flow graph: for (i = 1 to n) \{ j = 1; while (j $\le$ n) \{ A = B*C/D; j = j+1; \} \}}
+\begin{center}\small\begin{tabular}[t]{@{}rl@{}}1 & \cc{i = 1}\\2 & \cc{if i > n goto 12}\\3 & \cc{j = 1}\\4 & \cc{if j > n goto 10}\\5 & \cc{t1 = B * C}\\6 & \cc{A = t1 / D}\end{tabular}\hspace{1.4cm}\begin{tabular}[t]{@{}rl@{}}7 & \cc{t2 = j + 1}\\8 & \cc{j = t2}\\9 & \cc{goto 4}\\10 & \cc{i = i + 1}\\11 & \cc{goto 2}\\12 & \cc{end}\end{tabular}\end{center}
+\step{Leaders: 1; 2, 4, 10, 12 (targets); 3, 5 (after a conditional jump).}
+\F{cfg_23}
+\answer{7 blocks. \cc{B*C/D} does not change in the loops, so it could be moved out (if the loop runs at least once).}
+\end{pyq}
+
+\begin{pyq}{Optimise two loops}{NIT Hamirpur, CS-313 end-sem, Nov 2023, Q5(a)}{4 marks}
+\question{Optimise: x = x*0; for (i=1; i\textless5; i++) \{ x = x+1; y = 10; \} for (i=1; i\textless5; i++) \{ y = y*2; \}}
+\step{Algebraic law: \cc{x = x*0} becomes \cc{x = 0}.}
+\step{Code motion: \cc{y = 10} is the same in each round, and the loop runs at least once. Move it before the loop.}
+\step{Loop jamming: now the two loops have the same range and do not disturb each other.}
+\begin{code}{after these three steps}
+x = 0;  y = 10;
+for (i = 1; i < 5; i++) { x = x + 1;  y = y + y; }
+\end{code}
+\step{(\cc{y*2} became \cc{y+y}: strength reduction.) Unrolling and folding go to the end: 4 rounds give $x=4$ and $y=10\cdot2^4=160$.}
+\answer{\cc{x = 4; y = 160; i = 5;}. Running the original program gives the same values. (``Unrolling'' and ``folding'' are Q5(b) of the same paper.)}
+\end{pyq}
+
+\begin{pyq}{Dot product: subexpressions, strength, induction variables}{NIT Hamirpur, CSD-314 end-sem, Dec 2014, Q5(a)}{6 marks}
+\question{dp=0; i=0; L: t1=i*8; t2=A[t1]; t3=i*8; t4=B[t3]; t5=t2*t4; dp=dp+t5; i=i+1; if i\textless n goto L. Eliminate common subexpressions, reduce strength on induction variables, and eliminate all induction variables you can.}
+\step{\textbf{Common subexpression:} t3 = i*8 is the same as t1. Delete it and use \cc{B[t1]}.}
+\step{\textbf{Strength reduction:} i grows by 1, so t1 grows by 8. Put \cc{t1 = 0} before the loop and \cc{t1 = t1 + 8} at the end of it.}
+\step{\textbf{Elimination:} i is now needed only for the test. $i<n$ is the same as $t1<8n$.}
+\begin{code}{result}
+     dp = 0
+     t1 = 0
+     t6 = n * 8
+L:   t2 = A[t1]
+     t4 = B[t1]
+     t5 = t2 * t4
+     dp = dp + t5
+     t1 = t1 + 8
+     if t1 < t6 goto L
+\end{code}
+\answer{The loop has 6 lines in place of 8, and only one multiplication (the necessary one).}
+\end{pyq}
+
+\begin{pyq}{Dead code, strength reduction, loop-invariant code}{NIT Hamirpur, CSD-314 end-sem, 2019, Q4(c), and 2020, Q4(c); CS-313 end-sem, 2022, Q5; CS-351 supplementary, 2015, Q5(b)}{2.5 marks}\label{q:dead}
+\question{Explain with a suitable example: dead code elimination and strength reduction (2020: loop invariant code motion). (2015: Under which conditions can constant propagation and dead code elimination be done?)}
+\step{\textbf{Dead code:} \cc{debug = false; if (debug) print x;} the print never runs. An assignment \cc{x = y op z} may be deleted if $x$ is \emph{not live} after it and the operation has no side effect.}
+\step{\textbf{Strength reduction:} an expensive operator is replaced by a cheap one: \cc{4*i} in a loop becomes \cc{t = t + 4}.}
+\step{\textbf{Loop invariant:} \cc{y = 10} or \cc{limit-2} gives the same value in each round. Move it before the loop if its operands do not change in the loop, it is the only definition of the variable there, and its block is run on every way out of the loop.}
+\step{\textbf{Constant propagation:} the use of $x$ may be replaced by the constant $c$ if \emph{every} definition of $x$ that reaches this use is \cc{x = c}.}
+\answer{One example and one condition for each name.}
+\end{pyq}
+
+\begin{pyq}{Syntax tree and DAG}{NIT Hamirpur, CS-313 end-sem, Dec 2022, Q4(a), and Nov 2023, Q3(a)}{5 marks; 6 marks}
+\question{Construct the syntax tree and the DAG. (2022) (a*b)+(c$-$d)*(a*b)+b.\par (2023) x=((x+y)$-$((x$-$y)*(x$-$y)))+((x$-$y)*(x$-$y));\par y=(a+a)$-$(a+a+a+(a+a+a+a+a)).}
+\step{\textbf{2022:} tree on the left, DAG on the right. \cc{a*b} is one node with two parents, and the leaf b has two parents.}
+\begin{center}\F{ast22}\hspace{1.2cm}\F{dag22}\end{center}
+\step{\textbf{2023:} syntax tree of x:}
+\begin{center}\F{ast23}\end{center}
+\step{The two DAGs. For y: a+a = 2a; +a = 3a; +a = 4a; +a = 5a; then 3a+5a; then 2a $-$ (3a+5a).}
+\begin{center}\F{dag23x}\hspace{2.2cm}\F{dag23y}\end{center}
+\answer{2022: 9 nodes in place of 13. 2023: x has 7 nodes in place of 19; y has 7 nodes in place of 19. The value of y is $-6a$.}
+\end{pyq}
+
+\begin{pyq}{A chain of optimisations}{NIT Delhi, end-sem, 2023, Q5(b)}{7 marks}
+\question{Only v and z are live at the end: a = b+c; \ z = a**2; \ x = 0*b; \ y = b+c; \ w = y*y; \ u = x+3; \ v = u+w. Apply in order: strength reduction, common subexpression elimination, copy propagation, constant folding, dead code elimination.}
+\begin{center}\small\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}lllll@{}}\toprule\textbf{Strength} & \textbf{Common sub.} & \textbf{Copy prop.} & \textbf{Folding} & \textbf{Dead code}\\\midrule
+a = b+c & a = b+c & a = b+c & a = b+c & a = b+c\\\textbf{z = a*a} & z = a*a & z = a*a & z = a*a & z = a*a\\x = 0*b & x = 0*b & x = 0*b & \textbf{x = 0} &\\y = b+c & \textbf{y = a} & y = a & y = a &\\w = y*y & w = y*y & \textbf{w = a*a} & w = a*a & w = a*a\\u = x+3 & u = x+3 & u = x+3 & \textbf{u = 3} &\\v = u+w & v = u+w & v = u+w & \textbf{v = 3+w} & v = 3+w\\\bottomrule\end{tabular}\end{center}
+\step{One round gives 4 lines. A second round finds the new common subexpression a*a: \cc{w = z}, and then \cc{v = 3+z}.}
+\answer{\cc{a = b+c; z = a*a; v = 3+z}. One optimisation opens the door for the next, so compilers repeat them.}
+\end{pyq}
+
+\begin{pyq}{Live variables in a flow graph}{NIT Trichy, end-sem (no date), Q5}{5 marks}
+\question{Compute the live variables for each block of the flow graph. Show the steps.}
+\F{cfg_live}
+\step{Work backwards: OUT = union of IN of the successors, IN = use $\cup$ (OUT $-$ def). Begin with empty sets, and repeat until nothing changes. Order B6, B5, \dots, B1.}
+\begin{center}\small\begin{tabular}{@{}lllllll@{}}\toprule & & & \multicolumn{2}{c}{\textbf{Round 1}} & \multicolumn{2}{c}{\textbf{Round 2 (= round 3)}}\\
+\textbf{Block} & \textbf{use} & \textbf{def} & \textbf{IN} & \textbf{OUT} & \textbf{IN} & \textbf{OUT}\\\midrule
+B6 & b, d & a, b & b, d & -- & b, d & --\\B5 & a, b, c & b, e & a, b, c, d & b, d & a, b, c, d & a, b, d, e\\B4 & a, b, e & d, e & a, b, e & -- & a, b, c, e & a, b, c, d, e\\B3 & b, d & d & a, b, c, d, e & a, b, c, d, e & a, b, c, d, e & a, b, c, d, e\\B2 & a, b & c, d & a, b, e & a, b, c, d, e & a, b, e & a, b, c, d, e\\B1 & -- & a, b & e & a, b, e & e & a, b, e\\\bottomrule\end{tabular}\end{center}
+\answer{See the last two columns. e is live at the beginning of B1: it is used in B4 before any assignment. This is a warning: ``e may be used without a value''.}
+\end{pyq}

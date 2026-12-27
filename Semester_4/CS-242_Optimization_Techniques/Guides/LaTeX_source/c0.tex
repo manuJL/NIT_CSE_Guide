@@ -1,0 +1,63 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 4 (Elective I) \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 17 question papers of 4 NITs}
+
+\subsubsection*{Start here}
+Optimization means: find the best choice under rules. ``Best'' is one number (cost, error, time) that should be as small or as large as possible. This course gives you the classical methods, linear programming, search methods for functions of many variables, and methods that copy nature.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Derivatives, partial derivatives, matrices, Taylor's theorem (first-year mathematics).\\
+Leads to & Machine learning, operations research, control, game theory.\\
+Used in & Robotics: path planning, motor tuning, inverse kinematics. AI: every neural network is trained with a form of steepest descent (Unit 4). Security: support vector machines for detection use KKT conditions. Jobs: data science, logistics, finance. GATE CSE: not a section, but maxima and minima and basic calculus are in Engineering Mathematics; GATE Data Science and AI asks optimization directly.\\
+Books & The syllabus lists research books (Sra; Hastie; Hazan; Boyd). They do not follow the units. The words of the units are those of \emph{S.S. Rao, Engineering Optimization}: use this one for the exam.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1).\\\bottomrule
+\end{tabularx}
+\remember{Boxes with a source are real past questions. Boxes marked \textbf{our own example} were written for this book. All numbers were checked by a program. Answers are ours, not official keys.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute and course} & \textbf{Papers read} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur: CS-725 Combinatorial Optimization (M.Tech, 2019) & 1 & 1 & 0\\
+NIT Hamirpur: MA-311 Operations Research (B.Tech, 2022 and 2023) & 2 & 2 & 0\\
+NIT Hamirpur: MA-614 Operations Research (postgraduate code, 2019) & 1 & 1 & 0\\
+NIT Rourkela: MA4304 Optimization (M.Sc., 2025, 2026) & 4 & 4 & 0\\
+NIT Rourkela: MA3202 Linear Programming (Int.\ M.Sc., 2021--2026) & 6 & 6 & 0\\
+NIT Patna: Operations Research (B.Tech CSE, 2025) & 2 & 0 & 2\\
+NIT Arunachal Pradesh: Optimization Techniques (B.Tech, 2024) & 1 & 0 & 1\\\midrule
+\textbf{Total} & \textbf{17} & \textbf{14} & \textbf{3}\\\bottomrule
+\end{tabularx}
+The files \cc{MA-311\_End\_Dec\_2023\_no19} and \cc{no20} are the same paper; we counted it once.
+
+\watch{\textbf{No paper of CS-242 itself exists in the collection.} Only one Hamirpur paper (CS-725, for M.Tech students) is close to your syllabus. The others are Operations Research: only linear programming is common with your course. So there are \textbf{too few papers to see a pattern}. The ranking below uses the syllabus hours first.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once.
+
+\input{fig/topics}
+
+\subsection{What this tells you}
+\begin{itemize}
+\item \textbf{Asked everywhere:} linear programming: simplex (10 of 17), graphical method (8), duality (7).
+\item \textbf{Mainly at Hamirpur:} word problems that you must first turn into formulas (all 4 papers); goal programming (3, but not in your syllabus).
+\item \textbf{In your syllabus, but in no paper:} one-dimensional search (Fibonacci, golden section), penalty methods, Hooke--Jeeves, Powell, genetic algorithm. Learn them from the syllabus: Units 4 to 6 alone have 18 of the 40 hours.
+\item \textbf{Do not learn from these papers:} transportation, assignment, game theory, PERT. They are not in CS-242.
+\end{itemize}
+\textbf{Repeated questions:} the problem ``min $4x+2y$'' with its dual came at Hamirpur (2023) and, with slightly different conditions, at Rourkela (2025). The travelling salesman table with first row $4,7,3,4$ came at Hamirpur in 2019 and 2022, but it is outside your syllabus.
+
+\section{Ranked topics}
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.2cm}r>{\raggedright\arraybackslash}p{3cm}@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hours} & \textbf{Papers (of 17)}\\\midrule\endhead\bottomrule\endfoot
+\Must & Simplex and graphical method & Unit 3: 9 & 10; 8\\
+\Must & Lagrange multipliers and KKT conditions & Unit 2: 6 & 3\\
+\Must & Steepest descent, conjugate gradient, Newton & Unit 4: 7 & 5\\
+\High & Dual simplex & Unit 3 & 7 (with duality)\\
+\High & Golden section, Fibonacci, interval halving & Unit 3 & 0\\
+\High & Exterior and interior penalty methods & Unit 5: 7 & 0\\
+\High & Genetic algorithm, simulated annealing, particle swarm & Unit 6: 4 & 1\\
+\High & Formulating a problem & Unit 1: 4 & 5\\
+\Medium & Univariate, Hooke--Jeeves, Powell, grid and random search & Unit 4 & 0\\
+\Medium & Sequential linear programming & Unit 5 & 0\\
+\end{longtable}

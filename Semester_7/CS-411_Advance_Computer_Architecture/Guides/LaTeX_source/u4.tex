@@ -1,0 +1,148 @@
+\section{Unit 4: Instruction-level parallelism and vectors}
+\subsection{Basic concepts}
+\idea{Many neighbouring instructions do not need each other. Execute them at the same time: this is instruction-level parallelism (ILP).}
+\life{Two cooks: one cuts vegetables while the other boils rice. But nobody can fry the vegetables before they are cut: a true dependence.}
+The limit is the \textbf{critical path}: the longest chain of true dependences.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}XX@{}}\toprule
+\textbf{Machine} & \textbf{Idea} & \textbf{Who finds the parallelism?}\\\midrule
+Superpipelined & more, shorter stages; the clock is $m$ times faster & pipeline control\\
+Superscalar & several instructions issued in one cycle & hardware, while the program runs\\
+VLIW & one very long instruction with several operations & compiler, before the program runs\\\bottomrule
+\end{tabularx}}
+
+\cfig{\begin{tikzpicture}[font=\scriptsize,s/.style={draw,minimum height=3.4mm,inner sep=0,fill=cblight}]
+\foreach\i in{0,...,3}\foreach\k in{0,...,3}\node[s,minimum width=5mm]at({(\i+\k)*0.5},{-\i*0.4}){};
+\node at(1.5,-2.2){Pipeline: 1 per cycle};
+\foreach\i in{0,...,3}\foreach\k in{0,...,3}{\pgfmathsetmacro\g{int(\i/2)}\node[s,minimum width=5mm]at({5+(\g+\k)*0.5},{-\i*0.4}){};}
+\node at(6,-2.2){Superscalar: 2 per cycle};
+\foreach\i in{0,...,3}\foreach\k in{0,...,7}\node[s,minimum width=2.5mm]at({10+(\i+\k)*0.25},{-\i*0.4}){};
+\node at(11.4,-2.2){Superpipelined: 2 per old cycle};
+\end{tikzpicture}}{Four instructions in three machines (time goes to the right)}
+\cmp{Point}{Superscalar}{VLIW}{
+Scheduling & dynamic, in hardware & static, by the compiler\\
+Hardware & complex, more energy & simple\\
+Old programs & run without change & must be compiled again\\
+Code size & normal & larger (empty places = \cc{nop})\\
+Cache miss & other instructions go on & often the whole word waits\\
+Examples & Intel Core, AMD Ryzen, ARM Cortex-A & Itanium (EPIC), many signal processors\\}
+
+\subsection{Tomasulo's algorithm}
+\idea{An instruction waits in a \emph{reservation station}, not in the pipeline. It starts as soon as its operands arrive. So a slow division does not block the others.}
+Three steps:
+\begin{enumerate}
+\item \textbf{Issue} (in order): take a free reservation station. Copy the ready operands ($V_j,V_k$). For a missing operand note \emph{who} will produce it ($Q_j,Q_k$).
+\item \textbf{Execute} (out of order): start when both operands are there.
+\item \textbf{Write result:} send the value on the \textbf{common data bus} (CDB) to all waiting stations and to the register, if it still waits for this station.
+\end{enumerate}
+The $Q$ fields rename the registers, so WAR and WAW hazards disappear.
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\node[bx](q)at(0,2){Instruction queue};\node[bx](l)at(-4.2,0.4){Load/store\\buffers};\node[bx](a)at(0,0.4){Stations\\Add1..Add3};\node[bx](m)at(3.8,0.4){Stations\\Mult1, Mult2};\node[bx](r)at(5.4,2){Registers with $Q_i$};
+\node[bx](mu)at(-4.2,-1.2){Memory unit};\node[bx](fa)at(0,-1.2){FP adder};\node[bx](fm)at(3.8,-1.2){FP mult/div};
+\draw[->,thick](q)--(a);\draw[->,thick](q)-|(l);\draw[->,thick](q.east)--++(0.4,0)|-($(m.north)+(0,0.35)$)--(m.north);\draw[->,thick](l)--(mu);\draw[->,thick](a)--(fa);\draw[->,thick](m)--(fm);
+\draw[very thick,trapred](-4.2,-2.3)--(7.6,-2.3)node[midway,below]{common data bus};\foreach\n in{mu,fa,fm}\draw[->,thick](\n.south)--(\n.south|-0,-2.3);\draw[->,very thick,trapred](7.6,-2.3)|-(r.east);\draw[->,trapred,thick](1.9,-2.3)|-(a.east);\draw[->,trapred,thick](7.0,-2.3)|-(m.east);
+\end{tikzpicture}}{Structure for Tomasulo's algorithm. The results on the bus go back to stations and registers}
+\cmp{Point}{Scoreboard}{Tomasulo}{
+Control & central & distributed in the stations\\
+WAR, WAW & stall & removed by renaming\\
+Results & through the registers & directly on the CDB\\}
+
+\subsection{Speculation and the reorder buffer}
+Instructions after a branch are executed \emph{before} the branch is known. Their results go to the \textbf{reorder buffer (ROB)}, not to the registers. A fourth step, \textbf{commit}, writes them in program order. Wrong prediction: empty the ROB. This also gives precise exceptions.
+
+\subsection{Multithreading}
+When one thread cannot fill the issue slots, take instructions of another thread.
+\cfig{\begin{tikzpicture}[font=\scriptsize]
+\node at(0.90,0.35){Superscalar};\draw[fill=cbblue!60](0.00,0.00)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](0.45,0.00)rectangle++(0.45,-0.42);\draw[fill=white](0.90,0.00)rectangle++(0.45,-0.42);\draw[fill=white](1.35,0.00)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](0.00,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](0.45,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](0.90,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](1.35,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](0.00,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](0.45,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](0.90,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](1.35,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](0.00,-1.26)rectangle++(0.45,-0.42);\draw[fill=white](0.45,-1.26)rectangle++(0.45,-0.42);\draw[fill=white](0.90,-1.26)rectangle++(0.45,-0.42);\draw[fill=white](1.35,-1.26)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](0.00,-1.68)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](0.45,-1.68)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](0.90,-1.68)rectangle++(0.45,-0.42);\draw[fill=white](1.35,-1.68)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](0.00,-2.10)rectangle++(0.45,-0.42);\draw[fill=white](0.45,-2.10)rectangle++(0.45,-0.42);\draw[fill=white](0.90,-2.10)rectangle++(0.45,-0.42);\draw[fill=white](1.35,-2.10)rectangle++(0.45,-0.42);
+\node at(4.00,0.35){Coarse-grained};\draw[fill=cbblue!60](3.10,0.00)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](3.55,0.00)rectangle++(0.45,-0.42);\draw[fill=white](4.00,0.00)rectangle++(0.45,-0.42);\draw[fill=white](4.45,0.00)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](3.10,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](3.55,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](4.00,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](4.45,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](3.10,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](3.55,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](4.00,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](4.45,-0.84)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](3.10,-1.26)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](3.55,-1.26)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](4.00,-1.26)rectangle++(0.45,-0.42);\draw[fill=white](4.45,-1.26)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](3.10,-1.68)rectangle++(0.45,-0.42);\draw[fill=white](3.55,-1.68)rectangle++(0.45,-0.42);\draw[fill=white](4.00,-1.68)rectangle++(0.45,-0.42);\draw[fill=white](4.45,-1.68)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](3.10,-2.10)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](3.55,-2.10)rectangle++(0.45,-0.42);\draw[fill=white](4.00,-2.10)rectangle++(0.45,-0.42);\draw[fill=white](4.45,-2.10)rectangle++(0.45,-0.42);
+\node at(7.10,0.35){Fine-grained};\draw[fill=cbblue!60](6.20,0.00)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](6.65,0.00)rectangle++(0.45,-0.42);\draw[fill=white](7.10,0.00)rectangle++(0.45,-0.42);\draw[fill=white](7.55,0.00)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](6.20,-0.42)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](6.65,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](7.10,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](7.55,-0.42)rectangle++(0.45,-0.42);\draw[fill=ansgreen!60](6.20,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](6.65,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](7.10,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](7.55,-0.84)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](6.20,-1.26)rectangle++(0.45,-0.42);\draw[fill=white](6.65,-1.26)rectangle++(0.45,-0.42);\draw[fill=white](7.10,-1.26)rectangle++(0.45,-0.42);\draw[fill=white](7.55,-1.26)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](6.20,-1.68)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](6.65,-1.68)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](7.10,-1.68)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](7.55,-1.68)rectangle++(0.45,-0.42);\draw[fill=ansgreen!60](6.20,-2.10)rectangle++(0.45,-0.42);\draw[fill=ansgreen!60](6.65,-2.10)rectangle++(0.45,-0.42);\draw[fill=white](7.10,-2.10)rectangle++(0.45,-0.42);\draw[fill=white](7.55,-2.10)rectangle++(0.45,-0.42);
+\node at(10.20,0.35){SMT};\draw[fill=cbblue!60](9.30,0.00)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](9.75,0.00)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](10.20,0.00)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](10.65,0.00)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](9.30,-0.42)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](9.75,-0.42)rectangle++(0.45,-0.42);\draw[fill=ansgreen!60](10.20,-0.42)rectangle++(0.45,-0.42);\draw[fill=ansgreen!60](10.65,-0.42)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](9.30,-0.84)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](9.75,-0.84)rectangle++(0.45,-0.42);\draw[fill=ansgreen!60](10.20,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](10.65,-0.84)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](9.30,-1.26)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](9.75,-1.26)rectangle++(0.45,-0.42);\draw[fill=ansgreen!60](10.20,-1.26)rectangle++(0.45,-0.42);\draw[fill=ansgreen!60](10.65,-1.26)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](9.30,-1.68)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](9.75,-1.68)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](10.20,-1.68)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](10.65,-1.68)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](9.30,-2.10)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](9.75,-2.10)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](10.20,-2.10)rectangle++(0.45,-0.42);\draw[fill=ansgreen!60](10.65,-2.10)rectangle++(0.45,-0.42);
+\node at(13.30,0.35){Multiprocessor};\draw[fill=cbblue!60](12.40,0.00)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](12.85,0.00)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](13.30,0.00)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](13.75,0.00)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](12.40,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](12.85,-0.42)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](13.30,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](13.75,-0.42)rectangle++(0.45,-0.42);\draw[fill=white](12.40,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](12.85,-0.84)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](13.30,-0.84)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](13.75,-0.84)rectangle++(0.45,-0.42);\draw[fill=white](12.40,-1.26)rectangle++(0.45,-0.42);\draw[fill=white](12.85,-1.26)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](13.30,-1.26)rectangle++(0.45,-0.42);\draw[fill=white](13.75,-1.26)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](12.40,-1.68)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](12.85,-1.68)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](13.30,-1.68)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](13.75,-1.68)rectangle++(0.45,-0.42);\draw[fill=cbblue!60](12.40,-2.10)rectangle++(0.45,-0.42);\draw[fill=white](12.85,-2.10)rectangle++(0.45,-0.42);\draw[fill=ideaorange!70](13.30,-2.10)rectangle++(0.45,-0.42);\draw[fill=white](13.75,-2.10)rectangle++(0.45,-0.42);
+\node[rotate=90]at(-0.4,-1.3){time (cycles)};
+\end{tikzpicture}}{Issue slots (4 per cycle) in five machines. Colours = threads, white = empty (a sketch, our own example)}
+
+\subsection{Vector and array processors}
+\idea{One instruction works on a whole list of numbers.}
+\textbf{Vector processor:} vector registers (for example 64 numbers) and deeply pipelined units. One element after the other flows through the same pipeline. \textbf{Array processor (SIMD):} many equal processing elements do the same operation at the same time, each on its own data, led by one control unit.\par
+\textbf{Chaining:} the multiply passes each result directly to the add. \textbf{Convoy:} vector instructions that can run together. \textbf{Chime:} the time for one convoy, about $n$ cycles for $n$ elements. \textbf{Strip mining:} cut a long vector into pieces. \textbf{Stride:} distance between neighbours in memory. \textbf{Mask register:} for \cc{if} inside a loop.
+\begin{wex}{$Y=aX+Y$ for 64 elements}
+\begin{center}\small\begin{tabular}{cl}Convoy 1&\cc{LV V1,X} \quad \cc{MULVS V2,V1,F0} (chained)\\Convoy 2&\cc{LV V3,Y} \quad \cc{ADDV V4,V2,V3} (chained)\\Convoy 3&\cc{SV Y,V4}\end{tabular}\end{center}
+One load/store unit, so three convoys: $3\cdot64=192$ cycles plus start-up.\par
+200 elements with registers of 64: strips of 8, 64, 64, 64.
+\end{wex}
+\subsection{Taxonomy of parallel architectures}
+\textbf{Flynn's classes} count instruction streams and data streams:
+
+{\small\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+\textbf{Class} & \textbf{Meaning} & \textbf{Examples}\\\midrule
+SISD & one instruction, one data item & old single processor\\
+SIMD & one instruction, many data items & vector unit, array processor, GPU (roughly)\\
+MISD & many instructions, one data stream & rare; systolic arrays are sometimes put here\\
+MIMD & many instructions, many data & multicore, clusters\\\bottomrule
+\end{tabularx}}
+
+MIMD is divided again: \textbf{shared memory} (UMA: the same time for all addresses; NUMA: near memory is faster) and \textbf{distributed memory} (messages).
+\traps{``Tomasulo issues out of order'' & issue is in order; execution and completion are not\\
+Unrolling without renaming & name dependences destroy the gain\\
+``VLIW and superscalar are the same'' & who schedules? Compiler or hardware\\
+``Vector = array processor'' & pipelined in time, or repeated in space\\}
+
+\solved{4}
+\begin{pyq}{Tomasulo step by step}{NIT Hamirpur, CSD-411 End-sem Dec 2014, Q5; supplementary Dec 2014, Q5 (other latencies)}{10 marks}\label{q:tom}
+\question{ADDD and SUBD need 3 cycles, MULTD 10, DIVD 40, loads 1. Trace the algorithm for: LD F6,34(R2); LD F2,45(R3); MULTD F0,F2,F4; SUBD F8,F6,F2; DIVD F10,F0,F6; ADDD F6,F8,F2.}
+Our assumptions: one issue per cycle; execution starts one cycle after issue, or one cycle after the last operand was on the bus; enough stations.
+\begin{center}\small\begin{tabular}{llccl}\toprule Instruction&Issue&Execute&Write&Waits for\\\midrule
+LD F6,34(R2)&1&2&3&\\LD F2,45(R3)&2&3&4&\\MULTD F0,F2,F4&3&5--14&15&F2 (cycle 4)\\SUBD F8,F6,F2&4&5--7&8&F2 (cycle 4)\\DIVD F10,F0,F6&5&16--55&56&F0 (cycle 15)\\ADDD F6,F8,F2&6&9--11&12&F8 (cycle 8)\\\bottomrule\end{tabular}\end{center}
+\step{State after cycle 6, when all are issued:}
+\begin{center}\small\begin{tabular}{llllll}\toprule Station&Op&$V_j$&$V_k$&$Q_j$&$Q_k$\\\midrule Add1&SUBD&M[34+R2]&M[45+R3]&&\\Add2&ADDD&&M[45+R3]&Add1&\\Mult1&MULTD&M[45+R3]&F4&&\\Mult2&DIVD&&M[34+R2]&Mult1&\\\bottomrule\end{tabular}\end{center}
+Register status: F0: Mult1. F6: Add2. F8: Add1. F10: Mult2.
+\step{ADDD writes F6 in cycle 12, long before DIVD (which reads F6) starts. This WAR hazard is harmless: DIVD copied the old F6 at issue.}
+\answer{Finished in cycle 56. Order of completion: LD, LD, SUBD, ADDD, MULTD, DIVD.}
+\textbf{Supplementary paper} (ADDD/SUBD 5, MULTD 16, DIVD 30): SUBD 5--9, write 10; MULTD 5--20, write 21; ADDD 11--15, write 16; DIVD 22--51, write 52.
+\end{pyq}
+
+\begin{pyq}{A loop with two pipelines}{NIT Hamirpur, CSD-411 End-sem Dec 2014, Q3; supplementary Dec 2014, Q3 (three pipelines, other latencies); one pipeline: Trichy Nov 2024}{10 marks}\label{q:two}
+\question{Latencies beyond one cycle: LD +4, SD +1, integer +0, branch +1, ADDD +1, MULTD +5, DIVD +12. Two execution pipelines, each can begin one instruction per cycle. The only reason to stall is a true dependence. How many cycles does the loop need? Loop: LD F2,0(Rx); DIVD F8,F2,F0; MULTD F2,F6,F2; LD F4,0(Ry); ADDD F4,F0,F4; ADDD F10,F8,F2; ADDI Rx,Rx,\#8; ADDI Ry,Ry,\#8; SD F4,0(Ry); SUB R20,R4,Rx; BNZ R20,Loop.}
+\step{Rule: result ready $=$ start $+1+$ latency. Instructions start in program order.}
+\begin{center}\small\begin{tabular}{rlll}\toprule Cycle&Pipeline 1&Pipeline 2&Reason\\\midrule
+1&LD F2&&\\2--5&stall&&F2 is ready in $1+1+4=6$\\6&DIVD F8&MULTD F2&\\7&LD F4&&the ADDD needs F4\\8--11&stall&&F4 is ready in 12\\12&ADDD F4&&the next needs F8\\13--18&stall&&F8 is ready in $6+1+12=19$\\19&ADDD F10&ADDI Rx&\\20&ADDI Ry&&SD needs the new Ry\\21&SD F4&SUB R20&\\22&BNZ&&\\23&(branch latency)&&\\\bottomrule\end{tabular}\end{center}
+\answer{23 cycles. With one pipeline the same rule gives 25. So the second pipeline saves almost nothing: the dependences are the limit.}
+\textbf{Supplementary} (LD +5, SD +2, integer +1, branch +2, ADDD +1, MULTD +8, DIVD +12, three pipelines): starts 1, 7, 7, 7, 13, 20, 20, 20, 22, 22, 24; with the branch latency 26 cycles.\par
+(Some solutions let a waiting instruction be passed by later ones. State your rule.)
+\end{pyq}
+
+\begin{pyq}{Exploiting ILP}{NIT Hamirpur, CSD-411 End-sem 2019, Q10; CS-613 (M.Tech) 2019, Q10}{5 marks}\label{q:ilp}
+\question{How can ILP be exploited to enhance the efficiency of systems? Explain the architectures and approaches that encourage its use.}
+\step{Define ILP and give $CPI=CPI_{ideal}+$ structural, data and control stalls.}
+\step{Reduce the stalls: forwarding, scheduling, renaming (Tomasulo), branch prediction, speculation.}
+\step{Reduce the ideal CPI below 1: superscalar and VLIW. Shorter clock: superpipelined.}
+\step{Help from the compiler: unrolling, software pipelining, trace scheduling.}
+\step{Draw the figure with the three machines, and name the limits: true dependences, branches, memory, energy. Therefore multithreading and multicore.}
+\end{pyq}
+
+\begin{pyq}{Scheduling in five kinds of processors}{NIT Hamirpur, CSD-411 End-sem Dec 2014, Q6 (the same in the supplementary, Q6)}{10 marks}\label{q:mt}
+\question{With a suitable example differentiate the instruction scheduling of (a) superscalar, (b) fine-grained multithreaded, (c) coarse-grained multithreaded, (d) simultaneous multithreaded, (e) multiprocessor.}
+\step{Draw the figure with the issue slots (section on multithreading), then this table:}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}X>{\raggedright\arraybackslash}p{4.7cm}@{}}\toprule
+\textbf{Machine} & \textbf{In each cycle} & \textbf{Empty slots}\\\midrule
+Superscalar & one thread only & many: short dependences and whole cycles at a cache miss\\
+Coarse-grained & one thread; change only at a long stall (L2 miss) & short stalls stay; the change itself costs cycles\\
+Fine-grained & another thread each cycle, stalled ones are skipped & no fully empty cycles, but part-empty ones; a single thread becomes slower\\
+SMT (hyper-threading) & several threads in the \emph{same} cycle & fewest; needs dynamic scheduling and renaming\\
+Multiprocessor & each core has its own thread and its own slots & slots of one core cannot help another\\\bottomrule
+\end{tabularx}}
+
+\step{Everyday example: one checkout with four assistants (superscalar) or two checkouts with two assistants each (multiprocessor); in SMT the four assistants serve several customers at once.}
+\end{pyq}
+
+\begin{pyq}{Vector processor and GPU}{NIT Trichy, CSPC51 End-sem Nov 2024 (question on a combination of both)}{part of a long question}
+\question{Compare vector processors with GPUs.}
+\cmp{Point}{Vector processor}{GPU}{
+Parallelism & a few lanes, deep pipelines & thousands of simple threads in groups (SIMD per group)\\
+Registers & some long vector registers & very many registers, divided among threads\\
+Memory delay & paid once per vector & hidden by changing the thread\\
+Conditions & mask registers & masks made by hardware for each thread\\
+Control processor & scalar unit on the same chip, close & the host CPU\\
+Good for & long regular loops & huge regular data: graphics, neural networks\\}
+\end{pyq}

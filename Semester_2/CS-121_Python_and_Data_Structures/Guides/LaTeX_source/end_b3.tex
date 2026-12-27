@@ -1,0 +1,478 @@
+\section{Data structures and algorithm complexity}
+\begin{idea}A \textbf{data structure} is a way of arranging data in memory so that the operations we need (search, insert, delete) are fast. \textbf{Complexity} measures how the running time (or memory) grows as the input size $n$ grows.\end{idea}
+\begin{life}Books on a shelf (array: go straight to book 5), a pile of plates (stack), a ticket queue (queue), a family tree (tree), a road map (graph).\end{life}
+
+\begin{center}
+\begin{forest}
+for tree={draw=teal!80!black,fill=teal!6,rounded corners=2pt,font=\sffamily\small,align=center,s sep=3mm,l sep=6mm,edge={teal!70!black}}
+[Data structures
+ [Primitive\\{\footnotesize int, float, bool, str}]
+ [Non-primitive
+  [Linear\\{\footnotesize one after another}
+   [Array] [Linked list] [Stack] [Queue]]
+  [Non-linear\\{\footnotesize hierarchy or network}
+   [Tree] [Graph]]]]
+\end{forest}
+\end{center}
+\textbf{Static} structures have a fixed size (a C array); \textbf{dynamic} ones grow and shrink (a linked list, a Python list). An \textbf{abstract data type} (ADT) says \emph{what} operations exist (a stack: push, pop, peek, is\_empty) and not \emph{how} they are coded; a Python list and a linked list can both implement the stack ADT.
+
+\subsection{Big-O, numbers first}
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & $\log_2 n$ & $n$ & $n\log_2 n$ & $n^2$ & $2^n$\\
+\midrule
+8 & 3 & 8 & 24 & 64 & 256\\
+1\,000 & 10 & 1\,000 & 10\,000 & 1\,000\,000 & $10^{301}$\\
+1\,000\,000 & 20 & $10^6$ & $2\times10^{7}$ & $10^{12}$ & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.62\linewidth,height=5.2cm,xmin=1,xmax=16,ymin=0,ymax=70,xlabel={input size $n$},ylabel={steps},
+ legend pos=north west,legend style={font=\scriptsize},tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[domain=1:16,thick,gray] {1}; \addlegendentry{$O(1)$}
+\addplot[domain=1:16,thick,remc] {ln(x)/ln(2)}; \addlegendentry{$O(\log n)$}
+\addplot[domain=1:16,thick,teal] {x}; \addlegendentry{$O(n)$}
+\addplot[domain=1:16,thick,ideac] {x*ln(x)/ln(2)}; \addlegendentry{$O(n\log n)$}
+\addplot[domain=1:16,thick,warnc] {x^2}; \addlegendentry{$O(n^2)$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\textbf{Rules.} (1) Count how often the innermost statement runs. (2) Drop constant factors: $3n + 5$ is $O(n)$. (3) Keep the fastest-growing term: $n^2 + n$ is $O(n^2)$. (4) A loop inside a loop multiplies; loops one after the other add. (5) A loop that halves $n$ each time is $O(\log n)$. Big-O is an \textbf{upper bound} for large $n$; we usually quote the \textbf{worst case}.
+
+\begin{qbox}{Q11.1 Find the time complexity}{Must \textbullet{} NITAP Mid 2025 Q2, Syllabus U6 \textbullet{} 5 marks}
+\begin{pycode}{Four functions, with step counters}
+def f1(a):                        # one loop
+    s = 0
+    for x in a:
+        s += x
+    return s
+
+def f2(n):                        # loop inside loop
+    count = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            count += 1
+    return count
+
+def f3(n):                        # halving loop
+    steps = 0
+    while n > 1:
+        n //= 2
+        steps += 1
+    return steps
+
+def f4(n):                        # two separate loops
+    c = 0
+    for i in range(n):
+        c += 1
+    for i in range(n):
+        for j in range(5):
+            c += 1
+    return c
+
+for n in (8, 16, 1024):
+    print(n, f2(n), f3(n), f4(n))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+8 28 3 48
+16 120 4 96
+1024 523776 10 6144
+\end{pyout}
+\asked{The Big-O of each function, with the count.}
+\step{\code{f1}: the body runs once per item: $n$ times, so $O(n)$.}
+\step{\code{f2}: for $i = 0$ the inner loop runs $n-1$ times, for $i = 1$ it runs $n-2$ times, \dots, so the total is $(n-1) + (n-2) + \dots + 0 = \frac{n(n-1)}{2}$, which is $O(n^2)$. For $n = 8$: 28, as printed.}
+\step{\code{f3}: $n$ is halved each round; after $k$ rounds it is $n/2^k$, which reaches 1 when $k = \log_2 n$. So $O(\log n)$: 10 steps for 1024.}
+\step{\code{f4}: $n + 5n = 6n$ steps, which is $O(n)$ (constants dropped).}
+\ans{$O(n)$, $O(n^2)$, $O(\log n)$, $O(n)$; an $O(n^2)$ example is bubble sort (Section 12).}
+\begin{traps}
+Calling \code{f4} $O(n^2)$ because it has a nested loop & the inner loop runs a constant 5 times: $5n$ is $O(n)$\\
+Calling \code{f2} $O(n)$ & count the inner runs: they add up to about $n^2/2$\\
+\end{traps}
+\tip{Write the sum ($\frac{n(n-1)}{2}$) before the Big-O; that is the working the marks are for.}
+\end{qbox}
+
+\section{Arrays, searching and sorting}
+\begin{idea}An \textbf{array} stores items of one type in \textbf{consecutive memory cells}. The address of item $i$ is $\text{base} + i \times \text{size}$, so any item is reached in $O(1)$. Inserting in the middle needs shifting, $O(n)$. A Python list is a \textbf{dynamic array} of references that grows by itself.\end{idea}
+\begin{center}
+\begin{tikzpicture}
+\foreach \v [count=\i from 0] in {10,20,30,40,50}{\node[cell] (m\i) at (\i*1.1,0) {\v}; \pgfmathtruncatemacro{\ad}{1000+4*\i}\node[idx] at (\i*1.1,-0.6) {\ad};}
+\node[lbl,anchor=east] at (-0.7,0) {A}; \node[lbl,anchor=east] at (-0.7,-0.6) {address};
+\node[lbl,anchor=west,text width=5cm] at (5.6,-0.2) {4-byte integers from address 1000: \code{A[3]} is at $1000 + 3\times4 = 1012$.};
+\end{tikzpicture}
+\end{center}
+
+\begin{qbox}{Q12.1 Insert into an array at a position}{High \textbullet{} NITAP End 2025 Q1, NITD Mid 2023 Q2 \textbullet{} 2 + 3 + 5 marks}
+\asked{(a) Define an array and give two advantages. (b) Write an algorithm to insert an element at a given position. (c) Insert 25 at position 2 in \code{A = [10, 20, 30, 40, 50]}.}
+\method{Make room by shifting every item from the last one down to the position one place right, then write the new item and increase the size.}
+\step{(a) An array is a fixed-type collection stored in consecutive memory locations, accessed by index. Advantages: $O(1)$ access by index; no extra memory for links; good cache use.}
+\step{(b) Algorithm INSERT(A, n, pos, x): 1. If $n$ = capacity, report overflow. 2. For $i = n-1$ down to $pos$: $A[i+1] \leftarrow A[i]$. 3. $A[pos] \leftarrow x$. 4. $n \leftarrow n + 1$.}
+\step{(c) Taking ``position 2'' as index 2 (the third place):}
+\begin{center}
+\begin{tikzpicture}
+\node[lbl,anchor=east] at (-0.6,0) {start}; \foreach \v [count=\i from 0] in {10,20,30,40,50}{\node[cell] at (\i*0.9,0) {\v};}\node[cell,fill=gray!10] at (4.5,0) {};
+\node[lbl,anchor=east] at (-0.6,-0.9) {shift 50, 40, 30}; \foreach \v/\s [count=\i from 0] in {10/cell,20/cell,30/cell,30/hcell,40/hcell,50/hcell}{\node[\s] at (\i*0.9,-0.9) {\v};}
+\node[lbl,anchor=east] at (-0.6,-1.8) {write 25}; \foreach \v/\s [count=\i from 0] in {10/cell,20/cell,25/hcell,30/cell,40/cell,50/cell}{\node[\s] at (\i*0.9,-1.8) {\v};}
+\foreach \i in {0,...,5}{\node[idx] at (\i*0.9,-2.35) {\i};}
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{The algorithm in Python (with an explicit shift)}
+def insert_at(A, pos, x):
+    A.append(None)                         # one more cell at the end
+    for i in range(len(A) - 2, pos - 1, -1):
+        A[i + 1] = A[i]                    # shift right, last item first
+    A[pos] = x
+    return A
+print(insert_at([10, 20, 30, 40, 50], 2, 25))
+A = [10, 20, 30, 40, 50]
+del A[3]                                   # deletion shifts left
+print(A)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+[10, 20, 25, 30, 40, 50]
+[10, 20, 30, 50]
+\end{pyout}
+\ans{\code{[10, 20, 25, 30, 40, 50]}. (If ``position 2'' means the second place, the answer is \code{[10, 25, 20, 30, 40, 50]}: say which convention you use.) Insertion and deletion cost $O(n)$ shifts; access is $O(1)$.}
+\begin{traps}
+Shifting from the left (index \code{pos} first) & each item would overwrite the next one: shift from the right\\
+\end{traps}
+\tip{Draw the three rows; they are the ``show the result'' marks.}
+\end{qbox}
+
+\subsection{Linear and binary search}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Linear search} & \textbf{Binary search}\\
+\midrule
+Needs sorted data & no & \textbf{yes}\\
+Idea & check items one by one & compare with the middle; throw away half\\
+Best / worst & $O(1)$ / $O(n)$ & $O(1)$ / $O(\log n)$\\
+For $n = 10^6$ (worst) & $10^6$ comparisons & about 20 comparisons\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q12.2 Binary search dry run}{High \textbullet{} NITD Mid 2023 Q3 \textbullet{} 4--5 marks}
+\asked{Dry-run binary search for 24 in \code{23, 13, 7, 11, 19, 29, 6, 15, 24, 13}.}
+\method{The list is not sorted, so binary search cannot be used directly: sort it first, then keep \code{low}, \code{high} and \code{mid = (low + high) // 2}.}
+\begin{pycode}{Binary search with a printed dry run}
+data = sorted([23, 13, 7, 11, 19, 29, 6, 15, 24, 13])
+print("sorted:", data)
+key = 24
+low, high = 0, len(data) - 1
+while low <= high:
+    mid = (low + high) // 2
+    print(f"low={low} high={high} mid={mid} a[mid]={data[mid]}")
+    if data[mid] == key:
+        print("found at index", mid)
+        break
+    elif data[mid] < key:
+        low = mid + 1           # key is in the right half
+    else:
+        high = mid - 1          # key is in the left half
+else:
+    print("not found")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+sorted: [6, 7, 11, 13, 13, 15, 19, 23, 24, 29]
+low=0 high=9 mid=4 a[mid]=13
+low=5 high=9 mid=7 a[mid]=23
+low=8 high=9 mid=8 a[mid]=24
+found at index 8
+\end{pyout}
+\begin{center}
+\begin{tikzpicture}[x=0.85cm]
+\foreach \v [count=\i from 0] in {6,7,11,13,13,15,19,23,24,29}{\node[cell,minimum width=8mm] at (\i,0) {\v}; \node[idx] at (\i,0.55) {\i};}
+\draw[ptr] (4,-1.0) node[below,lbl]{mid 1} -- (4,-0.4);
+\draw[ptr] (7,-1.0) node[below,lbl]{mid 2} -- (7,-0.4);
+\draw[ptr,remc!70!black] (8,-1.0) node[below,lbl]{mid 3: found} -- (8,-0.4);
+\draw[decorate,decoration={brace,mirror,amplitude=4pt},gray] (4.6,-1.6) -- (9.4,-1.6) node[midway,below=4pt,lbl]{after step 1 only this half is left};
+\end{tikzpicture}
+\end{center}
+\ans{After sorting: mid = 4 (13 < 24, go right), mid = 7 (23 < 24, go right), mid = 8 (24 found). Found at index 8 of the sorted list in 3 comparisons.}
+\begin{traps}
+Running binary search on the unsorted list & halving only works when everything left of \code{mid} is smaller\\
+\code{high = mid} instead of \code{mid - 1} & can loop forever\\
+\end{traps}
+\tip{A table of low/high/mid per step is the dry run the examiner wants.}
+\end{qbox}
+
+\subsection{Sorting}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xllll@{}}
+\toprule
+\textbf{Sort} & \textbf{Idea} & \textbf{Best} & \textbf{Average} & \textbf{Worst} & \textbf{Stable?}\\
+\midrule
+Bubble & swap neighbours; the largest bubbles to the end each pass & $O(n)$* & $O(n^2)$ & $O(n^2)$ & yes\\
+Selection & select the smallest of the rest, swap it to the front & $O(n^2)$ & $O(n^2)$ & $O(n^2)$ & no\\
+Insertion & insert each item into the sorted left part & $O(n)$ & $O(n^2)$ & $O(n^2)$ & yes\\
+Merge & split in halves, sort each, merge & $O(n\log n)$ & $O(n\log n)$ & $O(n\log n)$ & yes\\
+Quick & partition around a pivot & $O(n\log n)$ & $O(n\log n)$ & $O(n^2)$ & no\\
+\bottomrule
+\end{tabularx}
+\end{center}
+{\small * with the ``stop if no swap'' flag. Extra memory: bubble, selection, insertion and quick sort work in place ($O(1)$; quick sort uses $O(\log n)$ for recursion); merge sort needs $O(n)$. \textbf{Stable} = equal items keep their original order.}
+
+\begin{qbox}{Q12.3 Show the passes of bubble, selection and insertion sort}{High \textbullet{} NITAP End 2025 Q5, NITAP Mid 2025 Q5, BIT Mid 2023 \textbullet{} 5 marks}
+\begin{pycode}{The three sorts, printing the array after every pass}
+def bubble(a):
+    a = a[:]
+    for p in range(len(a) - 1):
+        swapped = False
+        for j in range(len(a) - 1 - p):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                swapped = True
+        print("bubble pass", p + 1, a)
+        if not swapped:
+            break
+def selection(a):
+    a = a[:]
+    for i in range(len(a) - 1):
+        m = i
+        for j in range(i + 1, len(a)):
+            if a[j] < a[m]:
+                m = j
+        a[i], a[m] = a[m], a[i]
+        print("selection pass", i + 1, a)
+def insertion(a):
+    a = a[:]
+    for i in range(1, len(a)):
+        key, j = a[i], i - 1
+        while j >= 0 and a[j] > key:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = key
+        print("insertion pass", i, a)
+scores = [64, 25, 12, 22, 11]
+bubble(scores); selection(scores); insertion(scores)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+bubble pass 1 [25, 12, 22, 11, 64]
+bubble pass 2 [12, 22, 11, 25, 64]
+bubble pass 3 [12, 11, 22, 25, 64]
+bubble pass 4 [11, 12, 22, 25, 64]
+selection pass 1 [11, 25, 12, 22, 64]
+selection pass 2 [11, 12, 25, 22, 64]
+selection pass 3 [11, 12, 22, 25, 64]
+selection pass 4 [11, 12, 22, 25, 64]
+insertion pass 1 [25, 64, 12, 22, 11]
+insertion pass 2 [12, 25, 64, 22, 11]
+insertion pass 3 [12, 22, 25, 64, 11]
+insertion pass 4 [11, 12, 22, 25, 64]
+\end{pyout}
+\step{Bubble: after pass $k$ the $k$ largest items are in their final places at the right end (64, then 25, \dots).}
+\step{Selection: after pass $k$ the $k$ smallest items are at the left; exactly one swap per pass.}
+\step{Insertion: after pass $k$ the first $k+1$ items are sorted among themselves; each new item slides left past bigger ones.}
+\ans{All three end with \code{[11, 12, 22, 25, 64]}; every pass is in the output box. Each is $O(n^2)$ in the worst case: about $n^2/2$ comparisons.}
+\begin{traps}
+Writing selection sort's passes like bubble sort's & selection makes one swap per pass, bubble many\\
+\end{traps}
+\tip{Draw each pass as a row of boxes and shade the part that is already sorted.}
+\end{qbox}
+
+\section{Linked lists}
+\begin{idea}A \textbf{linked list} is a chain of \textbf{nodes}. Each node holds \textbf{data} and a \textbf{reference (pointer) to the next node}. The list is reached through \code{head}; the last node points to \code{None}. Nodes can be anywhere in memory.\end{idea}
+\begin{life}A treasure hunt: each clue tells you where the next clue is. To reach clue 5 you must follow clues 1 to 4.\end{life}
+\begin{center}\llist{10,20,30,40}\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Array / Python list} & \textbf{Singly linked list}\\
+\midrule
+Memory & one consecutive block & nodes scattered, joined by pointers\\
+Access item $i$ & $O(1)$ & $O(n)$: follow $i$ links\\
+Insert/delete at the front & $O(n)$ (shift) & $O(1)$\\
+Insert/delete after a known node & $O(n)$ & $O(1)$\\
+Extra memory & none per item & one pointer per node\\
+Size & fixed (C) or resized by copying & grows one node at a time\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Insertion and deletion, pointer by pointer}
+\begin{center}
+\begin{tikzpicture}
+\node[lbl,anchor=west] at (-1.6,0.9) {\textbf{Insert 15 after 10}};
+\node[lbl] (h) at (-1.2,0) {head};
+\node[node2] (a) at (0,0) {10\nodepart{two}\phantom{x}}; \node[node2] (b) at (2.6,0) {20\nodepart{two}\phantom{x}}; \node[lbl,gray] (n) at (4.6,0) {None};
+\node[node2,fill=tagc!30] (x) at (1.3,-1.2) {15\nodepart{two}\phantom{x}};
+\draw[ptr] (h)--(a.west); \draw[ptr,dashed,gray] (a.two)--(b.west); \draw[ptr] (b.two)--(n);
+\draw[ptr,remc!70!black] (x.two) to[out=0,in=-120] node[right,lbl,pos=0.6]{1: new.next = p.next} (b.south west);
+\draw[ptr,ideac] (a.two) to[out=-60,in=180] node[left,lbl,pos=0.3]{2: p.next = new} (x.west);
+\end{tikzpicture}\qquad
+\begin{tikzpicture}
+\node[lbl,anchor=west] at (-1.6,0.9) {\textbf{Delete 20}};
+\node[lbl] (h) at (-1.2,0) {head};
+\node[node2] (a) at (0,0) {10\nodepart{two}\phantom{x}}; \node[node2,fill=warnc!15] (b) at (1.8,0) {20\nodepart{two}\phantom{x}}; \node[node2] (c) at (3.6,0) {30\nodepart{two}\phantom{x}};
+\draw[ptr] (h)--(a.west); \draw[ptr,dashed,gray] (a.two)--(b.west); \draw[ptr] (b.two)--(c.west);
+\draw[ptr,remc!70!black] (a.two) to[out=60,in=120] node[above,lbl]{p.next = p.next.next} (c.north west);
+\end{tikzpicture}
+\end{center}
+\textbf{Order matters:} in an insertion, first point the new node at the rest of the list (step 1), then link it in (step 2). Doing step 2 first loses the rest of the list.
+
+\begin{qbox}{Q13.1 Implement a singly linked list}{Must \textbullet{} NITAP Mid 2025 Q4, Syllabus U6 \textbullet{} 10 marks}
+\asked{A class with insert at the beginning, at the end and after a value; delete a value; traverse; search; with the time of each operation.}
+\begin{pycode}{Answer program}
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None                  # link to the next node
+
+class LinkedList:
+    def __init__(self):
+        self.head = None                  # empty list
+
+    def insert_front(self, x):            # O(1)
+        node = Node(x)
+        node.next = self.head
+        self.head = node
+
+    def insert_end(self, x):              # O(n): walk to the last node
+        node = Node(x)
+        if self.head is None:
+            self.head = node
+            return
+        p = self.head
+        while p.next is not None:
+            p = p.next
+        p.next = node
+
+    def insert_after(self, target, x):    # O(n) to find, O(1) to link
+        p = self.head
+        while p is not None and p.data != target:
+            p = p.next
+        if p is None:
+            print(target, "not found")
+            return
+        node = Node(x)
+        node.next = p.next                # step 1
+        p.next = node                     # step 2
+
+    def delete(self, x):                  # O(n)
+        if self.head is None:
+            print("underflow: list is empty")
+            return
+        if self.head.data == x:
+            self.head = self.head.next
+            return
+        p = self.head
+        while p.next is not None and p.next.data != x:
+            p = p.next
+        if p.next is None:
+            print(x, "not found")
+        else:
+            p.next = p.next.next          # bypass the node
+
+    def show(self):                       # O(n) traversal
+        p, parts = self.head, []
+        while p is not None:
+            parts.append(str(p.data))
+            p = p.next
+        print(" -> ".join(parts + ["None"]))
+\end{pycode}
+\begin{pycode}{Using it}
+L = LinkedList()
+for v in (20, 30):
+    L.insert_end(v)
+L.insert_front(10)
+L.show()
+L.insert_after(20, 25)
+L.show()
+L.delete(10)
+L.delete(30)
+L.delete(99)
+L.show()
+\end{pycode}
+\begin{pyout}{Output (real run)}
+10 -> 20 -> 30 -> None
+10 -> 20 -> 25 -> 30 -> None
+99 not found
+20 -> 25 -> None
+\end{pyout}
+\begin{center}
+\llist{20,30}\quad then \quad\llist{10,20,30}\\[4pt]
+\llist{10,20,25,30}\quad then \quad\llist{20,25}
+\end{center}
+\ans{As in the output box. Times: front insert $O(1)$; end insert $O(n)$ (or $O(1)$ if a \code{tail} pointer is kept); insert after a value, delete, search, traverse $O(n)$.}
+\begin{traps}
+Losing the head when deleting the first node & handle \code{head} as a special case\\
+\code{while p.next} when \code{p} may be \code{None} & check \code{p is not None} first\\
+\end{traps}
+\tip{The train question (NITAP Mid 2025): carriages are nodes; ``add at front'' is \code{insert\_front} $O(1)$; ``remove from back'' walks to the second-last node, $O(n)$; printing is $O(n)$.}
+\end{qbox}
+
+\begin{qbox}{Q13.2 Reverse a linked list iteratively, step by step}{Must \textbullet{} NITAP End 2025 Q2(a) \textbullet{} 6 marks}
+\asked{Reverse \code{10 -> 20 -> 30 -> 40 -> 50 -> None} and show the list after each iteration.}
+\method{Walk once with three pointers: \code{prev} (the reversed part), \code{cur} (the node being turned), \code{nxt} (saved so the rest is not lost). In each step: save \code{nxt = cur.next}; turn \code{cur.next = prev}; move \code{prev = cur}, \code{cur = nxt}.}
+\begin{pycode}{Reverse with a print after every iteration}
+L = LinkedList()
+for v in (10, 20, 30, 40, 50):
+    L.insert_end(v)
+prev, cur, step = None, L.head, 0
+while cur is not None:
+    nxt = cur.next          # 1. remember the rest
+    cur.next = prev         # 2. turn the arrow back
+    prev = cur              # 3. reversed part grows
+    cur = nxt               # 4. move on
+    step += 1
+    done, p = [], prev
+    while p:
+        done.append(str(p.data)); p = p.next
+    rest, p = [], cur
+    while p:
+        rest.append(str(p.data)); p = p.next
+    print(f"after step {step}: reversed = {' -> '.join(done)} -> None | still to do = {' -> '.join(rest) or 'nothing'}")
+L.head = prev
+L.show()
+\end{pycode}
+\begin{pyout}{Output (real run)}
+after step 1: reversed = 10 -> None | still to do = 20 -> 30 -> 40 -> 50
+after step 2: reversed = 20 -> 10 -> None | still to do = 30 -> 40 -> 50
+after step 3: reversed = 30 -> 20 -> 10 -> None | still to do = 40 -> 50
+after step 4: reversed = 40 -> 30 -> 20 -> 10 -> None | still to do = 50
+after step 5: reversed = 50 -> 40 -> 30 -> 20 -> 10 -> None | still to do = nothing
+50 -> 40 -> 30 -> 20 -> 10 -> None
+\end{pyout}
+\begin{center}
+\begin{tikzpicture}[x=1.6cm]
+\foreach \v [count=\i from 0] in {10,20,30,40,50}{\node[node2] (r\i) at (\i,0) {\v\nodepart{two}\phantom{x}};}
+\node[lbl,gray] (nl) at (-0.9,0) {None};
+\draw[ptr] (r0.west)--(nl); \draw[ptr] (r1.west) to[bend right=30] (r0.east); \draw[ptr] (r2.west) to[bend right=30] (r1.east);
+\draw[ptr,dashed,gray] (r2.two)--(r3.west); \draw[ptr] (r3.two)--(r4.west);
+\node[lbl] at (1,-0.8) {prev}; \draw[ptr] (1.0,-0.65)--(r2.south west);
+\node[lbl] at (3,-0.8) {cur};  \draw[ptr] (3,-0.65)--(r3.south);
+\node[lbl,anchor=west] at (5.3,0) {after step 3};
+\end{tikzpicture}
+\end{center}
+\ans{\code{50 -> 40 -> 30 -> 20 -> 10 -> None}, in $n$ steps: $O(n)$ time, $O(1)$ extra memory. The output box shows the list after each of the five iterations.}
+\begin{traps}
+Turning the arrow before saving \code{cur.next} & the rest of the list is lost\\
+Forgetting \code{head = prev} at the end & \code{head} still points at 10, now the last node\\
+\end{traps}
+\tip{Draw the picture once in the middle (after step 3, as above): it explains all three pointers.}
+\end{qbox}
+
+\subsection{Doubly and circular linked lists}
+\begin{center}
+\begin{tikzpicture}
+\node[lbl] (h) at (-1.4,0) {head};
+\foreach \v [count=\i from 0] in {10,20,30}{\node[draw=teal!80!black,rectangle split,rectangle split parts=3,rectangle split horizontal,rectangle split part fill={white,teal!6,white},font=\ttfamily\small,minimum height=7mm] (d\i) at (\i*2.4,0) {\phantom{x}\nodepart{two}\v\nodepart{three}\phantom{x}};}
+\draw[ptr] (h)--(d0.west);
+\draw[ptr] (d0.three east) ++(-0.15,0.12) -- ([yshift=1.2mm]d1.west); \draw[ptr] ([yshift=-1.2mm]d1.west) -- ++(-0.5,0) -- ([yshift=-1.2mm]d0.east);
+\draw[ptr] (d1.three east) ++(-0.15,0.12) -- ([yshift=1.2mm]d2.west); \draw[ptr] ([yshift=-1.2mm]d2.west) -- ++(-0.5,0) -- ([yshift=-1.2mm]d1.east);
+\node[lbl] at (2.4,-0.75) {each node: prev $|$ data $|$ next};
+\end{tikzpicture}\qquad
+\begin{tikzpicture}
+\node[lbl] (h) at (-1.3,0) {head};
+\foreach \v [count=\i from 0] in {10,20,30}{\node[node2] (c\i) at (\i*1.9,0) {\v\nodepart{two}\phantom{x}};}
+\draw[ptr] (h)--(c0.west); \draw[ptr] (c0.two)--(c1.west); \draw[ptr] (c1.two)--(c2.west);
+\draw[ptr] (c2.two) |- (1.9,-0.8) -| (c0.south);
+\node[lbl] at (1.9,-1.1) {circular: last.next = head};
+\end{tikzpicture}
+\end{center}
+A \textbf{doubly} linked list has \code{prev} and \code{next} in each node (two pointers): it can be walked backwards, and a node can be deleted when only that node is known, at the cost of one more pointer per node. Inserting node \code{x} after \code{p} needs four pointer changes, in this order: \code{x.prev = p}; \code{x.next = p.next}; \code{p.next.prev = x} (if \code{p.next} exists); \code{p.next = x}. A \textbf{circular} list's last node points back to the head (in a circular doubly list also \code{head.prev = last}); it suits round-robin turns.

@@ -1,0 +1,237 @@
+\section{Unit 3: The data link layer}
+\subsection{What the layer does}
+\idea{The physical layer sends bits and sometimes damages them. The data link layer turns this into a clean line between \emph{two neighbours}.}
+\textbf{Design issues:} a service for the network layer, framing, error control, and flow control.
+
+\textbf{Services for the network layer:} (1) unacknowledged connectionless (Ethernet: errors are rare); (2) acknowledged connectionless (Wi-Fi: errors are common); (3) acknowledged connection-oriented (long satellite links: numbered frames, each arrives exactly once and in order).
+
+\subsection{Framing}
+The receiver must know where a frame begins and ends. There are four methods.
+\begin{itemize}
+\item \textbf{Character count:} the first field gives the length. If this number is damaged, everything after it is lost.
+\item \textbf{Flag bytes with byte stuffing:} a FLAG byte at both ends. If FLAG or ESC occurs in the data, an extra ESC is put before it.
+\item \textbf{Flag bits with bit stuffing:} the flag is \texttt{01111110}. In the data the sender adds a 0 after \textbf{every five 1s}. The receiver removes it.
+\item \textbf{Coding violations:} signals that never occur in data mark the border.
+\end{itemize}
+\begin{wex}{bit stuffing}
+Data: \texttt{0 11111 11 0 11111 0 1}\par
+After every five 1s a 0 is added: \texttt{0 11111\textbf{0} 11 0 11111\textbf{0} 0 1}\par
+Frame on the line: \texttt{01111110 \ 011111011011111001 \ 01111110}
+\end{wex}
+\watch{Add the 0 after five 1s \emph{always}, even if the next data bit is already a 0. Otherwise the receiver would remove a real bit.}
+
+\subsection{Error detection: parity, checksum, CRC}
+\textbf{Parity:} add one bit so that the number of 1s is even. It finds every odd number of wrong bits. In \textbf{two-dimensional parity} the bits stand in a table, and each row and each column gets a parity bit; a single error can even be corrected, because its row and its column both show it.
+
+\textbf{Checksum:} add the data as 16-bit numbers in one's complement and send the complement. IP, TCP and UDP use it.
+
+\textbf{CRC (cyclic redundancy check).} Bits are the coefficients of a polynomial: \texttt{1011} is $x^3+x+1$. Sender and receiver know a \textbf{generator} $G(x)$ of degree $r$.
+\begin{algo}{CRC}
+Sender:   append r zeros to the data
+          divide by G with XOR (no borrow, no carry)
+          put the remainder (r bits) in place of the zeros
+Receiver: divide the received word by G
+          remainder 0  -> accept      remainder not 0 -> error
+\end{algo}
+\remember{Divisor with $r+1$ bits $\Rightarrow$ generator of degree $r$ $\Rightarrow$ remainder of exactly $r$ bits. Write leading zeros of the remainder.}
+\textbf{What CRC finds:} all single errors if $G$ has at least two terms; all odd numbers of errors if $(x+1)$ divides $G$; all bursts of length $\le r$. Ethernet uses a CRC of 32 bits.
+
+\codefile[crc.cpp: the CRC questions of three Hamirpur papers]{prog/crc.cpp}
+\outfile{prog/crc.out}
+
+\subsection{Error correction: Hamming code}
+\idea{Put parity bits at positions 1, 2, 4, 8, \dots\ Each checks its own group of positions. The groups that fail add up to the position of the wrong bit.}
+\keyf{2^r\ge m+r+1\qquad(m\text{ data bits, }r\text{ parity bits})}
+{\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Parity bit} & \textbf{Checks positions} & \textbf{Reason}\\\midrule
+$P_1$ & 1, 3, 5, 7, 9, 11 & binary number of the position ends in 1\\
+$P_2$ & 2, 3, 6, 7, 10, 11 & second bit from the right is 1\\
+$P_4$ & 4, 5, 6, 7, 12 & third bit is 1\\
+$P_8$ & 8, 9, 10, 11, 12 & fourth bit is 1\\\bottomrule
+\end{tabular}}
+
+\begin{wex}{encode 1101 with even parity}
+Positions 1 to 7: $P_1\,P_2\,1\,P_4\,1\,0\,1$ (data at 3, 5, 6, 7).\par
+$P_1$: positions 3, 5, 7 are $1,1,1$, so $P_1=1$.\par
+$P_2$: positions 3, 6, 7 are $1,0,1$, so $P_2=0$.\par
+$P_4$: positions 5, 6, 7 are $1,0,1$, so $P_4=0$.\par
+Codeword: \texttt{1010101}.
+\end{wex}
+\textbf{Hamming distance} $d$ is the smallest number of bits in which two codewords differ. A code can \emph{detect} $d-1$ errors and \emph{correct} $\lfloor(d-1)/2\rfloor$ errors.
+
+\subsection{Elementary data link protocols}
+\begin{enumerate}
+\item \textbf{Unrestricted simplex protocol:} no errors, an infinitely fast receiver. The sender just sends. It is a dream, but a good starting point.
+\item \textbf{Simplex stop-and-wait:} no errors, but the receiver is slow. The sender waits for an acknowledgement (ACK) after each frame. This is flow control.
+\item \textbf{Simplex protocol for a noisy channel} (stop-and-wait ARQ, or PAR): frames and ACKs can be lost. The sender starts a \textbf{timer} and sends the frame again when it runs out. Frames carry a \textbf{1-bit sequence number}, so that the receiver recognises a copy.
+\end{enumerate}
+\cfig{\begin{tikzpicture}[font=\scriptsize,yscale=.8,>=stealth]
+\foreach \s/\t in {0/{normal},5/{frame lost},10/{ACK lost}}{\draw[thick] (\s,0)--(\s,-4.4) (\s+2.6,0)--(\s+2.6,-4.4);\node[above] at (\s,0){S};\node[above] at (\s+2.6,0){R};\node[font=\footnotesize\bfseries] at (\s+1.3,.6){\t};}
+\draw[->,cbblue,thick] (0,-.2)--(2.6,-.8) node[midway,above,sloped]{F0};\draw[->,ansgreen,thick] (2.6,-1)--(0,-1.6) node[midway,above,sloped]{ACK};
+\draw[->,cbblue,thick] (0,-1.8)--(2.6,-2.4) node[midway,above,sloped]{F1};\draw[->,ansgreen,thick] (2.6,-2.6)--(0,-3.2) node[midway,above,sloped]{ACK};
+\draw[->,trapred,thick] (5,-.2)--(6.4,-.52) node[right]{lost};\draw[<->,gray] (4.75,-.2)--(4.75,-2) node[midway,left]{timer};\draw[->,cbblue,thick] (5,-2)--(7.6,-2.6) node[midway,above,sloped]{F0 again};\draw[->,ansgreen,thick] (7.6,-2.8)--(5,-3.4) node[midway,above,sloped]{ACK};
+\draw[->,cbblue,thick] (10,-.2)--(12.6,-.8) node[midway,above,sloped]{F0};\draw[->,trapred,thick] (12.6,-1)--(11.3,-1.3) node[left]{lost};\draw[<->,gray] (9.75,-.2)--(9.75,-2) node[midway,left]{timer};\draw[->,cbblue,thick] (10,-2)--(12.6,-2.6) node[midway,above,sloped]{F0 again};\node[right,align=left] at (12.6,-2.6){copy:\\drop it};\draw[->,ansgreen,thick] (12.6,-3)--(10,-3.6) node[midway,above,sloped]{ACK};
+\end{tikzpicture}}{Stop-and-wait ARQ. The sequence number lets the receiver see that the second F0 is a copy.}
+
+\subsection{Sliding window protocols}
+\idea{Do not wait after each frame. Send up to $W$ frames before the first ACK comes back. \textbf{Piggybacking} saves frames too: the ACK rides inside a data frame that goes in the other direction.}
+\life{Watering plants with a long hose: water that is already in the hose is ``on the way''. To use the tap fully, the whole hose must be full.}
+
+Define $a=T_p/T_t$. A window of $W$ frames gives the \textbf{utilisation} (the part of the time in which the line is used):
+\keyf{U=\frac{W\,T_t}{T_t+2T_p}=\frac{W}{1+2a}\quad(\text{at most }1)}
+Stop-and-wait is the case $W=1$. For 100\% we need $W\ge1+2a$. If the ACK is not tiny, add its transmission time to the bottom. The \textbf{throughput} is $U$ times the data rate.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Point} & \textbf{Stop-and-wait (one-bit window)} & \textbf{Go-Back-N} & \textbf{Selective repeat}\\\midrule
+Sender window ($m$-bit numbers) & 1 & at most $2^m-1$ & at most $2^{m-1}$\\
+Receiver window & 1 & 1 & same as the sender ($2^{m-1}$)\\
+Out-of-order frame & dropped & dropped & stored\\
+After an error & send this frame again & send this frame \textbf{and all after it} again & send \textbf{only this} frame again\\
+ACK & each frame & cumulative & each frame, also NAK\\
+Buffer at the receiver & 1 frame & 1 frame & many frames\\
+Good for & short links & few errors & many errors, long links\\\bottomrule
+\end{tabularx}}
+
+\cfig{\begin{tikzpicture}[font=\scriptsize,yscale=.75,>=stealth]
+\foreach \s/\t in {0/{Go-Back-N},7/{Selective repeat}}{\draw[thick] (\s,0)--(\s,-5.6) (\s+3.6,0)--(\s+3.6,-5.6);\node[font=\footnotesize\bfseries] at (\s+1.8,.5){\t};}
+\foreach \y/\f in {0/0,.6/1,1.2/2,1.8/3}{\ifnum\f=1 \draw[->,trapred,thick] (0,-\y)--(1.7,-\y-.55) node[right]{lost};\draw[->,trapred,thick] (7,-\y)--(8.7,-\y-.55) node[right]{lost};\else\draw[->,cbblue,thick] (0,-\y)--(3.6,-\y-1.1);\draw[->,cbblue,thick] (7,-\y)--(10.6,-\y-1.1);\fi\node[left] at (0,-\y){F\f};\node[left] at (7,-\y){F\f};}
+\node[right] at (3.6,-2.3){F2 dropped};\node[right] at (3.6,-2.9){F3 dropped};\node[right] at (10.6,-2.3){F2 stored, NAK 1};\node[right] at (10.6,-2.9){F3 stored};
+\foreach \y/\f in {3.3/1,3.9/2,4.5/3}{\draw[->,cbblue,thick] (0,-\y)--(3.6,-\y-1.1);\node[left] at (0,-\y){F\f};}
+\draw[->,cbblue,thick] (7,-3.3)--(10.6,-4.4);\node[left] at (7,-3.3){F1};\node[right] at (10.6,-4.4){F1, 2, 3 go up};
+\end{tikzpicture}}{Frame F1 is lost. Go-Back-N sends F1, F2 and F3 again. Selective repeat sends only F1.}
+
+\textbf{Why at most $2^m-1$ in Go-Back-N?} With $m=2$ the numbers are 0, 1, 2, 3. If the sender could send 4 frames and all ACKs were lost, it would send frame 0 again, and the receiver would take it for the \emph{new} frame 0. With 3 frames the receiver waits for 3 and refuses the old 0.\par
+\textbf{Why at most $2^{m-1}$ in selective repeat?} After a full window has moved, the new receiver window must have \emph{no number in common} with the old one. So both windows together need at most $2^m$ numbers.
+
+\traps{Using $T_p$ once in the round trip & The frame travels there and the ACK travels back: $2T_p$.\\
+Rounding the number of frames down & For a target utilisation always round \emph{up}.\\
+Same number of bits for both protocols & Go-Back-N needs $2^m\ge W+1$, selective repeat needs $2^m\ge 2W$.\\
+Mixing bits and bytes & A frame of 2 KB has $2\times1024\times8=16\,384$ bits.\\}
+
+\subsection{Protocol specification and verification}
+A protocol can hide rare mistakes, so we describe it exactly and check \emph{all} its states. A \textbf{finite state machine} has states (sender waits for ACK 0, receiver expects 0, channel empty\dots) and transitions (a frame arrives, a timeout). We look for a \textbf{deadlock} (a group of states with no way out and no progress) and for wrong results. A \textbf{Petri net} draws the same with places, transitions and tokens; a transition can fire when each input place holds a token.
+
+\subsection{Example protocols: HDLC, SLIP and PPP}
+\textbf{HDLC} (High-level Data Link Control) is a \emph{bit-oriented} protocol with bit stuffing.\par\medskip
+\begin{center}\begin{tikzpicture}[every node/.append style={draw=cbblue,thick,minimum height=7mm,font=\footnotesize,anchor=west,fill=cblight}]
+\node[minimum width=1.9cm] at (0,0){01111110};\node[minimum width=1.8cm] at (1.95,0){Address};\node[minimum width=1.8cm] at (3.8,0){Control};\node[minimum width=3.4cm] at (5.65,0){Data (any length)};\node[minimum width=1.9cm] at (9.1,0){FCS};\node[minimum width=1.9cm] at (11.05,0){01111110};
+\foreach \x/\t in {.95/8 bits,2.85/8 bits,4.7/8 bits,10.05/16 bits,12/8 bits}\node[draw=none,fill=none,anchor=center] at (\x,-.65){\t};\end{tikzpicture}\end{center}
+{\small\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{Frame type} & \textbf{Control field starts with} & \textbf{Job}\\\midrule
+Information (I) & 0 & carries data, sequence number N(S) and piggybacked ACK N(R)\\
+Supervisory (S) & 10 & only ACK and control: RR (ready), RNR (not ready), REJ (go back), SREJ (selective)\\
+Unnumbered (U) & 11 & start and end of the connection: SABM, DISC, UA\\\bottomrule
+\end{tabularx}}
+
+\textbf{SLIP} (Serial Line IP) puts IP packets on a telephone line with a flag byte at the end. It has no error check, carries only IP, and both addresses must be known before. \textbf{PPP} (Point-to-Point Protocol) repaired this: a CRC, a protocol field (many network protocols), \textbf{LCP} to open and test the line, \textbf{NCP} to agree on network options such as the IP address, and a login with PAP or CHAP.
+\cmp{Point}{HDLC}{PPP}{
+Orientation & bit-oriented & byte-oriented\\
+Stuffing & bit stuffing & byte stuffing\\
+Links & point-to-point and multipoint & only point-to-point\\
+Reliable transfer & yes: sequence numbers, windows & normally no: only error detection\\
+Login & no & PAP, CHAP\\
+Protocol field & no (in the standard) & yes\\}
+
+\solved{3}
+\begin{pyq}{Bits for the sequence number, trunk and moon}{NIT Hamirpur, CS-380 end-sem, May 2023, Q1}{5 + 5 marks}\label{q:seq1}
+\question{(a) A 4000 km long trunk operates at 2 Mbps and is used to transmit 64-byte frames with a sliding window protocol. If the propagation speed is 6 $\mu$sec/km, how many bits should the sequence number field be? (b) A 2 Mbps point-to-point link to the moon has a one-way latency of 2 sec. Each frame carries 2 KB of data. What is the minimum number of bits needed for the sequence number?}
+\step{(a) $T_p=4000\times6=24\,000\ \mu$s $=24$ ms.}
+\step{$T_t=\frac{64\times8}{2\times10^6}=256\ \mu$s $=0.256$ ms.}
+\step{Frames to fill the line: $W=1+\frac{2\times24}{0.256}=1+187.5=188.5$, so 189 frames.}
+\step{Numbers: $2^7=128$ is too small, $2^8=256$ is enough. So \textbf{8 bits} with Go-Back-N. (Selective repeat needs $2\times189=378$ numbers: 9 bits.)}
+\step{(b) $T_t=\frac{2\times1024\times8}{2\times10^6}=8.192$ ms. \quad $W=1+\frac{4000}{8.192}=489.3$, so 490 frames.}
+\step{$2^8=256<490\le 2^9-1=511$. So \textbf{9 bits}. (Selective repeat: 980 numbers, 10 bits.)}
+\answer{(a) 8 bits. (b) 9 bits. The paper does not name the protocol. Say ``assuming Go-Back-N'' and give the other value too.}
+\end{pyq}
+
+\begin{pyq}{Satellite links with go back N}{NIT Hamirpur, CS-380 end-sem, May 2023, Q2}{5 + 5 marks}
+\question{(a) A 20 Kbps satellite link has a propagation delay of 400 ms. The transmitter employs ``go back n ARQ'' with $n$ set to 10. Each frame is 200 bytes long. What is the maximum data rate possible? (b) A 2 Mbps satellite link connects two ground stations. The altitude of the satellite is 36504 km and the speed of the signal is $3\times10^8$ m/sec. What should be the packet size for a utilization of 50\% using go back 127?}
+\step{(a) $T_t=\frac{200\times8}{20\,000}=80$ ms. One cycle: $T_t+2T_p=80+800=880$ ms.}
+\step{In one cycle 10 frames are sent: $U=\frac{10\times80}{880}=0.909$. Rate: $0.909\times20=18.18$ kbps.}
+\step{(b) The signal goes up \emph{and} down: $T_p=\frac{2\times36\,504\times10^3}{3\times10^8}=0.24336$ s.}
+\step{$0.5=\frac{127}{1+2a}$, so $1+2a=254$ and $a=126.5$.}
+\step{$T_t=T_p/a=0.24336/126.5=1.9238$ ms. Size: $0.0019238\times2\times10^6\approx3848$ bits.}
+\answer{(a) About 18.2 kbps. (b) About 3848 bits, that is 481 bytes.}
+\end{pyq}
+
+\begin{pyq}{Selective repeat with 100\% utilization}{NIT Hamirpur, CS-380 end-sem, May 2023, Q3(a)}{5 marks}
+\question{Consider a $128\times10^3$ bits/sec satellite link with one way propagation delay of 100 msec. Selective repeat is used with a frame size of 2 kB. Neglect the transmission time of the acknowledgment. What is the minimum number of bits for the sequence number field to achieve 100\% utilization?}
+\step{$T_t=\frac{2\times1024\times8}{128\,000}=0.128$ s $=128$ ms.}
+\step{$W\ge1+\frac{200}{128}=2.56$, so $W=3$.}
+\step{Selective repeat needs $2W=6$ different numbers. $2^2=4$ is too small, $2^3=8$ is enough.}
+\answer{3 bits.}
+\end{pyq}
+
+\begin{pyq}{Window for 50\% utilisation}{NIT Hamirpur, CS-324 end-sem (Paper B), May 2023, Q1}{part of 7 marks}
+\question{Sliding window flow control, full duplex error free link. Data frame 2000 bits, acknowledgement frame 10 bits, 1 Mbps in each direction, one way propagation delay 100 ms, infinite number of frames. What is the minimum sender's window (rounded to the nearest integer) for a link utilization of 50\%?}
+\step{$T_t=2000/10^6=2$ ms. \quad ACK: $10/10^6=0.01$ ms.}
+\step{One cycle: $2+2\times100+0.01=202.01$ ms.}
+\step{$0.5=\frac{W\times2}{202.01}$, so $W=50.5$.}
+\step{50 frames give 49.5\%, a little too little. 51 frames give 50.5\%.}
+\answer{51 frames. (This is a GATE 2014 question; the ACK time can also be ignored: the result stays 50.5.)}
+\end{pyq}
+
+\begin{pyq}{Stop-and-wait with a slow receiver}{NIT Hamirpur, CS-324 end-sem (Paper B), May 2023, Q6}{7 marks}
+\question{Stop and wait ARQ. Frames of 1000 bytes, sender 80 kbps. Acknowledgement 100 bytes, receiver 8 kbps. One-way propagation delay 100 ms. No frame is lost. What is the throughput of the sender?}
+\step{Frame: $\frac{1000\times8}{80\,000}=0.1$ s. \quad ACK: $\frac{100\times8}{8000}=0.1$ s. (Here the ACK time is \emph{not} small.)}
+\step{Cycle: $0.1+0.1+0.1+0.1=0.4$ s (frame, there, ACK, back).}
+\step{Throughput: $1000/0.4=2500$ bytes per second.}
+\answer{2500 bytes/s $=20$ kbps, which is 25\% of the line.}
+\end{pyq}
+
+\begin{pyq}{Edges of the receiver's window}{NIT Hamirpur, CS-324 end-sem, May 2022, Q2(b)}{5 marks}\label{q:srwin}
+\question{Describe various sliding window protocols. Selective repeat uses a 3-bit sequence number. When the lower and the upper edges of the sender's window are 6 and 1, what will be the lower and upper edges of the receiver's window?}
+\step{Write the comparison table of the three protocols.}
+\step{With 3 bits the numbers are 0 to 7 and the largest window is $2^{3-1}=4$. The sender window from 6 to 1 is $\{6,7,0,1\}$: four frames, sent but not yet acknowledged.}
+\step{The receiver window depends on what has arrived. If \textbf{nothing} of these has arrived, it is still $\{6,7,0,1\}$. If \textbf{all four} have arrived (and only the ACKs are on the way), it has moved to $\{2,3,4,5\}$.}
+\answer{In general the lower edge lies between 6 and 2, and the window always has 4 numbers. The expected answer is most likely 2 and 5: the frames are outstanding, the receiver has taken them and waits for the next ones. Write both cases with the reason.}
+\end{pyq}
+
+\begin{pyq}{HDLC and one frame on the line}{NIT Hamirpur, CS-324 end-sem (Paper A), May 2023, Q2(b)}{5 marks}\label{q:hdlc}
+\question{Describe High-level Data Link Control (HDLC) and different frame types. Demonstrate how the protocol sends and receives the following frame: 0111111001111100101101111110010}
+\step{Draw the HDLC frame and the table of I, S and U frames.}
+\step{\textbf{Receiver.} Look for the flag \texttt{01111110}:}
+\begin{center}\texttt{\textbf{01111110}\ \ 011111001011\ \ \textbf{01111110}\ \ 010}\end{center}
+\step{Between the two flags stands \texttt{0 11111 0 01011}. After five 1s comes a stuffed 0. Remove it: \texttt{0 11111 01011}, so the data is \texttt{01111101011}.}
+\step{\textbf{Sender.} It does the opposite: it takes \texttt{01111101011}, puts a 0 after the five 1s, and adds a flag in front and behind.}
+\step{The last bits \texttt{010} come after the closing flag and do not belong to this frame.}
+\answer{The data is 01111101011 (11 bits). If you read the whole string as \emph{data} to be sent, the sender would stuff three zeros: 0111110100111110001011011111010010, with a flag at each end. Say which reading you use.}
+\end{pyq}
+
+\begin{pyq}{CRC with the division shown}{NIT Hamirpur, EC-421 end-sem (ECE), May 2023, Q1; the same method in ECD-423, May 2018 and May 2022}{5 marks}\label{q:crc}
+\question{Draw the encoder and decoder structure for CRC. Show the process of generating the C(7,4) code for the dataword 1001 with the divisor 1011.}
+\step{The divisor has 4 bits, so 3 zeros are added: \texttt{1001000}.}
+\F{crcdiv}
+\step{Remainder \texttt{110}. Codeword: \texttt{1001 110}.}
+\step{\textbf{Receiver:} \texttt{1001110} divided by \texttt{1011} leaves \texttt{000}, so the word is accepted.}
+\step{\textbf{Encoder circuit:} three flip-flops (registers) in a row with an XOR gate at each place where the divisor has a 1. The data is shifted in; at the end the registers hold the remainder. The \textbf{decoder} is the same circuit and tests whether all registers are 0.}
+\answer{Codeword 1001110. In ECD-423: 1011001 with 1011 gives CRC 011 (2022); 1010011010 with 10111 gives CRC 0001 (2018).}
+\end{pyq}
+
+\begin{pyq}{Hamming code: find the wrong bit}{NIT Hamirpur, MA-751 end-sem (M.Sc.), May 2022, Q7}{6 marks}\label{q:ham}
+\question{A 7-bit Hamming code is received as 1011011. Assume even parity. State whether the code is correct or wrong. If it is wrong, locate the bit error.}
+\step{Number the positions from the left: position 1 = 1, 2 = 0, 3 = 1, 4 = 1, 5 = 0, 6 = 1, 7 = 1.}
+\step{$P_1$: positions 1, 3, 5, 7 are $1,1,0,1$: three 1s, odd. Check bit $c_1=1$.}
+\step{$P_2$: positions 2, 3, 6, 7 are $0,1,1,1$: three 1s, odd. $c_2=1$.}
+\step{$P_4$: positions 4, 5, 6, 7 are $1,0,1,1$: three 1s, odd. $c_4=1$.}
+\step{Position of the error: $c_4c_2c_1=111_2=7$. Change bit 7: \texttt{1011010}.}
+\answer{Wrong; bit 7 (the last one) is damaged. Some books number from the \emph{right}. Then the checks give $101_2=5$, which is the third bit from the left. Write your numbering first.}
+\end{pyq}
+
+\begin{pyq}{All ACKs are lost}{NIT Patna, CS44113 end-sem, 2025, Q2(b)}{2 + 2 + 1 + 1 marks}
+\question{The sender window is 4. Packets 0, 1, 2 and 3 are sent, but all the acknowledgments are lost. Describe the sender under Go-Back-N and under selective repeat, how the receiver handles the repeated packets, and whether a deadlock occurs.}
+\step{\textbf{Go-Back-N sender:} one timer for the oldest packet. It runs out, and packets 0, 1, 2, 3 are all sent again.}
+\step{\textbf{Selective repeat sender:} one timer per packet. Each runs out, so each packet is sent again. Here this is also all four.}
+\step{\textbf{Receiver.} Go-Back-N expects packet 4, drops the copies and sends ``ACK: I expect 4'' again. Selective repeat sees numbers below its window, drops the copies and acknowledges each one again.}
+\step{\textbf{Deadlock?} No. The timers start everything again, and the new ACKs move the window. Without timers both sides would wait for ever.}
+\answer{Four repeated packets in both cases, copies are dropped but acknowledged, no deadlock.}
+\end{pyq}
+
+\begin{pyq}{Every fourth packet is lost}{NIT Kurukshetra, CSPC-202 mid term 1, Feb 2025, Q5}{2 + 2 marks}
+\question{Station A sends a message of 15 packets with a window of 5. Every 4th packet that A transmits is lost (no ACKs are lost). How many packets are transmitted with Go-Back-N? With selective repeat?}
+\step{\textbf{Selective repeat:} only lost packets are sent again. With 19 transmissions, numbers 4, 8, 12 and 16 are lost, so $19-4=15$ arrive. \textbf{19}.}
+\step{\textbf{Go-Back-N:} A sends 1, 2, 3, \underline{4} (lost), and also 5, 6, 7, 8, because the window allows it. Then it goes back to 4. So the lines are:}
+\begin{center}\small 1 2 3 \underline{4} 5 6 7 8 $|$ 4 5 6 \underline{7} 8 9 10 11 $|$ 7 8 9 \underline{10} 11 12 13 14 $|$ 10 11 12 \underline{13} 14 15 $|$ 13 \underline{14} 15 $|$ 14 15\end{center}
+\step{Count: $8+8+8+6+3+2=35$.}
+\answer{35 with Go-Back-N (if the whole window is always sent before the timeout), 19 with selective repeat. This shows why selective repeat is better on a bad line.}
+\end{pyq}

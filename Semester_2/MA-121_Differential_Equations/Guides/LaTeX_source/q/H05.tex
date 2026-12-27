@@ -1,0 +1,25 @@
+\begin{pyq}{H05}{Variation of parameters: $y''-2y'+y=e^{x}\log x$}{Mid 2023 (old) Q3, 5 marks}
+\question{Using the method of variation of parameters, solve $y''-2y'+y=e^{x}\log x$.}
+
+\what{the general solution by variation of parameters.}
+
+\method{$y_1,y_2$ from the CF $\to$ $W$ $\to$ $u_1,u_2$ $\to$ PI.}
+
+\step{\textbf{CF.} $(m-1)^2=0$: $y_1=e^{x}$, $y_2=xe^{x}$, $\text{CF}=(c_1+c_2x)e^{x}$. Right side $R=e^x\log x$. \mk{1 mark}}
+
+\step{\textbf{Wronskian.} $W=e^{x}(e^{x}+xe^{x})-xe^{x}\cdot e^{x}=e^{2x}$. \mk{1 mark}}
+
+\step{$u_1=-\displaystyle\int\frac{xe^{x}\cdot e^{x}\log x}{e^{2x}}\dd x=-\int x\log x\dd x=-\Big(\frac{x^2}2\log x-\frac{x^2}4\Big)$.\\
+(By parts with $u=\log x$, $\dd v=x\dd x$.) \mk{1 mark}}
+
+\step{$u_2=\displaystyle\int\frac{e^{x}\cdot e^{x}\log x}{e^{2x}}\dd x=\int\log x\dd x=x\log x-x$. \mk{1 mark}}
+
+\step{PI $=u_1e^x+u_2xe^x=e^x\Big(-\frac{x^2}2\log x+\frac{x^2}4+x^2\log x-x^2\Big)=e^x\Big(\frac{x^2}{2}\log x-\frac{3x^2}{4}\Big)$. \mk{1 mark}}
+
+\ans{$y=(c_1+c_2x)e^{x}+e^{x}\Big(\dfrac{x^2}{2}\log x-\dfrac{3x^2}{4}\Big)$.}
+\verify{SymPy confirms the PI.}
+\traps{
+$\int\log x\dd x=\frac1x$ & That is the derivative. The integral is $x\log x-x$.\\
+}
+\tip{the $e^{2x}$ in $W$ always cancels the $e^x\cdot e^x$ on top: the integrals become simple.}
+\end{pyq}

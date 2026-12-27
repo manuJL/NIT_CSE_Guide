@@ -1,0 +1,114 @@
+\section{Unit 5: Binary trees}
+\subsection{Trees and binary trees}
+\idea{A \textbf{tree} is a connected graph without circuits. With $n$ vertices it has exactly $n-1$ edges, and between any two vertices there is exactly one path.}
+
+\textbf{How is a tree different from a graph?} (NIT Hamirpur, MA-211, Dec 2022, 2 marks.) Every tree is a graph, but not the reverse. A graph may have circuits, may be in several pieces and may have any number of edges. A tree has no circuit, is connected, and has $n-1$ edges. Remove any edge of a tree and it breaks; add any edge and a circuit appears.
+
+A \textbf{rooted} tree has one top vertex, the root. In a \textbf{binary} tree every node has at most two children, a \emph{left} one and a \emph{right} one.
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Kind} & \textbf{Meaning}\\\midrule
+Complete binary tree & all levels are full, except perhaps the last, which is filled from the left\\
+Extended binary tree (2-tree) & every missing child is replaced by a square \emph{external} node, so every circle has exactly 2 children. With $n$ circles there are $n+1$ squares\\
+$m$-ary tree & at most $m$ children for each node\\\bottomrule
+\end{tabularx}
+
+\cfig{\begin{tikzpicture}[level distance=10mm,level 1/.style={sibling distance=26mm},level 2/.style={sibling distance=13mm},level 3/.style={sibling distance=8mm},edge from parent/.style={ge},sq/.style={rectangle,draw=ideaorange,thick,fill=ideaorange!12,minimum size=4.5mm}]
+\node[tn]{A} child{node[tn]{B} child{node[tn]{D}} child{node[tn]{E}}} child{node[tn]{C} child{node[tn]{F}} child[missing]};
+\begin{scope}[xshift=7.5cm]\node[tn]{A} child{node[tn]{B} child{node[sq]{}} child{node[tn]{D} child{node[sq]{}} child{node[sq]{}}}} child{node[tn]{C} child{node[sq]{}} child{node[sq]{}}};\end{scope}\end{tikzpicture}}{Left: a complete binary tree. Right: an extended binary tree with 4 circles and 5 squares.}
+
+\subsection{Traversals}
+\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Name} & \textbf{Order} & \textbf{Left tree above} & \textbf{Use}\\\midrule
+Preorder & Root, Left, Right & A B D E C F & copying a tree, prefix form\\
+Inorder & Left, Root, Right & D B E A F C & sorted output of a search tree\\
+Postorder & Left, Right, Root & D E B F C A & deleting a tree, postfix form\\\bottomrule
+\end{tabular}
+
+The name says where the \textbf{root} stands: \emph{pre} = before, \emph{in} = between, \emph{post} = after.
+
+\subsection{Binary search tree}
+\idea{For every node: all keys on the left are smaller, all keys on the right are larger. So an inorder walk gives the keys in rising order.}
+
+\begin{wex}{insert 50, 30, 70, 20, 40, 60 and then search 40}
+\begin{minipage}[c]{0.5\linewidth}50 is the root. $30<50$: left. $70>50$: right. $20<50$, $20<30$: left of 30. $40<50$, $40>30$: right of 30. $60>50$, $60<70$: left of 70.
+
+Search 40: 50, go left; 30, go right; 40 found after 3 comparisons.\end{minipage}\hfill
+\begin{minipage}[c]{0.45\linewidth}\centering\begin{tikzpicture}[level distance=10mm,level 1/.style={sibling distance=26mm},level 2/.style={sibling distance=13mm},edge from parent/.style={ge}]\node[tn]{50} child{node[tn]{30} child{node[tn]{20}} child{node[tn]{40}}} child{node[tn]{70} child{node[tn]{60}} child[missing]};\end{tikzpicture}\end{minipage}
+\end{wex}
+Search, insert and delete take at most as many steps as the height: about $\log_2n$ for a balanced tree, but $n$ for a chain.
+
+\subsection{Heaps}
+\idea{A \textbf{max heap} is a complete binary tree in which every parent is at least as large as its children. The largest key is at the root.}
+Insert: put the new key at the next free place and exchange it with its parent as long as it is larger. The CS-214 book has the array form and heap sort.
+
+\subsection{Huffman's algorithm}
+\idea{Give short codes to frequent letters and long codes to rare letters. No code may be the beginning of another code (a \textbf{prefix code}), so the message can be read without gaps.}
+
+\textbf{Method.} (1) Write every letter with its frequency. (2) Join the two smallest into a new node whose frequency is their sum. (3) Repeat until one node is left. (4) Write 0 on every left link and 1 on every right link. The code of a letter is read from the root down.
+
+\keyf{\text{average length}=\sum(\text{probability})\times(\text{code length})}
+
+\solved{5}
+\begin{pyq}{Traversals of two trees}{NIT Hamirpur, CS-213 end-sem, Nov 2023, Q7}{6 marks}
+\question{What are the preorder, inorder and postorder traversals of the trees?}
+\begin{center}\begin{tikzpicture}[level distance=9.5mm,level 1/.style={sibling distance=26mm},level 2/.style={sibling distance=13mm},level 3/.style={sibling distance=12mm},edge from parent/.style={ge}]
+\node[tn]{a} child{node[tn]{b} child{node[tn]{c} child{node[tn]{g}} child[missing]} child{node[tn]{d}}} child{node[tn]{e} child{node[tn]{f}} child[missing]};
+\begin{scope}[xshift=7.5cm]\node[tn]{P} child{node[tn]{Q} child{node[tn]{S} child[missing] child{node[tn]{V}}} child[missing]} child{node[tn]{R} child{node[tn]{T}} child{node[tn]{U}}};\end{scope}\end{tikzpicture}\end{center}
+
+\begin{tabular}{@{}lll@{}}\toprule
+ & \textbf{Tree (a)} & \textbf{Tree (b)}\\\midrule
+Preorder & a b c g d e f & P Q S V R T U\\
+Inorder & g c b d a f e & S V Q P T R U\\
+Postorder & g c d b f e a & V S Q T U R P\\\bottomrule
+\end{tabular}
+\answer{As in the table. Watch V: it is a \emph{right} child of S, so in the inorder it comes after S. The letters in the scan are small; we read them as shown.}
+\end{pyq}
+
+\begin{pyq}{Max heap and the number of swaps}{NIT Hamirpur, CS-213 end-sem, Nov 2023, Q9}{5 marks}
+\question{Construct the max heap for 10, 20, 30, 40, 50, 60, 70 in sequence. How many swaps are needed?}
+We insert the keys one by one, as ``in sequence'' says.
+
+\begin{tabular}{@{}rcl@{}}\toprule
+\textbf{Insert} & \textbf{Swaps} & \textbf{Heap, level by level}\\\midrule
+10 & 0 & 10\\ 20 & 1 & 20, 10\\ 30 & 1 & 30, 10, 20\\ 40 & 2 & 40, 30, 20, 10\\ 50 & 2 & 50, 40, 20, 10, 30\\ 60 & 2 & 60, 40, 50, 10, 30, 20\\ 70 & 2 & 70, 40, 60, 10, 30, 20, 50\\\midrule
+total & \textbf{10} &\\\bottomrule
+\end{tabular}
+\begin{center}\begin{tikzpicture}[level distance=9.5mm,level 1/.style={sibling distance=28mm},level 2/.style={sibling distance=14mm},edge from parent/.style={ge}]\node[tn]{70} child{node[tn]{40} child{node[tn]{10}} child{node[tn]{30}}} child{node[tn]{60} child{node[tn]{20}} child{node[tn]{50}}};\end{tikzpicture}\end{center}
+\answer{10 swaps. If you first write all keys into the tree and then repair it from the last parent upwards (build-heap), only 4 swaps are needed and the heap is 70, 50, 60, 40, 20, 10, 30. Say which method you use.}
+\end{pyq}
+
+\begin{pyq}{Huffman codes and average length}{NIT Hamirpur, CS-213 end-sem, Nov 2023, Q10}{5 marks}
+\question{The characters $a,b,c,d,e$ have the probabilities 0.11, 0.40, 0.16, 0.09, 0.24. Find the Huffman codes and the average length.}
+\step{Join $d$ (0.09) and $a$ (0.11): 0.20.}
+\step{Join $c$ (0.16) and 0.20: 0.36.}
+\step{Join $e$ (0.24) and 0.36: 0.60.}
+\step{Join $b$ (0.40) and 0.60: 1.00.}
+\begin{center}\begin{tikzpicture}[level distance=9mm,sibling distance=26mm,every node/.style={key},edge from parent/.style={ge},l/.style={draw=none,fill=none,font=\footnotesize}]
+\node{1.00} child{node{b 0.40} edge from parent node[l,left]{0}} child{node{0.60} child{node{e 0.24} edge from parent node[l,left]{0}} child{node{0.36} child{node{c 0.16} edge from parent node[l,left]{0}} child{node{0.20} child{node{d 0.09} edge from parent node[l,left]{0}} child{node{a 0.11} edge from parent node[l,right]{1}} edge from parent node[l,right]{1}} edge from parent node[l,right]{1}} edge from parent node[l,right]{1}};\end{tikzpicture}\end{center}
+\begin{tabular}{@{}lccccc@{}}\toprule
+Letter & $b$ & $e$ & $c$ & $d$ & $a$\\ Code & 0 & 10 & 110 & 1110 & 1111\\ Length & 1 & 2 & 3 & 4 & 4\\\bottomrule
+\end{tabular}
+\[0.40(1)+0.24(2)+0.16(3)+0.09(4)+0.11(4)=0.40+0.48+0.48+0.36+0.44=2.16\]
+\answer{The average length is 2.16 bits for each character. Quick check: add the new nodes: $0.20+0.36+0.60+1.00=2.16$. If you exchange 0 and 1, the codes change but the lengths do not.}
+\end{pyq}
+
+\begin{pyq}{Bits for ``mississippi''}{NIT Hamirpur, CS-213 end-sem, Dec 2022, Q2(b)}{part of 12 marks}
+\question{What is a binary search tree? How many bits are needed for the Huffman encoding of the message ``mississippi''?}
+\step{Frequencies: m 1, p 2, i 4, s 4. Together 11 letters.}
+\step{m + p = 3. Then 3 + i (4) = 7. Then 7 + s (4) = 11.}
+\step{Lengths: s 1, i 2, m 3, p 3.}
+\[4\cdot1+4\cdot2+1\cdot3+2\cdot3=4+8+3+6=21\]
+\answer{21 bits (check: $3+7+11=21$). With a fixed 2-bit code it would be 22 bits.}
+\end{pyq}
+
+\begin{pyq}{Nodes of a full $m$-ary tree}{NIT Hamirpur, CSD-211 end-sem, Dec 2019, Q8}{5 marks}
+\question{Let $T$ be a maximal complete $m$-ary tree of height $h$. Prove that it has $n=\frac{m^{h+1}-1}{m-1}$ nodes, $l=m^h$ leaves and $i=\frac{m^h-1}{m-1}$ interior nodes.}
+\step{Level 0 has 1 node. Every node has $m$ children, so level $k$ has $m^k$ nodes (induction: $m^{k-1}\cdot m=m^k$).}
+\step{The leaves are exactly the last level $h$: $l=m^h$.}
+\step{All nodes: a geometric series.}
+\[n=1+m+m^2+\dots+m^h=\frac{m^{h+1}-1}{m-1}\]
+\step{The interior nodes are the levels 0 to $h-1$: the same sum with $h-1$ in place of $h$.}
+\[i=\frac{m^h-1}{m-1}\]
+\answer{Proved. Example with $m=2$, $h=3$: $n=15$, $l=8$, $i=7$.}
+\end{pyq}

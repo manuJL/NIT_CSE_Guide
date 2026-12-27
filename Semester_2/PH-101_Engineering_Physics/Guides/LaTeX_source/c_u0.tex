@@ -1,0 +1,100 @@
+% Concepts Book, chapter 0: the calculus this course needs, explained with numbers
+\section{Before you start: the maths this course uses}
+
+\idea{You do not need to be good at calculus for PH-101. You need four ideas: a \textbf{derivative} is a rate of change, a \textbf{partial derivative} is a rate of change in one direction while everything else is held still, an \textbf{integral} is a sum of many thin slices, and \textbf{div} and \textbf{curl} are two particular rates of change of an arrow field. Each is shown below with numbers first.}
+
+\subsection{Derivative = rate of change}
+
+\daily{A car's speedometer. The distance keeps growing; the speedometer tells how fast it grows \emph{right now}. That reading is the derivative of distance with respect to time.}
+
+\numfirst Take $f(x)=x^2$ and find how fast it changes at $x=3$ by taking small steps:
+
+\begin{center}\small\begin{tabular}{@{}cccc@{}}\toprule
+step $h$ & $f(3+h)$ & change $f(3+h)-f(3)$ & rate $=$ change $\div h$\\\midrule
+1 & 16 & 7 & 7\\
+0.1 & 9.61 & 0.61 & 6.1\\
+0.01 & 9.0601 & 0.0601 & 6.01\\
+0.001 & 9.006001 & 0.006001 & 6.001\\\bottomrule\end{tabular}\end{center}
+The rate settles at 6, which is $2\times3$. So $\dfrac{d}{dx}x^2=2x$.
+
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Function & Derivative & Where it appears in PH-101\\\midrule
+$x^n$ & $nx^{n-1}$ & $\frac{d}{dr}r^3=3r^2$ (Gauss), $\frac{d}{dE}E^{3/2}=\frac32E^{1/2}$ (density of states)\\
+$\sin kx$ & $k\cos kx$ & wave functions in a box, EM waves\\
+$\cos kx$ & $-k\sin kx$ & second derivative of $\sin$ is $-k^2\sin$ (Schrödinger)\\
+$e^{ax}$ & $ae^{ax}$ & $\frac{d}{dx}e^{ikx}=ik\,e^{ikx}$ (momentum operator)\\
+$\ln x$ & $1/x$ & Fermi level formulas\\\bottomrule\end{tabular}\end{center}
+
+\subsection{Partial derivative = change one thing, freeze the rest}
+
+\daily{The temperature in a room depends on where you stand: $T(x,y,z)$. Walk only east (only $x$ changes) and watch how fast $T$ changes: that is $\partial T/\partial x$.}
+
+\numfirst $f(x,y)=x^2y$. 
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule What changes & What is frozen & What $f$ looks like & Rate of change\\\midrule
+only $x$ & $y$, say $y=5$ & $5x^2$ & $\partial f/\partial x=5\times2x$, which is $2xy$\\
+only $y$ & $x$, say $x=3$ & $9y$ & $\partial f/\partial y=9$, which is $x^2$\\\bottomrule\end{tabular}\end{center}
+Rule: \emph{treat every other letter as a fixed number.}
+
+\subsection{Integral = adding thin slices}
+
+\daily{To weigh a loaf of bread you can weigh every slice and add. If the slices are very thin, the sum is exact. That sum is an integral.}
+
+\numfirst Area under $y=x^2$ from 0 to 3, by adding strips of width 1, then 0.5, then smaller:
+
+\begin{center}\small\begin{tabular}{@{}ccc@{}}\toprule
+strip width & sum of (height $\times$ width), heights at strip middles & result\\\midrule
+1 & $(0.25+2.25+6.25)\times1$ & 8.75\\
+0.5 & $(0.0625+0.5625+1.5625+3.0625+5.0625+7.5625)\times0.5$ & 8.9375\\
+0.1 & (30 strips) & 8.9975\\
+very thin & & $\int_0^3x^2dx=\frac{3^3}{3}=9$\\\bottomrule\end{tabular}\end{center}
+
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Integral & Result & Used for\\\midrule
+$\int x^n dx$ & $\frac{x^{n+1}}{n+1}$ & charge inside a shell, density of states\\
+$\int_0^L\sin^2\frac{n\pi x}{L}dx$ & $\frac L2$ & normalising the box wave function\\
+$\int_{-\infty}^{\infty}e^{-bx^2}dx$ & $\sqrt{\pi/b}$ & normalising a Gaussian\\
+$\int_{-\infty}^{\infty}x^2e^{-bx^2}dx$ & $\frac1{2b}\sqrt{\pi/b}$ & $\avg{x^2}$ of a Gaussian\\
+$\int(\text{odd function})$ over $-\infty$ to $\infty$ & 0 & $\avg x=0$ for symmetric $|\psi|^2$\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Thin slices for shapes} (used in every Gauss's-law question):
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Shape of slice & Volume of one slice & Why\\\midrule
+sphere shell: radius $r$, thickness $dr$ & $4\pi r^2\,dr$ & (surface area) $\times$ (thickness)\\
+tube: radius $s$, length $\ell$, thickness $ds$ & $2\pi s\ell\,ds$ & (circumference) $\times$ (length) $\times$ (thickness)\\
+thin slab, area $A$, thickness $dx$ & $A\,dx$ & (area) $\times$ (thickness)\\\bottomrule\end{tabular}\end{center}
+
+\subsection{Vectors, dot and cross products}
+
+A vector has size and direction: $\vec A=A_x\hat i+A_y\hat j+A_z\hat k$. \textbf{Dot product} $\vec A\cdot\vec B=A_xB_x+A_yB_y+A_zB_z=AB\cos\theta$ (a number; how much two arrows point the same way; used for flux $\vec E\cdot d\vec A$). \textbf{Cross product} $\vec A\times\vec B$ is an arrow perpendicular to both, size $AB\sin\theta$, direction by the right-hand rule ($\hat i\times\hat j=\hat k$, $\hat j\times\hat k=\hat i$, $\hat k\times\hat i=\hat j$); used for the Poynting vector $\vec E\times\vec H$.
+
+\subsection{Gradient, divergence and curl}
+
+\begin{center}\small\begin{tabular}{@{}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}@{}}\toprule
+Operation & Formula & Picture & Example\\\midrule
+gradient $\nabla f$ & $\left(\pd fx,\pd fy,\pd fz\right)$ & arrow pointing uphill on a hill $f$ & $\nabla(x^2y)=(2xy,x^2,0)$\\
+divergence $\nabla\cdot\vec A$ & $\pd{A_x}x+\pd{A_y}y+\pd{A_z}z$ & how much flow spreads out from a point (a tap) & $\nabla\cdot(x,y,z)=3$\\
+curl $\nabla\times\vec A$ & $\left(\pd{A_z}y-\pd{A_y}z,\ \pd{A_x}z-\pd{A_z}x,\ \pd{A_y}x-\pd{A_x}y\right)$ & how much flow swirls round a point (a whirlpool) & $\nabla\times(-y,x,0)=(0,0,2)$\\
+Laplacian $\nabla^2f$ & $\pd{^2f}{x^2}+\pd{^2f}{y^2}+\pd{^2f}{z^2}$ & ``divergence of the gradient'' & appears in wave and Schrödinger equations\\\bottomrule\end{tabular}\end{center}
+
+\textbf{A worked curl, one derivative at a time.} Take $\vec A=(-y,\,x,\,0)$. This is water going round in a circle.
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule Component & Formula & First derivative & Second derivative & First $-$ second\\\midrule
+$x$ & $\dpd{A_z}{y}-\dpd{A_y}{z}$ & $\dpd{(0)}{y}=0$ & $\dpd{(x)}{z}=0$ & $0$\\[12pt]
+$y$ & $\dpd{A_x}{z}-\dpd{A_z}{x}$ & $\dpd{(-y)}{z}=0$ & $\dpd{(0)}{x}=0$ & $0$\\[12pt]
+$z$ & $\dpd{A_y}{x}-\dpd{A_x}{y}$ & $\dpd{(x)}{x}=1$ & $\dpd{(-y)}{y}=-1$ & $1-(-1)=2$\\\bottomrule\end{tabular}\end{center}
+So the curl is $(0,0,2)$: the water turns round the $z$-axis, and the arrow points along that axis.
+
+\textbf{Two facts that are always true:} $\nabla\cdot(\nabla\times\vec A)=0$ (a whirlpool has no tap) and $\nabla\times(\nabla f)=0$ (walking uphill has no swirl). The first is the heart of Maxwell's displacement current.
+
+\textbf{Two theorems} (they swap a sum over a boundary for a sum over the inside):
+\keyf{\oint_S\vec A\cdot d\vec a=\int_V(\nabla\cdot\vec A)\,d\tau\ \ (\text{divergence theorem}),\qquad \oint_C\vec A\cdot d\vec l=\int_S(\nabla\times\vec A)\cdot d\vec a\ \ (\text{Stokes})}
+\textbf{Identity used for waves:} $\nabla\times(\nabla\times\vec A)=\nabla(\nabla\cdot\vec A)-\nabla^2\vec A$.
+
+\begin{traps}
+Treating $\partial/\partial x$ of $y$ as non-zero & in a partial derivative every other variable is a constant\\
+Forgetting the minus sign in the middle part of the curl & it is $\pd{A_x}z-\pd{A_z}x$\\
+Writing a divergence as a vector & divergence is one number at each point
+\end{traps}
+
+\begin{fullmarks}{2 marks: ``State the divergence theorem and its significance''}
+\textbf{Statement:} the outward flux of a vector field through a closed surface equals the volume integral of its divergence over the enclosed volume, $\oint_S\vec A\cdot d\vec a=\int_V\nabla\cdot\vec A\,d\tau$. \textbf{Significance:} the total outflow through the boundary equals the sum of all sources inside; it converts integral laws (like Gauss's law) into differential (point) laws.
+\end{fullmarks}

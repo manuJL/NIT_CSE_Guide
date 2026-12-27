@@ -1,0 +1,38 @@
+\subsection{Simultaneous linear equations with constant coefficients}\label{t:simul}
+\begin{topic}[Mid 2024; End 2026; Mid 2020, End 2023 (old)]{Two unknowns $x(t)$, $y(t)$: from zero}
+\begin{idea}Two quantities that affect each other, e.g.\ $\od xt=5x+y$, $\od yt=y-4x$. Treat $\D=\od{}{t}$ like an algebra symbol, eliminate one unknown exactly as in simultaneous linear equations from school, solve the single equation that remains, then get the other unknown \emph{from an equation} (not by solving again).\end{idea}
+
+\begin{life}Predators and prey, or two connected water tanks: each level changes because of the other. You cannot predict one without the other, so you first combine them.\end{life}
+
+\textbf{Numbers first.} For $\od xt=5x+y$, $\od yt=y-4x$ with $x=1$, $y=0$ at $t=0$, the rates are $\od xt=5$ and $\od yt=-4$ at the start: $x$ grows while $y$ falls. The solution $x=(1+2t)e^{3t}$, $y=-4te^{3t}$ (take $c_1=1$, $c_2=2$) has exactly these starting values and slopes.
+
+\keyf{\text{eliminate with }\D\text{ as an algebraic symbol}\ \to\ \text{one equation}\\ \to\ \text{CF+PI}\ \to\ \text{other unknown from an equation}}
+
+\recognise{
+two equations with $\od xt$, $\od yt$, constant coefficients & this method (S01--S04)\\
+initial values given & find the constants at the end (S03), or use Laplace (Unit 3)\\
+three unknowns, sums of pairs & Laplace and add all equations (L21)\\}
+
+\begin{recipe}
+\item Write both equations in operator form: $(\dots)x+(\dots)y=\dots$.
+\item From the equation where one unknown appears \emph{without} $\D$, express it; substitute into the other.
+\item Solve the resulting second-order equation (CF + PI).
+\item Get the second unknown by differentiating, not integrating (no new constants).
+\item Use initial conditions, if any.
+\end{recipe}
+
+\begin{remember}a system of two first-order equations has exactly two arbitrary constants.\end{remember}
+
+\asked{Mid 2024 Q4 (homogeneous system), End 2026 Q3 (exponential right sides), End 2023 Q2 (with initial values), Mid 2020 Q2(b).}
+
+\begin{fullmarks}[5 marks]Operator form (1); elimination to one equation (1.5); its solution (1); second unknown (1); check or constants (0.5).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{a repeated root}
+\question{Solve $\od xt=3x-y$, $\od yt=x+y$.}
+\step{From the first, $y=3x-\od xt$. Substitute into the second: $(\D-1)(3-\D)x=x$, i.e.\ $(\D^2-4\D+4)x=0$.}
+\step{$x=(c_1+c_2t)e^{2t}$, and $y=3x-\od xt=(c_1-c_2+c_2t)e^{2t}$.}
+\ans{$x=(c_1+c_2t)e^{2t}$, $\;y=(c_1-c_2+c_2t)e^{2t}$.}
+\end{example}
+\fi

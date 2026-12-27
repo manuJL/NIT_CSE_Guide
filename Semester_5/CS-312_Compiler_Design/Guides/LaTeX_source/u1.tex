@@ -1,0 +1,262 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction, lexical analysis and basic parsing}
+\subsection{Translators}
+\idea{Processors understand only numbers. A \textbf{translator} turns a program from one language into another and reports mistakes on the way.}
+\life{A \emph{compiler} is like the translation of a whole book: slow to make, quick to read later. An \emph{interpreter} is like a person who translates a speech sentence by sentence.}
+\cmp{Point}{Compiler}{Interpreter}{
+Translates & the whole program before it runs & one statement at a time, while it runs\\
+Result & a machine code file & no file\\
+Speed of the program & fast & slower\\
+Errors & all reported after the analysis & stops at the first one it meets\\
+Source needed to run? & no & yes, each time\\
+Examples & C, C++, Rust & Python and JavaScript (partly), shell\\}
+
+\F{chain}
+\begin{itemize}
+\item \textbf{Assembler:} assembly language $\to$ machine code. \textbf{Two passes:} pass 1 collects all labels with their addresses in a table; pass 2 writes the code and puts in the addresses.
+\item \textbf{Relocatable code} can be placed at any address. The file marks which numbers must be changed.
+\item \textbf{Linker:} joins several files and library code, and fills in names that are defined in another file. \textbf{Loader:} copies the program into memory, corrects the addresses, and starts it.
+\item \textbf{Cross compiler:} runs on one machine and makes code for another (a laptop makes code for a microcontroller).
+\end{itemize}
+
+\subsection{The structure of a compiler}
+\F{phases}
+\textbf{Front end} (lexical, syntax, semantic analysis, intermediate code): depends on the language. \textbf{Back end} (optimisation, code generation): depends on the machine. With one common intermediate code, $m$ languages and $n$ machines need only $m+n$ parts in place of $m\times n$ compilers.
+
+A \textbf{pass} is one complete reading of the program or its intermediate form. Several phases can work in one pass. One pass is fast and needs little memory; more passes allow better optimisation and names that are used before their definition.
+
+\subsection{Lexical analysis}
+\idea{The lexical analyser (scanner, lexer) reads letters and gives words. It removes spaces and comments, counts lines, and reports strange characters.}
+\cmp{Word}{Meaning}{Example}{
+Token & the kind of word, given to the parser & \textsf{id}, \textsf{number}, \textsf{relop}\\
+Pattern & the rule that describes such words & letter followed by letters or digits\\
+Lexeme & the real letters in the program & \cc{count}, \cc{3.14}, \cc{<=}\\}
+\begin{wex}{tokens of one line}
+\cc{sum = sum + 10;}\par
+\cc{sum} id \quad \cc{=} assignment \quad \cc{sum} id \quad \cc{+} operator \quad \cc{10} number \quad \cc{;} separator\par
+Six tokens. The two \cc{sum} are two tokens with the same lexeme.
+\end{wex}
+\textbf{Input buffering:} reading letter by letter from the disk is slow, so the lexer reads blocks into two halves of a buffer. A special end mark (\emph{sentinel}) saves one test per letter.
+
+\textbf{Regular expressions} describe patterns: $ab$ (one after the other), $a|b$ (or), $a^*$ (zero or more), $a^+$ (one or more), $a?$ (zero or one).
+\begin{wex}{a regular definition for numbers}
+digit $\to$ 0 \textbar\ 1 \textbar\ \dots\ \textbar\ 9 \par
+digits $\to$ digit$^+$ \par
+number $\to$ digits (. digits)? (E (+\,\textbar\,$-$)? digits)? \par
+This accepts 25, 0.6 and 6.02E23.
+\end{wex}
+\textbf{From a regular expression to a program:} regular expression $\to$ NFA (Thompson) $\to$ DFA (subset construction) $\to$ smaller DFA $\to$ table. The lexer always takes the \textbf{longest} possible word. If two rules fit the same length, the \textbf{first} rule wins (so keywords stand before identifiers).
+\cmp{Point}{NFA}{DFA}{
+Next state & zero, one or several & exactly one\\
+Empty move (\eps) & allowed & not allowed\\
+Size & small & up to $2^n$ states\\
+Time for a text of length $m$ & $O(m\cdot n)$ & $O(m)$\\
+Use & easy to build & quick to run\\}
+
+\codefile[tokens.l: the code of the mid-sem of 2020 goes through a Lex (flex) program]{prog/tokens.l}
+\outfile{prog/tokens.out}
+
+\subsection{Grammars, parse trees and ambiguity}
+A \textbf{context-free grammar} has terminals (tokens), nonterminals (names for parts), a start symbol, and productions such as $E\to E+E$. A \textbf{derivation} replaces nonterminals step by step. \textbf{Leftmost:} always the leftmost nonterminal. \textbf{Rightmost:} always the rightmost one.
+
+A grammar is \textbf{ambiguous} if \emph{one} sentence has two different parse trees (or two leftmost derivations).
+\begin{wex}{two trees for id + id * id with E $\to$ E+E \textbar\ E*E \textbar\ id}
+\begin{center}\F{amb1}\hspace{2cm}\F{amb2}\end{center}
+The left tree means $a+(b*c)$, the right tree means $(a+b)*c$. So the grammar is ambiguous.
+\end{wex}
+\textbf{How to repair it:} give each level of precedence its own nonterminal.
+\keyf{E\to E+T\mid T\qquad T\to T*F\mid F\qquad F\to(E)\mid\mathbf{id}}
+\cc{*} is deeper in the tree, so it is done first. Left recursion ($E\to E+T$) makes \cc{+} left associative.
+
+\textbf{Dangling else:} in \cc{if a then if b then s else t} the \cc{else} could belong to either \cc{if}. Rule: it belongs to the \emph{nearest} \cc{if} without an \cc{else}.
+
+\subsection{Left recursion and left factoring}
+A top-down parser runs for ever on $A\to A\alpha$, because it calls $A$ again without reading anything.
+\keyf{A\to A\alpha\mid\beta\quad\Longrightarrow\quad A\to\beta A'\qquad A'\to\alpha A'\mid\varepsilon}
+\textbf{Left factoring:} two rules begin in the same way, so the parser cannot choose. Take out the common part.
+\keyf{A\to\alpha\beta_1\mid\alpha\beta_2\quad\Longrightarrow\quad A\to\alpha A'\qquad A'\to\beta_1\mid\beta_2}
+\textbf{Indirect left recursion} ($S\to Aa,\ A\to Sb$): put the rules of $S$ into $A$ first ($A\to Aab$), and then use the formula.
+
+\subsection{Top-down and bottom-up parsing}
+\cmp{Point}{Top-down}{Bottom-up}{
+Builds the tree & from the root to the leaves & from the leaves to the root\\
+Derivation & leftmost & rightmost, in reverse\\
+Main action & choose a production (predict) & shift, reduce\\
+Left recursion & not allowed & allowed\\
+Largest class with one symbol lookahead & LL(1) & LR(1), which contains LL(1)\\
+Examples & recursive descent, LL(1) table & SLR, LALR, CLR, operator precedence\\
+By hand & easy & difficult: use a generator (Yacc)\\}
+
+\textbf{Backtracking parser:} it tries the first production; if it fails, it goes back in the input and tries the next. For $S\to cAd$, $A\to ab\mid a$ and the input \texttt{cad}: try $A\to ab$: \texttt{a} fits, \texttt{b} does not; go back and try $A\to a$; now \texttt{d} fits. \textbf{Good:} simple, works for many grammars. \textbf{Bad:} slow (up to exponential), actions must be undone, bad error messages, no left recursion.
+
+\textbf{Recursive descent:} one function for each nonterminal. If the grammar is LL(1), the next token always tells which rule to use, and no backtracking is needed (\textbf{predictive parsing}).
+
+\subsection{FIRST, FOLLOW and the LL(1) table}
+\idea{FIRST($\alpha$): with which tokens can $\alpha$ begin? FOLLOW($A$): which tokens can stand directly after $A$?}
+\textbf{FIRST:}
+\begin{enumerate}
+\item FIRST(terminal) is the terminal itself.
+\item For $X\to Y_1Y_2\dots$: add FIRST($Y_1$) without \eps. If $Y_1$ can be empty, add FIRST($Y_2$) too, and so on. If all can be empty, add \eps.
+\end{enumerate}
+\textbf{FOLLOW:}
+\begin{enumerate}
+\item Put \$ into FOLLOW(start symbol).
+\item For $A\to\alpha B\beta$: add FIRST($\beta$) without \eps\ to FOLLOW($B$).
+\item For $A\to\alpha B$, or if $\beta$ can be empty: add FOLLOW($A$) to FOLLOW($B$).
+\end{enumerate}
+\textbf{LL(1) table:} for each production $A\to\alpha$: write it in $M[A,t]$ for each token $t$ in FIRST($\alpha$). If \eps\ is in FIRST($\alpha$), write it also for each $t$ in FOLLOW($A$). \textbf{A grammar is LL(1) if no cell has two productions.} The name means: read from \textbf{L}eft, \textbf{L}eftmost derivation, \textbf{1} token of lookahead.
+\begin{algo}{predictive parser with a stack}
+push END and the start symbol          (END is the end mark, the dollar sign)
+repeat
+    X = top of the stack ; a = next token
+    if X is a terminal or END then
+        if X = a then pop X and read the next token  else error
+    else if M[X, a] = X -> Y1 Y2 ... Yk then
+        pop X ; push Yk ... Y2 Y1   (Y1 is on top)
+    else error
+until X = END
+\end{algo}
+\codefile[ff.cpp: FIRST, FOLLOW and LL(1) entries for the grammar of the supplementary paper, Dec 2014]{prog/ff.cpp}
+\outfile{prog/ff.out}
+\traps{Putting \eps\ into FOLLOW & FOLLOW holds only real tokens and \$.\\
+Stopping FIRST after the first symbol & If it can be empty, continue with the next symbol.\\
+``No left recursion, so it is LL(1)'' & It is only necessary, not enough. Look for double cells.\\}
+
+\subsection{Shift--reduce parsing}
+\idea{Push tokens on a stack (\textbf{shift}). As soon as the top of the stack is the right side of a rule that leads back to the start symbol, replace it by the left side (\textbf{reduce}).}
+A \textbf{handle} is the piece of the string that must be reduced \emph{now}: a right side whose reduction is one step of the rightmost derivation in reverse. \textbf{Handle pruning} means doing this again and again until only the start symbol is left. In the stack, the handle is always \emph{on top}.\par
+\textbf{Conflicts:} \emph{shift/reduce}: both are possible (dangling else). \emph{Reduce/reduce}: two rules could be used.
+
+\textbf{Operator precedence parsing} is a small bottom-up method for expressions. Between two terminals stands one of three relations: $a\lessdot b$ ($b$ is done first), $a\doteq b$ (same handle), $a\gtrdot b$ ($a$ is done first). The handle lies between $\lessdot$ and $\gtrdot$. It needs a grammar without \eps\ rules and without two nonterminals side by side.
+
+\solved{1}
+\begin{pyq}{Phases of a compiler with one example}{NIT Hamirpur, CS-313 end-sem, Dec 2022, Q1(a); also End 2019, Q1(b)}{5 marks}\label{q:ph}
+\question{Draw the block diagram and explain the various phases of the compiler with suitable example.}
+\step{Draw the block diagram (first figure of ``The structure of a compiler''). Then follow one statement: \cc{pos = init + rate * 60}, where all variables are real.}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Phase} & \textbf{Result}\\\midrule
+Lexical analysis & \cc{id1 = id2 + id3 * 60} (tokens; names go to the symbol table)\\
+Syntax analysis & tree: $=$ (id1, $+$ (id2, $*$ (id3, 60)))\\
+Semantic analysis & types checked; 60 becomes \cc{inttofloat(60)}\\
+Intermediate code & \cc{t1 = inttofloat(60)}; \ \cc{t2 = id3 * t1}; \ \cc{t3 = id2 + t2}; \ \cc{id1 = t3}\\
+Optimisation & \cc{t1 = id3 * 60.0}; \ \cc{id1 = id2 + t1}\\
+Code generation & \cc{LD R2, id3}; \ \cc{MUL R2, R2, \#60.0}; \ \cc{LD R1, id2}; \ \cc{ADD R1, R1, R2}; \ \cc{ST id1, R1}\\\bottomrule\end{tabularx}\end{center}}
+\step{The \textbf{symbol table} and the \textbf{error handler} work together with all phases.}
+\answer{Six phases, two helpers, and one statement that changes its form six times.}
+\end{pyq}
+
+\begin{pyq}{Five languages on three machines}{NIT Hamirpur, CSD-314 mid-sem, 2020, Q5(b); front and back end also in Supp Dec 2014, Q1(a)}{3 marks}
+\question{What do you understand by passes of a compiler? Design a two pass compiler for five programming languages that run on either a single machine or all three different machines.}
+\step{Pass 1 (front end) reads the source and writes intermediate code. Pass 2 (back end) reads the intermediate code and writes machine code.}
+\begin{center}\begin{tikzpicture}[font=\footnotesize]\foreach \i in {1,...,5}{\node[bx,inner sep=3pt] (l\i) at (0,-.6*\i){L\i\ front end};}\node[bx,fill=ansgreen!15] (m) at (4.2,-1.8){intermediate\\code};\foreach \j in {1,2,3}{\node[bx,inner sep=3pt] (b\j) at (8.4,-.9*\j){back end machine \j};\draw[->,thick] (m)--(b\j.west);}\foreach \i in {1,...,5}\draw[->,thick] (l\i.east)--(m);\end{tikzpicture}\end{center}
+\step{One machine: $5+1=6$ parts. Three machines: $5+3=8$ parts. Without the common code: $5\times3=15$ complete compilers.}
+\answer{5 front ends and 1 or 3 back ends. New language: only one new front end.}
+\end{pyq}
+
+\begin{pyq}{Count the tokens}{NIT Hamirpur, CSD-314 mid-sem, 2020, Q1(b)}{3 marks}
+\question{``The lexical analyser scans the code letter by letter; when it encounters a whitespace, operator symbol, or special symbol, it decides that a word is completed.'' True or false? Write the role of the lexical analyser and find the number of tokens in: \textup{\ttfamily int Large(int x, int y) \{ // This will compare 2 numbers \ if (x > y) return x; \}}}
+\step{\textbf{True.}}
+\step{Role: letters to tokens, removes spaces and comments, puts names into the symbol table, counts lines, reports lexical errors.}
+\step{Line 1: \cc{int Large ( int x , int y ) \{} = 10. The comment: 0. Line 3: \cc{if ( x > y )} = 6. Line 4: \cc{return x ; \}} = 4.}
+\answer{20 tokens (see the output of \cc{tokens.l}). The question says ``different tokens''. Counted without repetition there are 13 lexemes: int, Large, (, x, comma, y, ), \{, if, >, return, ;, \}. Give both numbers.}
+\end{pyq}
+
+\begin{pyq}{DFA for strings of length at most 2}{NIT Hamirpur, CS-313 end-sem, Dec 2022, Q2(a)}{5 marks}
+\question{Construct a DFA for the set of strings over \{a, b\} such that the length of the string is at most 2.}
+\begin{center}\begin{tikzpicture}[>=stealth,font=\small]\foreach \i in {0,1,2}\node[tn,double] (q\i) at (2.4*\i,0){$q_\i$};\node[tn] (q3) at (7.2,0){$q_3$};\draw[->,thick] (-1,0)--(q0);\foreach \i/\j in {0/1,1/2,2/3}\draw[->,thick] (q\i)--(q\j) node[midway,above]{a, b};\draw[->,thick] (q3) to[loop right] node{a, b} (q3);\end{tikzpicture}\end{center}
+\step{A state counts the letters read so far. $q_0,q_1,q_2$ accept (0, 1 or 2 letters). $q_3$ is the dead state.}
+\answer{4 states; three of them accept. The empty string is accepted too.}
+\end{pyq}
+
+\begin{pyq}{DFA for a$^3$ or an even number of a's}{NIT Hamirpur, CS-313 end-sem, Nov 2023, Q1(a)}{5 marks}
+\question{Construct a DFA that accepts the set of all strings $\{a^3\}\cup\{a^{2n}\}$ where $n\ge1$.}
+\step{Accepted lengths: 2, 3, 4, 6, 8, \dots\ Not accepted: 0, 1, 5, 7, 9, \dots}
+\begin{center}\begin{tikzpicture}[>=stealth,font=\small]\foreach \i/\s in {0/solid,1/solid,2/double,3/double,4/double,5/solid}\node[tn,\s] (q\i) at (1.9*\i,0){$q_\i$};\draw[->,thick] (-1,0)--(q0);\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5}\draw[->,thick] (q\i)--(q\j) node[midway,above]{a};\draw[->,thick] (q5) to[bend left=45] node[midway,below]{a} (q4);\end{tikzpicture}\end{center}
+\step{$q_3$ is needed only for $a^3$. After $a^4$ the automaton changes between even ($q_4$) and odd ($q_5$).}
+\answer{6 states; $q_2,q_3,q_4$ accept.}
+\end{pyq}
+
+\begin{pyq}{NFA, DFA and the lexer}{NIT Hamirpur, CSD-314 end-sem, Dec 2014, Q1(a), and CS-351 supplementary, Feb 2015, Q1(a); End 2019, Q1(a)}{6 marks; 5 marks}\label{q:dfa}
+\question{Why do lexical analyzer generators use a DFA rather than an NFA? What are the advantages? (2019: Differentiate NFA and DFA. Construct the transition diagram for the regular expression (ab*)*.)}
+\step{Write the comparison table. Main reason: a DFA makes \emph{one} step for each letter, so a text of $m$ letters needs $O(m)$ time. For an NFA the program must follow a \emph{set} of states. No guessing and no going back.}
+\step{The price is memory: a DFA can have $2^n$ states. For real token patterns this seldom happens, and the table is made only once.}
+\step{\textbf{(ab*)*:} either empty, or it begins with \texttt{a}.}
+\begin{center}\begin{tikzpicture}[>=stealth,font=\small]\node[tn,double] (p) at (0,0){$q_0$};\node[tn,double] (q) at (2.6,0){$q_1$};\node[tn] (d) at (0,-1.6){$q_2$};\draw[->,thick] (-1.1,0)--(p);\draw[->,thick] (p)--(q) node[midway,above]{a};\draw[->,thick] (q) to[loop right] node{a, b} (q);\draw[->,thick] (p)--(d) node[midway,left]{b};\draw[->,thick] (d) to[loop right] node{a, b} (d);\end{tikzpicture}\end{center}
+\answer{DFA: one next state, linear time. For (ab*)*: accept $q_0$ and $q_1$; a word that begins with b goes to the dead state $q_2$.}
+\end{pyq}
+
+\begin{pyq}{A Lex program}{NIT Hamirpur, CSD-314 supplementary, Dec 2014, Q2(b), and CS-351 supplementary, Feb 2015, Q2(b)}{6 marks}\label{q:lex}
+\question{Describe the structure of a Lex program, and clearly mention the steps involved in translating, compiling and executing a Lex program.}
+\step{Three parts, separated by \cc{\%\%}: \textbf{definitions} (C code between \cc{\%\{} and \cc{\%\}}, names for patterns), \textbf{rules} (pattern and action), \textbf{helper functions} in C.}
+\step{Special names: \cc{yytext} is the lexeme, \cc{yyleng} its length, \cc{yylex()} the function that is made, \cc{yywrap()} says if more input follows.}
+\step{Steps: \cc{lex count.l} makes \cc{lex.yy.c}. Then \cc{cc lex.yy.c -ll} makes \cc{a.out} (flex: \cc{-lfl}). Then \cc{./a.out < input.txt}.}
+\step{Give an example: the program \cc{tokens.l} in this unit has all three parts.}
+\answer{Definitions \%\% rules \%\% functions; lex, then the C compiler, then run.}
+\end{pyq}
+
+\begin{pyq}{Derivations and ambiguity}{NIT Hamirpur, CS-313 end-sem, Dec 2022, Q2(b)}{5 marks}
+\question{S $\to$ aB \textbar\ bA, \ A $\to$ a \textbar\ aS \textbar\ bAA, \ B $\to$ b \textbar\ bS \textbar\ aBB. Derive the string aaabbabbba using leftmost and rightmost derivation. Is the grammar ambiguous?}
+\step{\textbf{Leftmost:} S $\Rightarrow$ aB $\Rightarrow$ aaBB $\Rightarrow$ aaaBBB $\Rightarrow$ aaabBB $\Rightarrow$ aaabbB $\Rightarrow$ aaabbaBB $\Rightarrow$ aaabbabB $\Rightarrow$ aaabbabbS $\Rightarrow$ aaabbabbbA $\Rightarrow$ aaabbabbba}
+\step{\textbf{Rightmost:} S $\Rightarrow$ aB $\Rightarrow$ aaBB $\Rightarrow$ aaBbS $\Rightarrow$ aaBbbA $\Rightarrow$ aaBbba $\Rightarrow$ aaaBBbba $\Rightarrow$ aaaBbbba $\Rightarrow$ aaabSbbba $\Rightarrow$ aaabbAbbba $\Rightarrow$ aaabbabbba}
+\step{\textbf{A second leftmost derivation:} it begins in the same way up to aaabBB, but now the first B becomes bS: aaab\textbf{bS}B $\Rightarrow$ aaabbaBB $\Rightarrow$ aaabbabB $\Rightarrow$ aaabbabbS $\Rightarrow$ aaabbabbbA $\Rightarrow$ aaabbabbba.}
+\step{One string with two leftmost derivations proves it. (Our program finds three of them. The shortest ambiguous string is aababb.)}
+\answer{The grammar is ambiguous. It describes all strings with equally many a's and b's.}
+\end{pyq}
+
+\begin{pyq}{Is it ambiguous?}{NIT Hamirpur, CSD-314 mid-sem, 2020, Q5(a)}{3 marks}
+\question{Check the ambiguity: (i) A $\to$ AA \textbar\ (A) \textbar\ a \quad (ii) S $\to$ AA, A $\to$ aA, A $\to$ b}
+\step{(i) The string \texttt{aaa} has two trees:}
+\begin{center}\F{aa1}\hspace{2.2cm}\F{aa2}\end{center}
+\step{(ii) Look at the next letter: if it is \texttt{a}, only $A\to aA$ fits; if it is \texttt{b}, only $A\to b$. There is never a choice (the grammar is LL(1)), so each string has one tree.}
+\answer{(i) ambiguous, (ii) not ambiguous.}
+\end{pyq}
+
+\begin{pyq}{Left factoring and left recursion}{NIT Hamirpur, CSD-314 mid-sem, 2020, Q2; End 2020, Q1(c)}{3 + 3 marks; 2.5 marks}\label{q:lf}
+\question{(a) Left factor S $\to$ f \textbar\ fc \textbar\ fcd \textbar\ fcde. (b) Eliminate left recursion: exp $\to$ exp addop term \textbar\ term; \ addop $\to$ + \textbar\ $-$; \ term $\to$ term mulop factor \textbar\ factor; \ mulop $\to$ *; \ factor $\to$ ( exp ) \textbar\ number. (c) Left factor S $\to$ fgG \textbar\ fG \textbar\ hil \textbar\ hijG \textbar\ hikG.}
+\step{(a) S $\to$ f S$'$. \quad S$'$ $\to$ c S$''$ \textbar\ \eps. \quad S$''$ $\to$ d S$'''$ \textbar\ \eps. \quad S$'''$ $\to$ e \textbar\ \eps.}
+\step{(b) exp $\to$ term exp$'$. \quad exp$'$ $\to$ addop term exp$'$ \textbar\ \eps.\par term $\to$ factor term$'$. \quad term$'$ $\to$ mulop factor term$'$ \textbar\ \eps. \quad The other rules stay.}
+\step{(c) S $\to$ f S$'$ \textbar\ hi S$''$. \quad S$'$ $\to$ gG \textbar\ G. \quad S$''$ $\to$ l \textbar\ jG \textbar\ kG. \quad (G has no rules in the paper.)}
+\answer{Take out the longest common beginning, again and again; for left recursion use $A\to\beta A'$, $A'\to\alpha A'\mid\varepsilon$.}
+\end{pyq}
+
+\begin{pyq}{FIRST, FOLLOW and LL(1) table for small programs}{NIT Hamirpur, CSD-314 mid-sem, 2020, Q3}{6 marks}\label{q:ll20}
+\question{Prog $\to$ \{ Stmts \} Eof; \ Stmts $\to$ Stmt Stmts \textbar\ \eps; \ Stmt $\to$ id = Expr ; \textbar\ if ( Expr ) Stmt; \ Expr $\to$ id Etail; \ Etail $\to$ + Expr \textbar\ $-$ Expr \textbar\ \eps. Calculate FIRST and FOLLOW, construct the LL(1) table and check whether the grammar is LL(1).}
+\F{ff_mid20}
+\step{Example: FOLLOW(Stmt) contains FIRST(Stmts) without \eps, so id and if; and because Stmts can be empty, also FOLLOW(Stmts), so \}.}
+\F{ll_mid20t}
+\answer{No cell has two entries, so the grammar is LL(1).}
+\end{pyq}
+
+\begin{pyq}{LL(1) table with empty rules}{NIT Hamirpur, CSD-314 end-sem, Dec 2019, Q2(a)}{5 marks}
+\question{What are left recursion and left factoring? Eliminate them, if they exist: S $\to$ qABC; \ A $\to$ a \textbar\ bbD; \ B $\to$ a \textbar\ \eps; \ C $\to$ b \textbar\ \eps; \ D $\to$ c \textbar\ \eps. Calculate FIRST and FOLLOW and construct the LL(1) table.}
+\step{Neither exists here: no rule begins with its own left side, and no two rules of one nonterminal begin in the same way. Say this clearly.}
+\F{ff_q19}
+\step{FOLLOW(A): after A comes B, so \texttt{a}; B can be empty, so FIRST(C) = b; C can be empty too, so \$. \quad D stands at the end of A, so FOLLOW(D) = FOLLOW(A).}
+\F{ll_q19}
+\answer{The table has no double entry: LL(1).}
+\end{pyq}
+
+\begin{pyq}{Two grammars that are not LL(1)}{NIT Hamirpur, CS-313 end-sem, Dec 2022, Q3}{10 marks}
+\question{Check whether the grammars are LL(1). G1: S $\to$ A \textbar\ a, \ A $\to$ a. \quad G2: S $\to$ (L) \textbar\ a, \ L $\to$ SL$'$, \ L$'$ $\to$ )SL$'$ \textbar\ \eps.}
+\step{\textbf{G1.} FIRST(A) = \{a\} and FIRST(a) = \{a\}. Both rules of S go into $M[S,a]$. \textbf{Not LL(1).} The grammar is even ambiguous: \texttt{a} has two trees.}
+\step{\textbf{G2.} FIRST(S) = FIRST(L) = \{ (, a \}, \ FIRST(L$'$) = \{ ), \eps\ \}.}
+\step{FOLLOW(L) = \{ ) \} from S $\to$ (L). L$'$ stands at the end of L, so FOLLOW(L$'$) = \{ ) \}.}
+\F{ll_g2}
+\step{$M[L',\,)\,]$ gets L$'$ $\to$ )SL$'$ (from FIRST) \emph{and} L$'$ $\to$ \eps\ (from FOLLOW).}
+\answer{Neither is LL(1). (Many books have a comma in place of the ``)'' in L$'$; then G2 would be LL(1). Solve the question as it is printed.)}
+\end{pyq}
+
+\begin{pyq}{Predictive parsing table for expressions}{NIT Hamirpur, CSD-314 supplementary, Dec 2014, Q3(a)}{6 marks}
+\question{Compute FIRST and FOLLOW and construct the predictive parsing table: E $\to$ TE$'$; \ E$'$ $\to$ +TE$'$ \textbar\ \eps; \ T $\to$ FT$'$; \ T$'$ $\to$ *FT$'$ \textbar\ \eps; \ F $\to$ (E) \textbar\ id.}
+\F{ff_supp14}\F{ll_supp14}
+\step{Use it for \cc{id + id * id} (not asked, but good practice; top of the stack on the right):}
+\F{tr_supp}
+\answer{The table above (it agrees with \cc{ff.cpp}). The paper prints ``*FT'' without the prime; it is a printing mistake.}
+\end{pyq}
+
+\begin{pyq}{Shift and reduce}{NIT Hamirpur, CSD-314 end-sem, Dec 2019, Q2(b); ``Define handle and handle pruning'', End 2023, Q2(b)}{5 marks; 4 marks}\label{q:rev}
+\question{Parse the input ``int id, id;'' with a shift-reduce parser: S $\to$ TL; \quad T $\to$ int \textbar\ float \quad L $\to$ L, id \textbar\ id}
+\F{sr19}
+\step{Read only the reductions from bottom to top: S $\Rightarrow$ T L ; $\Rightarrow$ T L , id ; $\Rightarrow$ T id , id ; $\Rightarrow$ int id , id ; This is a \textbf{rightmost derivation}. So the parser makes a rightmost derivation in reverse (asked in both supplementary papers).}
+\answer{Accepted. The handles are \texttt{int}, \texttt{id}, \texttt{L , id}, \texttt{T L ;}.}
+\end{pyq}

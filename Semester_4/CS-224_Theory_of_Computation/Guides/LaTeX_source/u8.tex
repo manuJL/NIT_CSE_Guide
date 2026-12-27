@@ -1,0 +1,78 @@
+\section{Unit 8: Computational complexity}
+This unit has 8 of the 46 contact hours in your syllabus, but only two of the 38 papers have a question on P and NP, and none is from Hamirpur. Learn the definitions, the statements of the theorems, and P against NP.
+
+\watch{The syllabus takes this unit from Hopcroft and Ullman (1979), Chapter 12. Its line ``Automatic complexity theorem'' is probably a printing mistake for \emph{axiomatic} complexity, the last part of that chapter. We explain that. Ask your teacher.}
+
+\subsection{Measuring time and space}
+\textbf{DTIME}$(T(n))$: languages accepted by a deterministic TM (any number of tapes) that makes at most $T(n)$ moves on inputs of length $n$. \textbf{DSPACE}$(S(n))$: at most $S(n)$ squares on its work tapes; the input tape is read-only and not counted. \textbf{NTIME}, \textbf{NSPACE}: the same for non-deterministic TMs.
+\begin{wex}{space for $wcw^R$}
+With counters: compare symbol $i$ from the left with symbol $i$ from the right. A counter up to $n$ needs about $\log_2n$ squares. So this language is in DSPACE$(\log n)$.
+\end{wex}
+
+\subsection{Constants do not matter}
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}X@{}}\toprule
+\textbf{Theorem} & \textbf{Statement and idea}\\\midrule
+Tape compression & If $L$ needs space $S(n)$, then for every $c>0$ space $c\,S(n)$ is enough. Idea: put $r$ symbols into one bigger symbol\\
+Linear speed-up & If a TM with $k>1$ tapes needs time $T(n)$, and $T(n)/n$ grows without limit, then time $c\,T(n)$ is enough for every $c>0$. Idea: with bigger symbols, do many moves in one\\
+Fewer tapes, space & $k$ work tapes can be replaced by one with the same space $S(n)$. Idea: tracks\\
+Fewer tapes, time & $k$ tapes in time $T$ become one tape in time of order $T^2$, or two tapes in time of order $T\log T$\\\bottomrule
+\end{tabularx}
+This is the reason why we write $O(n^2)$ without the constant.
+
+\subsection{Hierarchy theorems: more time or space really helps}
+\textbf{Space.} If $S_2$ is fully space-constructible (a TM can mark exactly $S_2(n)$ squares), $S_1,S_2\ge\log n$, and $S_1(n)/S_2(n)$ comes near 0, then some language is in DSPACE$(S_2)$ but not in DSPACE$(S_1)$.
+
+\textbf{Time.} The same for DTIME, if $T_2$ is time-constructible and $\dfrac{T_1(n)\log T_1(n)}{T_2(n)}$ comes near 0.
+
+\textbf{Idea of the proof:} the diagonal again. Build a machine that runs machine $M_i$ on input $i$ inside the bigger limit, and answers the opposite.
+
+\subsection{How the measures are related}
+\begin{align*}
+\text{DTIME}(f)&\subseteq\text{DSPACE}(f)&&\text{one move uses at most one new square per tape}\\
+\text{DSPACE}(f)&\subseteq\bigcup_{c}\text{DTIME}(c^{f})\quad(f\ge\log n)&&\text{a longer run would repeat an ID}\\
+\text{NTIME}(f)&\subseteq\bigcup_{c}\text{DTIME}(c^{f})&&\text{try all choices}\\
+\text{NSPACE}(f)&\subseteq\text{DSPACE}(f^2)\quad(f\ge\log n)&&\text{Savitch's theorem ($f$ constructible)}
+\end{align*}
+
+\subsection{Translation lemma and non-deterministic hierarchies}
+\textbf{Translation lemma} (the syllabus writes ``transition lemmas''): if NSPACE$(S_1(n))\subseteq$ NSPACE$(S_2(n))$, then also NSPACE$(S_1(f(n)))\subseteq$ NSPACE$(S_2(f(n)))$, for constructible functions with $S_2(n)\ge n$ and $f(n)\ge n$. Idea: make the input longer by adding blanks (padding).
+
+Use: with it one shows that non-deterministic space also has a hierarchy, for example NSPACE$(n^3)$ is strictly smaller than NSPACE$(n^4)$.
+
+\subsection{Three strange theorems}
+\begin{tabularx}{\linewidth}{@{}p{2.8cm}X@{}}\toprule
+\textbf{Theorem} & \textbf{In simple words}\\\midrule
+Gap theorem (Borodin) & For every computable growth $g$, there is a limit $S(n)$ such that DSPACE$(S)=$ DSPACE$(g(S))$. A gap: much more space, but nothing new can be solved. (Such an $S$ is not constructible, so this does not break the hierarchy theorem)\\
+Speed-up theorem (Blum) & For every computable $r$ there is a decidable language without a best program: for each program there is another one that is better by the factor $r$ (for almost all inputs)\\
+Union theorem & An increasing, listable family of limits $f_1<f_2<\dots$ can be replaced by one limit $S$: DSPACE$(S)=\bigcup_i$ DSPACE$(f_i)$. The same holds for time: so there is one time limit $T$ with DTIME$(T)=$ P\\\bottomrule
+\end{tabularx}
+
+\textbf{Axiomatic complexity (Blum's axioms).} A function $\Phi_i(n)$ (the cost of program $i$ on input $n$) is a complexity measure if: (1) $\Phi_i(n)$ is defined exactly when program $i$ halts on $n$; (2) the question ``is $\Phi_i(n)=m$?'' is decidable. Time and space both fit. The gap, speed-up and union theorems hold for \emph{every} measure with these two axioms.
+
+\subsection{P, NP and NP-complete}
+\idea{P: a solution can be \emph{found} fast. NP: a given solution can be \emph{checked} fast. ``Fast'' means in polynomial time, such as $n^2$ or $n^3$.}
+\life{A Sudoku can be hard to solve, but a finished one is checked in a minute.}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]\draw[thick,cbblue,fill=cblight](0,0) ellipse (3.1 and 1.5);\draw[thick,cbblue,fill=ansgreen!15](-1.5,0) ellipse (1 and 0.75);\node at (-1.5,0){P};\node at (0,1.15){NP};\draw[thick,trapred](3.4,0) ellipse (2.6 and 1.15);\node at (4.6,0){NP-hard};\node[align=center] at (1.95,0){NP-\\complete};\end{tikzpicture}}{The picture if P $\ne$ NP. Nobody has proved this yet.}
+\begin{itemize}
+\item \textbf{Polynomial reduction} $A\le_pB$: a fast translation of $A$-questions into $B$-questions.
+\item \textbf{NP-hard:} every problem in NP reduces to it. \textbf{NP-complete:} NP-hard \emph{and} in NP.
+\item \textbf{Cook's theorem:} SAT (can a logic formula be made true?) is NP-complete. Others follow by reduction: 3-SAT, clique, vertex cover, Hamiltonian cycle, travelling salesman (decision form).
+\end{itemize}
+
+\subsection{Solved questions for Unit 8}
+\begin{pyq}{NP, NP-complete, NP-hard}{NIT Rourkela, CS2004 end-sem, 2025, Q3(b)}{5 marks}
+\question{What are the differences between NP, NP-complete and NP-hard problems?}
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule & NP & NP-complete & NP-hard\\\midrule A solution can be checked fast & Yes & Yes & Not always\\ All of NP reduces to it & Not always & Yes & Yes\\ Example & Sorting (as yes/no question) & SAT, clique & Halting problem\\ If solved in polynomial time & Nothing follows & P $=$ NP & P $=$ NP\\\bottomrule\end{tabular}\end{center}
+\step{Draw the circles above and write the two definitions.}
+\step{Say: NP-complete $=$ NP $\cap$ NP-hard.}
+\answer{Table + picture. NP does \emph{not} mean ``not polynomial''; it means \emph{non-deterministic polynomial}.}
+\end{pyq}
+\begin{pyq}{Diagonal language; P and NP}{NIT Delhi, CSL251 end-sem, 2023, Q6(a)}{8 marks}
+\question{Explain the following: (i) Diagonalization language, (ii) Classes P and NP of problems.}
+\step{(i) Number all TMs and all strings. Define $L_d=\{w_i\mid w_i\notin L(M_i)\}$. Draw a small table of 0s and 1s and mark its diagonal.}
+\step{Prove that no $M_k$ accepts it: $w_k\in L_d\iff w_k\notin L(M_k)=L_d$. So $L_d$ is not r.e.}
+\step{(ii) P $=\bigcup_k$ DTIME$(n^k)$; examples: shortest path, membership in a CFG (CYK).}
+\step{NP $=\bigcup_k$ NTIME$(n^k)$; the same as: a solution of polynomial length can be checked in polynomial time. Example: SAT.}
+\step{P $\subseteq$ NP is clear. If P $=$ NP is an open question.}
+\answer{Definition and proof for (i), two definitions with examples for (ii).}
+\end{pyq}

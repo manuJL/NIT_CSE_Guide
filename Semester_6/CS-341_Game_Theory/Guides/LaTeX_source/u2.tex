@@ -1,0 +1,85 @@
+\section{Unit 3: Computing equilibria}
+\subsection{How hard is it?}
+To find a pure NE in a table we only look at all cells. A \emph{mixed} NE of two players can be found by \textbf{support enumeration}: guess which strategies are used, solve linear equations, check the rest. With $n$ strategies there are about $4^n$ guesses. The problem is complete for the class \textbf{PPAD} (Daskalakis, Goldberg, Papadimitriou; Chen, Deng): a solution always exists (so it is not an ordinary NP question), but nobody knows a quick algorithm. In \emph{zero-sum} games and for \emph{correlated} equilibria linear programming is enough.
+
+\subsection{Lemke--Howson algorithm}
+\idea{Walk along the edges of two polygons from corner to corner. Each corner has labels. Stop when all labels are there: this is a Nash equilibrium.}
+\emph{Labels:} strategy $i$ of player 1 has label $i$; strategies of player 2 get the next numbers. A corner has the label of my own strategy if I do \emph{not} use it, and the label of a strategy of the other if it is a \emph{best reply} against me.
+\begin{wex}{cricket or football, $A=\begin{pmatrix}2&0\\0&1\end{pmatrix}$, $B=\begin{pmatrix}1&0\\0&2\end{pmatrix}$}
+Labels 1, 2: player 1 cricket, football; labels 3, 4: player 2 cricket, football. The vectors are not yet scaled to sum 1.
+\begin{center}\small\begin{tabular}{@{}ll@{\qquad}ll@{}}\toprule $x$ (with $B^Tx\le1$)&Labels&$y$ (with $Ay\le1$)&Labels\\\midrule(0, 0)&1, 2&(0, 0)&3, 4\\(1, 0)&2, 3&($\frac12$, 0)&1, 4\\(0, $\frac12$)&1, 4&(0, 1)&2, 3\\(1, $\frac12$)&3, 4&($\frac12$, 1)&1, 2\\\bottomrule\end{tabular}\end{center}
+\step{Start at $(0,0),(0,0)$. Drop label 1: $x$ goes to $(1,0)$ and gets label 3. Label 3 is now double.}
+\step{Drop 3 in $y$: $y$ goes to $(\frac12,0)$ and gets label 1. Now 1, 2, 3, 4 are all there. Stop.}
+\step{Scale to sum 1: $x=(1,0)$, $y=(1,0)$: both go to cricket.}
+\step{The pair $(1,\frac12),(\frac12,1)$ has all labels too: scaled $x=(\frac23,\frac13)$, $y=(\frac13,\frac23)$: the mixed NE.}
+\end{wex}
+In bad cases the walk is exponentially long; usually it is short. It also proves that a NE exists.
+
+\subsection{Succinct and graphical games}
+$n$ players with 2 strategies need a table with $n\cdot2^n$ numbers. \textbf{Succinct} forms need less: symmetric games, congestion games (only \emph{how many} use a road matters), and \textbf{graphical games}: each player depends only on his neighbours in a graph. With at most $d$ neighbours, $n\cdot2^{d+1}$ numbers are enough.
+
+\textbf{Trees} (algorithm of Kearns, Littman, Singh): the leaves send tables upwards: ``if you play $v$ and I play $u$, is there an equilibrium in my part of the tree?''. At the root a consistent choice is taken and sent down. This finds \emph{approximate} NE in time that is polynomial in the number of players. A \emph{correlated} equilibrium of a graphical game can be written as a Markov network on the same graph.
+
+\section{Unit 4: Cryptography and game theory}
+\cmp{Point}{Cryptography}{Game theory}{%
+Players & honest or malicious & rational: they want payoff\\
+Question & what is the worst that a cheater can do? & what will selfish players do?\\
+Privacy & essential & appears only as payoff\\
+Computers & polynomial time, tiny errors allowed & often unlimited\\}
+\textbf{Cryptography helps games:} a correlated equilibrium needs a trusted person who gives secret advice. With \emph{secure multi-party computation} the players can create the advice themselves, by talking. \textbf{Games help cryptography:} \emph{rational secret sharing}: a secret is cut in parts, and $t$ parts are needed. A selfish player prefers to learn the secret and send nothing; if the last round is known, nobody sends. The remedy: a random last round that nobody can recognise.
+
+\section{Unit 5: Distributed mechanism design}
+\subsection{Auctions and truth}
+\textbf{Mechanism design} writes the rules so that selfish players do what we want. \textbf{Truthful:} to say the true value is a dominant strategy. \textbf{Individually rational:} nobody loses by taking part.
+\begin{wex}{second-price (Vickrey) auction}
+Values 10, 8, 5. The highest bid wins and pays the \emph{second} price, 8. Profit $10-8=2$.
+\step{Bidding less than 10 does not change my price, but I may lose. Bidding more can only win when the price is above 10: a loss. So the truth is best.}
+\end{wex}
+\textbf{VCG} generalizes this: choose the solution with the largest total value; everybody pays the harm that he does to the others.
+
+\subsection{Interdomain routing and cost sharing}
+\begin{wex}{who carries my packet?}
+Networks have costs for each packet. From $s$ to $t$: path through $a$ (cost 2) and $b$ (cost 3) $=5$, or through $c$ (cost 9).
+\step{Cheapest path: $a$, $b$. Payment of a network $=$ (best path without it) $-$ (cost of the others on the chosen path).}
+\step{$p_a=9-3=6$, $p_b=9-2=7$. Each gets more than its cost, so no reason to lie. But we pay 13 for a path that costs 5: truth has its price.}
+\end{wex}
+\textbf{DAMD} (distributed algorithmic mechanism design; Feigenbaum, Shenker) asks that the payments be computed \emph{by the network itself} with few messages. The two examples: (1) \emph{interdomain routing}: these prices can be computed with small additions to the Internet protocol BGP; (2) \emph{multicast cost sharing}: receivers in a tree share the cost of the links. The \emph{marginal cost} mechanism is efficient and needs only two messages per link; the \emph{Shapley} mechanism pays all costs, but needs many messages.
+
+\subsection{Selfish routing and price of anarchy}
+\cfig{\begin{tikzpicture}\node[tn] (s) at (0,0){s};\node[tn] (t) at (6,0){t};\draw[->,thick] (s) to[bend left=28] node[lab]{time 1 (always)}(t);\draw[->,thick,cbblue] (s) to[bend right=28] node[lab]{time $x$ (share of the drivers)}(t);\end{tikzpicture}}{Pigou's network. One unit of drivers.}
+\begin{wex}{Pigou}
+\step{Selfish: the lower road never takes longer than 1, so all use it. Average time 1.}
+\step{Best: $x$ below, $1-x$ above: $x\cdot x+(1-x)$ is smallest at $x=\frac12$: $\frac14+\frac12=\frac34$.}
+\step{\textbf{Price of anarchy} $=$ selfish / best $=1/\frac34=\frac43$. For linear times it is never worse than $\frac43$ (Roughgarden, Tardos).}
+\end{wex}
+With time $x^d$ below, the best total is $1-d(d+1)^{-(d+1)/d}$, which goes to 0: the price of anarchy grows without limit (asked in Durgapur 2023, Q4(c): non-linear edge costs).
+
+\textbf{Pricing in large networks:} a toll of $x\cdot c'(x)$ on each road (the harm to the others) makes the selfish result equal to the best one. In the \emph{competitive model} each user is small and takes the price as given; the price rises until demand equals capacity.
+
+\subsection{Matching without money}
+\textbf{Deferred acceptance (Gale, Shapley):} each free man asks the next woman on his list; a woman keeps the best offer so far and refuses the rest. The result is \emph{stable} (no pair would prefer to run away) and best for the side that asks.
+
+\section{Unit 6: Pricing, incentives and information security}
+\begin{itemize}
+\item \textbf{Misaligned incentives:} the one who could prevent the damage does not pay for it. A bank that must pay for card fraud invests more in security than a bank that can blame the customer. An infected home computer hurts \emph{others} (an \emph{external effect}).
+\item \textbf{Asymmetric information:} the seller of software knows whether it is secure, the buyer does not. So the buyer pays only for an average product, and good products disappear (Akerlof's \emph{market for lemons}). Remedies: tests, guarantees, certificates.
+\item \textbf{Weakest link or best effort:} if security depends on the weakest member, all invest too little; if on the sum of all efforts, everybody hopes for the others (\emph{free riding}).
+\item \textbf{Networks:} in networks with a few very big nodes (hubs) random failures do little harm, but an attack on the hubs is dangerous. Protect the hubs first.
+\end{itemize}
+\traps{A NE is the best result for all & No: Prisoner's Dilemma.\\
+NE written as payoffs ``(2, 4)'' & A NE is a pair of \emph{strategies}, (P, A).\\
+My mixing makes \emph{me} indifferent & It makes the \emph{other} indifferent.\\
+A plan for the tree needs only the path played & It needs an action at every information set.\\
+Shapley value is always in the core & Not in the parliament with 80 votes: it gives C and D 8.33 each, the core 0.\\}
+\subsection{Solved questions for Units 3 to 6}
+\begin{pyq}{Is a third-price auction good?}{NIT Durgapur, CSE-726 end-sem, 2023, Q1(b)}{4 marks}
+\question{The highest bidder wins and pays the third highest bid. Is this truthful, individually rational and efficient? Proof or counterexample.}
+\step{Counterexample: values 10, 8, 5. All tell the truth: bidder 1 wins and pays 5. Bidder 2 gets 0.}
+\step{Bidder 2 says 11 instead of 8: he wins, pays 5, and gains $8-5=3>0$. So it is \textbf{not truthful}.}
+\step{Then the item goes to value 8 instead of 10: the total value is no longer the maximum.}
+\end{pyq}
+\begin{pyq}{Stable matching}{NIT Durgapur, CSE-726 end-sem, 2023, Q3(a)}{6 marks}
+\question{Men: $M_1$: 1, 2, 3, 4; $M_2$: 1, 4, 3, 2; $M_3$: 2, 1, 3, 4; $M_4$: 4, 2, 3, 1. Women: $W_1$: 4, 3, 1, 2; $W_2$: 2, 4, 1, 3; $W_3$: 4, 1, 2, 3; $W_4$: 3, 2, 1, 4. Find the men-optimal stable matching.}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule Round&Offers&Refused\\\midrule1&$M_1,M_2\to W_1$; $M_3\to W_2$; $M_4\to W_4$&$W_1$ keeps $M_1$, refuses $M_2$\\2&$M_2\to W_4$&$W_4$ prefers $M_2$, refuses $M_4$\\3&$M_4\to W_2$&$W_2$ prefers $M_4$, refuses $M_3$\\4&$M_3\to W_1$&$W_1$ prefers $M_3$, refuses $M_1$\\5&$M_1\to W_2$&$W_2$ keeps $M_4$, refuses $M_1$\\6&$M_1\to W_3$&nobody\\\bottomrule\end{tabular}\end{center}
+\answer{$M_1W_3,\ M_2W_4,\ M_3W_1,\ M_4W_2$.}
+\end{pyq}

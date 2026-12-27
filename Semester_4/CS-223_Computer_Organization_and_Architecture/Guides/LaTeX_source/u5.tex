@@ -1,0 +1,276 @@
+\section{Unit 5: Input/output and memory organisation}
+\subsection{Reaching the devices}
+A device is slow and works in its own way. An \textbf{I/O interface} stands between it and the bus. It has a data register, a status register (is the device ready?) and a control register.
+
+\cmp{Point}{Memory-mapped I/O}{Isolated I/O}{Addresses & Devices take a part of the memory addresses & Devices have a separate set of addresses\\ Instructions & Any memory instruction, such as LOAD or ADD & Special IN and OUT\\ Control lines & The same read and write lines & Separate I/O read and I/O write lines\\ Memory space & A part is lost & Fully free\\ Good point & Many instructions work on devices & Simple decoding, clear programs\\}
+
+\subsection{Three ways to do input and output}
+\idea{Who waits, and who moves the data? In programmed I/O the CPU does both. With interrupts the CPU does not wait. With DMA the CPU neither waits nor moves the data.}
+\life{You are expecting a parcel. Programmed: you open the door every minute to look. Interrupt: the bell rings and you go. DMA: a helper receives fifty parcels, stores them, and tells you when all is done.}
+
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize},node distance=4mm]
+\node[font=\small\bfseries] (h1) at (0,0){Programmed};\node[bx,below=of h1] (a){Read status};\node[bx,below=of a] (b){Ready?};\node[bx,below=of b] (c){Move one word};\node[bx,below=of c] (d){More? Then repeat};\draw[->,thick] (a)--(b);\draw[->,thick] (b)--node[right]{yes}(c);\draw[->,thick] (c)--(d);\draw[->,thick] (b.west)--++(-0.6,0)|-node[near start,left]{no}(a.west);
+\node[font=\small\bfseries] (h2) at (5.1,0){Interrupt-driven};\node[bx,below=of h2] (e){Give the command};\node[bx,below=of e,fill=ansgreen!12] (f){CPU does other work};\node[bx,below=of f] (g){Interrupt: move\\one word};\node[bx,below=of g] (i){More? Then repeat};\draw[->,thick] (e)--(f);\draw[->,thick] (f)--(g);\draw[->,thick] (g)--(i);
+\node[font=\small\bfseries] (h3) at (10.4,0){DMA};\node[bx,below=of h3] (j){Give address, count,\\direction to DMA};\node[bx,below=of j,fill=ansgreen!12] (k){CPU does other work};\node[bx,below=of k] (l){DMA moves the\\\emph{whole block}};\node[bx,below=of l] (m){One interrupt at the end};\draw[->,thick] (j)--(k);\draw[->,thick] (k)--(l);\draw[->,thick] (l)--(m);
+\end{tikzpicture}}{The three techniques side by side}
+
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}XXX@{}}\toprule
+ & \textbf{Programmed} & \textbf{Interrupt} & \textbf{DMA}\\\midrule
+CPU waits? & Yes (busy waiting) & No & No\\
+Data goes through the CPU? & Yes & Yes & No\\
+Interrupts & None & One per word & One per block\\
+Extra hardware & Least & Interrupt logic & DMA controller\\
+Good for & Simple, small systems & Slow devices: keyboard & Fast blocks: disk, network\\\bottomrule
+\end{tabularx}
+
+\textbf{What happens at an interrupt:}
+\begin{enumerate}
+\item The device raises the interrupt request line.
+\item The CPU finishes the current instruction and sends an acknowledgement.
+\item It saves the PC and the status register on the stack, and disables more interrupts.
+\item It finds the address of the service routine. With a \emph{vectored} interrupt the device sends a number that points to it; otherwise the CPU polls the devices.
+\item The routine saves other registers, serves the device, and restores the registers.
+\item Return from interrupt: the saved status and PC come back.
+\end{enumerate}
+
+\textbf{Priority.} In a \textbf{daisy chain}, the acknowledge signal passes from device to device. The first one that made a request keeps it. So the device nearest to the CPU has the highest priority. A \textbf{priority encoder} does the same in parallel, and faster.
+
+\subsection{Direct memory access}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\small}]
+\node[bx,minimum height=1.3cm,minimum width=2cm] (c) at (0,0){CPU};\node[bx,minimum height=1.3cm] (d) at (4.6,0){DMA controller:\\address, word count,\\control registers};\node[bx,minimum height=1.3cm] (i) at (9.6,0){Disk\\interface};\node[bx,minimum width=3cm] (m) at (0,-3){Main memory};
+\draw[line width=2.2pt,cbblue] (-1.8,-1.6)--(11,-1.6);\node[font=\footnotesize] at (7.6,-1.95){address, data and control bus};\foreach \n in {c,d,i}\draw[<->,thick] (\n.south)--(\n.south|-0,-1.55);\draw[<->,thick] (m.north)--(0,-1.65);
+\draw[->,thick] ([yshift=3mm]d.west)--node[above,font=\footnotesize]{BR}([yshift=3mm]c.east);\draw[->,thick] ([yshift=-2mm]c.east)--node[below,font=\footnotesize]{BG}([yshift=-2mm]d.west);\draw[->,thick] ([yshift=3mm]i.west)--node[above,font=\footnotesize]{request}([yshift=3mm]d.east);\draw[->,thick] ([yshift=-2mm]d.east)--node[below,font=\footnotesize]{ack}([yshift=-2mm]i.west);
+\end{tikzpicture}}{DMA. BR = bus request, BG = bus grant.}
+
+\textbf{Steps:} (1) The CPU writes the start address, the word count and the direction into the controller. (2) The controller sends BR. (3) The CPU gives up the bus and answers with BG. (4) For each word the controller puts out the address, moves the data, adds 1 to the address and takes 1 from the count. (5) When the count is 0 it gives back the bus and interrupts the CPU.
+
+\begin{itemize}
+\item \textbf{Burst mode:} the whole block at once. Fast, but the CPU cannot use the bus meanwhile.
+\item \textbf{Cycle stealing:} one word, then the bus goes back to the CPU. Slower, but the CPU keeps working.
+\end{itemize}
+
+\subsection{Synchronous and asynchronous transfer}
+\cmp{Point}{Synchronous}{Asynchronous}{Timing & One common clock & Extra signals between the two units\\ Speed & The slowest unit sets the clock & Each pair works at its own speed\\ Use & Short, fast buses & Units with different speeds\\}
+
+\textbf{Strobe:} one signal says ``the data is valid now''. The sender does not know if the data was taken. \textbf{Handshaking} adds a second signal for the answer:
+
+\cfig{\begin{tikzpicture}[scale=0.95]
+\foreach \y/\t in {2.2/{data bus},1.1/{data valid},0/{data accepted}}\node[anchor=east,font=\footnotesize] at (-0.2,\y+0.25){\t};
+\draw[thick] (0,2.45)--(0.8,2.45)--(1.1,2.7)--(6.9,2.7)--(7.2,2.45)--(9,2.45);\draw[thick] (0.8,2.45)--(1.1,2.2)--(6.9,2.2)--(7.2,2.45);\node[font=\footnotesize] at (4,2.45){valid data};
+\draw[thick,cbblue] (0,1.1)--(1.8,1.1)--(1.9,1.6)--(5.3,1.6)--(5.4,1.1)--(9,1.1);\draw[thick,ansgreen!80!black] (0,0)--(3.5,0)--(3.6,0.5)--(7.8,0.5)--(7.9,0)--(9,0);
+\draw[->,dashed] (1.9,1.55) to[bend left=10](3.5,0.3);\draw[->,dashed] (3.6,0.5) to[bend right=15](5.3,1.3);\draw[->,dashed] (5.4,1.1) to[bend left=10](7.8,0.35);
+\foreach \x/\n in {1.85/1,3.55/2,5.35/3,7.85/4}\node[font=\footnotesize\bfseries] at (\x,-0.35){\n};
+\end{tikzpicture}}{Two-wire handshake started by the source. 1: data is ready. 2: taken. 3: I saw that. 4: ready for the next.}
+
+\subsection{Memory hierarchy and locality}
+\idea{Fast memory is costly, cheap memory is slow. Keep the few things you need now in a small fast memory, and the rest in a large slow one. It feels nearly as fast as the small one and as large as the big one.}
+\life{The book on your desk, the shelf in your room, the college library. You go to the library rarely, because the book you need is mostly on the desk.}
+
+\cfig{\begin{tikzpicture}
+\foreach \i/\a/\b/\t/\s in {0/0.9/1.5/registers/{under 1 ns, a few hundred bytes},1/1.5/2.1/cache (SRAM)/{about 1 to 20 ns, KB to MB},2/2.1/2.7/main memory (DRAM)/{about 50 to 100 ns, GB},3/2.7/3.3/{SSD, magnetic disk}/{about 0.1 ms, 10 ms; hundreds of GB}}{\draw[thick,cbblue,fill=cblight] (-\a,-\i*0.8)--(\a,-\i*0.8)--(\b,-\i*0.8-0.8)--(-\b,-\i*0.8-0.8)--cycle;\node[font=\footnotesize] at (0,-\i*0.8-0.4){\t};\node[anchor=west,font=\footnotesize] at (3.6,-\i*0.8-0.4){\s};}
+\draw[->,thick] (-4,-3.2)--node[left,font=\footnotesize,align=right]{faster, smaller,\\more cost per bit}(-4,0);
+\end{tikzpicture}}{Memory hierarchy (rough present-day sizes and times)}
+
+\begin{itemize}
+\item \textbf{Temporal locality:} what you used now, you will probably use again soon (a loop).
+\item \textbf{Spatial locality:} what lies near it will probably be used soon (an array). That is why a cache brings a whole \emph{block}.
+\end{itemize}
+
+\textbf{SRAM and DRAM.} SRAM keeps each bit in a flip-flop circuit (about 6 transistors): fast, costly, no refresh; used for caches. DRAM keeps each bit as charge on a small capacitor (1 transistor): dense and cheap, but slower, and it must be refreshed; used for main memory.
+
+\textbf{Access time} is the time from the request to the data. \textbf{Cycle time} is the shortest time between two requests. It is longer than the access time, because the memory needs a moment to recover.
+
+\subsection{Average access time}
+\keyf{\text{looked up at the same time:}\quad T=hT_c+(1-h)T_m}
+\keyf{\text{looked up one after the other:}\quad T=T_c+(1-h)T_m}
+Here $h$ is the hit ratio, $T_c$ the cache time and $T_m$ the main memory time. \textbf{Always write which of the two you use.} If the paper says ``parallel search'', use the first.
+
+\textbf{With CPI:} \keyf{\text{CPI}=\text{CPI}_{\text{ideal}}+\frac{\text{memory references}}{\text{instruction}}\times\text{miss rate}\times\text{miss penalty}}
+
+\textbf{Cost per bit} of two levels with sizes $S_1,S_2$ and costs $C_1,C_2$ per bit: $\dfrac{C_1S_1+C_2S_2}{S_1+S_2}$.
+
+\subsection{Cache mapping}
+\idea{Memory has many blocks, the cache has few lines. Mapping is the rule that says which lines a block may use.}
+\life{Direct: every student has one fixed seat. Fully associative: sit anywhere. Set-associative: your row is fixed, but any seat in the row is fine.}
+
+\cfig{\begin{tikzpicture}
+\foreach \x/\t/\r in {0/{Direct: only line 4}/{4/4},4.4/{2-way: set 0}/{0/1},8.8/{Fully associative}/{0/7}}{\node[font=\small\bfseries] at (\x+0.9,0.5){\t};\foreach \l in {0,...,7}{\draw[thick,cbblue] (\x,-\l*0.42) rectangle (\x+1.8,-\l*0.42-0.42);\node[font=\scriptsize,anchor=east] at (\x-0.05,-\l*0.42-0.21){\l};}}
+\draw[thick,cbblue,fill=ideaorange!30] (0,-1.68) rectangle (1.8,-2.1);\draw[thick,cbblue,fill=ideaorange!30] (4.4,0) rectangle (6.2,-0.42);\draw[thick,cbblue,fill=ideaorange!30] (4.4,-0.42) rectangle (6.2,-0.84);\foreach \l in {0,...,7}\draw[thick,cbblue,fill=ideaorange!30] (8.8,-\l*0.42) rectangle (10.6,-\l*0.42-0.42);
+\end{tikzpicture}}{Where may memory block 12 go in a cache of 8 lines? $12\bmod8=4$. With 4 sets of 2 lines, $12\bmod4=0$.}
+
+\cfig{\begin{tikzpicture}
+\foreach \y/\t/\list in {0/direct/{0/4/tag,4/3.2/line number,7.2/2.6/block offset},-0.95/set-associative/{0/5/tag,5/2.2/set number,7.2/2.6/block offset},-1.9/fully associative/{0/7.2/tag,7.2/2.6/block offset}}{\node[anchor=east,font=\footnotesize] at (-0.15,\y+0.3){\t};\foreach \x/\w/\n in \list{\draw[thick,cbblue,fill=cblight] (\x,\y) rectangle (\x+\w,\y+0.6);\node[font=\footnotesize] at (\x+\w/2,\y+0.3){\n};}}
+\end{tikzpicture}}{How the memory address is cut}
+
+\needspace{8\baselineskip}\textbf{The recipe. It never changes:}
+\begin{enumerate}
+\item Address bits $=\log_2(\text{memory size})$. Count in words if word-addressable, in bytes if byte-addressable.
+\item Offset bits $=\log_2(\text{block size})$, in the same unit.
+\item Lines $=$ cache size / block size. Sets $=$ lines / ways.
+\item Index bits $=\log_2(\text{lines})$ for direct, $\log_2(\text{sets})$ for set-associative, 0 for fully associative.
+\item Tag bits $=$ address $-$ index $-$ offset.
+\end{enumerate}
+
+\cmp{Point}{Direct}{Fully associative}{Search & One comparison & Compare with all tags at once\\ Cost & Low & High (a comparator for each line)\\ Conflict misses & Many & None\\ Replacement rule & Not needed & Needed\\}
+Set-associative is between the two: $k$ comparisons for $k$ ways. It is the common choice.
+
+\codefile[cache.cpp: the same references in four caches]{prog/cache.cpp}
+\outfile{prog/cache.out}
+
+These addresses are from NIT Rourkela (CS2002 end-sem 2025, Q1(a), 5 marks), which asks for the 4-way cache: 3 hits in 12, a hit rate of 25\%. This short list gives the same number of hits in all four caches. Longer programs usually show a difference.
+
+\textbf{Three kinds of misses:} \emph{compulsory} (first use of the block), \emph{capacity} (the cache is too small) and \emph{conflict} (too many blocks want the same set).
+
+\subsection{Replacement and writing}
+\textbf{Replacement:} LRU (least recently used), FIFO (oldest first), LFU (least often used), random. They matter only for associative caches.
+
+\cmp{Point}{Write-through}{Write-back}{When is main memory written? & At every write & Only when the block leaves the cache\\ Extra bit & None & Dirty (modified) bit\\ Memory traffic & High & Low\\ Is memory always up to date? & Yes & No\\}
+\textbf{On a write miss:} \emph{write allocate} brings the block into the cache first (usual with write-back). \emph{No-write allocate} writes only to the memory (usual with write-through).
+
+\subsection{Building memory from chips}
+\keyf{\text{number of chips}=\frac{\text{words needed}}{\text{words per chip}}\times\frac{\text{word length needed}}{\text{word length of the chip}}}
+
+\begin{pyq}{Make $16\text{M}\times32$ from $1\text{M}\times4$ chips}{NIT Rourkela, CS2002 end-sem, 2025, Q3(b)}{3 marks}
+\question{Design a $16\text{M}\times32$ memory using $1\text{M}\times4$ memory chips.}
+\step{Chips side by side for the width: $32/4=8$.}
+\step{Rows for the number of words: $16\text{M}/1\text{M}=16$.}
+\step{Total: $8\times16=128$ chips.}
+\step{Address lines: $16\text{M}=2^{24}$, so 24. The low 20 go to every chip. The high 4 go to a $4\times16$ decoder that selects one row.}
+\answer{128 chips in 16 rows of 8, and one $4\times16$ decoder.}
+\end{pyq}
+
+
+\subsection{Virtual memory}
+A program uses \emph{virtual} addresses. A page table changes the page number into a frame number; the offset stays the same. If the page is not in memory, there is a \textbf{page fault} and the operating system brings it from the disk. The TLB is a small cache of page table entries. This topic is explained fully in the Operating Systems book (CS-222, Unit 4). In this course it appears as numericals like the solved one below.
+
+\subsection{Magnetic disk}
+\keyf{T_{\text{access}}=T_{\text{seek}}+\tfrac12T_{\text{rotation}}+T_{\text{transfer}}}
+Capacity $=$ surfaces $\times$ tracks per surface $\times$ sectors per track $\times$ bytes per sector.
+
+\subsection{Solved questions for Unit 5}
+\begin{pyq}{Mapping: cut the address in two ways}{NIT Hamirpur, CS-221 end-sem, May 2022, Q4}{5 marks}
+\question{A main memory has $2^{16}$ words and the cache has 64 blocks. The word size is 4 bytes and the block size is 32 words. (a) If the system is byte-addressable, how many bits are tag, index and offset for direct mapping? (b) If it is word-addressable, how many bits are tag, index and offset for 2-way set-associative mapping?}
+\step{(a) The memory has $2^{16}\times4=2^{18}$ bytes: an address of 18 bits.}
+\step{A block has $32\times4=128=2^7$ bytes: offset 7 bits.}
+\step{The cache has $64=2^6$ lines: index 6 bits.}
+\step{Tag: $18-6-7=5$ bits.}
+\step{(b) The memory has $2^{16}$ words: an address of 16 bits.}
+\step{A block has $32=2^5$ words: offset 5 bits.}
+\step{Sets: $64/2=32=2^5$: index 5 bits.}
+\step{Tag: $16-5-5=6$ bits.}
+\answer{(a) tag 5, index 6, offset 7. (b) tag 6, index 5, offset 5.}
+\end{pyq}
+
+\begin{pyq}{Mapping: word-addressable direct-mapped cache}{NIT Hamirpur, CS-221 end-sem, May 2023, Q8 in both papers (no111: 3 marks, no116: 5 marks)}{3 or 5 marks}
+\question{Main memory 4 MB, word size 2 bytes, block size 32 bytes, 128 KB direct-mapped cache. If the machine is word-addressable, find the tag, line and word offset fields.}
+\step{Words in memory: $4\text{ MB}/2\text{ B}=2\text{M}=2^{21}$. Address 21 bits.}
+\step{Words in a block: $32/2=16=2^4$. Word offset 4 bits.}
+\step{Lines: $128\text{ KB}/32\text{ B}=2^{17}/2^5=2^{12}$. Line field 12 bits.}
+\step{Tag: $21-12-4=5$ bits.}
+\answer{Tag 5, line 12, word offset 4.}
+\end{pyq}
+
+\begin{pyq}{Backwards: from the tag store to the memory size}{NIT Hamirpur, CS-221 end-sem, May 2023, Q6 in both papers (no111: 3 marks, no116: 5 marks)}{3 or 5 marks}
+\question{A 2-way set-associative, write-back cache with true LRU replacement requires 15 bits to implement its tag store per set. The cache is virtually indexed, physically tagged. It has 512 blocks of 8 bytes and is byte-addressable. What is the size of the physical address space in KB?}
+\step{The 15 bits of one set hold: 1 LRU bit, 2 valid bits, 2 dirty bits, and 2 tags.}
+\step{Two tags: $15-1-2-2=10$ bits. One tag: 5 bits.}
+\step{Offset: $8=2^3$, so 3 bits. Sets: $512/2=256=2^8$, so index 8 bits.}
+\step{Physical address: $5+8+3=16$ bits.}
+\step{$2^{16}$ bytes $=64$ KB.}
+\answer{64 KB. (We take the tag as all physical bits above index and offset, as the question intends.)}
+\end{pyq}
+
+\begin{pyq}{Tag directory of a 4-way cache}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no21), Q8}{4 marks}
+\question{A 256 KB, 4-way set-associative, write-back data cache has blocks of 32 bytes. The processor sends 32-bit addresses. Each tag directory entry contains, besides the tag, 2 valid bits, 1 modified bit and 1 replacement bit. (a) Number of bits in the tag? (b) Size of the tag directory?}
+\step{Offset: $32=2^5$, 5 bits.}
+\step{Blocks: $256\text{ KB}/32\text{ B}=2^{18}/2^5=2^{13}=8192$. Sets: $8192/4=2048=2^{11}$. Index 11 bits.}
+\step{Tag: $32-11-5=16$ bits.}
+\step{One entry: $16+2+1+1=20$ bits.}
+\step{Directory: $8192\times20=163\,840$ bits. In Kbits: $163\,840/1024=160$.}
+\answer{(a) 16 bits. (b) 160 Kbits, which is 20 KB.}
+\end{pyq}
+
+\begin{pyq}{Hit ratio for a given average time}{NIT Hamirpur, CS-221 end-sem, May 2022, Q10(b)}{2 marks}
+\question{Main memory access time is 1200 ns and cache access time is 100 ns. The average must not exceed 120 ns. What must the hit ratio be at least?}
+\step{Lookup at the same time: $100h+1200(1-h)\le120$.}
+\step{$1200-1100h\le120$, so $h\ge1080/1100=0.982$.}
+\step{Lookup one after the other: $100+1200(1-h)\le120$, so $1-h\le20/1200$ and $h\ge0.983$.}
+\answer{About 98.2\% (parallel lookup) or 98.3\% (one after the other). Write your assumption.}
+\end{pyq}
+
+\begin{pyq}{Speed-up from a cache}{NIT Hamirpur, CS-221 end-sem, May 2023 (no111), Q7}{3 marks}
+\question{Cache memory is 5 times faster than main memory and is used 75\% of the time. What speed-up is gained by using the cache? Consider parallel search.}
+\step{Let the cache time be $t$. Then the main memory time is $5t$.}
+\step{Average: $0.75\times t+0.25\times5t=2t$.}
+\step{Speed-up: $5t/2t=2.5$.}
+\answer{2.5}
+\end{pyq}
+
+\begin{pyq}{How much does a miss cost?}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no15), Q1(b)}{6 marks}
+\question{The CPI is 1.0 when all memory accesses hit in the cache. Only loads and stores access data, and they are 50\% of the instructions. The miss penalty is 25 clock cycles and the miss rate is 2\%. How much faster would the computer be if all instructions were cache hits?}
+\step{Each instruction is itself fetched from memory: 1 reference. Loads and stores add 0.5. Total 1.5 references per instruction.}
+\step{Extra cycles: $1.5\times0.02\times25=0.75$.}
+\step{Real CPI: $1.0+0.75=1.75$.}
+\step{Ratio: $1.75/1.0=1.75$.}
+\answer{1.75 times faster.}
+\end{pyq}
+
+\begin{pyq}{Cache misses and page faults}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no15), Q4(c)}{4 marks}
+\question{A program makes $N$ memory accesses, with $M$ cache misses and $F$ page faults. $T_1$, $T_2$ and $T_3$ are the times of a cache hit, a main memory reference, and loading a page from disk. (a) Cache hit ratio? (b) Main memory hit ratio? (c) Effective access time?}
+\step{(a) Hits are $N-M$. Ratio: $(N-M)/N=1-M/N$.}
+\step{(b) Only the $M$ misses go to main memory, and $F$ of them fail. Ratio: $(M-F)/M=1-F/M$.}
+\step{(c) Every access takes $T_1$. A cache miss adds $T_2$. A page fault adds $T_3$. Total time: $NT_1+MT_2+FT_3$.}
+\step{Divide by $N$.}
+\answer{(c) $T=T_1+\dfrac{M}{N}T_2+\dfrac{F}{N}T_3$, with levels tried one after the other.}
+\end{pyq}
+
+\begin{pyq}{True or false, with a reason}{NIT Hamirpur, CS-221 end-sem, May 2023, Q5 in both papers (no111: 4 marks, no116: 5 marks)}{4 or 5 marks}
+\question{(a) A fully associative cache is faster than a direct-mapped one. (b) The number of blocks of a cache must be a power of 2. (c) The number of bytes in a block must be a power of 2. (d) With write-through, cache and main memory are always consistent.}
+\step{(a) \textbf{False} for the access time: all tags must be compared, which makes a hit slower. (It has fewer conflict misses.)}
+\step{(b) \textbf{False.} Only the number of \emph{sets} must be a power of 2, so that address bits can choose the set. A 3-way cache with 4 sets has 12 blocks.}
+\step{(c) \textbf{True} in practice: the lowest address bits choose the byte in the block, so the size must be $2^b$.}
+\step{(d) \textbf{True} for one processor, once the write is finished: every write also goes to the memory. It can fail for a moment with a write buffer, and it can fail when a DMA device writes to the memory.}
+\answer{False, false, true, true (with the reasons above). These are our answers, not an official key; the wording is short, so the reason earns the marks.}
+\end{pyq}
+
+\begin{pyq}{RAM, ROM and interface chips}{NIT Hamirpur, CS-221 end-sem, May 2022, Q10(a)}{3 marks}
+\question{A computer uses RAM chips of $256\times8$ and ROM chips of $1024\times8$. It needs 2K bytes of RAM, 4K bytes of ROM and 4 interface units, each with 4 registers. Memory-mapped I/O is used. The two highest bits of the address bus are 00 for RAM, 01 for ROM and 10 for interface registers. (a) How many RAM and ROM chips? (b) Draw the memory address map. (c) Give the address range in hexadecimal.}
+\step{(a) RAM: $2048/256=8$ chips. ROM: $4096/1024=4$ chips.}
+\step{The question does not give the bus width. We take 16 address lines. Then the top two bits are lines 16 and 15.}
+\step{RAM: 2K needs 11 lines. Lines 1--8 go to the chips. Lines 9--11 go to a $3\times8$ decoder.}
+\step{ROM: 4K needs 12 lines. Lines 1--10 go to the chips. Lines 11--12 go to a $2\times4$ decoder.}
+\step{Interface: $4\times4=16$ registers need 4 lines. Lines 1--2 choose the register and 3--4 the unit.}
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule
+Part & Lines 16 15 & Lines used & Lowest bits & Range (hex)\\\midrule
+RAM & 0\ \ 0 & 1--11 & \texttt{xxx xxxx xxxx} & 0000--07FF\\
+ROM & 0\ \ 1 & 1--12 & \texttt{xxxx xxxx xxxx} & 4000--4FFF\\
+Interface & 1\ \ 0 & 1--4 & \texttt{xxxx} & 8000--800F\\\bottomrule\end{tabular}\end{center}
+\answer{8 RAM chips and 4 ROM chips. Ranges for a 16-bit address with unused lines 0: 0000--07FF, 4000--4FFF, 8000--800F.}
+\end{pyq}
+
+\begin{pyq}{Pages in memory with FIFO and LRU}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no15), Q5(a)}{4 marks}
+\question{A virtual memory system has an address space of 8K words, a memory space of 4K words, and pages of 1K words. The references are 4\,2\,0\,1\,2\,6\,1\,4\,0\,1\,0\,2\,3\,5\,7. Find the four pages in main memory after each change for (a) FIFO and (b) LRU.}
+\step{Main memory has $4\text{K}/1\text{K}=4$ frames.}
+\step{(a) FIFO: throw out the page that came first.}
+\FC{vm_FIFO}
+\step{(b) LRU: throw out the page not used for the longest time.}
+\FC{vm_LRU}
+\answer{At the end FIFO holds 2, 3, 5, 7 (10 page faults), and LRU also holds 2, 3, 5, 7 (11 page faults).}
+\end{pyq}
+
+\begin{pyq}{Disk capacity and time}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no15), Q2(b)}{5 marks}
+\question{A disk pack: 7200 rpm, average seek 7 ms, 256 sectors per track, 512 bytes per sector, 2048 tracks per surface, 16 surfaces. Find (i) the capacity, (ii) the data transfer rate, (iii) the average time to transfer a sector.}
+\step{(i) $16\times2048\times256\times512=2^4\times2^{11}\times2^8\times2^9=2^{32}$ bytes $=4$ GB.}
+\step{(ii) One turn: $60/7200\text{ s}=8.33$ ms. One track: $256\times512=131\,072$ bytes.}
+\step{Rate: $131\,072\times120$ turns per second $=15\,728\,640$ bytes/s, about 15.7 MB/s.}
+\step{(iii) Half a turn: 4.17 ms. One sector: $8.33/256=0.033$ ms.}
+\step{Total: $7+4.17+0.033=11.2$ ms.}
+\answer{4 GB; 15.7 MB/s (15 MB/s if 1 MB $=2^{20}$ bytes); about 11.2 ms. The paper's words for (iii) are not clear; we read them as seek + rotation + one sector.}
+\end{pyq}
+
+\begin{pyq}{DMA: explain, and why does it go first?}{NIT Hamirpur, CS-221, May 2022, Q6 (5 marks) and CSD-221, May 2018 (no15), Q4(a) (2 marks)}{5 + 2 marks}
+\question{Explain the Direct Memory Access I/O transfer. Why does DMA have priority over the CPU when both request a memory transfer?}
+\step{Draw the DMA figure and give the five steps. Name burst mode and cycle stealing.}
+\step{Why priority: a disk or network device delivers data at a fixed speed. If it waits too long, the next data overwrites the old and it is \emph{lost}. If the CPU waits one cycle, it is only a little slower.}
+\answer{Device data cannot wait, the CPU can. The same ``why'' was asked by NIT Rourkela (end-sem 2023, Q5(c)) and by NIT Kurukshetra (end-sem 2019 and 2021).}
+\end{pyq}

@@ -1,0 +1,42 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+Real questions not solved above. The codes are file names in the collection of papers: \fp{CS-661} NIT Hamirpur, \fp{IITP} IIT Patna, \fp{NITT} NIT Trichy, \fp{NITS} NIT Silchar, \fp{NITD} NIT Delhi, \fp{NITP} NIT Patna.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.4cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{Paper}\\\midrule\endhead\bottomrule\endfoot
+1 & CNN with $13\times13$ input, 3 filters $4\times4$, pooling, 4 outputs: weights and ReLU operations & \fp{IITP_CS551_End_2017}, Q2\\
+2 & Network with 2 hidden units, input (1, 0), target (0.9, 0.1): activations, one new weight with momentum & \fp{IITP_CS551_End_2019}, Q6\\
+3 & 4096-2048-2 network for a car: number of parameters & \fp{IITP_CS551_End_2018}, Q8\\
+4 & Largest derivative of the sigmoid & \fp{IITP_CS551_Mid_2019}, Q2\\
+5 & A network for a 3-input XOR & \fp{IITP_CS551_Mid_2022}, Q5\\
+6 & Neuron with inputs (0.8, 0.6, 0.2), weights (0.2, 0.1, $-0.3$), bias 0.25: three activations & \fp{NITT_CSPE72_End_2025}, Q1\\
+7 & $13\times13\times64$ with a $3\times3$ filter: are strides 2, 3 and 5 possible? & \fp{NITT_CSPE72_Test1_2025}, Q3\\
+8 & Prove vanishing and exploding gradients in an RNN & \fp{NITS_CS486_End_2023}, Q4\\
+9 & Accuracy, precision, recall, $F_1$ for the cancer table 86, 2, 13, 92 & \fp{NITS_CS486_End_2023}, Q5\\
+10 & Cross-entropy loss for four fruits & \fp{NITD_Combined_Sem7_End_2023}, Q5\\
+11 & How does a transformer know the order of the words? & \fp{NITP_CS6403_End_2021}, Q6\\
+12 & Modules of dynamic memory networks (not in the syllabus) & \fp{CS-661_End_May_2023_no217}, Q3\\
+\end{longtable}}
+\tip{Answers. (1) 48; 75; $48+300=348$. (2) $h=(0.450,0.550)$, $o=(0.516,0.601)$; with loss $\frac12\sum(o-t)^2$ the weight $w_{h_1,x_1}$ becomes 0.1998. (3) $4097\cdot2048+2049\cdot2=8\,394\,754$. (4) 0.25. (6) net 0.41: 0.601, 0.388, 0.41. (7) $(13-3)/2+1=6$ yes; $10/3$ no; $10/5+1=3$ yes. (9) Rows are real classes: 92.2\%, 86.9\%, 97.7\%, 92.0\%.}
+
+\section{Formula sheet and summary}
+\begin{multicols}{2}\small
+\textbf{Neuron} $y=g(w\cdot x+b)$\par perceptron $w\leftarrow w+\eta(t-y)x$\par sigmoid$'=s(1-s)$, tanh$'=1-\tanh^2$\par cross-entropy $-\sum t\ln y$\medskip
+
+\textbf{Training}\par $\delta_{out}=(o-t)o(1-o)$\par $\delta_h=h(1-h)\sum w\delta$\par $w\leftarrow w-\eta\,\delta\cdot input$\par momentum $v\leftarrow\beta v+g$\par steps per epoch $N/B$
+
+\columnbreak
+\textbf{CNN}\par size $\lfloor(N-F+2P)/S\rfloor+1$\par parameters $(F^2D+1)K$\par multiplications $W\cdot H\cdot K\cdot F^2D$\medskip
+
+\textbf{RNN} $h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b)$\par LSTM $c_t=f\odot c_{t-1}+i\odot\tilde c$, $h_t=o\odot\tanh c_t$\par parameters $4m(n+m+1)$, GRU $3m(n+m+1)$\medskip
+
+\textbf{Attention} $softmax(QK^T/\sqrt{d_k})V$\par $IoU$ = overlap / union
+\end{multicols}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}X@{}}\toprule
+\textbf{Unit} & \textbf{What you must be able to say or do}\\\midrule
+1 Basics & XOR proof and two-layer solution. MP neuron against perceptron. Activation table with ranges. Saturation. Loss for each output.\\
+2 Training & One back propagation step with numbers. GD against SGD. Rules of momentum, Nesterov, AdaGrad, RMSProp. Bias and variance. Dropout, early stopping, batch normalisation.\\
+3 Architectures & Output size and parameters in one minute. Convolution by hand. Known networks. Unrolled RNN, BPTT, vanishing gradient. LSTM equations, comparison with GRU.\\
+4 Advanced & Encoder-decoder, attention formula, transformer figure. VAE against GAN. Design a model for a given application and choose the measure.\\\bottomrule
+\end{tabularx}}
+

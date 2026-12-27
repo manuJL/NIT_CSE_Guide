@@ -1,0 +1,73 @@
+\section{Unit 2: Arrays, pointers and functions}
+\subsection{Pointers}
+\idea{A \textbf{pointer} is a variable that stores an address. \cc{\&x} is ``the address of x''. \cc{*p} is ``the thing that p points to''.}
+\life{A pointer is a slip of paper with a room number. With the slip you can find the room. A pointer to a pointer is a slip that says where the other slip lies.}
+
+\cfig{\begin{tikzpicture}[c/.style={cell,minimum width=16mm}]
+\node[c](pp) at (0,0){200};\node[c](p) at (3.4,0){100};\node[c](n) at (6.8,0){8};
+\node[above=1pt of pp,font=\small]{\texttt{int** pp}};\node[above=1pt of p,font=\small]{\texttt{int* p}};\node[above=1pt of n,font=\small]{\texttt{int n}};
+\node[idx,below=1pt of pp]{address 300};\node[idx,below=1pt of p]{address 200};\node[idx,below=1pt of n]{address 100};
+\draw[->,thick](pp)--(p);\draw[->,thick](p)--(n);\end{tikzpicture}}{\cc{**pp = 8} walks along both arrows and changes \cc{n}. (The addresses are only examples.)}
+
+\codefile[ptr.cpp: pointers, arrays, call by reference, inline]{prog/ptr.cpp}
+\outfile{prog/ptr.out}
+
+\textbf{Arrays and pointers.} The name of an array becomes the address of its first element. So \cc{a[i]} and \cc{*(a+i)} mean the same. \cc{*q + 2} is different: first take the value, then add 2.
+
+\textbf{const with pointers. Read from right to left.}
+
+\begin{tabular}{@{}lll@{}}\toprule
+\cc{const int* p} & pointer to a constant int & \cc{*p = 5} is an error, \cc{p = \&j} is allowed\\
+\cc{int* const p} & constant pointer to an int & \cc{*p = 5} is allowed, \cc{p = \&j} is an error\\
+\cc{const int* const p} & both constant & both are errors\\\bottomrule
+\end{tabular}
+
+\subsection{References and passing arguments}
+A \textbf{reference} \cc{int\& r = x;} is a second name for \cc{x}. It must be tied to a variable at once and can never be tied to another one.
+
+\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Way} & \textbf{Parameter} & \textbf{Call} & \textbf{Can it change the caller's variable?}\\\midrule
+by value & \cc{int a} & \cc{f(x)} & no, it gets a copy\\
+by address & \cc{int* a} & \cc{f(\&x)} & yes\\
+by reference & \cc{int\& a} & \cc{f(x)} & yes, and no copy is made\\
+by constant reference & \cc{const T\& a} & \cc{f(x)} & no, and no copy is made: good for large objects\\\bottomrule
+\end{tabular}
+
+\subsection{Functions: inline, default arguments, overloading}
+\textbf{Inline function.} \cc{inline int square(int x) \{ return x*x; \}} asks the compiler to put the body at the place of the call and save the time of a call. It is only a request; for loops, recursion or large bodies the compiler may ignore it. Functions written inside a class are inline by themselves.
+
+\textbf{Default argument.} \cc{int sum(int n = 10)}: if the caller gives nothing, \cc{n} is 10. Default arguments must stand at the right end of the list.
+
+\textbf{Function overloading.} Several functions have the same name but different \textbf{parameter lists} (number, type or order). The compiler chooses. The return type alone is not enough to distinguish them.
+
+\textbf{Overload resolution: the order of the search.} (1) An exact match. (2) Small safe changes (promotion: \cc{char} or \cc{short} to \cc{int}, \cc{float} to \cc{double}). (3) Standard conversions (\cc{int} to \cc{double}). (4) Conversions written by the user. If two are equally good, the call is \emph{ambiguous} and the compiler reports an error.
+
+\traps{Returning the address of a local variable & The variable dies at the end of the function. The pointer then shows to nothing useful.\\
+Using a pointer before it points somewhere & \cc{int* p; *p = 5;} may crash the program.\\
+\cc{int f(int)} and \cc{double f(int)} & Not a legal overload: only the return type differs.\\
+\cc{*p++} read as ``add 1 to the value'' & It takes the value, then moves the pointer. Use \cc{(*p)++}.\\}
+
+\solved{2}
+\begin{pyq}{Recursion with a default argument; merging with pointers}{NIT Hamirpur, CS-211 end-sem, Nov 2023, Q2}{5 + 5 marks}
+\question{(a) Formulate the sum of 1 to $n$ as a recursion and write the program. If $n$ is not given, calculate the sum up to 10. (b) $A$ = 2, 4, 8, 32, 16, 60, 70, 89, 98 and $B$ = 3, 7, 9, 30, 35, 24. Merge them into $C$ = 2, 3, 4, 7, 8, 9, 32, 30, 16, 35, 60, 24, 70, 89, 98. Use pointers only.}
+\step{(a) $\mathrm{sum}(0)=0$ and $\mathrm{sum}(n)=n+\mathrm{sum}(n-1)$. The default argument gives 10.}
+\step{(b) Look at $C$: it takes one item of $A$, then one of $B$, and so on. When $B$ is finished, the rest of $A$ follows. It is \emph{not} a sorted merge.}
+\codefile[recur.cpp]{prog/recur.cpp}
+\outfile{prog/recur.out}
+\end{pyq}
+
+\begin{pyq}{Greatest of three numbers with overloading}{NIT Hamirpur, CS-211 end-sem (Mathematics and Computing), Nov 2022, Q5}{5 marks}
+\question{Use the concept of function overloading and write a program to find the maximum of three integers.}
+\codefile[overload.cpp]{prog/overload.cpp}
+\outfile{prog/overload.out}
+\answer{Three functions share the name \cc{maxOf3}. The compiler chooses by the number and type of the arguments.}
+\end{pyq}
+
+\begin{pyq}{Give the output}{NIT Hamirpur, CS-211 end-sem, Dec 2022, Q1(b), (c), (d), (e)}{1 mark each}
+\question{(b) \cc{int \&fun() \{ static int a = 10; return a; \}} and in main: \cc{int \&y = fun(); y = y + 30; cout << fun();} (c) \cc{float x = 5.999; float *y, *z; y = \&x; z = y;} print \cc{x, *(\&x), *y, *z}. (d) \cc{const int i = 20; const int *const ptr = \&i; (*ptr)++; int j = 15; ptr = \&j;} (e) \cc{int a = 32, *ptr = \&a; char ch = 'A', \&cho = ch; cho += a; *ptr += ch;} print \cc{a} and \cc{ch}.}
+\step{(b) \cc{a} is static: it lives until the program ends. \cc{y} is a second name for it, so \cc{a} becomes 40. Output \textbf{40}.}
+\step{(c) All four expressions mean the same variable: \textbf{5.999,5.999,5.999,5.999}.}
+\step{(d) \textbf{Compile error}, twice: \cc{*ptr} is constant and \cc{ptr} itself is constant.}
+\step{(e) 'A' has the code 65. $65+32=97$, which is 'a'. Then $a=32+97=129$. Output \textbf{129,a}.}
+\answer{40; four times 5.999; error; 129,a. We ran (b), (c) and (e); they are in the program with question \ref{q:order}.}
+\end{pyq}

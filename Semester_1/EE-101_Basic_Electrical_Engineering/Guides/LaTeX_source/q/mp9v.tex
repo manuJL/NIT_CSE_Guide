@@ -1,0 +1,14 @@
+\begin{qbox}{Maximum power with a dependent source (asked twice)}{Mid Oct 2024 Q4 (6 marks), Mid Jan 2023 Q2c}
+\asked{Find $R$ for maximum power, and the maximum power.}
+\begin{cir}\draw (0,0) to[vs=9 V] (0,2.8) to[R,l=$2\,\Omega$,v=$V_x$] (3,2.8) to[R,l=$4\,\Omega$] (6,2.8) to[R,l=$R$] (6,0)--(0,0); \draw (3,0) to[ds=$3V_x$] (3,1.4) to[R,l=$1\,\Omega$] (3,2.8); \nd{3,2.8}{above}{M}\end{cir}
+\step{Control: $V_x=9-V_M$.\mk{0.5}}
+\step{\textbf{Open circuit} ($R$ removed):
+\begin{align*}\frac{V_M-9}{2}+\frac{V_M-3(9-V_M)}{1}&=0\\4.5V_M&=31.5\\V_{Th}=V_M&=7\text{ V} .\end{align*}\mkd{1.5}}
+\step{\textbf{Short circuit} (the 4\ohm\ now goes to ground):
+\begin{align*}\frac{V_M-9}{2}+4V_M-27+\frac{V_M}{4}&=0\\4.75V_M&=31.5\\V_M&=6.632\text{ V} .\end{align*}\mkd{1.5}}
+\step{$I_{sc}=\dfrac{6.632}{4}=1.658$ A.\mk{0.5}}
+\step{$R=R_{Th}=\dfrac{7}{1.658}=4.22$\ohm.\mk{1}}
+\step{$P_{\max}=\dfrac{7^2}{4\times4.22}=2.90$ W.\mk{1}}
+\ans{$R=4.22$\ohm, $P_{\max}=2.90$ W.}
+\traps{Finding $R_{Th}$ by shorting sources only & with $3V_x$ present use $V_{oc}/I_{sc}$}
+\end{qbox}

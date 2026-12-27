@@ -1,0 +1,104 @@
+\clearpage
+\section{Unit 3: Costing and project appraisal}
+\subsection{Elements of cost}
+\cfig{\begin{tikzpicture}[scale=.95,transform shape]
+\node[bx] (t) at (0,0){Total cost};\node[bx] (m) at (-5,-1.5){Material};\node[bx] (l) at (0,-1.5){Labour};\node[bx] (e) at (5,-1.5){Expenses};
+\foreach \p/\x/\a/\b in {m/-5/{wood of\\a table}/{glue, nails},l/0/{carpenter}/{watchman},e/5/{design for\\this order}/{rent, light}}{\draw[thick] (t)--(\p);\node[bx,fill=ansgreen!12,draw=ansgreen] (\p1) at (\x-1.25,-3.1){direct\\\scriptsize\a};\node[bx,fill=ideaorange!12,draw=ideaorange] (\p2) at (\x+1.25,-3.1){indirect\\\scriptsize\b};\draw[thick] (\p)--(\p1);\draw[thick] (\p)--(\p2);}
+\node[font=\small,text=ansgreen!70!black] at (-3,-4.4){all direct parts together: \textbf{prime cost}};\node[font=\small,text=ideaorange!80!black] at (4,-4.4){all indirect parts: \textbf{overhead cost}};\end{tikzpicture}}{Elements of cost, with a table factory as example.}
+\begin{align*}
+\text{prime cost}&=\text{direct material}+\text{direct labour}+\text{direct expenses}\\
+\text{works cost}&=\text{prime cost}+\text{factory overhead}\\
+\text{cost of production}&=\text{works cost}+\text{office overhead}\\
+\text{total cost}&=\text{cost of production}+\text{selling and distribution overhead}
+\end{align*}
+\begin{wex}{cost sheet}
+Direct material \Rs 40,000, direct labour 25,000, direct expenses 5,000, factory overhead 12,000, office overhead 8,000, selling overhead 6,000. Profit wanted: 25\% on cost.
+\step{Prime cost $=40000+25000+5000=70{,}000$.}
+\step{Works cost $=82{,}000$. Cost of production $=90{,}000$. Total cost $=96{,}000$.}
+\step{Selling price $=96{,}000\times1.25=$ \Rs 1,20,000.}
+\end{wex}
+\subsection{Kinds of cost}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5cm}@{}}\toprule
+\textbf{Cost} & \textbf{Meaning} & \textbf{Example}\\\midrule
+Accounting (explicit) & money really paid and written in the books & wages, rent, material\\
+Implicit & value of own things that are used without payment & own shop, own work\\
+Economic & explicit $+$ implicit & what the business really costs\\
+Standard & what a unit \emph{should} cost, fixed before & planned 2 kg at \Rs 50\\
+Actual & what a unit \emph{did} cost, known after & used 2.2 kg at \Rs 52\\
+Overhead & all indirect costs & office rent, light\\
+Sunk & already spent, cannot come back & old research\\
+Opportunity & the best thing given up & interest on own money\\\bottomrule
+\end{tabularx}}
+
+\textbf{Accounting profit} $=$ revenue $-$ explicit cost. \textbf{Economic profit} $=$ revenue $-$ explicit cost $-$ implicit cost.
+\begin{wex}{two kinds of profit}
+A shop earns \Rs 10,00,000. It pays \Rs 7,00,000. The owner could earn \Rs 2,40,000 in a job and \Rs 1,00,000 as rent for her own building.
+\step{Accounting profit: $10-7=$ \Rs 3,00,000.}
+\step{Economic profit: $3-2.4-1=-0.4$ lakh $=-$\Rs 40,000.}
+\answer{The books show a profit, but she would be better off with the job.}
+\end{wex}
+\subsection{Cost control}
+\textbf{Cost control} keeps the costs at the planned level: (1) set standards; (2) measure the actual cost; (3) compute the difference (\textbf{variance}); (4) find the reason; (5) act. \textbf{Cost reduction} goes further: it lowers the standard itself.
+\begin{wex}{material variance}
+Standard: 2 kg at \Rs 50 $=$ \Rs 100. Actual: 2.2 kg at \Rs 52 $=$ \Rs 114.40.
+\step{Total variance: $100-114.40=-14.40$ (unfavourable).}
+\step{Price: $(50-52)\times2.2=-4.40$. Quantity: $(2-2.2)\times50=-10$. Together $-14.40$.}
+\answer{The larger problem is waste of material, not the price.}
+\end{wex}
+
+\subsection{Project appraisal}
+\idea{A rupee today is worth more than a rupee next year, because today's rupee can earn interest. To compare projects, bring all future money back to today: \textbf{discounting}.}
+\keyf{PV=\frac{A}{(1+r)^t},\qquad NPV=\sum_{t=1}^{n}\frac{A_t}{(1+r)^t}-C_0}
+$A_t$ is the cash that comes in at the end of year $t$, $r$ the discount rate, $C_0$ the investment today.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Criterion} & \textbf{Rule} & \textbf{Good and bad}\\\midrule
+Payback period & years until the investment is back; shorter is better & very simple; ignores time value and later money\\
+Average rate of return & average profit / investment & uses book profit, ignores time\\
+Net present value (NPV) & accept if $NPV>0$; take the largest & correct theory; needs a rate $r$\\
+Profitability index & PV of the inflows$/C_0$; accept if above 1 & good when money is limited\\
+Internal rate of return (IRR) & the rate where $NPV=0$; accept if it is above the cost of money & easy to understand; can mislead for projects of different size\\\bottomrule
+\end{tabularx}}
+
+\begin{wex}{all criteria on one project}
+Investment \Rs 10,000. Cash inflows: 5000, 4000, 3000, 1000. Rate 10\%.
+\step{\textbf{Payback:} after 2 years 9000 are back. The missing 1000 come in one third of year 3: 2.33 years.}
+\step{\textbf{Average rate of return:} total profit $13000-10000=3000$, per year 750. Average investment $10000/2=5000$. Rate $750/5000=15\%$.}
+\step{\textbf{NPV:} $\dfrac{5000}{1.1}+\dfrac{4000}{1.21}+\dfrac{3000}{1.331}+\dfrac{1000}{1.4641}-10000=10788.2-10000=788.2$.}
+\step{\textbf{Profitability index:} $10788.2/10000=1.079$.}
+\step{\textbf{IRR:} at 14\% the NPV is $+80.8$, at 15\% it is $-83.3$. Between them: $14+\dfrac{80.8}{80.8+83.3}=14.5\%$.}
+\answer{Accept: NPV is positive, and 14.5\% is more than the 10\% that the money costs.}
+\end{wex}
+\needspace{6\baselineskip}
+\textbf{Social cost--benefit analysis.} A dam or a road is not judged only by its money profit. We also count what \emph{society} gains and loses.
+\begin{itemize}
+\item \textbf{Benefits:} saved travel time, fewer accidents, jobs, cleaner air. \textbf{Costs:} lost forest, moved families, noise.
+\item \textbf{Shadow prices} are used where the market price is wrong or missing. Taxes and subsidies are left out, because they only move money inside society.
+\item Steps: list all effects; give each a money value; discount with a social rate; accept if benefits$/$costs is above 1; test how the result changes with the assumptions.
+\end{itemize}
+
+\clearpage\solved{3}
+\begin{pyq}{Net present value of two projects}{NIT Hamirpur, HS-404 end-sem, May 2023, Q6}{5 marks}
+\question{Project X: investment Rs 20000, cash flows 5000, 10000, 10000, 3000, 2000. Project Y: investment Rs 30000, cash flows 20000, 10000, 5000, 3000, 2000. Discount rate 10\%; factors .909, .826, .751, .683, .621. Which project should be accepted?}
+\begin{center}\small\begin{tabular}{@{}lrrrrr@{}}\toprule Year & Factor & X: cash & X: PV & Y: cash & Y: PV\\\midrule 1&0.909&5000&4545&20000&18180\\2&0.826&10000&8260&10000&8260\\3&0.751&10000&7510&5000&3755\\4&0.683&3000&2049&3000&2049\\5&0.621&2000&1242&2000&1242\\\midrule Total PV&&&23606&&33486\\Investment&&&20000&&30000\\\textbf{NPV}&&&\textbf{3606}&&\textbf{3486}\\\bottomrule\end{tabular}\end{center}
+\answer{Both are positive, so both are worth doing. If only one is possible, take \textbf{X}: its NPV is higher (3606 against 3486), and it needs less money (profitability index 1.18 against 1.12).}
+\end{pyq}
+\begin{pyq}{Pairs of cost words}{NIT Hamirpur, HS-404 end-sem, Dec 2023, Q2; also Dec 2022, Q7}{6 marks; 4 marks}\label{q:costs}
+\question{Compare with examples: (A) accounting cost and economic cost; (B) standard cost and actual cost. (Dec 2022 also: overhead cost.)}
+\cmp{Point}{Accounting cost}{Economic cost}{%
+Contains & only money paid & also the value of own resources\\
+Looks at & the past & the choice between possibilities\\
+Used for & books, tax & decisions\\
+Example & wages \Rs 7 lakh & 7 lakh $+$ own salary and rent\\}
+\cmp{Point}{Standard cost}{Actual cost}{%
+Known & before the production & after the production\\
+Based on & normal conditions, study of the work & bills and wage lists\\
+Used for & planning, comparing & profit, finding the variance\\}
+\step{\textbf{Overhead cost} is every cost that cannot be linked to one unit: factory rent, light, salary of the watchman. It is divided over the units with a rule, for example per machine hour.}
+\end{pyq}
+\begin{pyq}{Total, fixed, variable, marginal cost}{MNIT Jaipur, 22HST101 end-sem, May 2026, Q7 and Nov 2025, Q9}{2 + 2 marks}
+\question{(a) $TC=50+10Q+Q^2$. Find fixed, variable, marginal and average cost at $Q=5$. (b) A pizza business has a monthly rent of Rs 5,000 and costs of Rs 200 per pizza. Write TC and find AC and MC for 50 pizzas.}
+\step{(a) $TFC=50$. $TVC=10\cdot5+25=75$. $MC=10+2Q=20$. $AC=125/5=25$.}
+\step{(b) $TC=5000+200Q$. At 50: $TC=15{,}000$, $AC=$ \Rs 300, $MC=$ \Rs 200.}
+\end{pyq}

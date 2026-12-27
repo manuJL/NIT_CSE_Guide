@@ -1,0 +1,78 @@
+\section{Unit 3: Linear programming and one-dimensional search}
+\subsection{Graphical method}
+If $f$ and all constraints are linear, the feasible region is a polygon and an optimum lies at a \textbf{corner}. For two variables: draw the lines, list the corners, compare $f$.
+\begin{pyq}{Two kinds of cakes: graph and simplex}{NIT Hamirpur, CS-725 (M.Tech), December 2019, Q4}{5 marks}
+\question{A Black Forest cake needs twice the labour of a Chocolate cake. The capacity is enough for 1000 cakes per day. Demand: at most 300 and 500. Profit: Rs.\ 10 and Rs.\ 8. Formulate and solve by the simplex method.}
+\step{The text is not exact. The usual meaning: 1000 cakes if all are of the \emph{second} type. So $2x_1+x_2\le1000$.}
+\[\text{maximize }z=10x_1+8x_2,\quad 2x_1+x_2\le1000,\quad x_1\le300,\quad x_2\le500,\quad x_1,x_2\ge0\]
+\cfig{\begin{tikzpicture}\begin{axis}[width=8.5cm,height=5.8cm,xmin=0,xmax=560,ymin=0,ymax=640,axis lines=left,xlabel=$x_1$,ylabel=$x_2$,xtick={0,250,300,500},ytick={0,400,500},ticklabel style={font=\footnotesize}]
+\addplot[fill=ansgreen!15,draw=ansgreen,thick] coordinates{(0,0)(300,0)(300,400)(250,500)(0,500)}\closedcycle;\addplot[thick,cbblue,domain=200:500]{1000-2*x};\addplot[dashed,trapred,thick,domain=150:400]{(6500-10*x)/8};\addplot[only marks,mark=*] coordinates{(250,500)};\node[anchor=south west,font=\small] at (axis cs:250,500){$(250,500)$: $z=6500$};\end{axis}\end{tikzpicture}}{Feasible region and the best line $10x_1+8x_2=6500$}
+\step{Add slack variables $s_1,s_2,s_3$. The pivot is in red brackets.}
+\F{t_bak}
+\step{No negative number in the last row: finished.}
+\answer{250 Black Forest and 500 Chocolate cakes, profit Rs.\ 6500 per day. 50 units of the first demand are not used.}
+\end{pyq}
+\subsection{Simplex method}
+\begin{algo}{Simplex, maximum, all right sides >= 0}
+Add a slack variable to each "<=" row. Write the table with row z: -c_j.
+repeat
+    entering column = most negative number in row z; none: stop, optimal
+    leaving row = smallest ratio value / positive entry of the column
+    no positive entry in the column: stop, the solution is unbounded
+    divide the pivot row by the pivot; make all other entries of the column 0
+\end{algo}
+For rows with $\ge$ or $=$: subtract a surplus variable and add an artificial variable. Then use \textbf{big M} (cost $-M$ for it) or \textbf{two phases} (first minimize the sum of the artificial variables). If an artificial variable stays positive at the end, there is \textbf{no feasible solution}. If a non-basic variable has 0 in row $z$ at the end, there is an \textbf{alternative optimum}.
+\begin{pyq}{Alternative optimum}{NIT Hamirpur, MA-311 (B.Tech), December 2022, Q1(a)}{5 marks}
+\question{Maximize $z=6x_1+4x_2$ subject to $2x_1+3x_2\le30$, $3x_1+2x_2\le24$, $x_1+x_2\ge3$, $x_1,x_2\ge0$. Is there an alternative optimal solution? Prove that there are infinitely many.}
+\step{Corners of the region: $(3,0),(0,3),(8,0),(0,10),(\frac{12}5,\frac{42}5)$. (The simplex method, with an artificial variable in the third row, goes over the same corners.)}
+\step{$z=18,\ 12,\ 48,\ 40,\ 48$. So $z_{max}=48$ at two corners.}
+\step{In the simplex table at $(8,0)$ the row $z$ shows 0 under $x_2$. Bring $x_2$ in: this gives $(\frac{12}5,\frac{42}5)$.}
+\step{Proof: for $0\le t\le1$ take $X=t\,(8,0)+(1-t)(\frac{12}5,\frac{42}5)$. The region is convex, so $X$ is feasible. $z$ is linear, so $z(X)=48t+48(1-t)=48$.}
+\answer{$z_{max}=48$ at $(8,0)$, at $(2.4,\,8.4)$, and at every point between them. Reason: $z$ is parallel to $3x_1+2x_2=24$.}
+\end{pyq}
+\subsection{Duality and the dual simplex method}
+\cmp{Point}{Primal}{Dual}{Goal & maximize $c^TX$ & minimize $b^TY$\\ Conditions & $AX\le b$, $X\ge0$ & $A^TY\ge c$, $Y\ge0$\\ Sizes & $n$ variables, $m$ rows & $m$ variables, $n$ rows\\ At the optimum & same value & same value\\}
+\textbf{Dual simplex:} use it if row $z$ is already good (no negative number), but a value is negative. Leaving row: the most negative value. Entering column: among negative entries of this row, the smallest ratio (row $z$)/$|$entry$|$. No negative entry: no feasible solution.
+\begin{pyq}{Dual simplex method}{NIT Hamirpur, MA-311 (B.Tech), December 2022, Q1(b)}{5 marks}
+\question{Minimize $z=3x_1+x_2$ subject to $x_1+x_2\ge1$, $2x_1+3x_2\ge2$, $x_1,x_2\ge0$.}
+\step{Maximize $-z=-3x_1-x_2$. Multiply the rows by $-1$: $-x_1-x_2+s_1=-1$ and $-2x_1-3x_2+s_2=-2$.}
+\F{t_dual}
+\step{First step: row $s_2$ (value $-2$); ratios $3/2$ and $1/3$: $x_2$ enters. Second step: row $s_1$ (value $-\frac13$); ratios: $x_1$: $\frac73/\frac13=7$, \ $s_2$: $\frac13/\frac13=1$: $s_2$ enters.}
+\answer{$x_1=0$, $x_2=1$, $z_{min}=1$.}
+\end{pyq}
+\begin{pyq}{Solve through the dual}{NIT Hamirpur, MA-311 (B.Tech), November 2023, Q1(b); similar: NIT Rourkela, MA3202 end-sem, 2025, Q1}{7 marks}
+\question{Minimize $4X+2Y$ subject to $3X+Y\ge27$, $X-Y\ge21$, $X+Y\ge30$, $X,Y\ge0$. Write the dual, solve it, and read the primal solution from the table.}
+\step{Dual with variables $a,b,c$: maximize $27a+21b+30c$ subject to $3a+b+c\le4$, \ $a-b+c\le2$.}
+\F{t_dl}
+\step{Dual optimum: $a=0$, $b=1$, $c=3$, value $21+90=111$.}
+\step{The primal solution stands in row $z$ under the slack variables: $X=\frac{51}2$, $Y=\frac92$.}
+\step{Check: $3X+Y=81\ge27$; $X-Y=21$; $X+Y=30$; $4X+2Y=102+9=111$.}
+\answer{$X=25.5$, $Y=4.5$, minimum 111. (Rourkela has $X+Y\ge21$ and $X+2Y\ge30$; then the answer is $(3,18)$ with 48.)}
+\end{pyq}
+\watch{A problem can be impossible. In MA-311, November 2023, Q1(a), the materials allow only $1.5A+1.5B\le50$, that is $A+B\le33.3$. But the smallest demands are $A\ge30$ and $B\ge40$. So the printed problem has \emph{no} feasible solution. Write this with the reason.}
+
+\subsection{One-dimensional search}
+\idea{A function is unimodal if it falls, then rises. Compare two points inside: the minimum cannot lie beyond the worse one. Cut that part off.}
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}Xp{4.9cm}@{}}\toprule
+\textbf{Method} & \textbf{How} & \textbf{Final length / start length}\\\midrule
+Unrestricted & steps of fixed (or doubled) size until $f$ rises & --\\
+Exhaustive & $n$ points at equal distances & $\frac{2}{n+1}$\\
+Dichotomous & 2 points close to the middle, distance $\delta$ & about $\frac1{2^{n/2}}$\\
+Interval halving & 3 points at $\frac14,\frac12,\frac34$; drop half & $(\frac12)^{(n-1)/2}$\\
+Fibonacci & points from Fibonacci numbers; $n$ known before & $\frac1{F_n}$\\
+Golden section & points at 0.382 and 0.618; $n$ not needed before & $0.618^{\,n-1}$\\\bottomrule
+\end{tabularx}
+Here $n$ is the number of function evaluations and $F_0=F_1=1$, $F_2=2$, $F_3=3$, $F_4=5$, $F_5=8$.
+\begin{wex}{golden section for $f=x^2-4x+6$ on $[0,5]$}
+\begin{center}\small\begin{tabular}{@{}ccccc l@{}}\toprule Interval & $x_1$ & $x_2$ & $f(x_1)$ & $f(x_2)$ & Drop\\\midrule $[0,\,5]$ & 1.910 & 3.090 & 2.008 & 3.188 & right of 3.090\\ $[0,\,3.090]$ & 1.180 & 1.910 & 2.672 & 2.008 & left of 1.180\\ $[1.180,\,3.090]$ & 1.910 & 2.361 & 2.008 & 2.130 & right of 2.361\\ $[1.180,\,2.361]$ & 1.631 & 1.910 & 2.136 & 2.008 & left of 1.631\\\bottomrule\end{tabular}\end{center}
+After 5 evaluations: $[1.631,\,2.361]$, length $0.730=5\times0.618^4$. The true minimum is $x=2$. Each step needs only \emph{one} new value: the other is used again.
+\end{wex}
+\begin{wex}{Fibonacci with $n=5$ on $[0,8]$, same function}
+Points at $F_3/F_5\cdot8=3$ and $F_4/F_5\cdot8=5$: $f=3$ and $11$. Keep $[0,5]$. Then 2 and 3: $f=2$ and $3$. Keep $[0,3]$. Then 1 and 2: $f=3$ and $2$. Keep $[1,3]$. The last two points fall together at 2, so the second one is moved a little: $[1,2]$ or $[2,3]$ is left. Final length $8/F_5=1$.
+\end{wex}
+\textbf{Direct root methods} solve $f'(x)=0$:
+\keyf{\text{Newton: }x_{k+1}=x_k-\frac{f'(x_k)}{f''(x_k)}\qquad\text{Secant: replace } f''(x_k)\text{ by }\frac{f'(x_k)-f'(x_{k-1})}{x_k-x_{k-1}}}
+\begin{wex}{Newton for $f=\frac{x^4}4-2x$ from $x=1.5$}
+$f'=x^3-2$, $f''=3x^2$. Values: $1.5\to1.2963\to1.2609\to1.2599$. The answer is $\sqrt[3]2=1.2599$. Three steps are enough.
+\end{wex}
+\howasked{In no paper of our collection. Expect: ``Find the minimum of $f$ in $[a,b]$ by the golden section (or Fibonacci) method with $n=6$.'' Give a table as above.}

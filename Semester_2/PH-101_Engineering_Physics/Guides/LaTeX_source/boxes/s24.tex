@@ -1,0 +1,39 @@
+\begin{sq}{24}{Vector identities: $\nabla r^n$, $\nabla\cdot(\hat r/r^2)$, product rules}
+\qtext{(a) Show $\nabla r^n=nr^{n-2}\vec r$. (b) Calculate $\nabla\cdot(\hat r/r^2)$ and justify. (c) Prove $\int f(\nabla\times\vec A)\cdot d\vec a=\int[\vec A\times\nabla f]\cdot d\vec a+\oint f\vec A\cdot d\vec l$. (d) Prove $\int\vec B\cdot(\nabla\times\vec A)\,d\tau=\int\vec A\cdot(\nabla\times\vec B)\,d\tau+\oint(\vec A\times\vec B)\cdot d\vec a$.}
+\asked{You must find one gradient, find one divergence that hides a surprise at the origin, and prove two integral identities.}
+\method{For (a) use the chain rule. For (b) use the divergence formula in spherical coordinates and then check the flux. For (c) and (d) write a product rule, integrate it, and use Stokes' theorem or the divergence theorem.}
+\step{\textbf{(a) First differentiate $r$ itself.} The distance from the origin satisfies $r^2=x^2+y^2+z^2$. Differentiate both sides with respect to $x$ (keep $y$ and $z$ constant):
+\calc{2r\,\pd rx&=2x\\\pd rx&=\frac xr.}}
+\step{\textbf{(a) Use the chain rule on $r^n$:}
+\calc{\pd{(r^n)}{x}&=nr^{n-1}\times\pd rx\\&=nr^{n-1}\times\frac xr\\&=nr^{n-2}\,x.}
+The same steps with $y$ and $z$ give $nr^{n-2}\,y$ and $nr^{n-2}\,z$. Put the three components together:
+\calc{\nabla r^n&=nr^{n-2}(x\hat i+y\hat j+z\hat k)\\&=nr^{n-2}\,\vec r.} \mk{2}}
+\step{\textbf{(b) What spherical coordinates are.} Instead of $x,y,z$ we describe a point by its distance $r$ from the origin and two angles: $\theta$ (measured down from the $z$-axis) and $\phi$ (measured round the $z$-axis). They suit this question because the field $\hat r/r^2$ points straight out and its size depends only on $r$. For such a radial field $A_r\hat r$ the divergence formula is short:
+\[\nabla\cdot(A_r\hat r)=\frac1{r^2}\,\pd{}{r}\left(r^2A_r\right).\]
+The $r^2$ appears because the area of a sphere grows as $r^2$: what matters is the total flow (size$\times$area), not the size alone.}
+\step{\textbf{(b) Put in $A_r=1/r^2$:}
+\calc{\nabla\cdot\frac{\hat r}{r^2}&=\frac1{r^2}\,\pd{}{r}\left(r^2\times\frac1{r^2}\right)\\&=\frac1{r^2}\,\pd{(1)}{r}\\&=0\w{the derivative of a constant is 0}.}
+This is valid everywhere except at $r=0$, where $1/r^2$ is infinite. \mk{3}}
+\step{\textbf{(b) Why this cannot be the whole story.} Find the outflow through a sphere of radius $R$ round the origin:
+\[\text{flux}=\frac1{R^2}\times4\pi R^2=4\pi.\]
+It is not 0. The divergence theorem says the outflow must equal the sources inside. So all of the source ($4\pi$) sits at the single point $r=0$, where our formula does not apply. We write this as
+\[\nabla\cdot\frac{\hat r}{r^2}=4\pi\,\delta^3(\vec r).\]
+Here $\delta^3$ (the Dirac delta) is zero everywhere except at the origin, and its total over all space is 1. \mk{2}}
+\step{\textbf{(c)} Start from the product rule for a curl:
+\[\nabla\times(f\vec A)=f(\nabla\times\vec A)-\vec A\times\nabla f.\]
+Integrate every term over a surface:
+\[\int\nabla\times(f\vec A)\cdot d\vec a=\int f(\nabla\times\vec A)\cdot d\vec a-\int(\vec A\times\nabla f)\cdot d\vec a.\]
+Stokes' theorem turns the left side into $\oint f\vec A\cdot d\vec l$. Move the last term to the other side:
+\[\int f(\nabla\times\vec A)\cdot d\vec a=\int(\vec A\times\nabla f)\cdot d\vec a+\oint f\vec A\cdot d\vec l.\] \mk{1}}
+\step{\textbf{(d)} Start from the product rule for a divergence:
+\[\nabla\cdot(\vec A\times\vec B)=\vec B\cdot(\nabla\times\vec A)-\vec A\cdot(\nabla\times\vec B).\]
+Integrate over a volume. The divergence theorem turns the left side into a surface integral:
+\[\oint(\vec A\times\vec B)\cdot d\vec a=\int\vec B\cdot(\nabla\times\vec A)\,d\tau-\int\vec A\cdot(\nabla\times\vec B)\,d\tau.\]
+Move the last term across:
+\[\int\vec B\cdot(\nabla\times\vec A)\,d\tau=\int\vec A\cdot(\nabla\times\vec B)\,d\tau+\oint(\vec A\times\vec B)\cdot d\vec a.\] \mk{1}}
+\ans{(a) $\nabla r^n=nr^{n-2}\vec r$; (b) $4\pi\delta^3(\vec r)$, zero everywhere except at the origin; (c) and (d) follow from a product rule plus Stokes' theorem or the divergence theorem.}
+\begin{traps}
+Stopping at ``the divergence is 0'' in (b) & the flux through any sphere is $4\pi$, so the origin must be treated separately\\
+Sign of $\vec A\times\nabla f$ & $\nabla f\times\vec A=-\vec A\times\nabla f$
+\end{traps}
+\end{sq}

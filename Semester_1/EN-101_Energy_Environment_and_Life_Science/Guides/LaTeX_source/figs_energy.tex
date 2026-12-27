@@ -1,0 +1,541 @@
+% =====================================================================
+% figs_energy.tex : TikZ diagrams for Unit 4 (energy) and carbon topics
+% Every figure is a macro so all three books can reuse it.
+% =====================================================================
+\tikzset{
+  lbl/.style={font=\scriptsize\sffamily,align=left},
+  lblc/.style={font=\scriptsize\sffamily,align=center},
+  blk/.style={draw,thick,rounded corners=2pt,align=center,font=\scriptsize\sffamily,minimum height=8mm,inner sep=3pt,execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\relax}},
+  flow/.style={-{Stealth[length=2.2mm]},thick},
+  lead/.style={gray!70!black,thin},
+  wavy/.style={decorate,decoration={snake,amplitude=1.4pt,segment length=6pt,post length=3pt}},
+}
+
+% ---------- 1. Solar (photovoltaic) cell ----------
+\newcommand{\FigSolarCell}{%
+\begin{tikzpicture}[>=Stealth,font=\scriptsize\sffamily]
+  \fill[metalc] (0,0) rectangle (6,0.3);
+  \fill[ptype] (0,0.3) rectangle (6,1.55);
+  \fill[ntype] (0,1.55) rectangle (6,2.15);
+  \fill[blue!35] (0,2.15) rectangle (6,2.23);
+  \draw (0,0) rectangle (6,2.23);
+  \draw[very thick,dashed,purple] (0,1.55) -- (6,1.55);
+  \foreach \x in {0.8,2.4,4.0,5.3} \fill[black!65] (\x,2.23) rectangle (\x+0.3,2.42);
+  % photons
+  \foreach \x in {1.9,3.3,4.7}
+    \draw[->,thick,orange!85!black,wavy] (\x-0.7,3.5) -- (\x,2.3);
+  \node[orange!70!black,font=\small\sffamily\bfseries] at (3.4,3.8) {sunlight: photons};
+  % pair
+  \node[circle,fill=coldc,inner sep=1.5pt] (e) at (3.2,1.85) {};
+  \node[circle,draw,thick,fill=white,inner sep=1.5pt] (h) at (3.2,1.0) {};
+  \node[font=\tiny\sffamily,right] at (3.25,1.85) {electron};
+  \node[font=\tiny\sffamily,right] at (3.25,1.0) {hole};
+  \draw[->,coldc,thick] (e) -- ++(0,0.32);
+  \draw[->,red!70!black,thick] (h) -- ++(0,-0.45);
+  % external circuit on the left
+  \draw[very thick] (0.95,2.42) -- (0.95,2.9) -- (-1.4,2.9) -- (-1.4,1.55);
+  \draw[very thick] (-1.4,0.85) -- (-1.4,0.15) -- (0,0.15);
+  \draw[thick,fill=yellow!40] (-1.4,1.2) circle (0.35);
+  \draw[thick] (-1.65,0.95) -- (-1.15,1.45) (-1.65,1.45) -- (-1.15,0.95);
+  \node[left,align=right] at (-1.8,1.2) {load\\(bulb)};
+  \draw[->,thick,coldc] (-0.2,3.1) -- (-1.0,3.1) node[midway,above] {electron flow};
+  \draw[->,thick,red!70!black] (-1.65,0.4) -- (-1.65,0.65);
+  % labels on the right
+  \draw[lead] (6,2.19) -- (6.4,2.75) node[right,lbl] {anti-reflection coating};
+  \draw[lead] (5.45,2.36) -- (6.4,3.2) node[right,lbl] {front metal grid (negative contact)};
+  \draw[lead] (6,1.85) -- (6.4,1.95) node[right,lbl] {n-type silicon (thin, phosphorus-doped)};
+  \draw[lead] (6,1.55) -- (6.4,1.45) node[right,lbl,purple] {p--n junction: built-in electric field};
+  \draw[lead] (6,0.9) -- (6.4,0.9) node[right,lbl] {p-type silicon (thick, boron-doped)};
+  \draw[lead] (6,0.15) -- (6.4,0.3) node[right,lbl] {back metal contact (positive)};
+\end{tikzpicture}}
+
+% ---------- 2. Solar PV system (block diagram) ----------
+\newcommand{\FigPVSystem}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=7mm]
+  \node[blk,fill=ntype!60,minimum width=20mm] (pv) {Solar panels\\(PV array)\\DC};
+  \node[blk,right=of pv,fill=gray!10] (cc) {Charge\\controller};
+  \node[blk,below=6mm of cc,fill=gray!10] (bat) {Battery\\(storage)};
+  \node[blk,right=of cc,fill=gray!10] (inv) {Inverter\\DC $\to$ AC};
+  \node[blk,right=of inv,fill=yellow!20] (load) {Home loads\\(AC)};
+  \node[blk,below=6mm of load,fill=green!10] (grid) {Grid (net\\metering)};
+  \draw[flow] (pv) -- (cc); \draw[flow] (cc) -- (inv); \draw[flow] (inv) -- (load);
+  \draw[flow,<->] (cc) -- (bat); \draw[flow,<->] (inv.south) |- (grid.west);
+  \node[above=1mm of pv,orange!70!black] {\faSun\ sunlight};
+\end{tikzpicture}}
+
+% ---------- 3. Wind turbine ----------
+\newcommand{\FigWindTurbine}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \fill[groundc!40] (-3.2,-0.25) rectangle (5.6,0);
+  \draw (-3.2,0) -- (5.6,0);
+  % tower
+  \fill[gray!25] (-0.25,0) -- (0.25,0) -- (0.12,4.2) -- (-0.12,4.2) -- cycle;
+  \draw (-0.25,0) -- (-0.12,4.2) (0.25,0) -- (0.12,4.2);
+  % nacelle
+  \draw[thick,fill=gray!15,rounded corners=2pt] (-0.55,4.15) rectangle (1.6,4.75);
+  \draw[fill=blue!15] (-0.35,4.25) rectangle (0.35,4.65); \node[font=\tiny] at (0,4.45) {gear};
+  \draw[fill=green!20] (0.55,4.25) rectangle (1.4,4.65); \node[font=\tiny] at (0.97,4.45) {gen.};
+  \draw[thick] (-0.9,4.45) -- (-0.35,4.45); \draw[thick] (0.35,4.45) -- (0.55,4.45);
+  % hub and blades
+  \fill[gray!60] (-0.95,4.45) circle (0.18);
+  \foreach \a in {0,120,240}
+    \draw[fill=white,thick,rotate around={\a:(-0.95,4.45)}] (-0.95,4.45) .. controls (-0.75,5.4) and (-0.85,6.4) .. (-0.95,7.1) .. controls (-1.15,6.3) and (-1.2,5.3) .. (-0.95,4.45);
+  % wind
+  \foreach \y in {3.6,4.5,5.4}
+    \draw[->,thick,coldc!80] (-3.1,\y) -- (-2.0,\y);
+  \node[coldc,font=\small\sffamily\bfseries] at (-2.6,6.0) {wind};
+  % cable and transformer
+  \draw[thick,orange!80!black] (0,4.15) -- (0,0.2) -- (2.6,0.2);
+  \draw[thick,fill=gray!20] (2.6,0) rectangle (3.4,0.8); \node[font=\tiny,align=center] at (3.0,0.4) {trans-\\former};
+  \draw[thick,orange!80!black,->] (3.4,0.4) -- (4.3,0.4) node[right] {to grid};
+  % labels
+  \draw[lead] (-0.95,6.6) -- (-2.2,7.0) node[left,lbl] {rotor blade\\(aerofoil shape)};
+  \draw[lead] (-1.1,4.35) -- (-2.2,2.8) node[left,lbl] {hub};
+  \draw[lead] (0,4.65) -- (1.8,6.2) node[right,lbl] {gearbox: raises the speed\\(about 20 rpm to about 1500 rpm)};
+  \draw[lead] (1.2,4.7) -- (2.3,5.4) node[right,lbl] {generator: rotation $\to$ electricity};
+  \draw[lead] (1.6,4.45) -- (2.3,4.6) node[right,lbl] {nacelle (yaw system turns it\\to face the wind)};
+  \draw[lead] (0.1,2.4) -- (1.3,2.4) node[right,lbl] {tower (taller = stronger,\\steadier wind)};
+\end{tikzpicture}}
+
+% ---------- 4. Hydroelectric power plant ----------
+\newcommand{\FigHydroPlant}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  % ground profile
+  \fill[groundc!35] (-0.5,0) -- (-0.5,-0.6) -- (10.2,-0.6) -- (10.2,0) -- cycle;
+  % reservoir
+  \fill[waterc!45] (-0.5,0) rectangle (3.0,3.4);
+  \draw[waterc!80!black,thick] (-0.5,3.4) -- (3.0,3.4);
+  \node[font=\small\sffamily\bfseries,waterc!40!black] at (1.2,2.4) {reservoir};
+  % dam
+  \fill[gray!45] (3.0,0) -- (3.0,4.0) -- (3.6,4.0) -- (4.9,0) -- cycle;
+  \draw[thick] (3.0,0) -- (3.0,4.0) -- (3.6,4.0) -- (4.9,0);
+  \node[rotate=-72,font=\scriptsize\sffamily\bfseries] at (4.05,2.0) {dam};
+  % intake gate and penstock
+  \fill[black!70] (2.85,1.5) rectangle (3.0,2.0);
+  \draw[line width=5pt,gray!70!black] (2.95,1.7) -- (4.0,1.0) -- (6.0,0.55);
+  \draw[line width=3pt,waterc] (2.95,1.7) -- (4.0,1.0) -- (6.0,0.55);
+  % powerhouse
+  \draw[thick,fill=gray!15] (5.9,0) rectangle (7.7,2.0);
+  \draw[thick,fill=white] (6.4,0.55) circle (0.32); \node[font=\tiny] at (6.4,0.55) {T};
+  \draw[thick] (6.4,0.87) -- (6.4,1.3);
+  \draw[thick,fill=green!20] (6.1,1.3) rectangle (6.7,1.8); \node[font=\tiny] at (6.4,1.55) {G};
+  % tailrace
+  \fill[waterc!45] (7.7,0) rectangle (10.2,0.45);
+  \draw[->,thick,waterc!60!black] (6.7,0.35) -- (8.8,0.25);
+  % transmission
+  \draw[thick] (6.7,1.55) -- (8.4,1.55) -- (8.4,2.6);
+  \draw[thick] (8.4,2.6) -- (8.1,0.45) (8.4,2.6) -- (8.7,0.45) (8.0,2.3) -- (8.8,2.3);
+  \draw[->,thick,orange!80!black] (8.8,2.3) -- (9.9,2.3) node[above,midway] {to grid};
+  % head
+  \draw[<->,thick,red!70!black] (2.4,3.4) -- (2.4,0.55) ;
+  \node[red!70!black,font=\scriptsize\sffamily\bfseries,align=center,fill=waterc!45,inner sep=1pt] at (1.6,1.0) {head $H$\\(height of fall)};
+  \draw[dashed,red!70!black] (2.4,0.55) -- (6.0,0.55);
+  % labels
+  \draw[lead] (2.92,1.85) -- (2.0,4.3) node[above,lbl] {intake with gate};
+  \draw[lead] (4.6,0.85) -- (4.2,-0.85) node[below left,lbl,anchor=north east] {penstock: pipe that carries\\water down at high speed};
+  \draw[lead] (6.3,0.3) -- (6.2,-0.85) node[below,lbl,anchor=north] {turbine (T): falling\\water spins it};
+  \draw[lead] (6.7,1.7) -- (7.2,2.9) node[above,lbl] {generator};
+  \draw[lead] (9.4,0.3) -- (9.0,-0.85) node[lbl,anchor=north west] {tailrace: water\\returns to the river};
+  \draw[lead] (7.6,1.95) -- (7.9,3.3) node[above,lbl] {powerhouse};
+\end{tikzpicture}}
+
+% ---------- 5. Coal-fired thermal power plant (block diagram) ----------
+\newcommand{\FigThermalPlant}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=9mm and 9mm]
+  \node[blk,fill=hotc!20,minimum width=24mm,minimum height=16mm] (boil) {Boiler (furnace)\\coal burns, water\\becomes steam};
+  \node[blk,fill=gray!15,right=14mm of boil,minimum width=20mm,minimum height=12mm] (tur) {Steam turbine};
+  \node[blk,fill=green!15,right=10mm of tur,minimum width=18mm,minimum height=12mm] (gen) {Generator};
+  \node[blk,fill=coldc!15,below=12mm of tur,minimum width=20mm] (cond) {Condenser\\steam $\to$ water};
+  \node[blk,fill=coldc!25,right=10mm of cond] (ct) {Cooling tower\\or river water};
+  \node[blk,fill=gray!10,below=12mm of boil] (pump) {Feed-water\\pump};
+  \node[blk,fill=black!10,left=12mm of boil] (coal) {Coal\\(pulverised)};
+  \node[blk,fill=gray!10,above=9mm of boil] (esp) {ESP removes\\fly ash};
+  \node[blk,fill=gray!20,left=10mm of esp] (chim) {Chimney\\(stack)};
+  \node[blk,fill=orange!15,right=10mm of gen] (grid) {Transformer\\$\to$ grid};
+  \draw[flow] (coal) -- (boil);
+  \draw[flow,hotc] (boil) -- node[above,font=\tiny\sffamily]{high-pressure} node[below,font=\tiny\sffamily]{steam} (tur);
+  \draw[line width=2pt,gray] (tur) -- node[above,font=\tiny\sffamily]{shaft} (gen);
+  \draw[flow,orange!80!black] (gen) -- (grid);
+  \draw[flow,coldc] (tur) -- node[right,font=\tiny\sffamily]{used steam} (cond);
+  \draw[flow,coldc,<->] (cond) -- (ct);
+  \draw[flow,coldc] (cond) -- node[above,font=\tiny\sffamily]{water} (pump);
+  \draw[flow,coldc] (pump) -- (boil);
+  \draw[flow,gray] (boil) -- node[right,font=\tiny\sffamily]{flue gas} (esp);
+  \draw[flow,gray] (esp) -- (chim);
+  \draw[flow,gray] (boil.south west) -- ++(-0.2,-0.6) node[below,font=\tiny\sffamily]{bottom ash};
+  \node[font=\scriptsize\sffamily\itshape,align=center,below=3mm of cond.south east,anchor=north] {chemical energy $\to$ heat $\to$ mechanical $\to$ electrical (overall efficiency about 33--38\,\%)};
+\end{tikzpicture}}
+
+% ---------- 6. Nuclear power plant (pressurised water reactor) ----------
+\newcommand{\FigNuclearPlant}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  % containment
+  \draw[very thick,gray!60!black,fill=gray!5] (-0.3,0) -- (-0.3,3.6) arc (180:0:2.3 and 1.0) -- (4.3,0) -- cycle;
+  \node[font=\tiny\sffamily,gray!50!black] at (2.0,4.35) {concrete containment};
+  % reactor vessel
+  \draw[thick,fill=coldc!12,rounded corners=6pt] (0.2,0.3) rectangle (1.6,3.2);
+  \foreach \x in {0.45,0.75,1.05,1.35} \fill[hotc!70] (\x-0.05,0.6) rectangle (\x+0.05,2.2);
+  \foreach \x in {0.6,0.9,1.2} \fill[black!80] (\x-0.04,1.4) rectangle (\x+0.04,3.4);
+  % steam generator
+  \draw[thick,fill=gray!10,rounded corners=6pt] (2.6,0.6) rectangle (3.8,3.2);
+  \draw[thick,hotc,decorate,decoration={zigzag,amplitude=3pt,segment length=6pt}] (2.75,1.0) -- (2.75,2.8);
+  % primary loop
+  \draw[thick,hotc,->] (1.6,2.8) -- (2.6,2.8);
+  \draw[thick,coldc,->] (2.6,0.9) -- (1.6,0.9);
+  \draw[thick,fill=white] (2.1,0.9) circle (0.15);
+  % secondary: steam out to turbine
+  \draw[thick,hotc!60!orange,->] (3.8,2.9) -- (5.4,2.9);
+  \draw[thick,fill=gray!15] (5.4,2.4) -- (5.4,3.4) -- (6.6,3.7) -- (6.6,2.1) -- cycle; \node at (6.0,2.9) {turbine};
+  \draw[line width=2pt,gray] (6.6,2.9) -- (7.1,2.9);
+  \draw[thick,fill=green!15] (7.1,2.5) rectangle (8.5,3.3); \node at (7.8,2.9) {generator};
+  \draw[->,thick,orange!80!black] (8.5,2.9) -- (9.2,2.9) node[right] {grid};
+  \draw[thick,coldc!70!black,->] (6.0,2.3) -- (6.0,1.3);
+  \draw[thick,fill=coldc!15] (5.3,0.5) rectangle (6.7,1.3); \node at (6.0,0.9) {condenser};
+  \draw[thick,coldc,->] (5.3,0.8) -- (3.8,0.8);
+  \draw[thick,coldc!50!black,<->] (6.7,0.9) -- (7.6,0.9) node[right] {cooling water};
+  % labels
+  \draw[lead] (0.45,1.0) -- (-1.2,0.6) node[left,lbl] {fuel rods (uranium-235):\\fission releases heat};
+  \draw[lead] (0.9,3.3) -- (-1.2,3.4) node[left,lbl] {control rods (boron/cadmium):\\absorb neutrons, control the rate};
+  \draw[lead] (0.3,2.5) -- (-1.2,2.2) node[left,lbl] {moderator and coolant\\(water) slows neutrons};
+  \draw[lead] (2.1,0.75) -- (2.1,-0.4) node[below,lbl] {pump (primary loop)};
+  \draw[lead] (3.6,1.4) -- (4.0,-0.4) node[lbl,anchor=north west] {steam generator (heat exchanger):\\primary water boils secondary water};
+\end{tikzpicture}}
+
+% ---------- 7. Fixed-dome biogas plant ----------
+\newcommand{\FigBiogas}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \fill[groundc!25] (-2.4,-2.6) rectangle (6.4,0);
+  \draw[thick] (-2.4,0) -- (6.4,0);
+  % digester with dome
+  \fill[white] (0.5,-2.3) rectangle (3.5,-0.6);
+  \fill[white] (0.5,-0.6) arc (180:0:1.5 and 1.25);
+  \fill[brown!45] (0.5,-2.3) rectangle (3.5,-0.95);
+  \fill[yellow!25] (0.5,-0.95) rectangle (3.5,-0.6);
+  \fill[yellow!25] (0.5,-0.6) arc (180:0:1.5 and 1.25);
+  \draw[very thick] (0.5,-0.6) -- (0.5,-2.3) -- (3.5,-2.3) -- (3.5,-0.6);
+  \draw[very thick] (0.5,-0.6) arc (180:0:1.5 and 1.25);
+  \node[align=center] at (2.25,-1.65) {slurry\\(dung + water)};
+  \node at (2.0,-0.35) {biogas};
+  % inlet tank and pipe
+  \draw[thick,fill=brown!25] (-2.1,0) rectangle (-0.9,0.7);
+  \draw[very thick] (-1.6,0) -- (0.6,-1.9);
+  \draw[very thick] (-1.3,0) -- (0.7,-1.7);
+  % outlet chamber
+  \draw[very thick] (3.5,-1.4) -- (4.3,-1.4) -- (4.3,0.3) -- (5.9,0.3) -- (5.9,-1.4) -- (4.8,-1.4);
+  \fill[brown!45] (4.3,-1.4) rectangle (5.9,-0.2);
+  \draw[very thick] (3.5,-1.9) -- (4.8,-1.9) -- (4.8,-1.4);
+  % gas pipe
+  \draw[very thick,gray!60!black] (2.0,0.65) -- (2.0,1.6) -- (3.8,1.6);
+  \draw[thick,fill=red!50] (2.6,1.45) rectangle (2.85,1.75);
+  \draw[->,thick] (3.8,1.6) -- (4.6,1.6) node[right,lbl] {to stove or lamp};
+  % labels
+  \draw[lead] (-1.5,0.7) -- (-1.5,1.4) node[above,lbl] {inlet (mixing) tank};
+  \draw[lead] (-0.4,-0.9) -- (-1.9,-1.3) node[below,lbl] {inlet pipe};
+  \draw[lead] (1.0,-2.0) -- (-1.2,-2.4) node[left,lbl] {digester (underground,\\no air: anaerobic)};
+  \draw[lead] (1.0,0.3) -- (0.5,1.9) node[above,lbl] {fixed dome (gas holder)};
+  \draw[lead] (2.72,1.75) -- (2.72,2.2) node[above,lbl] {gas valve};
+  \draw[lead] (5.6,0.0) -- (6.5,0.8) node[right,lbl] {outlet (displacement)\\tank: spent slurry =\\manure};
+  \draw[->,thick,blue!60!black] (4.9,-1.8) -- (4.9,-0.6);
+\end{tikzpicture}}
+
+% ---------- 8. Geothermal power plant ----------
+\newcommand{\FigGeothermal}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \fill[groundc!25] (-0.5,-3.4) rectangle (9.0,0);
+  \shade[top color=groundc!25,bottom color=hotc!70] (-0.5,-3.4) rectangle (9.0,-2.4);
+  \node[white,font=\scriptsize\sffamily\bfseries] at (4.25,-3.1) {hot rock heated by magma below (about 150--370\,°C)};
+  \draw[thick] (-0.5,0) -- (9.0,0);
+  \draw[line width=3pt,hotc] (1.0,-2.6) -- (1.0,1.0);
+  \draw[line width=3pt,coldc] (8.0,1.0) -- (8.0,-2.6);
+  \draw[->,thick,hotc] (1.3,-2.1) -- (1.3,-1.1);
+  \draw[->,thick,coldc] (7.7,-1.1) -- (7.7,-2.1);
+  \node[lbl,anchor=west] at (1.45,-0.6) {production well: hot water\\and steam rise};
+  \node[lbl,anchor=east,align=right] at (7.55,-1.7) {injection well: cooled water\\is pumped back into the rock};
+  \draw[thick,fill=gray!15] (0.4,1.0) rectangle (1.9,1.9); \node[lblc] at (1.15,1.45) {separator};
+  \draw[flow,hotc] (1.9,1.6) -- (2.8,1.6) node[midway,above,font=\tiny\sffamily]{steam};
+  \draw[thick,fill=gray!15] (2.8,1.1) -- (2.8,2.1) -- (4.0,2.4) -- (4.0,0.8) -- cycle; \node[lblc] at (3.4,1.6) {turbine};
+  \draw[line width=2pt,gray] (4.0,1.6) -- (4.4,1.6);
+  \draw[thick,fill=green!15] (4.4,1.2) rectangle (5.8,2.0); \node[lblc] at (5.1,1.6) {generator};
+  \draw[->,thick,orange!80!black] (5.1,2.0) -- (5.1,2.6) node[above,lbl] {electricity to grid};
+  \draw[flow,coldc] (3.4,0.85) -- (3.4,0.4) -- (6.2,0.4);
+  \draw[thick,fill=coldc!15] (6.2,0.1) -- (6.4,1.6) -- (7.2,1.6) -- (7.4,0.1) -- cycle; \node[lblc] at (6.8,0.8) {cooling\\tower};
+  \draw[flow,coldc] (7.4,0.4) -- (7.9,0.4);
+  \node[lbl,anchor=south east,align=right] at (0.3,1.9) {leftover hot water (brine)\\is also re-injected};
+\end{tikzpicture}}
+
+% ---------- 9. Tidal barrage ----------
+\newcommand{\FigTidal}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \fill[groundc!35] (-0.3,-0.4) rectangle (8.3,0);
+  \fill[waterc!45] (-0.3,0) rectangle (3.4,2.4);
+  \fill[waterc!30] (4.6,0) rectangle (8.3,1.1);
+  \fill[gray!45] (3.4,0) rectangle (4.6,3.0);
+  \draw[thick] (3.4,0) rectangle (4.6,3.0);
+  \fill[white] (3.4,0.25) rectangle (4.6,0.95);
+  \draw[thick] (3.4,0.25) -- (4.6,0.25) (3.4,0.95) -- (4.6,0.95);
+  \draw[thick,fill=green!20] (4.0,0.6) ellipse (0.35 and 0.22); \node[font=\tiny] at (4.0,0.6) {T};
+  \draw[->,very thick,waterc!50!black] (2.6,0.6) -- (3.6,0.6);
+  \draw[->,very thick,waterc!50!black] (4.4,0.6) -- (5.4,0.6);
+  \node[font=\small\sffamily\bfseries,waterc!30!black] at (1.5,1.6) {sea at high tide};
+  \node[font=\small\sffamily\bfseries,waterc!30!black,align=center] at (6.9,0.55) {basin\\(lower level)};
+  \draw[<->,thick,red!70!black] (5.0,2.4) -- (5.0,1.1); \draw[dashed,red!70!black] (3.4,2.4) -- (5.2,2.4);
+  \node[right,red!70!black,lbl] at (5.05,1.8) {tidal range = head};
+  \draw[lead] (4.0,3.0) -- (4.0,3.5) node[above,lbl] {barrage (dam across the estuary) with sluice gates};
+  \draw[lead] (4.2,0.45) -- (4.9,-0.55) node[lbl,anchor=north west] {bulb turbine + generator\\inside the tunnel};
+  \node[lbl,anchor=north east,align=right] at (3.3,-0.55) {flood tide: sea water flows into the basin;\\ebb tide: it flows back out. Both turn the turbine.};
+\end{tikzpicture}}
+
+% ---------- 10. Flat-plate solar water heater (thermosiphon) ----------
+\newcommand{\FigSolarHeater}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  % collector, tilted
+  \begin{scope}[rotate=30]
+    \draw[thick,fill=gray!30] (0,0) rectangle (4.2,0.55);
+    \fill[black!80] (0.05,0.3) rectangle (4.15,0.42);
+    \foreach \x in {0.6,1.3,2.0,2.7,3.4} \fill[coldc!60!hotc] (\x,0.36) circle (0.08);
+    \fill[blue!10,opacity=0.8] (0.05,0.47) rectangle (4.15,0.55);
+    \draw (0,0.55) -- (4.2,0.55);
+  \end{scope}
+  % tank
+  \draw[thick,fill=gray!10,rounded corners=4pt] (4.2,3.0) rectangle (6.2,4.2);
+  \shade[top color=hotc!60,bottom color=coldc!50,rounded corners=4pt] (4.25,3.05) rectangle (6.15,4.15);
+  \node[font=\scriptsize\sffamily\bfseries] at (5.2,3.6) {storage tank};
+  % pipes
+  \draw[thick,hotc,->] (3.55,2.5) -- (3.9,3.8) -- (4.2,3.8);
+  \draw[thick,coldc,->] (6.2,3.2) -- (6.6,3.2) -- (6.6,0.0) -- (0.3,-0.4) -- (0.0,0.1);
+  \draw[->,thick,hotc] (6.2,4.0) -- (7.2,4.0) node[right,lbl] {hot water to taps};
+  \draw[<-,thick,coldc] (6.2,3.4) -- (7.2,3.4) node[right,lbl] {cold water in};
+  % sun
+  \fill[sunc] (0.2,4.2) circle (0.35);
+  \foreach \x in {0.9,1.7,2.5} \draw[->,thick,orange!80!black,wavy] (0.5,3.9) -- (\x,2.0);
+  % labels
+  \draw[lead] (1.0,0.95) -- (-0.9,2.0) node[left,lbl] {glass cover: lets sunlight in,\\traps heat (greenhouse effect)};
+  \draw[lead] (2.0,1.4) -- (-0.9,1.0) node[left,lbl] {black absorber plate\\with copper riser tubes};
+  \draw[lead] (2.2,1.0) -- (-0.9,0.1) node[left,lbl] {insulation (back and sides)};
+  \node[lbl,right] at (6.7,1.6) {thermosiphon: hot water is lighter,\\so it rises to the tank by itself;\\cold water sinks to the collector};
+\end{tikzpicture}}
+
+% ---------- 11. Biomass conversion routes ----------
+\newcommand{\FigBiomassRoutes}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=5mm and 9mm]
+  \node[blk,fill=leafc!25,minimum width=24mm] (b) {Biomass\\(wood, crop residue,\\dung, energy crops)};
+  \node[blk,fill=hotc!15,right=12mm of b,yshift=12mm] (t) {Thermochemical\\combustion, gasification,\\pyrolysis};
+  \node[blk,fill=green!12,right=12mm of b,yshift=-12mm] (bio) {Biochemical\\anaerobic digestion,\\fermentation};
+  \node[blk,right=of t] (t1) {heat, steam power,\\producer gas, bio-oil, char};
+  \node[blk,right=of bio] (b1) {biogas (about 55--65\,\% CH$_4$),\\bio-ethanol, biodiesel};
+  \draw[flow] (b) -- (t); \draw[flow] (b) -- (bio); \draw[flow] (t) -- (t1); \draw[flow] (bio) -- (b1);
+\end{tikzpicture}}
+
+% ---------- 12. Hydrogen fuel cell ----------
+\newcommand{\FigFuelCell}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \draw[thick,fill=gray!25] (0,0) rectangle (0.6,3);
+  \draw[thick,fill=yellow!25] (0.6,0) rectangle (1.6,3);
+  \draw[thick,fill=gray!25] (1.6,0) rectangle (2.2,3);
+  \node[rotate=90] at (0.3,1.5) {anode};
+  \node[rotate=90,align=center] at (1.1,1.85) {electrolyte\\(membrane)};
+  \node[rotate=90] at (1.9,1.5) {cathode};
+  \draw[->,thick] (-1.2,2.4) -- (0,2.4) node[pos=0,left] {\ce{H2} in};
+  \draw[->,thick] (3.4,2.4) -- (2.2,2.4) node[pos=0,right] {\ce{O2} (air) in};
+  \draw[->,thick] (2.2,0.5) -- (3.4,0.5) node[right] {\ce{H2O} out};
+  \draw[->,thick,red!70!black] (0.7,0.5) -- (1.5,0.5) node[midway,below,font=\scriptsize] {\ce{H+}};
+  \draw[thick] (0.3,3) -- (0.3,3.8) -- (1.9,3.8) -- (1.9,3);
+  \draw[thick,fill=yellow!40] (1.1,3.8) circle (0.22);
+  \draw[->,coldc,thick] (0.35,4.0) -- (0.8,4.0); \node[coldc,font=\scriptsize\sffamily,above] at (0.4,4.0) {electrons}; \node[font=\scriptsize\sffamily,right] at (2.0,3.8) {load (bulb)};
+  \node[lbl,below,align=center] at (1.1,-0.1) {anode: \ce{2H2 -> 4H+ + 4e-}\\cathode: \ce{O2 + 4H+ + 4e- -> 2H2O}};
+\end{tikzpicture}}
+
+% ---------- 13. Carbon capture and storage chain ----------
+\newcommand{\FigCCS}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=5mm and 7mm]
+  \node[blk,fill=gray!15] (src) {Power plant,\\cement or\\steel works};
+  \node[blk,fill=coldc!15,right=of src] (cap) {1. Capture\\separate \ce{CO2}\\from other gases};
+  \node[blk,fill=coldc!15,right=of cap] (cmp) {2. Compress\\to a dense\\liquid-like state};
+  \node[blk,fill=coldc!15,right=of cmp] (tr) {3. Transport\\pipeline\\or ship};
+  \node[blk,fill=groundc!30,right=of tr] (st) {4. Store or use\\deep saline rock,\\old oil/gas fields};
+  \draw[flow] (src) -- (cap); \draw[flow] (cap) -- (cmp); \draw[flow] (cmp) -- (tr); \draw[flow] (tr) -- (st);
+  \node[blk,fill=green!10,below=6mm of st,text width=30mm] (use) {Utilisation (CCUS): urea,\\ concrete curing, fuels,\\enhanced oil recovery};
+  \draw[flow,dashed] (tr.south) |- (use.west);
+\end{tikzpicture}}
+
+% ---------- 14. Three capture routes ----------
+\newcommand{\FigCaptureRoutes}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=4mm and 6mm]
+  \node[font=\scriptsize\sffamily\bfseries,anchor=west] (h1) at (0,0) {Post-combustion};
+  \node[blk,right=8mm of h1.east,anchor=west] (a1) {fuel + air};
+  \node[blk,right=of a1] (a2) {burn};
+  \node[blk,right=of a2] (a3) {flue gas: \ce{N2}, \ce{CO2}};
+  \node[blk,fill=coldc!20,right=of a3] (a4) {amine solvent\\absorbs \ce{CO2}};
+  \draw[flow] (a1)--(a2); \draw[flow] (a2)--(a3); \draw[flow] (a3)--(a4);
+  \node[font=\scriptsize\sffamily\bfseries,anchor=west] (h2) at (0,-1.3) {Pre-combustion};
+  \node[blk,anchor=west] (b1) at (a1.west |- h2) {fuel + steam/\ce{O2}};
+  \node[blk,right=of b1] (b2) {gasify: \ce{H2} + \ce{CO2}};
+  \node[blk,fill=coldc!20,right=of b2] (b3) {remove \ce{CO2}};
+  \node[blk,right=of b3] (b4) {burn clean \ce{H2}};
+  \draw[flow] (b1)--(b2); \draw[flow] (b2)--(b3); \draw[flow] (b3)--(b4);
+  \node[font=\scriptsize\sffamily\bfseries,anchor=west] (h3) at (0,-2.6) {Oxy-fuel};
+  \node[blk,anchor=west] (c1) at (a1.west |- h3) {fuel + pure \ce{O2}};
+  \node[blk,right=of c1] (c2) {burn};
+  \node[blk,right=of c2] (c3) {only \ce{CO2} + \ce{H2O}};
+  \node[blk,fill=coldc!20,right=of c3] (c4) {cool: water drops out,\\pure \ce{CO2} left};
+  \draw[flow] (c1)--(c2); \draw[flow] (c2)--(c3); \draw[flow] (c3)--(c4);
+\end{tikzpicture}}
+
+% ---------- 15. Cap-and-trade (carbon trading) ----------
+\newcommand{\FigCapTrade}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \draw[->,thick] (0,0) -- (0,5.0) node[above,lbl] {tonnes of \ce{CO2} per year};
+  \draw[thick] (0,0) -- (7.0,0);
+  \draw[very thick,dashed,red!70!black] (0,3.0) -- (7.0,3.0) node[right,lbl,red!70!black] {cap: each firm\\may emit 3.0};
+  \fill[leafc!60] (1.0,0) rectangle (2.4,2.0);
+  \fill[pattern=north east lines,pattern color=leafc!70!black] (1.0,2.0) rectangle (2.4,3.0);
+  \node[lblc] at (1.7,1.0) {Firm A\\emits 2.0};
+  \node[lblc,fill=white,inner sep=1pt] at (1.7,2.5) {saved 1.0};
+  \fill[hotc!55] (4.4,0) rectangle (5.8,4.0);
+  \node[lblc] at (5.1,1.0) {Firm B\\emits 4.0};
+  \draw[thick,white] (4.4,3.0) -- (5.8,3.0);
+  \node[lblc,fill=white,inner sep=1pt] at (5.1,3.5) {extra 1.0};
+  \draw[->,very thick,accent] (2.5,3.4) -- (4.3,3.4);
+  \node[lblc,accent] at (3.4,4.55) {Firm A sells 1 credit to Firm B\\(1 credit = 1 tonne of \ce{CO2})};
+  \draw[->,very thick,orange!80!black] (4.3,1.6) -- (2.5,1.6) node[midway,above,lblc] {pays money};
+  \node[lblc,below] at (3.5,-0.15) {total emission stays at the cap: 2 + 4 = 6 = 3 + 3. The cap is lowered every few years.};
+\end{tikzpicture}}
+
+% ---------- 16. Carbon cycle ----------
+\newcommand{\FigCarbonCycle}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \node[blk,fill=skyc,minimum width=40mm] (atm) at (4.0,3.8) {\ce{CO2} in the atmosphere};
+  \node[blk,fill=leafc!30] (pl) at (0,1.3) {Plants\\(producers)};
+  \node[blk,fill=orange!15] (an) at (2.0,-0.3) {Animals\\(consumers)};
+  \node[blk,fill=brown!25] (dec) at (6.0,-0.3) {Decomposers\\(bacteria, fungi)};
+  \node[blk,fill=black!15] (fos) at (8.6,1.3) {Fossil fuels\\(coal, oil, gas)};
+  \node[blk,fill=waterc!30] (oc) at (9.9,3.8) {Oceans\\dissolve \ce{CO2}};
+  \draw[flow,leafc!50!black] (atm.west) to[bend right=25] node[left,lbl] {photosynthesis} (pl.north);
+  \draw[flow] (pl) -- node[below left,lbl] {eaten} (an);
+  \draw[flow] (pl.north east) to[bend left=8] node[right,lbl,pos=0.55] {respiration} (atm.south west);
+  \draw[flow] (an.north) -- node[right,lbl,pos=0.45] {respiration} (atm.south);
+  \draw[flow] (an) -- node[above,lbl] {death, waste} (dec);
+  \draw[flow] (dec.north) -- node[right,lbl,pos=0.35] {decay} (atm.south east);
+  \draw[flow,dashed] (dec.east) -- node[below right,lbl] {buried for millions of years} (fos);
+  \draw[flow,hotc] (fos.north) to[bend right=20] node[right,lbl,hotc,pos=0.45] {burning by\\humans (extra)} (atm.east);
+  \draw[flow,<->] (atm.east) ++(0,0.12) -- (oc.west |- 0,3.92);
+\end{tikzpicture}}
+
+% ---------- 17. Sustainability: three pillars ----------
+\newcommand{\FigSustainability}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \fill[leafc,opacity=0.35] (0,0) circle (1.5);
+  \fill[coldc,opacity=0.30] (2.0,0) circle (1.5);
+  \fill[sunc,opacity=0.40] (1.0,1.7) circle (1.5);
+  \node[font=\scriptsize\sffamily\bfseries,align=center] at (-0.6,-0.5) {Environment\\(planet)};
+  \node[font=\scriptsize\sffamily\bfseries,align=center] at (2.6,-0.5) {Economy\\(prosperity)};
+  \node[font=\scriptsize\sffamily\bfseries,align=center] at (1.0,2.5) {Society\\(people)};
+  \node[font=\scriptsize\sffamily\bfseries,align=center,fill=white,rounded corners,inner sep=2pt] at (1.0,0.55) {Sustainable};
+  \node[lblc] at (-0.0,1.25) {bearable};
+  \node[lblc] at (2.05,1.25) {equitable};
+  \node[lblc] at (1.0,-0.6) {viable};
+\end{tikzpicture}}
+
+% ---------- 18. Energy, environment and life are linked ----------
+\newcommand{\FigEnergyEnvLife}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \node[circle,draw,very thick,fill=sunc!35,minimum size=22mm,align=center] (E) at (0,0) {\textbf{Energy}\\systems};
+  \node[circle,draw,very thick,fill=skyc,minimum size=22mm,align=center] (V) at (8,0) {\textbf{Environment}\\(air, water,\\climate)};
+  \node[circle,draw,very thick,fill=leafc!35,minimum size=22mm,align=center] (L) at (4,5) {\textbf{Life}\\(biodiversity,\\health, food)};
+  \draw[->,thick] (E) to[bend left=10] node[above,lblc] {emissions: \ce{CO2}, \ce{SO2}, fly ash, hot water} (V);
+  \draw[->,thick] (V) to[bend left=10] node[below,lblc] {climate limits supply: heatwaves cut thermal\\output, droughts cut hydropower} (E);
+  \draw[->,thick] (V) to[bend right=12] node[right,lblc,pos=0.45] {warming and pollution\\cause species loss,\\disease, crop loss} (L);
+  \draw[->,thick] (L) to[bend right=12] node[left,lblc,pos=0.55] {fossil fuels were once life;\\biomass, biogas and biofuels\\come from life today} (E);
+  \node[lblc,text width=44mm,fill=accentlight,rounded corners] at (4,1.9) {Example chain: coal power $\to$ \ce{CO2} $\to$ warmer sea $\to$ coral bleaching and fewer fish $\to$ poorer coastal families};
+\end{tikzpicture}}
+
+% ---------- 19. Classification of energy sources ----------
+\newcommand{\FigEnergyClass}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,level distance=15mm,
+  every node/.style={blk},
+  level 1/.style={sibling distance=80mm},
+  level 2/.style={sibling distance=17.5mm},
+  edge from parent/.style={draw,thick,-{Stealth[length=2mm]}}]
+  \node[fill=accentlight,font=\small\sffamily\bfseries] {Energy sources}
+    child {node[fill=gray!20,text width=50mm] {\textbf{Conventional (non-renewable)}\\formed over millions of years; used up faster than they form}
+      child {node[fill=black!10] {Coal}}
+      child {node[fill=black!10] {Oil\\(petroleum)}}
+      child {node[fill=black!10] {Natural\\gas}}
+      child {node[fill=black!10] {Nuclear\\(uranium)}}}
+    child {node[fill=leafc!20,text width=50mm] {\textbf{Non-conventional (renewable)}\\replaced by nature as fast as we use them}
+      child {node[fill=sunc!30] {Solar}}
+      child {node[fill=skyc] {Wind}}
+      child {node[fill=waterc!30] {Hydro,\\tidal, wave}}
+      child {node[fill=leafc!30] {Biomass,\\biogas}}
+      child {node[fill=hotc!20] {Geo-\\thermal}}};
+\end{tikzpicture}}
+
+% ---------- 20. Reserves running out: constant use vs growing use ----------
+\newcommand{\FigReserves}{%
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm,height=5.6cm,xmin=0,xmax=210,ymin=0,ymax=210,
+  xlabel={years from today},ylabel={reserve left (billion tonnes)},
+  label style={font=\scriptsize\sffamily},tick label style={font=\scriptsize},
+  legend style={font=\scriptsize\sffamily,at={(0.98,0.98)},anchor=north east},grid=major,grid style={gray!20}]
+  \addplot[very thick,coldc,domain=0:200,samples=2] {200-x};
+  \addlegendentry{use stays at 1 billion t per year: lasts 200 years}
+  \addplot[very thick,hotc,domain=0:56.02,samples=80] {200-((1.04)^x-1)/0.04};
+  \addlegendentry{use grows 4\,\% per year: lasts only about 56 years}
+  \draw[dashed,hotc] (axis cs:56,0) -- (axis cs:56,40);
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- 21. Wind power grows with the cube of speed ----------
+\newcommand{\FigWindCube}{%
+\begin{tikzpicture}
+\begin{axis}[width=8.5cm,height=5.2cm,xmin=0,xmax=13,ymin=0,ymax=2.8,
+  xlabel={wind speed $v$ (m/s)},ylabel={power (MW)},
+  label style={font=\scriptsize\sffamily},tick label style={font=\scriptsize},grid=major,grid style={gray!20}]
+  \addplot[very thick,accent,domain=0:12.5,samples=60] {0.5*1.225*5026.5*x^3*0.4/1e6};
+  \addplot[only marks,mark=*,hotc] coordinates {(5,0.154) (10,1.232) (12,2.128)};
+  \node[font=\scriptsize\sffamily,anchor=south east,fill=white,inner sep=1pt] at (axis cs:4.9,0.28) {5 m/s: 0.15 MW};
+  \node[font=\scriptsize\sffamily,anchor=east] at (axis cs:9.8,1.4) {10 m/s: 1.23 MW};
+  \node[font=\scriptsize\sffamily,anchor=east] at (axis cs:11.8,2.3) {12 m/s: 2.13 MW};
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- 22. Renewable-energy institutions in India ----------
+\newcommand{\FigREInstitutions}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=4mm and 3mm]
+  \node[blk,fill=accent,text=white,minimum width=60mm] (m) {\textbf{MNRE}: Ministry of New and Renewable Energy (policy, schemes)};
+  \node[blk,fill=accentlight,below left=8mm and -14mm of m,text width=24mm] (seci) {\textbf{SECI}\\runs auctions, buys and\\sells clean power};
+  \node[blk,fill=accentlight,right=of seci,text width=24mm] (ireda) {\textbf{IREDA}\\loans for RE projects\\(since 1987)};
+  \node[blk,fill=accentlight,right=of ireda,text width=24mm] (st) {\textbf{State nodal agencies}\\e.g. HIMURJA\\(Himachal Pradesh)};
+  \node[blk,fill=leafc!15,below=10mm of seci,text width=24mm] (nise) {\textbf{NISE}, Gurugram\\solar research,\\testing, training};
+  \node[blk,fill=leafc!15,right=of nise,text width=24mm] (niwe) {\textbf{NIWE}, Chennai\\wind resource maps,\\turbine testing};
+  \node[blk,fill=leafc!15,right=of niwe,text width=24mm] (nibe) {\textbf{SSS-NIBE}, Kapurthala\\bio-energy research};
+  \node[blk,fill=sunc!20,left=6mm of seci,text width=22mm] (isa) {\textbf{ISA}, Gurugram\\International Solar\\Alliance (2015)};
+  \node[blk,fill=gray!12,right=6mm of st,text width=22mm] (bee) {\textbf{BEE} (Ministry\\of Power): energy\\efficiency, carbon market};
+  \coordinate (bus) at ([yshift=-3.5mm]m.south); \draw[thick] (m.south) -- (bus); \draw[flow] (bus) -| (seci.north); \draw[flow] (bus) -| (ireda.north); \draw[flow] (bus) -| (st.north);
+  
+  \node[draw=leafc,dashed,rounded corners,fit=(nise)(niwe)(nibe),inner sep=4pt] (grp) {};
+  \node[lbl,below=1.5mm of grp] {research institutes supported by MNRE};
+\end{tikzpicture}}
+
+% ---------- 23. NAPCC: eight national missions ----------
+\newcommand{\FigNAPCC}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \node[circle,draw,very thick,fill=accent,text=white,minimum size=24mm,align=center] (c) {\textbf{NAPCC}\\2008\\8 missions};
+  \foreach \t/\col [count=\i] in {Solar/sunc!35,Enhanced energy\\efficiency/gray!15,Sustainable\\habitat/orange!15,Water/waterc!30,Sustaining the\\Himalayan ecosystem/skyc,Green India\\(forests)/leafc!30,Sustainable\\agriculture/green!12,Strategic knowledge\\on climate change/purple!12}{
+    \node[blk,fill=\col,minimum width=25mm,minimum height=10mm] (n\i) at ({4.6*cos(90-(\i-1)*45)},{2.7*sin(90-(\i-1)*45)}) {\t};
+    \draw[thick,gray] (c) -- (n\i);}
+\end{tikzpicture}}
+
+% ---------- 24. SDG 13, 15 and 17 link ----------
+\newcommand{\FigSDGLinks}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \node[blk,fill=leafc!70!black,text=white,minimum width=34mm,minimum height=12mm] (s15) at (0,0) {\textbf{SDG 15}\\Life on land\\(forests, biodiversity)};
+  \node[blk,fill=green!35!black,text=white,minimum width=34mm,minimum height=12mm] (s13) at (7,0) {\textbf{SDG 13}\\Climate action};
+  \node[blk,fill=blue!45!black,text=white,minimum width=40mm,minimum height=12mm] (s17) at (3.5,3.6) {\textbf{SDG 17}\\Partnerships for the goals\\(finance, technology, treaties)};
+  \node[blk,fill=gray!15,minimum width=30mm] (gc) at (3.5,-2.3) {Global commons:\\atmosphere, oceans, Antarctica};
+  \draw[->,thick] (s15) to[bend left=12] node[above,lblc] {forests and soils store carbon} (s13);
+  \draw[->,thick] (s13) to[bend left=12] node[below=1mm,lblc] {warming shifts habitats, bleaches corals} (s15);
+  \draw[->,thick] (s17) -- node[left=2mm,lblc] {funds protected areas,\\CBD, Kunming--Montreal} (s15);
+  \draw[->,thick] (s17) -- node[right=2mm,lblc] {UNFCCC, Paris,\\climate finance} (s13);
+  \draw[->,thick,dashed] (s13) |- (gc); \draw[->,thick,dashed] (s15) |- (gc);
+\end{tikzpicture}}

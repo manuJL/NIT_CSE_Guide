@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage{ecstyle}\input{ecfigs}\input{ecfigs2}
+\renewcommand{\BookTitle}{End-Sem Guide}
+\renewcommand{\notehere}{(Mid-Sem Guide)}
+\begin{document}
+\titleblock{End-Sem Guide}{All four units: diodes, transistor, biasing, FET}
+\subsection*{What is inside}
+\tabw{lY}{\textbf{Part} & \textbf{What you get}\\\midrule
+Study plan & A timed plan for two days, and what to do if time runs out\\
+Part A & The evidence: what 10 real end-semester papers asked, what is repeated, ranked predictions\\
+Part B & The concepts, with every end-semester question solved in place\\
+Part C & Two practice papers with answers, the answer key to all 10 papers and to two old papers of 2014, a formula sheet\\}
+\textbf{The exam.} 50 marks, 3 hours, usually all questions compulsory. That is 3.6 minutes per mark. Unit 1 (diodes) comes again in every end-semester paper, so it cannot be skipped.
+\par\textbf{How to use a blue box.} Read ``What is asked''. Cover the steps and try it. Then compare. The small gold labels show our split of the marks. The papers print only the total for each question.
+\subsection*{Study plan: two days (about 11 hours)}
+\begin{plan}
+\multicolumn{4}{@{}l}{\textbf{Day 1}}\\
+0:00 & 20 & Read Part A. Mark the \must\ rows. & Section \ref{s:ev}\\
+0:20 & 60 & BJT: structure, CB and CE curves, Early effect & \qp{T02}; \qp{T03}\\
+1:20 & 60 & Bias: five-step method, then three sums & \qp{B02}; \qp{B12}; \qp{B04}\\
+2:20 & 15 & \emph{Break}\\
+2:35 & 60 & Bias theory and stability factor & \qp{B01}; \qp{B05}; \qp{B06}\\
+3:35 & 60 & h-parameters: two sums, then the derivation & \qp{H02}; \qp{H04}; \qp{H01}\\
+4:35 & 15 & \emph{Break}\\
+4:50 & 30 & Load lines & \qp{T09}\\
+5:20 & 20 & \emph{Checkpoint:} draw CB, CE, divider bias and the AC circuit from memory & Part B\\
+\addlinespace\multicolumn{4}{@{}l}{\textbf{Day 2}}\\
+0:00 & 70 & JFET and both MOSFETs & \qp{F01}; \qp{F03}; \qp{F02}\\
+1:10 & 30 & FET sums & \qp{F05}; \qp{F06}; \qp{F07}\\
+1:40 & 15 & \emph{Break}\\
+1:55 & 70 & Unit 1: Zener, clamper, rectifier, junction & \qp{Z04}; \qp{K09}; \qp{R19}; \qp{D05}\\
+3:05 & 25 & True or false, leakage currents & \qp{T04}; \qp{T05}\\
+3:30 & 15 & \emph{Break}\\
+3:45 & 120 & Practice paper A with a clock (stop at 2 hours, do the rest orally) & Section \ref{s:pp}\\
+\end{plan}
+\textbf{If time runs out.} With only 3 hours: \qr{T02}, \qr{B02}, \qr{B01}, \qr{H04}, \qr{F03}, \qr{F01}, \qr{Z04}, \qr{K09}. With only 45 minutes: the formula sheet and the first five predictions.
+\clearpage\tableofcontents
+\partbanner{Part A}{The evidence}
+\section{What the papers show}\label{s:ev}
+\subsection{Topic against paper}
+A dot means that the topic was asked, for any number of marks. We counted from the 10 papers themselves.
+\input{gen/mat_end}
+\remember{Every one of the 10 papers has a bias calculation and a Unit 1 question. h-parameters came in 7, the JFET in 8 and the MOSFET in 6. Communication was asked only in older papers (last in June 2023).}
+\subsection{Questions that came again}
+These questions came in at least two papers, word for word or nearly so. Mid-semester papers are included, because the same questions move between the two exams.
+\input{gen/reuse_end}
+\subsection{The clue in the latest papers}
+\textbf{May 2026.} 26 of its 50 marks came before, almost word for word, in December 2024 or in Paper 9:
+\tab{lll}{\textbf{May 2026} & \textbf{Marks} & \textbf{Older source}\\\midrule
+Q3 biased clamper & 5 & End Dec 2024, Q2a\\
+Q5 CB characteristics & 5 & End Dec 2024, Q3a; Paper 9, Q3a\\
+Q6 emitter bias, 430 k$\Omega$ & 5 & Paper 9, Q4b; End Dec 2023, Q4b\\
+Q8 CE amplifier, 20 k$\Omega$ and 10 k$\Omega$ & 5 & Paper 9, Q3b\\
+Q9b enhancement MOSFET & 3 & End Dec 2024, Q5a\\
+Q9c load line & 3 & End Dec 2024, Q5b\\}
+\textbf{September 2026 (mid-sem).} It took 6 marks from the end-sem of December 2023 and 19 marks from its sister mid-sem. If the same teachers set the next end-sem (our reading, not a fact), the unused part of December 2023 is worth doing: \qp{T04}; \qp{T05}; \qp{T06}; \qp{B05}; \qp{B02}; \qp{F02}; \qp{F04}.
+\subsection{Ranked predictions}
+The chance is our judgement from the counts above. It is not a promise.
+{\small\begin{xltabular}{\linewidth}{@{}rYlP{0.33\linewidth}@{}}\toprule\textbf{\#} & \textbf{Prepare this} & \textbf{Chance} & \textbf{Where}\\\midrule\endhead\bottomrule\endfoot
+1 & Bias sum: emitter bias or voltage divider, all voltages & \must & \qp{B02}; \qp{B12}; \qp{B11}\\
+2 & CB characteristics with the Early effect & \must & \qp{T02}\\
+3 & CE amplifier with h-parameters: $Z_{in}$, $Z_{out}$, $A_v$ & \must & \qp{H04}; \qp{H02}\\
+4 & Need of biasing, voltage-divider derivation, stability factor & \must & \qp{B01}; \qp{B05}; \qp{B06}\\
+5 & Enhancement MOSFET: working and curves & \must & \qp{F03}\\
+6 & JFET: working and curves & \high & \qp{F01}\\
+7 & Zener regulator sum & \high & \qp{Z04}; \qp{Z06}; \qp{Z07}\\
+8 & Clamper: derive and plot & \high & \qp{K09}; \qp{K10}\\
+9 & DC and AC load line & \high & \qp{T09}\\
+10 & Derive $A_i$, $Z_i$, $A_v$, $Z_o$ from the complete model & \high & \qp{H01}; \qp{H03}\\
+11 & Rectifier theory: regulation, efficiency, RC filter & \high & \qp{R19}; \qp{R02}; \qp{R17}\\
+12 & The December 2023 set: true or false, leakage currents, depletion MOSFET, FET against BJT & \high & \qp{T04}; \qp{T05}; \qp{F02}; \qp{F04}\\
+13 & CE characteristics and regions & \medium & \qp{T03}\\
+14 & JFET bias or amplifier sum; MOSFET current & \medium & \qp{F05}; \qp{F06}; \qp{F07}\\
+15 & Design of a bias circuit; net change in $I_C$ & \medium & \qp{B14}; \qp{B08}\\
+16 & Bias compensation, transistor switch, common collector (in the syllabus, never asked) & \medium & pages \pageref{t:switch} and \pageref{s:bjt} onwards\\
+17 & Communication, tunnel diode (not in the syllabus now) & \low & \qp{C01}; \qp{Z16}\\
+\end{xltabular}}
+\partbanner{Part B}{The concepts, with the questions solved}
+\section{Semiconductors}
+\input{c/semi}
+\Q{S02}\Q{S05}\Q{S06}\Q{S08}\Q{S09}\Q{S10}\Q{S12}\Q{S13}\Q{S14}
+\section{The PN junction diode}
+\input{c/dio1}\Q{D02}
+\input{c/dio2}\Q{D05}\Q{D06}\Q{D07}\Q{D10}\Q{D11}\Q{D18}
+\input{c/dio3}\Q{D19}\Q{D20}\Q{D26}\Q{D28}\Q{D29}
+\section{Rectifiers and filters}
+\input{c/rect}\Q{R01}\Q{R02}\Q{R06}\Q{R14}\Q{R15}\Q{R19}\Q{R21}\Q{R22}
+\input{c/filt}\Q{R17}\Q{R18}
+\section{Clippers and clampers}
+\input{c/clip}\Q{K01}\Q{K03}
+\input{c/clamp}\Q{K09}\Q{K10}\Q{K11}
+\section{Zener diode and special diodes}
+\input{c/zen}\Q{Z01}\Q{Z03}\Q{Z04}\Q{Z06}\Q{Z07}\Q{Z11}\Q{Z13}
+\input{c/spec}\Q{Z14}\Q{Z16}
+\section{The bipolar junction transistor}\label{s:bjt}
+\input{c/bjt1}\Q{T01}\Q{T11}\Q{T05}
+\input{c/bjt2}\Q{T02}\Q{T03}\Q{T04}\Q{T08}\Q{T06}\Q{T07}\Q{T09}\Q{T10}\Q{T12}
+\section{Biasing and stability}\label{s:bias}
+\input{c/bias1}\Q{B06}
+\input{c/bias2}\Q{B01}\Q{B02}\Q{B03}\Q{B04}\Q{B05}\Q{B07}\Q{B08}\Q{B09}\Q{B10}\Q{B11}\Q{B12}\Q{B13}\Q{B14}\Q{B15}
+\input{c/bias3}
+\section{h-parameters and amplifiers}\label{s:h}
+\input{c/h1}\input{c/h2}\Q{H01}\Q{H02}\Q{H03}\Q{H04}\Q{H05}\Q{H06}
+\section{JFET and MOSFET}\label{s:fet}
+\input{c/fet1}\Q{F01}\Q{F04}\Q{F09}
+\input{c/fet2}\Q{F03}\Q{F02}\Q{F07}
+\input{c/fet3}\Q{F05}
+\input{c/fet4}\Q{F06}\Q{F08}
+\section{Communication (older papers)}
+\input{c/comm}\Q{C01}\Q{C02}
+\partbanner{Part C}{The final push}
+\section{Practice papers}\label{s:pp}
+\input{gen/pp_end}
+\section{Answer key to all end-semester papers}
+Short answers. The last column gives the full solution. The two papers of 2014 have an older syllabus.
+\input{gen/key_end}
+\clearpage\section{Formula sheet}\label{s:fs}
+\input{gen/fs_unit1}\input{gen/fs_rest}
+\end{document}

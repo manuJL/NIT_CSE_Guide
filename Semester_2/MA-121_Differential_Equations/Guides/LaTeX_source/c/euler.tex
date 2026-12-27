@@ -1,0 +1,48 @@
+\subsection{Cauchy--Euler and Legendre equations}\label{t:euler}
+\begin{topic}[Mid 2025, Mid 2026, End 2024, End 2025]{Equations reducible to constant coefficients: from zero}
+\begin{idea}In $x^2y''+axy'+by=X$ every derivative $y^{(k)}$ is multiplied by $x^k$. The substitution $x=e^z$ (so $z=\log x$) turns it into an equation with \emph{constant} coefficients in $z$, which we already know how to solve. Legendre's equation has $(a+bx)^k$ instead of $x^k$; use $a+bx=e^z$.\end{idea}
+
+\begin{life}A ruler with a logarithmic scale (like the decibel scale): equal steps in $z=\log x$ are equal \emph{ratios} in $x$. An equation that ``looks the same at every scale'' becomes simple on the log scale.\end{life}
+
+\textbf{Numbers first.} Try $y=x^m$ in $x^2y''-2xy'+2y=0$: $x^2\cdot m(m-1)x^{m-2}-2x\cdot mx^{m-1}+2x^m=(m^2-3m+2)x^m$.
+\begin{center}\small\begin{tabular}{ccc}\toprule $m$ & $m^2-3m+2$ & solution?\\\midrule $1$ & $0$ & $y=x$ \checkmark\\ $2$ & $0$ & $y=x^2$ \checkmark\\ $3$ & $2$ & no\\\bottomrule\end{tabular}\end{center}
+Powers of $x$ play the role that $e^{mx}$ played before; and $x^m=e^{mz}$.
+
+\keyf{x=e^z,\ \theta=\od{}{z}:\quad xy'=\theta y,\quad x^2y''=\theta(\theta-1)y,\quad x^3y'''=\theta(\theta-1)(\theta-2)y}
+\keyf{(a+bx)=e^z:\quad(a+bx)y'=b\theta y,\quad(a+bx)^2y''=b^2\theta(\theta-1)y}
+\symbols{$z$ & new variable, $z=\log x$ (or $\log(a+bx)$)\\ $\theta$ & differentiation with respect to $z$\\}
+
+\recognise{
+$x^2y''$, $xy'$, $y$ together (powers match the order) & Cauchy--Euler, $x=e^z$ (H09, H10, H12, D04)\\
+$y''+\frac1xy'$ & multiply by $x^2$ first (H08)\\
+$(1+x)^2y''$, $(1+x)y'$ & Legendre, $1+x=e^z$ (H11)\\
+right side $\log x$, $x^n$, $\sin(\log x)$ & becomes $z$, $e^{nz}$, $\sin z$: operator rules\\
+right side like $x^3\cos x$ & CF by $x=e^z$, PI by variation of parameters (H12)\\}
+
+\begin{recipe}
+\item Substitute: replace $x^ky^{(k)}$ by $\theta(\theta-1)\cdots(\theta-k+1)y$ and the right side by its form in $z$.
+\item Solve the constant-coefficient equation in $z$ (CF + PI).
+\item Put $z=\log x$ back: $e^{mz}=x^m$, $z=\log x$.
+\end{recipe}
+
+\begin{remember}$x^2y''$ becomes $\theta(\theta-1)$, \emph{not} $\theta^2$.\end{remember}
+
+\asked{2 of the 3 new-scheme mids and all three new-scheme ends; the substitution itself as a 1-mark question (Mid 2025).}
+
+\begin{fullmarks}[4--5 marks]Substitution stated (1); transformed equation (1); CF in $z$ (1); PI (1--1.5); answer in $x$ (0.5).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{repeated root and a log right side}
+\question{Solve $x^2y''-3xy'+4y=x^2\log x$.}
+\step{$\theta(\theta-1)-3\theta+4=(\theta-2)^2$; the right side is $e^{2z}z$.}
+\step{CF $=(c_1+c_2z)e^{2z}$. PI $=e^{2z}\frac1{\theta^2}z=e^{2z}\frac{z^3}6$ (shift, then integrate twice).}
+\ans{$y=x^2\Big(c_1+c_2\log x+\dfrac{(\log x)^3}{6}\Big)$.}
+\end{example}
+\begin{example}{a Legendre equation with $2x+3$}
+\question{Solve $(2x+3)^2y''-2(2x+3)y'-12y=6x$.}
+\step{$2x+3=e^z$: $(2x+3)y'=2\theta y$, $(2x+3)^2y''=4\theta(\theta-1)y$. Equation: $(4\theta^2-8\theta-12)y=3e^z-9$, i.e.\ $4(\theta-3)(\theta+1)y=3e^z-9$ (since $6x=3(e^z-3)$).}
+\step{CF $=c_1e^{3z}+c_2e^{-z}$. PI $=\frac{3e^z}{4(1-3)(1+1)}+\frac{-9}{4(-3)(1)}=-\frac{3}{16}e^z+\frac34$.}
+\ans{$y=c_1(2x+3)^3+\dfrac{c_2}{2x+3}-\dfrac{3(2x+3)}{16}+\dfrac34$.}
+\end{example}
+\fi

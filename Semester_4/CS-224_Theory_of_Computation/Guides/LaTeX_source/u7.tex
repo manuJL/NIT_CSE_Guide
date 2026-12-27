@@ -1,0 +1,92 @@
+\section{Unit 7: Computability and undecidability}
+\subsection{Two kinds of ``yes''}
+\idea{A language is recursive if a TM always stops and says yes or no. It is recursively enumerable if a TM says yes for every member, but may run for ever for the others.}
+\life{You search for a lost key in a house with endless rooms. If the key is there, you will find it one day. If it is not, you will never know.}
+
+\cmp{Point}{Recursive (Turing-decidable)}{Recursively enumerable (Turing-acceptable)}{TM on $w\in L$ & Halts, says yes & Halts, says yes\\ TM on $w\notin L$ & Halts, says no & Says no or runs for ever\\ Other name & Decidable & Semi-decidable, recognisable\\ Complement & Also recursive & May fail to be r.e.\\ Example & $a^nb^nc^n$ & The halting language\\}
+We write ``r.e.'' for recursively enumerable. Every recursive language is r.e.
+
+\subsection{Properties}
+\begin{tabular}{@{}lll@{}}\toprule \textbf{Closed under} & \textbf{Recursive} & \textbf{r.e.}\\\midrule Union, intersection & Yes & Yes\\ Joining, star & Yes & Yes\\ Complement & \textbf{Yes} & \textbf{No}\\\bottomrule\end{tabular}
+
+\subsection{Unrestricted grammars and the modified hierarchy}
+A language has an unrestricted (type 0) grammar if and only if it is r.e. So the full picture is:
+\[\text{regular}\subset\text{context-free}\subset\text{context-sensitive}\subset\text{recursive}\subset\text{r.e.}\subset\text{all languages}\]
+All steps are strict (up to the question of $\e$ for type 2 and type 1).
+
+\subsection{A language that no TM accepts}
+All TMs can be numbered $M_1,M_2,\dots$, and all strings $w_1,w_2,\dots$. Make a table: is $w_j\in L(M_i)$? Now go down the diagonal and take the opposite:
+\[L_d=\{w_i\mid w_i\notin L(M_i)\}\]
+If some $M_k$ accepted $L_d$, then $w_k\in L_d$ exactly when $w_k\notin L(M_k)=L_d$. Contradiction. So $L_d$ is not even r.e.
+
+\subsection{Reducibility}
+\idea{If you could solve B, you could also solve A. So if A is impossible, B is impossible too.}
+We say $A$ \textbf{reduces to} $B$ ($A\le B$) if a TM that always halts changes each question ``$w\in A$?'' into a question ``$f(w)\in B$?'' with the same answer.
+\begin{itemize}
+\item $A\le B$ and $B$ decidable $\Rightarrow$ $A$ decidable.
+\item $A\le B$ and $A$ undecidable $\Rightarrow$ $B$ undecidable. \textbf{Direction:} reduce the \emph{known} hard problem to the new one.
+\end{itemize}
+\begin{wex}{``does $M$ halt on the empty tape?'' is undecidable}
+Given $M$ and $w$, build $M'$: it first writes $w$ on its tape and then works like $M$.
+
+$M'$ halts on the empty tape exactly when $M$ halts on $w$.
+
+So a solver for the new problem would solve the halting problem. That is impossible.
+\end{wex}
+
+\begin{tabularx}{\linewidth}{@{}XX@{}}\toprule \textbf{Decidable} & \textbf{Undecidable}\\\midrule
+Is $w$ in a regular or context-free language? & Does the TM $M$ accept $w$?\\
+Is a regular or context-free language empty? finite? & Is $L(M)$ empty? finite? regular?\\
+Do two DFAs accept the same language? & Do two CFGs give the same language?\\
+Is $w$ in a context-sensitive language? & Is a CFG ambiguous? Does it give all strings?\\\bottomrule\end{tabularx}
+
+\subsection{Post correspondence problem (PCP)}
+\idea{You have dominoes with a string on top and one below. Can you put some in a row (repeats allowed) so that top and bottom read the same?}
+\begin{wex}{one PCP with a solution}
+\begin{center}\begin{tabular}{@{}lccc@{}}\toprule Domino & 1 & 2 & 3\\\midrule Top & $a$ & $ab$ & $bba$\\ Bottom & $baa$ & $aa$ & $bb$\\\bottomrule\end{tabular}\end{center}
+Try the order 3, 2, 3, 1.
+
+Top: $bba\cdot ab\cdot bba\cdot a=bbaabbbaa$. \quad Bottom: $bb\cdot aa\cdot bb\cdot baa=bbaabbbaa$. Equal!
+\end{wex}
+In general PCP is \textbf{undecidable}: no program answers it for all sets of dominoes. (It is r.e.: try all orders; if there is a solution you will find it.) With an alphabet of one letter it is decidable. PCP is used to prove that ambiguity of grammars is undecidable. No paper of ours asks PCP, but it is in your syllabus.
+
+\subsection{Solved questions for Unit 7}
+\begin{pyq}{The halting problem}{NIT Hamirpur, CS-223 end-sem, May 2023 (no208), Q5(b). Also NIT Rourkela, CS2004 end-sem 2022, Q5}{5 marks}
+\question{Prove the theorem that the halting problem is unsolvable. Also elaborate the consequences of the halting problem.}
+\step{Problem: given a TM $M$ and an input $w$, does $M$ halt on $w$?}
+\step{Assume there is a TM $H$ that always halts and answers: $H(\langle M\rangle,w)=$ yes if $M$ halts on $w$, and no otherwise.}
+\step{Build a new machine $D$. On input $\langle M\rangle$ it asks $H(\langle M\rangle,\langle M\rangle)$. If the answer is yes, $D$ runs for ever. If it is no, $D$ halts.}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]\node (i) at (0,0){$\langle M\rangle$};\node[bx] (h) at (3.4,0){$H$: does $M$ halt on $\langle M\rangle$?};\node[bx,fill=trapred!12] (l) at (8.4,0.6){loop for ever};\node[bx,fill=ansgreen!12] (s) at (8.4,-0.6){halt};\draw[->,thick](i)--(h);\draw[->,thick](h)--node[above]{yes}(l);\draw[->,thick](h)--node[below]{no}(s);\draw[dashed,gray](0.9,-1.15) rectangle (10,1.15);\node at (9.7,-0.95){$D$};\end{tikzpicture}}{The machine $D$ does the opposite of what $H$ says}
+\step{Now give $D$ its own code. If $D$ halts on $\langle D\rangle$, then $H$ says yes, so $D$ loops. If $D$ does not halt, $H$ says no, so $D$ halts.}
+\step{Both cases are impossible. So $H$ cannot exist.}
+\step{Consequences: (1) No program can find all endless loops in programs. (2) The halting language is r.e. but not recursive. (3) Its complement is not even r.e. (4) By reduction many other questions are undecidable: does $M$ accept $w$, is $L(M)$ empty, are two programs equal?}
+\answer{Proof by contradiction with a machine that asks about itself. Consequences as in the last step.}
+\end{pyq}
+\begin{pyq}{Complement of recursive and r.e. languages}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q5(a)}{5 marks}
+\question{Prove: [S1] If $L$ is recursive, its complement $\overline L$ is also recursive. [S2] If $L$ and $\overline L$ are both recursively enumerable, then $L$ is recursive.}
+\step{[S1] Let $M$ always halt and decide $L$. Build $M'$: run $M$ and exchange the answers yes and no.}
+\step{$M$ always halts, so $M'$ always halts. $M'$ says yes exactly for $w\notin L$. So $\overline L$ is recursive.}
+\step{[S2] Let $M_1$ accept $L$ and $M_2$ accept $\overline L$. Build $M$ with two tapes. It does one step of $M_1$, one step of $M_2$, one of $M_1$, and so on.}
+\step{Every $w$ is in $L$ or in $\overline L$. So one of the two machines will accept after finitely many steps.}
+\step{If $M_1$ accepts, $M$ says yes. If $M_2$ accepts, $M$ says no. So $M$ always halts and decides $L$.}
+\answer{Both proved. \emph{Common mistake in S2:} running $M_1$ first and then $M_2$. $M_1$ may never stop; the steps must alternate.}
+\end{pyq}
+\begin{pyq}{Union and star}{NIT Hamirpur, CS-223 end-sem, May 2023 (no208), Q3(a)}{5 marks}
+\question{What is the Chomsky hierarchy about? Where is the place of recursively enumerable and recursive languages in it? Prove: (a) The union of two recursive languages is recursive. (b) The Kleene star of a recursively enumerable language is recursively enumerable.}
+\step{Hierarchy: four classes of grammars and machines (Unit 3). r.e. languages are exactly type 0. Recursive languages lie strictly between type 1 and type 0.}
+\step{(a) Let $M_1$ and $M_2$ decide $L_1$ and $L_2$. Build $M$: run $M_1$ on $w$. If yes, say yes. If no, run $M_2$ on $w$ and give its answer. Both always halt, so $M$ always halts. It says yes exactly for $w\in L_1\cup L_2$.}
+\step{(b) Let $M_1$ accept $L$. Build a non-deterministic $M$ for $L^*$: if $w=\e$, accept. Otherwise guess a cut $w=w_1w_2\dots w_k$ into non-empty parts, and run $M_1$ on each part.}
+\step{If $w\in L^*$, a right cut exists and every run of $M_1$ ends with yes, so $M$ accepts. If $w\notin L^*$, no cut works and $M$ never accepts.}
+\step{A non-deterministic TM can be replaced by a deterministic one. So $L^*$ is r.e.}
+\answer{Proved. (Without guessing: try all cuts at the same time, one step for each in turn.)}
+\end{pyq}
+\begin{pyq}{Rice's theorem}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q5(b)}{5 marks}
+\question{State the Rice theorem and define the keywords used in it.}
+\step{\textbf{Theorem.} Every non-trivial property of recursively enumerable languages is undecidable.}
+\step{\emph{Property:} a set $P$ of r.e. languages, for example ``the language is empty''. $L$ has the property if $L\in P$. It speaks about the \emph{language}, not about the machine.}
+\step{\emph{Non-trivial:} at least one r.e. language has it, and at least one does not. (The trivial properties are ``true for all'' and ``true for none''.)}
+\step{\emph{Undecidable:} no TM that always halts can tell, for every $\langle M\rangle$, if $L(M)$ has the property.}
+\step{Examples where it works: is $L(M)$ empty, finite, regular, does it contain $ab$? Where it does \emph{not} work: ``has $M$ more than 5 states?''. That is about the machine, and it is decidable.}
+\step{Idea of the proof (say $\emptyset$ does not have $P$, and $L_1$ has it). From $M,w$ build $M'$: on input $x$, first run $M$ on $w$; if it accepts, work like the machine of $L_1$ on $x$. Then $L(M')=L_1$ if $M$ accepts $w$, and $\emptyset$ otherwise. Deciding $P$ would decide whether $M$ accepts $w$.}
+\answer{Statement + four keywords + one example on each side.}
+\end{pyq}

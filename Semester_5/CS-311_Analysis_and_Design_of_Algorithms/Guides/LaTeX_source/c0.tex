@@ -1,0 +1,90 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 5 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 33 question papers of NITs and one IIIT}
+
+\subsubsection*{Start here}
+This course answers two questions. \emph{How fast is an algorithm?} and \emph{How do I design a fast one?} You already know many of the algorithms from Data Structures. Now you must also prove how long they take, and choose the right method for a new problem.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Data Structures (Semester 3): arrays, recursion, heaps, trees, graphs, BFS and DFS. From maths: logarithms, sums, and proof by induction.\\
+Leads to & Graph Theory, Artificial Intelligence (search), Compiler Design (graph colouring for registers), Networks (shortest paths), Cryptography (hard problems).\\
+Used in & Robotics: path planning with Dijkstra and DP. Security: NP-hardness and hashing. AI: search and dynamic programming. Jobs: most coding interviews. GATE CSE: Algorithms is a fixed part of the syllabus.\\
+Course books & Horowitz and Sahni (Units 2, 4, 5 follow it closely); Cormen and others; Aho, Hopcroft and Ullman. For a soft start: \textit{Grokking Algorithms}.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 to see what is really asked. It takes ten minutes.
+\item Study one unit of Part 2 at a time. Do the small example with a pencil first, and then read the rule.
+\item Do the solved questions with the answer covered.
+\item In the last two weeks use Part 3: practice list, formula sheet, summary.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. The programs are in C++ and were compiled and run; the black boxes show their real output. Numerical answers were checked by program. The marks are the ones printed in the papers. We do not split them into steps, because no official marking scheme is known.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur, B.Tech.\ CSE (Dec 2014 to 2023; end-sem and supplementary) & 8 & 5 & 3\\
+NIT Kurukshetra (2018 to 2021) & 9 & 9 & 0\\
+NIT Trichy (2021 to 2024) & 7 & 7 & 0\\
+NIT Patna (2023 to 2026) & 6 & 0 & 6\\
+NIT Delhi (2023) & 2 & 2 & 0\\
+IIIT Surat (July 2019, supplementary) & 1 & 0 & 1\\\midrule
+\textbf{Total} & \textbf{33} & \textbf{23} & \textbf{10}\\\bottomrule
+\end{tabularx}
+
+Every scan was read with OCR software, and all Hamirpur pages were also read by eye. No paper was left out as unreadable, but the text of one NIT Kurukshetra paper (2018, set 2) is badly damaged, so its topics are partly missing.
+
+\textbf{Read, but not counted:} three more Hamirpur papers. MA-434 (Nov 2023) is for Mathematics and Computing. CS-604 (May 2018) and CSD-604 (May 2022) are \emph{Advanced Algorithms} for the M.Tech. Their questions are still very useful, because some were used again in CS-311.
+
+\watch{All eight Hamirpur papers are end-sem or supplementary papers. We have \textbf{no Hamirpur mid-sem paper} for this course. The code CS-311 was already used in 2022 and 2023, before the present syllabus, so check the unit list of your own year. Two of the eight are the 2022 and 2023 papers for the Dual Degree (Section B).}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. It comes from a keyword search, corrected by hand for Hamirpur. It can be off by one or two for the scans.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & recurrences, asymptotic notation, matrix chain, job or activity scheduling, Dijkstra, NP-completeness\\
+Asked more at NIT Hamirpur than elsewhere & tracing quick sort on given numbers, BFS and DFS as designs (``use DFS to decide if\dots''), branch and bound, travelling salesman, fractional knapsack\\
+Asked elsewhere, rarely in the Hamirpur CSE papers & \textbf{minimum spanning tree (1 of 8, but 14 of 25 elsewhere)}, Huffman codes (0 of 8, but 11 of 25), heap sort, B-trees (Kurukshetra), optimal search trees and randomised quick sort (Trichy)\\
+In your syllabus, but rarely asked & optimal storage on tapes, union--find, max--min at Hamirpur, Hamiltonian cycles, FIFO branch and bound\\\bottomrule
+\end{tabularx}
+
+\tip{MST and Huffman are in your syllabus and are asked almost everywhere else. The Hamirpur M.Tech.\ paper of 2018 asked both, and the Mathematics and Computing paper of 2023 asked Huffman. Do not skip them.}
+
+\subsection{NIT Hamirpur repeats its own questions}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.3cm}>{\raggedright\arraybackslash}p{7.4cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Binary search: recurrence, Master theorem, recursion tree for ten items (word for word) & CSD-604 May 2022, CS-311 Sec B Nov 2022 & \ref{q:bs}\\
+Shortest path from $a$ with DFS (same graph, word for word) & CSD-604 May 2022, CS-311 Sec B Nov 2022 & \ref{q:dag}\\
+Job sequencing with profits 3, 5, 20, 18, 1, 6, 30 (other deadlines) & CS-312 supplementary Dec 2014, CS-311 Sec A Nov 2022 & \ref{q:jobs}\\
+4 queens: state space tree & CSD-312 end-sem and supplementary 2014, CSD-604 May 2022 & \ref{q:q4}\\
+Matrix chain with a small table & CS-312 supplementary 2014, CSD-312 2019, CS-311 Nov 2022, CS-604, CSD-604, MA-434 & \ref{q:mc4}, \ref{q:mc5}\\
+Sum of subsets with a state space tree & CSD-312 2019, CS-311 Sec B 2023 & \ref{q:ss23}, \ref{q:ss19}\\
+Definitions of P, NP, NP-hard, NP-complete & 5 of the 8 papers & Unit 6\\
+\end{longtable}}
+A question also travels between institutes: ``What is the main purpose of studying NP-completeness? What is the difference between NP-hard and NP-complete?'' appears at NIT Hamirpur (Nov 2022) and at NIT Patna (May 2024). Many numbers come straight from the two textbooks, Horowitz--Sahni and Cormen.
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item \textbf{5 to 10 long questions, all compulsory.} You cannot leave out a unit.
+\item \textbf{``Write the algorithm and apply it''} is the usual form. Practise writing ten algorithms from memory: they are in the algorithm boxes of this book.
+\item \textbf{Every step must be shown.} The Nov 2022 paper says that direct answers will not be evaluated.
+\item The papers of Section B ask for reasons as well: ``why?'', ``is it stable?'', ``what does PARTITION return?''.
+\item NIT Trichy asks you to \emph{design} a new DP. NIT Patna mixes short objective parts with long ones.
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+The rank uses the Hamirpur count (of 8) first, and the total (of 33) second. \Must: at least 4 at Hamirpur. \High: 2 or 3 at Hamirpur, or at least 12 in total. \Medium: the rest of the syllabus that was seen.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.2cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 8)} & \textbf{All (of 33)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}

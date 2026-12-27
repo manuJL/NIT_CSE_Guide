@@ -1,0 +1,13 @@
+\begin{qbox}{Three meshes with five batteries}{Mid Feb 2025 Q1, 5 marks}
+\asked{Find the three mesh currents (all clockwise).}
+\begin{cir}\draw (0,0) to[vs=20 V] (0,3) to[R,l=$5\,\Omega$] (3,3) to[R,l=$4\,\Omega$] (5,3) to[vs=5 V] (6.8,3) to[R,l=$8\,\Omega$] (9.8,3); \draw (3,0) to[vs=5 V] (3,1.5) to[R,l=$3\,\Omega$] (3,3); \draw (6.8,1.5) to[vsr=5 V] (6.8,0); \draw (6.8,1.5) to[R,l_=$2\,\Omega$] (6.8,3); \draw (9.8,0) to[vsr=30 V] (9.8,3); \draw (0,0)--(9.8,0); \nd{3,3}{above}{P} \nd{6.8,3}{above}{Q} \node[main] at (1.5,1.5){$I_1$}; \node[main] at (5.2,1.5){$I_2$}; \node[main] at (8.6,1.5){$I_3$};\end{cir}
+\readas{the longer plate of each battery is taken as $+$. The battery under Q has its $+$ at the bottom.}
+\step{Mesh 1: $20-5=5I_1+3(I_1-I_2)$, so $8I_1-3I_2=15$.\mk{1}}
+\step{Mesh 2: all three batteries help, $5+5+5=3(I_2-I_1)+4I_2+2(I_2-I_3)$, so $-3I_1+9I_2-2I_3=15$.\mk{1}}
+\step{Mesh 3: $-5-30=2(I_3-I_2)+8I_3$, so $-2I_2+10I_3=-35$.\mk{1}}
+\step{Write $I_1=\dfrac{15+3I_2}{8}$ and $I_3=\dfrac{2I_2-35}{10}$. Put both in mesh 2:
+\begin{align*}-5.625-1.125I_2+9I_2-0.4I_2+7&=15\\7.475I_2&=13.625\\I_2&=1.823\text{ A} .\end{align*}\mkd{1}}
+\step{$I_1=2.559$ A and $I_3=-3.135$ A.\mk{1}}
+\ans{$I_1=2.56$ A, $I_2=1.82$ A, $I_3=-3.14$ A (anticlockwise).}
+\traps{Taking the battery under Q as $+$ on top & its long plate is at the bottom, so it helps mesh 2}
+\end{qbox}

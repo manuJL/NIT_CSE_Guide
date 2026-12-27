@@ -1,0 +1,320 @@
+%%% c clip
+\idea{A clipper cuts a piece off a wave. A clamper keeps the whole wave but lifts it up or pushes it down. Both use the same parts: a diode, a resistor, sometimes a battery, and (only for the clamper) a capacitor.}
+\subsection{Clippers}
+\begin{topic}[a clipper question in 8 of the 13 mid-semester papers]{Clippers (limiters)}
+\oneline{A clipper removes the part of the input above or below a chosen level and passes the rest unchanged.}
+\dailylife{A low bridge over a road: every truck passes, but anything taller than the bridge loses its top. The battery sets the height of the bridge.}
+\tabw{P{0.2\linewidth}YY}{\textbf{Type} & \textbf{Where the diode is} & \textbf{What the output is}\\\midrule
+Series clipper & in series with the load & the input while the diode is ON, zero while it is OFF\\
+Shunt clipper & across the output & the input while the diode is OFF, the battery level while it is ON\\
+Biased clipper & either, with a battery added & the clipping level moves from 0 to $V_B$\\
+Two-level clipper & two opposite diodes in shunt, each with a battery & the input between $-V_{B2}$ and $+V_{B1}$\\}
+\cb{\begin{center}\begin{tabular}{@{}c@{\qquad}c@{}}\figSeriesClipper&\figShuntClipper\\\small Series clipper (removes the negative half)&\small Shunt clipper (removes all above $V_B$)\end{tabular}\end{center}}
+\textbf{Method for any shunt clipper.}
+\begin{enumerate}
+\item Look at one diode branch. Find the output voltage at which the diode just turns ON. For a diode pointing down with a battery $V_B$ ($+$ on top) it is $V_B+0.7$ (Si) or $V_B$ (ideal).
+\item While no diode is ON, no current flows in $R$, so $v_o=v_i$.
+\item While a diode is ON, $v_o$ stays at that level. Current in $R$ is $(v_i-v_o)/R$.
+\end{enumerate}
+\cb{\textbf{Numbers.} Shunt clipper with $V_B=5$ V and an ideal diode:
+\tab{lcccccc}{$v_i$ (V) & $-10$ & 0 & 4 & 5 & 8 & 10\\\midrule $v_o$ (V) & $-10$ & 0 & 4 & 5 & 5 & 5\\}}
+\begin{traps}
+Output equal to $V_B$ all the time & The battery acts only while the diode is ON. Otherwise the output follows the input.\\
+Reading the battery polarity carelessly & The long plate is $+$. A reversed battery moves the level from $+V_B$ to $-V_B$.\\
+\end{traps}
+\end{topic}
+%%% c clamp
+\subsection{Clampers}
+\begin{topic}[a clamper in 5 mid-semester and 4 end-semester papers]{Clampers (DC restorers)}
+\oneline{A clamper adds a DC voltage so that the top or the bottom of the wave sits at a chosen level; the shape and the peak-to-peak size do not change.}
+\dailylife{A lift carrying a person: the person's height does not change, only the floor they stand on.}
+\begin{center}\begin{tabular}{@{}c@{\qquad}c@{}}\figClamper&\cktClamp{d}{n}{}{$R$}{$C$}\\\small Diode up: positive clamper, bottom at 0&\small Diode down: negative clamper, top at 0\end{tabular}\end{center}
+\textbf{Four-step method (works every time).}
+\begin{enumerate}
+\item Find the half cycle in which the diode conducts. Start there.
+\item While it conducts, the output is fixed: $v_o=$ battery level (and $\pm0.7$ V for Si). The capacitor charges to $V_C=v_i-v_o$.
+\item Assume that the capacitor keeps this voltage for ever. This needs $RC\gg T$. The rule is that $5RC$ must be much larger than half the period.
+\item For the whole cycle $v_o=v_i-V_C$. Draw it.
+\end{enumerate}
+\remember{Check: output swing = input swing. If the input goes from $-20$ to $+20$ (swing 40 V), the output must also have a swing of 40 V.}
+\remember{The diode arrow shows the direction of the shift: arrow up, the wave goes up; arrow down, the wave goes down.}
+\cb{\textbf{Ideal and practical clamper.} With a silicon diode the clamped edge sits 0.7 V beyond the ideal level. With a finite $RC$ the capacitor loses a little charge in every cycle, so the flat parts of the output tilt slightly. That is why practical circuits use a large $R$ (10 k$\Omega$ to 1 M$\Omega$).
+\tabw{YY}{\textbf{Clipper} & \textbf{Clamper}\\\midrule
+Cuts part of the wave; the shape changes & Shifts the wave; the shape stays\\
+Peak-to-peak value becomes smaller & Peak-to-peak value stays the same\\
+Needs no capacitor & Needs a capacitor that stores the DC shift\\
+Use: protection, wave shaping & Use: restoring the DC level in TV and radar signals, voltage multipliers\\}}
+\end{topic}
+%%% q K01
+\begin{tq}{K01}{Clipping circuits and their applications}{Mid Sep 2026 and 4 more}{Mid Sep 2026 Q3b (1); Mid 2023 (New) Q1c (1); End Mar 2021 QIII(b), first half; End Mar 2023 Q11a (1); Dec 2014 set B Q2a (3)}
+\qtext{Explain the clipping circuit with a suitable diagram, find the expression for the output voltage, and give its applications.}
+\asked{You must define a clipper, show one of each type, write $v_o$ in each region, and list uses.}
+\begin{steps}
+\item \textbf{Definition.} A clipper (limiter) removes the part of a signal above or below a reference level without disturbing the rest. \mk{1}
+\item \textbf{Series clipper.} The diode conducts only for $v_i>0$. So $v_o=v_i$ for $v_i>0$ and $v_o=0$ for $v_i<0$. \fig{\figSeriesClipper\qquad\wvf{$v_o$}{1}{$V_m$}{-1.3}{1.5}{max(0,sin(x))}} \mk{2}
+\item \textbf{Biased shunt clipper.} For $v_i<V_B$ the diode is OFF and $v_o=v_i$. For $v_i>V_B$ it is ON and $v_o=V_B$. \fig{\figShuntClipper\qquad\wvf{$v_o$}{0.5,-1}{$V_B$,$-V_m$}{-1.4}{1.3}{min(0.5,sin(x))}} \mk{2}
+\item \textbf{Applications.} (i) Protection of transistors and ICs from over-voltage. (ii) Wave shaping: making a nearly square wave from a sine wave. (iii) Removing noise spikes from the top of pulses. (iv) Amplitude limiting in FM receivers. (v) Separating sync pulses in TV signals. \mk{1}
+\end{steps}
+\answer{Series: $v_o=v_i$ when the diode is ON, else 0. Shunt with $V_B$: $v_o=v_i$ up to $V_B$, then $v_o=V_B$. Uses: protection, wave shaping, noise removal, limiting.}
+\end{tq}
+%%% q K02
+\begin{tq}{K02}{Two-level (combination) clipper with $V_{B1}$ and $V_{B2}$}{Mid Oct 2024}{Mid Oct 2024 Q4 (6)}
+\qtext{Identify the circuit given (write the name). Explain the working of the circuit and draw the output voltage waveform. Assume both diodes are ideal.}
+\asked{You must name it, find the two levels, and draw the clipped sine wave.}
+\fig{\cktTwoClip{$R_L$}{$V_{B1}$}{$V_{B2}$}}
+\begin{steps}
+\item \textbf{Name:} a \emph{combination clipper}, also called a two-level (dual) shunt clipper, or clipper at two independent levels. \mk{1}
+\item \textbf{$v_i>V_{B1}$.} $D_1$ is ON and $D_2$ is OFF. The output is held at $v_o=V_{B1}$. \mk{1}
+\item \textbf{$v_i<-V_{B2}$.} $D_2$ is ON and $D_1$ is OFF. The output is held at $v_o=-V_{B2}$. \mk{1}
+\item \textbf{$-V_{B2}<v_i<V_{B1}$.} Both diodes are OFF. No current flows in the resistor, so $v_o=v_i$. \mk{1}
+\item \textbf{Waveform} for a sine input. \fig{\wvf{$v_i$}{1,-1}{$V_m$,$-V_m$}{-1.3}{1.5}{sin(x)}\quad\wvf{$v_o$}{0.55,-0.7}{$V_{B1}$,$-V_{B2}$}{-1.3}{1.5}{max(-0.7,min(0.55,sin(x)))}} \mk{2}
+\end{steps}
+\answer{Two-level clipper: $v_o=v_i$ between $-V_{B2}$ and $+V_{B1}$, flat at these two levels outside. (With a large sine input the output is almost a square wave.)}
+\end{tq}
+%%% q K03
+\begin{sq}{K03}{Two-level clipper with 5.3 V and 7.3 V, silicon diodes}{End 2025, Mid May 2022}{Mid May 2022 Q5a (3); End Apr/May 2025 Q2 (5)}
+\qtext{Sketch $i_R$ and $v_o$ for the network shown, for a triangular input of $\pm10$ V. $R=10$ k$\Omega$, silicon diodes.}
+\asked{You must find the two clipping levels including 0.7 V, then the current in the resistor.}
+\fig{\cktTwoClip{10 k$\Omega$}{5.3 V}{7.3 V}}
+\begin{steps}
+\item \textbf{Upper level.} $D_1$ turns ON when the output reaches
+\calc{v_o&=5.3+0.7\\&=6\ \text{V}} \mk{1}
+\item \textbf{Lower level.} $D_2$ turns ON when the output reaches
+\calc{v_o&=-(7.3+0.7)\\&=-8\ \text{V}} \mk{1}
+\item \textbf{In between} no current flows, so $v_o=v_i$ and $i_R=0$. \mk{0.5}
+\item \textbf{Peak currents.}
+\calc{i_R&=\frac{10-6}{10\text{ k}\Omega}=0.4\ \text{mA}\quad\text{at }v_i=+10\text{ V}\\i_R&=\frac{-10-(-8)}{10\text{ k}\Omega}=-0.2\ \text{mA}\quad\text{at }v_i=-10\text{ V}} \mk{1}
+\item \textbf{Sketch.} \fig{\wv{$v_o$ (V)}{6,-8}{-11}{11}{4.4}{(0,0)(0.6,6)(1.4,6)(2,0)(2.8,-8)(3.2,-8)(4,0)}\quad\wv{$i_R$ (mA)}{0.4,-0.2}{-0.45}{0.6}{4.4}{(0,0)(0.6,0)(1,0.4)(1.4,0)(2.8,0)(3,-0.2)(3.2,0)(4,0)}} \mk{1.5}
+\end{steps}
+\answer{$v_o$ is clipped at $+6$ V and $-8$ V. $i_R$ is zero except for triangular pulses of $+0.4$ mA and $-0.2$ mA.}
+\begin{traps}
+Levels of 5.3 and $-7.3$ V & Silicon diodes add 0.7 V each. The odd-looking battery values are chosen so that the sum is a whole number.\\
+Drawing $i_R$ as flat pulses & The input is a triangle, so the current pulses are small triangles.\\
+\end{traps}
+\end{sq}
+%%% q K04
+\begin{sq}{K04}{Two diodes back to back in the shunt branch}{Mid 2024}{Mid 2024 Q5 (5)}
+\qtext{Determine $v_o$ for the network shown. The input is a triangular wave of $\pm16$ V. The shunt branch has an ideal diode pointing down, a silicon diode pointing up and a 4 V battery, all in series.}
+\asked{You must check whether this branch can ever carry current.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,3.6) to[R,l=$R$] (2.4,3.6)--(4.6,3.6); \draw (0,0)--(4.6,0); \node[ocirc] at (0,3.6){}; \node[ocirc] at (0,0){}; \node at (0,1.8){$v_i$}; \node[ocirc] at (4.6,3.6){}; \node[ocirc] at (4.6,0){}; \node at (4.6,1.8){$v_o$}; \draw (2.8,3.6) to[D*,l_=ideal,*-] (2.8,2.4); \draw (2.8,1.2) to[D*,l=Si] (2.8,2.4); \Batt{2.8}{1.2}{0}{4 V}\end{circuitikz}\quad\wv{$v_o$ (V)}{16,-16}{-21}{21}{4.4}{(0,0)(1,16)(2,0)(3,-16)(4,0)}}
+\begin{steps}
+\item The two diodes are in series and point in \textbf{opposite} directions. \mk{1}
+\item Current downwards is blocked by the silicon diode. Current upwards is blocked by the ideal diode. \mk{1.5}
+\item So the branch is always an open circuit, whatever $v_i$ is. The 4 V battery has no effect. \mk{1}
+\item No current flows through $R$, so there is no voltage drop across it and $v_o=v_i$. \mk{1.5}
+\end{steps}
+\answer{$v_o=v_i$: the full $\pm16$ V triangular wave, not clipped at all.}
+\begin{traps}
+Clipping at 4 V or 4.7 V by habit & Always check that every part of the branch can conduct in the same direction.\\
+\end{traps}
+\end{sq}
+%%% q K05
+\begin{sq}{K05}{Clipper with three diode branches, $\pm30$ V}{Mid Oct 2025}{Mid Oct 2025 Q3 (6)}
+\qtext{Sketch $v_o$ for the network shown for a triangular input of $\pm30$ V.}
+\asked{You must find the turn-on level of each branch and decide which branch acts first.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,4) to[R,l=$R$] (2,4)--(8.6,4); \draw (0,0)--(8.6,0); \node[ocirc] at (0,4){}; \node[ocirc] at (0,0){}; \node at (0,2){$v_i$}; \node[ocirc] at (8.6,4){}; \node[ocirc] at (8.6,0){}; \node at (8.6,2){$v_o$}; \Battr{2.6}{4}{2.7}{10 V} \draw (2.6,2.7) to[D*,l_=$D_1$] (2.6,1.3); \Batt{2.6}{1.3}{0}{10 V} \draw (4.8,1.6) to[D*,l=$D_2$] (4.8,4); \Battr{4.8}{1.6}{0}{5 V} \draw (6.8,4) to[D*,l_=$D_3$] (6.8,1.6); \Batt{6.8}{1.6}{0}{10 V}\end{circuitikz}}
+\given{Battery polarities as drawn in the paper. The diodes are taken as ideal, because the paper does not state a type.}
+\begin{steps}
+\item \textbf{Branch 1.} The upper 10 V battery ($-$ on top) and the lower 10 V battery ($+$ on top) cancel. The anode of $D_1$ is at $v_o+10$ and its cathode is at $+10$. So $D_1$ conducts when $v_o$ tries to rise above
+\calc{v_o&=10-10=0\ \text{V}} \mk{2}
+\item \textbf{Branch 2.} $D_2$ points up and the 5 V battery has $-$ on top. It conducts when $v_o$ tries to fall below $-5$ V. \mk{1}
+\item \textbf{Branch 3.} $D_3$ would need $v_o=+10$ V. Branch 1 never lets the output go above 0, so $D_3$ is always OFF. \mk{1}
+\item \textbf{Result.}
+\calc{v_i>0:&\quad v_o=0\\-5<v_i<0:&\quad v_o=v_i\\v_i<-5:&\quad v_o=-5\ \text{V}} \mk{1}
+\item \textbf{Sketch.} \fig{\wv{$v_i$ (V)}{30,-30}{-38}{40}{4.4}{(0,0)(1,30)(2,0)(3,-30)(4,0)}\quad\wv{$v_o$ (V)}{-5}{-11}{7}{4.4}{(0,0)(2,0)(2.17,-5)(3.83,-5)(4,0)}} \mk{1}
+\end{steps}
+\answer{$v_o=0$ for the whole positive half, and a wave clipped flat at $-5$ V in the negative half.}
+\end{sq}
+%%% q K06
+\begin{sq}{K06}{Three-branch clipper with $+10$ V, $-5$ V and $-10$ V}{Mid 2026}{Mid 2026 Q4a (5)}
+\qtext{Identify the circuit (write its name). Explain the working and draw the output for a $\pm30$ V triangular input. Assume ideal diodes.}
+\asked{You must name the clipper, find the active levels and notice that one branch never works.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,3) to[R,l=$R$] (2,3)--(8.4,3); \draw (0,0)--(8.4,0); \node[ocirc] at (0,3){}; \node[ocirc] at (0,0){}; \node at (0,1.5){$V_{in}$}; \node[ocirc] at (8.4,3){}; \node[ocirc] at (8.4,0){}; \node at (8.4,1.5){$V_{out}$}; \draw (2.6,3) to[D*,l_=$D_1$] (2.6,1.5); \Batt{2.6}{1.5}{0}{10 V} \draw (4.6,1.5) to[D*,l=$D_2$] (4.6,3); \Battr{4.6}{1.5}{0}{5 V} \draw (6.6,1.5) to[D*,l=$D_3$] (6.6,3); \Battr{6.6}{1.5}{0}{10 V}\end{circuitikz}}
+\begin{steps}
+\item \textbf{Name:} a combination (two-level) shunt clipper. \mk{1}
+\item \textbf{Positive side.} $D_1$ turns ON when $V_{out}$ reaches $+10$ V. The output stays at $+10$ V. \mk{1}
+\item \textbf{Negative side.} $D_2$ turns ON at $-5$ V and $D_3$ would turn ON at $-10$ V. $D_2$ acts first and holds the output at $-5$ V, so $D_3$ stays OFF for ever. \mk{1.5}
+\item \textbf{Between $-5$ V and $+10$ V} no diode conducts, so $V_{out}=V_{in}$. \mk{0.5}
+\item \textbf{Sketch.} \fig{\wv{$V_{in}$ (V)}{30,-30}{-38}{40}{4.4}{(0,0)(1,30)(2,0)(3,-30)(4,0)}\quad\wv{$V_{out}$ (V)}{10,-5}{-12}{16}{4.4}{(0,0)(0.33,10)(1.67,10)(2,0)(2.17,-5)(3.83,-5)(4,0)}} \mk{1}
+\end{steps}
+\answer{Two-level clipper: the output is limited to $+10$ V and $-5$ V. The third branch has no effect.}
+\remember{Several branches on one side: the level \emph{nearest to zero} wins.}
+\end{sq}
+%%% q K07
+\begin{tq}{K07}{Series positive clipper with positive bias}{Mid 2026}{Mid 2026 Q4b (with Q4a, 5)}
+\qtext{Draw the circuit diagram for a series positive clipper with positive bias and explain the circuit working.}
+\asked{You must draw a series diode that blocks the positive part, with a battery that lets the part below $+V_B$ through.}
+\fig{\begin{circuitikz}[font=\small]\draw (3,2.8) to[D*,l_=$D$] (0,2.8); \draw (3,2.8)--(4.6,2.8); \draw (0,0)--(4.6,0); \TermIn{0}{2.8}{$v_i$} \TermIn{4.6}{2.8}{$v_o$} \draw (3.2,2.8) to[R,l_=$R$,*-] (3.2,1.4); \Batt{3.2}{1.4}{0}{$V_B$}\end{circuitikz}\quad\wvf{$v_o$}{0.45,-1}{$V_B$,$-V_m$}{-1.4}{1.3}{min(0.45,sin(x))}}
+\begin{steps}
+\item \textbf{Circuit.} The diode is in series with its cathode at the input. The battery $V_B$ ($+$ on top) is in series with $R$ across the output. \mk{1}
+\item \textbf{$v_i<V_B$.} The cathode is below the anode, which is held at $V_B$ through $R$. The diode is ON (ideal: no drop), so $v_o=v_i$. \mk{1}
+\item \textbf{$v_i>V_B$.} The cathode is above the anode. The diode is OFF and no current flows in $R$. The output is the battery voltage, $v_o=V_B$. \mk{1}
+\end{steps}
+\answer{The positive part above $+V_B$ is removed: $v_o=v_i$ for $v_i<V_B$ and $v_o=V_B$ for $v_i>V_B$. Without the battery the whole positive half would be removed.}
+\end{tq}
+%%% q K08
+\begin{sq}{K08}{Series clipper with a 5 V helping battery}{Mid 2023 (undated)}{Mid 2023 (undated) Q6 (5)}
+\qtext{Determine the output waveform for the sinusoidal input (20 V peak) of the figure, assuming (a) an ideal diode, (b) a silicon diode. A 5 V battery ($-$ at the input side) is in series with the diode, and $R$ is across the output.}
+\asked{You must find when the diode turns ON and what the output then is.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,2.2)--(0.7,2.2); \draw (0.7,2.2)--(1.15,2.2); \draw[line width=1.6pt] (1.15,2.08)--(1.15,2.32); \draw[thick] (1.29,1.96)--(1.29,2.44); \draw (1.29,2.2) to[D*] (3.4,2.2)--(5,2.2); \node[font=\scriptsize] at (0.95,2.45){$-$}; \node[font=\scriptsize] at (1.5,2.45){$+$}; \node at (1.22,1.75){5 V}; \draw (0,0)--(5,0); \TermIn{0}{2.2}{$v_i$} \TermIn{5}{2.2}{$v_o$} \draw (3.8,2.2) to[R,l_=$R$,*-*] (3.8,0);\end{circuitikz}}
+\begin{steps}
+\item The battery helps the input. The voltage at the anode is $v_i+5$. \mk{1}
+\item \textbf{(a) Ideal diode.} It is ON when $v_i+5>0$, which means $v_i>-5$ V. Then
+\calc{v_o&=v_i+5\\V_{o(peak)}&=20+5=25\ \text{V}}
+For $v_i<-5$ V the diode is OFF and $v_o=0$. \mk{2}
+\item \textbf{(b) Silicon diode.} It is ON when $v_i+5>0.7$, which means $v_i>-4.3$ V. Then
+\calc{v_o&=v_i+5-0.7=v_i+4.3\\V_{o(peak)}&=24.3\ \text{V}} \mk{1}
+\item \textbf{Sketch.} At $t=0$ the output already has the value 5 V (or 4.3 V). \fig{\wvf{(a) $v_o$ (V)}{25,5}{25,5}{-3}{31}{max(0,20*sin(x)+5)}\quad\wvf{(b) $v_o$ (V)}{24.3,4.3}{24.3,4.3}{-3}{31}{max(0,20*sin(x)+4.3)}} \mk{1}
+\end{steps}
+\answer{(a) $v_o=v_i+5$ for $v_i>-5$ V, peak 25 V, else 0. (b) $v_o=v_i+4.3$ for $v_i>-4.3$ V, peak 24.3 V, else 0.}
+\end{sq}
+%%% q K09
+\begin{tq}{K09}{Biased positive clamper: identify, derive $V_o$, plot}{End 2026, End Dec 2024}{End 2026 Q3 (5); End Dec 2024 Q2a (5)}
+\qtext{Identify the circuit given in the figure. Also derive the expression for $V_o$ and thus plot the output waveform. Take $V_m$ as the peak value of the input signal and the diode as ideal.}
+\asked{You must name the circuit, find the capacitor voltage, and write $V_o$ as a formula.}
+\fig{\cktClamp{u}{t}{$V_B$}{$R$}{$C$}}
+\begin{steps}
+\item \textbf{Name:} positive clamper with positive bias (biased clamper, DC restorer). \mk{1}
+\item \textbf{Charging.} Let $v_i=V_m\sin\omega t$. In the negative half cycle the diode conducts, because the battery and the input both push current up through it. While it is ON the output is held at $V_B$. \mk{0.5}
+\item \textbf{Capacitor voltage.} At the negative peak $v_i=-V_m$. Kirchhoff's law with $V_C$ positive on the right-hand plate gives
+\calc{-V_m+V_C&=V_B\\V_C&=V_m+V_B} \mk{1.5}
+\item \textbf{After that} the diode is OFF. Because $RC\gg T$, the capacitor keeps its voltage and acts like a battery in series with the input:
+\keyf{V_o=v_i+V_C=V_m\sin\omega t+V_m+V_B} \mk{1}
+\item \textbf{Plot.}
+\tab{lccc}{$v_i$ & $-V_m$ & 0 & $+V_m$\\\midrule $V_o$ & $V_B$ & $V_m+V_B$ & $2V_m+V_B$\\}
+\fig{\wvf{$V_o$}{0.4,1.4,2.4}{$V_B$,$V_m{+}V_B$,$2V_m{+}V_B$}{-0.4}{3}{1.4+sin(x)}} \mk{1}
+\end{steps}
+\answer{Positive clamper with bias: $V_o=V_m\sin\omega t+V_m+V_B$. The wave runs between $V_B$ and $2V_m+V_B$.}
+\begin{traps}
+Forgetting to check the swing & Input swing $2V_m$; output swing $(2V_m+V_B)-V_B=2V_m$. It agrees.\\
+Calling it a clipper & There is a capacitor in series, so it is a clamper.\\
+\end{traps}
+\end{tq}
+%%% q K10
+\begin{sq}{K10}{Clampers with a $\pm20$ V square wave}{End Dec 2025}{End Dec 2025 Q4 (5)}
+\qtext{Sketch the output voltage for each network for the $\pm20$ V square-wave input. (a) Ideal diode pointing up. (b) Ideal diode pointing up in series with a 5 V battery whose $-$ is towards the diode.}
+\asked{You must use the clamper method twice.}
+\begin{center}\begin{tabular}{@{}c@{\qquad}c@{}}\cktClamp{u}{n}{}{$R$}{$C$}&\cktClamp{u}{b}{5 V}{$R$}{$C$}\\\small(a)&\small(b)\end{tabular}\end{center}
+\begin{steps}
+\item \textbf{(a) Diode ON} when $v_i=-20$ V. Then $v_o=0$, and
+\calc{V_C&=v_i-v_o\\&=-20-0=-20\ \text{V}} \mk{1}
+\item For the whole cycle $v_o=v_i-V_C=v_i+20$:
+\calc{v_i=-20:&\quad v_o=0\\v_i=+20:&\quad v_o=40\ \text{V}} \mk{1}
+\item \textbf{(b) Diode ON} when $v_i=-20$ V. The battery sets $v_o=-5$ V:
+\calc{V_C&=-20-(-5)\\&=-15\ \text{V}} \mk{1}
+\item So $v_o=v_i+15$:
+\calc{v_i=-20:&\quad v_o=-5\ \text{V}\\v_i=+20:&\quad v_o=35\ \text{V}} \mk{1}
+\item \textbf{Sketch.} \fig{\wv{(a) $v_o$ (V)}{40}{-10}{48}{4.4}{(0,40)(1,40)(1,0)(2,0)(2,40)(3,40)(3,0)(4,0)}\quad\wv{(b) $v_o$ (V)}{35,-5}{-10}{48}{4.4}{(0,35)(1,35)(1,-5)(2,-5)(2,35)(3,35)(3,-5)(4,-5)}} \mk{1}
+\end{steps}
+\answer{(a) Square wave from 0 to 40 V. (b) Square wave from $-5$ V to 35 V. Both swings are 40 V.}
+\end{sq}
+%%% q K11
+\begin{sq}{K11}{Clampers with a 120 V peak sine wave}{End Jul 2022}{End Jul 2022 QIV(b) (5)}
+\qtext{Sketch $v_o$ for each network. Input: sine wave of peak 120 V. (a) Ideal diode pointing up. (b) Ideal diode pointing down in series with a 20 V battery ($+$ on top).}
+\asked{You must find the shift in each circuit and draw a sine wave at its new level.}
+\begin{center}\begin{tabular}{@{}c@{\qquad}c@{}}\cktClamp{u}{n}{}{$R$}{$C$}&\cktClamp{d}{t}{20 V}{$R$}{$C$}\\\small(a)&\small(b)\end{tabular}\end{center}
+\begin{steps}
+\item \textbf{(a)} The diode conducts at the negative peak and $v_o=0$ there. So $V_C=-120$ V and $v_o=v_i+120$. The output runs from 0 to 240 V. \mk{2}
+\item \textbf{(b)} The diode points down and conducts at the positive peak. There $v_o=+20$ V:
+\calc{V_C&=v_i-v_o=120-20\\&=100\ \text{V}} \mk{1}
+\item So $v_o=v_i-100$:
+\calc{\text{top}&=120-100=20\ \text{V}\\\text{bottom}&=-120-100=-220\ \text{V}} \mk{1}
+\item \textbf{Sketch.} \fig{\wvf{(a) $v_o$ (V)}{240,120}{240,120}{-40}{300}{120+120*sin(x)}\quad\wvf{(b) $v_o$ (V)}{20,-100,-220}{20,-100,-220}{-260}{80}{-100+120*sin(x)}} \mk{1}
+\end{steps}
+\answer{(a) Sine wave between 0 and 240 V. (b) Sine wave between $-220$ V and $+20$ V.}
+\end{sq}
+%%% q K12
+\begin{sq}{K12}{Clamper with input $+10$/$-20$ V and a 5 V battery}{Mid 2023 (New)}{Mid 2023 (New) Q3b (3)}
+\qtext{Determine $v_o$ for the network shown. The input is a square wave of $+10$ V and $-20$ V. The diode points up and is in series with a battery ($+$ on top).}
+\asked{You must start from the half cycle in which the diode conducts and find the new levels.}
+\given{Our scan is faint. We read the battery as 5 V. The resistor is printed as 100 k$\Omega$ and changed to 1 k$\Omega$ by hand; its value does not change the answer as long as $RC\gg T$. Diode taken as ideal.}
+\begin{steps}
+\item The diode conducts when $v_i=-20$ V. The battery holds $v_o=+5$ V. \mk{1}
+\item Capacitor voltage:
+\calc{V_C&=v_i-v_o=-20-5\\&=-25\ \text{V}} \mk{1}
+\item So $v_o=v_i+25$:
+\calc{v_i=-20:&\quad v_o=5\ \text{V}\\v_i=+10:&\quad v_o=35\ \text{V}} \mk{1}
+\end{steps}
+\fig{\cktClamp{u}{t}{5 V}{$R$}{$C$}\quad\wv{$v_o$ (V)}{35,5}{-6}{43}{4.4}{(0,35)(1,35)(1,5)(2,5)(2,35)(3,35)(3,5)(4,5)}}
+\answer{Square wave between $+5$ V and $+35$ V. The swing is 30 V, the same as the input.}
+\end{sq}
+%%% q K13
+\begin{sq}{K13}{Sine wave of 20 V with a 10 V battery}{Mid Feb 2020}{Mid Feb 2020 Q6 (5)}
+\qtext{For the clamping circuit with the input voltage shown (sine, 20 V peak), determine the output voltage waveform with necessary explanations. The diode points up; the 10 V battery has its $-$ towards the diode.}
+\asked{You must explain the charging of $C$ and draw the shifted sine wave.}
+\fig{\cktClamp{u}{b}{10 V}{$R$}{$C$}\quad\wvf{$v_o$ (V)}{30,10,-10}{30,10,-10}{-16}{40}{10+20*sin(x)}}
+\begin{steps}
+\item \textbf{Diode ON.} It conducts in the negative half cycle once $v_i$ goes below $-10$ V. While it is ON, $v_o=-10$ V. \mk{1.5}
+\item \textbf{Charging.} At the negative peak $v_i=-20$ V:
+\calc{V_C&=-20-(-10)\\&=-10\ \text{V}} \mk{1.5}
+\item \textbf{Rest of the cycle.} The diode is OFF and $C$ keeps its voltage because $RC\gg T$. So $v_o=v_i+10$:
+\calc{\text{bottom}&=-20+10=-10\ \text{V}\\\text{top}&=20+10=30\ \text{V}} \mk{1}
+\item \textbf{Draw} the sine wave between $-10$ V and $+30$ V, centred on $+10$ V. \mk{1}
+\end{steps}
+\answer{$v_o=10+20\sin\omega t$ volts, between $-10$ V and $+30$ V.}
+\end{sq}
+%%% q K14
+\begin{sq}{K14}{Negative clamper, $\pm10$ V square wave, 2 V battery}{Mid Feb--Mar 2025}{Mid Feb--Mar 2025 Q2 (6)}
+\qtext{Sketch the output waveform for the circuit shown. The discharging time is much greater than the time period of the input wave. The diode points down and the 2 V battery has its $-$ on top.}
+\asked{You must find the level of the top of the wave, and then shift everything.}
+\fig{\cktClamp{d}{b}{2 V}{$R_L$}{$C$}\quad\wv{$v_o$ (V)}{-2,-22}{-26}{6}{4.4}{(0,-2)(1,-2)(1,-22)(2,-22)(2,-2)(3,-2)(3,-22)(4,-22)}}
+\begin{steps}
+\item \textbf{Diode ON} when $v_i=+10$ V. An ideal diode then connects the output to the top of the battery, so $v_o=-2$ V. \mk{2}
+\item \textbf{Capacitor voltage.}
+\calc{V_C&=v_i-v_o=10-(-2)\\&=12\ \text{V}} \mk{2}
+\item \textbf{Output} is $v_o=v_i-12$:
+\calc{v_i=+10:&\quad v_o=-2\ \text{V}\\v_i=-10:&\quad v_o=-22\ \text{V}} \mk{2}
+\end{steps}
+\answer{Square wave between $-2$ V and $-22$ V (ideal diode). With a silicon diode: $-1.3$ V and $-21.3$ V.}
+\end{sq}
+%%% q K15
+\begin{sq}{K15}{Clamper with time constant: $5\tau$ against half period}{Mid May 2022}{Mid May 2022 Q5b (3)}
+\qtext{For the network shown ($C=0.1\ \mu$F, $R=56$ k$\Omega$, silicon diode pointing down, 2 V battery with $-$ on top, input $\pm12$ V square wave at 1 kHz): (i) calculate $5\tau$, (ii) compare $5\tau$ to half the period of the applied signal, (iii) sketch $v_o$.}
+\asked{You must first show that the capacitor cannot discharge in time, then do the usual clamper steps with 0.7 V included.}
+\fig{\cktClamp{d}{b}{2 V}{56 k$\Omega$}{0.1 $\mu$F}\quad\wv{$v_o$ (V)}{-1.3,-25.3}{-29}{7}{4.4}{(0,-1.3)(1,-1.3)(1,-25.3)(2,-25.3)(2,-1.3)(3,-1.3)(3,-25.3)(4,-25.3)}}
+\begin{steps}
+\item \textbf{Time constant.}
+\calc{\tau&=RC=56\times10^3\times0.1\times10^{-6}\\&=5.6\ \text{ms}\\5\tau&=28\ \text{ms}} \mk{1}
+\item \textbf{Half period.} One period is $T=1$ ms, so half a period is 0.5 ms. Compare:
+\[\frac{5\tau}{T/2}=\frac{28}{0.5}=56\] The capacitor hardly discharges. \mk{0.5}
+\item \textbf{Diode ON} when $v_i=+12$ V:
+\calc{v_o&=-2+0.7\\&=-1.3\ \text{V}\\V_C&=12-(-1.3)\\&=13.3\ \text{V}} \mk{0.5}
+\item \textbf{Other half cycle.}
+\calc{v_o&=-12-13.3\\&=-25.3\ \text{V}} \mk{1}
+\end{steps}
+\answer{$5\tau=28$ ms $=56\times(T/2)$. $v_o$ is a square wave between $-1.3$ V and $-25.3$ V.}
+\end{sq}
+%%% q K16
+\begin{sq}{K16}{Design a clamper: $\pm10$ V in, $+2.7$ V and $-17.3$ V out}{Mid Oct 2025}{Mid Oct 2025 Q4a (3)}
+\qtext{Design a clamper, using a silicon diode, to perform the function indicated: the input is a $\pm10$ V square wave and the output goes between $+2.7$ V and $-17.3$ V.}
+\asked{You must work backwards from the output to the direction of the diode and the battery.}
+\begin{steps}
+\item \textbf{Check the swing.} The input swing is 20 V and the output swing is $2.7+17.3=20$ V. So it is a pure shift. \mk{0.5}
+\item \textbf{Direction.} The shift is
+\calc{2.7-10&=-7.3\ \text{V}}
+The wave moves \emph{down}, so the diode points \emph{down}, and the clamped edge is the top, $+2.7$ V. \mk{1}
+\item \textbf{Battery.} While the silicon diode is ON, $v_o=V_B+0.7$:
+\calc{V_B&=2.7-0.7\\&=2\ \text{V}\quad(+\text{ on top})} \mk{1}
+\item \textbf{Capacitor and resistor.} Choose $RC\gg T$. For a 1 kHz input, $C=1\ \mu$F and $R=100$ k$\Omega$ give $RC=100$ ms. \mk{0.5}
+\end{steps}
+\fig{\cktClamp{d}{t}{2 V}{100 k$\Omega$}{1 $\mu$F}}
+\answer{Series $C$; shunt silicon diode pointing down in series with a 2 V battery ($+$ on top); $R$ across the output with $RC\gg T$.}
+\end{sq}
+%%% q K17
+\begin{sq}{K17}{Capacitor feeding a two-level diode network}{Mid Oct 2025}{Mid Oct 2025 Q4b (3)}
+\qtext{Sketch $v_o$ for the network shown (triangular input of $\pm10$ V, silicon diodes, batteries of 5.3 V and 7.3 V, series capacitor $C$).}
+\asked{You must combine a clamper (series $C$) with a two-level clipper.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,2.8) to[C,l=$C$] (2.2,2.8)--(7.2,2.8); \draw (0,0)--(7.2,0); \TermIn{0}{2.8}{$v_i$} \TermIn{7.2}{2.8}{$v_o$} \draw (2.6,2.8) to[D*,l_=Si,*-] (2.6,1.4); \Batt{2.6}{1.4}{0}{5.3 V} \draw (4.4,1.4) to[D*,l=Si,-*] (4.4,2.8); \Battr{4.4}{1.4}{0}{7.3 V} \draw (6.2,2.8) to[R,*-*] (6.2,0);\end{circuitikz}}
+\given{$RC\gg T$, so $C$ changes its voltage only while a diode conducts.}
+\begin{steps}
+\item \textbf{Allowed window.} The output cannot go above $5.3+0.7=6$ V or below $-(7.3+0.7)=-8$ V. The window is 14 V wide, but the input swing is 20 V. So both diodes must conduct in every cycle. \mk{1}
+\item \textbf{First rise.} $v_o=v_i$ up to 6 V. Then the output stays at 6 V while $v_i$ goes on to 10 V. The capacitor charges to
+\calc{V_C&=10-6\\&=4\ \text{V}} \mk{0.5}
+\item \textbf{Falling part.} Now $v_o=v_i-4$. It reaches $-8$ V when $v_i=-4$ V. After that it stays at $-8$ V while $v_i$ goes to $-10$ V. The capacitor changes to
+\calc{V_C&=-10-(-8)\\&=-2\ \text{V}} \mk{0.5}
+\item \textbf{Rising part.} Now $v_o=v_i+2$. It reaches 6 V when $v_i=4$ V, and stays there until the peak. Then steps 3 and 4 repeat. \mk{0.5}
+\item \textbf{Sketch.} \fig{\wv{$v_i$ (V)}{10,-10}{-14}{14}{8.6}{(0,0)(1,10)(3,-10)(5,10)(7,-10)(8,0)}\quad\wv{$v_o$ (V)}{6,-8}{-14}{14}{8.6}{(0,0)(0.6,6)(1,6)(2.4,-8)(3,-8)(4.4,6)(5,6)(6.4,-8)(7,-8)(8,2)}} \mk{0.5}
+\end{steps}
+\answer{A triangular wave with flat tops at $+6$ V and flat bottoms at $-8$ V. In the steady state the capacitor voltage moves between $+4$ V and $-2$ V.}
+\examtip{Many students treat this only as a clipper. The levels $+6$ V and $-8$ V are then right, and the slopes are slightly shifted in time. Write the capacitor voltages to earn full marks.}
+\end{sq}

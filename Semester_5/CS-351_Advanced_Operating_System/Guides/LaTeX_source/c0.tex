@@ -1,0 +1,64 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 5, elective II \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 17 question papers}
+
+\subsubsection*{Start here}
+The name says ``Advanced Operating System'', but the course is about \textbf{distributed systems}: many computers that work together like one. They have no common clock and no common memory, and some of them may fail. The course asks: how do they agree on the order of events, share a resource, find a deadlock, agree in spite of liars, share files and work, and recover after a crash?
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Operating Systems (processes, deadlock, semaphores) and Computer Networks (messages, TCP and UDP).\\
+Leads to & CS-381 Distributed Systems (a stream core course of semester 6 that repeats a large part), cloud computing, databases, blockchain.\\
+Used in & Cloud and data centres, robot teams, banking. Security: Byzantine agreement. GATE: not as a separate topic; mutual exclusion and deadlock of one computer are in Operating Systems.\\
+Course books & \textbf{Singhal and Shivaratri} (the unit list follows this book); Sinha; Tanenbaum. Many old Hamirpur questions follow Coulouris.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series.\\\bottomrule
+\end{tabularx}
+
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions. Boxes marked \textbf{our own example} were written for this book. All numbers and tables were checked with a program. No official splitting of marks is known.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+{\small\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Papers} & \textbf{Number} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+\textbf{NIT Hamirpur, Advanced Operating System}: CSD-412 (Dec 2014, Jan 2015 supplementary, Nov 2019; B.Tech), CS-605 (May 2018; M.Tech), CS-622 (May 2022; M.Tech) & 5 & 3 & 2\\
+NIT Hamirpur, Distributed Systems and Distributed Computing (related course): CS-321 (four papers 2022, 2023), CSE-424(a) (2022), CSE-610 (2018, dual degree), CS-610 (2019 M.Tech; 2022 dual degree) & 8 & 8 & 0\\
+NIT Silchar, Distributed Systems (related course; 2019, 2022) & 4 & 0 & 4\\\midrule
+\textbf{Total} & \textbf{17} & \textbf{11} & \textbf{6}\\\bottomrule
+\end{tabularx}}
+
+All were read by eye. Other NITs have no paper with the name Advanced Operating System in the collection. Papers of SVNIT Surat on Distributed Systems were only looked through and are not counted.
+
+\watch{Three of the five papers are for B.Tech and all are from an old scheme (7th semester). There is no paper of the new CS-351. The old papers never asked Units 4 to 6 (shared memory, load, recovery, checkpoints), but the new syllabus gives them 17 of 41 hours. Expect questions from them.}
+
+\F{topics}
+
+\subsection{What this tells you}
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+In every AOS paper at Hamirpur & ordered multicast, mutual exclusion (Maekawa or Ricart--Agrawala)\\
+In four of five & models and failures, clock synchronisation with numbers, global states, agreement, NFS and DFS\\
+Mainly at Silchar & load balancing, process migration, deadlock detection, fault tolerance\\
+In your syllabus, never in the 17 papers & log structured file systems, stability of load algorithms, checkpoint algorithms by name\\
+In old papers, not in your syllabus & CORBA and XDR, Java serialisation, transactions, replication\\\bottomrule
+\end{tabularx}}
+
+\subsection{Questions that come back}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.3cm}>{\raggedright\arraybackslash}p{5.9cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+NTP in symmetric mode, A sends at 02:31:13.430 & Jan 2015 and May 2022 (almost the same numbers); variant May 2018 & \ref{q:ntp}\\
+Lattice of consistent states & Dec 2014, May 2018 (CSE-610), 2019 (two papers), May 2023 & \ref{q:lat}\\
+Maekawa: better than Ricart--Agrawala? deadlock? & Jan 2015, May 2018, 2019 (two papers), May 2022 & \ref{q:mae}\\
+Consensus, Byzantine generals, interactive consistency & Dec 2014, Jan 2015, May 2018, May 2022 & \ref{q:con}\\
+Distributed algorithm for total order & Dec 2014, May 2018, Nov 2019, May 2023 & \ref{q:isis}\\
+Three computers with Lamport clocks & CS-321 and CSE-424(a), both May 2022 & \ref{q:lam}\\
+Design a system for a bank / a university & May 2018, May 2022 & \ref{q:des}\\
+Snapshot algorithm (Chandy--Lamport) & Jan 2015, May 2018, Nov 2019, May 2022 (two papers) & \ref{q:snap}\\
+\end{longtable}}
+
+\clearpage
+\section{Ranked topics}
+\Must: 4 or 5 of the five AOS papers. \High: seen in at least 3 of the 17 papers. \Medium: fewer, or never seen but in the syllabus.
+
+{\small\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.2cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{AOS (of 5)} & \textbf{All (of 17)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}}

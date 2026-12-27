@@ -1,0 +1,449 @@
+% =====================================================================
+% figs_life.tex : TikZ diagrams for Unit 1 (Life and its diversity)
+% All macro names start with \FigL. Needs head.tex and figs_energy.tex.
+% =====================================================================
+
+% helpers
+\newcommand{\FigLagebar}[4]{\fill[#4] ({#1-#3/2},#2) rectangle ({#1+#3/2},#2+0.45); \draw[gray] ({#1-#3/2},#2) rectangle ({#1+#3/2},#2+0.45);}
+\newcommand{\FigLcell}[4]{\draw[fill=#4] (#1,#2) rectangle ++(3.6,-1.0); \node[align=center] at (#1+1.8,#2-0.5) {#3};}
+
+% ---------- 1. Taxonomic hierarchy (staircase) ----------
+\newcommand{\FigLHierarchy}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \foreach \lvl/\ex/\i/\c in {Kingdom/Plantae/0/10,Phylum (Division)/Angiospermae/1/18,Class/Dicotyledonae/2/26,Order/Sapindales/3/34,Family/Anacardiaceae/4/42,Genus/\textit{Mangifera}/5/50,Species/\textit{indica}/6/60}{
+    \pgfmathsetmacro{\w}{9.0-1.0*\i}
+    \pgfmathsetmacro{\y}{-0.62*\i}
+    \draw[fill=leafc!\c,draw=leafc!60!black] ({-\w/2},\y) rectangle ({\w/2},\y-0.52);
+    \node[font=\scriptsize\sffamily\bfseries,anchor=west] at ({-\w/2+0.1},\y-0.26) {\lvl};
+    \node[anchor=east] at ({\w/2-0.1},\y-0.26) {\ex};
+  }
+  \draw[-{Stealth[length=2.5mm]},very thick,accent] (5.0,0) -- (5.0,-4.3);
+  \node[lbl,right] at (5.1,-0.3) {biggest group,\\fewest shared features};
+  \node[lbl,right] at (5.1,-4.0) {smallest group,\\most shared features};
+  \node[lblc] at (0,-4.75) {example: mango, \textit{Mangifera indica}};
+\end{tikzpicture}}
+
+% ---------- 2. Five-kingdom tree from a common ancestor ----------
+\newcommand{\FigLFiveKingdom}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \node[blk,fill=gray!15] (anc) at (0,0) {Common ancestor\\(first cells)};
+  \node[blk,fill=orange!20] (mon) at (-4.2,1.6) {\textbf{Monera}\\prokaryotic: bacteria,\\cyanobacteria};
+  \node[blk,fill=gray!8] (euk) at (1.0,1.6) {first eukaryotic cells\\(true nucleus)};
+  \node[blk,fill=yellow!25] (pro) at (-1.3,3.3) {\textbf{Protista}\\single-celled eukaryotes:\\\textit{Amoeba}, \textit{Euglena}};
+  \node[blk,fill=brown!20] (fun) at (1.4,4.9) {\textbf{Fungi}\\absorb food, chitin wall:\\mushroom, yeast};
+  \node[blk,fill=leafc!30] (pla) at (-2.0,5.2) {\textbf{Plantae}\\photosynthesis,\\cellulose wall};
+  \node[blk,fill=coldc!20] (ani) at (4.3,4.9) {\textbf{Animalia}\\ingest food,\\no cell wall};
+  \draw[thick] (anc) -- (mon); \draw[thick] (anc) -- (euk);
+  \draw[thick] (euk) -- (pro); \draw[thick] (euk) -- (fun); \draw[thick] (euk) -- (ani);
+  \draw[thick] (pro) -- (pla);
+  \draw[->,thick,gray] (5.8,0) -- (5.8,5.2) node[midway,right,lbl] {time\\(evolution)};
+\end{tikzpicture}}
+
+% ---------- 3. Prokaryotic and eukaryotic cells ----------
+\newcommand{\FigLCells}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  % prokaryote
+  \draw[very thick,fill=orange!15,rounded corners=14pt] (0,0) rectangle (3.2,1.6);
+  \draw[thick,fill=orange!5,rounded corners=12pt] (0.12,0.12) rectangle (3.08,1.48);
+  \draw[thick,blue!60!black] plot[smooth,tension=1] coordinates {(1.0,0.8) (1.3,1.1) (1.7,0.6) (2.0,1.0) (2.2,0.7)};
+  \foreach \p in {(0.6,0.4),(2.6,1.1),(2.5,0.4),(0.7,1.15)} \fill[gray!70] \p circle (0.05);
+  \draw[thick] (3.2,0.8) .. controls (3.7,1.1) and (3.9,0.5) .. (4.4,0.8);
+  \node[font=\small\sffamily\bfseries] at (1.6,2.0) {Prokaryotic cell (bacterium)};
+  \draw[lead] (1.7,0.65) -- (1.9,-0.5) node[below,lbl] {nucleoid: DNA\\with no membrane};
+  \draw[lead] (0.6,0.4) -- (-0.2,-0.5) node[below,lbl] {ribosomes};
+  \draw[lead] (0.05,1.2) -- (-0.6,1.7) node[left,lbl] {cell wall};
+  \draw[lead] (4.0,0.85) -- (4.2,0.0) node[below,lbl] {flagellum};
+  % eukaryote
+  \begin{scope}[xshift=6.6cm]
+  \draw[very thick,fill=coldc!10] (1.8,0.8) ellipse (1.9 and 1.15);
+  \draw[thick,fill=purple!20] (1.6,0.9) circle (0.45);
+  \fill[purple!60] (1.7,1.0) circle (0.12);
+  \draw[thick,fill=red!20] (2.7,0.4) ellipse (0.42 and 0.2);
+  \draw[red!60!black] (2.35,0.4) .. controls (2.5,0.55) and (2.6,0.25) .. (2.75,0.45) .. controls (2.85,0.55) and (2.95,0.3) .. (3.05,0.4);
+  \draw[thick,blue!50] (0.6,0.4) arc (200:330:0.5);
+  \draw[thick,blue!50] (0.6,0.25) arc (200:330:0.5);
+  \foreach \p in {(2.9,1.2),(0.6,1.2),(2.2,1.5)} \fill[gray!70] \p circle (0.05);
+  \node[font=\small\sffamily\bfseries] at (1.8,2.3) {Eukaryotic cell};
+  \draw[lead] (1.6,0.6) -- (1.9,-0.7) node[below,lbl] {nucleus with\\membrane};
+  \draw[lead] (2.8,0.3) -- (4.0,-0.7) node[below,lbl] {mitochondrion};
+  \draw[lead] (0.8,0.3) -- (-0.3,-0.5) node[below,lbl] {endoplasmic\\reticulum};
+  \draw[lead] (3.6,1.0) -- (4.1,1.5) node[above,lbl] {cell membrane};
+  \end{scope}
+\end{tikzpicture}}
+
+% ---------- 4. Plant cell versus animal cell ----------
+\newcommand{\FigLPlantAnimal}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  % plant cell
+  \draw[line width=2.2pt,leafc!60!black,fill=leafc!8] (0,0) rectangle (3.4,2.6);
+  \draw[thick,fill=white] (0.12,0.12) rectangle (3.28,2.48);
+  \draw[thick,fill=coldc!12,rounded corners=8pt] (1.0,0.45) rectangle (2.6,1.9);
+  \draw[thick,fill=purple!20] (0.55,2.0) circle (0.3);
+  \foreach \p in {(0.5,0.6),(2.95,0.6),(2.95,2.0)} \draw[thick,fill=leafc!60] \p ellipse (0.22 and 0.12);
+  \node[font=\small\sffamily\bfseries] at (1.7,2.95) {Plant cell};
+  \draw[lead] (0,1.2) -- (-0.6,1.2) node[left,lbl] {cell wall\\(cellulose)};
+  \draw[lead] (0.13,0.3) -- (-0.6,0.2) node[left,lbl] {cell\\membrane};
+  \draw[lead] (1.8,1.2) -- (1.8,-0.45) node[below,lbl] {large central vacuole};
+  \draw[lead] (2.95,0.6) -- (3.9,0.2) node[right,lbl] {chloroplast};
+  \draw[lead] (0.55,2.1) -- (-0.6,2.4) node[left,lbl] {nucleus};
+  % animal cell
+  \begin{scope}[xshift=8.8cm]
+  \draw[very thick,fill=orange!8] plot[smooth cycle,tension=0.8] coordinates {(0,1.2) (0.6,2.4) (2.0,2.6) (3.2,2.0) (3.3,0.6) (2.0,0) (0.6,0.1)};
+  \draw[thick,fill=purple!20] (1.6,1.3) circle (0.42);
+  \fill[purple!60] (1.7,1.4) circle (0.1);
+  \draw[thick,fill=coldc!20] (2.6,1.8) circle (0.15);
+  \draw[thick,fill=red!20] (0.8,0.6) ellipse (0.35 and 0.17);
+  \fill[black] (2.5,0.7) circle (0.05) (2.6,0.75) circle (0.05);
+  \node[font=\small\sffamily\bfseries] at (1.6,3.0) {Animal cell};
+  \draw[lead] (0.1,1.6) -- (-0.6,1.9) node[left,lbl,align=right] {cell membrane only\\(no cell wall)};
+  \draw[lead] (2.6,1.85) -- (3.6,2.4) node[right,lbl] {small vacuole};
+  \draw[lead] (2.55,0.72) -- (3.6,0.4) node[right,lbl] {centrioles};
+  \draw[lead] (0.8,0.5) -- (0.5,-0.4) node[below,lbl] {mitochondrion};
+  \draw[lead] (1.6,1.1) -- (2.0,-0.4) node[below,lbl] {nucleus};
+  \end{scope}
+\end{tikzpicture}}
+
+% ---------- 5. Regulator versus conformer ----------
+\newcommand{\FigLRegConf}{%
+\begin{tikzpicture}
+\begin{axis}[width=8.2cm,height=5.4cm,xmin=0,xmax=45,ymin=0,ymax=45,
+  xlabel={outside (environment) temperature in °C},ylabel={body temperature in °C},
+  label style={font=\scriptsize\sffamily},tick label style={font=\scriptsize},
+  axis lines=left,legend style={font=\scriptsize\sffamily,at={(0.5,1.03)},anchor=south,draw=none,fill=white}]
+  \addplot[very thick,hotc,domain=0:45] {37};
+  \addplot[very thick,coldc,dashed,domain=0:45] {x};
+  \legend{regulator (human: about 37\,°C),conformer (fish: follows water)}
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- 6. Exponential (J) and logistic (S) growth ----------
+\newcommand{\FigLGrowth}{%
+\begin{tikzpicture}
+\begin{axis}[width=8.6cm,height=5.8cm,xmin=0,xmax=60,ymin=0,ymax=1500,
+  xlabel={time $t$ (years)},ylabel={population size $N$},
+  label style={font=\scriptsize\sffamily},tick label style={font=\scriptsize},
+  axis lines=left,ytick={0,500,1000},
+  legend style={font=\scriptsize\sffamily,at={(0.5,1.03)},anchor=south,draw=none,fill=white}]
+  \addplot[very thick,hotc,domain=0:27.5,samples=80] {100*exp(0.1*x)};
+  \addplot[very thick,coldc,domain=0:60,samples=100] {1000/(1+9*exp(-0.1*x))};
+  \addplot[dashed,gray,domain=0:60] {1000};
+  \node[font=\scriptsize\sffamily,anchor=south east] at (axis cs:59,1000) {carrying capacity $K = 1000$};
+  \node[font=\scriptsize\sffamily\bfseries,hotc,anchor=west] at (axis cs:28,1450) {J-shaped};
+  \node[font=\scriptsize\sffamily\bfseries,coldc,anchor=north west] at (axis cs:37,860) {S-shaped};
+  \legend{exponential: $\frac{dN}{dt} = rN$, logistic: $\frac{dN}{dt} = rN\frac{K-N}{K}$}
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- 7. Age pyramids ----------
+\newcommand{\FigLAgePyramids}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  % expanding
+  \FigLagebar{0}{0}{3.0}{coldc!50}\FigLagebar{0}{0.45}{2.2}{leafc!50}\FigLagebar{0}{0.9}{1.4}{leafc!50}\FigLagebar{0}{1.35}{0.7}{orange!50}
+  \node[font=\scriptsize\sffamily\bfseries,below] at (0,-0.05) {Expanding};
+  \node[lblc,below] at (0,-0.4) {many young:\\population grows};
+  % stable
+  \FigLagebar{4.2}{0}{2.0}{coldc!50}\FigLagebar{4.2}{0.45}{2.0}{leafc!50}\FigLagebar{4.2}{0.9}{1.8}{leafc!50}\FigLagebar{4.2}{1.35}{1.1}{orange!50}
+  \node[font=\scriptsize\sffamily\bfseries,below] at (4.2,-0.05) {Stable (bell)};
+  \node[lblc,below] at (4.2,-0.4) {young about equal\\to adults: steady};
+  % declining
+  \FigLagebar{8.4}{0}{1.2}{coldc!50}\FigLagebar{8.4}{0.45}{2.0}{leafc!50}\FigLagebar{8.4}{0.9}{2.2}{leafc!50}\FigLagebar{8.4}{1.35}{1.6}{orange!50}
+  \node[font=\scriptsize\sffamily\bfseries,below] at (8.4,-0.05) {Declining (urn)};
+  \node[lblc,below] at (8.4,-0.4) {few young:\\population shrinks};
+  % key
+  \node[lbl,anchor=west] at (10.0,1.6) {\textcolor{orange!80!black}{\rule{6pt}{6pt}} post-reproductive (old)};
+  \node[lbl,anchor=west] at (10.0,1.1) {\textcolor{leafc}{\rule{6pt}{6pt}} reproductive (adults)};
+  \node[lbl,anchor=west] at (10.0,0.6) {\textcolor{coldc!80}{\rule{6pt}{6pt}} pre-reproductive (young)};
+\end{tikzpicture}}
+
+% ---------- 8. Interaction sign chart ----------
+\newcommand{\FigLInteractions}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \node[font=\scriptsize\sffamily\bfseries] at (5.7,0.75) {effect on species B};
+  \node[font=\scriptsize\sffamily\bfseries] at (2.1,0.3) {$+$ (gains)};
+  \node[font=\scriptsize\sffamily\bfseries] at (5.7,0.3) {$0$ (no effect)};
+  \node[font=\scriptsize\sffamily\bfseries] at (9.3,0.3) {$-$ (harmed)};
+  \node[font=\scriptsize\sffamily\bfseries,rotate=90] at (-1.0,-1.5) {effect on species A};
+  \node[font=\scriptsize\sffamily\bfseries,anchor=east] at (0.25,-0.5) {$+$};
+  \node[font=\scriptsize\sffamily\bfseries,anchor=east] at (0.25,-1.5) {$0$};
+  \node[font=\scriptsize\sffamily\bfseries,anchor=east] at (0.25,-2.5) {$-$};
+  \FigLcell{0.3}{0}{\textbf{Mutualism} ($+,+$)\\lichen, bee--flower}{leafc!35}
+  \FigLcell{3.9}{0}{\textbf{Commensalism} ($+,0$)\\orchid on mango}{leafc!15}
+  \FigLcell{7.5}{0}{\textbf{Predation}, \textbf{parasitism}\\($+,-$): tiger--deer}{orange!25}
+  \FigLcell{0.3}{-1}{(commensalism,\\seen from B)}{gray!5}
+  \FigLcell{3.9}{-1}{neutral ($0,0$)\\(no real link)}{gray!5}
+  \FigLcell{7.5}{-1}{\textbf{Amensalism} ($0,-$)\\\textit{Penicillium}--bacteria}{gray!20}
+  \FigLcell{0.3}{-2}{(predation,\\seen from B)}{gray!5}
+  \FigLcell{3.9}{-2}{(amensalism,\\seen from B)}{gray!5}
+  \FigLcell{7.5}{-2}{\textbf{Competition} ($-,-$)\\goats--tortoise}{hotc!30}
+\end{tikzpicture}}
+
+% ---------- 9. Pond ecosystem: energy flow with heat losses ----------
+\newcommand{\FigLPond}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth,node distance=5mm and 14mm]
+  \node[circle,fill=sunc,minimum size=11mm,font=\scriptsize\sffamily\bfseries] (sun) {Sun};
+  \node[blk,fill=leafc!30,right=of sun] (p) {Producers\\phytoplankton,\\water plants};
+  \node[blk,fill=yellow!25,right=of p] (h) {Herbivores\\zooplankton,\\small fish};
+  \node[blk,fill=orange!25,right=of h] (c) {Carnivores\\big fish,\\kingfisher};
+  \node[blk,fill=brown!25,below=14mm of h,xshift=6mm] (d) {Decomposers\\bacteria, fungi\\(on the pond bed)};
+  \node[blk,fill=skyc,below=14mm of p,xshift=-12mm] (ab) {Abiotic part: water, \ce{CO2},\\\ce{O2}, minerals, sunlight, soil};
+  \draw[flow,orange!80!black] (sun) -- node[above,lbl]{light} (p);
+  \draw[flow] (p) -- (h); \draw[flow] (h) -- (c);
+  \draw[flow,brown!60!black] (p.south east) -- (d);
+  \draw[flow,brown!60!black] (h) -- (d);
+  \draw[flow,brown!60!black] (c.south) |- (d.east);
+  \draw[flow,leafc!50!black] (d) -- node[below,lblc]{minerals\\recycled} (ab);
+  \draw[flow,leafc!50!black] (ab.north -| p) -- (p);
+  \foreach \n in {p,h,c} \draw[->,thick,hotc,wavy] (\n.north) -- ++(0,0.75);
+  \node[lbl,hotc,above=8mm of h] {heat lost in respiration at every level (energy flows one way, it is not recycled)};
+\end{tikzpicture}}
+
+% ---------- 10. Energy pyramid with 10% law ----------
+\newcommand{\FigLEnergyPyramid}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \foreach \i/\name/\val/\col in {0/Producers (grass)/10\,000 J/leafc!45,1/Herbivores (deer)/1\,000 J/yellow!40,2/Carnivores (wolf)/100 J/orange!40,3/Top carnivores (tiger)/10 J/hotc!40}{
+    \pgfmathsetmacro{\w}{8-1.9*\i}
+    \draw[fill=\col] ({-\w/2},0.8*\i) rectangle ({\w/2},0.8*\i+0.8);
+    \node[font=\scriptsize\sffamily\bfseries] at (0,0.8*\i+0.4) {\val};
+    \node[lbl,anchor=west] at ({\w/2+0.15},0.8*\i+0.4) {\name};
+  }
+  \draw[-{Stealth},thick,accent] (-4.6,0.4) -- (-4.6,2.9) node[midway,left,lbl] {only about 10\,\%\\passes up\\each step};
+  \node[lblc] at (0,-0.35) {about 90\,\% of the energy at each level is used for life or lost as heat};
+\end{tikzpicture}}
+
+% ---------- 11. Three levels of biodiversity ----------
+\newcommand{\FigLBioLevels}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \draw[thick,fill=leafc!12,rounded corners=10pt] (0,0) rectangle (11,3.4);
+  \node[font=\scriptsize\sffamily\bfseries,anchor=north west] at (0.2,3.3) {Ecosystem diversity: many habitats (desert, mangrove, coral reef)};
+  \draw[thick,fill=coldc!12,rounded corners=8pt] (0.4,0.3) rectangle (10.6,2.6);
+  \node[font=\scriptsize\sffamily\bfseries,anchor=north west] at (0.6,2.5) {Species diversity: many species in one area (Western Ghats)};
+  \draw[thick,fill=sunc!25,rounded corners=6pt] (0.8,0.55) rectangle (10.2,1.8);
+  \node[font=\scriptsize\sffamily\bfseries,anchor=north west] at (1.0,1.75) {Genetic diversity: variety of genes inside one species};
+  \node[lbl,anchor=north west] at (1.0,1.3) {over 50\,000 strains of rice and about 1\,000 varieties of mango in India};
+\end{tikzpicture}}
+
+% ---------- 12. Conservation tree ----------
+\newcommand{\FigLConservation}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth,level distance=13mm,
+  every node/.style={blk},
+  level 1/.style={sibling distance=78mm},
+  level 2/.style={sibling distance=19.5mm}]
+  \node[fill=accentlight,font=\scriptsize\sffamily\bfseries] {Biodiversity conservation}
+    child {node[fill=leafc!30] {\textbf{In-situ} (on site):\\in the natural home}
+      child {node[fill=leafc!12] {National\\parks}}
+      child {node[fill=leafc!12] {Wildlife\\sanctuaries}}
+      child {node[fill=leafc!12] {Biosphere\\reserves}}
+      child {node[fill=leafc!12] {Sacred\\groves}}}
+    child {node[fill=coldc!25] {\textbf{Ex-situ} (off site):\\outside the natural home}
+      child {node[fill=coldc!10] {Zoos,\\botanical\\gardens}}
+      child {node[fill=coldc!10] {Seed and\\gene banks}}
+      child {node[fill=coldc!10] {Cryo-\\preservation\\($-196$\,°C)}}
+      child {node[fill=coldc!10] {Tissue\\culture}}};
+\end{tikzpicture}}
+
+% ---------- 13. Biosphere reserve zones ----------
+\newcommand{\FigLBiosphere}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \fill[sunc!25] (0,0) ellipse (4.0 and 2.3);
+  \fill[leafc!30] (0,0) ellipse (2.7 and 1.55);
+  \fill[leafc!70] (0,0) ellipse (1.3 and 0.75);
+  \draw[thick] (0,0) ellipse (4.0 and 2.3) (0,0) ellipse (2.7 and 1.55) (0,0) ellipse (1.3 and 0.75);
+  \node[font=\scriptsize\sffamily\bfseries,white,align=center] at (0,0) {Core zone};
+  \node[font=\scriptsize\sffamily\bfseries,align=center] at (0,1.1) {Buffer zone};
+  \node[font=\scriptsize\sffamily\bfseries,align=center] at (0,1.9) {Transition zone};
+  \draw[lead] (1.0,-0.3) -- (4.6,-0.3) node[right,lbl] {core: legally protected,\\no human activity};
+  \draw[lead] (2.2,-0.8) -- (4.6,-1.1) node[right,lbl] {buffer: research, education,\\limited tourism};
+  \draw[lead] (3.3,-1.4) -- (4.6,-1.9) node[right,lbl] {transition: people live, farm,\\work with conservation};
+\end{tikzpicture}}
+
+% ---------- 14. Chloroplast: light and dark reactions ----------
+\newcommand{\FigLChloroplast}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \draw[very thick,leafc!50!black,fill=leafc!12] (0,0) ellipse (5.6 and 2.6);
+  \draw[thick,leafc!50!black] (0,0) ellipse (5.42 and 2.42);
+  \foreach \x in {-3.6,-2.4} {\foreach \k in {0,...,4} \draw[fill=leafc!70,draw=leafc!40!black] (\x-0.4,-1.0+0.22*\k) rectangle (\x+0.4,-1.0+0.22*\k+0.18);}
+  \draw[leafc!40!black,thick] (-3.2,-0.5) -- (-2.8,-0.5);
+  \node[blk,fill=white,text width=27mm] (lr) at (-2.8,0.95) {\textbf{Light reaction}\\(thylakoids of grana)};
+  \node[blk,fill=white,text width=30mm] (dr) at (2.7,0.1) {\textbf{Dark reaction}\\Calvin cycle (stroma):\\\ce{CO2} $\to$ glucose};
+  \draw[flow] (lr.east) to[bend left=14] node[above=1pt,lblc] {ATP, NADPH} (dr.north west);
+  \draw[flow] (dr.south west) to[bend left=14] node[below,lblc] {ADP, \ce{NADP+}} (-1.9,-0.75);
+  \draw[flow,orange!80!black,wavy] (-6.6,2.0) -- (-4.35,1.3) node[pos=0,left,lbl] {sunlight};
+  \draw[flow,coldc] (-6.6,0.3) -- (-4.1,-0.2) node[pos=0,left,lbl] {\ce{H2O}};
+  \draw[flow,leafc!50!black] (-4.05,-0.8) -- (-6.5,-1.7) node[left,lbl] {\ce{O2} released};
+  \draw[flow,gray!80!black] (6.6,1.2) -- (4.4,0.5) node[pos=0,right,lbl] {\ce{CO2} in};
+  \draw[flow,brown!70!black] (4.4,-0.4) -- (6.6,-1.2) node[right,lbl] {glucose};
+  \draw[lead] (-3.0,-1.0) -- (-3.2,-2.9) node[below,lblc] {granum: stack of thylakoids\\(chlorophyll is here)};
+  \draw[lead] (0.6,-1.7) -- (1.6,-2.9) node[below,lbl] {stroma (fluid)};
+  \draw[lead] (4.3,1.6) -- (5.0,2.6) node[above,lbl] {double membrane};
+\end{tikzpicture}}
+
+% ---------- 15. C4 pathway (Hatch--Slack) ----------
+\newcommand{\FigLCFour}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \draw[thick,fill=leafc!12,rounded corners=6pt] (0,0) rectangle (7.0,3.9);
+  \draw[thick,fill=leafc!35,rounded corners=6pt] (7.8,0) rectangle (14.2,3.9);
+  \node[font=\scriptsize\sffamily\bfseries] at (3.5,3.6) {Mesophyll cell};
+  \node[font=\scriptsize\sffamily\bfseries] at (11.0,3.6) {Bundle-sheath cell (Kranz anatomy)};
+  \node[blk,fill=white] (pep) at (1.2,2.5) {PEP (3C)};
+  \node[blk,fill=white] (oaa) at (1.2,0.8) {OAA (4C)\\first product};
+  \node[blk,fill=white] (mal) at (5.6,0.8) {malate (4C)};
+  \node[blk,fill=white] (mal2) at (9.0,0.8) {malate (4C)};
+  \node[blk,fill=white] (pyr2) at (9.0,2.5) {pyruvate (3C)};
+  \node[blk,fill=yellow!30,text width=20mm] (cal) at (12.7,1.2) {Calvin cycle\\(RuBisCO)\\$\to$ sugar};
+  \draw[flow] (-1.6,1.65) node[left,lbl] {\ce{CO2} from air} -- (1.15,1.65);
+  \draw[flow] (pep) -- node[right,lbl] {enzyme: PEP carboxylase} (oaa);
+  \draw[flow] (oaa) -- (mal);
+  \draw[flow] (mal) -- (mal2);
+  \draw[flow,red!70!black] (mal2.east) -- node[above,lbl] {\ce{CO2} freed} (cal.west |- mal2.east);
+  \draw[flow] (mal2) -- (pyr2);
+  \draw[flow] (pyr2) -- node[above,lbl,pos=0.6] {goes back (uses ATP)} (pep);
+  \node[lblc,below] at (6.3,-0.15) {\ce{CO2} is pumped into the bundle sheath, so RuBisCO sees much \ce{CO2}: almost no photorespiration};
+\end{tikzpicture}}
+
+% ---------- 16. Respiration flowchart ----------
+\newcommand{\FigLRespiration}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=8mm and 8mm]
+  \node[blk,fill=sunc!30] (g) {Glucose \ce{C6H12O6}};
+  \node[blk,fill=gray!10,below=of g] (gl) {Glycolysis (in cytoplasm)\\no oxygen needed, gain: 2 ATP};
+  \node[blk,fill=gray!10,below=of gl] (py) {2 pyruvate (3-carbon)};
+  \node[blk,fill=coldc!20,below left=10mm and 4mm of py,text width=40mm] (aer) {\textbf{Oxygen present: aerobic}\\in mitochondria: Krebs cycle\\+ electron transport chain};
+  \node[blk,fill=coldc!10,below=of aer,text width=40mm] (aero) {6 \ce{CO2} + 6 \ce{H2O}\\about 38 ATP per glucose (textbook)};
+  \node[blk,fill=orange!20,below right=10mm and 4mm of py,text width=40mm] (an) {\textbf{No oxygen: anaerobic}\\stays in cytoplasm (fermentation)};
+  \node[blk,fill=orange!10,below=of an,text width=40mm] (ano) {yeast: 2 ethanol + 2 \ce{CO2}\\muscle: 2 lactic acid\\only 2 ATP per glucose};
+  \draw[flow] (g) -- (gl); \draw[flow] (gl) -- (py);
+  \draw[flow] (py) -- (aer); \draw[flow] (py) -- (an);
+  \draw[flow] (aer) -- (aero); \draw[flow] (an) -- (ano);
+\end{tikzpicture}}
+
+% ---------- 17. Double circulation ----------
+\newcommand{\FigLDoubleCirc}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \node[blk,fill=gray!10,minimum width=42mm] (lungs) at (0,3.2) {Lungs: blood picks up \ce{O2}, gives \ce{CO2}};
+  \node[blk,fill=coldc!30,minimum width=18mm,minimum height=12mm] (R) at (-1.2,0.8) {Right side\\of heart};
+  \node[blk,fill=hotc!30,minimum width=18mm,minimum height=12mm] (L) at (1.2,0.8) {Left side\\of heart};
+  \node[blk,fill=gray!10,minimum width=42mm] (body) at (0,-1.6) {Body organs: cells take \ce{O2}, give \ce{CO2}};
+  \draw[flow,coldc,line width=1.6pt] (R.north) -- ++(0,0.6) -| ([xshift=-12mm]lungs.south);
+  \draw[flow,hotc,line width=1.6pt] ([xshift=12mm]lungs.south) |- ([yshift=6mm]L.north) -- (L.north);
+  \draw[flow,hotc,line width=1.6pt] (L.south) -- ++(0,-0.5) -| ([xshift=12mm]body.north);
+  \draw[flow,coldc,line width=1.6pt] ([xshift=-12mm]body.north) |- ([yshift=-5mm]R.south) -- (R.south);
+  \node[lbl,anchor=east] at (-2.0,2.2) {pulmonary circulation\\(heart $\to$ lungs $\to$ heart)};
+  \node[lbl,anchor=east] at (-2.0,-0.6) {systemic circulation\\(heart $\to$ body $\to$ heart)};
+  \node[lbl,anchor=west] at (2.6,1.6) {\textcolor{hotc}{red}: oxygen-rich blood};
+  \node[lbl,anchor=west] at (2.6,1.1) {\textcolor{coldc}{blue}: oxygen-poor blood};
+  \node[lbl,anchor=west] at (2.6,0.4) {blood passes the heart\\twice per round: \textbf{double}};
+\end{tikzpicture}}
+
+% ---------- 18. Xylem and phloem ----------
+\newcommand{\FigLXylemPhloem}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \fill[groundc!30] (-3,-0.6) rectangle (3,0);
+  \draw[thick] (-3,0) -- (3,0);
+  \draw[line width=3pt,leafc!50!black] (0,-0.1) -- (0,3.2);
+  \draw[thick,leafc!50!black] (0,-0.1) -- (-0.8,-0.5) (0,-0.1) -- (0.7,-0.55) (0,-0.1) -- (0.1,-0.6);
+  \fill[leafc!70] (0,2.4) .. controls (0.8,2.9) and (1.5,2.7) .. (1.8,2.4) .. controls (1.3,2.1) and (0.6,2.1) .. (0,2.4);
+  \fill[leafc!70] (0,3.0) .. controls (-0.8,3.5) and (-1.5,3.3) .. (-1.8,3.0) .. controls (-1.3,2.7) and (-0.6,2.7) .. (0,3.0);
+  \draw[flow,coldc,line width=1.3pt] (-0.3,-0.4) -- (-0.3,2.6);
+  \draw[flow,brown!70!black,line width=1.3pt] (0.3,2.4) -- (0.3,0.1);
+  \draw[flow,brown!70!black,line width=1.3pt] (0.3,2.6) -- (0.3,3.3);
+  \draw[->,thick,coldc,wavy] (-1.4,3.1) -- (-2.2,3.8) node[above,lbl] {water vapour out\\(transpiration pull)};
+  \node[lbl,anchor=east,coldc!70!black] at (-0.5,1.2) {\textbf{xylem}: water and minerals\\go up from the roots (one way)};
+  \node[lbl,anchor=west,brown!70!black] at (0.5,1.2) {\textbf{phloem}: food (sucrose)\\goes from leaves to all\\parts, up and down};
+  \node[lbl,below] at (0,-0.6) {roots absorb water and minerals};
+\end{tikzpicture}}
+
+% ---------- 19. Human nutrition steps ----------
+\newcommand{\FigLDigestion}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=4mm]
+  \node[blk,fill=orange!15,text width=19mm] (a) {\textbf{1. Ingestion}\\taking food in\\(mouth)};
+  \node[blk,fill=orange!15,text width=19mm,right=of a] (b) {\textbf{2. Digestion}\\enzymes break\\big molecules};
+  \node[blk,fill=orange!15,text width=19mm,right=of b] (c) {\textbf{3. Absorption}\\into blood\\(small intestine)};
+  \node[blk,fill=orange!15,text width=19mm,right=of c] (d) {\textbf{4. Assimilation}\\cells use it for\\energy, growth};
+  \node[blk,fill=orange!15,text width=19mm,right=of d] (e) {\textbf{5. Egestion}\\undigested waste\\removed};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d); \draw[flow] (d)--(e);
+\end{tikzpicture}}
+
+% ---------- 20. Plant breeding flowchart ----------
+\newcommand{\FigLBreeding}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=4mm]
+  \node[blk,fill=leafc!20,text width=22mm] (a) {1. Collect\\variability\\(germplasm)};
+  \node[blk,fill=leafc!20,text width=22mm,right=of a] (b) {2. Evaluate and\\select parents};
+  \node[blk,fill=leafc!20,text width=22mm,right=of b] (c) {3. Cross-\\hybridise the\\chosen parents};
+  \node[blk,fill=leafc!20,text width=22mm,below=8mm of c] (d) {4. Select superior\\offspring\\(recombinants)};
+  \node[blk,fill=leafc!20,text width=22mm,left=of d] (e) {5. Test in farm\\fields for about\\3 seasons};
+  \node[blk,fill=sunc!35,text width=22mm,left=of e] (f) {6. Release and\\sell the new\\variety};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d); \draw[flow] (d)--(e); \draw[flow] (e)--(f);
+\end{tikzpicture}}
+
+% ---------- 21. Green Revolution: inputs, results, side effects ----------
+\newcommand{\FigLGreenRev}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=3mm]
+  \node[blk,fill=leafc!20,text width=30mm] (i1) {High-yielding seeds\\(semi-dwarf wheat, rice)};
+  \node[blk,fill=leafc!20,text width=30mm,below=of i1] (i2) {Irrigation (canals,\\tube wells)};
+  \node[blk,fill=leafc!20,text width=30mm,below=of i2] (i3) {Chemical fertilisers\\and pesticides};
+  \node[blk,fill=leafc!20,text width=30mm,below=of i3] (i4) {Machines (tractors,\\threshers), credit};
+  \node[blk,fill=sunc!40,text width=26mm,right=26mm of $(i2)!0.5!(i3)$] (gr) {\textbf{Green Revolution}\\1960s, Punjab,\\Haryana, western UP};
+  \node[blk,fill=coldc!20,text width=34mm,right=14mm of gr,yshift=11mm] (r) {\textbf{Results}: wheat output\\rose sharply; India became\\self-sufficient in grain};
+  \node[blk,fill=hotc!20,text width=34mm,right=14mm of gr,yshift=-11mm] (s) {\textbf{Side effects}: soil damage,\\falling groundwater, pesticide\\residues, lost local seeds};
+  \foreach \n in {i1,i2,i3,i4} \draw[flow] (\n.east) -- (gr.west);
+  \draw[flow] (gr.east) -- (r.west); \draw[flow] (gr.east) -- (s.west);
+\end{tikzpicture}}
+
+% ---------- 22. Microbes in human welfare mind map ----------
+\newcommand{\FigLMicrobes}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \node[circle,draw,very thick,fill=accentlight,align=center,minimum size=20mm,font=\scriptsize\sffamily\bfseries] (m) at (0,0) {Microbes in\\human welfare};
+  \foreach \ang/\title/\txt/\col in {
+     90/Household/{curd: \textit{Lactobacillus}\\bread, idli: yeast}/orange!20,
+     30/Medicine/{penicillin: \textit{Penicillium}\\streptokinase, statins, insulin}/hotc!20,
+    -30/Industry/{ethanol, citric acid,\\vinegar, enzymes}/gray!15,
+    -90/Agriculture/{biofertilisers: \textit{Rhizobium}\\biocontrol: Bt, \textit{Trichoderma}}/leafc!25,
+   -150/Sewage treatment/{aerobic flocs lower BOD;\\sludge digested anaerobically}/coldc!20,
+    150/Energy and cleanup/{biogas: methanogens;\\oil-eating bacteria}/sunc!30}{
+    \node[blk,fill=\col,text width=31mm] (n\ang) at (\ang:3.6) {\textbf{\title}\\\txt};
+    \draw[thick,gray] (m) -- (n\ang);
+  }
+\end{tikzpicture}}
+
+% ---------- 23. Sewage treatment (microbes) ----------
+\newcommand{\FigLSewage}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=4mm and 6mm]
+  \node[blk,fill=brown!20,text width=17mm] (a) {Raw sewage\\(high BOD)};
+  \node[blk,fill=gray!15,text width=22mm,right=of a] (b) {\textbf{Primary}\\screens, grit removal,\\settling (physical)};
+  \node[blk,fill=coldc!20,text width=24mm,right=of b] (c) {\textbf{Secondary}\\aeration tank: aerobic\\bacteria form flocs\\and eat organic matter};
+  \node[blk,fill=gray!15,text width=20mm,right=of c] (d) {Settling tank:\\activated sludge\\settles};
+  \node[blk,fill=coldc!10,text width=18mm,right=of d] (e) {Clean effluent\\(low BOD) to\\river};
+  \node[blk,fill=sunc!30,text width=30mm,below=12mm of d] (f) {Anaerobic sludge digester:\\bacteria make biogas\\(methane, \ce{H2S}, \ce{CO2})};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d); \draw[flow] (d)--(e);
+  \draw[flow] (d)--(f);
+  \draw[flow,dashed] (d.south west) to[bend left=25] node[below,lbl] {part of sludge sent back as inoculum} (c.south);
+\end{tikzpicture}}
+
+% ---------- 24. Divergent and convergent evolution ----------
+\newcommand{\FigLDivConv}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \node[blk,fill=gray!10] (an) at (0,0) {one ancestor's\\forelimb (same bones)};
+  \node[blk,fill=coldc!15] (h1) at (-3.5,1.7) {human arm:\\grasp};
+  \node[blk,fill=coldc!15] (h2) at (-1.2,1.7) {whale flipper:\\swim};
+  \node[blk,fill=coldc!15] (h3) at (1.1,1.7) {bat wing:\\fly};
+  \node[blk,fill=coldc!15] (h4) at (3.2,1.7) {cheetah leg:\\run};
+  \foreach \n in {h1,h2,h3,h4} \draw[thick] (an.north) -- (\n.south);
+  \node[lblc] at (0,-0.85) {\textbf{Homologous organs}: same structure, different jobs\\$\Rightarrow$ divergent evolution};
+  \begin{scope}[xshift=8.4cm]
+  \node[blk,fill=orange!15] (b) at (-1.2,0) {butterfly\\ancestor};
+  \node[blk,fill=orange!15] (bd) at (1.2,0) {bird\\ancestor};
+  \node[blk,fill=sunc!30] (w) at (0,1.7) {wings for flying};
+  \draw[thick] (b.north) -- (w.south); \draw[thick] (bd.north) -- (w.south);
+  \node[lblc] at (0,-0.85) {\textbf{Analogous organs}: different structure, same job\\$\Rightarrow$ convergent evolution};
+  \end{scope}
+\end{tikzpicture}}
+
+% ---------- 25. Immunity tree ----------
+\newcommand{\FigLImmunity}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,level distance=15mm,every node/.style={blk},
+  level 1/.style={sibling distance=72mm},level 2/.style={sibling distance=40mm}]
+  \node[fill=accentlight,font=\scriptsize\sffamily\bfseries] {Immunity}
+    child {node[fill=leafc!25] {\textbf{Innate} (from birth, non-specific):\\skin, mucus, stomach acid,\\white blood cells, fever}}
+    child {node[fill=coldc!20] {\textbf{Acquired} (after exposure,\\specific, has memory)}
+      child {node[fill=coldc!10] {\textbf{Active}: body makes\\antibodies (infection,\\vaccine)}}
+      child {node[fill=coldc!10] {\textbf{Passive}: ready-made\\antibodies (colostrum,\\anti-tetanus serum)}}};
+\end{tikzpicture}}

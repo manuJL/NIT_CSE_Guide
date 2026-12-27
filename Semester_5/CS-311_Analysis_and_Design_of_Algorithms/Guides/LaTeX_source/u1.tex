@@ -1,0 +1,186 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Measuring algorithms}
+\subsection{What an algorithm is, and the design paradigms}
+\idea{An algorithm is a finite list of clear steps that turns an input into the correct output. A good one is correct \emph{and} uses little time and memory.}
+\life{A recipe. Two cooks may make the same dish, but one recipe needs 20 minutes and the other needs two hours.}
+
+An algorithm must have an input, an output, clear steps, a guaranteed end (\emph{finiteness}), and steps that can really be carried out (\emph{effectiveness}). This course teaches five ways to design one. Each way is called a \textbf{paradigm}.
+
+{\small\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{Paradigm} & \textbf{How it thinks} & \textbf{Examples in this course}\\\midrule
+Divide and conquer & cut the problem into smaller copies, solve them, join the answers & merge sort, quick sort, max--min\\
+Greedy & take the best-looking choice now and never change it & Prim, Kruskal, Huffman, Dijkstra\\
+Dynamic programming & solve every small problem once and store the answer in a table & matrix chain, LCS, 0/1 knapsack\\
+Backtracking & build the answer piece by piece and go back when it fails & 8 queens, sum of subsets\\
+Branch and bound & like backtracking, but use an estimate to leave out bad branches & travelling salesman, 0/1 knapsack\\\bottomrule
+\end{tabularx}}
+
+\subsection{Running time: best, average and worst case}
+We do not measure seconds, because seconds depend on the computer. We count the basic steps as a function of the input size $n$.
+
+\begin{wex}{linear search in a list of $n$ items}
+We compare the key with each item until we find it.
+
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Case} & \textbf{When} & \textbf{Comparisons}\\\midrule
+Best & the key is the first item & 1\\
+Worst & the key is the last item, or it is absent & $n$\\
+Average & every position is equally likely & $\frac{1+2+\dots+n}{n}=\frac{n+1}{2}$\\\bottomrule
+\end{tabular}
+\end{wex}
+
+With $D_n$ for the set of all inputs of size $n$, and $t(I)$ for the steps on input $I$, the formal definitions are:
+\keyf{W(n)=\max_{I\in D_n} t(I)\qquad\qquad A(n)=\sum_{I\in D_n} \Pr(I)\,t(I)}
+Here $\Pr(I)$ is the probability that input $I$ occurs. We usually report the worst case, because it is a promise: the program is never slower than this.
+\howasked{``What is time complexity? Why should we care? Explain best case, average case and worst case'' (NIT Hamirpur, CS-311, Nov 2023, Q1, 10 marks). ``Give formal definition of worst case and average case efficiencies'' (CSD-312, Dec 2014, Q1).}
+
+\textbf{Counting loops.} Multiply the sizes of nested loops. Add loops that follow each other. A loop that halves its variable runs about $\log_2 n$ times.
+
+\begin{wex}[code: NIT Trichy, Test 1, 2023]{a halving loop}
+\begin{tabular}{@{}l@{}}\cc{for (i = n; i > 0; i /= 2) for (j = 0; j < i; j++) printf("*");}\end{tabular}
+
+The inner loop runs $i$ times, and $i$ takes the values $n,\ n/2,\ n/4,\dots,1$.
+\[n+\frac n2+\frac n4+\dots+1<2n\]
+So the time is $\Theta(n)$. NIT Delhi asked the same loop in its End-sem 2023.
+\end{wex}
+
+\subsection{Asymptotic notations}
+\idea{For large inputs only the fastest-growing term matters, and constant factors do not. $O$ is a ceiling, $\Omega$ is a floor, and $\Theta$ is both.}
+
+\begin{minipage}[c]{0.45\linewidth}\centering
+\begin{tikzpicture}[scale=.92]
+\draw[->] (0,0)--(5.4,0) node[right,font=\small]{$n$};\draw[->] (0,0)--(0,3.7);
+\draw[thick,trapred,domain=0:4.9,samples=30] plot(\x,{0.30+0.125*\x*\x+.05*\x}) node[right,font=\small]{$c_2g(n)$};
+\draw[thick,cbblue,domain=0:4.9,samples=60] plot(\x,{0.55+0.085*\x*\x+.05*\x+.35*sin(200*\x)*exp(-.8*\x)}) node[right,font=\small]{$f(n)$};
+\draw[thick,ansgreen,domain=0:4.9,samples=30] plot(\x,{0.055*\x*\x}) node[right,font=\small]{$c_1g(n)$};
+\draw[dashed,gray] (2.6,0)--(2.6,3.2);\node[font=\small,below] at (2.6,0){$n_0$};
+\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[c]{0.53\linewidth}{\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+$f=O(g)$ & $f(n)\le c\,g(n)$ for all $n\ge n_0$\\
+$f=\Omega(g)$ & $f(n)\ge c\,g(n)$ for all $n\ge n_0$\\
+$f=\Theta(g)$ & $c_1g(n)\le f(n)\le c_2g(n)$ for all $n\ge n_0$\\
+$f=o(g)$ & $f(n)/g(n)\to0$: strictly slower growth\\
+$f=\omega(g)$ & $f(n)/g(n)\to\infty$: strictly faster growth\\\bottomrule
+\end{tabularx}}
+{\small $c,c_1,c_2$ are positive constants and $n_0$ is the point after which the rule holds.}\end{minipage}
+
+\medskip
+\textbf{A quick test.} Find $L=\lim_{n\to\infty} f(n)/g(n)$. If $L=0$ then $f=o(g)$. If $L$ is a positive number then $f=\Theta(g)$. If $L=\infty$ then $f=\omega(g)$.
+\keyf{1<\log n<\sqrt n<n<n\log n<n^2<n^3<2^n<n!<n^n}
+
+\traps{Saying ``$O$ means worst case'' & $O$ is an upper bound on a function. You can give a bound for the best, average or worst case.\\
+Writing $2^{2n}=O(2^n)$ & $2^{2n}/2^n=2^n$, which goes to infinity. Constant factors may be dropped, but not constant factors \emph{in an exponent}.\\}
+
+\subsection{Recurrences}
+\idea{A recursive algorithm has a running time that is described by itself: $T(n)$ uses $T$ of something smaller. Solving the recurrence removes the $T$ on the right.}
+
+There are three methods.
+
+\textbf{1. Substitution (unrolling).} Put the formula into itself a few times, find the pattern, and stop at the base case. (In Cormen's book, ``substitution'' means: guess the answer and prove it by induction. Both are accepted; the Hamirpur papers do not say which one they want.)
+
+\textbf{2. Recursion tree.} Draw the work at each level, and add the levels.
+
+\begin{minipage}[c]{0.46\linewidth}\centering\F{rt}\end{minipage}\hfill
+\begin{minipage}[c]{0.5\linewidth}
+For $T(n)=2T(n/2)+n$:
+
+Level 0 costs $n$.\par Level 1 costs $2\times n/2=n$.\par Level 2 costs $4\times n/4=n$.
+
+There are $\log_2n+1$ levels, and each level costs $n$. So $T(n)=\Theta(n\log n)$.
+\end{minipage}
+
+\bigskip
+\textbf{3. Master theorem.} For $T(n)=a\,T(n/b)+f(n)$ with $a\ge1$ and $b>1$, first find $n^{\log_b a}$. This is the total work of the leaves. Then compare it with $f(n)$, the work at the root.
+
+{\small\begin{tabularx}{\linewidth}{@{}lXl@{}}\toprule
+\textbf{Case} & \textbf{Condition} & \textbf{Answer}\\\midrule
+1: leaves win & $f(n)=O(n^{\log_ba-\varepsilon})$ for some $\varepsilon>0$ & $\Theta(n^{\log_ba})$\\
+2: a tie & $f(n)=\Theta(n^{\log_ba})$ & $\Theta(n^{\log_ba}\log n)$\\
+3: root wins & $f(n)=\Omega(n^{\log_ba+\varepsilon})$, and $a f(n/b)\le c f(n)$ for some $c<1$ & $\Theta(f(n))$\\\bottomrule
+\end{tabularx}}
+
+Case 2 has a longer form: if $f(n)=\Theta(n^{\log_ba}\log^kn)$ with $k\ge0$, then $T(n)=\Theta(n^{\log_ba}\log^{k+1}n)$.
+
+\watch{There are gaps between the cases. If $f(n)$ is smaller or larger than $n^{\log_ba}$ by only a logarithm, there is no $\varepsilon$. Then the basic theorem cannot be used, and you must unroll the recurrence. Question \ref{q:master}, part 5, tests exactly this.}
+
+\solved{1}
+\begin{pyq}{Five recurrences with the Master theorem}{NIT Hamirpur, CS-311 end-sem, Nov 2023, Q2}{10 marks}\label{q:master}
+\question{Solve with Master's theorem: (1) $T(n)=3T(n/2)+n^2$ \ (2) $T(n)=8T(n/2)+n\log n$ \ (3) $T(n)=8T(n/2)+n^2$ \ (4) $T(n)=4T(n/2)+n^2$ \ (5) $T(n)=2T(n/2)+n/\log n$.}
+In each part, first find $n^{\log_ba}$, and then compare.
+
+{\small\begin{tabularx}{\linewidth}{@{}clllX@{}}\toprule
+ & $n^{\log_ba}$ & $f(n)$ & \textbf{Case} & \textbf{Result}\\\midrule
+1 & $n^{\log_23}=n^{1.585}$ & $n^2$ & 3 & $\Theta(n^2)$. Check: $3(n/2)^2=\frac34n^2$, so $c=\frac34<1$.\\
+2 & $n^{\log_28}=n^3$ & $n\log n$ & 1 & $\Theta(n^3)$\\
+3 & $n^3$ & $n^2$ & 1 & $\Theta(n^3)$\\
+4 & $n^{\log_24}=n^2$ & $n^2$ & 2 & $\Theta(n^2\log n)$\\
+5 & $n^{\log_22}=n$ & $n/\log n$ & none & the theorem does not apply\\\bottomrule
+\end{tabularx}}
+
+\textbf{Part 5 by unrolling.} $n/\log n$ is smaller than $n$, but only by a logarithm, so case 1 fails.
+\step{The cost at level $i$ is $2^i\cdot\dfrac{n/2^i}{\log(n/2^i)}=\dfrac{n}{\log n-i}$, with logarithms to base 2.}
+\step{Add the levels $i=0$ to $\log n-1$:
+\[n\left(\frac1{\log n}+\frac1{\log n-1}+\dots+\frac11\right)\]}
+\step{The bracket is the harmonic sum of $\log n$ terms, which is $\Theta(\log\log n)$.}
+\answer{(1) $\Theta(n^2)$; (2) $\Theta(n^3)$; (3) $\Theta(n^3)$; (4) $\Theta(n^2\log n)$; (5) not solvable with the basic theorem; by unrolling it is $\Theta(n\log\log n)$.}
+\end{pyq}
+
+\begin{pyq}{The exact value of a recurrence}{NIT Hamirpur, CS-311 end-sem (Section A), Nov 2022, Q1}{3 marks}
+\question{$T(n)=2T(n/2)+n$ and $T(1)=1$. What is $T(2048)$?}
+\step{$2048=2^{11}$, so there are 11 halvings.}
+\step{Unroll: $T(n)=2T(n/2)+n=4T(n/4)+2n=\dots=2^kT(n/2^k)+kn$.}
+\step{Take $k=\log_2n$. Then $T(n)=n\,T(1)+n\log_2n=n+n\log_2n$.}
+\[T(2048)=2048+2048\times11=2048\times12=24576\]
+\answer{$T(2048)=24576$. A program gives the same number.}
+\end{pyq}
+
+\begin{pyq}{Substitution method}{NIT Hamirpur, CSD-312 end-sem, Nov 2019, Q1(b)}{2 marks}
+\question{Solve: (i) $T(n)=2T(n-1)+1$ \ (ii) $T(n)=2T(n/2)+1$.}
+No base value is given, so we take $T(0)=0$ in (i) and $T(1)=1$ in (ii). Another constant does not change the growth.
+
+\textbf{(i)}
+\[T(n)=2T(n-1)+1=4T(n-2)+2+1=8T(n-3)+4+2+1\]
+After $n$ steps: $T(n)=2^nT(0)+(2^{n-1}+\dots+2+1)=2^n-1$.
+
+\textbf{(ii)}
+\[T(n)=2T(n/2)+1=4T(n/4)+2+1=\dots=2^kT(n/2^k)+(2^k-1)\]
+With $2^k=n$: $T(n)=n+(n-1)=2n-1$.
+\answer{(i) $\Theta(2^n)$ (this is the Tower of Hanoi recurrence). (ii) $\Theta(n)$.}
+\end{pyq}
+
+\begin{pyq}{Proving asymptotic equalities}{NIT Hamirpur, CSD-312 supplementary, Dec 2014, Q2, and CSD-312 end-sem, Dec 2014, Q2}{6 + 6 marks}
+\question{Show that (i) $5n^2-6n=\Theta(n^2)$; (ii) $n!=O(n^n)$; (iii) $33n^3+4n^2=\Omega(n^2)$; (iv) $(n+a)^b=\Theta(n^b)$ for real constants $a$ and $b$, $b>0$.}
+For each one we must \emph{name} the constants $c$ and $n_0$.
+
+\textbf{(i)} Upper bound: $5n^2-6n\le5n^2$, so $c_2=5$. Lower bound: for $n\ge6$ we have $6n\le n^2$, so $5n^2-6n\ge4n^2$ and $c_1=4$. Both hold for $n\ge n_0=6$.
+
+\textbf{(ii)} $n!=1\cdot2\cdots n\le n\cdot n\cdots n=n^n$ for every $n\ge1$. So $c=1$ and $n_0=1$.
+
+\textbf{(iii)} $33n^3+4n^2\ge4n^2$ for $n\ge1$. So $c=4$ and $n_0=1$.
+
+\textbf{(iv)} Take $n\ge2|a|$. Then $|a|\le n/2$, so $\frac n2\le n+a\le\frac{3n}2\le2n$. All parts are positive and $b>0$, so we may raise them to the power $b$:
+\[\left(\tfrac12\right)^bn^b\le(n+a)^b\le2^bn^b\]
+\answer{In (iv) the constants are $c_1=2^{-b}$, $c_2=2^b$ and $n_0=2|a|$ (or 1 if $a=0$). The other constants are given above.}
+\end{pyq}
+
+\begin{pyq}{A recursion tree with unequal branches}{NIT Trichy, CSPC42 end-sem, May 2021, Q1(A)}{3 marks}
+\question{$T(n)=T(n/4)+T(n/2)+cn^2$, $T(1)=c$, $T(0)=0$. Use the recursion tree method.}
+\begin{center}\F{rtq}\end{center}
+\step{Level 0 costs $cn^2$. Level 1 costs $c\left(\frac{n^2}{16}+\frac{n^2}{4}\right)=\frac5{16}cn^2$.}
+\step{Each node with cost $x$ has children that cost $\frac5{16}x$ together. So level $i$ costs at most $\left(\frac5{16}\right)^icn^2$.}
+\step{Add the levels as an infinite series:
+\[cn^2\left(1+\tfrac5{16}+\left(\tfrac5{16}\right)^2+\dots\right)=cn^2\cdot\frac1{1-5/16}=\frac{16}{11}cn^2\]}
+\answer{The root alone costs $cn^2$ and the total is at most $\frac{16}{11}cn^2$, so $T(n)=\Theta(n^2)$.}
+\end{pyq}
+
+\begin{pyq}{Three small design questions in linear time}{NIT Hamirpur, CSD-312, Dec 2014: end-sem Q4 and Q7, supplementary Q9}{6 marks each}
+\question{(a) Remove all duplicates from an array in $O(n)$ time. (b) In $O(n)$ time, find how many times the most common element appears; for $[1,3,5,1,3,7,1,9,1,4,6,6,1]$ the answer is 5. (c) An array of size $N-1$ holds all numbers from 1 to $N$ except one. Find the missing number in linear time.}
+\textbf{(a) and (b)} Use a hash table. For each item, look it up. In (a), copy the item to the output only when it is not yet in the table, and then insert it. In (b), keep a counter for each item and remember the largest counter.
+
+Each lookup takes $O(1)$ time \emph{on average}, so the total is $O(n)$ on average. Write the words ``on average''. If the values lie in a small known range $1..k$, an array of $k$ counters gives a sure $O(n+k)$.
+
+\textbf{(c)} The numbers $1$ to $N$ add up to $N(N+1)/2$. Add the array and subtract:
+\[\text{missing}=\frac{N(N+1)}2-\sum A[i]\]
+Our own example: $N=5$, $A=[2,5,1,4]$. The missing number is $15-12=3$.
+\answer{(a), (b): one pass with a hash table. (c): one pass, one sum and $O(1)$ extra memory.}
+\end{pyq}

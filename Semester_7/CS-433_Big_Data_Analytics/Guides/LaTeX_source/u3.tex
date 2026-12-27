@@ -1,0 +1,58 @@
+\section{Unit 3: HDFS}
+\subsection{Design}
+\idea{A library cuts very thick books into volumes, puts three copies of each volume into different rooms, and keeps one catalogue at the desk.}
+\textbf{Good for:} very large files, reading from start to end, cheap machines. \textbf{Bad for:} quick answers, many small files, changes in the middle.
+\begin{itemize}
+\item \textbf{Block:} 128 MB by default. Large, so that seeking is short compared with reading. A smaller last block uses only its real size.
+\item \textbf{Namenode:} the catalogue in memory: file names, rights, which blocks form a file. On disk: \emph{fsimage} (picture) and \emph{edit log} (changes since).
+\item \textbf{Datanode:} keeps blocks; sends a \emph{heartbeat} every 3 seconds and a list of its blocks from time to time.
+\item \textbf{Secondary namenode:} joins fsimage and edit log. It is \emph{not} a replacement; for this one uses a standby namenode (high availability).
+\end{itemize}
+\cfig{\begin{tikzpicture}[font=\footnotesize,d/.style={draw,thick,fill=cblight,minimum width=22mm,minimum height=13mm,align=center}]
+\node[draw,thick,fill=ideaorange!20,rounded corners,align=center,minimum width=40mm](n)at(3.9,2.3){namenode\\file $\to$ blocks 1, 2, 3};
+\node[draw,thick,rounded corners](c)at(-1.4,2.3){client};
+\node[d](a)at(0,0){datanode 1\\\textbf{1 2}};\node[d](b)at(2.6,0){datanode 2\\\textbf{2 3}};\node[d](e)at(5.4,0){datanode 3\\\textbf{1 3}};\node[d](f)at(8,0){datanode 4\\\textbf{1 2 3}};
+\draw[<->,thick](c)--node[above]{where?}(n);\draw[<->,thick,ansgreen](c)--node[left]{data}(-1.0,0.65);
+\foreach\x in{a,b,e,f}\draw[dashed,->](\x.north)--(n);
+\draw[gray,dashed](-1.3,-0.9)rectangle(3.9,0.85);\draw[gray,dashed](4.1,-0.9)rectangle(9.3,0.85);\node[gray]at(1.3,-1.2){rack 1};\node[gray]at(6.7,-1.2){rack 2};
+\end{tikzpicture}}{Every block has three copies on two racks. Data never flows through the namenode}
+\textbf{Rack awareness} (3 copies): first on the writer's own machine, second on another rack, third on the same rack as the second. Safe against a broken rack, little traffic between racks.
+\subsection{Reading and writing}
+\textbf{Read:} open $\to$ namenode gives block places, nearest first $\to$ client reads blocks one after the other from datanodes. If one fails, take another copy.\par
+\textbf{Write:} create $\to$ namenode checks name and rights $\to$ packets go through a \emph{pipeline} datanode 1 $\to$ 2 $\to$ 3 $\to$ acknowledgements come back $\to$ close.
+\subsection{Command line and interfaces}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\ttfamily}l X >{\ttfamily}lX@{}}\toprule
+hdfs dfs -ls / & list & hdfs dfs -put a.txt /d & upload\\
+hdfs dfs -cat /d/a.txt & show & hdfs dfs -get /d/a.txt & download\\
+hdfs dfs -mkdir /d & folder & hdfs dfs -setrep 2 /d & number of copies\\\bottomrule\end{tabularx}}
+
+Other interfaces: Java class \texttt{FileSystem}, WebHDFS over HTTP, C library, NFS gateway.
+\subsection{Bringing data in}
+\textbf{Flume:} streams of events, such as logs. Agent = \emph{source} $\to$ \emph{channel} $\to$ \emph{sink} (HDFS). \textbf{Sqoop} (the syllabus writes ``Scoop''): tables between RDBMS and HDFS with parallel map tasks: \texttt{sqoop import -{}-connect jdbc:\dots{} -{}-table orders -m 4}. The project was retired in 2021; the idea remains. \textbf{Hadoop archive (HAR):} packs many small files into one, because each file costs the namenode memory (about 150 bytes per object).
+\subsection{Hadoop I/O}
+
+{\small\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule\textbf{Compression}&\textbf{Can be split?}&\textbf{Use}\\\midrule
+gzip & no & good size, medium speed\\bzip2 & yes & smallest, slow\\LZO & with an index & quick\\Snappy & no, but inside a sequence file or Avro & very quick, between map and reduce\\\bottomrule\end{tabularx}}
+
+``Can be split'' matters: a 1 GB gzip file is read by \emph{one} mapper.\par
+\textbf{Serialization} = turning objects into bytes. Hadoop uses \emph{Writable}: \texttt{int} $\to$ \texttt{IntWritable}, \texttt{String} $\to$ \texttt{Text}, \texttt{long} $\to$ \texttt{LongWritable}. \textbf{Avro:} schema in JSON is stored \emph{with} the data; many languages; old and new schema work together.\par
+\textbf{File-based structures:} \emph{sequence file} = binary (key, value) pairs with sync marks, in three forms: uncompressed, record compressed, block compressed (many records together, best). \emph{Map file} = sorted sequence file with index. Column formats: ORC, Parquet.
+\traps{Secondary namenode is the backup & it only joins fsimage and edit log\\
+A 1 MB file occupies 128 MB & it occupies 1 MB, but costs a full entry in the namenode\\
+Clients send data to the namenode & only questions; data goes to datanodes\\}
+
+\solved{3}
+\begin{pyq}{How much does each datanode store?}{IIT Patna, CS555 Mid 2021, Q11(b)}{3 marks}
+\question{1 namenode, 5 datanodes, 1 TB disk each, blocks of 64 MB, replication 3, 100 bytes of metadata per block. A 128 GB file is uploaded. How much does each datanode store?}
+\step{With copies: $128\cdot3=384$ GB. Shared by 5: $384/5=\mathbf{76.8}$ GB each (on average).}
+\step{Blocks: $128\cdot1024/64=2048$. Metadata: $2048\cdot100=204\,800$ bytes = 200 KB at the namenode.}
+\answer{76.8 GB of the 1 TB. If the paper gives numbers you do not need (2 GB memory), ignore them.}
+\end{pyq}
+
+\begin{pyq}{Namenode, sequence file, serialization}{NIT Hamirpur, CS-662 May 2022, Q5}{10 marks}
+\question{(a) Sequence file and its formats? (b) How does the namenode keep track of all data? (c) Serialization: default options, two Java types?}
+\step{(a) Binary file of (key, value) pairs; header with class names, sync marks so that it can be split. Uncompressed, record compressed (values only), block compressed (keys and values of many records). Good as a container for small files.}
+\step{(b) Draw the figure above. File $\to$ blocks is stored (fsimage, edit log). Block $\to$ datanodes is \emph{not} stored on disk: datanodes report it at the start and regularly. A missing heartbeat (about 10 minutes) means dead: the blocks are copied again elsewhere.}
+\step{(c) Object $\to$ bytes, for network and disk. Default setting: Writable serialization, and Avro (specific and reflect). \texttt{Integer} $\to$ \texttt{IntWritable}, \texttt{String} $\to$ \texttt{Text}. Wanted: compact, quick, extensible, usable from many languages.}
+\end{pyq}

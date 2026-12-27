@@ -1,0 +1,110 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 4 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 46 question papers of 9 NITs}
+
+\subsubsection*{Start here}
+An \textbf{operating system} shares one computer between many programs. This course explains how it shares the CPU (scheduling), the memory (paging), the disk (file systems), and how it stops programs from harming each other (synchronisation, deadlocks, protection).
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & C with pointers, queues and linked lists from Data Structures, binary numbers and powers of 2 ($2^{10}=1024$).\\
+Leads to & Computer Networks, Distributed Systems, Cloud, Compiler Design, and all systems and security courses.\\
+Used in & Robotics: real-time scheduling decides if a motor command arrives in time. Security: most attacks try to cross the border between user and kernel. AI: moving large models between memory and disk. Jobs: threads, deadlocks and paging are common interview topics. GATE CSE: Operating System is a fixed section.\\
+Course books & Silberschatz (with Peterson, in the syllabus); Deitel; Crowley; Stallings; Tanenbaum. Also good: \textit{Operating Systems: Three Easy Pieces}.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 first. It shows which few topics come again and again.
+\item Study one unit of Part 2 at a time. Do the small example with a pencil before you read the rule.
+\item Do the solved questions with the answer covered. Draw every chart yourself.
+\item In the last two weeks use Part 3: practice list, summary and formula sheet.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions with their source. Boxes marked \textbf{our own example} were written for this book. All programs were compiled and run, and the black boxes show their real output. Marks printed in the papers are official; a splitting of marks into steps would be a guess, so we give none.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers read} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur, CSE (May 2018; two papers of May 2022) & 3 & 3 & 0\\
+NIT Hamirpur, Mathematics and Computing, MA-224 (May 2022, May 2023) & 2 & 2 & 0\\
+NIT Rourkela (2019 to 2025, mid and end) & 12 & 12 & 0\\
+NIT Kurukshetra (2018 to 2025) & 18 & 13 & 5\\
+NIT Delhi (2023) & 4 & 4 & 0\\
+Trichy (3), Arunachal Pradesh, Durgapur, Patna, Raipur (1 each) & 7 & 3 & 4\\\midrule
+\textbf{Total} & \textbf{46} & \textbf{37} & \textbf{9}\\\bottomrule
+\end{tabularx}
+
+One file was left out: \cc{NITR\_CS3009\_Mid\_2021} has only a title page. The five NIT Hamirpur papers were read on the page images. The scans were read with OCR software and one was typed by hand, so counts for other NITs can be off by one or two.
+
+\watch{All five NIT Hamirpur papers are \textbf{end-sem} papers. We have no NIT Hamirpur mid-sem paper. The two MA-224 papers were set for another branch, but the syllabus is nearly the same. The newest CSE paper is from May 2022, before your present syllabus.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once.
+
+\input{fig/topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & Scheduling numericals (32 of 46), deadlock (29), paging (26), page replacement (25), semaphores (23), Banker's algorithm (21)\\
+Asked mainly at NIT Hamirpur & \textbf{Disk scheduling: all 5 papers} (12 of the other 41). \textbf{Protection and access matrix: 3 of 5} (4 of the other 41)\\
+In your syllabus but rarely asked & Monitors, conditional critical regions, precedence graphs, overlays, layered file system (symbolic, logical, physical), network and distributed OS, security kernels. No paper of ours asks about the layered file system\\
+Asked elsewhere, not yet at Hamirpur & Threads (18), \cc{fork} and system calls (11), real-time scheduling (9; the same numbers $p_1=50,t_1=25,p_2=75,t_2=30$ in eight Kurukshetra papers), RAID (2)\\\bottomrule
+\end{tabularx}
+
+\subsection{Questions that were repeated}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{9.7cm}@{}}\toprule
+\textbf{Question} & \textbf{Where it came}\\\midrule\endhead\bottomrule\endfoot
+Process state diagram & Hamirpur: May 2018 Q1; May 2022 (no236) Q7; MA-224 May 2023 Q2b\\
+Peterson's solution and the critical section & Hamirpur: May 2018 Q2 and Q4; May 2022 (no236) Q1\\
+Necessary conditions for deadlock & Hamirpur: May 2018 Q3; May 2022 (no236) Q8; MA-224 May 2022 Q5; MA-224 May 2023 Q6\\
+Banker's algorithm with a table & Hamirpur: both CSE papers of May 2022 (Q6; Q4)\\
+Difference between the three schedulers & Hamirpur: May 2018 Q6; MA-224 May 2022 Q2\\
+Page string 1,2,3,4,2,1,5,6,2,1,2,3,7,6,3,\dots & Hamirpur: May 2018 Q11b; MA-224 May 2022 Q6. Also Rourkela 2022, Delhi 2023, Kurukshetra 2021\\
+Optimal and LRU on one string & Hamirpur: May 2018; May 2022 (no235); MA-224 May 2023\\
+Disk queue 98, 183, 37 (or 41), 122, 14, 124, 65, 67, head at 53 & Hamirpur: MA-224 May 2022 Q8; MA-224 May 2023 Q9\\
+Access matrix & Hamirpur: May 2022 (no235) Q11; MA-224 May 2022 Q9\\
+Jobs of 10, 20, 30 units with 20\% I/O & Hamirpur: May 2022 (no236) Q3. Also Rourkela mid-sem 2023, Kurukshetra 2025\\
+Holes 100, 500, 200, 300, 600 KB & Hamirpur: MA-224 May 2022 Q7. Also Rourkela 2019 and 2022\\
+TLB effective access time & Hamirpur: May 2018 Q7; May 2022 (no235) Q5\\
+\end{longtable}
+
+Many of these come from the exercises in Silberschatz, \emph{Operating System Concepts}. So the exercises of that book are the best extra practice.
+
+\subsubsection*{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item \textbf{All questions are compulsory}, 9 to 12 of them, for 50 marks (60 in 2018). You cannot leave out a unit.
+\item About a third of the marks (13 to 17 of 50, and 26 of 60 in 2018, by our count) are for \textbf{numericals}: page faults, disk movement, Banker's table, access time, Gantt chart.
+\item The rest is ``explain with a diagram'': states, deadlock conditions, Peterson, page table structures.
+\item Two sections of the same year can have \textbf{different teachers and different papers}: compare no235 and no236. Prepare for both styles.
+\item NIT Rourkela asks for more reasoning (``Is it true? Justify''). NIT Kurukshetra asks more about \cc{fork}, threads and real-time scheduling.
+\end{itemize}
+
+\section{Ranked topics}
+The rank uses the NIT Hamirpur count first and the total second.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.4cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 5)} & \textbf{All (of 46)}\\\midrule\endhead\bottomrule\endfoot
+\Must & Deadlock: four conditions, prevention, graph & 5 & 29\\
+\Must & Page replacement: FIFO, LRU, optimal & 5 & 25\\
+\Must & Disk scheduling: SSTF, SCAN, LOOK, C-LOOK & 5 & 17\\
+\Must & Paging, page table size, TLB & 4 & 26\\
+\Must & CPU scheduling numericals & 3 & 32\\
+\Must & Semaphores and classic problems & 3 & 23\\
+\Must & Critical section and Peterson & 3 & 21\\
+\Must & Process states & 3 & 16\\
+\High & Virtual memory and thrashing & 2 & 24\\
+\High & Banker's algorithm & 2 & 21\\
+\High & Protection, access matrix, threats & 3 & 7\\
+\High & Three schedulers & 2 & 17\\
+\High & Types and evolution of OS & 2 & 14\\
+\High & First, best and worst fit; fragmentation & 2 & 12\\
+\Medium & Threads & 0 & 18\\
+\Medium & Multilevel and feedback queues & 1 & 11\\
+\Medium & File allocation and free space & 1 & 10\\
+\Medium & \cc{fork} and system calls (also for the lab) & 0 & 11\\
+\Medium & Segmentation; real-time scheduling & 1; 0 & 9; 9\\
+\end{longtable}

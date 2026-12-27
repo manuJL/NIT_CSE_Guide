@@ -1,0 +1,262 @@
+% ==========================================================
+% Figures part A: electrochemistry, batteries, fuel cells, corrosion
+% Every figure is a macro so all three books can reuse it.
+% ==========================================================
+\tikzset{
+  lbl/.style={font=\small},
+  slbl/.style={font=\footnotesize},
+  elec/.style={draw=black,fill=gray!45},
+  sol/.style={fill=cyteal!12},
+  arr/.style={-{Stealth[length=2.2mm]},thick},
+  earr/.style={-{Stealth[length=2mm]},thick,cyblue},
+}
+
+% ---------- Daniell (galvanic) cell with salt bridge ----------
+\newcommand{\figDaniell}{%
+\begin{tikzpicture}[scale=0.95]
+ \fill[sol] (0,0) rectangle (2.8,2.2); \fill[orange!10] (4.6,0) rectangle (7.4,2.2);
+ \draw[thick] (0,3) -- (0,0) -- (2.8,0) -- (2.8,3);
+ \draw[thick] (4.6,3) -- (4.6,0) -- (7.4,0) -- (7.4,3);
+ \fill[gray!55,draw=black] (0.6,0.5) rectangle (1.0,3.6);
+ \fill[orange!55,draw=black] (6.4,0.5) rectangle (6.8,3.6);
+ \fill[gray!25] (1.9,0.8) -- (1.9,3.3) -- (5.5,3.3) -- (5.5,0.8) -- (5.1,0.8) -- (5.1,2.9) -- (2.3,2.9) -- (2.3,0.8) -- cycle;
+ \draw (1.9,0.8) -- (1.9,3.3) -- (5.5,3.3) -- (5.5,0.8) -- (5.1,0.8) -- (5.1,2.9) -- (2.3,2.9) -- (2.3,0.8) -- cycle;
+ \node[slbl] at (3.7,3.55) {salt bridge (KCl in agar gel)};
+ \draw[thick] (0.8,3.6) -- (0.8,4.6) -- (3.25,4.6); \draw[thick] (4.15,4.6) -- (6.6,4.6) -- (6.6,3.6);
+ \draw[thick,fill=white] (3.7,4.6) circle (0.45); \node at (3.7,4.6) {V};
+ \draw[earr] (1.5,4.85) -- (2.6,4.85); \node[slbl,cyblue] at (2.05,5.15) {$e^-$ flow};
+ \node[slbl,align=center] at (3.7,1.9) {\ce{Cl-} go left\\ \ce{K+} go right};
+ \node[lbl,align=center] at (1.4,-0.55) {Zn anode ($-$), oxidation};
+ \node[lbl,align=center] at (6.0,-0.55) {Cu cathode ($+$), reduction};
+ \node[slbl] at (1.4,0.25) {\ce{ZnSO4(aq)}};
+ \node[slbl] at (6.0,0.25) {\ce{CuSO4(aq)}};
+ \node[slbl] at (1.4,-1.05) {\ce{Zn -> Zn^2+ + 2e-}};
+ \node[slbl] at (6.0,-1.05) {\ce{Cu^2+ + 2e- -> Cu}};
+\end{tikzpicture}}
+
+% ---------- Hydrogen-oxygen fuel cell ----------
+\newcommand{\figFuelCell}{%
+\begin{tikzpicture}[scale=0.95]
+ \draw[thick] (0,0) rectangle (7,4);
+ \fill[cyteal!10] (2.2,0) rectangle (4.8,4);
+ \fill[pattern=dots,pattern color=gray] (1.8,0) rectangle (2.2,4);
+ \fill[pattern=dots,pattern color=gray] (4.8,0) rectangle (5.2,4);
+ \draw (1.8,0) -- (1.8,4); \draw (2.2,0)--(2.2,4); \draw (4.8,0)--(4.8,4); \draw (5.2,0)--(5.2,4);
+ \node[font=\scriptsize,rotate=90] at (2.0,2) {porous carbon anode};
+ \node[font=\scriptsize,rotate=90] at (5.0,2) {porous carbon cathode};
+ \node[lbl,align=center] at (3.5,2.6) {hot\\ concentrated\\ \ce{KOH}\\ electrolyte};
+ \draw[arr,cyteal] (4.4,1.3) -- (2.6,1.3); \node[slbl,align=center] at (3.5,0.75) {\ce{OH-} ions move\\ to the anode};
+ \draw[arr] (-1.3,3.2) -- (0.9,3.2); \node[lbl,anchor=east] at (-1.3,3.2) {\ce{H2} in};
+ \draw[arr] (8.3,3.2) -- (6.1,3.2); \node[lbl,anchor=west] at (8.3,3.2) {\ce{O2} in};
+ \draw[arr] (0.9,0.7) -- (-1.3,0.7); \node[lbl,anchor=east] at (-1.3,0.7) {\ce{H2O} out};
+ \draw[arr] (6.1,0.7) -- (8.3,0.7); \node[lbl,anchor=west] at (8.3,0.7) {excess \ce{O2}};
+ \draw[thick] (2.0,4) -- (2.0,5.2) -- (3.1,5.2); \draw[thick] (3.9,5.2) -- (5.0,5.2) -- (5.0,4);
+ \draw[thick,fill=white] (3.5,5.2) circle (0.4); \node at (3.5,5.2) {L};
+ \draw[earr] (2.3,5.5) -- (3.0,5.5); \node[slbl,cyblue] at (2.65,5.75) {$e^-$};
+ \node[slbl,anchor=west] at (5.3,4.6) {load (bulb or motor)};
+ \node[lbl,anchor=north] at (2.0,-0.15) {anode ($-$)};
+ \node[lbl,anchor=north] at (5.0,-0.15) {cathode ($+$)};
+\end{tikzpicture}}
+
+% ---------- Solid oxide fuel cell ----------
+\newcommand{\figSOFC}{%
+\begin{tikzpicture}[scale=0.9]
+ \fill[gray!25] (0,0) rectangle (1,4.2); \fill[yellow!25] (1,0) rectangle (3.2,4.2); \fill[gray!25] (3.2,0) rectangle (4.2,4.2);
+ \draw[thick] (0,0) rectangle (4.2,4.2); \draw (1,0)--(1,4.2); \draw (3.2,0)--(3.2,4.2);
+ \node[font=\scriptsize,rotate=90] at (0.5,2.1) {anode (Ni + \ce{ZrO2})};
+ \node[slbl,align=center] at (2.1,2.6) {solid\\ electrolyte\\ \ce{ZrO2} + \ce{Y2O3}};
+ \node[font=\scriptsize,rotate=90] at (3.7,2.1) {cathode (\ce{LaMnO3} + Sr)};
+ \draw[arr,cyteal] (2.9,1.0) -- (1.3,1.0); \node[slbl] at (2.1,0.7) {\ce{O^2-}};
+ \draw[arr] (-1.4,3.2) -- (-0.1,3.2); \node[slbl,anchor=east] at (-1.4,3.2) {\ce{H2} or CO};
+ \draw[arr] (-0.1,0.7) -- (-1.4,0.7); \node[slbl,anchor=east] at (-1.4,0.7) {\ce{H2O}, \ce{CO2}};
+ \draw[arr] (5.6,3.2) -- (4.3,3.2); \node[slbl,anchor=west] at (5.6,3.2) {air (\ce{O2})};
+ \node[slbl] at (2.1,-0.4) {works at about 650--1000\,\si{\celsius}};
+\end{tikzpicture}}
+
+% ---------- Lead storage battery (one cell) ----------
+\newcommand{\figLeadAcid}{%
+\begin{tikzpicture}[scale=0.9]
+ \fill[cyteal!10] (0,0) rectangle (6,3.2);
+ \draw[very thick] (0,4) -- (0,0) -- (6,0) -- (6,4);
+ \foreach \x in {0.8,2.6,4.4} {\fill[gray!70,draw=black] (\x,0.4) rectangle (\x+0.35,3.7);}
+ \foreach \x in {1.7,3.5,5.2} {\fill[brown!60!black,draw=black] (\x,0.4) rectangle (\x+0.35,3.7);}
+ \draw[thick] (0.97,3.7) -- (0.97,4.4) -- (4.57,4.4) -- (4.57,3.7); \draw[thick] (2.77,3.7)--(2.77,4.4);
+ \draw[thick] (1.87,3.7) -- (1.87,4.9) -- (5.37,4.9) -- (5.37,3.7); \draw[thick] (3.67,3.7)--(3.67,4.9);
+ \node[lbl,anchor=east] at (0.6,4.4) {$-$ terminal};
+ \node[lbl,anchor=west] at (5.6,4.9) {$+$ terminal};
+ \node[slbl] at (3,-1.45) {electrolyte: dilute \ce{H2SO4} (about 20--38\,\%, density about 1.2--1.3 g/mL)};
+ \node[slbl,align=center,anchor=north] at (1.0,-0.15) {spongy Pb\\ (anode)};
+ \node[slbl,align=center,anchor=north] at (5.4,-0.15) {\ce{PbO2} on Pb grid\\ (cathode)};
+\end{tikzpicture}}
+
+% ---------- Dry (Leclanche) cell ----------
+\newcommand{\figDryCell}{%
+\begin{tikzpicture}[scale=0.9]
+ \fill[gray!45] (0,0) rectangle (3.4,4.6); \fill[yellow!20] (0.25,0.25) rectangle (3.15,4.2);
+ \fill[black!65!brown] (0.75,0.6) rectangle (2.65,4.0);
+ \fill[black!80] (1.5,0.9) rectangle (1.9,5.0);
+ \fill[gray!30,draw=black] (1.35,5.0) rectangle (2.05,5.3);
+ \draw[thick] (0,0) rectangle (3.4,4.6);
+ \fill[brown!30] (0.25,4.2) rectangle (3.15,4.6); \node[slbl] at (1.0,4.4) {seal};
+ \draw (1.7,5.15) -- (4.4,5.15) node[anchor=west,slbl] {$+$ cap};
+ \draw (1.7,2.5) -- (4.4,2.9) node[anchor=west,slbl] {graphite rod (cathode current collector)};
+ \draw (2.4,1.6) -- (4.4,2.1) node[anchor=west,slbl] {\ce{MnO2} + carbon powder (cathode)};
+ \draw (2.95,1.0) -- (4.4,1.3) node[anchor=west,slbl] {paste of \ce{NH4Cl} + \ce{ZnCl2} (electrolyte)};
+ \draw (3.3,0.3) -- (4.4,0.5) node[anchor=west,slbl] {zinc can (anode, $-$)};
+\end{tikzpicture}}
+
+% ---------- Li-ion cell ----------
+\newcommand{\figLiIon}{%
+\begin{tikzpicture}[scale=0.9]
+ \fill[gray!30] (0,0) rectangle (2,3.4); \fill[blue!8] (2,0) rectangle (6,3.4); \fill[red!12] (6,0) rectangle (8,3.4);
+ \draw[thick] (0,0) rectangle (8,3.4); \draw (2,0)--(2,3.4); \draw (6,0)--(6,3.4);
+ \draw[dashed] (4,0) -- (4,3.4); \node[slbl] at (4,3.65) {separator};
+ \foreach \y in {0.4,0.9,...,3.1} {\draw[gray!70] (0.15,\y) -- (1.85,\y);}
+ \node[slbl,align=center] at (0.7,-0.5) {graphite anode\\ (\ce{Li_xC6})};
+ \node[slbl,align=center] at (7,-0.5) {\ce{LiCoO2}\\ cathode};
+ \node[slbl,align=center] at (4,-0.5) {Li salt (\ce{LiPF6}) in an\\ organic carbonate solvent};
+ \draw[arr,red!70!black] (2.3,2.3) -- (5.7,2.3); \node[slbl,red!70!black,fill=blue!8] at (3,2.6) {discharge: \ce{Li+} $\to$};
+ \draw[arr,blue!70!black] (5.7,1.0) -- (2.3,1.0); \node[slbl,blue!70!black,fill=blue!8] at (5,0.7) {$\leftarrow$ charge: \ce{Li+}};
+ \draw[thick] (1,3.4) -- (1,4.5) -- (3.6,4.5); \draw[thick] (4.4,4.5)--(7,4.5)--(7,3.4);
+ \draw[thick,fill=white] (4,4.5) circle (0.4); \node at (4,4.5) {L};
+ \draw[earr] (1.6,4.8) -- (2.9,4.8); \node[slbl,cyblue] at (2.25,5.1) {$e^-$ on discharge};
+ \node[lbl] at (0.7,3.7) {$-$}; \node[lbl] at (7.3,3.7) {$+$};
+\end{tikzpicture}}
+
+% ---------- Ni-Cd cell (schematic) ----------
+\newcommand{\figNiCd}{%
+\begin{tikzpicture}[scale=0.9]
+ \fill[cyteal!10] (0,0) rectangle (5,3);
+ \draw[very thick] (0,3.6) -- (0,0) -- (5,0) -- (5,3.6);
+ \fill[gray!60,draw=black] (1,0.4) rectangle (1.5,3.4); \fill[green!40!black!50,draw=black] (3.5,0.4) rectangle (4,3.4);
+ \node[slbl,align=center,anchor=north] at (1.25,-0.1) {Cd / \ce{Cd(OH)2}\\ anode ($-$)};
+ \node[slbl,align=center,anchor=north] at (3.75,-0.1) {\ce{NiO(OH)}\\ cathode ($+$)};
+ \node[slbl] at (2.5,1.6) {\ce{KOH}(aq)}; \draw[dashed] (2.5,0) -- (2.5,1.3); \draw[dashed] (2.5,1.9)--(2.5,3);
+ \node[slbl] at (2.5,3.3) {separator};
+\end{tikzpicture}}
+
+% ---------- Concentration cell ----------
+\newcommand{\figConcCell}{%
+\begin{tikzpicture}[scale=0.85]
+ \fill[cyteal!8] (0,0) rectangle (2.4,2); \fill[cyteal!25] (4.6,0) rectangle (7,2);
+ \draw[thick] (0,2.6)--(0,0)--(2.4,0)--(2.4,2.6); \draw[thick] (4.6,2.6)--(4.6,0)--(7,0)--(7,2.6);
+ \fill[gray!55,draw=black] (1,0.4) rectangle (1.4,3); \fill[gray!55,draw=black] (5.6,0.4) rectangle (6,3);
+ \draw (1.9,0.8)--(1.9,3.2)--(5.1,3.2)--(5.1,0.8); \node[slbl] at (3.5,3.45) {salt bridge};
+ \node[slbl] at (1.2,-0.3) {\ce{Cu^2+} dilute ($c_1$)}; \node[slbl] at (5.8,-0.3) {\ce{Cu^2+} concentrated ($c_2$)};
+ \node[slbl] at (1.2,-0.75) {anode}; \node[slbl] at (5.8,-0.75) {cathode};
+\end{tikzpicture}}
+
+% ---------- Wet corrosion: hydrogen evolution (acid) and oxygen absorption ----------
+\newcommand{\figCorrAcid}{%
+\begin{tikzpicture}[scale=0.95]
+ \fill[cyteal!10] (0,1) rectangle (7,2.8); \node[slbl] at (3.3,2.55) {acidic solution (contains \ce{H+})};
+ \fill[gray!45,draw=black] (0,0) rectangle (4.6,1);
+ \fill[orange!50,draw=black] (4.6,0) rectangle (7,1);
+ \node[lbl] at (2.3,0.5) {iron: large anodic area}; \node[lbl] at (5.8,0.5) {cathodic area};
+ \node[slbl] at (1.6,1.65) {\ce{Fe -> Fe^2+ + 2e-}}; \draw[arr] (1.6,1.0) -- (1.6,1.4);
+ \node[slbl] at (5.8,1.65) {\ce{2H+ + 2e- -> H2 ^}};
+ \foreach \p in {(5.5,2.1),(5.9,2.3),(6.3,2.12)} {\draw \p circle (0.07);}
+ \draw[earr] (2.6,-0.25) -- (5.0,-0.25); \node[slbl,cyblue] at (3.8,-0.55) {electrons flow through the metal from anode to cathode};
+\end{tikzpicture}}
+\newcommand{\figCorrOxygen}{%
+\begin{tikzpicture}[scale=0.95]
+ \fill[gray!45,draw=black] (0,0) rectangle (9,0.8);
+ \fill[cyteal!12] (1,0.8) .. controls (1.3,3.0) and (7.7,3.0) .. (8,0.8) -- cycle;
+ \draw (1,0.8) .. controls (1.3,3.0) and (7.7,3.0) .. (8,0.8);
+ \node[slbl] at (4.5,1.8) {water drop (neutral, dissolved \ce{O2})};
+ \fill[brown!70] (3.6,0.8) rectangle (5.4,0.97); \node[slbl] at (4.5,1.25) {rust ring forms here};
+ \draw[earr] (3.9,0.35) -- (2.0,0.35); \draw[earr] (5.1,0.35) -- (7.0,0.35);
+ \node[slbl] at (4.5,0.4) {Fe};
+ \node[slbl,align=center,anchor=north] at (4.5,-0.1) {centre (less \ce{O2}) = ANODE\\ \ce{Fe -> Fe^2+ + 2e-}};
+ \node[slbl,align=center,anchor=north] at (1.0,-0.1) {edge (more \ce{O2})\\ = CATHODE};
+ \node[slbl,align=center,anchor=north] at (8.0,-0.1) {edge (more \ce{O2})\\ = CATHODE};
+ \node[slbl,anchor=north] at (4.5,-1.0) {cathode reaction at the edges: \ce{1/2 O2 + H2O + 2e- -> 2OH-}};
+\end{tikzpicture}}
+
+% ---------- Differential aeration: rod partly in water ----------
+\newcommand{\figRodWater}{%
+\begin{tikzpicture}[scale=0.85]
+ \fill[cyteal!12] (0,0) rectangle (3,2.4); \draw[thick] (0,3.2)--(0,0)--(3,0)--(3,3.2);
+ \fill[gray!50,draw=black] (1.3,0.3) rectangle (1.7,3.6);
+ \draw[cyteal,thick] (0,2.4) -- (3,2.4);
+ \draw (1.7,2.6) -- (3.6,3.0) node[anchor=west,slbl,align=left] {near water line: more \ce{O2}\\ = cathode (protected)};
+ \draw (1.7,0.6) -- (3.6,0.5) node[anchor=west,slbl,align=left] {deep part: less \ce{O2}\\ = anode (corrodes)};
+ \fill[brown!70] (1.3,0.3) rectangle (1.7,0.9);
+\end{tikzpicture}}
+
+% ---------- Pitting ----------
+\newcommand{\figPitting}{%
+\begin{tikzpicture}[scale=0.9]
+ \fill[cyteal!10] (0,1) rectangle (7,2.2); \node[slbl] at (5.8,1.95) {solution with \ce{O2}, \ce{Cl-}};
+ \fill[gray!45] (0,0) rectangle (7,1);
+ \fill[white] (3.1,1) .. controls (3.1,0.2) and (3.9,0.2) .. (3.9,1) -- cycle;
+ \draw (0,1) -- (3.1,1) .. controls (3.1,0.2) and (3.9,0.2) .. (3.9,1) -- (7,1); \draw (0,0) rectangle (7,1);
+ \fill[cyteal!10] (3.1,1) .. controls (3.1,0.2) and (3.9,0.2) .. (3.9,1) -- cycle;
+ \node[slbl] at (3.5,0.65) {pit};
+ \node[slbl,align=center] at (3.5,-0.45) {small anode inside the pit (little \ce{O2}): \ce{Fe -> Fe^2+ + 2e-}};
+ \node[slbl,align=center] at (1.3,1.35) {large cathode};
+ \node[slbl,align=center] at (6.0,1.35) {large cathode};
+\end{tikzpicture}}
+
+% ---------- Dry (oxidation) corrosion ----------
+\newcommand{\figDryCorr}{%
+\begin{tikzpicture}[scale=0.95]
+ \fill[gray!45] (0,0) rectangle (8,1); \fill[brown!45] (0,1) rectangle (8,1.6); \fill[cyteal!8] (0,1.6) rectangle (8,2.8);
+ \draw (0,0) rectangle (8,2.8); \draw (0,1)--(8,1); \draw (0,1.6)--(8,1.6);
+ \node[lbl,anchor=west] at (0.15,0.5) {metal M}; \node[lbl,anchor=west] at (0.15,1.3) {oxide film \ce{M2O_n}}; \node[lbl,anchor=west] at (0.15,2.2) {air (\ce{O2})};
+ \draw[arr] (4.2,0.3) -- (4.2,2.0); \node[slbl,anchor=west] at (4.3,0.45) {\ce{M^{n+}} and $e^-$ move out};
+ \draw[arr,cyteal] (6.9,2.6) -- (6.9,1.15); \node[slbl,anchor=east,fill=cyteal!8] at (6.75,2.45) {\ce{O^2-} moves in};
+\end{tikzpicture}}
+
+% ---------- Sacrificial anode and impressed current ----------
+\newcommand{\figSacrificial}{%
+\begin{tikzpicture}[scale=0.9]
+ \fill[brown!15] (-0.5,-0.3) rectangle (8.5,2.0); \node[slbl] at (0.6,0.2) {moist soil};
+ \fill[gray!45,draw=black] (0,0.9) rectangle (5,1.5); \node[slbl] at (2.5,1.2) {iron pipe = cathode};
+ \fill[gray!15,draw=black] (6.6,0.1) rectangle (7.8,0.9); \node[slbl] at (7.2,0.5) {Mg};
+ \draw[thick] (4.6,1.5) -- (4.6,3.0) -- (7.2,3.0) -- (7.2,0.9);
+ \node[slbl,anchor=south] at (5.9,3.0) {insulated copper wire};
+ \draw[earr] (6.9,2.75) -- (5.0,2.75); \node[slbl,cyblue] at (5.95,2.4) {$e^-$ to the pipe};
+ \node[slbl,anchor=north] at (4,-0.35) {Mg is more active, so it corrodes instead of iron: \ce{Mg -> Mg^2+ + 2e-}. Replace it when used up.};
+\end{tikzpicture}}
+\newcommand{\figImpressed}{%
+\begin{tikzpicture}[scale=0.9]
+ \fill[brown!15] (-0.5,-0.3) rectangle (8.5,2.0);
+ \fill[gray!45,draw=black] (0,0.9) rectangle (5,1.5); \node[slbl] at (2.5,1.2) {pipe = cathode};
+ \fill[black!60,draw=black] (6.8,0.1) rectangle (7.6,0.9); \node[slbl,white] at (7.2,0.5) {C};
+ \draw[thick] (4.6,1.5) -- (4.6,3.0) -- (5.6,3.0); \draw[thick] (6.4,3.0) -- (7.2,3.0) -- (7.2,0.9);
+ \draw[thick] (5.6,2.7) -- (5.6,3.3); \draw[thick] (5.85,2.85)--(5.85,3.15); \draw[thick] (6.1,2.7)--(6.1,3.3); \draw[thick] (6.35,2.85)--(6.35,3.15);
+ \node[slbl,anchor=south] at (6,3.35) {d.c. source};
+ \node[slbl] at (5.35,3.3) {$-$}; \node[slbl] at (6.6,3.3) {$+$};
+ \node[slbl,anchor=north] at (4,-0.35) {Inert anode (graphite or scrap iron) in backfill; the current forces the pipe to be the cathode.};
+\end{tikzpicture}}
+
+% ---------- Zinc vs tin coating broken ----------
+\newcommand{\figZnSn}{%
+\begin{tikzpicture}[scale=0.9]
+ \begin{scope}
+ \fill[gray!45] (0,0) rectangle (4,0.8); \fill[blue!25] (0,0.8) rectangle (1.7,1.1); \fill[blue!25] (2.3,0.8) rectangle (4,1.1);
+ \draw (0,0) rectangle (4,0.8); \draw (0,1.1)--(1.7,1.1)--(1.7,0.8); \draw (2.3,0.8)--(2.3,1.1)--(4,1.1);
+ \node[slbl] at (3,0.4) {iron}; \node[slbl,anchor=south] at (0.85,1.1) {Zn coating (anode)};
+ \draw[earr] (1.2,0.95) -- (1.9,0.65);
+ \node[slbl,align=center,anchor=north] at (2,-0.1) {(a) galvanized iron: Zn corrodes,\\ the exposed iron is protected};
+ \end{scope}
+ \begin{scope}[xshift=6.6cm]
+ \fill[gray!45] (0,0) rectangle (4,0.8); \fill[gray!15] (0,0.8) rectangle (1.7,1.1); \fill[gray!15] (2.3,0.8) rectangle (4,1.1);
+ \draw (0,0) rectangle (4,0.8); \draw (0,1.1)--(1.7,1.1)--(1.7,0.8); \draw (2.3,0.8)--(2.3,1.1)--(4,1.1);
+ \fill[white] (1.7,0.8) .. controls (1.75,0.2) and (2.25,0.2) .. (2.3,0.8) -- cycle;
+ \draw[brown!70!black,thick] (1.7,0.8) .. controls (1.75,0.2) and (2.25,0.2) .. (2.3,0.8);
+ \node[slbl] at (3,0.4) {iron}; \node[slbl,anchor=south] at (0.85,1.1) {Sn coating (cathode)};
+ \node[slbl,align=center,anchor=north] at (2,-0.1) {(b) tinned iron: small iron anode,\\ large Sn cathode, deep pit};
+ \end{scope}
+\end{tikzpicture}}
+
+% ---------- Galvanic corrosion couple ----------
+\newcommand{\figGalvanic}{%
+\begin{tikzpicture}[scale=0.9]
+ \fill[cyteal!10] (0,0.9) rectangle (6,1.9); \node[slbl] at (3,1.65) {electrolyte (moisture, sea water)};
+ \fill[gray!45,draw=black] (0,0) rectangle (3,0.9); \fill[orange!50,draw=black] (3,0) rectangle (6,0.9);
+ \node[lbl] at (1.5,0.45) {Zn or Fe (anode)}; \node[lbl] at (4.5,0.45) {Cu (cathode)};
+ \node[slbl,align=center] at (1.5,-0.45) {more active, corrodes}; \node[slbl] at (4.5,-0.45) {protected};
+ \draw[earr] (2.2,0.15) -- (3.8,0.15);
+\end{tikzpicture}}

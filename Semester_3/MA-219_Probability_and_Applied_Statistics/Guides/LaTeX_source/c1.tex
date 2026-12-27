@@ -1,0 +1,127 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Probability and random variables}
+\subsection{Events and axioms}
+\idea{A probability is a number between 0 and 1 that says how often something happens in the long run.}
+
+The \textbf{sample space} $S$ is the set of all results. An \textbf{event} is a part of $S$. \textbf{Axioms:} (1) $P(A)\ge0$. (2) $P(S)=1$. (3) If events cannot happen together, their probabilities add. From these follow $P(A')=1-P(A)$ and
+\keyf{P(A\cup B)=P(A)+P(B)-P(A\cap B)}
+
+If all results are equally likely, $P(A)=$ (good results)/(all results). \textbf{Counting:} order matters: ${}^nP_r=\frac{n!}{(n-r)!}$; order does not matter: $\binom nr=\frac{n!}{r!(n-r)!}$. \textbf{At least one:} $1-P(\text{none})$.
+
+\subsection{Conditional probability, independence}
+\idea{$P(A\mid B)$ is the probability of $A$ if you already know that $B$ has happened. The world becomes smaller: only $B$ is left.}
+\life{The chance that a random student wears a uniform is small. If you know that he is standing in a school yard, the chance is large.}
+\keyf{P(A\mid B)=\frac{P(A\cap B)}{P(B)},\qquad P(A\cap B)=P(B)\,P(A\mid B)}
+
+$A$ and $B$ are \textbf{independent} if $P(A\cap B)=P(A)P(B)$. Then knowing $B$ does not change $P(A)$. \emph{Disjoint} is something else: disjoint events with positive probability are never independent.
+
+\subsection{Total probability and Bayes}
+Let $B_1,\dots,B_n$ be separate cases, exactly one of which happens.
+\keyf{P(A)=\sum_i P(B_i)P(A\mid B_i),\qquad P(B_k\mid A)=\frac{P(B_k)P(A\mid B_k)}{P(A)}}
+\textbf{Proof of the first formula} (asked at Hamirpur, 2019): $A=(A\cap B_1)\cup\dots\cup(A\cap B_n)$, and these parts are disjoint. So $P(A)=\sum P(A\cap B_i)=\sum P(B_i)P(A\mid B_i)$.
+
+\begin{wex}{A medical test, counted with people}
+1\% of the people have a disease. The test finds 99\% of the ill, but it also says ``ill'' for 5\% of the healthy.
+
+Take 10\,000 people: 100 are ill and 9900 are healthy.
+
+Positive tests: $99$ from the ill and $0.05\cdot9900=495$ from the healthy.
+
+$P(\text{ill}\mid\text{positive})=99/(99+495)=0.167$. Only one in six positive people is ill, because the healthy group is so large.
+\end{wex}
+
+\subsection{Random variables}
+\idea{A \textbf{random variable} $X$ is a rule that turns each result into a number.}
+
+\cmp{Point}{Discrete}{Continuous}{
+Values & can be counted: 0, 1, 2, \dots & every number in an interval\\
+Described by & PMF $p(x)=P(X=x)$ & PDF $f(x)$, a curve\\
+Total & $\sum p(x)=1$ & $\int f(x)\,dx=1$\\
+Probability & $P(a\le X\le b)=\sum p(x)$ & area $\int_a^b f(x)\,dx$\\
+One point & $P(X=a)$ may be positive & $P(X=a)=0$\\}
+
+\cfig{\begin{tikzpicture}[scale=.85]
+\begin{scope}\draw[->](0,0)--(5.2,0)node[right]{$x$};\draw[->](0,0)--(0,2.4)node[above]{$p(x)$};\foreach \x/\h in {.7/.5,1.5/1.2,2.3/1.8,3.1/1.1,3.9/.6}{\draw[very thick,cbblue](\x,0)--(\x,\h);\fill[cbblue](\x,\h)circle(.07);}\end{scope}
+\begin{scope}[xshift=7.2cm]\draw[->](0,0)--(5.4,0)node[right]{$x$};\draw[->](0,0)--(0,2.4)node[above]{$f(x)$};\fill[ideaorange!30] (1.8,0)--plot[domain=1.8:3.2,samples=30](\x,{1.9*exp(-(\x-2.4)^2/1.2)})--(3.2,0)--cycle;\draw[very thick,cbblue]plot[domain=.1:5,samples=60](\x,{1.9*exp(-(\x-2.4)^2/1.2)});\node[below] at (1.8,0){$a$};\node[below] at (3.2,0){$b$};\node[right] at (3.3,1.9){area $=P(a<X<b)$};\end{scope}\end{tikzpicture}}{Discrete: heights are probabilities. Continuous: areas are probabilities.}
+
+\textbf{Distribution function (CDF):} $F(x)=P(X\le x)$. It goes from 0 to 1 and never falls. For a continuous variable $F(x)=\int_{-\infty}^x f(t)\,dt$ and $f(x)=F'(x)$. Give $F$ for \emph{every} region of $x$, also where it is 0 and where it is 1.
+
+\subsection{Mean, variance, moments, MGF}
+\keyf{\E(X)=\sum x\,p(x)\ \text{ or }\int x f(x)\,dx,\qquad \Var(X)=\E(X^2)-[\E(X)]^2}
+Rules: $\E(aX+b)=a\E(X)+b$, \ $\Var(aX+b)=a^2\Var(X)$. The \textbf{standard deviation} is $\sigma=\sqrt{\Var(X)}$.
+
+\textbf{Moments.} About the origin: $\mu_r'=\E(X^r)$. About the mean (central): $\mu_r=\E[(X-\mu)^r]$. Then $\mu_2=\mu_2'-\mu_1'^2$, \ $\mu_3=\mu_3'-3\mu_2'\mu_1'+2\mu_1'^3$, \ $\mu_4=\mu_4'-4\mu_3'\mu_1'+6\mu_2'\mu_1'^2-3\mu_1'^4$. \textbf{Skewness} $\mu_3/\mu_2^{3/2}$: positive means a long tail on the right. \textbf{Kurtosis} $\mu_4/\mu_2^2$: 3 for the normal curve.
+
+\textbf{Moment generating function (MGF):}
+\keyf{M(t)=\E(e^{tX}),\qquad \E(X^r)=M^{(r)}(0)}
+Reason: $e^{tX}=1+tX+\frac{t^2X^2}{2!}+\dots$, so the coefficient of $\frac{t^r}{r!}$ is $\E(X^r)$. For independent $X$, $Y$: $M_{X+Y}=M_XM_Y$. The MGF determines the distribution completely.
+
+\textbf{Chebyshev's inequality:} $P(|X-\mu|\ge k\sigma)\le 1/k^2$ for every distribution with finite variance.
+
+\traps{$P(A\mid B)$ and $P(B\mid A)$ mixed up & In Bayes questions write both in words first.\\
+$\Var(X)=\E(X^2)$ & Subtract the square of the mean.\\
+CDF given only inside the interval & Add the lines ``0 below'' and ``1 above''.\\
+Variance with a minus: $\Var(X-Y)=\Var X-\Var Y$ & For independent variables variances always \emph{add}.\\}
+
+\solved{1}
+\begin{pyq}{Two short conditional questions}{NIT Hamirpur: CSS-210 end-sem, Dec 2014, Q1; CSS-210 supplementary, Dec 2014, Q1}{3; 6 marks}
+\question{(a) $P$(high selectivity) $=0.54$, $P$(high fidelity) $=0.81$, $P$(both) $=0.18$. Find the probability that a system with high fidelity has high selectivity. (b) A box has 5 red and 4 white balls. Two are drawn without replacement, and the second one is white. What is the probability that the first is also white?}
+\step{(a) ``With high fidelity'' is the condition: $P(S\mid F)=0.18/0.81=2/9=0.222$.}
+\step{(b) $P(W_1W_2)=\frac49\cdot\frac38=\frac16$.}
+\step{$P(W_2)=P(W_1W_2)+P(R_1W_2)=\frac49\cdot\frac38+\frac59\cdot\frac48=\frac{12+20}{72}=\frac49$.}
+\step{$P(W_1\mid W_2)=\frac{1/6}{4/9}=\frac38$.}
+\answer{(a) 0.222, (b) 3/8. Short way for (b): one white ball is known to be used, so 3 of the other 8 balls are white.}
+\end{pyq}
+
+\begin{pyq}{Hardware and software}{NIT Hamirpur, CSS-210 end-sem, Dec 2019, Q1}{5 marks}
+\question{65\% have insufficient knowledge of hardware, 45\% have inadequate idea of software, and 70\% are in one or both categories. Which percentage knows software among those with sufficient knowledge of hardware?}
+\step{Let $A$ = weak in hardware, $B$ = weak in software. $P(A)=0.65$, $P(B)=0.45$, $P(A\cup B)=0.70$.}
+\step{Strong in both: $P(A'\cap B')=1-0.70=0.30$. Strong in hardware: $P(A')=0.35$.}
+\step{$P(B'\mid A')=0.30/0.35=0.857$.}
+\answer{85.7\% \ ($=6/7$).}
+\end{pyq}
+
+\begin{pyq}{Total probability and Bayes}{NIT Hamirpur: CSS-210 end-sem, Dec 2019, Q2; MA-215 supplementary, Dec 2014, Q1(A)}{part of 5; 4 marks}\label{q:bayes}
+\question{(a) A sent 0 is received as 0 with probability 0.95; a sent 1 is received as 1 with probability 0.90. A 0 is sent with probability 0.4. Find the probability that a 1 is received. (b) Programs go to the printers A, B, C with probabilities 0.6, 0.3, 0.1. The printers jam with probabilities 0.01, 0.05, 0.04. Your program is destroyed. What is the probability that A was involved?}
+\begin{center}\begin{tikzpicture}[>=Stealth,font=\small,scale=.95]
+\node(s) at (0,0){sent};\node(z) at (2.6,.9){0};\node(o) at (2.6,-.9){1};\node(a) at (5.6,1.35){0};\node(b) at (5.6,.45){1};\node(c) at (5.6,-.45){0};\node(d) at (5.6,-1.35){1};
+\draw[->](s)--node[above]{0.4}(z);\draw[->](s)--node[below]{0.6}(o);\draw[->](z)--node[above]{0.95}(a);\draw[->](z)--node[below]{0.05}(b);\draw[->](o)--node[above]{0.10}(c);\draw[->](o)--node[below]{0.90}(d);
+\node[right] at (6,.45){$0.4\cdot0.05=0.02$};\node[right] at (6,-1.35){$0.6\cdot0.90=0.54$};\end{tikzpicture}\end{center}
+\step{(a) Add the two paths that end in 1: $0.02+0.54=0.56$.}
+\step{(b) $P(\text{jam})=0.6\cdot0.01+0.3\cdot0.05+0.1\cdot0.04=0.006+0.015+0.004=0.025$.}
+\step{$P(A\mid\text{jam})=0.006/0.025=0.24$.}
+\answer{(a) 0.56, (b) 0.24. For (a) the proof of the theorem was also asked; it is in this unit.}
+\end{pyq}
+
+\begin{pyq}{Roommates}{NIT Hamirpur, CSS-210 end-sem, Dec 2014, Q2}{4 marks}
+\question{20 offensive and 20 defensive players are paired at random as roommates. What is the probability that there are no offensive--defensive pairs?}
+\step{Number of ways to divide $2n$ people into $n$ pairs without order: $\frac{(2n)!}{2^n\,n!}$.}
+\step{All ways: $\frac{40!}{2^{20}\,20!}$. Good ways: pair the 20 offensive players among themselves, and the same for the defensive ones: $\left(\frac{20!}{2^{10}\,10!}\right)^2$.}
+\answer{$P=\left(\frac{20!}{2^{10}10!}\right)^2\Big/\frac{40!}{2^{20}20!}\approx1.34\times10^{-6}$.}
+\end{pyq}
+
+\begin{pyq}{Find the constant, then the distribution function}{NIT Hamirpur: CSS-210 end-sem, Dec 2014, Q3; Dec 2019, Q3 and Q4; MA-212 end-sem, Dec 2022, Q6}{3 to 6 marks each}\label{q:pdf}
+\question{(a) $f(x)=kx(1-x)$, $0\le x\le1$. Find $k$ and $P(X\le\frac13)$. (b) $f(x)=\frac{K}{1+x^2}$ for all $x$. Find $K$, $F$, and $P(X\ge0)$. (c) $f(x)=|x|$ for $-1\le x\le1$: show that it is a density and find $F$. (d) $f(x)=3x^{-4}$, $x>1$: verify, find $F$ and $P(X>4)$.}
+\step{(a) $k\int_0^1(x-x^2)dx=k\left(\frac12-\frac13\right)=\frac k6=1$, so $k=6$. \ $P=6\left(\frac{1}{18}-\frac{1}{81}\right)=\frac{7}{27}=0.259$.}
+\step{(b) $K\big[\tan^{-1}x\big]_{-\infty}^{\infty}=K\pi=1$, so $K=\frac1\pi$. \ $F(x)=\frac12+\frac1\pi\tan^{-1}x$. \ $P(X\ge0)=1-F(0)=\frac12$.}
+\step{(c) $f\ge0$ and $\int_{-1}^1|x|dx=2\cdot\frac12=1$. For $-1\le x<0$: $F=\int_{-1}^x(-t)dt=\frac{1-x^2}{2}$. For $0\le x\le1$: $F=\frac12+\frac{x^2}{2}$. $F=0$ for $x<-1$ and $F=1$ for $x>1$.}
+\step{(d) $\int_1^\infty3x^{-4}dx=\big[-x^{-3}\big]_1^\infty=1$. \ $F(x)=1-x^{-3}$ for $x>1$, and 0 otherwise. \ $P(X>4)=4^{-3}=\frac1{64}$.}
+\answer{See the steps. Density (b) is the Cauchy distribution; it has no mean.}
+\end{pyq}
+
+\begin{pyq}{A discrete table; expected score of 13 cards; a small MGF}{NIT Hamirpur: CSS-210 supplementary, Dec 2014, Q2; MA-215 supplementary, Dec 2014, Q1(B), (C)}{6; 4; 4 marks}
+\question{(a) $X=0,\dots,6$ with probabilities $k,3k,5k,7k,9k,11k,13k$. Find $P(X\ge5)$. (b) 13 cards are drawn from 52. Aces count 1, face cards 10, the others their number. Find the expected total. (c) $X=1$ and $X=-1$ with probability $\frac12$ each. Find the MGF and the first four moments about the origin.}
+\step{(a) Sum: $49k=1$. $P(X\ge5)=24k=\frac{24}{49}$.}
+\step{(b) Expected value of \emph{one} card: $\frac{4\cdot1+4(2+3+\dots+10)+12\cdot10}{52}=\frac{4+216+120}{52}=\frac{340}{52}$.}
+\step{Expected values add, even when the cards depend on each other: $13\cdot\frac{340}{52}=85$.}
+\step{(c) $M(t)=\frac12e^t+\frac12e^{-t}=\cosh t=1+\frac{t^2}{2!}+\frac{t^4}{4!}+\dots$}
+\answer{(a) 24/49, (b) 85, (c) moments 0, 1, 0, 1.}
+\end{pyq}
+
+\begin{pyq}{Exactly $n$ points}{NIT Hamirpur, CSS-210 end-sem, Dec 2014, Q10(b)}{5 marks}
+\question{A coin gives one point for a head and two points for a tail. The player goes on until his score reaches or passes $n$. Find $p_n$, the chance of reaching exactly $n$.}
+\step{The last throw came from $n-1$ (head) or from $n-2$ (tail): $p_n=\frac12p_{n-1}+\frac12p_{n-2}$, with $p_0=1$, $p_1=\frac12$.}
+\step{Characteristic equation: $2r^2-r-1=0$, so $r=1$ or $r=-\frac12$. \ $p_n=A+B\left(-\frac12\right)^n$.}
+\step{$A+B=1$ and $A-\frac B2=\frac12$ give $B=\frac13$, $A=\frac23$.}
+\answer{$p_n=\frac13\left[2+\left(-\frac12\right)^n\right]$. Check: $p_2=\frac34$ (tail, or head--head). For large $n$ it goes to $\frac23$.}
+\end{pyq}

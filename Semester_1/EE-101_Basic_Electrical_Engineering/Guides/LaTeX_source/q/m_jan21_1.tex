@@ -1,0 +1,16 @@
+\begin{qbox}{Star--delta: resistance between A and B}{Mid Jan 2021 Q1, 6 marks}
+\asked{Find the equivalent resistance between A and B. The two diagonals cross without touching.}
+\begin{cir}\draw (0,3) to[R,l=$20\,\Omega$] (5,3) to[R,l=$40\,\Omega$] (5,0) to[R,l=$190\,\Omega$] (0,0) to[R,l=$380\,\Omega$] (0,3); \draw (0,3) to[R,l=$228\,\Omega$] (2.2,1.68) (2.2,1.68)--(5,0); \draw (0,0) to[R,l_=$50\,\Omega$] (2.2,1.32) (2.2,1.32)--(2.35,1.41) (2.65,1.59)--(5,3); \draw (2.35,1.41) to[bend left=70] (2.65,1.59); \nd{0,3}{left}{A} \nd{0,0}{left}{B} \nd{5,3}{right}{C} \nd{5,0}{right}{D}\end{cir}
+\method{Change the triangle B--C--D into a star. What is left is only series and parallel.}
+\step{Sum of the triangle: $50+190+40=280$\ohm.}
+\step{Star arms (product of the two sides at that corner, divided by the sum):
+\begin{align*}R_B&=\frac{50\times190}{280}=33.93\ohm\\R_C&=\frac{50\times40}{280}=7.14\ohm\\R_D&=\frac{190\times40}{280}=27.14\ohm .\end{align*}\mkd{2.5}}
+\begin{center}\begin{circuitikz}[scale=0.85]\draw (0,1.5) -- (0,3) to[R,l=$20\,\Omega$] (3,3) to[R,l=$7.14\,\Omega$] (6,3)--(6,1.5) to[R,l=$33.93\,\Omega$] (9.2,1.5); \draw (0,1.5)--(0,0) to[R,l=$228\,\Omega$] (3,0) to[R,l=$27.14\,\Omega$] (6,0)--(6,1.5); \draw (0,3)--(0,4.3) to[R,l=$380\,\Omega$] (9.2,4.3)--(9.2,1.5); \nd{0,1.5}{left}{A} \nd{9.2,1.5}{right}{B} \nd{6,1.5}{below right}{O}\end{circuitikz}\end{center}
+\step{Upper path A--C--O: $20+7.14=27.14$\ohm.\mk{0.5}}
+\step{Lower path A--D--O: $228+27.14=255.14$\ohm.\mk{0.5}}
+\step{In parallel: $\dfrac{27.14\times255.14}{282.28}=24.53$\ohm.\mk{1}}
+\step{Add the arm to B: $24.53+33.93=58.46$\ohm.\mk{0.5}}
+\step{In parallel with 380\ohm: $R_{AB}=\dfrac{380\times58.46}{438.46}=50.67$\ohm.\mk{1}}
+\ans{$R_{AB}=50.67$\ohm.}
+\traps{Joining the two diagonals at the crossing & the drawing shows a hop: there is no connection there\\ Using the opposite side in the star formula & use the two sides that \emph{touch} the corner}
+\end{qbox}

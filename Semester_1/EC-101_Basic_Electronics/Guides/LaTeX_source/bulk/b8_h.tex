@@ -1,0 +1,177 @@
+%%% c h1
+\idea{For small signals a transistor can be replaced by two resistors and two controlled sources. After that, finding the gain is ordinary circuit work with Ohm's law. The four numbers that describe the replacement are the h-parameters.}
+\subsection{Two-port networks and the four h-parameters}
+\begin{topic}[an h-parameter question in 7 of the 10 end-semester papers]{Hybrid parameters}
+\oneline{Treat the transistor as a closed box with an input pair and an output pair of terminals; four measured numbers then say everything about its small-signal behaviour.}
+\dailylife{A vending machine is a two-port. You do not need to know what is inside. You only need to know what comes out when you put something in.}
+\fig[A two-port network.]{\figTwoPort}
+\[V_1=h_{11}I_1+h_{12}V_2\qquad\qquad I_2=h_{21}I_1+h_{22}V_2\]
+For a transistor the numbers get letters: i = input, r = reverse, f = forward, o = output. The second letter is the configuration: e, b or c.
+\tabw{lllYl}{\textbf{Parameter} & \textbf{Definition} & \textbf{Condition} & \textbf{Meaning} & \textbf{Typical CE value}\\\midrule
+$h_{ie}$ & $V_1/I_1$ & $V_2=0$ (output shorted) & input resistance & 1.1--1.6 k$\Omega$\\
+$h_{re}$ & $V_1/V_2$ & $I_1=0$ (input open) & reverse voltage ratio & $2.5\times10^{-4}$\\
+$h_{fe}$ & $I_2/I_1$ & $V_2=0$ (output shorted) & forward current gain & 50--200\\
+$h_{oe}$ & $I_2/V_2$ & $I_1=0$ (input open) & output conductance & 20--25 $\mu$A/V\\}
+They are called \textbf{hybrid} because the units are mixed: an ohm, two plain ratios, and a siemens.
+\fig[The complete h-parameter model of a CE transistor.]{\figHmodel}
+\cb{\textbf{Numbers first.} Short the output. A 1 mV signal pushes 1 $\mu$A into the base, so $h_{ie}=1$ mV$/1\ \mu$A $=1$ k$\Omega$. At the same time the collector current changes by 100 $\mu$A, so $h_{fe}=100$.}
+\end{topic}
+%%% c h2
+\subsection{Analysing an amplifier}
+\begin{topic}[numericals in Paper 9, Dec 2024, 2025 (both) and 2026]{Formulas with and without $h_{re}$, $h_{oe}$}
+\oneline{Short every capacitor and every DC supply, replace the transistor by its model, and read off the four results.}
+\tabw{lYY}{\textbf{Quantity} & \textbf{Complete model} & \textbf{Approximate model} ($h_{re}=0$, $h_{oe}=0$)\\\midrule
+Current gain $A_i=I_o/I_i$ & $\dfrac{h_{fe}}{1+h_{oe}R_L}$ & $h_{fe}$\\[10pt]
+Input impedance $Z_i$ & $h_{ie}-h_{re}A_iR_L$ & $h_{ie}$\\[4pt]
+Voltage gain $A_v$ & $-\dfrac{A_iR_L}{Z_i}$ & $-\dfrac{h_{fe}R_L}{h_{ie}}$\\[10pt]
+Output impedance $Z_o$ & $\dfrac{1}{h_{oe}-\dfrac{h_{fe}h_{re}}{h_{ie}+R_s}}$ & $\infty$ (then $Z_o\parallel R_C=R_C$)\\[14pt]
+Power gain $A_p$ & $|A_vA_i|$ & $h_{fe}^2R_L/h_{ie}$\\}
+$R_L$ is the \emph{total} AC load at the collector, for example $R_C\parallel R_{load}$. $R_s$ is the source resistance.
+\par\textbf{How to draw the AC equivalent circuit.}
+\begin{enumerate}
+\item Replace every capacitor by a wire. $C_E$ then connects the emitter to ground, so $R_E$ disappears.
+\item Connect $V_{CC}$ to ground (a DC supply has no AC voltage). The upper ends of $R_1$ and $R_C$ are now at ground.
+\item Put $h_{ie}$ between base and ground, and the source $h_{fe}I_b$ between collector and ground.
+\item $R_B=R_1\parallel R_2$ is across the input. $R_C$ (and the load) is across the output.
+\end{enumerate}
+\fig[The result for every CE amplifier with a by-passed emitter.]{\cktAC{$R_B$}{$h_{ie}$}{$h_{fe}I_b$}{$R_C$}}
+\keyf{Z_{in}=R_B\parallel h_{ie}\qquad Z_{out}=R_C\qquad A_v=-\frac{h_{fe}(R_C\parallel R_L)}{h_{ie}}}
+\remember{The approximate model may be used when $h_{oe}R_L<0.1$. The error is then below about 10\,\%. The minus sign means a phase shift of $180^\circ$.}
+\cb{\textbf{The whole amplifier.} $C_1$ and $C_2$ block DC and pass the signal. $C_E$ removes $R_E$ for the signal only, so that the DC stability stays but the gain is not reduced.
+\fig{\cktAmpVD}
+\textbf{If there is no $C_E$,} the emitter resistor stays in the AC circuit: $Z_b=h_{ie}+(1+h_{fe})R_E$ and $A_v\approx-R_C/R_E$. With $h_{fe}=100$, $h_{ie}=1$ k$\Omega$, $R_C=5$ k$\Omega$ and $R_E=1$ k$\Omega$ the gain falls from 500 to about 5.}
+\end{topic}
+%%% q H01
+\begin{tq}{H01}{Two-port h-parameters; derive $A_i$, $Z_i$, $A_v$, $Z_o$ (and $A_p$)}{End Dec 2025, Jul 2022, Mar 2021}{End Dec 2025 Q6 (5); End Jul 2022 QIII(a) (6); End Mar 2021 QI (12); Dec 2014 set A Q6a (5) and set B Q4c (4), model only}
+\qtext{For a BJT in CE configuration, draw the complete two-port hybrid model and label $V_i$, $V_o$, $I_i$ and $I_o$. Using the hybrid equations, derive expressions for the voltage and current gain as well as the input and output impedance (and power gain).}
+\asked{You must write two equations, draw the model, connect a load $R_L$ and a source with resistance $R_s$, and derive four results.}
+\begin{steps}
+\item \textbf{Hybrid equations and definitions.}
+\calc{V_i&=h_{ie}I_i+h_{re}V_o\\I_o&=h_{fe}I_i+h_{oe}V_o}
+$h_{ie}$: input resistance (output shorted). $h_{re}$: reverse voltage ratio (input open). $h_{fe}$: forward current gain (output shorted). $h_{oe}$: output conductance (input open). \mk{1}
+\item \textbf{Model.} The first equation is a resistor in series with a voltage source. The second is a current source in parallel with a resistor $1/h_{oe}$. \fig{\figHmodel} \mk{1}
+\item \textbf{Load.} $R_L$ is connected from collector to emitter. $I_o$ flows \emph{into} the collector, so
+\[V_o=-I_oR_L.\]
+\item \textbf{Current gain.} Put this $V_o$ into the second equation:
+\calc{I_o&=h_{fe}I_i-h_{oe}I_oR_L\\I_o(1+h_{oe}R_L)&=h_{fe}I_i}
+\keyf{A_i=\frac{I_o}{I_i}=\frac{h_{fe}}{1+h_{oe}R_L}} \mk{1}
+\item \textbf{Input impedance.} Put $V_o=-A_iI_iR_L$ into the first equation and divide by $I_i$:
+\keyf{Z_i=\frac{V_i}{I_i}=h_{ie}-h_{re}A_iR_L=h_{ie}-\frac{h_{fe}h_{re}R_L}{1+h_{oe}R_L}} \mk{1}
+\item \textbf{Voltage gain.} $V_o=-A_iI_iR_L$ and $V_i=I_iZ_i$:
+\keyf{A_v=\frac{V_o}{V_i}=-\frac{A_iR_L}{Z_i}=\frac{-h_{fe}R_L}{h_{ie}+(h_{ie}h_{oe}-h_{fe}h_{re})R_L}} \mk{1}
+\item \textbf{Output impedance.} Set the source to zero ($V_s=0$) but keep $R_s$. The input loop gives
+\calc{0&=I_i(R_s+h_{ie})+h_{re}V_o\\I_i&=-\frac{h_{re}V_o}{h_{ie}+R_s}}
+Put this into the second equation and divide $V_o$ by $I_o$:
+\keyf{Z_o=\frac{V_o}{I_o}=\frac{1}{h_{oe}-\dfrac{h_{fe}h_{re}}{h_{ie}+R_s}}} \mk{1}
+\item \textbf{Power gain.} $A_p=|A_v|\,|A_i|=A_i^2R_L/Z_i$.
+\end{steps}
+\answer{$A_i=\dfrac{h_{fe}}{1+h_{oe}R_L}$, $Z_i=h_{ie}-h_{re}A_iR_L$, $A_v=-\dfrac{A_iR_L}{Z_i}$, $Z_o=\dfrac{1}{h_{oe}-h_{fe}h_{re}/(h_{ie}+R_s)}$, $A_p=|A_vA_i|$.}
+\begin{traps}
+Sign of $A_i$ & Some books (Millman) take the load current out of the collector and write $A_i=-h_{fe}/(1+h_{oe}R_L)$. Draw your arrow for $I_o$ and then both are right.\\
+Forgetting which end is open or shorted & h$_i$ and h$_f$: output shorted. h$_r$ and h$_o$: input open.\\
+\end{traps}
+\examtip{For 12 marks (March 2021), add the amplifier circuit, the rules for the AC equivalent circuit, and the approximate results $A_i\approx h_{fe}$, $Z_i\approx h_{ie}$, $A_v\approx-h_{fe}R_L/h_{ie}$, $Z_o\approx\infty$.}
+\end{tq}
+%%% q H02
+\begin{sq}{H02}{Fixed-bias CE amplifier: 470 k$\Omega$, 4.7 k$\Omega$}{End Dec 2024}{End Dec 2024 Q3b (5)}
+\qtext{$h_{fe}=110$, $h_{ie}=1.6$ k$\Omega$, $h_{oe}=20\ \mu$A/V. The amplifier has $R_B=470$ k$\Omega$ and $R_C=4.7$ k$\Omega$. (i) Draw the ac equivalent circuit, neglecting $h_{re}V_o$ and $h_{oe}$. (ii) Determine $Z_{in}$, $Z_{out}$ and the voltage gain $V_o/V_1$.}
+\asked{You must use the approximate model.}
+\begin{steps}
+\item \textbf{AC equivalent circuit.} Capacitors and the supply are shorted. \fig{\cktAC{470 k$\Omega$}{1.6 k$\Omega$}{$110I_b$}{4.7 k$\Omega$}} \mk{2}
+\item \textbf{Input impedance.}
+\calc{Z_{in}&=470\parallel1.6=\frac{470\times1.6}{471.6}\\&=1.595\ \text{k}\Omega} \mk{1}
+\item \textbf{Output impedance.} With $V_1=0$, $I_b=0$ and the current source is open:
+\[Z_{out}=R_C=4.7\ \text{k}\Omega\] \mk{1}
+\item \textbf{Voltage gain.}
+\calc{A_v&=-\frac{h_{fe}R_C}{h_{ie}}\\&=-\frac{110\times4.7}{1.6}\\&=-323} \mk{1}
+\end{steps}
+\answer{$Z_{in}=1.595$ k$\Omega$, $Z_{out}=4.7$ k$\Omega$, $A_v=-323$ (the output is inverted).}
+\remember{The supply value ($8$ V) is not needed. DC values do not enter the AC circuit.}
+\end{sq}
+%%% q H03
+\begin{sq}{H03}{Complete model against approximate model}{End Dec 2025}{End Dec 2025 Q7 (5)}
+\qtext{For the network ($V_{CC}=8$ V, $R_B=470$ k$\Omega$, $R_C=4.7$ k$\Omega$, $R_s=1$ k$\Omega$; $h_{fe}=110$, $h_{ie}=1.6$ k$\Omega$, $h_{re}=2\times10^{-4}$, $h_{oe}=20\ \mu$A/V) determine with the complete hybrid model, and compare with the approximate model: (a) $Z_i$ and $Z_i'$, (b) $A_v$, (c) $A_i=I_o/I_i$, (d) $Z_o'$ (without $R_C$) and $Z_o$ (with $R_C$).}
+\asked{You must use the four complete formulas. A prime means ``looking directly into the transistor''.}
+\begin{steps}
+\item \textbf{Current gain of the transistor,} with $R_L=R_C$:
+\calc{h_{oe}R_L&=20\times10^{-6}\times4700=0.094\\A_i'&=\frac{110}{1.094}\\&=100.55}
+\item \textbf{(a) Input impedance.}
+\calc{Z_i'&=h_{ie}-h_{re}A_i'R_L\\&=1600-2\times10^{-4}\times100.55\times4700\\&=1600-94.5\\&=1505.5\ \Omega}
+With $R_B$: $Z_i=470\text{ k}\Omega\parallel1505.5\ \Omega=1.50$ k$\Omega$. \mk{1.5}
+\item \textbf{(b) Voltage gain.}
+\calc{A_v&=-\frac{A_i'R_L}{Z_i'}\\&=-\frac{100.55\times4700}{1505.5}\\&=-313.9} \mk{1}
+\item \textbf{(c) Current gain $I_o/I_i$.} $R_B$ takes a very small part of $I_i$:
+\calc{A_i&=100.55\times\frac{470}{470+1.5055}\\&=100.2} \mk{1}
+\item \textbf{(d) Output impedance.} $R_B$ is so large that the source resistance stays 1 k$\Omega$:
+\calc{\frac{1}{Z_o'}&=20\times10^{-6}-\frac{110\times2\times10^{-4}}{1600+1000}\\&=20\times10^{-6}-8.46\times10^{-6}\\&=11.54\times10^{-6}\ \text{S}\\Z_o'&=86.7\ \text{k}\Omega}
+With $R_C$: $Z_o=86.7\parallel4.7=4.46$ k$\Omega$. \mk{1}
+\item \textbf{Comparison.}
+\tab{lrr}{\textbf{Quantity} & \textbf{Complete} & \textbf{Approximate}\\\midrule
+$Z_i'$ & 1505.5 $\Omega$ & 1600 $\Omega$\\
+$Z_i$ & 1.50 k$\Omega$ & 1.595 k$\Omega$\\
+$A_v$ & $-313.9$ & $-323$\\
+$A_i$ & 100.2 & 109.6\\
+$Z_o'$ & 86.7 k$\Omega$ & infinite\\
+$Z_o$ & 4.46 k$\Omega$ & 4.7 k$\Omega$\\} \mk{0.5}
+\end{steps}
+\answer{The approximate results are within 10\,\% of the complete ones for all quantities that matter, because $h_{oe}R_L=0.094<0.1$.}
+\end{sq}
+%%% q H04
+\begin{sq}{H04}{Voltage-divider CE amplifier with a load}{End 2026, Paper 9}{End 2026 Q8 (5); End Paper 9 (undated) Q3b (5)}
+\qtext{$R_1=20$ k$\Omega$, $R_2=10$ k$\Omega$, $R_C=5$ k$\Omega$, $R_E=1$ k$\Omega$ (by-passed), load $10$ k$\Omega$. $h_{ie}=1.5$ k$\Omega$, $h_{re}=5\times10^{-3}$, $h_{fe}=50$, $h_{oe}=2\times10^{-5}$ A/V. Draw the ac equivalent circuit and, neglecting $h_{re}V_o$ and $h_{oe}$, find $Z_{in}$, $Z_{out}$ and the voltage gain. (Paper 9 also asks for the current gain.)}
+\asked{You must join $R_1\parallel R_2$ at the input and $R_C\parallel R_L$ at the output.}
+\begin{steps}
+\item \textbf{AC equivalent circuit.} $C_E$ shorts $R_E$, so $R_E$ does not appear. \fig{\cktAC{6.67 k$\Omega$}{1.5 k$\Omega$}{$50I_b$}{$5\parallel10$ k$\Omega$}} \mk{1.5}
+\item \textbf{Parallel pairs.}
+\calc{R_B&=\frac{20\times10}{30}=6.67\ \text{k}\Omega\\R_L'&=\frac{5\times10}{15}=3.33\ \text{k}\Omega} \mk{0.5}
+\item \textbf{Input impedance.}
+\calc{Z_{in}&=\frac{6.67\times1.5}{6.67+1.5}\\&=1.22\ \text{k}\Omega} \mk{1}
+\item \textbf{Output impedance} (looking back from the load): $Z_{out}=R_C=5$ k$\Omega$. \mk{1}
+\item \textbf{Voltage gain.}
+\calc{A_v&=-\frac{50\times3.33}{1.5}\\&=-111} \mk{1}
+\item \textbf{Current gain} (Paper 9). $I_i=V_i/Z_{in}$ and the load current is $V_o/R$:
+\calc{|A_i|&=|A_v|\frac{Z_{in}}{R}\\&=111.1\times\frac{1.2245}{10}\\&=13.6}
+\end{steps}
+\answer{$Z_{in}=1.22$ k$\Omega$, $Z_{out}=5$ k$\Omega$, $A_v=-111$, $|A_i|=13.6$ (load current divided by source current).}
+\begin{traps}
+Keeping $R_E$ in the AC circuit & $C_E$ by-passes it. It matters only for DC.\\
+Leaving out the 10 k$\Omega$ load & With $R_C$ alone the gain would be $-167$, which is the no-load gain.\\
+\end{traps}
+\remember{The value $h_{re}=5\times10^{-3}$ is unusually large for a real transistor, but it is neglected, so it has no effect on the answer.}
+\end{sq}
+%%% q H05
+\begin{sq}{H05}{Fixed-bias amplifier in symbols}{End 2025}{End Apr/May 2025 Q4 (5)}
+\qtext{For the given configuration (fixed bias, $R_B$, $R_C$, $C_1$, $C_2$, $h_{ie}$, $h_{fe}$), draw the hybrid equivalent circuit and calculate input resistance, output impedance, voltage gain, current gain and power gain.}
+\asked{No numbers are given, so the answers are formulas.}
+\begin{steps}
+\item \textbf{Equivalent circuit.} \fig{\cktAC{$R_B$}{$h_{ie}$}{$h_{fe}I_b$}{$R_C$}} \mk{1}
+\item \textbf{Input resistance.}
+\[Z_i=R_B\parallel h_{ie}\approx h_{ie}\quad(\text{if }R_B\ge10h_{ie})\] \mk{1}
+\item \textbf{Output impedance.} With $V_i=0$ the source $h_{fe}I_b$ is open: $Z_o=R_C$. (With $h_{oe}$: $R_C\parallel1/h_{oe}$.) \mk{0.5}
+\item \textbf{Voltage gain.} $V_o=-h_{fe}I_bR_C$ and $I_b=V_i/h_{ie}$:
+\[A_v=-\frac{h_{fe}R_C}{h_{ie}}\] \mk{1}
+\item \textbf{Current gain.} The input current divides between $R_B$ and $h_{ie}$:
+\calc{I_b&=I_i\frac{R_B}{R_B+h_{ie}}\\A_i&=\frac{I_o}{I_i}=\frac{h_{fe}R_B}{R_B+h_{ie}}\approx h_{fe}} \mk{1}
+\item \textbf{Power gain.}
+\[A_p=|A_vA_i|\approx\frac{h_{fe}^2R_C}{h_{ie}}\] \mk{0.5}
+\end{steps}
+\answer{$Z_i=R_B\parallel h_{ie}$, $Z_o=R_C$, $A_v=-h_{fe}R_C/h_{ie}$, $A_i\approx h_{fe}$, $A_p\approx h_{fe}^2R_C/h_{ie}$.}
+\end{sq}
+%%% q H06
+\begin{sq}{H06}{Common-base amplifier with h-parameters}{Dec 2014 set A}{Dec 2014 set A Q6b (5)}
+\qtext{For a common-base amplifier ($R_s=0.6$ k$\Omega$, $R_E=1.2$ k$\Omega$, $R_C=2.2$ k$\Omega$) determine $Z_i$, $A_i$, the voltage gain and $Z_o$. $h_{ib}=9.45\ \Omega$, $h_{fb}=-0.997$, $h_{ob}=0.5\ \mu$A/V, $h_{rb}=1\times10^{-4}$.}
+\asked{You must use the same four formulas, with the letter e replaced by b.}
+\begin{steps}
+\item \textbf{Current gain.}
+\calc{A_i&=\frac{h_{fb}}{1+h_{ob}R_L}=\frac{-0.997}{1+0.0011}\\&=-0.996} \mk{1}
+\item \textbf{Input impedance.}
+\calc{Z_i&=h_{ib}-h_{rb}A_iR_L\\&=9.45+10^{-4}\times0.996\times2200\\&=9.67\ \Omega}
+With the 1.2 k$\Omega$ resistor in parallel it is 9.59 $\Omega$. \mk{1.5}
+\item \textbf{Voltage gain.}
+\calc{A_v&=-\frac{A_iR_L}{Z_i}=\frac{0.996\times2200}{9.67}\\&=+226.6} \mk{1}
+\item \textbf{Output impedance.} The source side is $0.6\parallel1.2=0.4$ k$\Omega$:
+\calc{\frac1{Z_o'}&=0.5\times10^{-6}+\frac{0.997\times10^{-4}}{9.45+400}\\&=0.7435\times10^{-6}\ \text{S}\\Z_o'&=1.345\ \text{M}\Omega}
+With $R_C$ in parallel, $Z_o\approx2.2$ k$\Omega$. \mk{1.5}
+\end{steps}
+\answer{$Z_i=9.67\ \Omega$, $A_i=-0.996$, $A_v=+227$, $Z_o=2.2$ k$\Omega$ (1.345 M$\Omega$ without $R_C$). CB: very low input impedance, no inversion.}
+\end{sq}

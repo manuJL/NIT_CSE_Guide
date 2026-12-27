@@ -1,0 +1,113 @@
+\section{Unit 5: Centralised shared memory}
+\subsection{The architecture}
+Some processors (cores) with own caches share \emph{one} main memory over a bus: \textbf{SMP}, symmetric multiprocessor, or UMA (uniform memory access). Threads communicate by simple loads and stores.
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\foreach\i in{0,1,2,3}{\node[bx,minimum width=17mm](p\i)at(\i*2.5,1.5){Core \i};\node[bx,minimum width=17mm,fill=ideaorange!12](c\i)at(\i*2.5,0.3){Cache};\draw[<->,thick](p\i)--(c\i);\draw[<->,thick](c\i)--(\i*2.5,-0.7);}
+\draw[ultra thick](-1.2,-0.7)--(8.7,-0.7)node[right]{bus};\node[bx](m)at(2.2,-1.8){Main memory};\node[bx](io)at(5.6,-1.8){Input/output};\draw[<->,thick](m)--(2.2,-0.7);\draw[<->,thick](io)--(5.6,-0.7);
+\end{tikzpicture}}{Centralised shared memory. The bus limits it to a small number of cores}
+
+\subsection{Cache coherence}
+\idea{Two caches hold a copy of $x$. One core changes it. The other must not go on reading the old value.}
+\textbf{Snooping:} all caches watch the bus. \emph{Write-invalidate}: the writer tells the others to delete their copies (usual). \emph{Write-update}: the writer sends the new value (more traffic).
+\cfig{\begin{tikzpicture}[font=\footnotesize,s/.style={draw,thick,circle,minimum size=15mm,fill=cblight,align=center}]
+\node[s](i)at(0,0){Invalid};\node[s](h)at(5.6,0){Shared};\node[s](m)at(11.2,0){Modified};
+\draw[->,thick](i)to[bend left=12]node[above]{own read}(h);\draw[->,thick](h)to[bend left=12]node[above]{own write}(m);
+\draw[->,thick](i)to[bend left=32]node[above]{own write}(m);
+\draw[->,thick,trapred](h)to[bend left=12]node[below]{other core writes}(i);\draw[->,thick,trapred](m)to[bend left=12]node[below,align=center]{other core reads:\\write back}(h);
+\draw[->,thick,trapred](m)to[bend left=32]node[below]{other core writes: write back}(i);
+\end{tikzpicture}}{MSI protocol: state of one block in one cache. Black: own access. Red: seen on the bus}
+MESI adds \textbf{Exclusive}: only this cache has a clean copy, so the first write needs no bus message.\par
+\textbf{True sharing miss:} another core changed \emph{this} word. \textbf{False sharing miss:} another core changed a \emph{different} word of the same block. Cure: put variables of different threads in different blocks (padding).
+
+\subsection{Synchronisation}
+Two threads run \cc{count = count + 1}. Both read 5, both write 6: one step is lost. We need a \textbf{lock}, and for this an instruction that reads and writes without a break.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4cm}X@{}}\toprule
+\textbf{Primitive} & \textbf{What it does}\\\midrule
+Test-and-set & reads the old value and writes 1; old value 0 = you have the lock\\
+Atomic exchange & swaps register and memory\\
+Fetch-and-add & returns the old value and adds; good for counters and tickets\\
+Compare-and-swap & writes only if the value is still the expected one\\
+LL and SC (load linked, store conditional) & SC fails if someone wrote the address after LL\\\bottomrule
+\end{tabularx}}
+
+\begin{code}[language={}]{spin lock with LL and SC (address of the lock in R1)}
+try:  LL    R2,0(R1)       ; read the lock
+      BNE   R2,R0,try      ; not 0: busy, read again (in the own cache)
+      ADDI  R2,R0,1
+      SC    R2,0(R1)       ; try to write 1; R2 = 1 if it worked
+      BEQ   R2,R0,try      ; somebody was faster
+      ...                  ; critical section
+      SW    R0,0(R1)       ; release
+\end{code}
+\textbf{Barrier:} all threads must arrive before any one goes on.
+
+\subsection{Memory consistency}
+\cmp{Point}{Coherence}{Consistency}{
+About & \emph{one} address & the order of accesses to \emph{different} addresses\\
+Question & which value do I read? & when do others see my writes?\\}
+\textbf{Sequential consistency:} the result is as if all accesses ran one after the other, and each core keeps its program order. Simple, but slow.\par
+\textbf{Relaxed models:} reads may pass writes (total store order, x86); or almost everything may be reordered (ARM). The programmer puts \textbf{fences} or uses locks (\emph{acquire}, \emph{release}).
+\begin{wex}{the classical test}
+At the start $A=B=0$. Core 1: \cc{A=1; print B}. Core 2: \cc{B=1; print A}. With sequential consistency ``0 0'' is impossible: the first of the four accesses is a write, and the other core prints later. With store buffers (TSO) ``0 0'' can happen.
+\end{wex}
+
+\subsection{Interconnection networks}
+\textbf{Characteristics:} topology; degree (links per node); \textbf{diameter} (longest of all shortest ways); \textbf{bisection width} (links to cut for two equal halves); cost (number of links); static or dynamic; routing; switching (circuit, packet, wormhole); blocking or not.
+\cfig{\begin{tikzpicture}[font=\footnotesize,n/.style={circle,draw,thick,fill=cblight,inner sep=1.6pt}]
+\foreach\i in{0,...,7}\node[n](r\i)at({45*\i}:0.95){};\foreach\i/\j in{0/1,1/2,2/3,3/4,4/5,5/6,6/7,7/0}\draw[thick](r\i)--(r\j);\node at(0,-1.65){Ring};
+\begin{scope}[xshift=2.4cm,yshift=-0.9cm]\foreach\x in{0,1,2}\foreach\y in{0,1,2}\node[n](m\x\y)at(\x*0.9,\y*0.9){};\foreach\x in{0,1,2}{\draw[thick](m\x0)--(m\x1)--(m\x2);\draw[thick](m0\x)--(m1\x)--(m2\x);}\node at(0.9,-0.75){Mesh};\end{scope}
+\begin{scope}[xshift=6.3cm,yshift=-0.9cm]\foreach\a/\b/\c in{0/0/0,1/0/0,0/1/0,1/1/0,0/0/1,1/0/1,0/1/1,1/1/1}\node[n,label={[font=\scriptsize,label distance=-2pt]above left:\c\b\a}](c\c\b\a)at(\a*1.7+\c*0.85,\b*1.35+\c*0.6){};
+\foreach\p/\q in{000/001,000/010,000/100,001/011,001/101,010/011,010/110,100/101,100/110,011/111,101/111,110/111}\draw[thick](c\p)--(c\q);\node at(1.2,-0.75){3-cube};\end{scope}
+\begin{scope}[xshift=11.3cm]\node[n](t)at(0.7,0.95){};\node[n](a)at(-0.1,0.1){};\node[n](b)at(1.5,0.1){};\foreach\p/\x in{a/-0.5,a/0.3,b/1.1,b/1.9}{\node[n](z)at(\x,-0.8){};\draw[thick](\p)--(z);}\draw[thick](a)--(t)--(b);\node at(0.7,-1.65){Binary tree};\end{scope}
+\end{tikzpicture}}{Four static topologies}
+
+{\small\begin{tabularx}{\linewidth}{@{}Xccccr@{}}\toprule
+\textbf{Topology ($n$ nodes)} & \textbf{Degree} & \textbf{Diameter} & \textbf{Bisection} & \textbf{Links} & \textbf{$n=64$: diam., bis., links}\\\midrule
+Ring & 2 & $n/2$ & 2 & $n$ & 32, 2, 64\\
+2D mesh $\sqrt n\times\sqrt n$ & 4 & $2(\sqrt n-1)$ & $\sqrt n$ & $2(n-\sqrt n)$ & 14, 8, 112\\
+2D torus & 4 & $\sqrt n$ & $2\sqrt n$ & $2n$ & 8, 16, 128\\
+Hypercube & $\log_2n$ & $\log_2n$ & $n/2$ & $\frac n2\log_2n$ & 6, 32, 192\\
+Fully connected & $n-1$ & 1 & $n^2/4$ & $n(n-1)/2$ & 1, 1024, 2016\\\bottomrule
+\end{tabularx}}
+
+\textbf{Dynamic networks:} \emph{bus} (cheap, one at a time), \emph{crossbar} ($n^2$ switches, never blocks), \emph{multistage} such as \textbf{Omega}: $\log_2n$ stages of $n/2$ switches of size $2\times2$. For $n=8$: 3 stages, 12 switches instead of 64 crosspoints, but it may block.
+\traps{Coherence = consistency & one address against many addresses\\
+Counting mesh diameter as $\sqrt n$ & it is $2(\sqrt n-1)$\\
+``False sharing gives wrong results'' & only slow, never wrong\\}
+
+\solved{5}
+\begin{pyq}{True and false sharing}{NIT Hamirpur, CSD-411 Dec 2014, extra credit 1 (the same in the supplementary)}{extra credit}\label{q:share}
+\question{x1 and x2 are in the same block, which is \emph{shared} in the caches of P1 and P2. Classify each event as true sharing miss, false sharing miss or hit. Any miss that would also occur with one-word blocks is a true sharing miss.}
+
+{\small\begin{tabularx}{\linewidth}{@{}c>{\raggedright\arraybackslash}p{2cm}>{\raggedright\arraybackslash}p{3.1cm}X@{}}\toprule
+\textbf{Time} & \textbf{Event} & \textbf{Answer} & \textbf{Reason}\\\midrule
+1 & P1 writes x1 & true sharing miss & x1 is in P2 as well, so P2 must be invalidated\\
+2 & P2 reads x2 & false sharing miss & the block was invalidated by x1, but P2 wants x2\\
+3 & P1 writes x1 & false sharing miss & the block is shared because P2 read x2, not x1\\
+4 & P2 writes x2 & false sharing miss & invalidated by the write of x1\\
+5 & P1 reads x2 & true sharing miss & P2 really wrote x2\\\bottomrule
+\end{tabularx}}
+\end{pyq}
+
+\begin{pyq}{Bisection bandwidth and diameter}{NIT Hamirpur, CSD-411 End-sem 2019, Q5; CS-613 (M.Tech) 2019, Q5; CS-613 Dec 2022}{5 marks}\label{q:bis}
+\question{Define (a) bisection bandwidth, (b) network diameter.}
+\step{(a) Cut the network into two equal halves so that as few links as possible are cut. Their number is the bisection width $b$. \textbf{Bisection bandwidth} $=b\times$ bandwidth of one link. It tells how much data can cross when everyone talks to everyone.}
+\step{(b) \textbf{Diameter} = the largest number of links on the shortest way between any two nodes. It is a measure of the longest delay.}
+\step{Example, 16 nodes, 1 GB/s per link: ring $b=2$: 2 GB/s, diameter 8. Mesh $4\times4$: 4 GB/s, diameter 6. Hypercube: 8 GB/s, diameter 4.}
+\end{pyq}
+
+\begin{pyq}{Hypercube}{NIT Hamirpur, CSD-411 End-sem 2019, Q3}{5 marks}
+\question{What are the characteristics of an interconnection network? Draw the diagram and explain the traversing on a hypercube.}
+\step{List the characteristics (this unit), and draw the 3-cube with binary numbers. Neighbours differ in exactly one bit.}
+\step{\textbf{Routing:} calculate source XOR destination. Each 1 is a dimension to cross. Go through them from right to left (e-cube routing: no deadlock).}
+\step{Example 010 $\to$ 111: XOR $=101$. Cross bit 0: 010 $\to$ 011. Cross bit 2: 011 $\to$ 111. Two steps = number of ones.}
+\answer{In a $d$-cube with $2^d$ nodes a message needs at most $d$ steps.}
+\end{pyq}
+
+\begin{pyq}{Possible results on four cores}{NIT Hamirpur, CSE-471 supplementary Dec 2014, extra credit 1}{extra credit}
+\question{$x=y=0$ at the start. Core 1: \cc{x=2;} Core 2: \cc{y=2;} Core 3: \cc{w=x+y+1;} Core 4: \cc{z=x+y;} What are all possible values? How can the execution be made deterministic?}
+\step{Each reader sees 0 or 2 for $x$ and for $y$. So $x+y\in\{0,2,4\}$.}
+\step{$w\in\{1,3,5\}$ and $z\in\{0,2,4\}$. We tried all orders by program: all 9 pairs can occur.}
+\step{Deterministic: a barrier after the two writes. Then $w=5$ and $z=4$ always.}
+\end{pyq}

@@ -1,0 +1,110 @@
+\section{Unit 3: Features}
+\pic{feat.pdf}{Edges and corners of a test image (our own code).}
+\subsection{Edges and lines}
+\begin{algo}{Canny edge detector}
+1. Smooth with a Gaussian (less noise).
+2. Compute the gradient: size and direction.
+3. Non-maximum suppression: keep a pixel only if it is the largest across the edge (thin lines).
+4. Two thresholds (hysteresis): above the high one: edge. Between: edge only if connected to a sure edge.
+\end{algo}
+\textbf{LoG} (Laplacian of Gaussian, Marr--Hildreth): smooth, take the second derivative, find zero crossings; gives closed curves, but double noise. \textbf{DoG:} difference of two Gaussians; nearly the same as LoG and quicker.
+
+\textbf{Hough transform:} a line is $\rho=x\cos\theta+y\sin\theta$. Each edge point votes for all $(\rho,\theta)$ through it; the cell with most votes is the line. It works with gaps and noise.
+
+\subsection{Corners: Harris}
+\idea{Move a small window. In a flat area nothing changes. On an edge it changes in one direction. On a \textbf{corner} it changes in \emph{every} direction.}
+\keyf{M=\sum_{\text{window}}w\begin{bmatrix}I_x^2&I_xI_y\\I_xI_y&I_y^2\end{bmatrix},\qquad R=\det M-k\,(\text{trace}M)^2,\quad k\approx0.05}
+$I_x$, $I_y$ are the derivatives, $w$ are Gaussian weights. Eigenvalues of $M$: both small: flat; one large: edge ($R<0$); both large: corner ($R\gg0$). Harris does not care about rotation or added brightness, but it is \emph{not} stable against scaling. \textbf{Hessian affine} uses the second derivatives and adapts the window to an ellipse, so it survives slanted views.
+\pyfile[harris.py: corner, edge, flat]{prog/harris.py}
+\outfile{prog/harris.out}
+
+\subsection{Scale space and SIFT}
+\pic{scale.pdf}{Scale space: more blur, less detail. The difference of two levels shows blobs and edges.}
+\textbf{Pyramid:} blur, take every second pixel, repeat. The \emph{Laplacian pyramid} keeps the differences.
+\begin{algo}{SIFT (scale invariant feature transform)}
+1. Key points: maxima and minima of DoG, compared with 26 neighbours (8 in the same level, 9 above, 9 below).
+2. Throw away weak points and points on edges.
+3. Orientation: histogram of gradient directions (36 bins); the peak is the direction of the point.
+4. Descriptor: 16 x 16 pixels around it, 4 x 4 cells with 8 directions each: 128 numbers, normalized.
+\end{algo}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Method} & \textbf{What is special}\\\midrule
+SURF & box filters and integral images: quicker; 64 numbers\\
+GLOH & like SIFT, but cells on circles (log-polar), then PCA to 128\\
+HOG & histograms of directions in cells of $8\times8$ pixels, blocks of $2\times2$ cells normalized; for whole objects, famous for pedestrians\\
+Gabor filter & Gaussian $\times$ wave: answers to one direction and one frequency; texture\\
+Wavelet transform (DWT) & repeated low-pass and high-pass with halving: four parts LL, LH, HL, HH\\\bottomrule
+\end{tabularx}}
+
+\textbf{Matching:} for each descriptor find the nearest one in the other image. \emph{Ratio test:} accept only if the nearest is clearly nearer than the second (ratio below 0.8). \textbf{RANSAC:} take a few random pairs, compute the homography, count how many other pairs agree; keep the best. Wrong pairs are thrown out.
+
+\section{Unit 4: Segmentation and object detection}
+\begin{itemize}
+\item \textbf{Region growing:} start at a seed, add neighbours with a similar grey level. \emph{Split and merge:} cut unequal squares in four, join similar neighbours.
+\item \textbf{Edge based:} find edges, close gaps (Hough, watershed).
+\item \textbf{Mean shift:} each pixel is a point (place, colour). Move to the mean of the points in a window, again and again, until the peak of the density. Pixels that reach the same peak are one region. The number of regions is \emph{not} needed, only the window size.
+\item \textbf{Graph cut:} pixels are nodes; strong links between similar neighbours; two extra nodes ``object'' and ``background''. The \emph{minimum cut} (= maximum flow) gives the best border. \emph{Normalized cut} avoids cutting off tiny pieces.
+\item \textbf{Markov random field (MRF):} the label of a pixel depends on its neighbours. Minimize
+\end{itemize}
+\[E=\underbrace{\sum_pD_p(l_p)}_{\text{fits the colour}}+\lambda\underbrace{\sum_{p,q\ \text{neighbours}}[l_p\neq l_q]}_{\text{smooth}}\]
+\begin{itemize}
+\item \textbf{Texture:} describe each place by filter answers (Gabor) or the co-occurrence matrix, then cluster.
+\item \textbf{Object detection:} slide a window and classify each position (HOG $+$ SVM; Viola--Jones: a cascade of simple tests). Overlapping boxes: keep the best (\emph{non-maximum suppression}). Quality: \emph{intersection over union} $=\frac{\text{common area}}{\text{total area}}$, usually ``correct'' from 0.5.
+\end{itemize}
+
+\section{Units 5 and 6: Pattern analysis and applications}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Method} & \textbf{Idea}\\\midrule
+k-means & nearest centre, new mean, repeat; round groups\\
+k-medoids & the centre is a real data point; stronger against outliers\\
+Mixture of Gaussians & each group is a bell; soft membership; EM: E-step computes the memberships, M-step the means, variances and weights\\
+Bayes classifier & largest $P(x|c)P(c)$; \emph{discriminant function} $g_c(x)=\ln P(x|c)+\ln P(c)$\\
+kNN, Parzen window & non-parametric: no formula for the density, use the examples\\
+Neural network & layers of weighted sums and non-linear functions\\
+PCA; LDA; ICA & direction of largest spread; best separation of classes; independent sources\\
+Semi-supervised & few labelled and many unlabelled examples\\\bottomrule
+\end{tabularx}}
+
+\textbf{Deep networks:} \emph{classification}: one label for the image (AlexNet, ResNet). \emph{Object detection:} boxes with labels: two steps (Faster R-CNN: first proposals, then classes) or one step (YOLO, SSD: quicker). \emph{Semantic segmentation:} a label for each pixel (fully convolutional network, U-Net: go down to small maps, then up again, with links between equal sizes).
+\traps{Canny threshold at one value & It uses two values.\\
+Epipolar line is a point & The partner lies somewhere \emph{on} the line.\\
+Harris is scale invariant & No. SIFT is.\\
+Dilation removes small dots & No, erosion or opening does.\\}
+\needspace{20\baselineskip}
+\subsection{Solved questions for Units 3 to 6}
+\begin{pyq}{Edges and corners}{NIT Hamirpur, CS-736 end-sem, May 2022, Q7 and Q9}{5 + 5 marks}
+\question{What are the methods for edge detection? Explain any two. Explain the process of corner detection.}
+\step{\emph{First derivative:} Roberts, Prewitt, Sobel, Canny. \emph{Second derivative:} Laplacian, LoG, DoG.}
+\step{Sobel: $G_x=\begin{bmatrix}-1&0&1\\-2&0&2\\-1&0&1\end{bmatrix}$, $G_y=G_x^T$, size $\sqrt{G_x^2+G_y^2}$, then a threshold. Second method: Canny, the four steps above.}
+\step{Corner: idea of the window, matrix $M$, eigenvalues, formula $R$, threshold, keep only local maxima. In our program the corner has the eigenvalues 147 and 409, the edge 0 and 565.}
+\end{pyq}
+\begin{pyq}{Matching: why is it hard?}{NIT Hamirpur, CS-736 end-sem, May 2022, Q5}{5 marks}
+\question{What are some ways that matching is employed in computer vision, and why is it often a hard problem?}
+\step{\emph{Uses:} stereo (same point in left and right image), panorama, tracking in videos, object recognition, search for similar images, 3D models from many photos.}
+\step{\emph{Ways:} compare small windows (sum of squared differences, correlation), or compare descriptors (SIFT), then remove wrong pairs with RANSAC.}
+\step{\emph{Hard because:} other light, other size and angle, hidden parts, repeated patterns (windows of a house), areas without texture, noise, and a very large number of possible pairs.}
+\end{pyq}
+\begin{pyq}{Extremal points of a region}{NIT Hamirpur, CS-734 end-sem, May 2023, Q4}{8 marks}
+\question{$(r,c)$: 1 (24,137), 2 (24,163), 3 (30,181), 4 (32,181), 5 (39,155), 6 (39,145), 7 (32,119), 8 (30,119). Find $M_1$ to $M_4$ and $\phi_1$ to $\phi_4$. If the region is a rectangle: orientation, length, width?}
+\step{(Method of Haralick and Shapiro.) Opposite points form an axis: 1--5, 2--6, 3--7, 4--8.}
+\keyf{M_i=\sqrt{\Delta r^2+\Delta c^2}+Q(\phi_i),\quad\phi_i=\tan^{-1}\frac{\Delta r}{-\Delta c},\quad Q=\frac1{|\cos\phi|}\text{ if }|\phi|<45^\circ,\text{ else }\frac1{|\sin\phi|}}
+\step{$Q$ is added because the distance is measured between pixel \emph{centres}; the outer halves are missing.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrr@{}}\toprule Axis&$\Delta r$&$\Delta c$&Distance&$Q$&$M$&$\phi$\\\midrule$M_1$ (1--5)&$-15$&$-18$&23.43&1.30&24.73&$-39.8^\circ$\\$M_2$ (2--6)&$-15$&18&23.43&1.30&24.73&$39.8^\circ$\\$M_3$ (3--7)&$-2$&62&62.03&1.00&63.03&$1.8^\circ$\\$M_4$ (4--8)&2&62&62.03&1.00&63.03&$-1.8^\circ$\\\bottomrule\end{tabular}\end{center}
+\step{\emph{Rectangle:} the two long axes are symmetric about $0^\circ$, so the orientation is $\frac{1.8-1.8}2=0^\circ$ (horizontal).}
+\step{Length: columns 119 to 181 $=63$ pixels. Width: rows 24 to 39 $=16$ pixels.}
+\watch{For the rectangle we used the box around the points, because they do not form an exact rectangle. Your textbook may combine the axes in another way.}
+\end{pyq}
+\begin{pyq}{Automatic video surveillance}{NIT Hamirpur, CS-736 end-sem, May 2022, Q8}{5 marks}
+\question{A laboratory with 100 employees wants a system that finds suspicious events, or at least stores significant activity. Large budget, 3 months. What do you advise?}
+\step{\emph{Be honest first:} finding ``suspicious'' behaviour alone is still a research problem: rare events, many false alarms. In 3 months build a system that \textbf{selects and indexes}; people decide.}
+\cfig{\begin{tikzpicture}[scale=.88,transform shape]\foreach [count=\i] \x/\t in {0/{fixed cameras\\full view},3.1/{background\\subtraction},6.2/{detect and\\track people},9.3/{rules:\\zone, time, object},12.4/{alarm, archive,\\search}}{\node[mod] (n\i) at (\x,0){\t};}\foreach \a/\b in {1/2,2/3,3/4,4/5}{\draw[->,thick] (n\a)--(n\b);}\node[mod] (z) at (6.2,-1.7){zoom camera:\\close-up};\draw[->,thick] (n3)--(z);\node[mod] (k) at (9.3,-1.7){card reader\\data};\draw[->,thick] (k)--(n4);\end{tikzpicture}}{Our proposal.}
+\step{Rules that work: a person without a card record in the zone; activity at night; an object left or taken away.}
+\step{Use known detection networks. Encrypt the videos and inform the employees. Test two rooms in month 1, then extend.}
+\end{pyq}
+\begin{pyq}{Applications and open problems}{NIT Hamirpur, CS-736 end-sem, May 2022, Q1 and Q10}{5 + 5 marks}
+\question{Two applications in which vision is successful, with techniques. Two problems of active research, with difficulties.}
+\step{\emph{Reading number plates:} find the plate (detector), straighten it (homography), separate the characters, classify them. \emph{Face unlock:} find the face, align the eyes, a network gives a vector, compare the distance with a threshold.}
+\step{\emph{Open 1, driving in all weather:} rain, night, rare situations; errors are dangerous; few examples. \emph{Open 2, understanding actions in long videos:} much data, the meaning depends on the context, labels are expensive.}
+\end{pyq}

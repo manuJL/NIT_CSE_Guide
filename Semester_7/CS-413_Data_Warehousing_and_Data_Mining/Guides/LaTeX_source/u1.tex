@@ -1,0 +1,107 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Data warehouse and its models}
+\subsection{What a data warehouse is}
+\idea{The daily database answers ``What did customer 17 order?''. The warehouse answers ``How did our sales in the north change in five years?''.}
+\life{The cash desk of a shop is the daily database. The accountant's archive, sorted by year, shop and product, is the warehouse. Nobody looks for trends at the cash desk.}
+Definition of Inmon: a warehouse is a collection of data that is
+\begin{enumerate}
+\item \textbf{subject-oriented}: ordered by customer, product, sales, not by application;
+\item \textbf{integrated}: one format for data from many sources (``M/F'' and ``0/1'' become one code);
+\item \textbf{time-variant}: a long history, each fact has a date;
+\item \textbf{non-volatile}: data are loaded and read, not changed.
+\end{enumerate}
+\textbf{Uses:} reports (information processing), OLAP (analytical processing), data mining. \textbf{Trends:} cloud warehouses, near real-time loading, data lakes with raw data, column storage.
+\cmp{Point}{Operational DBMS (OLTP)}{Data warehouse (OLAP)}{
+Purpose & run the business & understand the business\\
+Users & clerks, customers: thousands & managers, analysts: hundreds\\
+Data & current, detailed & history, summarised, integrated\\
+Work & short transactions, read and write & long queries, mostly read\\
+Design & entity-relationship, normalised & star or snowflake, by subject\\
+Size & MB to GB & GB to PB\\
+Measure & transactions per second & time per query\\}
+Why two systems? Long queries would slow down the daily work, and history and other sources are missing in the daily database.
+
+\subsection{Data marts and metadata}
+A \textbf{data mart} is a small warehouse for one department. \emph{Dependent}: filled from the warehouse. \emph{Independent}: filled directly from the sources (quick, but later hard to join).\par
+\textbf{Metadata} = data about data. \emph{Technical}: structure, sources, rules of cleaning, date of the last loading. \emph{Business}: meaning of the names, owners. \emph{Operational}: history of the data, statistics of use. Like the catalogue of a library.
+
+\subsection{Multidimensional model and data cube}
+\idea{See each number (a \textbf{measure}, for example sales) as a point in a space of \textbf{dimensions} (time, product, place).}
+\cfig{\begin{tikzpicture}[font=\footnotesize,x={(1cm,0cm)},y={(0cm,1cm)},z={(0.45cm,0.4cm)}]
+\foreach\i in{0,1,2,3}{\draw[thick](\i,0,0)--(\i,3,0)--(\i,3,3);\draw[thick](0,\i,0)--(3,\i,0)--(3,\i,3);\draw[thick](0,3,\i)--(3,3,\i)--(3,0,\i);}
+\fill[ideaorange!45](0.03,2.03,0)rectangle(0.97,2.97,0);\node at(0.5,2.5,0){605};\node at(1.5,2.5,0){825};\node at(2.5,2.5,0){14};
+\node at(0.5,-0.3,0){TV};\node at(1.5,-0.3,0){PC};\node at(2.5,-0.3,0){Phone};
+\node[left]at(0,2.5,0){Q1};\node[left]at(0,1.5,0){Q2};\node[left]at(0,0.5,0){Q3};
+\node[right]at(3.1,0,0.4){Delhi};\node[right]at(3.1,0,1.5){Shimla};\node[right]at(3.1,0,2.6){Pune};
+\node[right,text width=5cm]at(6.2,1.7,0){Orange cell: sales of TVs in Q1 in Delhi = 605.\\ Dimensions: item, time, place. Measure: sales.};
+\end{tikzpicture}}{A data cube with three dimensions (our own numbers)}
+A cube can have any number of dimensions. One group-by is a \textbf{cuboid}. The finest is the \textbf{base cuboid}, the total sum is the \textbf{apex cuboid}. All cuboids form a \textbf{lattice}.\par
+A \textbf{concept hierarchy} orders the levels of one dimension: day $<$ month $<$ quarter $<$ year; city $<$ state $<$ country.\par
+\textbf{Measures:} \emph{distributive} (sum, count, max: from partial results), \emph{algebraic} (average = sum/count), \emph{holistic} (median: needs all data).
+
+\subsection{Star, snowflake and fact constellation}
+A \textbf{fact table} has the measures and foreign keys. It is long and narrow. \textbf{Dimension tables} describe who, what, when, where.
+\cfig{\begin{tikzpicture}[font=\scriptsize,t/.style={draw,thick,align=left,rounded corners=1pt,inner sep=3pt}]
+\node[t,fill=ideaorange!15](f)at(0,0){\textbf{Sales fact}\\time\_key\\item\_key\\branch\_key\\units\_sold\\amount};
+\node[t,fill=cblight](t)at(-3.1,1){\textbf{Time}\\time\_key\\day, month, year};\node[t,fill=cblight](i)at(3.1,1){\textbf{Item}\\item\_key\\name, type\\supplier\_key};\node[t,fill=cblight](b)at(-3.1,-1){\textbf{Branch}\\branch\_key\\name, city};
+\node[t,fill=cblight](s)at(6.2,1){\textbf{Supplier}\\supplier\_key\\name, country};
+\node[t,fill=ideaorange!15](g)at(3.1,-1.3){\textbf{Shipping fact}\\item\_key, time\_key\\cost, units};
+\draw[thick](f)--(t)(f)--(i)(f)--(b)(i)--(s);\draw[thick,dashed](g)--(i);\draw[thick,dashed](g.south)|-(-4.8,-2.4)|-(t.west);
+\end{tikzpicture}}{Star: the left part with Item as one table. Snowflake: Item is split, Supplier gets its own table. Constellation (galaxy): two fact tables share dimensions (dashed)}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}XXX@{}}\toprule
+\textbf{Point} & \textbf{Star} & \textbf{Snowflake} & \textbf{Constellation}\\\midrule
+Fact tables & 1 & 1 & 2 or more\\
+Dimension tables & not normalised & normalised & shared\\
+Joins & few, fast & more, slower & depends\\
+Space & some repetition & less & large\\
+Used for & data marts & large dimensions that change & whole company\\\bottomrule
+\end{tabularx}}
+
+\traps{Putting names in the fact table & only keys and measures belong there\\
+``Snowflake is always better'' & it saves little space, but costs joins\\
+Forgetting the time dimension & every warehouse has one\\
+Adding averages & store sum and count; the average of averages is wrong\\}
+
+\solved{1}
+\begin{pyq}{Star and snowflake for a hypermarket}{NIT Hamirpur, CS-421 End-sem May 2023, Q7}{5 marks}\label{q:star}
+\question{Dimensions of a hypermarket chain: Product, Store, Time, Promotion. Design a star schema. Can it be converted to a snowflake schema? Justify, and draw it (fact table, dimension tables, attributes, measures).}
+\step{Assumption: one fact row = one product, in one store, on one day, under one promotion.}
+\cfig{\begin{tikzpicture}[font=\scriptsize,t/.style={draw,thick,align=left,rounded corners=1pt,inner sep=3pt,fill=cblight}]
+\node[t,fill=ideaorange!15](f)at(0,0){\textbf{Sales fact}\\product\_key\\store\_key\\time\_key\\promotion\_key\\\emph{units\_sold}\\\emph{sales\_amount}\\\emph{cost\_amount}};
+\node[t](p)at(-3.4,0.9){\textbf{Product}\\product\_key, name\\brand, \textcolor{trapred}{category\_key}};\node[t](s)at(3.4,0.9){\textbf{Store}\\store\_key, name\\size, \textcolor{trapred}{city\_key}};
+\node[t](m)at(-3.4,-0.9){\textbf{Time}\\time\_key, day\\month, quarter, year};\node[t](o)at(3.4,-0.9){\textbf{Promotion}\\promotion\_key, name\\type, discount};
+\node[t,draw=trapred](c)at(-6.6,0.9){\textbf{Category}\\category\_key\\category\\department};\node[t,draw=trapred](y)at(6.4,0.9){\textbf{City}\\city\_key, city\\state, region};
+\draw[thick](f)--(p)(f)--(s)(f)--(m)(f)--(o);\draw[thick,trapred](p)--(c)(s)--(y);
+\end{tikzpicture}}{Snowflake schema. Star schema: without the red tables; category, department, city, state and region are then columns of Product and Store}
+\step{Yes, it can be converted: Product and Store contain hierarchies (product $<$ category $<$ department; store $<$ city $<$ state). These repeated texts are moved to own tables (third normal form).}
+\step{Gain: less repetition, easy change of a category. Price: one more join per query. The fact table stays the same.}
+\end{pyq}
+
+\begin{pyq}{Snowflake with four dimensions}{NIT Hamirpur, CSD-421 End-sem May 2018, Q5(a)}{2 marks}
+\question{Dimensions location, supplier, time and product; measures count, average\_costs, total\_costs. Draw a snowflake schema.}
+\step{Fact: location\_key, supplier\_key, time\_key, product\_key; count, total\_costs, average\_costs.}
+\step{Location(location\_key, street, \emph{city\_key}) $\to$ City(city\_key, city, state, country).}
+\step{Supplier(supplier\_key, name, \emph{type\_key}) $\to$ Type(type\_key, type).}
+\step{Time(time\_key, day, month, year). Product(product\_key, name, \emph{category\_key}) $\to$ Category(category\_key, category).}
+Draw it like the figure of \ref{q:star}. Remark: average\_costs = total\_costs / count, so it is calculated and not summed.
+\end{pyq}
+
+\begin{pyq}{Galaxy schema and DMQL}{NIT Trichy, CSPE14 End-sem 2021 (even), Q1}{10 marks}
+\question{Big University: dimensions student, course, semester, instructor; measures count and avg\_grade. Design a galaxy schema and write the DMQL.}
+\step{A galaxy needs a second fact table. We add (our assumption) \emph{teaching} with the measures hours and students; it shares course, semester and instructor.}
+\begin{code}[language={}]{DMQL, the query language of Han and Kamber}
+define cube enrol [student, course, semester, instructor]:
+    count = count(*), avg_grade = avg(grade)
+define dimension student as (student_id, name, major, status, city)
+define dimension course as (course_id, title, department)
+define dimension semester as (semester_id, semester, year)
+define dimension instructor as (instr_id, name, department, rank)
+
+define cube teaching [course, semester, instructor]:
+    hours = sum(hours), students = count(*)
+define dimension course as course in cube enrol
+define dimension semester as semester in cube enrol
+define dimension instructor as instructor in cube enrol
+\end{code}
+\end{pyq}

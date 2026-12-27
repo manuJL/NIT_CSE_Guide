@@ -1,0 +1,21 @@
+\begin{pyq}{L06}{First shifting theorem: $e^{3t}\sin^2t$}{Mid 2024 Q5(i), 2.5 marks}
+\question{Find the Laplace transform of $e^{3t}\sin^2t$.}
+
+\what{$\Lap\{e^{3t}\sin^2t\}$.}
+
+\method{Transform $\sin^2t$ alone $\to$ first shifting theorem: $\Lap\{e^{at}f(t)\}=F(s-a)$, i.e.\ replace $s$ by $s-3$.}
+
+\step{Use $\sin^2t=\frac{1-\cos2t}2$, then the table $\Lap\{1\}=\frac1s$, $\Lap\{\cos2t\}=\frac{s}{s^2+4}$:
+\[\Lap\{\sin^2t\}=\frac12\Big(\frac1s-\frac s{s^2+4}\Big)=\frac12\cdot\frac{s^2+4-s^2}{s(s^2+4)}=\frac{2}{s(s^2+4)}. \]\mk{1 mark}}
+
+\step{Multiplying by $e^{3t}$ shifts $s$ to $s-3$:
+\[\Lap\{e^{3t}\sin^2t\}=\frac{2}{(s-3)\big((s-3)^2+4\big)}=\frac{2}{(s-3)(s^2-6s+13)}. \]\mk{1.5 marks}}
+
+\ans{$\Lap\{e^{3t}\sin^2t\}=\dfrac{2}{(s-3)(s^2-6s+13)}$, $\;s>3$.}
+\verify{SymPy's \emph{laplace\_transform} returns the same.}
+\traps{
+Shifting to $s+3$ & $e^{+3t}$ moves $s$ to $s-3$ (the sign flips).\\
+$\Lap\{\sin^2t\}=\big(\frac1{s^2+1}\big)^2$ & The transform of a product is not the product of transforms.\\
+}
+\tip{first simplify the trigonometric power, then shift.}
+\end{pyq}

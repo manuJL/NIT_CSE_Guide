@@ -1,0 +1,24 @@
+\begin{pyq}{E06}{Show not exact, find the integrating factor, solve}{Mid 2020 (old) Q3(a), 2 marks}
+\question{Prove that $2\sin(y^2)\dd x+xy\cos(y^2)\dd y=0$ is not exact. Hence find its integrating factor and solve it.}
+
+\what{the failed test, a factor, the solution.}
+
+\method{Test $\to$ $(M_y-N_x)/N$ depends on $x$ only $\to$ factor $e^{\int\dots\dd x}$.}
+
+\step{$M=2\sin(y^2)$, $N=xy\cos(y^2)$. By the chain rule $\partial_y\sin(y^2)=2y\cos(y^2)$, so
+\[M_y=4y\cos(y^2),\qquad N_x=y\cos(y^2).\]
+Not equal, so \textbf{not exact}. \mk{0.5 mark}}
+
+\step{$\dfrac{M_y-N_x}{N}=\dfrac{3y\cos(y^2)}{xy\cos(y^2)}=\dfrac3x$, a function of $x$ only. Factor $e^{\int3/x\,\dd x}=e^{3\log x}=x^3$. \mk{0.5 mark}}
+
+\step{Multiply: $2x^3\sin(y^2)\dd x+x^4y\cos(y^2)\dd y=0$. Now $M_y=4x^3y\cos(y^2)=N_x$: exact.}
+
+\step{$\int2x^3\sin(y^2)\dd x=\frac12x^4\sin(y^2)$. The new $N$ has no $x$-free term. Set equal to a constant and multiply by $2$. \mk{1 mark}}
+
+\ans{integrating factor $x^3$; solution $x^4\sin(y^2)=C$.}
+\verify{$\dd\big(x^4\sin y^2\big)=4x^3\sin y^2\dd x+2x^4y\cos y^2\dd y$, which is exactly $2\times$ the multiplied equation of Step 3.}
+\traps{
+$\partial_y\sin(y^2)=\cos(y^2)$ & Chain rule: the inside $y^2$ has derivative $2y$, so it is $2y\cos(y^2)$.\\
+}
+\tip{2-mark version: the three lines ``not exact'', ``factor $x^3$'', ``$x^4\sin y^2=C$'' must all appear.}
+\end{pyq}

@@ -1,0 +1,74 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+Real past questions, not solved in this book. The files are in \cc{Previous\_Year\_Papers\_Web/}, in \cc{NIT\_Hamirpur/Sem\_4/CS-222\_Operating\_Systems} and \cc{Other\_NITs/Sem\_4/CS-222\_Operating\_Systems}.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.2cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Resource-allocation-graph algorithm for avoidance, with example (5 marks) & CSD-222\_End\_May\_2018\_no67, Q5\\
+2 & Hierarchical, hashed and inverted page tables with diagrams (6 marks) & CS-222\_End\_May\_2022\_no235, Q3\\
+3 & Bit vector, linked list, grouping, counting (4 marks) & CS-222\_End\_May\_2022\_no235, Q9\\
+4 & Variants of LRU approximation; explain one (5 marks) & CS-222\_End\_May\_2022\_no236, Q5\\
+5 & Thrashing and how to prevent it (5 marks) & CS-222\_End\_May\_2022\_no236, Q6\\
+6 & Resource allocation graph with and without deadlock; why deadlock is worse than starvation (8 marks) & MA-224\_End\_May\_2022\_no407, Q5\\
+7 & Paging and segmentation; internal and external fragmentation with diagram (6 marks) & MA-224\_End\_May\_2023\_no213, Q8\\
+8 & Banker's algorithm: can REQ0 and REQ1 be granted? (4 marks) & NITR\_CS3009\_End\_2023, Q2(b)\\
+9 & 36-bit addresses, 8 KB pages: one, two or three levels? (6 marks) & NITR\_CS3009\_End\_2023, Q2(a)\\
+10 & Left-handed and right-handed philosophers (7 marks) & NITR\_CS3009\_End\_2022, Q3(a)\\
+11 & TLB: find the memory access time from the effective time (3 marks) & NITR\_CS3009\_End\_2022, Q5(a)\\
+12 & Best fit with jobs that end at different times (5 marks) & NITR\_CS3009\_End\_2024, Q4(a)\\
+13 & Multilevel feedback queue with three queues (5 marks) & NITR\_CS3009\_End\_2024, Q5(a)\\
+14 & Inverted page table: translate addresses (5 marks) & NITR\_CS3009\_End\_2025, Q10\\
+15 & C-LOOK on 300 cylinders (4 marks) & NITD\_CSBB203\_End\_2023, Q1(b)\\
+16 & LRU and optimal with 4 frames (6 marks) & NITD\_CSBB203\_End\_2023, Q2(b)\\
+17 & Average access time with dirty pages (3 marks) & NITD\_CSBB203\_End\_2023, Q5(b)\\
+18 & Six partitions, six processes, three fits (part of Q5) & NITKKR\_CSPC202\_End\_2022\_Set2, Q5(b)\\
+19 & Six scheduling policies on three processes (6 marks) & NITKKR\_CSPC202\_End\_2021, Q1(c)\\
+20 & Readers and writers with writer preference (6 marks) & NITKKR\_CSPC202\_End\_2021, Q6\\
+\end{longtable}}
+
+\textbf{Short answers to check yourself:} 11: memory access time 100 ns. 15: see the program \cc{disk.cpp}; the order is 98, 113, 120, 148, 170, 13, 47, 52, 56, 86, which gives $72+157+73=302$ with the return jump. 16: LRU 14 faults and optimal 10.
+
+\section{Summary on one page}
+\begin{multicols}{2}\small
+\textbf{Unit 1.} Program = file; process = running program with a PCB. States: new, ready, running, waiting, terminated. Waiting always goes back to ready. Long-term scheduler admits; medium-term swaps; short-term gives the CPU. Threads share code, data and files, but not the stack.
+
+\textbf{Unit 2.} FCFS: convoy effect. SJF: least average waiting, may starve. SRTF: compare at every arrival. RR: quantum. Priority: aging cures starvation. Feedback queue: processes move between queues. RM: short period = high priority. EDF: works up to 100\% use.
+
+\textbf{Unit 3.} Critical section needs mutual exclusion, progress and bounded waiting. Peterson: \cc{flag[i]=true; turn=j;} wait while \cc{flag[j] \&\& turn==j}. Semaphore: wait lowers, signal raises. Buffer: \cc{empty}, \cc{full}, \cc{mutex}. Readers-writers: first reader locks, last reader unlocks.
+
+\textbf{Deadlock.} Mutual exclusion, hold and wait, no preemption, circular wait. Break one to prevent it. Avoid with Banker's algorithm. Detect with the wait-for graph. Recover by ending processes or taking resources.
+
+\textbf{Unit 4.} Paging: internal fragmentation; segmentation: external. TLB = fast copy of page table entries. Three table structures: hierarchical, hashed, inverted. Page fault: trap, find, load, update, restart. FIFO can show Belady's anomaly; LRU and optimal cannot. Thrashing: too few frames; cure with working set or page-fault frequency.
+
+\textbf{Unit 5.} Layers: symbolic, basic, access control, logical, physical, allocation, device strategy, I/O initiator and handler. Blocks: contiguous, linked, indexed. Free space: bit vector, linked list, grouping, counting. SCAN goes to the end; LOOK turns at the last request.
+
+\textbf{Unit 6.} Protection = inside locks; security = also outside threats. Access matrix: rows = domains, columns = objects. By column: access list. By row: capability list. Virus needs a host; worm does not. Passwords: store salt + hash.
+\end{multicols}
+
+\section{Formula and algorithm sheet}
+\begin{tabularx}{\linewidth}{@{}p{4.6cm}X@{}}\toprule
+\textbf{Item} & \textbf{Formula}\\\midrule
+Turnaround, waiting & completion $-$ arrival; \ turnaround $-$ burst\\
+Next CPU burst & $\tau_{n+1}=\alpha t_n+(1-\alpha)\tau_n$\\
+Longest wait in RR & $(n-1)q$\\
+Rate monotonic limit & $\sum t_i/p_i\le n(2^{1/n}-1)$; \ 0.83 for two tasks\\
+Deadlock-free count & $n(k-1)+1\le R$\\
+Need & Max $-$ Allocation\\
+Offset bits, page bits & $n=\log_2(\text{page size})$; \ $m-n$\\
+Page table size & number of pages $\times$ entry size\\
+Inverted table size & number of frames $\times$ entry size\\
+Access time with TLB & $h(\epsilon+m)+(1-h)(\epsilon+2m)$\\
+Access time with page faults & $(1-p)m+p\,s$\\
+Hit ratio, miss ratio & hits $\div$ references; \ $1-$ hit ratio\\
+Largest file with $k$ addresses per block & $(12+k+k^2+k^3)\times$ block size\\
+Average rotational delay & half a turn $=\frac12\times\frac{60}{\text{rpm}}$ seconds\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{Checklist for the exam hall}
+\begin{enumerate}
+\item Scheduling: write arrival, burst and priority rule first. Check that the Gantt chart ends at the sum of the bursts (plus idle time).
+\item Page faults: count the first loads too, because the frames start empty.
+\item Disk: write the direction and whether you count the return jump.
+\item Banker: the last value of Work must equal the total resources.
+\item Any table size: write the assumed entry size if the paper gives none.
+\end{enumerate}

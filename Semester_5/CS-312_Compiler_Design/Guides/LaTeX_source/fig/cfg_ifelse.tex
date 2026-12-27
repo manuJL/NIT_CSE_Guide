@@ -1,0 +1,16 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\node[bx,align=left] (B1) at (0,0){\textcolor{gray!40!black}{\scriptsize\bfseries B1}\ \ 1--3: t1, t2; if t1 $<$ t2};
+\node[bx,align=left] (B2) at (4.8,0){\textcolor{gray!40!black}{\scriptsize\bfseries B2}\ \ 4: if e != f};
+\node[bx,align=left] (B3) at (9.2,0){\textcolor{gray!40!black}{\scriptsize\bfseries B3}\ \ 5--6: t3; if g $\le$ t3};
+\node[bx,align=left] (B4) at (2,-1.8){\textcolor{gray!40!black}{\scriptsize\bfseries B4}\ \ 7--12: p = \dots; goto};
+\node[bx,align=left] (B5) at (8,-1.8){\textcolor{gray!40!black}{\scriptsize\bfseries B5}\ \ 13--15: q = \dots};
+\node[bx,align=left] (B6) at (5,-3.3){\textcolor{gray!40!black}{\scriptsize\bfseries B6}\ \ 16--18: r = \dots};
+\draw[->,thick] (B1) -- (B4) node[midway,font=\scriptsize,left]{true};
+\draw[->,thick] (B1.east) -- (B2.west) node[midway,font=\scriptsize,above,pos=.25]{false};
+\draw[->,thick] (B2.east) -- (B3.west) node[midway,font=\scriptsize,above,pos=.3]{false};
+\draw[->,thick] (B2) -- (B5) node[midway,font=\scriptsize,above right=-2pt,pos=.3]{true};
+\draw[->,thick] (B3) -- (B4) node[midway,font=\scriptsize,above,pos=.75]{false};
+\draw[->,thick] (B3) -- (B5) node[midway,font=\scriptsize,right]{true};
+\draw[->,thick] (B4) -- (B6);
+\draw[->,thick] (B5) -- (B6);
+\end{tikzpicture}}{The flow graph. The conditions are turned round (\texttt{!=}, $\le$), so that the next line is the case in which the test goes on.}

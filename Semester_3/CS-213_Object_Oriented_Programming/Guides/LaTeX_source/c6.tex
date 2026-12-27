@@ -1,0 +1,68 @@
+\section{Unit 6: The Standard Template Library (STL)}
+\idea{The STL is a box of tested templates. \textbf{Containers} keep data, \textbf{algorithms} work on data, and \textbf{iterators} connect the two.}
+\life{A container is a cupboard, an algorithm is a worker, and an iterator is the hand that points to one drawer after the other.}
+
+\cfig{\begin{tikzpicture}\node[bx,minimum width=3.4cm](c) at (0,0){\textbf{Containers}\\vector, list, set, map};\node[bx,minimum width=3.4cm](i) at (5.4,0){\textbf{Iterators}\\begin(), end(), ++, *};\node[bx,minimum width=3.4cm](a) at (10.8,0){\textbf{Algorithms}\\sort, find, count};\draw[<->,very thick](c)--(i);\draw[<->,very thick](i)--(a);\end{tikzpicture}}{An algorithm never sees the container. It only receives two iterators. So one \cc{count} works for all containers.}
+
+\subsection{Containers}
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Group} & \textbf{Container} & \textbf{Use it when}\\\midrule
+Sequence & \cc{vector} & you need an array that grows; \cc{v[i]} is $O(1)$; add at the end\\
+ & \cc{list} & you often insert in the middle (doubly linked list); no \cc{l[i]}\\
+ & \cc{deque} & you add at both ends\\
+Associative & \cc{set}, \cc{multiset} & sorted keys; \cc{set} keeps each key once\\
+ & \cc{map}, \cc{multimap} & pairs of key and value, sorted by key\\
+Adapters & \cc{stack}, \cc{queue}, \cc{priority\_queue} & only the usual operations are allowed\\\bottomrule
+\end{tabularx}
+
+\textbf{Functions that nearly all containers have:} \cc{size()}, \cc{empty()}, \cc{begin()}, \cc{end()}, \cc{insert()}, \cc{erase()}, \cc{clear()}, \cc{swap()}.
+
+\textbf{vector:} \cc{push\_back}, \cc{pop\_back}, \cc{at}, \cc{front}, \cc{back}, \cc{size}, \cc{capacity}. \textbf{list:} also \cc{push\_front}, \cc{pop\_front}, \cc{sort}, \cc{merge}, \cc{reverse}, \cc{remove}. \textbf{map:} \cc{m[key]}, \cc{find}, \cc{count}, \cc{insert}, \cc{erase}.
+
+\codefile[stl.cpp: vector, list, set, map]{prog/stl.cpp}
+\outfile{prog/stl.out}
+
+\subsection{Iterators}
+An iterator works like a pointer: \cc{*it} is the element, \cc{++it} goes to the next one. \cc{end()} points \emph{behind} the last element.
+
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Kind} & \textbf{Can do} & \textbf{Example}\\\midrule
+Input, output & read or write once, forward & file streams\\
+Forward & read and write, \cc{++} & \cc{forward\_list}\\
+Bidirectional & also \cc{--} & \cc{list}, \cc{set}, \cc{map}\\
+Random access & also \cc{it + 5}, \cc{it[3]}, \cc{<} & \cc{vector}, \cc{deque}\\\bottomrule
+\end{tabular}
+
+\cc{sort()} needs random access iterators. So \cc{sort(l.begin(), l.end())} fails for a list; use \cc{l.sort()}.
+
+\subsection{Algorithms}
+\begin{tabular}{@{}ll@{\qquad}ll@{}}\toprule
+\cc{sort(b, e)} & sort & \cc{count(b, e, x)} & how many x\\
+\cc{find(b, e, x)} & iterator to x, or e & \cc{reverse(b, e)} & turn round\\
+\cc{binary\_search(b, e, x)} & sorted range only & \cc{max\_element(b, e)} & iterator to the largest\\
+\cc{copy(b, e, out)} & copy & \cc{accumulate(b, e, 0)} & sum (header \cc{numeric})\\\bottomrule
+\end{tabular}
+
+\traps{\cc{*v.end()} & There is no element. The last one is \cc{v.back()}.\\
+Looking up with \cc{m["x"]} & If the key is missing, it is inserted with the value 0. Use \cc{find} or \cc{count}.\\
+Erasing inside a loop and then \cc{++it} & The iterator is dead. Write \cc{it = c.erase(it);}\\
+\cc{size} and \cc{capacity} & size: elements in use; capacity: places reserved.\\}
+
+\solved{6}
+\begin{pyq}{Algorithms, iterators and the set container}{NIT Hamirpur, CS-211 end-sem, Nov 2023, Q5(b)}{5 marks}
+\question{Explain the difference between algorithms and iterators in the STL with examples. Write a program that uses the set container.}
+\cmp{Point}{Algorithm}{Iterator}{
+What & a function template that does a job & an object that points to one element\\
+Header & \cc{<algorithm>} & given by each container\\
+Knows the container? & no & yes, it knows how to reach the next element\\
+Example & \cc{count(b, e, 2)} & \cc{set<int>::iterator it = s.begin();}\\}
+The part with \cc{set} in \cc{stl.cpp} above inserts 30, 10, 20, 10, then adds 15 and erases 30.
+\answer{Output 10 15 20: a set is always sorted and keeps each value once.}
+\end{pyq}
+
+\begin{pyq}{The map container}{NIT Hamirpur, CSD-212 end-sem, Dec 2014, Q1(A); components of the STL: CS-211 end-sem, Dec 2022, Q4}{2 marks; part of 7}
+\question{What is a map container? Explain its member functions.}
+\step{A map keeps pairs (key, value). Keys are unique and sorted. Inside it is a balanced search tree, so search, insert and erase take $O(\log n)$.}
+\step{\cc{m[key]} reads or creates; \cc{insert(\{k, v\})}; \cc{find(k)} gives an iterator or \cc{end()}; \cc{count(k)} gives 0 or 1; \cc{erase(k)}; \cc{size()}; \cc{begin()}, \cc{end()}.}
+\answer{In \cc{stl.cpp} above, \cc{m["Asha"]} gets 91 and is then increased: the output is Asha=92 Ravi=78, sorted by name.}
+\end{pyq}

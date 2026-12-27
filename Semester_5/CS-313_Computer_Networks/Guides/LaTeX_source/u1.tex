@@ -1,0 +1,137 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction and reference models}
+\subsection{What a network is for}
+\idea{A computer network is a group of independent computers that can exchange data. We build one to share things (printers, files, the internet connection), to be safe when one machine fails, and to let people communicate.}
+\textbf{Applications:} e-mail and chat, web and video, online payment, sensors and smart homes, robots that send data to a control computer, remote work.
+
+{\small\begin{tabularx}{\linewidth}{@{}lllX@{}}\toprule
+\textbf{Type} & \textbf{Size} & \textbf{Example} & \textbf{Typical technology}\\\midrule
+PAN (personal) & a few metres & headphones and phone & Bluetooth\\
+LAN (local) & a building or campus & hostel network & Ethernet, Wi-Fi\\
+MAN (metropolitan) & a city & cable TV network & cable, fibre\\
+WAN (wide) & a country or the world & the network between bank offices & leased lines, fibre, satellite\\\bottomrule
+\end{tabularx}}
+
+A \textbf{wireless network} uses radio in place of cable. It can be a PAN, a LAN or a WAN (4G, 5G).
+
+\subsection{Topology: how the wires are drawn}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\tikzset{d/.style={draw=cbblue,fill=cblight,rounded corners=1pt,minimum size=4.5mm,inner sep=0pt}}
+\begin{scope}\draw[thick] (0,0)--(3,0);\foreach \x in {.3,1.1,1.9,2.7}{\node[d] at (\x,.8){};\draw[thick] (\x,.57)--(\x,0);}\node at (1.5,-1.1){bus};\end{scope}
+\begin{scope}[shift={(5.2,0.1)}]\node[d,fill=ansgreen!25] (c) at (0,0){};\foreach \a in {45,135,225,315}{\node[d] (q) at (\a:1){};\draw[thick] (c)--(q);}\node at (0,-1.2){star};\end{scope}
+\begin{scope}[shift={(8.4,.1)}]\foreach \a/\n in {45/a,135/b,225/c,315/d}\node[d] (\n) at (\a:1){};\draw[thick] (a)--(b)--(c)--(d)--(a);\node at (0,-1.2){ring};\end{scope}
+\begin{scope}[shift={(11.6,.1)}]\foreach \a/\n in {45/a,135/b,225/c,315/d}\node[d] (\n) at (\a:1){};\draw[thick] (a)--(b)--(c)--(d)--(a)--(c) (b)--(d);\node at (0,-1.2){full mesh};\end{scope}
+\end{tikzpicture}}{The four basic topologies. The green box is a switch or hub.}
+
+\begin{wex}{links for 6 devices}
+\begin{tabular}{@{}ll@{}}
+Full mesh: & each of the 6 devices has 5 links, and each link is counted twice: $\frac{6\times5}{2}=15$.\\
+Ring: & 6 links. \quad Star: 6 links (one per device). \quad Bus: 1 main cable and 6 short drop lines.\\
+\end{tabular}
+\end{wex}
+\keyf{\text{links in a full mesh of } n \text{ devices}=\frac{n(n-1)}{2}}
+NIT Delhi asked exactly this in the mid-sem of 2023 (Q1).
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Topology} & \textbf{Good} & \textbf{Bad} & \textbf{If one link fails}\\\midrule
+Bus & little cable, cheap & collisions, hard to find a fault & a broken main cable stops all\\
+Star & easy to add and repair & the centre is a single weak point & only one device is lost\\
+Ring & every station gets its turn & adding a station breaks the ring & a simple ring stops\\
+Mesh & many paths, private links & very much cable & traffic goes another way: \textbf{most fault tolerant}\\\bottomrule
+\end{tabularx}}
+
+\subsection{Layers, protocols, services and interfaces}
+\idea{A big problem is cut into layers. Each layer uses the layer below and offers something better to the layer above.}
+\life{Two directors in two countries. Each speaks to a translator, and each translator uses a secretary with a fax machine. The directors think that they talk to each other. In fact the message goes down on one side and up on the other.}
+\begin{itemize}
+\item \textbf{Protocol:} the rules between the \emph{same} layer on two machines (peers). It fixes the format, the meaning and the order of messages.
+\item \textbf{Service:} what a layer offers to the layer \emph{above} it on the same machine.
+\item \textbf{Interface:} the exact way to ask for that service (the function calls).
+\item \textbf{Encapsulation:} each layer puts its own header in front of the data from above. The receiver removes the headers in the opposite order.
+\end{itemize}
+\cfig{\begin{tikzpicture}[font=\footnotesize,yscale=.62]
+\foreach \y/\l/\r in {4/Application/{data},3/Transport/{TCP $|$ data},2/Network/{IP $|$ TCP $|$ data},1/Data link/{MAC $|$ IP $|$ TCP $|$ data $|$ FCS},0/Physical/{0 1 1 0 1 0 0 1 \dots}}{
+\node[bx,minimum width=2.4cm,minimum height=5mm,inner sep=2pt] at (0,\y){\l};\node[draw,thick,minimum height=5mm,inner sep=3pt] at (5,\y){\r};\node[bx,minimum width=2.4cm,minimum height=5mm,inner sep=2pt] at (10,\y){\l};}
+\draw[->,very thick,ansgreen] (-1.7,4.2)--(-1.7,-.2) node[midway,left]{send}; \draw[->,very thick,ansgreen] (11.7,-.2)--(11.7,4.2) node[midway,right]{receive};
+\draw[thick] (0,-.45)--(0,-1)--(10,-1)--(10,-.45);
+\end{tikzpicture}}{Encapsulation on the way down, and removal of the headers on the way up. FCS is the check sequence of the frame.}
+
+\textbf{Reasons for layers:} each part can be understood alone; one layer can be changed (cable to Wi-Fi) without touching the others; products of different companies work together. \textbf{Price:} extra headers and some repeated work.
+
+\textbf{Design issues of the layers:} addressing, error control, flow control (do not drown a slow receiver), splitting and joining messages, multiplexing (many conversations on one channel), and routing.
+
+\subsection{Connection-oriented and connectionless service}
+\cmp{Point}{Connection-oriented}{Connectionless}{
+Picture & a telephone call & a posted letter\\
+Setup & needed first & not needed\\
+Order & kept & may change\\
+State & kept for each connection & none\\
+Example & TCP, ATM & UDP, IP\\}
+
+\subsection{The OSI and TCP/IP models}
+\F{layers}
+\tip{A sentence to remember the OSI layers from bottom to top: \textbf{P}lease \textbf{D}o \textbf{N}ot \textbf{T}hrow \textbf{S}ausage \textbf{P}izza \textbf{A}way.}
+\cmp{Point}{OSI model}{TCP/IP model}{
+Layers & 7 & 4 (many books draw 5)\\
+Born from & a committee (ISO): first the model, then the protocols & practice: first the protocols, then the model\\
+Service, interface, protocol & clearly separated & mixed\\
+Network layer & connectionless and connection-oriented & only connectionless (IP)\\
+Transport layer & only connection-oriented & both: TCP and UDP\\
+Used today & to teach and to describe & on every computer\\}
+\textbf{Critique of TCP/IP:} service and protocol are not separated; the lowest layer is hardly described; it does not fit other protocol families. \textbf{Critique of OSI:} it came late, it is complex, and two layers (session, presentation) are nearly empty.
+
+\subsection{Example networks and standards}
+\begin{itemize}
+\item \textbf{ARPANET} (1969): the first large packet-switched network, paid by the US Department of Defense. TCP/IP replaced its older protocols on 1 January 1983. It grew into the internet.
+\item \textbf{The Internet:} a network of networks that all use IP. ISPs connect customers; large ISPs connect to each other at exchange points.
+\item \textbf{Novell NetWare:} a popular PC network of the 1980s and 1990s, built around file servers. Its network layer was IPX (connectionless, 10-byte addresses), and its transport protocol was SPX.
+\item \textbf{X.25} (1976): an old public packet network, connection-oriented, with error control on every hop. It uses three layers (X.21 physical, LAPB link, packet layer) and virtual circuits.
+\end{itemize}
+\textbf{Standards} make devices of different companies work together. \textbf{De facto} standards grew by use (IBM PC). \textbf{De jure} standards are made by official bodies.
+
+{\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Body} & \textbf{What it does}\\\midrule
+ISO & international standards for everything, the OSI model\\
+ITU-T & telephone and data communication: X.25, ISDN\\
+IEEE & LANs: 802.3 Ethernet, 802.11 Wi-Fi, 802.15.1 Bluetooth\\
+IETF & internet protocols, published as RFCs\\
+W3C & the web: HTML, CSS\\\bottomrule
+\end{tabularx}}
+
+\solved{1}
+\begin{pyq}{The OSI layers and how peers talk}{NIT Hamirpur, CS-324 end-sem, May 2022, Q1(a)}{5 marks}\label{q:osi}
+\question{Describe various layers in OSI along with the functionalities supported and examples. Explain how the protocols define how senders and receivers of the same layer interact with each other.}
+Draw the figure of the seven layers, and write one line for each:
+\step{\textbf{Physical:} sends bits as voltage, light or radio. Example: RJ-45 cable, hub. \textbf{Data link:} frames, errors on one link, access to a shared medium. Example: Ethernet, PPP, switch.}
+\step{\textbf{Network:} logical addresses and routes from source to destination. Example: IP, router. \textbf{Transport:} process to process, order, reliability, flow control. Example: TCP, UDP.}
+\step{\textbf{Session:} dialogue control and synchronisation points. \textbf{Presentation:} data format, compression, encryption. Example: JPEG, TLS is often placed here. \textbf{Application:} services for the user's program. Example: HTTP, SMTP, DNS.}
+\step{\textbf{Peers.} Layer $n$ of the sender writes a header that only layer $n$ of the receiver reads. The protocol fixes the \emph{format} of this header, the \emph{meaning} of its fields, and the \emph{order} of messages. Example: the TCP sender writes a sequence number; the TCP receiver answers with an acknowledgement number. Routers in between do not need to look at it.}
+\answer{Seven layers, with one job each. The real data goes down, across and up; the protocol is a virtual horizontal conversation between equal layers.}
+\end{pyq}
+
+\begin{pyq}{Why do we need network standards?}{NIT Hamirpur, CS-324 end-sem (Paper A), May 2023, Q1(a)}{5 marks}
+\question{What are network standards and why do we need them? List commonly used standards at each layer. Describe the process adopted by organizations in creating standards. Discuss the contribution of the IETF.}
+\step{\textbf{What and why.} A standard is an agreed rule for formats, signals and behaviour. It lets products of different companies work together, prevents dependence on one seller, and lowers prices.}
+\step{\textbf{By layer.} Physical: RS-232, 1000BASE-T. Data link: IEEE 802.3, 802.11, PPP. Network: IPv4, IPv6, ICMP, OSPF. Transport: TCP, UDP. Application: HTTP, SMTP, DNS, FTP.}
+\step{\textbf{Process (ISO):} a working group writes a working draft; the committee votes on a committee draft; then a draft international standard goes to the member countries; after the vote the final standard is published.}
+\step{\textbf{IETF.} Open working groups, mostly on mailing lists. Anybody may write an \emph{Internet-Draft}. After review it is published as an RFC (Request for Comments): first a Proposed Standard, later an Internet Standard. The motto is ``rough consensus and running code'': working programs are expected before a standard is final. IP, TCP, HTTP, TLS and QUIC are IETF standards.}
+\answer{Standards give interoperability. ISO works by votes of countries, the IETF by open discussion and running code.}
+\end{pyq}
+
+\begin{pyq}{Net neutrality}{NIT Hamirpur, CS-324 end-sem (Paper A), May 2023, Q1(b)}{5 marks}
+\question{What is net neutrality? Discuss the concept for ISPs, content providers, users and governments. Is it present in India? What is its impact on investment, innovation and free speech? Should platforms such as YouTube and WhatsApp pay a share of revenue for the network costs?}
+\step{\textbf{Meaning.} An ISP must treat all lawful traffic in the same way. It must not block, slow down or favour a site for money.}
+\step{\textbf{Four views.} ISPs: want to earn from heavy traffic and to manage their network. Content providers: want equal access, above all small new companies. Users: want free choice, since they already pay for data. Governments: balance fair competition with investment.}
+\step{\textbf{India: yes.} In February 2016 the regulator TRAI stopped different prices for different content (this ended ``Free Basics''). In 2018 the Department of Telecommunications accepted the TRAI recommendations and put them into the licences of the ISPs. Reasonable traffic management and special services are exceptions.}
+\step{\textbf{Impact.} For: a start-up reaches users like a big company; no private censor. Against: ISPs say that they have less money for new networks. The effect on investment is disputed.}
+\step{\textbf{Should platforms pay?} Give one argument on each side and your own opinion. For: they cause a large part of the traffic. Against: users have already paid for the data; platforms already pay for servers and for their own links; the fee could make small services impossible.}
+\answer{Equal treatment of traffic; India has had rules since 2016 and 2018; the ``fair share'' question is open, so a reasoned opinion is expected.}
+\end{pyq}
+
+\begin{pyq}{A hybrid topology}{NIT Hamirpur, ECD-423 end-sem (ECE), May 2018, Q1(a)}{1 mark}
+\question{Design a hybrid topology with a star backbone and four ring networks.}
+\begin{center}\begin{tikzpicture}[scale=.85]\node[bx,fill=ansgreen!20] (h) at (0,0){switch};
+\foreach \x/\y in {-5/1,-5/-1,5/1,5/-1}{\begin{scope}[shift={(\x,\y)}]\draw[thick] (0,0) circle(.62);\foreach \a in {0,90,180,270}\fill[cbblue] (\a:.62) circle(3pt);\end{scope}}
+\draw[thick] (h)--(-4.38,1) (h)--(-4.38,-1) (h)--(4.38,1) (h)--(4.38,-1);\end{tikzpicture}\end{center}
+\answer{One station of each ring is joined to the central switch. This station must work in both networks.}
+\end{pyq}

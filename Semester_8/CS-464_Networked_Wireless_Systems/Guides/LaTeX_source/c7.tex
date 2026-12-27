@@ -1,0 +1,47 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+\textbf{Real questions of related courses}
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{8.7cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & The whole B.Tech paper, in 3 hours & \fp{CSE-425D_End_May_2018_no343}\\
+2 & The whole B.Tech paper, in 3 hours & \fp{CSE-425D_End_May_2022_no329}\\
+3 & Lightning sensors on roofs: deployment and MAC (Q2) & \fp{CS-614_End_May_2018_no206}\\
+4 & LEACH with energy (Q7) & \fp{CS-614_End_May_2018_no206}\\
+5 & Coverage implies connectivity (Q9) & \fp{CS-614_End_May_2018_no206}\\
+6 & Proactive or reactive for counting cars? (Q2b) & \fp{CS-614_End_Dec_2019_no135}\\
+7 & TEEN, APTEEN against LEACH (Q5); TTDD (Q6) & \fp{CS-614_End_Dec_2022_WSN}\\
+8 & Jamming, idle listening, flooding (Q1) & \fp{CS-451_End_Dec_2023_WSN}\\
+9 & SPIN, SPIN-PP, SPIN-BC (Q4a); middleware (Q5a) & \fp{BITM_IT503_End_2019}\\
+10 & 5000-byte packet, MTU 1500: fragments (Q3A) & \fp{NITP_CN_End_2025}\\
+11 & Mobile IP and its security (Q5a) & \fp{CSE-733_End_Dec_2022}\\
+\end{longtable}}
+\tip{No.~10, if 5000 bytes include the 20-byte header: 4980 data bytes = 1480 + 1480 + 1480 + 540. Offsets 0, 185, 370, 555. MF = 1, 1, 1, 0. Total sizes 1500, 1500, 1500, 560.}
+
+\needspace{9\baselineskip}
+\textbf{Our own questions} for topics without a paper:
+\begin{enumerate}
+\item A host has 10.1.77.5/20. Network address? Broadcast? Usable hosts? \emph{(10.1.64.0; 10.1.79.255; 4094)}
+\item A node uses 18 mA awake and 10 $\mu$A asleep, battery 2400 mAh. Life with duty cycle 2\%? \emph{(about 270 days)}
+\item Clock messages: $T_1=100$, $T_2=155$, $T_3=165$, $T_4=120$. Offset and delay? \emph{(50; 5)}
+\item Direct or two hops: which distance makes them equal with the radio model of Unit 3? \emph{(about 45 m)}
+\item Name three things a packet filter cannot see but an application firewall can.
+\item Why does triangular routing appear in Mobile IP, and how is it avoided?
+\end{enumerate}
+
+\section{Formula sheet and summary}
+\begin{enumerate}
+\item \textbf{Subnet:} /n leaves $32-n$ host bits; $2^{32-n}-2$ hosts. Give the largest group first (VLSM).
+\item \textbf{Fragment:} offset = data before it / 8. All but the last: data divisible by 8.
+\item \textbf{TCP:} SYN, SYN-ACK, ACK. Sending window = min(receiver window, congestion window).
+\item \textbf{Radio:} send $E=k(e+\varepsilon d^2)$, receive $E=ke$. Near multi-hop only helps if $d$ is large.
+\item \textbf{Battery life} = capacity / average current; average = $D\cdot I_{on}+(1-D)I_{sleep}$.
+\item \textbf{Energy waste at the MAC:} idle listening, collision, overhearing, control messages.
+\item \textbf{S-MAC} fixed duty cycle; \textbf{T-MAC} sleeps early; \textbf{TRAMA} elects by hash, no collision; \textbf{LEACH} TDMA inside a cluster.
+\item \textbf{LEACH:} $T(n)=\dfrac{P}{1-P\,(r\bmod\frac1P)}$ for nodes that were not head in the last $1/P$ rounds.
+\item \textbf{Routing:} data centric (flooding, SPIN, directed diffusion); hierarchical (LEACH, PEGASIS, TEEN); location based (GAF, GEAR, GPSR).
+\item \textbf{Position:} $(x-x_i)^2+(y-y_i)^2=d_i^2$; subtract two: linear. Three beacons in the plane.
+\item \textbf{Distance:} RSSI (strength), ToA, TDoA (radio + sound), AoA (angle); DV-Hop counts jumps.
+\item \textbf{Two-way sync:} offset $=\frac{(T_2-T_1)-(T_4-T_3)}2$, delay $=\frac{(T_2-T_1)+(T_4-T_3)}2$.
+\item \textbf{Coverage and connection:} $r_c\ge2r_s$ and full coverage $\Rightarrow$ connected.
+\item \textbf{Security:} firewall (stops), IDS (reports), IPsec (network layer), TLS (above TCP).
+\end{enumerate}

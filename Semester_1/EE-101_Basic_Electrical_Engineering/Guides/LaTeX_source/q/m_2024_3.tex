@@ -1,0 +1,15 @@
+\begin{qbox}{Three nodes with a current-controlled source}{Mid 2024 Q3, 6 marks}
+\asked{Find the three node voltages.}
+\begin{cir}\draw (0,0) to[is=3 A] (0,2.5) to[R,l=$2\,\Omega$,i>^=$i_x$] (4,2.5) to[R,l=$8\,\Omega$] (8,2.5) to[dir=$2i_x$] (8,0)--(0,0); \draw (4,2.5) to[R,l=$4\,\Omega$] (4,0); \draw (0,2.5)--(0,4.1) to[R,l=$4\,\Omega$] (8,4.1)--(8,2.5); \gnd{2,0} \nd{0,2.5}{left}{1} \nd{4,2.5}{below right}{2} \nd{8,2.5}{right}{3}\end{cir}
+\step{Control: $i_x=\dfrac{v_1-v_2}{2}$.\mk{0.5}}
+\step{Node 1:
+\begin{align*}\frac{v_1-v_2}{2}+\frac{v_1-v_3}{4}&=3\\3v_1-2v_2-v_3&=12 .\end{align*}\mkd{1}}
+\step{Node 2:
+\begin{align*}\frac{v_1-v_2}{2}&=\frac{v_2-v_3}{8}+\frac{v_2}{4}\\-4v_1+7v_2-v_3&=0 .\end{align*}\mkd{1}}
+\step{Node 3 ($2i_x=v_1-v_2$ leaves):
+\begin{align*}\frac{v_1-v_3}{4}+\frac{v_2-v_3}{8}&=v_1-v_2\\-6v_1+9v_2-3v_3&=0 .\end{align*}\mkd{1}}
+\step{Subtract node 2 from node 1: $7v_1-9v_2=12$. Multiply node 2 by 3 and subtract node 3: $-6v_1+12v_2=0$, so $v_1=2v_2$.\mk{1}}
+\step{Then $14v_2-9v_2=12$. So $v_2=2.4$ V, $v_1=4.8$ V and $v_3=-4(4.8)+7(2.4)=-2.4$ V.\mk{1.5}}
+\ans{$v_1=4.8$ V, $v_2=2.4$ V, $v_3=-2.4$ V.}
+\traps{Writing $2i_x=2(v_1-v_2)$ & $i_x=(v_1-v_2)/2$, so $2i_x=v_1-v_2$}
+\end{qbox}

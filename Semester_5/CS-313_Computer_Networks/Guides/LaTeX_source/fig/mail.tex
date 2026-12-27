@@ -1,0 +1,4 @@
+\cfig{\begin{tikzpicture}[font=\footnotesize,>=stealth]
+\node[bx] (a) at (0,0){sender's\\program (UA)};\node[bx,fill=ansgreen!15] (b) at (4,0){sender's\\mail server};\node[bx,fill=ansgreen!15] (c) at (8,0){receiver's\\mail server};\node[bx] (d) at (12.7,0){receiver's\\program (UA)};
+\draw[->,thick] (a)--(b) node[midway,above]{SMTP};\draw[->,thick] (b)--(c) node[midway,above]{SMTP};\draw[->,thick] (c)--(d) node[midway,above]{POP3 / IMAP};\node at (4,-1){MTA};\node at (8,-1){MTA, mailbox};
+\end{tikzpicture}}{The way of an e-mail. UA is the user agent, MTA the message transfer agent. SMTP pushes, POP3 and IMAP pull (they are also called MAA, message access agent). With webmail, the first and last step use HTTP.}

@@ -1,0 +1,97 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 3 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ C++ \textbar\ built from the official syllabus and 19 question papers of 6 NITs}
+
+\subsubsection*{Start here}
+In \textbf{object oriented programming} (OOP) you build a program from \emph{objects}. An object keeps its data and the functions that work on this data in one place, and it hides the inside from the rest of the program. The official course books (Balagurusamy, Stroustrup, Lippman) and the lab CS-217 use \textbf{C++}, so this book uses C++ only.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Variables, loops, functions, arrays in C or C++. Pointers will be repeated in Unit 2.\\
+Leads to & Data Structures (this semester), Software Engineering, every large project.\\
+Used in & Robotics: ROS 2 nodes are C++ classes. Security: many exploits come from C++ memory errors. AI: the fast core of AI libraries is C++. Jobs: C++ and design questions in interviews. GATE CSE asks C, not C++, but pointers and recursion are common to both.\\
+Course books & E. Balagurusamy, \textit{Object Oriented Programming with C++}; Stroustrup; Booch; Lippman, \textit{C++ Primer}.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Type every program yourself. Change one line and predict the result before you run it.
+\item For each topic learn three things: a definition in one sentence, a program of 10 to 20 lines, and one difference table.
+\item In the exam you write programs on paper. Practise that: no computer, then check.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. All programs were compiled with g++ (C++17) and run; the black boxes show their real output. Programs of our own are not marked as exam questions.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrrl@{}}\toprule
+\textbf{Institute} & \textbf{Read} & \textbf{Searchable} & \textbf{Scans} & \textbf{Language}\\\midrule
+NIT Hamirpur (Dec 2014 to Nov 2023, end-sem and supplementary) & 7 & 5 & 2 & C++\\
+NIT Rourkela (2025, 2026) & 4 & 4 & 0 & Java\\
+NIT Kurukshetra (2024) & 3 & 0 & 3 & Java\\
+NIT Arunachal Pradesh (2024), NIT Patna (2025) & 4 & 0 & 4 & Java\\
+NIT Srinagar (2024) & 1 & 0 & 1 & C++\\\midrule
+\textbf{Total} & \textbf{19} & \textbf{9} & \textbf{10} &\\\bottomrule
+\end{tabularx}
+
+We also read MA-615 (Dec 2019), a course for M.Sc.\ students at NIT Hamirpur. It is not counted. Its questions (friend functions, storage classes, vector) are in the practice list.
+
+\watch{\textbf{Eleven of the twelve papers from other NITs are about Java.} So only the ideas can be compared (classes, inheritance, overriding, exceptions), not the language details. Threads, applets and Swing are Java topics and are not in your syllabus. The Hamirpur papers have the older codes CSD-212 and CS-211. There is no CS-213 paper and no mid-sem paper yet.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. The Hamirpur papers were read in full. The others were counted with a keyword search and partly by eye.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & Inheritance, overriding and polymorphism, exception handling, overloading, constructors, ``what is the output?''\\
+Asked at NIT Hamirpur in \textbf{every} paper & Files and streams (7 of 7); polymorphism or overriding (7 of 7)\\
+Asked mainly at NIT Hamirpur (C++ topics) & Templates (5 of 7), operator overloading (4 of 7), type conversion (3 of 7), virtual base class and hybrid inheritance\\
+In your syllabus but rarely asked & Command-line arguments (one paper, 2014), the graphics functions of old Turbo C++ (one paper, 2014), multi-file programs, inline functions\\
+Not in your syllabus & Threads, applets, Swing, packages, JVM (Java papers)\\\bottomrule
+\end{tabularx}
+
+\subsection{Questions that come back at NIT Hamirpur}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{8.2cm}>{\raggedright\arraybackslash}p{6.6cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Why overload an operator? Write four rules & CS-211 Dec 2022, CS-211 Nov 2023 & \ref{q:dist}\\
+How is polymorphism achieved in C++? & CSD-212 Dec 2019, CS-211 Dec 2022, Nov 2023 & \ref{q:poly}\\
+Hybrid inheritance, ambiguity, virtual base class & CSD-212 supplementary Dec 2014, CS-211 Dec 2022, both papers of Nov 2023 & \ref{q:hyb}\\
+Function overloading and overriding: difference & CS-211 (Mathematics and Computing) Nov 2022, both papers of Nov 2023 & \ref{q:over}\\
+Data hiding; private data without member functions & both papers of Nov 2023 & \ref{q:hide}\\
+Exception handling with several catch blocks & Dec 2014, Dec 2019, both of 2022, Nov 2023 & \ref{q:exc}\\
+seekg, seekp, tellg, tellp & CSD-212 Dec 2014, CS-211 Dec 2022 & \ref{q:stock}\\
+Virtual and pure virtual function & CSD-212 Dec 2014, CS-211 Dec 2022 & \ref{q:pure}\\
+\end{longtable}
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item About half of the marks are for ``explain with an example''. The example is a short program. No program, few marks.
+\item 4 to 10 marks are for ``give the output'' or small traps (constructor order, \cc{static}, \cc{const}, references).
+\item One larger class-design problem is common: patient record, books and e-books, telephone bill, marks of a class.
+\end{itemize}
+
+\section{Ranked topics}
+The rank uses the NIT Hamirpur count. \Must: at least 5 of 7 papers. \High: 3 or 4. \Medium: 1 or 2.
+
+\begin{tabular}{@{}lp{9.2cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 7)} & \textbf{All (of 19)}\\\midrule
+\Must & Overriding, virtual functions, polymorphism & 7 & 14\\
+\Must & Files and streams & 7 & 10\\
+\Must & Inheritance, hybrid inheritance, virtual base class & 6 & 14\\
+\Must & Exception handling & 6 & 14\\
+\Must & Constructors and destructors & 6 & 11\\
+\Must & Function overloading & 5 & 10\\
+\Must & OOP ideas compared with procedural programming & 5 & 7\\
+\Must & Templates & 5 & 5\\
+\Must & Pointers and references & 5 & 6\\
+\High & Operator overloading & 4 & 4\\
+\High & What is the output? & 4 & 11\\
+\High & Type conversion & 3 & 3\\
+\High & STL containers and iterators & 3 & 8\\
+\Medium & Static members & 2 & 6\\
+\Medium & Friend functions, access to private data & 2 & 3\\\bottomrule
+\end{tabular}

@@ -1,0 +1,51 @@
+\subsection{Non-linear first-order PDEs: the four standard forms}\label{t:stdforms}
+\begin{topic}[Mid 2020, Mid 2023 (old)]{Standard forms: from zero}
+\begin{idea}A non-linear first-order PDE $f(x,y,z,p,q)=0$ has a \textbf{complete integral} with two constants $a$, $b$. Four shapes can be solved by a quick trick, without Charpit's general method.\end{idea}
+
+\begin{life}Like having a few ``shortcut keys'' before using the full menu (Charpit).\end{life}
+
+\textbf{Numbers first.} For $p^2+q^2=1$ take $p=\cos\alpha$, $q=\sin\alpha$ (constant): $z=x\cos\alpha+y\sin\alpha+b$, a family of tilted planes with slope $1$ in every direction. At $\alpha=0$: $z=x+b$, $p=1$, $q=0$: $1+0=1$ \checkmark.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}\toprule Form & Trick & Example\\\midrule
+I: $f(p,q)=0$ & $z=ax+by+c$ with $f(a,b)=0$ & $pq=1$: $z=ax+\frac ya+c$\\
+II: $f(z,p,q)=0$ & $z=F(x+ay)$: $p=F'$, $q=aF'$ gives an ODE & $p^2+q^2=z$: $z=\frac{(x+ay+b)^2}{4(1+a^2)}$\\
+III: $f_1(x,p)=f_2(y,q)$ & both sides $=a$; $\dd z=p\dd x+q\dd y$ & $p^2+q^2=x+y$ (separate)\\
+IV: $z=px+qy+g(p,q)$ (Clairaut) & $z=ax+by+g(a,b)$ & $z=px+qy+pq$: $z=ax+by+ab$\\\bottomrule\end{tabularx}\end{center}
+
+\keyf{f_1(x,p)=f_2(y,q)=a\ \Rightarrow\ z=\int p(x,a)\dd x+\int q(y,a)\dd y+b}
+
+\recognise{
+no $x,y,z$ at all & Form I\\
+only $z$ with $p,q$ & Form II\\
+$x$ only with $p$ and $y$ only with $q$ after a division & Form III (P12)\\
+$z=px+qy+\dots$ & Form IV\\
+$z^2(p^2+q^2)$, $x^2p^2$ etc. & substitute ($Z=z^2/2$, $X=\log x$, \dots) to reach a form (P11)\\
+$(x+y)(p+q)^2+(x-y)(p-q)^2$ & rotate: $u=x+y$, $v=x-y$ (P06)\\
+none of these & Charpit (next section)\\}
+
+\begin{recipe}
+\item Identify the form (after a substitution if needed).
+\item Apply its trick to get $p$ and $q$ in terms of $x$, $y$ (and $a$).
+\item Integrate $\dd z=p\dd x+q\dd y$; add $b$.
+\end{recipe}
+
+\begin{remember}complete integral = two arbitrary constants.\end{remember}
+
+\asked{Mid 2020: $yp=2xy+\log q$, $z^2(p^2+q^2)=x^2+y^2$; Mid 2023: reduce to $f_1(x,p)=f_2(y,q)$. Not yet in a new-scheme paper, but in the syllabus.}
+
+\begin{fullmarks}[5 marks]Name the form (1); the substitution or separation constant (1.5); $p$ and $q$ (1.5); integrated $z$ with $a,b$ (1).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{Form III}
+\question{Find a complete integral of $p^2+q^2=x+y$.}
+\step{$p^2-x=y-q^2=a$, so $p=\sqrt{x+a}$, $q=\sqrt{y-a}$.}
+\step{$z=\int\sqrt{x+a}\dd x+\int\sqrt{y-a}\dd y$.}
+\ans{$z=\frac23(x+a)^{3/2}+\frac23(y-a)^{3/2}+b$.}
+\end{example}
+\begin{example}{Form II}
+\question{Find a complete integral of $p^2+q^2=z$.}
+\step{$z=F(u)$, $u=x+ay$: $(1+a^2)F'^2=F$, so $\frac{\dd F}{\sqrt F}=\frac{\dd u}{\sqrt{1+a^2}}$ and $2\sqrt F=\frac{u+b}{\sqrt{1+a^2}}$.}
+\ans{$z=\dfrac{(x+ay+b)^2}{4(1+a^2)}$.}
+\end{example}
+\fi

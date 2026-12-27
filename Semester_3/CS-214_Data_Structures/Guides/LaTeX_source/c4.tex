@@ -1,0 +1,284 @@
+\section{Unit 4: Trees}
+\subsection{Words you must know}
+\idea{A tree is a set of nodes joined so that there is exactly one path between any two nodes. One node, the \textbf{root}, is at the top.}
+\life{A family tree or the folders on your laptop: every folder is inside one other folder, except the top one.}
+
+\begin{minipage}[c]{0.40\linewidth}\centering\F{tterms}\end{minipage}\hfill
+\begin{minipage}[c]{0.57\linewidth}{\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Word} & \textbf{In this tree}\\\midrule
+Root & 8\\
+Children, siblings & 1 and 6 are children of 3; they are siblings\\
+Leaf (external node) & no child: 1, 4, 7, 13\\
+Internal node & has a child: 8, 3, 6, 10, 14\\
+Degree of a node & number of children; node 10 has degree 1\\
+Depth of a node & edges from the root down to it; depth of 6 is 2\\
+Height of a node & edges on the longest way down; height of 3 is 2\\
+Height of the tree & 3\\\bottomrule
+\end{tabularx}}\end{minipage}
+
+\bigskip
+\watch{Some books start levels at 1 and some at 0. Write one line in your answer: ``taking the root at level 0''.}
+
+\textbf{Kinds of binary trees}\par\nopagebreak
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Strictly binary (2-tree, extended) & every node has 0 or 2 children\\
+Full (perfect) & all levels are filled; height $h$ gives $2^{h+1}-1$ nodes\\
+Complete & all levels filled except possibly the last, which is filled from the left. A heap has this shape.\\
+Skewed & every node has one child; it behaves like a linked list\\\bottomrule
+\end{tabularx}
+
+\textbf{Counting facts} ($n$ nodes, height $h$, root at level 0)
+\begin{itemize}
+\item At most $2^i$ nodes on level $i$.
+\item A binary tree of height $h$ has at least $h+1$ and at most $2^{h+1}-1$ nodes.
+\item A tree with $n$ nodes has $n-1$ edges.
+\item If $n_0$ is the number of leaves and $n_2$ the number of nodes with two children, then $n_0=n_2+1$.
+\item The number of different binary search trees with $n$ keys is $\frac{1}{n+1}\binom{2n}{n}$. For $n=3$ it is 5.
+\end{itemize}
+\howasked{``Find the maximum and minimum number of nodes in a binary tree of height 5'' (NIT Hamirpur, CS-201, Nov 2023, Q1a). Answer: maximum $2^6-1=63$, minimum $6$. ``How many at least and at most number of elements is in a binary tree of height $h$?'' (CS-306, Nov 2023, Q7b).}
+
+\textbf{General trees.} A node may have any number of children. We store it as a binary tree with the \emph{first child, next sibling} rule: the left link goes to the first child and the right link goes to the next brother or sister.
+
+\textbf{Storage.} With links: a node has \cc{left}, \cc{key}, \cc{right}. With an array: the children of index $i$ are at $2i+1$ and $2i+2$ (counting from 0). The array form wastes space unless the tree is complete.
+
+\subsection{Tree traversals}
+\idea{A traversal visits every node once. The name tells you when the \emph{node} is visited: before (pre), between (in) or after (post) its two subtrees.}
+
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Traversal} & \textbf{Order} & \textbf{For the tree above}\\\midrule
+Preorder & Node, Left, Right & 8 3 1 6 4 7 10 14 13\\
+Inorder & Left, Node, Right & 1 3 4 6 7 8 10 13 14\\
+Postorder & Left, Right, Node & 1 4 7 6 3 13 14 10 8\\
+Level order (BFS) & level by level, uses a queue & 8 3 10 1 6 14 4 7 13\\\bottomrule
+\end{tabular}
+
+The inorder walk of a \emph{binary search tree} is always in sorted order. This is a free check in the exam.
+
+\textbf{Inorder without recursion} uses a stack: go left as far as you can and push every node; pop one, print it, then move to its right child and repeat.
+
+\textbf{Building a tree back.} Inorder together with preorder (or with postorder) gives exactly one tree. Preorder with postorder does not, unless every node has 0 or 2 children.
+\begin{enumerate}
+\item The first letter of the preorder (or the last of the postorder) is the root.
+\item Find the root in the inorder. Everything to its left is the left subtree; everything to its right is the right subtree.
+\item Do the same for each part.
+\end{enumerate}
+
+\codefile[count.cpp: height, external nodes, internal nodes (asked in CS-201, May 2023 and Nov 2023)]{prog/count.cpp}
+\outfile{prog/count.out}
+
+\subsection{Expression trees and symbol tables}
+In an \textbf{expression tree} the leaves are operands and the other nodes are operators. Its three traversals give the prefix, infix and postfix forms.
+
+\cfig{\begin{tikzpicture}[level distance=9.5mm,level 1/.style={sibling distance=30mm},level 2/.style={sibling distance=15mm},every node/.style={tn},edge from parent/.style={ge}]
+\node{$-$} child{node{$*$} child{node{$A$}} child{node{$+$} child{node{$B$}} child{node{$C$}}}} child{node{$D$}};
+\end{tikzpicture}}{The tree of $A*(B+C)-D$. Preorder: $-\,*\,A\,+\,B\,C\,D$. Postorder: $A\,B\,C\,+\,*\,D\,-$.}
+
+To build it from postfix, use a stack of trees: push a leaf for each operand; at an operator pop two trees, make them its right and left children, and push the new tree.
+
+A \textbf{symbol table} is the list of names a compiler has seen, with their type and address. The compiler must insert and look up names very often. A sorted array is slow to insert into; a binary search tree gives $O(\log n)$ when it is balanced; a hash table gives $O(1)$ on average.
+
+\subsection{Binary search tree (BST)}
+\idea{Smaller keys go left, larger keys go right, at \emph{every} node. So each comparison throws away one side.}
+\life{Guessing a number: ``is it smaller than 50?'' removes half of the choices.}
+
+\textbf{Insert:} compare and move left or right until you reach an empty place. The new key is always a leaf.
+
+\textbf{Delete:} three cases.
+\begin{enumerate}
+\item \textbf{Leaf:} remove it.
+\item \textbf{One child:} join the child to the parent.
+\item \textbf{Two children:} replace the key with its \emph{inorder successor} (the smallest key in the right subtree), then delete that successor below. The \emph{inorder predecessor} (the largest on the left) is also correct. Say which one you use.
+\end{enumerate}
+
+\codefile[bst.cpp]{prog/bst.cpp}
+\outfile{prog/bst.out}
+
+Search, insert and delete take $O(h)$ time, where $h$ is the height. A bushy tree has $h\approx\log_2n$. If the keys come in sorted order, the tree is a chain and the time becomes $O(n)$. This is the ``limitation of the BST'' that the papers ask about.
+
+\subsection{AVL tree (height-balanced tree)}
+\idea{After every insertion or deletion, repair the tree so that at each node the heights of the two sides differ by at most 1.}
+\keyf{\text{balance factor}=\text{height of left subtree}-\text{height of right subtree}\in\{-1,0,+1\}}
+
+Walk back from the new node towards the root. At the \textbf{first} node whose balance factor becomes $+2$ or $-2$, look at the two steps from it towards the new key. They name the case.
+
+\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{Case} & \textbf{Shape} & \textbf{Repair}\\\midrule
+LL & new key in the left subtree of the left child & one right rotation\\
+RR & new key in the right subtree of the right child & one left rotation\\
+LR & left child, then right & left rotation at the child, then right rotation at the node\\
+RL & right child, then left & right rotation at the child, then left rotation at the node\\\bottomrule
+\end{tabularx}
+
+\cfig{\begin{tabular}{@{}cccc@{}}
+LL: 30, 20, 10 & RR: 10, 20, 30 & LR: 30, 10, 20 & RL: 10, 30, 20\\[4pt]
+\F{rotLL_b10} & \F{rotRR_b30} & \F{rotLR_b20} & \F{rotRL_b20}\end{tabular}}{In all four cases 20 becomes the root, with 10 on the left and 30 on the right. Red numbers are balance factors.}
+
+\remember{In every case the \textbf{middle value} of the three nodes moves up. Its old subtrees are given to the two nodes that go down, so that the sorted order stays.}
+
+The height of an AVL tree with $n$ nodes is at most about $1.44\log_2 n$, so search, insert and delete are always $O(\log n)$. The fewest nodes for height $h$ is $N(h)=N(h-1)+N(h-2)+1$ with $N(0)=1$, $N(1)=2$. So $N(2)=4$ and $N(3)=7$: \textbf{an AVL tree with 7 nodes can have height 3 at most} (asked in CS-201, Nov 2023, Q1b).
+
+\textbf{Deletion:} delete as in a BST, then check \emph{every} node on the way up to the root. More than one repair may be needed.
+
+\subsection{B-tree and B$^+$-tree}
+\idea{Put many keys in one node, so that the tree is very flat. Each node is one disk block, and reading a disk block is slow, so fewer levels means fewer slow reads.}
+
+\textbf{Rules for a B-tree of order $m$} (each node has at most $m$ children):
+\begin{itemize}
+\item at most $m-1$ keys in a node, in sorted order;
+\item at least $\lceil m/2\rceil-1$ keys in every node except the root;
+\item a node with $k$ keys and children has $k+1$ children;
+\item all leaves are on the same level.
+\end{itemize}
+For order 5: 2 to 4 keys in a node. For order 3: 1 or 2 keys.
+
+\textbf{Insert:} go to the correct leaf and put the key there. If the node now has $m$ keys, \textbf{split}: the middle key moves up to the parent and the rest become two nodes. The parent may then split too. A new level appears only when the root splits, so the tree grows at the top.
+
+\begin{wex}{order 3, keys 10, 20, 5, 6, 12, 30, 7, 17}
+\begin{center}\F{btown}\end{center}
+Check: every node has 1 or 2 keys, and all leaves are on the same level.
+\end{wex}
+
+\textbf{Delete:} remove the key from a leaf (if it is not in a leaf, first exchange it with its successor). If the node now has too few keys: (1) \emph{borrow} through the parent from a brother that has a spare key, or (2) \emph{merge} with a brother and pull down the parent key.
+
+\cmp{Point}{B-tree}{B$^+$-tree}{
+Where the records are & In all nodes & Only in the leaves; inner nodes hold copies of keys\\
+Leaves joined in a list & No & Yes\\
+Search & May end early, at an inner node & Always goes to a leaf\\
+Range search (``roll numbers 20 to 60'') & Goes up and down the tree & Walk along the leaves; very fast\\
+Used in & Some file systems & Most database indexes\\}
+
+\textbf{Order 2.} With $m=2$ each node has 1 key and must have 2 children or none, with all leaves on one level. So a B-tree of order 2 is a full binary tree. (Asked in CS-201, Dec 2020, Q7b, and NIT Silchar, Aug 2019.)
+
+\traps{Doing the AVL repair at the root by habit & Repair at the \emph{lowest} unbalanced node on the path.\\
+Splitting a B-tree node when it is full & Split when it has one key too many. Order 5 allows 4 keys; split when the fifth arrives.\\
+Keeping the middle key in the leaf as well & That is the B$^+$-tree rule for leaves. In a B-tree the middle key moves up.\\
+Deleting a BST node with two children by joining both subtrees somewhere & Copy the successor and delete the successor.\\}
+
+\solved{4}
+\begin{pyq}{Tree from preorder and inorder}{NIT Hamirpur, CS-306 end-sem, Oct 2020, Q2(a), and Nov 2022, Q3(a); CS-201 end-sem, May 2023, Q3(a), and Nov 2023, Q3(a)}{5 marks}\label{q:t306}
+\question{Preorder: 7, 1, 0, 3, 2, 5, 4, 6, 9, 8, 10. Inorder: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. Construct the tree. What is the postorder traversal?}
+\step{The first preorder key is the root: 7. In the inorder, 0 to 6 are on its left and 8, 9, 10 on its right.}
+\step{Left part: preorder 1, 0, 3, 2, 5, 4, 6. The root is 1. On its left is 0; on its right are 2 to 6.}
+\step{The part 3, 2, 5, 4, 6: the root is 3. On its left is 2; on its right are 4, 5, 6 with preorder 5, 4, 6. So 5 is the root with children 4 and 6.}
+\step{Right part: preorder 9, 8, 10. The root is 9 with children 8 and 10.}
+\begin{center}\F{t306}\end{center}
+\step{Read the tree as Left, Right, Node.}
+\answer{Postorder: 0, 2, 4, 6, 5, 3, 1, 8, 10, 9, 7.}
+\end{pyq}
+
+\begin{pyq}{Tree from postorder and inorder}{NIT Hamirpur, CS-201 end-sem, Nov 2023, Q4, and CS-306 end-sem, Nov 2023, Q7(a)}{5 marks}\label{q:t139}
+\question{The postorder traversal of a binary tree is 8, 9, 6, 7, 4, 5, 2, 3, 1. The inorder traversal is 8, 6, 9, 4, 7, 2, 5, 1, 3. Construct the tree and find its height.}
+\begin{minipage}[t]{0.60\linewidth}
+\step{The \emph{last} postorder key is the root: 1. In the inorder, 3 is on its right and the rest on its left.}
+\step{Left part: postorder 8, 9, 6, 7, 4, 5, 2. The root is 2. On its right is 5; on its left are 8, 6, 9, 4, 7.}
+\step{Postorder 8, 9, 6, 7, 4: the root is 4. On its right is 7; on its left are 8, 6, 9.}
+\step{Postorder 8, 9, 6: the root is 6 with children 8 and 9.}
+\end{minipage}\hfill\begin{minipage}[t]{0.36\linewidth}\centering\vspace{0pt}\F{t139}\end{minipage}
+\answer{The longest path is $1\to2\to4\to6\to8$. It has 4 edges, so the height is 4.}
+\end{pyq}
+
+\begin{pyq}{Insert and delete in a BST}{NIT Hamirpur, CS-306 end-sem, Nov 2022, Q3(b). The Oct 2020 paper has the same tree with 10 and 33}{5 marks}
+\question{First insert 11 and then insert 35 into the binary search tree below. After these insertions, delete 26, then 14 and then 17. Draw the tree after each operation.}
+\begin{center}\begin{tabular}{@{}c@{\qquad}c@{}}\F{b306_0} & \F{b306_1}\\ the given tree & after inserting 11 and 35\end{tabular}\end{center}
+\step{Insert 11: $11<14$, go left to 9; $11>9$, go right. The place is empty.}
+\step{Insert 35: right of 14, right of 26, then left of 37.}
+\step{Delete 26. It has two children. Its inorder successor is the smallest key on the right, 35. Copy 35 up and remove the old 35 (a leaf).}
+\step{Delete 14. The successor is the smallest key on the right: go right to 35, then left to 22, then left to 17. So 17 moves to the root. Its right child 20 takes the old place.}
+\step{Delete 17. The successor is now 20.}
+\begin{center}\begin{tabular}{@{}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{}}\F{b306_2} & \F{b306_3} & \F{b306_4}\\ after deleting 26 & after deleting 14 & after deleting 17\end{tabular}\end{center}
+\answer{The last tree has 20 at the root. Its inorder is 7, 9, 11, 20, 22, 35, 37, 40, which is sorted, so the tree is still a BST.}
+\end{pyq}
+
+\begin{pyq}{Six separate operations on one BST}{NIT Hamirpur, CS-201 end-sem, Dec 2020, Q8(b)}{3 marks}
+\question{Apply each operation to the original tree $T$, independently: (i) add 20, (ii) add 15, (iii) add 88, (iv) delete 22, (v) delete 25, (vi) delete 75.}
+\begin{center}\F{bstT}\end{center}
+(i) $20<22$ and $20>15$, so 20 becomes the right child of 15. (ii) \textbf{15 is already in the tree.} A BST has no duplicate keys, so $T$ does not change. (iii) $88<90$ and $88>80$, so 88 becomes the right child of 80. (iv) 22 has one child, so 15 takes its place. (v) 25 has two children; its successor is 30, and 33 moves up to the old place of 30. (vi) 75 has two children; its successor is 80.
+\begin{center}\begin{tabular}{@{}c@{\hspace{6mm}}c@{}}\F{bst20} & \F{bst88}\\ (i) & (iii)\\[6pt] \F{bstd22} & \F{bstd25}\\ (iv) & (v)\end{tabular}
+
+\smallskip\F{bstd75}
+
+(vi)\end{center}
+\answer{See the five drawings. In case (ii) the tree stays as it is.}
+\end{pyq}
+
+\begin{pyq}{AVL tree, every rotation shown}{NIT Hamirpur, CS-201 end-sem (set A), Dec 2022, Q8}{5 marks}
+\question{Draw the AVL tree that results after each of the keys 9, 27, 50, 15, 2, 21 and 36 is inserted, in that order, into an empty AVL tree. Show the rotations.}
+\step{9, 27, 50: node 9 has balance factor $-2$. The path to 50 is right, right, so this is \textbf{RR}. Rotate left at 9.}
+\begin{center}\F{avlA_b50}\quad$\Longrightarrow$\quad\F{avlA_a50}\end{center}
+\step{15 and 2 go under 9. No node reaches $\pm2$.}
+\step{21: it goes left of 27, right of 9, right of 15. Node 15 has $-1$, node 9 has $-1$, but 27 has $+2$. The path from 27 is left, right, so this is \textbf{LR}. Rotate left at 9, then right at 27. The middle value 15 moves up.}
+\begin{center}\F{avlA_b21}\quad$\Longrightarrow$\quad\F{avlA_a21}\end{center}
+\step{36: it goes right of 27 and left of 50. No repair is needed.}
+\begin{center}\F{avlA_fin}\end{center}
+\answer{The final root is 15. Two repairs were needed: one RR (single) and one LR (double).}
+\end{pyq}
+
+\begin{pyq}{A long AVL question}{NIT Hamirpur, CSO-316 end-sem, Nov 2019, Q9(a), and CS-201 end-sem, Nov 2023, Q5}{8 marks in 2023}\label{q:avlB}
+\question{What is the limitation of a binary search tree? Explain how the AVL tree overcomes it. Construct the AVL tree for 21, 26, 30, 9, 4, 14, 28, 18, 15, 10, 2, 3, 7, step by step.}
+\step{Limitation: if the keys come in (nearly) sorted order, a BST becomes a chain of height $n-1$, and searching takes $O(n)$. The AVL tree repairs itself with rotations after each insertion, so its height stays $O(\log n)$.}
+\step{Insert the keys. Only these nine insertions need a repair:}
+
+{\small\begin{tabular}{@{}rlll@{}}\toprule
+\textbf{Key} & \textbf{Unbalanced node} & \textbf{Case} & \textbf{Moves up}\\\midrule
+30 & 21 & RR & 26\\ 4 & 21 & LL & 9\\ 14 & 26 & LR & 21\\ 28 & 26 & RL & 28\\ 15 & 14 & RL & 15\\ 10 & 9 & RL & 14\\ 2 & 21 & LL & 14\\ 3 & 4 & LR & 3\\ 7 & 9 & LR & 4\\\bottomrule
+\end{tabular}}
+
+\step{Three of the harder moments are drawn here: before (left) and after (right).}
+\begin{center}
+Key 14:\quad\F{avlB_b14}\quad$\Rightarrow$\quad\F{avlB_a14}
+
+\medskip Key 10:\quad\F{avlB_b10}\ $\Rightarrow$\ \F{avlB_a10}
+
+\medskip Key 2:\quad\F{avlB_b2}\ $\Rightarrow$\ \F{avlB_a2}
+\end{center}
+\step{Keys 3 and 7 are repaired inside the left subtree. The final tree is:}
+\begin{center}\F{avlB_fin}\end{center}
+\answer{The root is 14 and the height is 3. All balance factors are $-1$, 0 or $+1$. The inorder walk gives 2, 3, 4, 7, 9, 10, 14, 15, 18, 21, 26, 28, 30.}
+\end{pyq}
+
+\begin{pyq}{AVL tree of 1 to 10, then deletions}{NIT Hamirpur, CS-201 end-sem, May 2023, Q3(b) (delete 4, 3), and Nov 2023, Q3(b) (delete 4, 8)}{5 marks}\label{q:avl10}
+\question{Draw an AVL tree for the numbers from 1 to 10. Then delete the given numbers one by one. Show the tree after each step and name the rotations.}
+\step{Because the keys rise, every repair is \textbf{RR} (one left rotation). It happens at the insertions 3, 5, 6, 7, 9 and 10, at the nodes 1, 3, 2, 5, 7 and 6.}
+\begin{center}\begin{tabular}{@{}c@{\hspace{6mm}}c@{\hspace{6mm}}c@{}}\F{a10_3} & \F{a10_5} & \F{a10_6}\\ after 3 & after 5 & after 6\end{tabular}
+
+\begin{tabular}{@{}c@{\hspace{6mm}}c@{}}\F{a10_7} & \F{a10_9}\\ after 7 & after 9\end{tabular}\end{center}
+\step{After 10 the tree is:}
+\begin{center}\F{a10}\end{center}
+\step{Delete 4 (the root, with two children). Its successor is 5. Copy 5 up and remove the leaf 5. Node 6 now has balance factor $-1$; no rotation is needed.}
+\step{\textbf{Paper of May 2023:} delete 3, a leaf. Node 2 becomes $+1$. No rotation.}
+\step{\textbf{Paper of Nov 2023:} delete 8. Its successor is 9. Copy 9 up; then 10 is a leaf on its right. No rotation.}
+\begin{center}\begin{tabular}{@{}c@{\hspace{7mm}}c@{}}\F{a10_43_d3} & \F{a10_48_d8}\\ after deleting 4 and 3 & after deleting 4 and 8\end{tabular}\end{center}
+\answer{The insertions need six left rotations. The deletions need none when the inorder successor is used. If you use the predecessor, the tree looks different but is also correct.}
+\end{pyq}
+
+\begin{pyq}{B-tree of order 5}{NIT Hamirpur, CS-201 end-sem (set C), Dec 2022, Q14}{6 marks}
+\question{What is a B-tree? Create a B-tree of order 5 by inserting 3, 14, 7, 1, 8, 5, 11, 17, 13, 6, 23, 12, 20, 26, 4, 16, 18, 24, 25 and 19. Write its applications.}
+Order 5 means at most 4 keys in a node. A split happens when a node gets its fifth key.
+\step{3, 14, 7, 1 fill the root. The key 8 makes 1, 3, 7, 8, 14. The middle key 7 moves up.}
+\begin{center}\F{bt8}\end{center}
+\step{5, 11, 17 go into the leaves. The key 13 makes 8, 11, 13, 14, 17. Now 13 moves up.}
+\begin{center}\F{bt13}\end{center}
+\step{6, 23, 12, 20 go into the leaves. The key 26 makes 14, 17, 20, 23, 26. Now 20 moves up.}
+\begin{center}\F{bt26}\end{center}
+\step{The key 4 makes 1, 3, 4, 5, 6. Now 4 moves up. The root is full with 4, 7, 13, 20.}
+\step{16, 18, 24, 25 go into the leaves. The key 19 makes 14, 16, 17, 18, 19. The middle key 17 moves up, and the root becomes 4, 7, 13, 17, 20. It has 5 keys, so it splits as well, and 13 is the new root.}
+\begin{center}\F{btfin}\end{center}
+\answer{The tree has 3 levels and 20 keys. Every node except the root has 2 to 4 keys, and all leaves are on one level. Applications: database indexes, file systems and any large sorted data that is kept on disk.}
+\end{pyq}
+
+\begin{pyq}{Counting nodes with degrees}{NIT Hamirpur, CS-201 end-sem (set C), Dec 2022, Q4 and Q5}{2 + 2 marks}
+\question{(a) In a complete $n$-ary tree every internal node has $n$ children. There are $L=41$ leaves and $I=20$ internal nodes. Find $n$. (b) A tree has $2n$ vertices of degree 1, $3n$ vertices of degree 2 and $n$ vertices of degree 3. Find the number of vertices and edges.}
+\textbf{(a)}
+\step{Every node except the root is a child of somebody, so the number of nodes is $nI+1$. It is also $L+I$.}
+\[41+20=20n+1\]
+\[20n=60\]
+\[n=3\]
+\textbf{(b)} Here degree means the number of edges at a vertex.
+\step{The vertices are $2n+3n+n=6n$, so the edges are $6n-1$.}
+\step{The sum of all degrees is twice the number of edges.}
+\[1(2n)+2(3n)+3(n)=2(6n-1)\]
+\[11n=12n-2\]
+\[n=2\]
+\answer{(a) $n=3$. (b) $6n=12$ vertices and 11 edges.}
+\end{pyq}

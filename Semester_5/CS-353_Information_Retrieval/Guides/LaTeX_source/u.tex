@@ -1,0 +1,250 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction}
+\F{sys}
+\textbf{Information need} = what the person wants to know. \textbf{Query} = the words that are typed. \textbf{Relevant} = helps with the need (not: contains the words).
+\cmp{Point}{Database}{IR system}{
+Data & tables with types & free text, pictures, sound\\
+Query & exact (SQL) & a few words\\
+Answer & all exact matches & ranked list, best first\\
+Error & a wrong row is a bug & some wrong documents are normal\\}
+\textbf{Tasks:} \emph{ad hoc search} (new query, fixed collection), \emph{filtering} (fixed interest, new documents: news alert), \emph{classification}, \emph{question answering}, \emph{recommendation}. \textbf{Applications:} web, e-mail, company search, digital library, law, medicine, shops.\par
+\textbf{Data representation:} a document becomes a list of \emph{terms}; the collection becomes a term--document matrix (nearly all zeros), so only the ones are stored: the inverted index.\par
+\textbf{Two laws about words:} \emph{Zipf}: the word with rank $r$ is about $1/r$ as frequent as the first one. \emph{Heaps}: number of different words $V=k\,T^{b}$ ($T$ = all words; $k$ about 30 to 100, $b$ about 0.5). So the dictionary never stops growing.
+
+\section{Unit 2: Foundations}
+\subsection{From text to terms}
+\textbf{Tokenization:} cut the text into words. Difficult: ``O'Neill'', ``New Delhi'', ``C++'', dates. \textbf{Normalisation:} small letters, U.S.A. = USA. \textbf{Stop words:} the, of, is; removing them saves space, but ``to be or not to be'' is lost. \textbf{Stemming} cuts endings by rules: \emph{retrieval, retrieving} $\to$ \emph{retriev}. \textbf{Lemmatisation} uses a dictionary: \emph{better} $\to$ \emph{good}. Stemming raises recall and may lower precision.
+
+\subsection{Inverted index and Boolean retrieval}
+\F{post}
+For \textbf{x AND y}: walk through both sorted lists with two pointers; always move the one with the smaller number. Time $O(\ell_1+\ell_2)$. With many terms begin with the shortest lists. \textbf{x AND NOT y}: walk both, take the entries of x that are not in y.\par
+\textbf{Skip pointers:} extra pointers that jump over about $\sqrt\ell$ entries. If the target of the jump is still $\le$ the number of the other list, jump. Many skips: many comparisons; few skips: seldom usable. They help only for AND.\par
+\textbf{Phrase queries:} \emph{biword index} (each pair is a term; false hits for longer phrases) or \emph{positional index} (the usual way): take documents with both words and test whether position $+1$ fits.
+
+\subsection{Tolerant retrieval}
+\textbf{Wildcards.} \cc{mon*}: a search tree. \cc{*mon}: a tree with reversed words. General: \textbf{permuterm index}: add \$ at the end and store all rotations; turn the query until * is at the end.
+\begin{wex}{permuterm}
+\cc{robot}: \cc{robot\$}, \cc{obot\$r}, \cc{bot\$ro}, \cc{ot\$rob}, \cc{t\$robo}, \cc{\$robot}.\par
+Query \cc{r*t}: \cc{r*t\$} is turned to \cc{t\$r*}. It finds \cc{t\$robo}.
+\end{wex}
+\textbf{k-gram index:} from \cc{re*ve} use the bigrams \$r, re, ve, e\$, connect with AND, and test the words found afterwards (they may be wrong).\par
+\textbf{Edit distance (Levenshtein):} fewest insertions, deletions, replacements.
+\keyf{D[i][j]=\min\big(D[i-1][j]+1,\ D[i][j-1]+1,\ D[i-1][j-1]+(a_i\ne b_j)\big)}
+\begin{wex}{robot and root}
+\begin{center}\begin{tabular}{@{}l|rrrrr@{}} & & r & o & o & t\\\midrule & 0 & 1 & 2 & 3 & 4\\r & 1 & 0 & 1 & 2 & 3\\o & 2 & 1 & 0 & 1 & 2\\b & 3 & 2 & 1 & 1 & 2\\o & 4 & 3 & 2 & 1 & 2\\t & 5 & 4 & 3 & 2 & \textbf{1}\\\bottomrule\end{tabular}\end{center}
+Distance 1: delete the b.
+\end{wex}
+\textbf{Jaccard coefficient:} $J(A,B)=|A\cap B|/|A\cup B|$, for sets of k-grams or words. \textbf{Context-sensitive correction:} ``flew \emph{form} Delhi'': each word is correct, the phrase is not; try neighbours and take the most frequent phrase.\par
+\textbf{Soundex} (words that sound alike):
+\begin{enumerate}
+\item Keep the first letter.
+\item a, e, i, o, u, h, w, y $\to$ 0; \ b, f, p, v $\to$ 1; \ c, g, j, k, q, s, x, z $\to$ 2; \ d, t $\to$ 3; \ l $\to$ 4; \ m, n $\to$ 5; \ r $\to$ 6.
+\item Of equal digits next to each other keep one. Then remove all 0.
+\item Fill with 0 or cut to one letter + three digits.
+\end{enumerate}
+
+\subsection{Evaluation}
+\keyf{P=\frac{\text{relevant and found}}{\text{found}}\qquad R=\frac{\text{relevant and found}}{\text{relevant}}\qquad F_1=\frac{2PR}{P+R}}
+Find everything: recall 1, precision nearly 0. So both numbers are needed. \emph{Accuracy} is useless: 99.9\% of all documents are not relevant, so ``find nothing'' has 99.9\%.\par
+\textbf{Ranked lists:} \emph{precision at k}; \emph{interpolated precision} at recall $r$ = highest precision at any recall $\ge r$; \textbf{average precision} = mean of the precisions at each relevant document; \textbf{MAP} = mean of this over all queries; \emph{R-precision} = precision at the place = number of relevant documents.
+\begin{wex}[numbers of BIT Mesra, 2025]{average precision}
+4 relevant documents. System 1 finds them at the places 1, 3, 9, 10: $(\frac11+\frac23+\frac39+\frac4{10})/4=0.60$.\par
+System 2 at 2, 5, 6, 7: $(\frac12+\frac25+\frac36+\frac47)/4=0.49$. System 1 wins because of its first places.
+\end{wex}
+\textbf{Normalized recall:} compares the places with the best possible places.
+\keyf{R_{norm}=1-\frac{\sum r_i-\sum i}{n\,(N-n)}}
+$n$ relevant documents at the places $r_i$ among $N$. Example: places 1, 3, 6 of $N=10$: $1-\frac{10-6}{3\cdot7}=0.81$.\par
+\textbf{Kappa} (do two judges agree more than by chance?): $\kappa=\dfrac{P(A)-P(E)}{1-P(E)}$. Above 0.8 good; 0 = chance.
+
+\solved{1 and 2}
+\begin{pyq}{Tasks; IR and search engine}{NIT Hamirpur, CSE-413(b), 2014, Q1}{8 marks}
+\question{Elaborate with examples different types of IR tasks. Differentiate between IR and search engine tasks.}
+\step{Give the five tasks of Unit 1 with one example each.}
+\step{\textbf{IR} is the science: any collection, models, evaluation. \textbf{A search engine} is one large practical system: it must also crawl, fight spam, answer in milliseconds for millions of users, sell advertising, and use links and clicks for the ranking.}
+\answer{Each search engine uses IR; not each IR system is a web search engine.}
+\end{pyq}
+\begin{pyq}{Soundex: Robert and Reupert}{NIT Hamirpur, CS-440 end-sem, May 2023, Q1(b); CS-728, Dec 2020, Q1(a)}{part of 10; 3 marks}\label{q:sdx}
+\question{Discuss the Soundex algorithm. Codes for ``Robert'' and ``Reupert''?}
+\step{\textbf{Robert:} R, o 0, b 1, e 0, r 6, t 3: R01063 $\to$ without 0: R163.}
+\step{\textbf{Reupert:} R, e 0, u 0, p 1, e 0, r 6, t 3: R001063 $\to$ R01063 $\to$ R163.}
+\answer{Both R163, so they are ``equal''. Note: the paper of 2020 forgets the letter G; the standard rule puts it in group 2.}
+\end{pyq}
+\begin{pyq}{Which word is nearer to ``informational''?}{NIT Hamirpur, CS-440 end-sem, May 2023, Q1(a)}{part of 10 marks}
+\question{Using bigrams: is ``informal'' or ``formalization'' more similar to ``informational''?}
+\step{\textbf{informational} (12): in nf fo or rm ma at ti io on na al}
+\step{\textbf{informal} (7): in nf fo or rm ma al. Common: 7. Union: 12. $J=7/12=0.583$}
+\step{\textbf{formalization} (12): fo or rm ma al li iz za at ti io on. Common: 9. Union: $12+12-9=15$. $J=9/15=0.600$}
+\answer{``formalization'', but only just. \textbf{Be careful:} with the end marks \$i and l\$ the result turns round: $9/14=0.64$ for ``informal'' and $9/19=0.47$. Write which form you use.}
+\end{pyq}
+\begin{pyq}{Two judges, twelve documents}{NIT Hamirpur, CS-440 end-sem, May 2023, Q2; CS-728, Dec 2020, Q2}{10 marks; 8 marks}\label{q:prf}
+\question{User 1 finds the documents 3 to 9 relevant, user 2 the documents 3, 4, 9, 10, 11, 12. The system returns 4, 5, 6, 7, 8. Precision, recall, F (a) if both must agree, (b) if one is enough.}
+\step{(a) Relevant: 3, 4, 9. Found and relevant: 4. \ $P=\frac15=0.2$, \ $R=\frac13=0.333$, \ $F=\frac{2\cdot0.2\cdot0.333}{0.533}=0.25$}
+\step{(b) Relevant: 3 to 12 (ten). Found and relevant: all 5. \ $P=1$, \ $R=\frac5{10}=0.5$, \ $F=\frac{2\cdot1\cdot0.5}{1.5}=0.667$}
+\answer{(a) 0.2, 0.333, 0.25. (b) 1, 0.5, 0.667. In the version of the book of Manning (and BIT Mesra 2025) user 1 has 0 for document 9; then (a) gives 0.2, 0.5, 0.286. Read the table of \emph{your} paper.}
+\end{pyq}
+\begin{pyq}{Incidence matrix and positional index}{NIT Hamirpur, CS-728 end-sem, Dec 2020, Q3}{10 marks}
+\question{Doc1: catholic church in Brisbane. Doc2: garden city church Brisbane. Doc3: brisbane courier garden city. Doc4: where in brisbane catholic. Draw (a) the term--document matrix, (b) the positional inverted index.}
+\begin{center}\small\begin{tabular}{@{}lrrrrl@{}}\toprule\textbf{Term} & \textbf{D1} & \textbf{D2} & \textbf{D3} & \textbf{D4} & \textbf{Positional postings}\\\midrule brisbane & 1 & 1 & 1 & 1 & 1:$\langle4\rangle$, 2:$\langle4\rangle$, 3:$\langle1\rangle$, 4:$\langle3\rangle$\\catholic & 1 & 0 & 0 & 1 & 1:$\langle1\rangle$, 4:$\langle4\rangle$\\church & 1 & 1 & 0 & 0 & 1:$\langle2\rangle$, 2:$\langle3\rangle$\\city & 0 & 1 & 1 & 0 & 2:$\langle2\rangle$, 3:$\langle4\rangle$\\courier & 0 & 0 & 1 & 0 & 3:$\langle2\rangle$\\garden & 0 & 1 & 1 & 0 & 2:$\langle1\rangle$, 3:$\langle3\rangle$\\in & 1 & 0 & 0 & 1 & 1:$\langle3\rangle$, 4:$\langle2\rangle$\\where & 0 & 0 & 0 & 1 & 4:$\langle1\rangle$\\\bottomrule\end{tabular}\end{center}
+\step{Test the phrase ``garden city'': document 2: 1 and 2; document 3: 3 and 4. Both fit.}
+\answer{Eight terms, sorted by the alphabet; postings sorted by document number.}
+\end{pyq}
+\begin{pyq}{Compressed postings}{NIT Hamirpur, CS-728 end-sem, Dec 2020, Q5 and Q6 (compression is not in the unit list of CS-353)}{8 + 7 marks}
+\question{(1) Dictionary of 800 terms: 4 bytes frequency, 4 bytes postings pointer, 3 bytes term pointer, 8 bytes average term. Space without blocking and with blocks of k = 8? (2) Decode the variable byte code 10001001 00000001 10000010 11111111. Give the gamma code.}
+\step{(1) Without: $800\cdot(4+4+3+8)=15\,200$ bytes.}
+\step{Blocks: 100 blocks. In each block one term pointer (3) and 8 length bytes: $8\cdot(4+4+8)+3+8=139$. Total $100\cdot139=13\,900$ bytes.}
+\step{(2) The first bit 1 marks the \emph{last} byte of a number. 0001001 = 9. \ 0000001 0000010 = $1\cdot128+2=130$. \ 1111111 = 127.}
+\step{These are gaps: documents 9, 139, 266.}
+\step{Gamma: binary without the first 1, before it the length in unary: 9 = 1001 $\to$ 1110\,001; \ 130 $\to$ 11111110\,0000010; \ 127 $\to$ 1111110\,111111.}
+\answer{15\,200 and 13\,900 bytes. Postings 9, 139, 266. Gamma: 35 bits instead of 32 bits here.}
+\end{pyq}
+\begin{pyq}{How many results?}{NIT Hamirpur, CSE-413(b), 2014, Q6}{4 marks}
+\question{The query ``HOT SPRING HOLIDAY''. The words occur in 2000, 1500 and 2100 of 150\,000 documents. Predict the size of the result.}
+\step{Assume that the words are independent: $N\cdot\frac{2000}{N}\cdot\frac{1500}{N}\cdot\frac{2100}{N}$ with $N=150\,000$.}
+\step{$=\dfrac{2000\cdot1500\cdot2100}{150\,000^2}=0.28$}
+\answer{Less than one page. The true number is larger, because the words belong together; it can be at most 1500 (the rarest word). We read ``frequency'' as number of documents.}
+\end{pyq}
+
+\section{Unit 3: Retrieval models}
+\subsection{Vector space model}
+\F{vec}
+\keyf{w_{t,d}=tf_{t,d}\cdot\log_{10}\frac{N}{df_t}\qquad\cos(q,d)=\frac{\sum_t w_{t,q}\,w_{t,d}}{|q|\,|d|}}
+$tf$ = count in the document, $df$ = documents with the term. Often $1+\log_{10}tf$ is used instead of $tf$. \textbf{Why cosine and not the difference?} A long document and its copy pasted twice should be equal.
+\codefile[search.py: a small search engine (collection from BIT Mesra, 2025)]{prog/search.py}
+\outfile{prog/search.out}
+\textbf{Faster ranking:} \emph{champion lists} (keep only the best documents for each term), early stop, static quality score $g(d)$.
+
+\subsection{Language model}
+\idea{Each document is a machine that produces words. How probable is it that this document produces the query?}
+\keyf{P(q\mid d)=\prod_{t\in q}\big(\lambda\,P(t\mid d)+(1-\lambda)\,P(t\mid\text{collection})\big)}
+The second part is \emph{smoothing}: without it one missing word makes everything 0.
+\begin{wex}{two documents, lambda = 0.5}
+$d_1$: robot arm robot path. \ $d_2$: arm path map map. \ Query: robot path.\par
+Collection (8 words): $P(robot)=\frac28$, $P(path)=\frac28$.\par
+$d_1$: $(0.5\cdot\frac24+0.5\cdot\frac28)(0.5\cdot\frac14+0.5\cdot\frac28)=0.375\cdot0.25=0.094$\par
+$d_2$: $(0+0.125)(0.125+0.125)=0.031$. \ $d_1$ is first.
+\end{wex}
+
+\subsection{Latent semantic indexing (LSI)}
+\idea{``car'' and ``auto'' are different words with one meaning. LSI finds hidden topics from words that appear in the same places.}
+\textbf{Eigenvector:} $Mx=\lambda x$: the matrix only stretches $x$. \textbf{Singular value decomposition:}
+\keyf{A=U\,\Sigma\,V^T}
+$A$ = terms $\times$ documents; columns of $U$ = eigenvectors of $AA^T$; columns of $V$ = eigenvectors of $A^TA$; $\Sigma$ = square roots of the eigenvalues. Keep only the $k$ greatest: $A_k$ is the best approximation of rank $k$. A query is moved into the small space by $q_k=\Sigma_k^{-1}U_k^Tq$.
+
+\subsection{Learning to rank}
+Collect pairs (query, document) with features (cosine, PageRank, title hit, clicks) and a judgement; learn the weights. \emph{Pointwise}: predict the score of one document. \emph{Pairwise}: which of two is better? (Ranking SVM, RankNet). \emph{Listwise}: improve the whole list (LambdaMART in practice).
+
+\solved{3}
+\begin{pyq}{LSI and SVD by hand}{NIT Hamirpur, CS-440 end-sem, May 2023, Q3 (no numbers given; the example is our own)}{10 marks}
+\question{What is the use of Latent Semantic Indexing? Explain the evaluation of SVD for LSI with a suitable example.}
+\step{\textbf{Use:} finds documents with other words of the same meaning (synonyms), removes noise, makes the vectors short.}
+\step{\textbf{Example:} D1 = car engine, D2 = auto engine, D3 = flower, D4 = flower. Rows: car, auto, engine, flower.}
+\[A=\begin{pmatrix}1&0&0&0\\0&1&0&0\\1&1&0&0\\0&0&1&1\end{pmatrix}\qquad A^TA=\begin{pmatrix}2&1&0&0\\1&2&0&0\\0&0&1&1\\0&0&1&1\end{pmatrix}\]
+\step{\textbf{Eigenvalues} of $A^TA$: from the first block $(2-\lambda)^2-1=0$: 3 and 1. From the second block $(1-\lambda)^2-1=0$: 2 and 0.}
+\step{\textbf{Singular values:} $\sqrt3=1.732$, $\sqrt2=1.414$, 1, 0.}
+\step{\textbf{Vectors:} for 3: $v_1=\frac1{\sqrt2}(1,1,0,0)$, $u_1=\frac{Av_1}{\sqrt3}=(0.408,\,0.408,\,0.816,\,0)$. \ For 2: $v_2=\frac1{\sqrt2}(0,0,1,1)$, $u_2=(0,0,0,1)$.}
+\step{\textbf{Keep} $k=2$. Documents: D1 and D2 both $(0.707,\,0)$, D3 and D4 both $(0,\,0.707)$.}
+\step{\textbf{Query ``car'':} $q_2=(0.408/1.732,\ 0)=(0.236,\ 0)$. Cosine with D1: 1, with D2: 1, with D3: 0.}
+\answer{D2 is found although it does not contain the word ``car''. Before LSI its cosine with the query was 0.}
+\end{pyq}
+\begin{pyq}{Cosine of two sentences}{NIT Hamirpur, CS-728 end-sem, Dec 2020, Q4}{5 marks}
+\question{Term frequency only; stop words is, am, are removed. Doc1: ``Precision is very very high''. Doc2: ``High precision is very very important''.}
+\begin{center}\small\begin{tabular}{@{}lrrrr@{}}\toprule & high & important & precision & very\\\midrule Doc1 & 1 & 0 & 1 & 2\\Doc2 & 1 & 1 & 1 & 2\\\bottomrule\end{tabular}\end{center}
+\step{Product: $1+0+1+4=6$. \ Lengths: $\sqrt{1+1+4}=\sqrt6$, \ $\sqrt{1+1+1+4}=\sqrt7$.}
+\answer{$\cos=\dfrac6{\sqrt{42}}=0.926$}
+\end{pyq}
+
+\section{Unit 4: Probabilistic retrieval and feedback}
+\subsection{Probability ranking principle and binary independence model}
+\textbf{Probability ranking principle (PRP):} if documents are ranked by falling probability of relevance, the result is the best possible (if each document is judged for itself). Simple rule: return $d$ if $P(R\mid d)>P(\bar R\mid d)$.\par
+\textbf{Binary independence model (BIM):} documents are 0/1 vectors; words are independent. Bayes gives one weight for each query word in the document; add them:
+\keyf{c_t=\log\frac{p_t\,(1-u_t)}{u_t\,(1-p_t)}}
+$p_t$ = probability of the word in a relevant document, $u_t$ = in a non-relevant one. At the start: $p_t=0.5$ and $u_t\approx df_t/N$; then $c_t\approx\log\frac{N}{df_t}$: this is idf!\par
+\textbf{Probabilistic relevance feedback:} the user marks documents; estimate again: $p_t=\dfrac{VR_t+0.5}{VR+1}$, \ $u_t=\dfrac{df_t-VR_t+0.5}{N-VR+1}$. \ $VR$ = known relevant documents, $VR_t$ = those with the word. Repeat.\par
+\textbf{BM25 (Okapi)} adds term frequency with a limit and the document length; still a very strong simple model.\par
+\textbf{Bayesian network for text:} nodes for documents, terms, query; from the document over the terms to the query; it can combine several kinds of evidence. \textbf{Structural terms:} the same word counts more in the title than in the body (fields, zones). \textbf{Topic models (LDA):} each document is a mixture of topics, each topic is a distribution over words.
+
+\subsection{Rocchio and query expansion}
+\keyf{\vec q_{new}=\alpha\,\vec q+\beta\,\frac1{|D_r|}\sum_{d\in D_r}\vec d-\gamma\,\frac1{|D_{nr}|}\sum_{d\in D_{nr}}\vec d}
+Move the query towards the relevant documents and away from the others. Usual: $\alpha=1$, $\beta=0.75$, $\gamma=0.15$. Negative weights become 0.\par
+\textbf{Pseudo feedback:} take the first $k$ results as relevant without asking. Danger: \emph{query drift}. \textbf{Global expansion:} synonyms from a thesaurus. \textbf{Local:} from the results of this query. Feedback is rare on the web: people do not like to mark, and longer queries cost time.
+
+\solved{4}
+\begin{pyq}{Probabilistic relevance feedback and PRP}{NIT Hamirpur, CS-440 end-sem, May 2023, Q4(b) (no numbers given; the example is our own)}{5 marks}
+\question{What is probabilistic relevance feedback? Explain the probability ranking principle with a suitable example.}
+\step{\textbf{PRP example:} three documents with probability of relevance 0.8, 0.3, 0.6. Show them in the order 0.8, 0.6, 0.3. For the first two places the expected number of relevant ones is 1.4; no other order gives more.}
+\step{\textbf{Feedback:} $N=1000$, a word is in $df=100$ documents. The user marks 10 relevant ones; 6 contain the word.}
+\step{$p=\frac{6.5}{11}=0.591$ \qquad $u=\frac{100-6+0.5}{1000-10+1}=\frac{94.5}{991}=0.0954$}
+\step{$c=\log_{10}\dfrac{0.591\cdot0.9046}{0.0954\cdot0.409}=\log_{10}13.7=1.14$}
+\answer{Before feedback the weight was $\log_{10}\frac{1000-100}{100}=0.95$. The word is now more important.}
+\end{pyq}
+\begin{pyq}{Rocchio: banana slug}{BIT Mesra, AI317 end-sem, 2025, Q5(b)}{5 marks}
+\question{Query: banana slug. D1: banana slug Ariolimax columbianus. D2: Santa Cruz mountains banana slug. D3: Santa Cruz Campus Mascot. D1, D2 relevant, D3 not. Term frequency, $\alpha=\beta=\gamma=1$. The new query?}
+\begin{center}\small\begin{tabular}{@{}lrrrr@{}}\toprule\textbf{Term} & \textbf{q} & \textbf{(D1 + D2)/2} & \textbf{D3} & \textbf{new}\\\midrule ariolimax & 0 & 0.5 & 0 & 0.5\\banana & 1 & 1 & 0 & 2\\campus & 0 & 0 & 1 & $-1\to0$\\columbianus & 0 & 0.5 & 0 & 0.5\\cruz & 0 & 0.5 & 1 & $-0.5\to0$\\mascot & 0 & 0 & 1 & $-1\to0$\\mountains & 0 & 0.5 & 0 & 0.5\\santa & 0 & 0.5 & 1 & $-0.5\to0$\\slug & 1 & 1 & 0 & 2\\\bottomrule\end{tabular}\end{center}
+\answer{ariolimax 0.5, banana 2, columbianus 0.5, mountains 0.5, slug 2.}
+\end{pyq}
+
+\section{Unit 5: Multimedia and text mining}
+\subsection{Content based image retrieval}
+Search with a picture instead of words. \textbf{Steps:} calculate features of all pictures; store them in an index; calculate the features of the query; find the nearest ones.
+\begin{itemize}
+\item \textbf{Colour:} histogram (how much red, green, blue). Turning the picture does not matter, but a red car and a red flower are equal.
+\item \textbf{Texture} (Gabor filters), \textbf{shape} (edges), \textbf{key points} (SIFT); today vectors from neural networks.
+\item \textbf{Challenge, the semantic gap:} the computer sees pixels, the person means ``holiday''. Others: light, size, view, huge number of pictures.
+\item \textbf{Indexing:} trees for many dimensions (R-tree, k-d tree) are slow above about 20 dimensions; then approximate methods (locality sensitive hashing).
+\item \textbf{Relevance feedback} works well here: people see at once which picture is right.
+\end{itemize}
+\begin{wex}{comparing colour histograms}
+Query (red 0.6, green 0.3, blue 0.1). A (0.5, 0.4, 0.1), B (0.1, 0.2, 0.7).\par
+Intersection = sum of the minima. A: $0.5+0.3+0.1=0.9$. B: $0.1+0.2+0.1=0.4$. A is more similar.
+\end{wex}
+\subsection{Classification, clustering, sentiment, NLP}
+\cmp{Task}{Meaning}{Methods}{
+Text categorization & known classes, with examples (supervised) & naive Bayes, Rocchio (nearest centre), kNN, SVM\\
+Text clustering & no classes given (unsupervised) & k-means, hierarchical\\
+Sentiment analysis & opinion: good or bad? & word lists, classifiers. Hard: ``not bad'', irony\\}
+\textbf{k-means:} choose $k$ centres; give each document to the nearest centre; move each centre to the mean of its documents; repeat. \textbf{Cluster hypothesis:} documents of one cluster are relevant for the same needs. \textbf{Hierarchical:} always join the two nearest clusters (\emph{single link}: nearest members; \emph{complete link}: farthest members).\par
+\textbf{NLP in IR:} finding names, word senses (``jaguar'': animal or car), parts of speech, phrases, translation, answering questions.
+
+\section{Unit 6: Web retrieval}
+\subsection{The web, its users, advertising, spam}
+\textbf{Web graph:} pages are vertices, links are edges. Bow-tie form: a strongly connected middle (SCC), IN (leads into it), OUT (reached from it), and tendrils. \textbf{Queries:} \emph{informational} (what is a robot?), \emph{navigational} (NIT Hamirpur website), \emph{transactional} (buy a drone). Users type two or three words and look at the first page only.\par
+\textbf{Paid placement:} advertisers offer money for a word (auction); the rank is about offer $\times$ expected clicks; payment per click; with a \emph{second price} auction one pays only as much as needed to keep the place. Advertisements must be marked.\par
+\textbf{Search engine optimisation (SEO):} good text, titles, speed. \textbf{Spam:} hidden words, repeated words, \emph{cloaking} (another page for the crawler), \emph{doorway pages}, \emph{link farms}.\par
+\textbf{Evaluating web search:} recall is unknown, so precision at 10, NDCG, clicks, and \emph{A/B tests}.
+\subsection{Static and dynamic ranking}
+\textbf{Static:} quality of the page, the same for all queries (PageRank, age, speed). \textbf{Dynamic:} fits this query (tf-idf, BM25). They are combined.
+\keyf{PR(p)=\frac{1-d}{N}+d\sum_{q\to p}\frac{PR(q)}{L(q)}}
+$d$ = 0.85 (follow a link), $L(q)$ = number of links on page $q$, $N$ = number of pages.
+\begin{wex}{three pages}
+\F{pr}
+Start: $\frac13$ each. $A=0.05+0.85\cdot\frac13=0.333$; \ $B=0.05+0.85\cdot\frac{1/3}2=0.192$; \ $C=0.05+0.85(\frac{1/3}2+\frac13)=0.475$.\par
+After many rounds: A 0.388, B 0.215, C 0.397. C has two incoming links; A gets all of C's weight.
+\end{wex}
+\textbf{HITS:} two scores: a good \emph{hub} points to good \emph{authorities}, a good authority gets links from good hubs.
+\subsection{Crawlers}
+\F{crawl}
+\textbf{Must:} be polite (read \texttt{robots.txt}, wait between visits to one server), be robust (spider traps: endless calendars). \textbf{Should:} be distributed, scalable, fresh, take good pages first.\par
+\textbf{URL frontier (Mercator):} \emph{front queues} for priority (important or often changed pages), \emph{back queues} for politeness (one queue for each server; a heap says when each server may be asked again).
+\cmp{Kind}{What it does}{Note}{
+Full / incremental & all pages / only changed pages & freshness\\
+Focused crawler & only pages of one topic; a classifier rates the links & saves much work\\
+Meta-crawler & sends the query to several search engines and mixes the results & has no index of its own\\
+Document feed & the site sends its news itself (RSS) & push instead of pull\\}
+\textbf{Storing:} many pages in one large compressed file, with an index URL $\to$ place. \textbf{Duplicates:} exact copies: checksum. \emph{Near} duplicates: \textbf{shingles} (all groups of $k$ words) and Jaccard; for speed MinHash or SimHash.
+\begin{wex}{shingles with k = 3}
+``the robot moves to the door'' and ``the robot moves to the wall''. Each has 4 shingles, 3 are common, the union has 5: $J=\frac35=0.6$.
+\end{wex}
+\solved{6}
+\begin{pyq}{Crawler: use, architecture, frontier}{NIT Hamirpur, CS-440, May 2023, Q5(b); CS-728, Dec 2020, Q7; CSE-413(b), 2014, Q2}{5; 6; 5 marks}
+\question{What are the uses of a crawler? Discuss its architecture with an example. Explain the URL frontier. Which types of crawling exist?}
+\step{\textbf{Uses:} build the index of a search engine, compare prices, archive the web, find broken links or stolen text.}
+\step{\textbf{Draw} the loop: frontier $\to$ fetch (DNS) $\to$ parse $\to$ content seen? $\to$ filter and robots.txt $\to$ URL seen? $\to$ frontier.}
+\step{\textbf{Frontier:} not one simple queue. Front queues choose \emph{what is important}; back queues choose \emph{when it is allowed}. Example: 1000 links to one server lie in one back queue and are fetched one by one, with a pause; meanwhile other servers are visited.}
+\step{\textbf{Types:} full, incremental, focused, distributed, deep web (behind forms).}
+\answer{Picture, priority, politeness, and one example.}
+\end{pyq}
+\traps{Precision and recall mixed & Precision: divide by the \emph{found}. Recall: by the \emph{relevant}.\\
+idf with the count of words & $df$ counts \emph{documents}.\\
+Soundex: zeros removed first & First merge equal neighbours, then remove zeros.\\
+Average precision divided by the found ones & Divide by \emph{all} relevant documents.\\
+Rocchio with sums & Use the \emph{means} of both groups.\\}

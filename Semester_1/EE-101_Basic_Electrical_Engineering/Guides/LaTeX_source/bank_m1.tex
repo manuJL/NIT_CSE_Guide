@@ -1,0 +1,273 @@
+%% m_jan23_1ab
+\begin{qbox}{EMF, voltage drop, potential difference; specifications}{Mid Jan 2023 Q1a--b}
+\asked{Explain the difference between EMF, voltage drop and potential difference. Then list the specifications you would give when buying a voltage source, a resistor and an inductor.}
+\step{Write the difference as a table.}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule Term & Meaning & Example\\\midrule EMF $E$ & energy \emph{given} to each coulomb by a source; present even when no current flows & 1.5 V of an unused cell\\ Potential difference & energy needed to move one coulomb between any two points & 230 V between the holes of a socket\\ Voltage drop & potential difference \emph{lost} across a passive element because current flows, $IR$ & 4 V across 2\ohm\ at 2 A\\\bottomrule\end{tabularx}\end{center}
+\step{Link them: terminal voltage $V=E-Ir$. On open circuit $I=0$, so $V=E$.}
+\step{Specifications:}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule Element & What to specify\\\midrule Voltage source & rated voltage; largest current (or VA); internal resistance; DC, or AC with frequency\\ Resistor & resistance; tolerance (such as $\pm5\%$); power rating (such as 0.25 W)\\ Inductor & inductance; current rating; winding resistance; core (air or iron)\\\bottomrule\end{tabularx}\end{center}
+\ans{EMF is the cause and exists without current. A voltage drop is an effect and needs current. Both are potential differences, measured in volts.}
+\end{qbox}
+%% m_jan21_5
+\begin{qbox}{Q-factor; active and passive elements}{Mid Jan 2021 Q5}
+\asked{Define the Q-factor, and distinguish active from passive elements. (The third part, generation of AC, is in Section 12.)}
+\step{\textbf{Q-factor} $=2\pi\times\dfrac{\text{largest energy stored}}{\text{energy lost in one cycle}}$. For a series circuit $Q=\dfrac{\omega_0L}{R}=\dfrac1R\sqrt{\dfrac LC}$. It tells how many times the supply voltage appears across $L$ or $C$ at resonance.\mk{1}}
+\step{\textbf{Active elements} can supply net energy: batteries, generators, transistors. \textbf{Passive elements} only use or store energy: $R$, $L$, $C$, transformer.\mk{1}}
+\ans{High $Q$ means small loss and a sharp resonance curve. Active elements supply energy; passive ones do not.}
+\end{qbox}
+%% m_may22_6
+\begin{qbox}{Voltage and current divider in one circuit}{Mid May 2022 Q6, 6 marks}
+\asked{Find every current and voltage in the circuit, and the source voltage, using the divider rules. (The derivation of the rules is in the box above.)}
+\begin{cir}\draw (0,0) to[is=2 A] (0,2.5) to[R,l=$2\,\Omega$,v=$v_1$] (3,2.5) to[R,l=$4\,\Omega$,i>_=$i_2$] (3,0)--(0,0); \draw (3,2.5)--(5.5,2.5) to[R,l=$6\,\Omega$,i>_=$i_3$] (5.5,0)--(3,0);\end{cir}
+\method{The 2 A passes through 2\ohm, then splits between 4\ohm\ and 6\ohm.}
+\step{$i_1=2$ A, so $v_1=2\times2=4$ V.\mk{1}}
+\step{Current divider: $i_2=2\times\dfrac{6}{4+6}=1.2$ A.\mk{1}}
+\step{$i_3=2\times\dfrac{4}{4+6}=0.8$ A.\mk{1}}
+\step{$v_2=v_3=1.2\times4=4.8$ V.\mk{0.5}}
+\step{Source voltage: $V_s=v_1+v_2=8.8$ V.\mk{0.5}}
+\ans{$i_1=2$ A, $i_2=1.2$ A, $i_3=0.8$ A; $v_1=4$ V, $v_2=v_3=4.8$ V, $V_s=8.8$ V.}
+\traps{Putting the same resistor on top in the current divider & the \emph{other} resistor goes on top; the smaller resistor takes more current}
+\end{qbox}
+%% m_jan23_2a
+\begin{qbox}{Three resistors in series}{Mid Jan 2023 Q2a, 2.5 marks}
+\asked{Three resistors are in series on 12 V. The first is 1\ohm, the second has 4 V across it, and the third uses 12 W. Find the current.}
+\method{Write KVL with the current $I$ as the only unknown.}
+\step{Drops: $1\times I$, then 4 V, then $V_3=\dfrac{P_3}{I}=\dfrac{12}{I}$.\mk{0.5}}
+\step{KVL:
+\begin{align*}12&=I+4+\frac{12}{I}\\I^2-8I+12&=0 .\end{align*}\mk{1}}
+\step{Factors: $(I-2)(I-6)=0$, so $I=2$ A or 6 A.\mk{0.5}}
+\step{For 2 A: $R_2=4/2=2$\ohm, $R_3=12/2^2=3$\ohm. For 6 A: $R_2=0.667$\ohm, $R_3=0.333$\ohm.\mk{0.5}}
+\ans{$I=2$ A (or 6 A; both satisfy all the data). Write both.}
+\end{qbox}
+%% m_jan21_1
+\begin{qbox}{Star--delta: resistance between A and B}{Mid Jan 2021 Q1, 6 marks}
+\asked{Find the equivalent resistance between A and B. The two diagonals cross without touching.}
+\begin{cir}\draw (0,3) to[R,l=$20\,\Omega$] (5,3) to[R,l=$40\,\Omega$] (5,0) to[R,l=$190\,\Omega$] (0,0) to[R,l=$380\,\Omega$] (0,3); \draw (0,3) to[R,l=$228\,\Omega$] (2.2,1.68) (2.2,1.68)--(5,0); \draw (0,0) to[R,l_=$50\,\Omega$] (2.2,1.32) (2.2,1.32)--(2.35,1.41) (2.65,1.59)--(5,3); \draw (2.35,1.41) to[bend left=70] (2.65,1.59); \nd{0,3}{left}{A} \nd{0,0}{left}{B} \nd{5,3}{right}{C} \nd{5,0}{right}{D}\end{cir}
+\method{Change the triangle B--C--D into a star. What is left is only series and parallel.}
+\step{Sum of the triangle: $50+190+40=280$\ohm.}
+\step{Star arms (product of the two sides at that corner, divided by the sum):
+\begin{align*}R_B&=\frac{50\times190}{280}=33.93\ohm\\R_C&=\frac{50\times40}{280}=7.14\ohm\\R_D&=\frac{190\times40}{280}=27.14\ohm .\end{align*}\mk{2.5}}
+\begin{center}\begin{circuitikz}[scale=0.85]\draw (0,1.5) -- (0,3) to[R,l=$20\,\Omega$] (3,3) to[R,l=$7.14\,\Omega$] (6,3)--(6,1.5) to[R,l=$33.93\,\Omega$] (9.2,1.5); \draw (0,1.5)--(0,0) to[R,l=$228\,\Omega$] (3,0) to[R,l=$27.14\,\Omega$] (6,0)--(6,1.5); \draw (0,3)--(0,4.3) to[R,l=$380\,\Omega$] (9.2,4.3)--(9.2,1.5); \nd{0,1.5}{left}{A} \nd{9.2,1.5}{right}{B} \nd{6,1.5}{below right}{O}\end{circuitikz}\end{center}
+\step{Upper path A--C--O: $20+7.14=27.14$\ohm.\mk{0.5}}
+\step{Lower path A--D--O: $228+27.14=255.14$\ohm.\mk{0.5}}
+\step{In parallel: $\dfrac{27.14\times255.14}{282.28}=24.53$\ohm.\mk{1}}
+\step{Add the arm to B: $24.53+33.93=58.46$\ohm.\mk{0.5}}
+\step{In parallel with 380\ohm: $R_{AB}=\dfrac{380\times58.46}{438.46}=50.67$\ohm.\mk{1}}
+\ans{$R_{AB}=50.67$\ohm.}
+\traps{Joining the two diagonals at the crossing & the drawing shows a hop: there is no connection there\\ Using the opposite side in the star formula & use the two sides that \emph{touch} the corner}
+\end{qbox}
+%% m_may22_3
+\begin{qbox}{Star inside a delta: four resistances}{Mid May 2022 Q3, 6 marks}
+\asked{Find the equivalent resistance between A--B, B--C, C--A and A--N.}
+\begin{cir}[scale=1]\draw (0,3.4) to[R,l_=$5\,\Omega$] (-3,0); \draw (0,3.4) to[R,l=$10\,\Omega$] (3,0); \draw (-3,0) to[R,l_=$25\,\Omega$] (3,0); \draw (0,3.4) to[R,l=$4\,\Omega$] (0,1.2); \draw (0,1.2) to[R,l=$6\,\Omega$] (-3,0); \draw (0,1.2) to[R,l=$5\,\Omega$] (3,0); \nd{0,3.4}{above}{A} \nd{-3,0}{left}{B} \nd{3,0}{right}{C} \nd{0,1.2}{below}{N}\end{cir}
+\method{Change the inner star into a delta. It lies side by side with the outer delta.}
+\step{Sum of products: $4\times6+6\times5+5\times4=74$.\mk{0.5}}
+\step{Divide by the opposite arm: $R'_{AB}=\frac{74}{5}=14.8$, $R'_{BC}=\frac{74}{4}=18.5$, $R'_{CA}=\frac{74}{6}=12.33$\ohm.\mk{1}}
+\step{Parallel with the outer sides:
+\begin{align*}AB:&\quad5\parallel14.8=3.737\ohm\\BC:&\quad25\parallel18.5=10.63\ohm\\CA:&\quad10\parallel12.33=5.522\ohm .\end{align*}\mk{1}}
+\step{One side is in parallel with the other two in series:
+\begin{align*}R_{AB}&=3.737\parallel(10.63+5.522)=3.035\ohm\\R_{BC}&=10.63\parallel(3.737+5.522)=4.949\ohm\\R_{CA}&=5.522\parallel(3.737+10.63)=3.989\ohm .\end{align*}\mk{2}}
+\step{For A--N change the \emph{outer} delta (sum 40) to a star with centre O: $R_A=\frac{5\times10}{40}=1.25$, $R_B=\frac{5\times25}{40}=3.125$, $R_C=\frac{10\times25}{40}=6.25$\ohm.\mk{0.5}}
+\step{$R_{AN}=4\parallel\big[1.25+(3.125+6)\parallel(6.25+5)\big]=4\parallel6.288=2.445$\ohm.\mk{1}}
+\ans{$R_{AB}=3.035$\ohm, $R_{BC}=4.949$\ohm, $R_{CA}=3.989$\ohm, $R_{AN}=2.445$\ohm.}
+\end{qbox}
+%% m_und_3a
+\begin{qbox}{Star--delta in a ladder with a bridge}{Mid (undated) Q3a, 3 marks}
+\asked{Find the resistance between A and B.}
+\begin{cir}\draw (-1.2,1.3) node[left]{A} to[short,o-] (0,1.3); \draw (0,1.3)--(0,2.6) to[R,l=$4\,\Omega$] (3,2.6) to[R,l=$3\,\Omega$] (6,2.6)--(6,1.3); \draw (0,1.3)--(0,0) to[R,l=$6\,\Omega$] (3,0) to[R,l=$5\,\Omega$] (6,0)--(6,1.3); \draw (3,2.6) to[R,l=$2\,\Omega$] (3,0); \draw (6,1.3) to[R,l=$2\,\Omega$,-o] (8.6,1.3) node[right]{B}; \nd{0,1.3}{above left}{C} \nd{3,2.6}{above}{D} \nd{3,0}{below}{E} \nd{6,1.3}{above right}{F}\end{cir}
+\readas{one digit is overwritten by hand; it was read as 3\ohm\ (between D and F).}
+\step{Delta C--D--E has sum $4+6+2=12$\ohm. Star arms: $R_C=\frac{4\times6}{12}=2$, $R_D=\frac{4\times2}{12}=0.667$, $R_E=\frac{6\times2}{12}=1$\ohm.\mk{1}}
+\step{Two parallel paths to F: $0.667+3=3.667$\ohm\ and $1+5=6$\ohm.\mk{0.5}}
+\step{$3.667\parallel6=2.276$\ohm.\mk{0.5}}
+\step{$R_{AB}=2+2.276+2=6.276$\ohm.\mk{1}}
+\ans{$R_{AB}=6.28$\ohm.}
+\end{qbox}
+%% m_jan23_4cor
+\begin{qbox}{Delta inside a delta}{Mid Jan 2023 Q4c (OR), 2 marks}
+\asked{An outer triangle X, Y, Z has 1\ohm\ on each side. An inner triangle also has 1\ohm\ on each side. Each inner corner is joined to the nearest outer corner through 2\ohm. Find $R_{XY}$.}
+\step{Inner delta of 1\ohm\ becomes a star of $\frac13$\ohm\ in each arm.\mk{0.5}}
+\step{Each arm is now $2+\frac13=\frac73$\ohm, from the centre to X, Y, Z.}
+\step{Change back to a delta: equal arms, so $3\times\frac73=7$\ohm\ per side.\mk{0.5}}
+\step{Parallel with the outer 1\ohm: $\dfrac{7\times1}{8}=0.875$\ohm\ per side.\mk{0.5}}
+\step{$R_{XY}=0.875\parallel(0.875+0.875)=0.583$\ohm.\mk{0.5}}
+\ans{$R_{XY}=\frac7{12}=0.583$\ohm.}
+\tip{For three equal resistors, $R_Y=R_\Delta/3$ and $R_\Delta=3R_Y$. Use it at once.}
+\end{qbox}
+%% m_feb22b_2
+\begin{qbox}{Reduce a circuit by source transformation}{Mid Feb 2022 (set B) Q2, 5 marks}
+\asked{Find the current $I$ in the 12\ohm\ resistor by repeated source transformation.}
+\begin{cir}\draw (0,0) to[R,l=$12\,\Omega$,i>^=$I$] (0,3)--(8.4,3); \draw (2.6,0) to[vs=180 V] (2.6,1.5) to[R,l=$24\,\Omega$] (2.6,3); \draw (5.2,3) to[I,l=45 A] (5.2,0); \draw (8.4,3) to[vs=30 V] (7,3); \draw (8.4,3) to[R,l=$2\,\Omega$] (10.6,3) to[R,l=$4\,\Omega$] (10.6,0)--(0,0); \draw (10.6,3)--(12.6,3); \draw (12.6,0) to[is=15 A] (12.6,3); \draw (12.6,0)--(10.6,0); \nd{5.2,3}{above}{T} \nd{10.6,3}{above}{R}\end{cir}
+\method{Work from the right. Turn each source into the form that lets it join its neighbour.}
+\step{15 A beside 4\ohm\ becomes $15\times4=60$ V in series with 4\ohm.\mk{0.5}}
+\step{Series: $60+30=90$ V (positive toward T) behind $4+2=6$\ohm.\mk{0.5}}
+\step{Back to a current source: $90/6=15$ A into T, with 6\ohm\ beside it.\mk{0.5}}
+\step{180 V behind 24\ohm\ becomes $180/24=7.5$ A into T, with 24\ohm\ beside it.\mk{0.5}}
+\step{Add the currents into T: $15+7.5-45=-22.5$ A.\mk{1}}
+\step{Parallel resistance: $6\parallel24=4.8$\ohm.\mk{0.5}}
+\step{As a voltage: $22.5\times4.8=108$ V, with the bottom positive, behind 4.8\ohm.\mk{0.5}}
+\step{One loop: $I=\dfrac{108}{4.8+12}=6.43$ A.\mk{1}}
+\chk{nodal: $V_T=-77.14$ V, so $I=77.14/12=6.43$ A upward.}
+\ans{$I=6.43$ A in the marked (upward) direction.}
+\traps{Losing the sign of the 45 A & it leaves T, so it is negative when the others are positive\\ Transforming a source through the wanted 12\ohm & keep the element you are asked about outside every transformation}
+\end{qbox}
+%% m_sep26_1
+\begin{qbox}{Nodal analysis with a voltage-controlled source}{Mid Sep 2026 Q1, 6 marks}
+\asked{Find the node voltages $V_1$ and $V_2$.}
+\begin{cir}\draw (0,0) to[vs=12 V] (0,2.6) to[R,l=$2\,\Omega$,v=$v_o$] (3,2.6) to[R,l=$8\,\Omega$] (6.5,2.6) to[R,l=$1\,\Omega$] (9.3,2.6); \draw (9.3,0) to[dsr=$6v_o$] (9.3,2.6); \draw (3,2.6) to[R,l=$4\,\Omega$] (3,0); \draw (3,2.6)--(3,4.1) to[I,l=3 A] (6.5,4.1)--(6.5,2.6); \draw (0,0)--(9.3,0); \gnd{4.5,0} \nd{3,2.6}{below right}{$V_1$} \nd{6.5,2.6}{below}{$V_2$}\end{cir}
+\readas{the digit in the dependent source looks like 6. If it is 5, the answers are $V_1=7.06$ V and $V_2=25.41$ V.}
+\method{One KCL at each unknown node. First write $v_o$ in node voltages.}
+\step{$v_o=12-V_1$.\mk{0.5}}
+\step{KCL at node 1 (currents leaving):
+\begin{align*}\frac{V_1-12}{2}+\frac{V_1}{4}+\frac{V_1-V_2}{8}+3&=0\\7V_1-V_2&=24 .\end{align*}\mk{1.5}}
+\step{KCL at node 2 (3 A enters, so it is $-3$):
+\begin{align*}\frac{V_2-V_1}{8}+\frac{V_2-6(12-V_1)}{1}-3&=0\\47V_1+9V_2&=600 .\end{align*}\mk{2}}
+\step{From the first, $V_2=7V_1-24$. Put this in the second:
+\begin{align*}47V_1+63V_1-216&=600\\V_1&=\frac{816}{110}=7.42\text{ V} .\end{align*}\mk{1}}
+\step{$V_2=7\times7.418-24=27.93$ V.\mk{1}}
+\ans{$V_1=7.42$ V, $V_2=27.93$ V (and $v_o=4.58$ V).}
+\traps{Writing $v_o=V_1$ & $v_o$ is across the 2\ohm, so it is $12-V_1$\\ Dropping the sign of the 3 A & it leaves node 1 and enters node 2}
+\tip{Multiply each equation by the common denominator before solving. Fractions cause most errors.}
+\end{qbox}
+%% m_oct25_1
+\begin{qbox}{Nodal analysis: find $i$}{Mid Oct 2025 Q1, 6 marks}
+\asked{Find the current $i$ in the 3\ohm\ resistor by nodal analysis.}
+\begin{cir}\draw (0,0) to[R,l=$1\,\Omega$] (0,1.4) to[vs=4 V] (0,3) to[R,l=$1\,\Omega$] (4,3); \draw (4,3)--(4,4.3) to[I,l_=6 A] (0,4.3)--(0,3); \draw (4,0) to[R,l=$2\,\Omega$] (4,1.4) to[vsr=10 V] (4,3)--(7,3) to[R,l=$3\,\Omega$,i>_=$i$] (7,0)--(0,0); \gnd{2,0} \nd{0,3}{left}{A} \nd{4,3}{below left}{B}\end{cir}
+\step{KCL at A. The 6 A enters; the 4 V source is behind 1\ohm:
+\begin{align*}\frac{A-B}{1}+\frac{A-4}{1}&=6\\2A-B&=10 .\end{align*}\mk{2}}
+\step{KCL at B. The 6 A leaves:
+\begin{align*}\frac{B-A}{1}+\frac{B-10}{2}+\frac B3+6&=0\\-6A+11B&=-6 .\end{align*}\mk{2}}
+\step{Put $A=\dfrac{B+10}{2}$ in the second:
+\begin{align*}-3B-30+11B&=-6\\B&=3\text{ V},\quad A=6.5\text{ V}.\end{align*}\mk{1}}
+\step{$i=\dfrac B3=1$ A.\mk{1}}
+\ans{$i=1$ A downward.}
+\traps{Making node names inside a branch with a source & a source in series with a resistor needs no extra node: use $\frac{A-4}{1}$}
+\end{qbox}
+%% m_2026_2
+\begin{qbox}{Supernode with a voltage-controlled source: find $I_o$}{Mid 2026 Q2, 6 marks}
+\asked{Find $I_o$ in the 12\ohm\ resistor on the left.}
+\begin{cir}\draw (0,0) to[R,l=$12\,\Omega$,i<_=$I_o$] (0,2.4) -- (0,3.8) to[R,l=$6\,\Omega$] (7,3.8) -- (7,2.4); \draw (3.5,2.4) to[ds=$2V_x$] (0,2.4); \draw (3.5,2.4) to[R,l=$12\,\Omega$] (7,2.4); \draw (3.5,2.4) to[R,l_=$6\,\Omega$,v^=$V_x$] (3.5,0); \draw (7,0) to[vsr=6 V] (7,2.4); \draw (0,0)--(7,0); \gnd{2,0} \nd{0,2.4}{left}{L} \nd{3.5,2.4}{above}{M}\end{cir}
+\method{A voltage source between two unknown nodes makes a supernode: one source equation and one KCL for both nodes together.}
+\step{Source equation: $V_x=V_M$, so $V_L=V_M+2V_M=3V_M$.\mk{1.5}}
+\step{KCL for the bubble around L and M:
+\[\frac{V_L-6}{6}+\frac{V_L}{12}+\frac{V_M-6}{12}+\frac{V_M}{6}=0 .\]\mk{2}}
+\step{Put $V_L=3V_M$ and multiply by 12:
+\begin{align*}6V_M-12+3V_M+V_M-6+2V_M&=0\\12V_M&=18\\V_M&=1.5\text{ V} .\end{align*}\mk{1.5}}
+\step{$V_L=4.5$ V, so $I_o=\dfrac{4.5}{12}=0.375$ A.\mk{1}}
+\ans{$I_o=0.375$ A downward.}
+\traps{Writing KCL at L alone & the current in the $2V_x$ source is unknown; the supernode avoids it}
+\end{qbox}
+%% m_oct24_1
+\begin{qbox}{Three-node circuit: all branch currents}{Mid Oct 2024 Q1, 6 marks}
+\asked{Use nodal analysis to find the current in every resistor.}
+\begin{cir}\draw (0,0) to[is=5 A] (0,2.5)--(2,2.5) to[R,l=$3\,\Omega$] (5,2.5) to[R,l=$1\,\Omega$] (8,2.5); \draw (2,2.5) to[R,l=$10\,\Omega$] (2,0); \draw (5,2.5) to[R,l=$5\,\Omega$] (5,0); \draw (8,0) to[vsr=10 V] (8,2.5); \draw (0,0)--(8,0); \gnd{3.5,0} \nd{2,2.5}{above}{A} \nd{5,2.5}{above}{B}\end{cir}
+\step{KCL at A: $\dfrac{A}{10}+\dfrac{A-B}{3}=5$, so $13A-10B=150$.\mk{1.5}}
+\step{KCL at B: $\dfrac{B-A}{3}+\dfrac B5+\dfrac{B-10}{1}=0$, so $-5A+23B=150$.\mk{1.5}}
+\step{Solve: $A=\dfrac{1650}{83}=19.88$ V and $B=\dfrac{900}{83}=10.84$ V.\mk{1}}
+\step{Branch currents:
+\begin{align*}I_{10}&=19.88/10=1.99\text{ A down}\\I_3&=(19.88-10.84)/3=3.01\text{ A, A to B}\\I_5&=10.84/5=2.17\text{ A down}\\I_1&=(10.84-10)/1=0.84\text{ A, B to the source}.\end{align*}\mk{2}}
+\chk{at A: $1.99+3.01=5$ A. Correct.}
+\ans{1.99 A, 3.01 A, 2.17 A and 0.84 A. The 10 V source is being charged.}
+\end{qbox}
+%% m_feb25_5
+\begin{qbox}{Nodal analysis with a current-controlled source}{Mid Feb 2025 Q5, 5 marks}
+\asked{Find the current $i$ in the 8\ohm\ resistor.}
+\begin{cir}\draw (0,0) to[is=6 A] (0,2.5)--(2.2,2.5) to[R,l=$4\,\Omega$] (6,2.5) to[R,l=$6\,\Omega$] (6,0)--(0,0); \draw (2.2,2.5) to[R,l=$8\,\Omega$,i>_=$i$] (2.2,0); \draw (2.2,2.5)--(2.2,4) to[di=$3i$] (6,4)--(6,2.5); \gnd{4,0} \nd{2.2,2.5}{below right}{1} \nd{6,2.5}{right}{2}\end{cir}
+\step{Control: $i=\dfrac{V_1}{8}$, so $3i=\dfrac{3V_1}{8}$.\mk{1}}
+\step{KCL at node 1:
+\begin{align*}\frac{V_1}{8}+\frac{V_1-V_2}{4}+\frac{3V_1}{8}&=6\\3V_1-V_2&=24 .\end{align*}\mk{1.5}}
+\step{KCL at node 2 (both the $3i$ and the 4\ohm\ current arrive):
+\begin{align*}\frac{3V_1}{8}+\frac{V_1-V_2}{4}&=\frac{V_2}{6}\\15V_1-10V_2&=0 .\end{align*}\mk{1.5}}
+\step{So $V_2=1.5V_1$. Then $1.5V_1=24$, $V_1=16$ V and $V_2=24$ V.\mk{0.5}}
+\step{$i=16/8=2$ A.\mk{0.5}}
+\ans{$i=2$ A.}
+\end{qbox}
+%% m_2024_3
+\begin{qbox}{Three nodes with a current-controlled source}{Mid 2024 Q3, 6 marks}
+\asked{Find the three node voltages.}
+\begin{cir}\draw (0,0) to[is=3 A] (0,2.5) to[R,l=$2\,\Omega$,i>^=$i_x$] (4,2.5) to[R,l=$8\,\Omega$] (8,2.5) to[dir=$2i_x$] (8,0)--(0,0); \draw (4,2.5) to[R,l=$4\,\Omega$] (4,0); \draw (0,2.5)--(0,4.1) to[R,l=$4\,\Omega$] (8,4.1)--(8,2.5); \gnd{2,0} \nd{0,2.5}{left}{1} \nd{4,2.5}{below right}{2} \nd{8,2.5}{right}{3}\end{cir}
+\step{Control: $i_x=\dfrac{v_1-v_2}{2}$.\mk{0.5}}
+\step{Node 1:
+\begin{align*}\frac{v_1-v_2}{2}+\frac{v_1-v_3}{4}&=3\\3v_1-2v_2-v_3&=12 .\end{align*}\mk{1}}
+\step{Node 2:
+\begin{align*}\frac{v_1-v_2}{2}&=\frac{v_2-v_3}{8}+\frac{v_2}{4}\\-4v_1+7v_2-v_3&=0 .\end{align*}\mk{1}}
+\step{Node 3 ($2i_x=v_1-v_2$ leaves):
+\begin{align*}\frac{v_1-v_3}{4}+\frac{v_2-v_3}{8}&=v_1-v_2\\-6v_1+9v_2-3v_3&=0 .\end{align*}\mk{1}}
+\step{Subtract node 2 from node 1: $7v_1-9v_2=12$. Multiply node 2 by 3 and subtract node 3: $-6v_1+12v_2=0$, so $v_1=2v_2$.\mk{1}}
+\step{Then $14v_2-9v_2=12$. So $v_2=2.4$ V, $v_1=4.8$ V and $v_3=-4(4.8)+7(2.4)=-2.4$ V.\mk{1.5}}
+\ans{$v_1=4.8$ V, $v_2=2.4$ V, $v_3=-2.4$ V.}
+\end{qbox}
+%% m_2023_1
+\begin{qbox}{Nodal analysis with a current-controlled source}{Mid 2023 Q1, 5 marks}
+\asked{Find $V_1$ and $V_o$.}
+\begin{cir}\draw (0,0) to[vs=40 V] (0,2.5) to[R,l=$20\,\Omega$] (3,2.5) to[R,l=$10\,\Omega$] (6,2.5)--(8.5,2.5) to[R,l=$10\,\Omega$] (8.5,0)--(0,0); \draw (3,2.5) to[R,l=$20\,\Omega$,i>_=$I_x$] (3,0); \draw (6,0) to[di=$4I_x$] (6,2.5); \gnd{4.5,0} \nd{3,2.5}{above}{$V_1$} \nd{6,2.5}{above}{$V_o$}\end{cir}
+\step{Control: $I_x=\dfrac{V_1}{20}$, so $4I_x=\dfrac{V_1}{5}$.\mk{0.5}}
+\step{Node 1:
+\begin{align*}\frac{V_1-40}{20}+\frac{V_1}{20}+\frac{V_1-V_o}{10}&=0\\4V_1-2V_o&=40 .\end{align*}\mk{1.5}}
+\step{Output node:
+\begin{align*}\frac{V_o-V_1}{10}+\frac{V_o}{10}&=\frac{V_1}{5}\\2V_o&=3V_1 .\end{align*}\mk{1.5}}
+\step{Put $2V_o=3V_1$ in the first: $V_1=40$ V. Then $V_o=60$ V.\mk{1.5}}
+\ans{$V_1=40$ V, $V_o=60$ V.}
+\end{qbox}
+%% m_jan23_3a
+\begin{qbox}{Two-source ladder: current in the 15\ohm}{Mid Jan 2023 Q3a, 4 marks}
+\asked{Find the current in the 15\ohm\ resistor.}
+\begin{cir}\draw (0,0) to[vs=40 V] (0,2.5) to[R,l=$20\,\Omega$] (3,2.5) to[R,l=$15\,\Omega$] (6,2.5) to[R,l=$10\,\Omega$] (9,2.5); \draw (3,2.5) to[R,l=$80\,\Omega$] (3,0); \draw (6,2.5) to[R,l=$90\,\Omega$] (6,0); \draw (9,0) to[vsr=20 V] (9,2.5); \draw (0,0)--(9,0); \gnd{4.5,0} \nd{3,2.5}{above}{A} \nd{6,2.5}{above}{B}\end{cir}
+\step{Node A: $\dfrac{A-40}{20}+\dfrac{A}{80}+\dfrac{A-B}{15}=0$, so $31A-16B=480$.\mk{1}}
+\step{Node B: $\dfrac{B-A}{15}+\dfrac{B}{90}+\dfrac{B-20}{10}=0$, so $-6A+16B=180$.\mk{1}}
+\step{Add the two equations: $25A=660$, so $A=26.4$ V. Then $B=21.15$ V.\mk{1}}
+\step{$I=\dfrac{26.4-21.15}{15}=0.35$ A.\mk{1}}
+\ans{0.35 A from A to B.}
+\end{qbox}
+%% m_und_1
+\begin{qbox}{Supernode with an independent source}{Mid (undated) Q1, 6 marks}
+\asked{Find the three node voltages.}
+\begin{cir}\draw (0,0) to[is=8 A] (0,2.5)--(2,2.5) to[R,l=$40\,\Omega$] (5,2.5) to[vs=24 V] (8,2.5)--(10.2,2.5); \draw (2,2.5) to[R,l=$8\,\Omega$] (2,0); \draw (5,2.5) to[R,l=$16\,\Omega$] (5,0); \draw (8,2.5) to[R,l=$16\,\Omega$] (8,0); \draw (10.2,0) to[isr=4 A] (10.2,2.5); \draw (0,0)--(10.2,0); \gnd{3.5,0} \nd{2,2.5}{above}{1} \nd{5,2.5}{above}{2} \nd{8,2.5}{above}{3}\end{cir}
+\step{Source equation: $V_3=V_2+24$.\mk{1}}
+\step{Node 1: $\dfrac{V_1}{8}+\dfrac{V_1-V_2}{40}=8$, so $6V_1-V_2=320$.\mk{1.5}}
+\step{Supernode 2--3:
+\begin{align*}\frac{V_1-V_2}{40}+4&=\frac{V_2}{16}+\frac{V_2+24}{16}\\2V_1-12V_2&=-200 .\end{align*}\mk{2}}
+\step{From node 1, $V_2=6V_1-320$. Then $2V_1-72V_1+3840=-200$, so $V_1=57.71$ V.\mk{0.5}}
+\step{$V_2=26.29$ V and $V_3=50.29$ V.\mk{1}}
+\ans{$V_1=57.71$ V, $V_2=26.29$ V, $V_3=50.29$ V.}
+\end{qbox}
+%% m_may22_1
+\begin{qbox}{Three nodes with a dependent source}{Mid May 2022 Q1, 6 marks}
+\asked{Find the node voltages.}
+\begin{cir}\draw (0,0) to[vs=15 V] (0,1.4) to[R,l=$20\,\Omega$] (0,3) to[R,l=$5\,\Omega$] (4,3) to[R,l=$5\,\Omega$] (8,3); \draw (0,3)--(0,4.4) to[R,l=$10\,\Omega$,i>^=$i_o$] (8,4.4)--(8,3); \draw (0,4.4)--(0,5.6) to[I,l=3 A] (8,5.6)--(8,4.4); \draw (4,0) to[di=$4i_o$] (4,1.4) to[R,l=$5\,\Omega$] (4,3); \draw (8,1.4) to[vsr=10 V] (8,0); \draw (8,1.4) to[R,l_=$15\,\Omega$] (8,3); \draw (0,0)--(8,0); \gnd{2,0} \nd{0,3}{left}{1} \nd{4,3}{above}{2} \nd{8,3}{right}{3}\end{cir}
+\readas{both scans carry handwritten changes: an up-arrow inked over the $\pm$ of the $4i_o$ diamond, and a 15\ohm\ added beside the 10 V. These look like corrections announced in the hall (this is an inference). So $4i_o$ is solved here as a \emph{current} source with the 15\ohm\ included. The other reading is given at the end.}
+\step{Control: $i_o=\dfrac{V_1-V_3}{10}$, so $4i_o=0.4(V_1-V_3)$.\mk{0.5}}
+\step{Node 1:
+\begin{align*}\frac{V_1-15}{20}+\frac{V_1-V_2}{5}+\frac{V_1-V_3}{10}+3&=0\\7V_1-4V_2-2V_3&=-45 .\end{align*}\mk{1.5}}
+\step{Node 2 (the current $4i_o$ enters through its 5\ohm):
+\begin{align*}\frac{V_2-V_1}{5}+\frac{V_2-V_3}{5}&=0.4(V_1-V_3)\\-3V_1+2V_2+V_3&=0 .\end{align*}\mk{1.5}}
+\step{Node 3 (3 A enters; the source holds its branch at $-10$ V):
+\begin{align*}\frac{V_3-V_1}{10}+\frac{V_3-V_2}{5}+\frac{V_3+10}{15}&=3\\-3V_1-6V_2+11V_3&=70 .\end{align*}\mk{1.5}}
+\step{Add twice node 2 to node 1: $V_1=-45$ V. Then node 2 gives $2V_2+V_3=-135$ and node 3 gives $-6V_2+11V_3=-65$. So $V_3=-33.57$ V and $V_2=-50.71$ V.\mk{1}}
+\ans{$V_1=-45$ V, $V_2=-50.71$ V, $V_3=-33.57$ V. If $4i_o$ is a \emph{voltage} source ($+$ on top): $-7.19$, $-2.78$ and $2.89$ V.}
+\tip{If a symbol is unclear in the hall, ask. If you cannot, state your assumption in one line and go on: the method marks are safe.}
+\end{qbox}
+%% m_feb22b_1
+\begin{qbox}{One supernode with three nodes}{Mid Feb 2022 (set B) Q1, 5 marks}
+\asked{Find $v_1$, $v_2$ and $v_3$.}
+\begin{cir}\draw (0,0) to[R,l=$2\,\Omega$,i<_=$i$] (0,2.5); \draw (4,2.5) to[vs=25 V] (0,2.5); \draw (4,2.5) to[ds=$5i$] (8,2.5) to[R,l=$3\,\Omega$] (8,0)--(0,0); \draw (4,2.5) to[R,l=$4\,\Omega$] (4,0); \draw (0,2.5)--(0,3.9) to[R,l=$6\,\Omega$] (8,3.9)--(8,2.5); \gnd{2,0} \nd{0,2.5}{left}{1} \nd{4,2.5}{above}{2} \nd{8,2.5}{right}{3}\end{cir}
+\method{Voltage sources join 1--2 and 2--3, so all three nodes lie in one bubble. The 6\ohm\ is inside it and carries nothing out.}
+\step{Control: $i=\dfrac{v_1}{2}$, so $5i=2.5v_1$.\mk{0.5}}
+\step{Source equations: $v_2=v_1-25$, and $v_3=v_2+2.5v_1=3.5v_1-25$.\mk{1.5}}
+\step{One KCL for the bubble:
+\begin{align*}\frac{v_1}{2}+\frac{v_1-25}{4}+\frac{3.5v_1-25}{3}&=0\\6v_1+3v_1-75+14v_1-100&=0\\23v_1&=175 .\end{align*}\mk{2}}
+\step{$v_1=7.609$ V, $v_2=-17.39$ V, $v_3=1.630$ V.\mk{1}}
+\ans{$v_1=7.61$ V, $v_2=-17.39$ V, $v_3=1.63$ V.}
+\end{qbox}
+%% m_oct25_3
+\begin{qbox}{Power delivered by a voltage source}{Mid Oct 2025 Q3, 6 marks}
+\asked{Find the power delivered by the 10 V source.}
+\begin{cir}\draw (0,0) to[is=10 A] (0,1.3) to[R,l=$1\,\Omega$] (0,2.8)--(6.5,2.8) to[R,l=$1\,\Omega$] (6.5,0)--(0,0); \draw (3.2,0) to[R,l=$8\,\Omega$] (3.2,1.3) to[vs=10 V] (3.2,2.8); \gnd{1.6,0} \nd{3.2,2.8}{above}{T}\end{cir}
+\readas{the resistor in series with the 10 V source is printed like ``$\beta$'' and was read as 8\ohm. The answer is the same for \emph{any} value.}
+\step{The 1\ohm\ in series with the 10 A source does not change the 10 A.\mk{1}}
+\step{KCL at T:
+\begin{align*}10+\frac{10-T}{8}&=\frac T1\\90&=9T\\T&=10\text{ V} .\end{align*}\mk{3}}
+\step{Current from the 10 V source: $\dfrac{10-10}{8}=0$ A.\mk{1}}
+\step{$P=10\times0=0$ W.\mk{1}}
+\ans{0 W. All of the 10 A passes through the right-hand 1\ohm, and that alone makes $T=10$ V.}
+\tip{Zero is a correct answer. Write one line that explains it, as above.}
+\end{qbox}

@@ -1,0 +1,126 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Models, time, global state}
+\subsection{Challenges}
+\emph{Examples:} the web, e-mail, online banking, a game with many players. We share \textbf{resources} (printers, files, computing power).
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Challenge} & \textbf{Meaning and example}\\\midrule
+Heterogeneity & different networks, hardware, languages; \emph{middleware} hides it (Java RMI, HTTP)\\
+Openness & published interfaces, so that others can add parts\\
+Security & secret, unchanged, available\\
+Scalability & still works with 1000 times more users: caches, copies, no central bottleneck\\
+Failure handling & detect, mask (send again), tolerate, recover\\
+Concurrency & many clients change the same thing at the same time\\
+Transparency & the user does not see the parts: access, location, concurrency, replication, failure, mobility\\
+Quality of service & response time, reliability\\\bottomrule
+\end{tabularx}}
+
+\subsection{System models}
+\textbf{Architectural models} say where the parts are:
+\cmp{Point}{Client--server}{Peer-to-peer}{%
+Roles & server gives, client asks & all are equal\\
+Performance & server becomes the bottleneck & grows with each new peer\\
+Robustness & server down: everything stops & survives failures\\
+Management, security & easy, central & difficult\\
+Example & web shop & BitTorrent\\}
+\emph{Variants:} a \textbf{proxy server} keeps copies near the clients. A \textbf{thin client} only shows the screen; the program runs on the server. \textbf{Mobile code} travels to the client (JavaScript). A \textbf{mobile agent} is a running program that moves from computer to computer with its data.
+
+\needspace{9\baselineskip}
+\textbf{Fundamental models} say what we assume:
+\begin{itemize}
+\item \textbf{Interaction:} \emph{synchronous}: there are known limits for execution time, message delay and clock drift. \emph{Asynchronous}: no limits (the Internet).
+\item \textbf{Failure:} \emph{crash} (stops); \emph{fail-stop} (stops, and the others can detect it); \emph{omission} (messages get lost); \emph{timing} (too late); \emph{arbitrary or Byzantine} (sends anything, even lies).
+\item \textbf{Security:} threats to processes, to channels, denial of service. Remedies: encryption, authentication, secure channels.
+\end{itemize}
+
+\subsection{Physical clocks}
+Two quartz clocks drift apart by about 1 second in 11 to 12 days.
+\cfig{\begin{tikzpicture}[scale=.9]\draw[->] (0,2)--(8,2);\draw[->] (0,0)--(8,0);\node[left,font=\small] at (0,2){server};\node[left,font=\small] at (0,0){client};\draw[->,thick,cbblue] (1,0)--(3,2);\draw[->,thick,trapred] (4.2,2)--(6.2,0);\foreach \x/\y/\t/\p in {1/0/{$t_1$}/below,3/2/{$t_2$}/above,4.2/2/{$t_3$}/above,6.2/0/{$t_4$}/below}{\fill (\x,\y) circle(2pt) node[\p]{\t};}\end{tikzpicture}}{One question and one answer, with four times.}
+\textbf{Cristian:} the client measures the round trip $T=t_4-t_1$ and sets its clock to $t_{\text{server}}+T/2$. The error is at most $\pm(T/2-min)$, where $min$ is the smallest possible time of one message. \emph{Weak points:} one server; if it fails or lies, all are wrong.
+
+\textbf{Berkeley:} no exact clock is needed. The coordinator asks all computers for their time, forms the average (it leaves out clocks that are far off), and sends each one the \emph{correction}, not the time. If the coordinator fails, a new one is elected. This is \emph{internal} synchronization; Cristian is \emph{external}.
+
+\textbf{NTP} (Network Time Protocol): a tree of servers; stratum 1 has a radio or atomic clock. \emph{Modes:} multicast (in a fast LAN, least exact), procedure call (like Cristian), symmetric (pairs of servers, most exact).
+\keyf{\text{offset }o=\frac{(t_2-t_1)+(t_3-t_4)}2,\qquad\text{delay }d=(t_4-t_1)-(t_3-t_2),\qquad\text{error}\le d/2}
+\watch{Never set a clock back suddenly: files would seem older than they are. Slow the clock down until it is right.}
+
+\subsection{Logical clocks}
+\idea{Often we do not need the time, only the \textbf{order}. ``$a$ happened before $b$'' ($a\to b$) if $a$ comes before $b$ in one process, or $a$ is the sending and $b$ the receiving of the same message, or through a chain of these. If neither $a\to b$ nor $b\to a$, they are \textbf{concurrent}.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{Lamport clock} $L$ (one number) & \textbf{Vector clock} $V$ (one per process)\\\midrule
+Local or send event & $L:=L+1$ & $V_i[i]:=V_i[i]+1$\\
+Receive with stamp $t$ & $L:=\max(L,t)+1$ & maximum of each position, then own position $+1$\\
+What it tells & $a\to b\Rightarrow L(a)<L(b)$ & $a\to b\Leftrightarrow V(a)<V(b)$\\
+Cost & 1 number per message & $n$ numbers per message\\\bottomrule
+\end{tabularx}}
+
+\textbf{The weakness of Lamport's clock:} $L(a)<L(b)$ does \emph{not} prove $a\to b$. With vectors we can decide: $V(a)<V(b)$ means that every position is $\le$ and at least one is $<$. If neither is smaller, the events are concurrent.
+
+\textbf{Causal ordering of messages:} if message $m_1$ was sent before $m_2$ (in the sense of $\to$), everybody must deliver $m_1$ first. A question must come before its answer. A too early message waits in a buffer until the vector shows that nothing is missing.
+
+\subsection{Global state and cuts}
+Nobody can take a photo of all computers at the same moment. A \textbf{cut} takes one point on each time line. It is \textbf{consistent} if for every message that is received before the cut, the sending is before the cut too. (A message ``on the way'' is fine; a message from the future is not.)
+\cfig{\begin{tikzpicture}[scale=.85]\draw[->] (0,2)--(9.4,2);\draw[->] (0,0)--(9.4,0);\node[left] at (0,2){$p_1$};\node[left] at (0,0){$p_2$};\draw[->,thick,cbblue] (1,2)--(2.5,0);\draw[->,thick,cbblue] (4.4,0)--(6.4,2);\draw[ansgreen,very thick,dashed] (3.4,2.5) .. controls (3.2,1) and (5.4,1) .. (5.2,-.5)node[below right,font=\scriptsize]{consistent};\draw[trapred,very thick,dashed] (7.6,2.5) .. controls (7.4,1) and (3.9,1) .. (3.6,-.5)node[below left,font=\scriptsize]{not consistent};\end{tikzpicture}}{The red cut contains the arrival of the second message, but not its sending.}
+\begin{algo}{Chandy--Lamport snapshot (channels keep the order of messages)}
+The starter records its own state and sends a marker on every outgoing channel.
+A process that gets its first marker (on channel $c$): records its state; the state of $c$ is empty; sends markers on all outgoing channels; begins to write down the messages on all other incoming channels.
+At a later marker on channel $c'$: the state of $c'$ is the list of messages that arrived on $c'$ since it recorded its own state.
+\end{algo}
+\textbf{Distributed debugging:} a monitor collects states with vector clocks and draws the \textbf{lattice} of all consistent states. A condition $\phi$ is \emph{possibly} true if at least one state in the lattice has it; it is \emph{definitely} true if every path from start to end goes through such a state. \emph{Stable} predicates stay true once they are true (deadlock, termination, garbage) and a snapshot is enough; \emph{non-stable} ones may appear and vanish, and need the lattice. \emph{Safety:} something bad never happens. \emph{Liveness:} something good happens at some time.
+
+\solved{1}
+\begin{pyq}{NTP with four times}{NIT Hamirpur, CS-321 end-sem, 14 May 2022 (CSE paper), Q1}{8 marks}
+\question{Client sends 6:22:15.100; server receives 7:05:10.700; server sends the reply 7:05:10.710; client receives 6:22:15.250. (The paper gives only the times; we compute delay, offset, new time and error.)}
+\step{Delay $d=(15.250-15.100)-(10.710-10.700)=0.150-0.010=0.140$ s.}
+\step{$t_2-t_1=42{:}55.600$; $t_3-t_4=42{:}55.460$. Offset $o=$ average $=42{:}55.530$.}
+\step{Correct time now: 6:22:15.250 $+$ 42:55.530 $=$ \textbf{7:05:10.780}. (Check: $10.710+0.140/2=10.780$.)}
+\step{The error is at most $d/2=\pm0.070$ s.}
+\end{pyq}
+\begin{pyq}{Cristian: which measurement?}{NIT Hamirpur, CS-610 end-sem, Dec 2019, Q5}{6 marks}
+\question{Sent and received at the client, and server time: (1) 05:32:23.556, 23.578, 33.578; (2) 25.248, 25.273, 35.354; (3) 27.889, 27.909, 38.246. Which one should be used, to what time should the clock be set, and how accurate is it? What changes if a message needs at least 8 ms? Why is the round trip better than an average transmission time?}
+\step{Round trips: 22 ms, 25 ms, 20 ms. Take the smallest: number 3.}
+\step{Set the clock to $05{:}32{:}38.246+0.010=$ \textbf{05:32:38.256}. Accuracy $\pm10$ ms.}
+\step{With $min=8$ ms: the time stays the same, but the accuracy becomes $\pm(10-8)=\pm2$ ms.}
+\step{A round trip is measured \emph{now}, on one clock, and contains the real delay of this message. An average may be far from the delay of today.}
+\end{pyq}
+\begin{pyq}{The clock tower}{NIT Hamirpur, CS-321 end-sem, May 2022 (dual degree paper), Q4(a)}{5 marks}
+\question{A clock was repaired and must be set. A train goes to a town 100 miles away and returns 4 hours later with the report that the clock there showed 4:05. What time should be set? The maximum speed is 50 mph: what is the error?}
+\step{This is Cristian's method with a train. $T=4$ h, so set $4{:}05+2{:}00=$ \textbf{6:05}.}
+\step{The smallest time of one way is $min=100/50=2$ h. Error $=\pm(T/2-min)=\pm(2-2)=$ \textbf{0}.}
+\step{In words: both ways needed exactly 2 hours, so there is no doubt left (if the train did not wait in the town).}
+\end{pyq}
+\begin{pyq}{Berkeley algorithm}{SVNIT Surat, CS-304 end-sem, May 2022, Q4(a)}{6 marks}
+\question{A (coordinator) 16:00, B 15:57, C 16:05, D 16:10, E 16:30, F 15:45. Apply the Berkeley algorithm.}
+\step{Differences to A in minutes: $0,-3,+5,+10,+30,-15$. Sum $=27$. Average $=4.5$. New common time: \textbf{16:04:30}.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrr@{}}\toprule&A&B&C&D&E&F\\\midrule correction (min)&$+4.5$&$+7.5$&$-0.5$&$-5.5$&$-25.5$&$+19.5$\\\bottomrule\end{tabular}\end{center}
+\step{Remark: the real algorithm leaves out extreme clocks. Without E and F the average is $12/4=3$, that is 16:03. Say which version you use.}
+\end{pyq}
+\begin{pyq}{Lamport clocks with three computers}{NIT Hamirpur, CS-321, 14 May 2022, Q5, and again CSE-424(a), 17 May 2022, Q5}{10 marks; 9 marks}
+\question{All clocks start at 0. A sends M1 to B; C sends M2 to B; B receives M2 before M1; B sends M3 to C, then M4 to A; after M3, C sends M5 to A; after M5, A sends M6 to B; after M6, B sends M7 to A; the last message that A receives is M4. (a) Time in each message, (b) final clocks, (c) a causal pair, (d) diagram with a consistent and an inconsistent cut.}
+\cfig{\begin{tikzpicture}[scale=1.02]\foreach \y/\n in {3/A,1.5/B,0/C}{\draw[->] (0,\y)--(13,\y);\node[left] at (0,\y){\n};}\newcommand{\ms}[6]{\draw[->,thick,cbblue] (#1,#2)--(#3,#4) node[pos=#6,fill=white,inner sep=1pt,font=\scriptsize]{#5};}\ms{.6}{3}{2.8}{1.5}{M1}{.4}\ms{.6}{0}{1.8}{1.5}{M2}{.5}\ms{3.7}{1.5}{4.8}{0}{M3}{.5}\ms{4.6}{1.5}{12.2}{3}{M4}{.72}\ms{5.8}{0}{7}{3}{M5}{.25}\ms{7.9}{3}{8.9}{1.5}{M6}{.65}\ms{9.8}{1.5}{10.9}{3}{M7}{.35}\foreach \x/\y/\v/\p in {.6/3/1/above,2.8/1.5/3/below,.6/0/1/below,1.8/1.5/2/above,3.7/1.5/4/above,4.6/1.5/5/below,4.8/0/5/below,5.8/0/6/below,7/3/7/above,7.9/3/8/above,8.9/1.5/9/below,9.8/1.5/10/below,10.9/3/11/above,12.2/3/12/above}{\fill (\x,\y) circle(1.8pt) node[\p,font=\scriptsize\bfseries,text=trapred]{\v};}\draw[dashed,ansgreen,very thick] (3.25,3.5)--(3.25,-.6)node[below,font=\scriptsize]{consistent};\draw[dashed,trapred,very thick] (7.45,3.5) .. controls (7.4,1) and (5.3,1.6) .. (5.3,-.6)node[below,font=\scriptsize]{not consistent};\end{tikzpicture}}{Event diagram with Lamport times. The red cut contains the arrival of M5, but not its sending.}
+\step{(a) M1: 1, M2: 1, M3: 4, M4: 5, M5: 6, M6: 8, M7: 10. (b) A 12, B 10, C 6.}
+\step{(c) Sending M3 (4) $\to$ receiving M3 (5). Not useful as an example: sending M1 (1) and receiving M2 (2); they are concurrent, although $1<2$.}
+\end{pyq}
+\begin{pyq}{Vector clocks on messages}{NIT Hamirpur, CS-321 end-sem, 14 May 2022, Q4}{8 marks}
+\question{Compute the vector clock that is carried on each message.}
+\cfig{\begin{tikzpicture}[scale=1]\foreach \y/\n in {3/P1,1.5/P2,0/P3}{\draw[->] (0,\y)--(10,\y);\node[left] at (0,\y){\n};}\foreach \a/\b/\c/\d in {1.1/3/2.7/0,.7/1.5/7.6/0,3.7/0/6.5/1.5,5.2/3/5.7/1.5,7/1.5/8.8/3}{\draw[->,thick,cbblue] (\a,\b)--(\c,\d);}\foreach \x/\y/\t/\p in {1.1/3/{(1,0,0)}/above,5.2/3/{(2,0,0)}/above,8.8/3/{(3,4,2)}/above,.7/1.5/{(0,1,0)}/above left,5.7/1.5/{(2,2,0)}/{above right},6.5/1.5/{(2,3,2)}/below,7/1.5/{(2,4,2)}/{above right},2.7/0/{(1,0,1)}/below,3.7/0/{(1,0,2)}/{below right},7.6/0/{(1,1,3)}/below}{\fill (\x,\y) circle(1.8pt);\node[\p,font=\scriptsize,text=trapred] at (\x,\y){\t};}\end{tikzpicture}}{The figure of the paper with our answers.}
+\answer{Messages carry: P1 to P3 $(1,0,0)$; P2 to P3 $(0,1,0)$; P3 to P2 $(1,0,2)$; P1 to P2 $(2,0,0)$; P2 to P1 $(2,4,2)$.}
+\pyfile[ds.py: check your clocks]{prog/ds.py}
+\outfile{prog/ds.out}
+\end{pyq}
+\begin{pyq}{Chandy--Lamport snapshot}{NIT Hamirpur, CS-321, 14 May 2022, Q6, and CSE-424(a), 17 May 2022, Q4}{8 marks; 10 marks}
+\question{Show when each process records its state, and list the channel states. Dotted lines are markers, solid lines are messages.}
+\cfig{\begin{tikzpicture}[scale=1.12]\foreach \y/\n in {3/P1,1.5/P2,0/P3}{\draw (0,\y)--(10.4,\y);\node[left] at (0,\y){\n};}\foreach \a/\b/\c/\d/\t/\q in {.5/1.5/1.65/3/A/.4,.85/0/1.65/1.5/B/.4,2.55/1.5/7/0/C/.12,2.85/0/4/3/D/.2,5.9/3/8.55/0/E/.15,3.8/0/5.2/1.5/F/.4}{\draw[->,thick,cbblue] (\a,\b)--(\c,\d) node[pos=\q,fill=white,inner sep=1pt,font=\scriptsize]{\t};}\foreach \a/\b/\c/\d in {.8/3/2.15/1.5,.8/3/10.1/0,2.2/1.5/3/3,2.2/1.5/5.15/0,5.15/0/8.65/3,5.15/0/9.25/1.5}{\draw[->,dashed,trapred] (\a,\b)--(\c,\d);}\foreach \x/\y in {.8/3,2.15/1.5,5.15/0}{\node[draw=ansgreen,very thick,fill=ansgreen!25,minimum size=2.6mm,inner sep=0] at (\x,\y){};}\end{tikzpicture}}{Green squares: here the process records its own state.}
+\step{\textbf{P1} starts. It listens on P2$\to$P1 until the marker: A arrives, so \{A\}. On P3$\to$P1: D arrives before the marker, so \{D\}.}
+\step{\textbf{P2} records at the first marker (from P1). P1$\to$P2 is empty. B came \emph{before} the recording, so it is part of the state of P2. On P3$\to$P2: \{F\}.}
+\step{\textbf{P3} records at the marker from P2. P2$\to$P3 is empty; C was sent after the marker of P2, so it is not in the snapshot. On P1$\to$P3: E arrives before the marker of P1, so the rule gives \{E\}.}
+\watch{In the drawing E is sent \emph{after} the marker on the same channel P1$\to$P3, but arrives \emph{before} it. This breaks the condition that a channel keeps the order. Write \{E\} by the rule, and add this remark; with correct channels this one would be empty.}
+\end{pyq}
+\begin{pyq}{Lattice of consistent states}{NIT Hamirpur, CS-321 end-sem, May 2023, Q3 (similar: Dec 2019 Q3, May 2018 Q2)}{8 marks}
+\question{What is distributed debugging? Stable or non-stable predicate? Create the lattice: A has events $a_1$ (sends to $b_2$), $a_2$, $a_3$ (receives from $b_1$), $a_4$ (sends to $b_4$); B has $b_1,b_2,b_3,b_4$.}
+\step{State $(i,j)$: $i$ events of A and $j$ events of B have happened.}
+\step{Rules from the messages: $j\ge2$ needs $i\ge1$; \quad $i\ge3$ needs $j\ge1$; \quad $j=4$ needs $i=4$.}
+\cfig{\begin{tikzpicture}[scale=.8,every node/.style={font=\scriptsize}]\foreach \i/\j in {0/0,0/1,1/0,1/1,1/2,1/3,2/0,2/1,2/2,2/3,3/1,3/2,3/3,4/1,4/2,4/3,4/4}{\node[draw,rounded corners=2pt,fill=cbblue!8,inner sep=2pt] (s\i\j) at ({(\j-\i)*1.35},{-(\i+\j)*.95}){\i\,\j};}\foreach \a/\b in {00/01,00/10,01/11,10/11,10/20,11/12,11/21,20/21,12/13,12/22,21/22,21/31,13/23,22/23,22/32,31/32,31/41,23/33,32/33,32/42,41/42,33/43,42/43,43/44}{\draw[->] (s\a)--(s\b);}\node[anchor=west,align=left] at (4.4,-1.5){down left: an event of A\\down right: an event of B};\end{tikzpicture}}{17 of the 25 states are consistent. There are 26 different paths from 00 to 44.}
+\answer{A lattice is needed for non-stable predicates. \emph{Possibly} $\phi$: one of the states has it. \emph{Definitely} $\phi$: each of the 26 paths meets it.}
+\end{pyq}

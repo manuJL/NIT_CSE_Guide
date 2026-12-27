@@ -1,0 +1,42 @@
+\begin{sq}{60}{Density of states in 3-D; Fermi energy from it}
+\qtext{What is the density of states? Derive it for electrons in a 3-D box and plot $g(E)$ against $E$ (and against $k$). Given $Z(E)=\dfrac1{4\pi^2}\left(\dfrac{8\pi^2ma^2}{h^2}\right)^{3/2}E^{1/2}$, derive the Fermi energy in terms of electron concentration. How is the Fermi energy in a semiconductor related to carrier concentration?}
+\asked{You must define the density of states, derive it by counting states in a box, draw its graph, and use it to obtain the formula for the Fermi energy.}
+\method{Count the allowed points $(n_x,n_y,n_z)$ inside one-eighth of a sphere, then differentiate the count.}
+\plain{Think of seats in a stadium. $g(E)$ says how many seats there are in the row at height $E$. It does not say who is sitting there; that is the job of $f(E)$. We first count all seats below height $E$, then ask how fast the count grows.}
+\step{\textbf{Definition.} $g(E)\,dE$ is the number of electron states per unit volume with energy between $E$ and $E+dE$. \mk{1}}
+\step{\textbf{Energies in a cube of side $a$.} Use the box formula once for each direction and add:
+\[E=\frac{h^2}{8ma^2}(n_x^2+n_y^2+n_z^2),\qquad n_x,n_y,n_z=1,2,3,\dots\]
+Write $n^2=n_x^2+n_y^2+n_z^2$, so that $E=\dfrac{h^2n^2}{8ma^2}$. Each set $(n_x,n_y,n_z)$ is one allowed state, drawn as one dot. There is one dot in every unit cube, so counting dots is the same as finding a volume. \mk{1}}
+\begin{center}\figOctant\end{center}
+\step{\textbf{Which dots have energy below $E$?} Solve for $n$:
+\[n=\left(\frac{8ma^2E}{h^2}\right)^{1/2}.\]
+The dots inside a sphere of this radius have less energy than $E$. Only positive numbers are allowed, and they fill $\frac18$ of the sphere. Each dot holds 2 electrons (spin up and spin down). So the number of states below $E$ is
+\calc{N(E)&=2\times\frac18\times\frac43\pi n^3\\&=\frac\pi3\,n^3\\&=\frac\pi3\left(\frac{8ma^2E}{h^2}\right)^{3/2}.} \mk{1}}
+\step{\textbf{How fast does the count grow with $E$?} Differentiate. The factor $E^{3/2}$ becomes $\frac32E^{1/2}$:
+\calc{\frac{dN}{dE}&=\frac\pi3\times\frac32\left(\frac{8ma^2}{h^2}\right)^{3/2}E^{1/2}\\&=\frac\pi2\left(\frac{8m}{h^2}\right)^{3/2}a^3\,E^{1/2}\w{$(a^2)^{3/2}=a^3$}.}
+Divide by the volume $a^3$:
+\keyf{g(E)=\frac{\pi}{2}\left(\frac{8m}{h^2}\right)^{3/2}E^{1/2}=\frac{4\pi(2m)^{3/2}}{h^3}\sqrt E}
+So $g(E)\propto\sqrt E$ (graph above). \mk{1}}
+\step{\textbf{In terms of $k$.} In a box $k=n\pi/a$, so $n=ka/\pi$. Put this into the count and divide by $a^3$:
+\calc{\frac{N}{a^3}&=\frac\pi3\times\frac{k^3}{\pi^3}\\&=\frac{k^3}{3\pi^2}.}
+Differentiate with respect to $k$:
+\[g(k)=\frac{k^2}{\pi^2}.\]
+Plotted against $k$, this is a parabola. \mk{1}}
+\step{\textbf{Fermi energy: count all the electrons.} At 0 K the $N$ electrons fill every state up to $E_F$. The given $Z(E)$ counts states \emph{without} spin, so put a factor 2 in front. The integral of $E^{1/2}$ is $\frac23E^{3/2}$:
+\calc{N&=2\int_0^{E_F}Z(E)\,dE\\&=2\times\frac{1}{4\pi^2}\left(\frac{8\pi^2ma^2}{h^2}\right)^{3/2}\int_0^{E_F}E^{1/2}\,dE\\&=\frac{1}{2\pi^2}\left(\frac{8\pi^2ma^2}{h^2}\right)^{3/2}\times\frac23E_F^{3/2}.} \mk{2}}
+\step{\textbf{Simplify.} Take $\pi^2$ and $a^2$ out of the bracket: $(\pi^2a^2)^{3/2}=\pi^3a^3$. Then
+\calc{N&=\frac{1}{3\pi^2}\times\pi^3a^3\left(\frac{8mE_F}{h^2}\right)^{3/2}\\\frac N{a^3}&=\frac\pi3\left(\frac{8mE_F}{h^2}\right)^{3/2}.}
+Call $n=N/a^3$ the number of electrons per m$^3$, and solve for $E_F$:
+\calc{\frac{3n}\pi&=\left(\frac{8mE_F}{h^2}\right)^{3/2}\\\left(\frac{3n}\pi\right)^{2/3}&=\frac{8mE_F}{h^2}.}
+\keyf{E_F=\frac{h^2}{8m}\left(\frac{3n}{\pi}\right)^{2/3}} \mk{3}}
+\step{\textbf{In a semiconductor} the number of electrons per m$^3$ in the conduction band is
+\[n=N_c\,e^{-(E_c-E_F)/kT}.\]
+Take the natural logarithm of both sides and solve for $E_F$:
+\calc{\ln\frac n{N_c}&=-\frac{E_c-E_F}{kT}\\E_F&=E_c-kT\ln\frac{N_c}{n}.}
+More electrons (n-type doping) push $E_F$ up towards $E_c$. For holes the same steps give $E_F=E_v+kT\ln(N_v/p)$, so more holes pull it down towards $E_v$. \mk{2}}
+\ans{$g(E)=\frac\pi2(8m/h^2)^{3/2}\sqrt E\propto\sqrt E$;\quad $E_F=\frac{h^2}{8m}(3n/\pi)^{2/3}$ in a metal;\quad $E_F=E_c-kT\ln(N_c/n)$ in a semiconductor.}
+\begin{traps}
+Forgetting the factor $\frac18$ & only positive $n_x,n_y,n_z$ are allowed\\
+Forgetting spin, or counting it twice & each dot holds two electrons; check whether the given $Z(E)$ already has the 2
+\end{traps}
+\end{sq}

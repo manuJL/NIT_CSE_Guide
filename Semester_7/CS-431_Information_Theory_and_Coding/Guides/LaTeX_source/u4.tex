@@ -1,0 +1,55 @@
+\section{Unit 4: Cyclic and BCH codes}
+\subsection{Cyclic codes}
+\idea{If a word is turned in a circle, it is again a word of the code. Then one polynomial describes the whole code, and a shift register makes the check bits.}
+Word $(c_0,\dots,c_{n-1})\to c(x)=c_0+c_1x+\dots$ A shift is multiplication by $x$ modulo $x^n-1$.
+\keyf{g(x)\text{ divides }x^n-1,\;\deg g=n-k\qquad h(x)=\frac{x^n-1}{g(x)}\qquad c(x)=m(x)g(x)}
+\textbf{Systematic:} $c(x)=x^{n-k}m(x)+\big[x^{n-k}m(x)\bmod g(x)\big]$. \textbf{Syndrome:} $s(x)=r(x)\bmod g(x)$; 0 = no error found.
+\begin{wex}{CRC by division}
+$g=x^3+x+1$ (1011), message 1010. Divide 1010000 by 1011 with XOR: remainder 011. Send 1010\,011. If 1000011 arrives, the remainder is 110. That is also the remainder of $x^4$: turn the bit of $x^4$: 1010011. This $g$ gives the cyclic Hamming code (7,4).
+\end{wex}
+\cfig{\begin{tikzpicture}[font=\footnotesize,r/.style={draw,thick,fill=cblight,minimum size=8mm},p/.style={circle,draw,thick,inner sep=0.5pt}]
+\node[p](a)at(0,0){$+$};\node[r](r0)at(1.3,0){$r_0$};\node[p](b)at(2.7,0){$+$};\node[r](r1)at(4,0){$r_1$};\node[r](r2)at(5.6,0){$r_2$};\node[p](c)at(7.1,0){$+$};
+\draw[->,thick](a)--(r0);\draw[->,thick](r0)--(b);\draw[->,thick](b)--(r1);\draw[->,thick](r1)--(r2);\draw[->,thick](r2)--(c);\draw[->,thick](7.1,-1)node[below]{message bits}--(c);\draw[->,thick](c)--(7.1,1)-|(b);\draw[thick](2.7,1)--(-1,1)--(-1,0);\draw[->,thick](-1,0)--(a);
+\end{tikzpicture}}{Encoder for $g=1+x+x^3$: after all message bits the registers hold the check bits}
+\textbf{CRC} finds: all single errors, all odd numbers of errors if $(x+1)$ divides $g$, all bursts up to length $n-k$.
+\subsection{Galois fields}
+GF($2^m$): $2^m$ elements, calculate with polynomials modulo a primitive polynomial. GF(16) with $\alpha^4=\alpha+1$:
+{\footnotesize\begin{center}\begin{tabular}{llllllll}\toprule$\alpha^0$ 0001&$\alpha^1$ 0010&$\alpha^2$ 0100&$\alpha^3$ 1000&$\alpha^4$ 0011&$\alpha^5$ 0110&$\alpha^6$ 1100&$\alpha^7$ 1011\\$\alpha^8$ 0101&$\alpha^9$ 1010&$\alpha^{10}$ 0111&$\alpha^{11}$ 1110&$\alpha^{12}$ 1111&$\alpha^{13}$ 1101&$\alpha^{14}$ 1001&$\alpha^{15}=1$\\\bottomrule\end{tabular}\end{center}}
+Add = XOR; multiply = add the exponents modulo 15.
+\subsection{BCH codes}
+\idea{Choose $g(x)$ so that $\alpha,\alpha^2,\dots,\alpha^{2t}$ are its zeros. Then $t$ errors can be repaired.}
+\keyf{n=2^m-1\qquad g(x)=\mathrm{lcm}\{\phi_1,\phi_3,\dots,\phi_{2t-1}\}\qquad n-k\le mt\qquad d_{min}\ge2t+1}
+For $n=15$: $\phi_1=x^4+x+1$, $\phi_3=x^4+x^3+x^2+x+1$, $\phi_5=x^2+x+1$. $t=1$: (15,11); $t=2$: (15,7), $g=x^8+x^7+x^6+x^4+1$; $t=3$: (15,5).\par
+\textbf{Decoding:} (1) syndromes $S_j=r(\alpha^j)$; (2) error locator $\sigma(x)$, by Peterson or Berlekamp-Massey; (3) zeros of $\sigma$ (Chien search) = places; (4) turn these bits. For $t=2$: $\sigma=x^2+S_1x+\dfrac{S_3+S_1^3}{S_1}$.
+\begin{wex}{two errors in the (15,7) code}
+Zero word sent, errors at $x^3$ and $x^{10}$. $S_1=\alpha^3+\alpha^{10}=1000+0111=1111=\alpha^{12}$. $S_3=\alpha^9+\alpha^{30}=1010+0001=1011=\alpha^7$. $S_1^3=\alpha^{36}=\alpha^6$, $S_3+S_1^3=1011+1100=0111=\alpha^{10}$. Divided by $S_1$: $\alpha^{-2}=\alpha^{13}$. $x^2+\alpha^{12}x+\alpha^{13}=(x+\alpha^3)(x+\alpha^{10})$. Found.
+\end{wex}
+\textbf{Non-binary BCH, Reed-Solomon:} symbols from GF($2^m$), $g(x)=(x-\alpha)(x-\alpha^2)\cdots(x-\alpha^{2t})$, $n-k=2t$, $d_{min}=n-k+1$ (reaches the Singleton bound). RS(255,223) repairs 16 bytes. Good against bursts: CD, QR code. For non-binary codes the \emph{size} of each error is also needed (Forney).
+\traps{Any $g(x)$ works & it must divide $x^n-1$\\
+$x^3-1$ and $x^3+1$ & the same in GF(2)\\
+Order of the bits & say if the left bit is $x^0$ or the highest power\\}
+
+\solved{4}
+\begin{pyq}{A (7,3) cyclic code}{BIT Mesra, EC359 End 2025, Q4; the same $g(x)$ in NIT Hamirpur, EC-444 May 2022, Q4}{5 + 5 marks}\label{q:cyc}
+\question{$g(x)=(1+x)(x^3+x+1)$. (a) Non-systematic $G$ and $H$. (b) Systematic word for $m(x)=1+x^2$.}
+\step{(a) $g=1+x^2+x^3+x^4$. $h=(x^7+1)/g=1+x^2+x^3$.}
+\begin{center}$G=\begin{bmatrix}1&0&1&1&1&0&0\\0&1&0&1&1&1&0\\0&0&1&0&1&1&1\end{bmatrix}\qquad H=\begin{bmatrix}1&1&0&1&0&0&0\\0&1&1&0&1&0&0\\0&0&1&1&0&1&0\\0&0&0&1&1&0&1\end{bmatrix}$\end{center}
+Rows of $G$: $g,xg,x^2g$ (left = $x^0$). Rows of $H$: $h$ written backwards and shifted.
+\step{(b) $x^4m=x^6+x^4$. Divide by $g$: remainder $x+1$.}
+\answer{$c(x)=x^6+x^4+x+1$: from the highest power 1010011.}
+\end{pyq}
+
+\begin{pyq}{Polynomials and a code of length 3}{NIT Hamirpur, CS-722 Dec 2023, Q3}{5 + 5 marks}
+\question{(a) $f=4+2x+x^2+x^3+2x^4$, $g=3+x^2+2x^4+2x^5$ over GF(2): sum and product. (b) $f=x^2-1$ in GF(2)$[x]/(x^3+1)$: all words and minimum distance.}
+\step{(a) In GF(2) only 0 and 1 exist: take every coefficient modulo 2: $f=x^2+x^3$, $g=1+x^2$.}
+Sum: $1+x^3$. Product: $(x^2+x^3)(1+x^2)=x^2+x^3+x^4+x^5$.
+\step{(b) $x^2-1=x^2+1=(x+1)^2$. Multiply by all polynomials of degree below 3, modulo $x^3+1$: results $0,\;1+x^2,\;1+x,\;x+x^2$.}
+\answer{Words 000, 101, 110, 011: the (3,2) parity code, $d_{min}=2$: finds one error, repairs none.}
+\end{pyq}
+
+\begin{pyq}{A generator polynomial of degree 10}{NIT Hamirpur, EC-611 (ECE) Dec 2023, Q3}{about 5 marks}
+\question{$g=x^{10}+x^8+x^5+x^4+x^2+x+1$, $n=15$. How are $G$ and $H$ built? How many errors are detected and corrected?}
+\step{$k=15-10=5$: $G$ has the rows $g,xg,\dots,x^4g$. $h=(x^{15}+1)/g=x^5+x^3+x+1$: $H$ has 10 rows, $h$ backwards and shifted.}
+\step{$g=\phi_1\phi_3\phi_5$: it is the BCH code with $t=3$. The program finds the smallest weight 7 among all 31 non-zero words.}
+\answer{Detects 6, corrects 3. For systematic form divide $x^{10},\dots,x^{14}$ by $g$ and write the remainders beside $I_5$.}
+\end{pyq}

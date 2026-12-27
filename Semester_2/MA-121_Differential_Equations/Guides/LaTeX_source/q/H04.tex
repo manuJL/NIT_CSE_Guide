@@ -1,0 +1,29 @@
+\begin{pyq}{H04}{Variation of parameters: $y''+a^2y=\sec ax$}{Mid 2026 Q3, 5 marks $\cdot$ Mid 2022 (old) Q4, 5 marks}
+\question{Using the method of variation of parameters, solve $\dfrac{\dd^2y}{\dd x^2}+a^2y=\sec(ax)$, $a\neq0$.}
+
+\what{the general solution, by the named method (no other method gets full marks).}
+
+\method{CF gives $y_1,y_2$ $\to$ Wronskian $W=y_1y_2'-y_2y_1'$ $\to$ $u_1=-\int\frac{y_2R}{W}\dd x$, $u_2=\int\frac{y_1R}{W}\dd x$ $\to$ PI $=u_1y_1+u_2y_2$.}
+
+\step{\textbf{CF.} $m^2+a^2=0$, $m=\pm ai$: $\;\text{CF}=c_1\cos ax+c_2\sin ax$. Take $y_1=\cos ax$, $y_2=\sin ax$. The right side is $R(x)=\sec ax$ (the coefficient of $y''$ is already $1$). \mk{1 mark}}
+
+\step{\textbf{Wronskian.}
+\[W=\begin{vmatrix}\cos ax&\sin ax\\-a\sin ax&a\cos ax\end{vmatrix}=a\cos^2ax+a\sin^2ax=a .\]\mk{1 mark}}
+
+\step{\textbf{First multiplier.}
+\[u_1=-\int\frac{y_2R}{W}\dd x=-\frac1a\int\sin ax\sec ax\dd x=-\frac1a\int\tan ax\dd x=\frac1{a^2}\log(\cos ax).\]
+(Use $\int\tan ax\dd x=-\frac1a\log\cos ax$.) \mk{1 mark}}
+
+\step{\textbf{Second multiplier.}
+\[u_2=\int\frac{y_1R}{W}\dd x=\frac1a\int\cos ax\sec ax\dd x=\frac1a\int1\dd x=\frac xa .\]\mk{1 mark}}
+
+\step{\textbf{PI} $=u_1y_1+u_2y_2=\dfrac{1}{a^2}\cos ax\,\log(\cos ax)+\dfrac xa\sin ax$. \mk{1 mark}}
+
+\ans{$y=c_1\cos ax+c_2\sin ax+\dfrac xa\sin ax+\dfrac1{a^2}\cos ax\,\log(\cos ax)$.}
+\verify{SymPy: the PI satisfies $y''+a^2y=\sec ax$ exactly.}
+\traps{
+Forgetting the minus sign in $u_1$ & The formula is $u_1=-\int y_2R/W$; without it the log term has the wrong sign.\\
+Taking $W=1$ & With $\cos ax$, $\sin ax$ the Wronskian is $a$, because differentiating brings out $a$.\\
+}
+\tip{asked twice word for word. Learn the four lines $W=a$, $u_1=\frac{1}{a^2}\log\cos ax$, $u_2=\frac xa$, PI.}
+\end{pyq}

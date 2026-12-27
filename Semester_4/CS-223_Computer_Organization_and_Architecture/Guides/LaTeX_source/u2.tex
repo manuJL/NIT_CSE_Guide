@@ -1,0 +1,128 @@
+\section{Unit 2: Instruction set architecture}
+\subsection{Instruction format}
+\idea{An instruction is a row of bits cut into fields: what to do (the operation code, or opcode), how to find the data (mode), and where it is (address or register numbers).}
+
+\cfig{\begin{tikzpicture}\foreach \x/\w/\t in {0/2.4/mode,2.4/3/opcode,5.4/5.4/address}{\draw[thick,cbblue,fill=cblight] (\x,0) rectangle (\x+\w,0.7);\node[font=\small] at (\x+\w/2,0.35){\t};}\end{tikzpicture}}{A simple instruction format}
+
+\keyf{\text{opcode bits}=\lceil\log_2(\text{number of operations})\rceil\qquad \text{address bits}=\lceil\log_2(\text{number of addresses})\rceil}
+
+\begin{wex}{cut a 32-bit instruction}
+The memory has 256K words. There is one indirect bit, a register field for 64 registers, and the rest is the opcode.
+
+Address: $256\text{K}=2^{18}$, so 18 bits. Register: $64=2^6$, so 6 bits. Indirect: 1 bit.
+
+Opcode: $32-18-6-1=7$ bits, which allows $2^7=128$ operations.
+\end{wex}
+
+\textbf{Expanding opcode.} If an instruction needs no address, its address field can be used as more opcode. So short formats can have many more operations.
+
+\subsection{Kinds of CPU and number of addresses}
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}p{3cm}X@{}}\toprule
+\textbf{CPU type} & \textbf{Addresses} & \textbf{Where the operands are}\\\midrule
+Stack & Zero & On the top of the stack; only PUSH and POP have an address\\
+Accumulator & One & One in AC (not written), the other in memory\\
+Register--memory & Two & One in a register, one in memory\\
+Register--register (load/store) & Three & All in registers; only LOAD and STORE use memory\\\bottomrule
+\end{tabularx}
+
+The full example $X=(A+B)*(C+D)$ is a solved question below. It is the best single question of this unit.
+
+\subsection{Types of instructions}
+\begin{itemize}
+\item \textbf{Data transfer:} LOAD, STORE, MOVE, PUSH, POP, IN, OUT. They copy; they do not change the data.
+\item \textbf{Arithmetic and logical:} ADD, SUB, MUL, INC, AND, OR, XOR, shifts.
+\item \textbf{Control flow:} JUMP, conditional BRANCH, CALL, RETURN, interrupt.
+\end{itemize}
+
+\textbf{Status flags:} C (carry), Z (zero), S (sign), V (overflow). A conditional branch looks at them. For signed numbers overflow is $V=C_n\oplus C_{n-1}$: the carry into the sign bit is different from the carry out of it.
+
+\subsection{Addressing modes}
+\idea{The addressing mode is the rule for finding the operand. The final memory address of the operand is called the effective address (EA).}
+\life{How do I give you money? Hand over the note (immediate). Say ``locker 5'' (direct). Say ``locker 5 has a paper with the right locker number'' (indirect). Say ``two lockers after yours'' (relative).}
+
+\cfig{\begin{tikzpicture}
+\node[font=\small\bfseries] at (1.2,0.6){CPU};\node[bx,minimum width=2.6cm] at (1.2,0){PC $=200$};\node[bx,minimum width=2.6cm] at (1.2,-0.8){R1 $=400$};\node[bx,minimum width=2.6cm] at (1.2,-1.6){index XR $=100$};
+\foreach \y/\a/\d in {0/200/{LOAD, mode},1/201/{address part $=500$},2/202/{next instruction},3/399/450,4/400/700,5/500/800,6/600/900,7/702/325,8/800/300}{\draw[thick,cbblue,fill={\ifnum\y<2 ideaorange!15\else white\fi}] (6,0.4-\y*0.5) rectangle (9.6,-0.1-\y*0.5);\node[font=\footnotesize] at (7.8,0.15-\y*0.5){\d};\node[font=\footnotesize,anchor=east] at (5.9,0.15-\y*0.5){\a};}
+\node[font=\small\bfseries] at (7.8,0.7){Memory};
+\end{tikzpicture}}{Data for the next table (this well-known example is from Mano, \emph{Computer System Architecture})}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.6cm}rr@{}}\toprule
+\textbf{Mode} & \textbf{Rule} & \textbf{EA} & \textbf{Operand (to AC)}\\\midrule\endhead\bottomrule\endfoot
+Immediate & The operand is in the instruction & 201 & 500\\
+Direct & EA = address part & 500 & 800\\
+Indirect & EA = $M[$address part$]$ & 800 & 300\\
+Relative & EA = PC + address part $=202+500$ & 702 & 325\\
+Indexed & EA = XR + address part $=100+500$ & 600 & 900\\
+Register & The operand is in R1 & -- & 400\\
+Register indirect & EA = R1 & 400 & 700\\
+Autoincrement & EA = R1, then R1 becomes 401 & 400 & 700\\
+Autodecrement & R1 becomes 399 first, then EA = R1 & 399 & 450\\
+\end{longtable}
+
+\watch{In relative mode the PC already points to the \emph{next} instruction. Here the instruction is two words long (200 and 201), so the PC is 202, not 200.}
+
+\textbf{Implied mode:} the operand is fixed by the opcode, as in ``complement accumulator''. \textbf{Base register mode:} like indexed, but the register holds the start of the program and the instruction holds the distance. It is used to move programs in memory.
+
+\subsection{RISC and CISC}
+\cmp{Point}{RISC (reduced instruction set)}{CISC (complex instruction set)}{Number of instructions & Few & Many\\ Instruction length & Fixed & Different lengths\\ Memory access & Only LOAD and STORE & Many instructions\\ Time per instruction & Mostly one cycle (with a pipeline) & Often many cycles\\ Registers & Many & Fewer\\ Control unit & Usually hardwired & Often microprogrammed\\ Program size & Longer & Shorter\\ Examples & ARM, MIPS, RISC-V & Intel x86, VAX\\}
+
+\subsection{Solved questions for Unit 2}
+\begin{pyq}{Four programs for $X=(A+B)*(C+D)$}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no21), Q4}{8 marks}
+\question{Write four programs in assembly language that evaluate $X=(A+B)*(C+D)$ using zero, one, two and three address instructions, together with comments that explain the register transfer operation of each instruction.}
+
+\textbf{Three-address} (3 instructions)
+\begin{code}[language={}]{three-address}
+ADD  R1, A, B      R1   <- M[A] + M[B]
+ADD  R2, C, D      R2   <- M[C] + M[D]
+MUL  X, R1, R2     M[X] <- R1 * R2
+\end{code}
+\textbf{Two-address} (6 instructions). The first operand is also the place of the result.
+\begin{code}[language={}]{two-address}
+MOV  R1, A         R1   <- M[A]
+ADD  R1, B         R1   <- R1 + M[B]
+MOV  R2, C         R2   <- M[C]
+ADD  R2, D         R2   <- R2 + M[D]
+MUL  R1, R2        R1   <- R1 * R2
+MOV  X, R1         M[X] <- R1
+\end{code}
+\textbf{One-address} (7 instructions). The accumulator AC is always used. T is a temporary memory word.
+\begin{code}[language={}]{one-address}
+LOAD  A            AC   <- M[A]
+ADD   B            AC   <- AC + M[B]
+STORE T            M[T] <- AC
+LOAD  C            AC   <- M[C]
+ADD   D            AC   <- AC + M[D]
+MUL   T            AC   <- AC * M[T]
+STORE X            M[X] <- AC
+\end{code}
+\textbf{Zero-address} (8 instructions). TOS is the top of the stack.
+\begin{code}[language={}]{zero-address (stack)}
+PUSH  A            TOS  <- A
+PUSH  B            TOS  <- B
+ADD                TOS  <- (A + B)
+PUSH  C            TOS  <- C
+PUSH  D            TOS  <- D
+ADD                TOS  <- (C + D)
+MUL                TOS  <- (C + D) * (A + B)
+POP   X            M[X] <- TOS
+\end{code}
+\answer{The four programs need 3, 6, 7 and 8 instructions. Fewer addresses per instruction means shorter instructions but more of them.}
+\end{pyq}
+
+\begin{pyq}{Length of an instruction}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no15), Q1(a)}{2 + 2 marks}
+\question{If a computer has 128 operation codes and 512K addresses, how many bits are required for (i) a single address instruction, (ii) a two address instruction?}
+\step{Opcode: $128=2^7$, so 7 bits.}
+\step{One address: $512\text{K}=2^9\times2^{10}=2^{19}$, so 19 bits.}
+\step{(i) $7+19=26$ bits.}
+\step{(ii) $7+19+19=45$ bits.}
+\answer{(i) 26 bits, (ii) 45 bits.}
+\end{pyq}
+
+\begin{pyq}{Find the operand in four modes}{NIT Kurukshetra, CSPC203 end-sem, 2020, Set 1, Q7(i)}{5 marks}
+\question{A two word instruction is stored at address $W$. Its address field (stored at $W+1$) is $Y$. The operand is stored at address $Z$. An index register contains $X$. State how $Z$ is calculated in (i) direct, (ii) indirect, (iii) relative, (iv) indexed mode.}
+\step{Direct: the address field is the address. $Z=Y$.}
+\step{Indirect: the address field points to a word that holds the address. $Z=M[Y]$.}
+\step{Relative: after fetching two words, the PC holds $W+2$. So $Z=Y+W+2$.}
+\step{Indexed: $Z=Y+X$.}
+\answer{(i) $Y$, (ii) $M[Y]$, (iii) $Y+W+2$, (iv) $Y+X$. NIT Hamirpur asked the indirect case alone (May 2018, no21, Q5, 1 mark).}
+\end{pyq}

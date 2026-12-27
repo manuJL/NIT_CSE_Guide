@@ -1,0 +1,245 @@
+\clearpage
+\section{Unit 3: 2D transformations, viewing and clipping}
+\idea{Each movement of a shape is one matrix. To do several movements, multiply the matrices.}
+
+\subsection{Why homogeneous coordinates?}
+Rotation and scaling are multiplications: $P'=MP$. Translation is an \emph{addition}: $P'=P+T$. We want one kind of calculation for all. So we write the point $(x,y)$ as $\mthree{x\\y\\1}$. Now translation is a multiplication too.
+
+In general $(x,y,w)$ with $w\ne0$ means the point $\left(\frac xw,\frac yw\right)$. So $(2,3,1)$ and $(4,6,2)$ are the same point. With $w=0$ we get a direction, or a ``point at infinity''. The division by $w$ gives us perspective in Unit 4.
+
+\textbf{Uses:} one matrix for a long chain of operations, simple inverse, perspective, points at infinity.
+
+\subsection{The basic matrices}
+{\small\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}\toprule
+\textbf{Translation} $T(t_x,t_y)$ & \textbf{Scaling} $S(s_x,s_y)$ & \textbf{Rotation} $R(\theta)$, anticlockwise\\[4pt]
+$\mthree{1&0&t_x\\0&1&t_y\\0&0&1}$ & $\mthree{s_x&0&0\\0&s_y&0\\0&0&1}$ & $\mthree{\cos\theta&-\sin\theta&0\\\sin\theta&\cos\theta&0\\0&0&1}$\\[20pt]
+inverse: $T(-t_x,-t_y)$ & inverse: $S(\frac1{s_x},\frac1{s_y})$ & inverse: $R(-\theta)=R(\theta)^T$\\\midrule
+\textbf{Reflection in the $x$-axis} & \textbf{Reflection in the $y$-axis} & \textbf{Reflection in the origin}\\[4pt]
+$\mthree{1&0&0\\0&-1&0\\0&0&1}$ & $\mthree{-1&0&0\\0&1&0\\0&0&1}$ & $\mthree{-1&0&0\\0&-1&0\\0&0&1}$\\[16pt]\midrule
+\textbf{Reflection in $y=x$} & \textbf{Reflection in $y=-x$} & \textbf{Shear} in $x$ and in $y$\\[4pt]
+$\mthree{0&1&0\\1&0&0\\0&0&1}$ & $\mthree{0&-1&0\\-1&0&0\\0&0&1}$ & $\mthree{1&sh_x&0\\0&1&0\\0&0&1}$, $\mthree{1&0&0\\sh_y&1&0\\0&0&1}$\\\bottomrule
+\end{tabularx}}
+\cfig{\begin{tikzpicture}[scale=.62,every node/.style={font=\footnotesize}]
+\foreach\i/\n in{0/start,1/translate,2/scale,3/rotate,4/reflect,5/shear}{\begin{scope}[xshift=\i*4.1cm]\draw[->,gray](-.9,0)--(2.4,0);\draw[->,gray](0,-1.2)--(0,2.4);\draw[dashed,gray](0,0)--(1,0)--(1,1)--(0,1)--cycle;\node at(.8,-1.7){\n};\end{scope}}
+\fill[cbteal!50](0,0) rectangle(1,1);
+\begin{scope}[xshift=4.1cm]\fill[cbteal!50](.8,.7) rectangle+(1,1);\end{scope}
+\begin{scope}[xshift=8.2cm]\fill[cbteal!50](0,0) rectangle(2,1.5);\end{scope}
+\begin{scope}[xshift=12.3cm]\fill[cbteal!50,rotate=30](0,0) rectangle(1,1);\end{scope}
+\begin{scope}[xshift=16.4cm]\fill[cbteal!50](0,0) rectangle(1,-1);\end{scope}
+\begin{scope}[xshift=20.5cm]\fill[cbteal!50](0,0)--(1,0)--(2,1)--(1,1)--cycle;\end{scope}\end{tikzpicture}}{The same unit square after the five operations. The dashed square is the start.}
+
+\subsection{Composite transformations}
+If we do $A$ first and then $B$, then $P'=B(AP)=(BA)P$. \textbf{Read the product from right to left.}
+
+\textbf{About a fixed point $(h,k)$:} move the point to the origin, do the operation, move back.
+\keyf{R_{(h,k)}(\theta)=T(h,k)\,R(\theta)\,T(-h,-k)\qquad S_{(h,k)}=T(h,k)\,S(s_x,s_y)\,T(-h,-k)}
+Multiplied out (asked at Surat in 2016 as ``general form''):
+\[R_{(h,k)}(\theta)=\mthree{\cos\theta&-\sin\theta&h(1-\cos\theta)+k\sin\theta\\\sin\theta&\cos\theta&k(1-\cos\theta)-h\sin\theta\\0&0&1}\qquad S_{(h,k)}=\mthree{s_x&0&h(1-s_x)\\0&s_y&k(1-s_y)\\0&0&1}\]
+
+\textbf{Reflection in any line $y=mx+c$:} (1) move the line so that it goes through the origin, (2) turn it onto the $x$-axis, (3) reflect in the $x$-axis, (4) turn back, (5) move back.
+\keyf{M=T(0,c)\,R(\theta)\,S(1,-1)\,R(-\theta)\,T(0,-c),\qquad\tan\theta=m}
+\textbf{Quick formula to check:} for the line $ax+by+c=0$ and the point $(x_0,y_0)$ let $k=\frac{ax_0+by_0+c}{a^2+b^2}$. The mirror image is $(x_0-2ak,\ y_0-2bk)$.
+
+\textbf{Which operations may change places?} Two translations; two rotations about the same point; two scalings about the same point; rotation with \emph{uniform} scaling ($s_x=s_y$); rotation by $n\pi$ with any scaling. In general the order matters.
+
+\begin{wex}{The order matters}
+Point $(1,0)$. $A$: rotate by $90^\circ$. $B$: translate by $(2,0)$.
+
+First $A$, then $B$: $(1,0)\to(0,1)\to(2,1)$. \qquad First $B$, then $A$: $(1,0)\to(3,0)\to(0,3)$.
+\end{wex}
+
+\textbf{Affine and Euclidean.} An \emph{affine} transformation keeps straight lines straight and parallel lines parallel. All matrices above are affine. A \emph{Euclidean} (rigid) one also keeps lengths and angles: only translation, rotation, reflection.
+
+\textbf{A useful trick.} The columns of a $2\times2$ matrix are the images of $(1,0)$ and $(0,1)$. So you can write a matrix directly from a picture.
+
+\subsection{Window to viewport}
+\begin{itemize}
+\item \textbf{Window:} the part of the world that we want to \emph{see}. \textbf{Viewport:} the place on the screen where it is \emph{shown}.
+\item \textbf{Coordinate systems on the way:} modelling (each object has its own) $\to$ world (all objects together) $\to$ viewing (from the camera or window) $\to$ normalised (0 to 1, no device needed) $\to$ device (pixels).
+\end{itemize}
+\cfig{\begin{tikzpicture}[every node/.style={font=\footnotesize,align=center},b/.style={draw=cbteal,fill=cblight,rounded corners=2pt,minimum height=9mm,minimum width=2.35cm},>=latex]
+\foreach\i/\t in{0/{modelling\\coordinates},1/{world\\coordinates},2/{viewing\\coordinates},3/{normalised\\coordinates},4/{device\\coordinates}}\node[b](n\i) at(\i*3.15,0){\t};
+\foreach\a/\b in{0/1,1/2,2/3,3/4}\draw[->](n\a)--(n\b);\node at(1.57,-.95){place the\\object};\node at(4.7,-.95){choose the\\window, clip};\node at(7.87,-.95){map to the\\viewport};\node at(11,-.95){fit to the\\screen};\end{tikzpicture}}{The 2D viewing pipeline.}
+
+\textbf{Derivation} (asked: end-sem 2014). The \emph{relative} position must stay the same in both rectangles:
+\[\frac{x_v-x_{v,min}}{x_{v,max}-x_{v,min}}=\frac{x_w-x_{w,min}}{x_{w,max}-x_{w,min}}\]
+Solve for $x_v$, and do the same for $y$:
+\keyf{x_v=x_{v,min}+(x_w-x_{w,min})\,s_x,\quad s_x=\frac{x_{v,max}-x_{v,min}}{x_{w,max}-x_{w,min}};\qquad y_v=y_{v,min}+(y_w-y_{w,min})\,s_y}
+As a matrix: $T(x_{v,min},y_{v,min})\,S(s_x,s_y)\,T(-x_{w,min},-y_{w,min})$. If $s_x\ne s_y$, the picture is stretched, and a circle becomes an ellipse.
+
+\subsection{Point and line clipping}
+\textbf{Clipping} removes everything outside the window. \textbf{Point:} keep $(x,y)$ if $x_{min}\le x\le x_{max}$ and $y_{min}\le y\le y_{max}$.
+
+\textbf{Cohen--Sutherland.} Give each end point a 4-bit \textbf{region code} (outcode). We write the bits in the order \emph{top, bottom, right, left}.
+\cfig{\begin{tikzpicture}[scale=.95,every node/.style={font=\small}]
+\fill[cbteal!20](2,1) rectangle(4.6,2.2);\draw(2,-.1)--(2,3.3)(4.6,-.1)--(4.6,3.3)(0,1)--(6.6,1)(0,2.2)--(6.6,2.2);
+\foreach\x/\y/\t in{1/2.75/1001,3.3/2.75/1000,5.6/2.75/1010,1/1.6/0001,3.3/1.6/0000,5.6/1.6/0010,1/.45/0101,3.3/.45/0100,5.6/.45/0110}\node at(\x,\y){\texttt{\t}};
+\node[right] at(7,2.75){bit 1: above the top};\node[right] at(7,2.2){bit 2: below the bottom};\node[right] at(7,1.65){bit 3: right of the window};\node[right] at(7,1.1){bit 4: left of the window};\end{tikzpicture}}{The nine regions. Only the window itself has the code 0000.}
+\begin{algo}{Cohen-Sutherland}
+find code1 and code2 of the two end points
+repeat
+    if code1 OR code2 = 0000 then accept the line and stop
+    if code1 AND code2 != 0000 then reject the line and stop
+    take an end point with a code != 0000
+    cut the line with a border which this code names
+    replace the end point by the cut point and find its new code
+\end{algo}
+Cut with a vertical border: $y=y_1+m(x_{border}-x_1)$. With a horizontal border: $x=x_1+\frac{y_{border}-y_1}m$.
+\codefile[clip.cpp (data: Hamirpur 2014 question below)]{prog/clip.cpp}
+\outfile{prog/clip.out}
+
+\textbf{Liang--Barsky.} Write the line as $x=x_1+u\Delta x$, $y=y_1+u\Delta y$ with $0\le u\le1$. Inside the window means $u\,p_k\le q_k$ for four pairs:
+\begin{center}{\renewcommand{\arraystretch}{1.25}\begin{tabular}{lll}\toprule Border&$p$&$q$\\\midrule left&$p_1=-\Delta x$&$q_1=x_1-x_{min}$\\right&$p_2=\Delta x$&$q_2=x_{max}-x_1$\\bottom&$p_3=-\Delta y$&$q_3=y_1-y_{min}$\\top&$p_4=\Delta y$&$q_4=y_{max}-y_1$\\\bottomrule\end{tabular}}\end{center}
+\begin{itemize}
+\item $p_k=0$: the line is parallel to this border. If also $q_k<0$, it is outside: reject.
+\item $p_k<0$: the line comes \emph{in}. $u_1=\max(0,\text{all }r_k)$ with $r_k=\frac{q_k}{p_k}$.
+\item $p_k>0$: the line goes \emph{out}. $u_2=\min(1,\text{all }r_k)$.
+\item If $u_1>u_2$: reject. Otherwise the visible part goes from $u_1$ to $u_2$.
+\end{itemize}
+
+\textbf{Why does $p<0$ mean ``in''?} From $u\,p_k\le q_k$ with negative $p_k$ we get $u\ge r_k$: the line is inside only \emph{after} $r_k$.
+
+\textbf{Midpoint subdivision} (Surat 2016) is Cohen--Sutherland without division: cut the line in the middle, throw away the half that is clearly outside, and repeat until the border point is found to one pixel. It is good for hardware because dividing by 2 is a shift.
+
+\subsection{Polygon, curve and text clipping}
+\textbf{Sutherland--Hodgman.} Clip the whole polygon against one border after another: left, right, bottom, top. For each edge from $S$ to $P$:
+\begin{center}{\small\begin{tabular}{lll}\toprule$S$&$P$&Write to the output list\\\midrule inside&inside&$P$\\inside&outside&the cut point\\outside&outside&nothing\\outside&inside&the cut point, then $P$\\\bottomrule\end{tabular}}\end{center}
+\textbf{Problem:} a \emph{concave} polygon may fall into two parts, but the algorithm gives one polygon with a false connecting edge along the border.
+
+\textbf{Weiler--Atherton} solves this. Go around the polygon clockwise. At a cut where the polygon goes \emph{out} of the window, turn right and follow the \emph{window} border until the next cut. When a closed piece is finished, start again with the unused cuts. The result can be several polygons.
+\cfig{\begin{tikzpicture}[scale=.62,every node/.style={font=\footnotesize}]
+\foreach\i/\n in{0/{polygon and window},1/{Sutherland--Hodgman},2/{Weiler--Atherton}}{\begin{scope}[xshift=\i*7.2cm]\draw[trapred,thick](0,0) rectangle(3,4);\node at(2.2,-.6){\n};\end{scope}}
+\draw[cbblue,thick,fill=cbteal!25](1,.5)--(5,.5)--(5,1.5)--(2,2)--(5,2.5)--(5,3.5)--(1,3.5)--cycle;\draw[trapred,thick](0,0) rectangle(3,4);
+\begin{scope}[xshift=7.2cm]\draw[cbblue,thick,fill=cbteal!25](1,.5)--(3,.5)--(3,1.833)--(2,2)--(3,2.167)--(3,3.5)--(1,3.5)--cycle;\end{scope}
+\begin{scope}[xshift=14.4cm]\draw[cbblue,thick,fill=cbteal!25](1,.5)--(3,.5)--(3,1.833)--(2,2)--(3,2.167)--(3,3.5)--(1,3.5)--cycle;\end{scope}\end{tikzpicture}}{Here the clipped polygon stays in one piece, so both give the same result. The next figure shows the difference.}
+\cfig{\begin{tikzpicture}[scale=.62,every node/.style={font=\footnotesize}]
+\foreach\i/\n in{0/{polygon and window},1/{Sutherland--Hodgman},2/{Weiler--Atherton}}{\begin{scope}[xshift=\i*7.2cm]\draw[trapred,thick](0,0) rectangle(3,4);\node at(2.2,-.6){\n};\end{scope}}
+\draw[cbblue,thick,fill=cbteal!25](1,.5)--(5,.5)--(5,3.5)--(1,3.5)--(1,2.5)--(4,2.5)--(4,1.5)--(1,1.5)--cycle;\draw[trapred,thick](0,0) rectangle(3,4);
+\begin{scope}[xshift=7.2cm]\fill[cbteal!25](1,.5) rectangle(3,1.5);\fill[cbteal!25](1,2.5) rectangle(3,3.5);\draw[cbblue,thick](3,.5)--(1,.5)--(1,1.5)--(3,1.5)(3,2.5)--(1,2.5)--(1,3.5)--(3,3.5);\draw[ideaorange,line width=2pt](3,.5)--(3,3.5);\node[ideaorange,right,align=left] at(3.1,2){false\\edge};\end{scope}
+\begin{scope}[xshift=14.4cm]\draw[cbblue,thick,fill=cbteal!25](1,.5) rectangle(3,1.5);\draw[cbblue,thick,fill=cbteal!25](1,2.5) rectangle(3,3.5);\end{scope}\end{tikzpicture}}{A C-shaped polygon. Sutherland--Hodgman joins the two parts by an edge on the border; Weiler--Atherton gives two separate polygons.}
+
+\textbf{Circle (curve) clipping} (2023). First test the bounding square: centre $(x_c,y_c)$, from $x_c-r$ to $x_c+r$ and $y_c-r$ to $y_c+r$. Fully inside: keep. Fully outside: remove. Otherwise put the border value into $(x-x_c)^2+(y-y_c)^2=r^2$, find the cut points, and keep the arcs inside.
+
+\textbf{Text clipping} (2023). \emph{All-or-none string}: if the box of the word is not fully inside, remove the word. \emph{All-or-none character}: remove only the letters that are not fully inside. \emph{Component}: clip the lines or pixels of each letter.
+
+\traps{Matrices in the wrong order & The first operation stands on the right (column vectors).\\ Sign of $\theta$ & Anticlockwise is positive. Clockwise: use $-\theta$.\\ Reject because both codes are not 0000 & Reject only if the \textbf{AND} is not zero.\\ Swapped names & The window is in the world, the viewport is on the screen.\\ Sutherland--Hodgman writes $S$ & It writes only $P$ or cut points, never $S$.\\}
+
+\solved{3}
+\begin{pyq}{A mirror through (2, 0) and (0, 2)}{NIT Hamirpur, CSD-213 end-sem, December 2019, Q3(b)}{5 marks}\label{q:mirror}
+\question{A mirror passes through (2,0) and (0,2). Find the reflected view of the triangle (3,4), (5,5), (4,7).}
+\step{Line: $x+y=2$, or $y=-x+2$. Slope $-1$, so $\theta=-45^\circ$.}
+\step{Move by $(0,-2)$: the line is now $y=-x$. Reflect in $y=-x$. Move back by $(0,2)$:}
+\[M=\mthree{1&0&0\\0&1&2\\0&0&1}\mthree{0&-1&0\\-1&0&0\\0&0&1}\mthree{1&0&0\\0&1&-2\\0&0&1}=\mthree{0&-1&2\\-1&0&2\\0&0&1}\]
+\step{So $(x,y)\to(2-y,\,2-x)$.}
+\step{$(3,4)\to(-2,-1)$; \ $(5,5)\to(-3,-3)$; \ $(4,7)\to(-5,-2)$.}
+\step{Check: middle of $(3,4)$ and $(-2,-1)$ is $(0.5,1.5)$, and $0.5+1.5=2$. It lies on the mirror.}
+\answer{$(-2,-1)$, $(-3,-3)$, $(-5,-2)$.}
+\end{pyq}
+
+\begin{pyq}{Two more reflections}{NIT Hamirpur, CSO-324 end-sem, May 2018, Q2(a); CSD-314 end-sem, December 2022, Q4}{5 marks each}\label{q:refl2}
+\question{(a) Reflect the point (4, 3) in the line $4x+2y-3=0$. (b) Give the exact $3\times3$ matrix for the reflection in the line $L$ through $(-5,0)$ and $(0,-3)$. Show the sequence.}
+\step{(a) $k=\frac{4\cdot4+2\cdot3-3}{16+4}=\frac{19}{20}$. Image: $(4-8k,\ 3-4k)=(4-7.6,\ 3-3.8)=(-3.6,-0.8)$.}
+\step{With matrices: $m=-2$, $c=1.5$: $M=T(0,1.5)R(\theta)S(1,-1)R(-\theta)T(0,-1.5)$, $\tan\theta=-2$. The result is the same.}
+\step{(b) $m=-\frac35$, $c=-3$. So $\cos\theta=\frac5{\sqrt{34}}$, $\sin\theta=-\frac3{\sqrt{34}}$.}
+\step{Sequence: $T(0,3)$, then $R(-\theta)$, then $S(1,-1)$, then $R(\theta)$, then $T(0,-3)$.}
+\step{Middle part: $R(\theta)S(1,-1)R(-\theta)=\mthree{\cos2\theta&\sin2\theta\\\sin2\theta&-\cos2\theta}$, with $\cos2\theta=\frac{25-9}{34}=\frac8{17}$, $\sin2\theta=-\frac{30}{34}=-\frac{15}{17}$.}
+\step{With the translations: \[M=\frac1{17}\mthree{8&-15&-45\\-15&-8&-75\\0&0&17}\]}
+\step{Check with $(-5,0)$, which lies on $L$: $\frac1{17}(-40-45,\ 75-75)=(-5,0)$.}
+\answer{(a) $(-3.6,\,-0.8)$. (b) The matrix $M$ above. The points $P$, $Q$, $R$ have no numbers in the paper; multiply them by $M$.}
+\end{pyq}
+
+\begin{pyq}{Scaling about (1, 1), and a square that leans}{NIT Hamirpur, CSD-314 end-sem, December 2022, Q3}{5 marks}
+\question{Create a matrix that scales by three centred at $(1,1,0)$; a vertex at $(1,1,0)$ must not move. Find the sequence of transformations that changes the unit square $(0,0),(1,0),(1,1),(0,1)$ into $(\frac12,0),(\frac32,0),(2,1),(1,1)$.}
+\step{$T(1,1)\,S(3,3)\,T(-1,-1)=\mthree{3&0&-2\\0&3&-2\\0&0&1}$ in 2D. In 3D the $z$ row is $(0,0,3,0)$, because the fixed point has $z=0$.}
+\step{Check: $(1,1)\to(3-2,3-2)=(1,1)$.}
+\step{Another way for uniform scaling: change $w$. The matrix with diagonal $(1,1,\frac13)$ gives $(x,y,\frac13)=(3x,3y)$.}
+\step{Second part: the lower edge moves by $\frac12$ to the right. The upper edge moves by 1. So: shear with $sh_x=\frac12$, then translation by $\frac12$.}
+\[M=\mthree{1&0&\frac12\\0&1&0\\0&0&1}\mthree{1&\frac12&0\\0&1&0\\0&0&1}=\mthree{1&\frac12&\frac12\\0&1&0\\0&0&1}\]
+\step{Check: $(1,1)\to(1+\frac12+\frac12,\,1)=(2,1)$; \ $(0,1)\to(1,1)$.}
+\answer{Scaling: the first matrix. Square: shear $sh_x=\frac12$, then $T(\frac12,0)$.}
+\end{pyq}
+
+\begin{pyq}{Rotations: sum rule, a triangle, and a disguised rotation}{NIT Hamirpur, CS-314 end-sem, November 2023, Q4(a) and Q2(b); CS-213 supplementary 2014, Q11(a); MA-213 (2023), B-3}{5 marks each}
+\question{(a) Show $R(\theta_1)R(\theta_2)=R(\theta_1+\theta_2)$. (b) Triangle (3,3), (5,3), (5,5): rotate by $90^\circ$ about the origin; reflect in the $x$-axis. (c) Show that $T=\frac1{1+t^2}\mthree{1-t^2&-2t\\2t&1-t^2}$ is a pure rotation. (d) Rotate (20,0), (60,0), (40,100) by $45^\circ$.}
+\step{(a) First element of the product: $\cos\theta_1\cos\theta_2-\sin\theta_1\sin\theta_2=\cos(\theta_1+\theta_2)$. Second row, first column: $\sin\theta_1\cos\theta_2+\cos\theta_1\sin\theta_2=\sin(\theta_1+\theta_2)$. The other two follow in the same way.}
+\step{(b) Rotation by $90^\circ$: $(x,y)\to(-y,x)$. Result: $(-3,3)$, $(-3,5)$, $(-5,5)$.}
+\step{Then the reflection $(x,y)\to(x,-y)$: $(-3,-3)$, $(-3,-5)$, $(-5,-5)$. If the paper wants (ii) separately from the start: $(3,-3)$, $(5,-3)$, $(5,-5)$. Write which one you mean.}
+\step{(c) Let $c=\frac{1-t^2}{1+t^2}$, $s=\frac{2t}{1+t^2}$. The matrix is $\mthree{c&-s\\s&c}$. And $c^2+s^2=\frac{1-2t^2+t^4+4t^2}{(1+t^2)^2}=1$. So there is an angle with $c=\cos\theta$, $s=\sin\theta$, that is $t=\tan\frac\theta2$. The determinant is 1.}
+\step{(d) $x'=0.7071(x-y)$, $y'=0.7071(x+y)$: $(14.14,14.14)$, $(42.43,42.43)$, $(-42.43,98.99)$.}
+\answer{(b) see the steps; (d) as calculated.}
+\end{pyq}
+
+\begin{pyq}{Magnify while one corner stays; two reflections make a rotation}{SVNIT Surat, CO306 end-sem 2016, Q1(2); mid-sem 2020, Q2(b). Same idea at Rourkela: end-sem 2023, Q6(b)}{8; 3 marks}
+\question{(a) Magnify $A(0,0)$, $B(1,1)$, $C(5,2)$ to twice the size and keep $C$ fixed. (b) $A(4,1)$, $B(5,2)$, $C(4,3)$: reflect in the $x$-axis, then in $y=-x$. Show that this is a rotation by $270^\circ$.}
+\step{(a) $x'=2x-5$, $y'=2y-2$. $A\to(-5,-2)$, $B\to(-3,0)$, $C\to(5,2)$.}
+\step{(b) $\mthree{0&-1\\-1&0}\mthree{1&0\\0&-1}=\mthree{0&1\\-1&0}$. And $R(270^\circ)$ has $\cos=0$, $\sin=-1$: the same matrix.}
+\step{$(x,y)\to(y,-x)$: $(1,-4)$, $(2,-5)$, $(3,-4)$.}
+\answer{(a) $(-5,-2)$, $(-3,0)$, $(5,2)$. (b) $(1,-4)$, $(2,-5)$, $(3,-4)$. Rule: two reflections in lines through the origin are one rotation.}
+\end{pyq}
+
+\begin{pyq}{Shear along turned axes}{NIT Rourkela, CS3304 end-sem 2023, Q6(a), and end-sem 2024, Q2}{5; 10 marks}
+\question{$\mthree{1&b\\a&1}$ shears along $x$ and $y$. Find the matrix for the same shear along $i$ and $j$, which are the $x$ and $y$ axes turned \emph{clockwise} by $\theta$.}
+\step{Turn anticlockwise by $\theta$, so that $i,j$ lie on $x,y$. Shear. Turn back.}
+\step{$M=R(-\theta)\mthree{1&b\\a&1}R(\theta)$. Write $c=\cos\theta$, $s=\sin\theta$.}
+\[M=\mthree{1+(a+b)sc&\ b\,c^2-a\,s^2\\a\,c^2-b\,s^2&\ 1-(a+b)sc}\]
+\step{Check: for $\theta=0$ the old matrix comes back.}
+\answer{The matrix $M$. The method ``turn, do, turn back'' is the same as for reflection.}
+\end{pyq}
+
+\begin{pyq}{Window to viewport}{NIT Hamirpur, CSO-324 end-sem, May 2018, Q2(b); derivation: CSD-213 end-sem 2014, Q6(b)}{5 marks}\label{q:wv}
+\question{Real-world window from (4,4) to (10,10), viewport from (15,15) to (20,20). Where is the world point (5,6)?}
+\step{$s_x=\frac{20-15}{10-4}=\frac56$, and $s_y=\frac56$.}
+\step{$x_v=15+(5-4)\frac56=15.83$. \quad $y_v=15+(6-4)\frac56=16.67$.}
+\answer{$(15.83,\ 16.67)$, that is pixel (16, 17).}
+\end{pyq}
+
+\begin{pyq}{Region codes and clipping from a figure}{NIT Hamirpur, CS-213 supplementary, December 2014, Q13 and Q5}{6; 3 marks}\label{q:cs14}
+\question{(a) Window from (1,2) to (9,8). Lines: $A(-1,7)B(11,1)$, $C(2,6)D(8,5)$, $E(8,10)F(15,4)$. Find the codes and clip. (b) Window (10,10) to (40,20): show that the line (50,0)--(70,30) is trivially invisible.}
+\begin{center}\begin{tikzpicture}[scale=.42,every node/.style={font=\scriptsize}]\fill[cblight](1,2) rectangle(9,8);\draw[thick](1,2) rectangle(9,8);\draw[gray,->](-2,0)--(16,0);\draw[gray,->](0,-.5)--(0,11);
+\draw[trapred](-1,7)node[left]{A}--(11,1)node[right]{B};\draw[ansgreen,line width=1.5pt](1,6)--(9,2);\draw[ansgreen,line width=1.5pt](2,6)node[above]{C}--(8,5)node[right]{D};\draw[trapred](8,10)node[left]{E}--(15,4)node[right]{F};\node at(1.5,5){(1,6)};\node at(9.9,2.4){(9,2)};\end{tikzpicture}\end{center}
+\step{Codes (top, bottom, right, left): $A=0001$, $B=0110$, $C=D=0000$, $E=1000$, $F=0010$.}
+\step{$CD$: OR $=0000$: fully visible.}
+\step{$AB$: AND $=0000$: cut. Slope $\frac{1-7}{11+1}=-\frac12$. Left border: $y=7-\frac12\cdot2=6$, so $(1,6)$. Bottom border: $x=-1+\frac{2-7}{-1/2}=9$, so $(9,2)$.}
+\step{$EF$: AND $=0000$: cut. Top border: $x=8+\frac{8-10}{-6/7}=10.33$. The point $(10.33,8)$ has the code 0010. Now $0010$ AND $0010\ne0$: invisible.}
+\step{(b) $P(50,0)$: below and right, 0110. $Q(70,30)$: above and right, 1010. AND $=0010\ne0$: both are right of the window, so the line is trivially invisible.}
+\answer{$AB$: from (1,6) to (9,2). $CD$: whole line. $EF$: nothing.}
+\end{pyq}
+
+\begin{pyq}{Cohen--Sutherland with two lines; comparison}{NIT Hamirpur, CS-314 end-sem, December 2022, Q3(a); comparison also CSD-213 end-sem 2019, Q3(a)}{half of 10 marks}\label{q:cs22}
+\question{Window $A(100,10)$, $B(160,10)$, $C(160,40)$, $D(100,40)$. Find the visible part of $E(50,0)F(70,80)$ and $G(120,20)H(140,80)$. Compare Liang--Barsky with Cohen--Sutherland.}
+\step{$E$: below and left, 0101. $F$: above and left, 1001. AND $=0001$: $EF$ is invisible.}
+\step{$G$: 0000. $H$: 1000. Cut with $y=40$: slope 3, $x=120+\frac{20}3=126.67$.}
+\step{Comparison:}
+\cmp{Point}{Cohen--Sutherland}{Liang--Barsky}{Idea & region codes, cuts one end at a time & one parameter $u$, all borders together\\Line fully inside & only comparisons, no cut & still needs $p$, $q$ and up to 4 divisions\\Both ends on one outer side & only comparisons & often stops early at the first wrong $r$\\Line crosses the window & may calculate up to 4 cut points, some for nothing & cut points only at the end, at most 2\\Best for & very large or very small windows, where most lines are simple & many lines that really must be cut\\3D & yes, 6 bits & yes, 6 inequalities\\}
+\answer{$EF$: nothing. $GH$: from (120,20) to (126.67,40).}
+\end{pyq}
+
+\begin{pyq}{Three quick clipping questions}{NIT Hamirpur: CS-314 (2023) Q3(a); MA-213 (2023) C-5; CSD-213 end-sem (2014) Q3(a)}{5; 3; 5 marks}\label{q:cs23}
+\question{Clip (a) (30,60)--(60,25) with the window (10,10) to (50,50); (b) (70,30)--(80,10) with (20,20) to (90,70); (c) (70,20)--(100,10) with (50,10) to (80,40).}
+\step{(a) Codes 1000 and 0010. Slope $-\frac{35}{30}=-\frac76$. Top: $x=30+\frac{10}{7/6}=38.57$. Right: $y=60-\frac76\cdot20=36.67$.}
+\step{(b) Codes 0000 and 0100. Slope $-2$. Bottom: $x=70+\frac{20-30}{-2}=75$.}
+\step{(c) Codes 0000 and 0010 (the point (100,10) lies at the height of the lower border, so it is not ``below''). Slope $-\frac13$. Right: $y=20-\frac{10}3=16.67$.}
+\answer{(a) (38.57,50) to (50,36.67). (b) (70,30) to (75,20). (c) (70,20) to (80,16.67).}
+\end{pyq}
+
+\begin{pyq}{Liang--Barsky}{NIT Rourkela, CS3304 end-sem 2023, Q5}{10 marks}
+\question{Window corners (10,10) and (90,60). Clip the line from (7,22) to (57,70).}
+\step{$\Delta x=50$, $\Delta y=48$.}
+\begin{center}{\renewcommand{\arraystretch}{1.15}\small\begin{tabular}{lrrrl}\toprule border&$p$&$q$&$r=q/p$&\\\midrule left&$-50$&$7-10=-3$&0.06&in\\right&50&$90-7=83$&1.66&out\\bottom&$-48$&$22-10=12$&$-0.25$&in\\top&48&$60-22=38$&0.792&out\\\bottomrule\end{tabular}}\end{center}
+\step{$u_1=\max(0,\,0.06,\,-0.25)=0.06$. \quad $u_2=\min(1,\,1.66,\,0.792)=0.792$. $u_1<u_2$: visible.}
+\step{$u_1$: $(7+3,\ 22+2.88)=(10,\ 24.88)$. \quad $u_2=\frac{38}{48}$: $(7+39.58,\ 60)=(46.58,\ 60)$.}
+\answer{From (10, 24.88) to (46.58, 60).}
+\end{pyq}
+
+\begin{pyq}{Sutherland--Hodgman with an example}{NIT Hamirpur, CS-314 end-sem, December 2022, Q4(a); Weiler--Atherton: CSD-213 end-sem 2014, Q3(b); Rourkela end-sem 2023, Q4. The numbers are our own}{half of 10 marks}
+\question{Explain the Sutherland--Hodgman algorithm with a suitable example. How does Weiler--Atherton remove its weakness?}
+\step{Take the triangle (0,3), (6,0), (10,8) and the window (2,1) to (8,6).}
+\begin{center}\F{sh}\end{center}
+\step{Left, $x\ge2$: (2,4), (2,2), (6,0), (10,8).}
+\step{Right, $x\le8$: (2,4), (2,2), (6,0), (8,4), (8,7).}
+\step{Bottom, $y\ge1$: (2,4), (2,2), (4,1), (6.5,1), (8,4), (8,7).}
+\step{Top, $y\le6$: (2,4), (2,2), (4,1), (6.5,1), (8,4), (8,6), (6,6).}
+\step{Weakness: one output list for a concave polygon gives false edges. Weiler--Atherton follows the window border after each exit and closes each piece separately. Draw the C-shaped example from the theory part.}
+\answer{A polygon with seven corners: (2,4), (2,2), (4,1), (6.5,1), (8,4), (8,6), (6,6).}
+\end{pyq}

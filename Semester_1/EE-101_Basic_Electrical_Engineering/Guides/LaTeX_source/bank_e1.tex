@@ -1,0 +1,222 @@
+%% e_dec25_1
+\begin{qbox}{Dependent source and two separate loops}{End Dec 2025 Q1, 5 marks}
+\asked{Find the current $I$. Terminals a and b are open.}
+\begin{cir}\draw (0,0) to[vs=5 V] (0,2.4) to[R,l=$1\,\Omega$] (2.6,2.4) to[R,l=$1\,\Omega$] (2.6,0)--(0,0); \draw (2.6,2.4) to[short,-o] (3.7,2.4) node[above]{a}; \draw (6.2,2.4) to[short,-o] (5.1,2.4) node[above]{b}; \node at (4.4,2.4){\small$+\ V_{ab}\ -$}; \draw (6.2,2.4) to[R,l_=$1\,\Omega$,i>^=$I$] (6.2,0); \draw (6.2,2.4) to[R,l=$3\,\Omega$,i<^=$I$] (9.2,2.4); \draw (9.2,0) to[dsr=$4V_{ab}$] (9.2,2.4); \draw (2.6,0)--(9.2,0);\end{cir}
+\method{No current can cross the open gap a--b. So each side is its own loop.}
+\step{Left loop, voltage divider: $V_a=5\times\dfrac{1}{1+1}=2.5$ V.\mk{1}}
+\step{Right loop: $I=\dfrac{4V_{ab}}{3+1}=V_{ab}$.\mk{1.5}}
+\step{Voltage of b: $V_b=1\times I=V_{ab}$.\mk{1}}
+\step{By definition $V_{ab}=V_a-V_b=2.5-V_{ab}$, so $V_{ab}=1.25$ V.\mk{1}}
+\step{$I=1.25$ A.\mk{0.5}}
+\ans{$I=1.25$ A.}
+\traps{Letting a current flow from a to b & the terminals are open: the current there is zero\\ Using $V_{ab}=V_a$ & b is not at zero; it is 1.25 V above the bottom wire}
+\end{qbox}
+%% e_dec25_2
+\begin{qbox}{Superposition with a dependent source}{End Dec 2025 Q2, 5 marks}
+\asked{Find the current $I$ by superposition.}
+\begin{cir}\draw (0,2.6) to[R,l_=$2\,\Omega$,v^=$V_x$] (0,0); \draw (0,2.6) to[V,invert,l={$-4$ V}] (3.2,2.6) to[R,l=$3\,\Omega$,i>^=$I$] (6.6,2.6); \draw (3.2,0) to[R,l=$1\,\Omega$] (3.2,1.2) to[is=2 A] (3.2,2.6); \draw (6.6,0) to[dsr=$5V_x$] (6.6,2.6); \draw (0,0)--(6.6,0); \nd{3.2,2.6}{above}{T}\end{cir}
+\readas{the source is marked $-4$ V with $+$ on the right, so $V_T=V_x-4$. $I$ is the loop current through the 3\ohm\ and down through the dependent source.}
+\method{Keep the dependent source on in both steps. $I=\dfrac{V_T-5V_x}{3}$.}
+\step{\textbf{$-4$ V alone} (2 A open). $V_T=V_x-4$. KCL at T: $\dfrac{V_x}{2}+\dfrac{V_x-4-5V_x}{3}=0$, so $V_x=-1.6$ V.\mk{1.5}}
+\step{$I'=\dfrac{-5.6+8}{3}=0.8$ A.\mk{0.5}}
+\step{\textbf{2 A alone} ($-4$ V becomes a wire). $V_T=V_x$. KCL: $\dfrac{V_x}{2}+\dfrac{V_x-5V_x}{3}=2$, so $V_x=-2.4$ V.\mk{1.5}}
+\step{$I''=\dfrac{-2.4+12}{3}=3.2$ A.\mk{0.5}}
+\step{$I=0.8+3.2=4$ A.\mk{1}}
+\chk{with both sources $V_x=-4$ V and $V_T=-8$ V, so $I=(-8+20)/3=4$ A.}
+\ans{$I=4$ A.}
+\traps{Counting the 1\ohm\ in the KCL & it is in series with a current source and changes nothing\\ Switching off $5V_x$ & a dependent source stays on}
+\end{qbox}
+%% e_may26_2
+\begin{qbox}{Superposition: current in a voltage source}{End May 2026 Q2, 5 marks}
+\asked{Find the current $I$ through the 8 V source by superposition.}
+\begin{cir}\draw (0,0) to[is=2 A] (0,2.6) to[R,l=$1\,\Omega$] (3.2,2.6) to[R,l=$4\,\Omega$] (6.4,2.6) to[R,l=$4\,\Omega$] (6.4,0)--(0,0); \draw (3.2,0) to[V,invert,l=8 V,i<_=$I$] (3.2,2.6); \draw (0,2.6)--(0,4.1) to[R,l=$1\,\Omega$] (6.4,4.1)--(6.4,2.6); \nd{0,2.6}{left}{A} \nd{3.2,2.6}{above}{B} \nd{6.4,2.6}{right}{C}\end{cir}
+\method{$I$ is what arrives at B: $I=\dfrac{V_A-V_B}{1}+\dfrac{V_C-V_B}{4}$.}
+\step{\textbf{2 A alone} ($V_B=0$). A: $2V_A-V_C=2$. C: $(V_C-V_A)+\dfrac{V_C}{4}+\dfrac{V_C}{4}=0$, so $V_A=1.5V_C$.\mk{1}}
+\step{$V_C=1$ V and $V_A=1.5$ V. So $I'=1.5+0.25=1.75$ A.\mk{1}}
+\step{\textbf{8 V alone} (2 A open, $V_B=8$). A: $2V_A-V_C=8$. C: $1.5V_C-V_A=2$.\mk{1}}
+\step{$V_A=7$ V and $V_C=6$ V. So $I''=-1-0.5=-1.5$ A.\mk{1}}
+\step{$I=1.75-1.5=0.25$ A.\mk{1}}
+\ans{$I=0.25$ A into the $+$ terminal: the 8 V source is being charged.}
+\end{qbox}
+%% e_p1_1a
+\begin{qbox}{Norton equivalent}{End (undated) Q1a, 5 marks}
+\asked{Find the Norton equivalent between a and b.}
+\begin{cir}\draw (0,0) to[vs=24 V] (0,2.5) to[R,l=$8\,\Omega$] (3,2.5) to[vs=4 V] (4.8,2.5) to[R,l=$4\,\Omega$] (7.2,2.5) to[R,l=$8\,\Omega$] (7.2,0)--(0,0); \draw (3,2.5) to[R,l=$8\,\Omega$] (3,0); \draw (7.2,2.5) to[short,-o] (8.8,2.5) node[right]{a}; \draw (7.2,0) to[short,-o] (8.8,0) node[right]{b}; \nd{3,2.5}{above}{M}\end{cir}
+\readas{the drawing is by hand. The longer plate of the 4 V battery is taken as $+$, on the side of a.}
+\step{Short a--b; the 8\ohm\ across it is bypassed. KCL at M: $\dfrac{24-V_M}{8}=\dfrac{V_M}{8}+\dfrac{V_M+4}{4}$, so $V_M=4$ V.\mk{2}}
+\step{$I_N=\dfrac{4+4}{4}=2$ A.\mk{1}}
+\step{Sources off: $R_N=\big[(8\parallel8)+4\big]\parallel8=8\parallel8=4$\ohm.\mk{2}}
+\ans{$I_N=2$ A (toward a), $R_N=4$\ohm.}
+\traps{Leaving out the 8\ohm\ in $R_N$ & it is part of the source network, although the short bypasses it in $I_N$}
+\end{qbox}
+%% e_p1_1b
+\begin{qbox}{Three meshes, three batteries}{End (undated) Q1b, 5 marks}
+\asked{Find all branch currents by mesh analysis.}
+\begin{cir}\draw (0,2.4) to[vs=50 V] (0,4.8) to[R,l=$15\,\Omega$] (4,4.8); \draw (8,4.8) to[vsr=100 V] (4,4.8); \draw (8,4.8) to[R,l=$15\,\Omega$] (8,2.4); \draw (4,4.8) to[R,l=$10\,\Omega$] (4,2.4); \draw (0,2.4) to[R,l=$10\,\Omega$] (4,2.4) to[R,l=$10\,\Omega$] (8,2.4)--(8,0) to[R,l_=$15\,\Omega$] (4,0); \draw (4,0) to[vsr=25 V] (0,0)--(0,2.4); \mesh{2.2,3.7}{$I_1$} \mesh{6.2,3.7}{$I_2$} \mesh{4,1.1}{$I_3$}\end{cir}
+\readas{drawn by hand; the longer plate is taken as $+$: 50 V top, 100 V left, 25 V left.}
+\step{Mesh 1: $35I_1-10I_2-10I_3=50$.\mk{1}}
+\step{Mesh 2: $-10I_1+35I_2-10I_3=-100$.\mk{1}}
+\step{Mesh 3: $-10I_1-10I_2+35I_3=25$.\mk{1}}
+\step{Add all three: $15(I_1+I_2+I_3)=-25$, so the sum is $s=-1.667$.\mk{0.5}}
+\step{Each equation is $45I-10s=$ right side. So $I_1=\dfrac{50-16.67}{45}=0.741$ A, $I_2=\dfrac{-100-16.67}{45}=-2.593$ A, $I_3=\dfrac{25-16.67}{45}=0.185$ A.\mk{1}}
+\step{Shared branches: middle vertical $I_1-I_2=3.33$ A down; lower left $I_3-I_1=-0.556$ A; lower right $I_3-I_2=2.78$ A to the right.\mk{0.5}}
+\ans{$I_1=0.741$ A, $I_2=-2.593$ A, $I_3=0.185$ A.}
+\end{qbox}
+%% e_mar21_1a
+\begin{qbox}{Thevenin's theorem: load current}{End Mar 2021 Q1A, 5 marks}
+\asked{State Thevenin's theorem and use it to find the current in the 3\ohm\ resistor.}
+\begin{cir}\draw (0,0) to[vs=10 V] (0,2.5) to[R,l=$2\,\Omega$] (3,2.5)--(5,2.5) to[R,l=$1\,\Omega$] (7.4,2.5) to[R,l=$3\,\Omega$,i>_=$I$] (7.4,0)--(0,0); \draw (3,2.5) to[R,l=$2\,\Omega$] (3,0); \draw (5,0) to[isr=10 A] (5,2.5); \nd{3,2.5}{above}{N}\end{cir}
+\step{Statement (in the box above).\mk{1}}
+\step{Remove the 3\ohm. No current in the 1\ohm, so $V_{Th}=V_N$.\mk{0.5}}
+\step{$\dfrac{V_N-10}{2}+\dfrac{V_N}{2}=10$, so $V_N=15$ V.\mk{1.5}}
+\step{$R_{Th}=1+(2\parallel2)=2$\ohm.\mk{1}}
+\step{$I=\dfrac{15}{2+3}=3$ A.\mk{1}}
+\ans{$V_{Th}=15$ V, $R_{Th}=2$\ohm, $I=3$ A.}
+\end{qbox}
+%% e_mar21_1b
+\begin{qbox}{Three-node analysis}{End Mar 2021 Q1B, 5 marks}
+\asked{Find the current in the 5\ohm\ resistor between A and C by nodal analysis.}
+\begin{cir}\draw (0,0) to[vs=10 V] (0,2.6) to[R,l=$2\,\Omega$] (2.6,2.6) to[R,l=$5\,\Omega$] (5.4,2.6) to[R,l=$2\,\Omega$] (8.2,2.6)--(10,2.6); \draw (2.6,2.6) to[R,l=$2\,\Omega$] (2.6,0); \draw (5.4,2.6) to[R,l=$4\,\Omega$] (5.4,0); \draw (8.2,2.6) to[R,l=$4\,\Omega$] (8.2,0); \draw (10,2.6) to[I,l=2 A] (10,0)--(0,0); \draw (2.6,2.6)--(2.6,4.1) to[R,l=$5\,\Omega$,i>^=$I$] (8.2,4.1)--(8.2,2.6); \nd{2.6,2.6}{below left}{A} \nd{5.4,2.6}{above}{B} \nd{8.2,2.6}{below left}{C}\end{cir}
+\step{A: $\dfrac{A-10}{2}+\dfrac A2+\dfrac{A-B}{5}+\dfrac{A-C}{5}=0$, so $7A-B-C=25$.\mk{1}}
+\step{B: $\dfrac{B-A}{5}+\dfrac B4+\dfrac{B-C}{2}=0$, so $-4A+19B-10C=0$.\mk{1}}
+\step{C: $\dfrac{C-A}{5}+\dfrac{C-B}{2}+\dfrac C4+2=0$, so $-4A-10B+19C=-40$.\mk{1}}
+\step{Subtract B from C: $-29B+29C=-40$, so $C=B-1.379$.\mk{0.5}}
+\step{Then $A=\dfrac{9B+13.79}{4}$. In the first: $15.75B+24.14-2B+1.379=25$, so $B=-0.038$ V, $C=-1.417$ V, $A=3.364$ V.\mk{0.5}}
+\step{$I=\dfrac{3.364+1.417}{5}=0.956$ A.\mk{1}}
+\ans{$I=0.956$ A from A to C.}
+\end{qbox}
+%% e_jul21_1a
+\begin{qbox}{Nodal analysis with a floating current source}{End Jul 2021 Q1a, 5 marks}
+\asked{Find $V_{BC}$ and the current in the 5\ohm\ resistor.}
+\begin{cir}\draw (0,0) to[vs=12 V] (0,2.6) to[R,l=$4\,\Omega$] (2.6,2.6) to[R,l=$2\,\Omega$] (5.4,2.6) to[R,l=$5\,\Omega$] (8.2,2.6) to[R,l=$20\,\Omega$] (8.2,0)--(0,0); \draw (5.4,2.6) to[R,l=$100\,\Omega$] (5.4,0); \draw (2.6,2.6)--(2.6,4) to[R,l=$4\,\Omega$] (8.2,4)--(8.2,2.6); \draw (2.6,4)--(2.6,5.2) to[I,l=9 A] (8.2,5.2)--(8.2,4); \nd{2.6,2.6}{below}{A} \nd{5.4,2.6}{above}{B} \nd{8.2,2.6}{right}{C}\end{cir}
+\step{A: $\dfrac{A-12}{4}+\dfrac{A-B}{2}+\dfrac{A-C}{4}+9=0$, so $4A-2B-C=-24$.\mk{1}}
+\step{B: $\dfrac{B-A}{2}+\dfrac{B}{100}+\dfrac{B-C}{5}=0$, so $-50A+71B-20C=0$.\mk{1}}
+\step{C: $\dfrac{C-A}{4}+\dfrac{C-B}{5}+\dfrac{C}{20}=9$, so $-5A-4B+10C=180$.\mk{1}}
+\step{Solve: $A=6.353$ V, $B=11.765$ V, $C=25.882$ V.\mk{1}}
+\step{$V_{BC}=11.765-25.882=-14.12$ V. Current $=\dfrac{14.12}{5}=2.82$ A from C to B.\mk{1}}
+\ans{$V_{BC}=-14.12$ V; 2.82 A from C to B.}
+\end{qbox}
+%% e_jul21_1b
+\begin{qbox}{Norton with dependent sources: a negative resistance}{End Jul 2021 Q1b, 5 marks}
+\asked{Find the Norton equivalent at x--y.}
+\begin{cir}\draw (0,0) to[vs=2 V] (0,2.5) to[R,l=$100\,\Omega$,i>^=$i$] (3,2.5); \draw (3,0) to[dsr=$V_{xy}$] (3,2.5); \draw (0,0)--(8,0) to[short,-o] (9.4,0) node[right]{y}; \draw (5.6,2.5) to[di=$6i$] (5.6,0); \draw (5.6,2.5)--(8,2.5) to[R,l=$30\,\Omega$] (8,0); \draw (8,2.5) to[short,-o] (9.4,2.5) node[right]{x};\end{cir}
+\step{Left loop: $i=\dfrac{2-V_{xy}}{100}$.\mk{1}}
+\step{Short x--y: $V_{xy}=0$, $i=0.02$ A. The $6i=0.12$ A flows down, so the short must bring it back up: $I_{sc}=-0.12$ A (x to y).\mk{1}}
+\step{Open circuit: $\dfrac{V_{xy}}{30}+6\times\dfrac{2-V_{xy}}{100}=0$.\mk{1}}
+\step{$V_{xy}(0.0333-0.06)=-0.12$, so $V_{oc}=4.5$ V.\mk{1}}
+\step{$R_N=\dfrac{4.5}{-0.12}=-37.5$\ohm.\mk{1}}
+\ans{$I_N=-0.12$ A (that is, 0.12 A toward y), $R_N=-37.5$\ohm.}
+\traps{Thinking a negative resistance must be an error & the dependent source feeds energy in, so $R_N$ can be negative. Say so in one line}
+\end{qbox}
+%% e_feb23_1a
+\begin{qbox}{Supermesh with a voltage-controlled source}{End Feb 2023 Q1a, 5 marks}
+\asked{Find $V_o$ by mesh analysis.}
+\begin{cir}\draw (0,0) to[R,l=$12\,\mathrm{k}\Omega$] (0,2.6) to[R,l=$8\,\mathrm{k}\Omega$] (4,2.6) to[I,l=6 mA] (8,2.6) to[R,l=$12\,\mathrm{k}\Omega$,v=$V_o$] (8,0)--(0,0); \draw (4,2.6) to[R,l_=$4\,\mathrm{k}\Omega$,v^=$V_x$] (4,0); \draw (0,2.6)--(0,4.6); \draw (8,4.6) to[dsr=$6V_x$] (0,4.6); \draw (8,4.6)--(8,2.6); \mesh{1.8,1.2}{$I_1$} \mesh{6.4,1.2}{$I_3$} \mesh{4,3.7}{$I_2$}\end{cir}
+\readas{the $6V_x$ source has its $+$ on the left.}
+\method{Work in mA, k\ohm\ and V. The 6 mA source lies between meshes 2 and 3, so use a supermesh.}
+\step{$V_x=4(I_1-I_3)$ and $I_3-I_2=6$.\mk{1}}
+\step{Mesh 1: $24I_1-8I_2-4I_3=0$.\mk{1}}
+\step{Supermesh: $6V_x+12I_3+4(I_3-I_1)+8(I_2-I_1)=0$, so $12I_1+8I_2-8I_3=0$.\mk{1}}
+\step{Put $I_2=I_3-6$: the supermesh gives $12I_1=48$, so $I_1=4$ mA.\mk{0.5}}
+\step{Mesh 1: $96-12I_3+48=0$, so $I_3=12$ mA and $I_2=6$ mA.\mk{0.5}}
+\step{$V_o=12\times12=144$ V.\mk{1}}
+\ans{$V_o=144$ V.}
+\end{qbox}
+%% e_jun23_1
+\begin{qbox}{Nodal analysis with two current sources}{End Jun 2023 Q1, 6 marks}
+\asked{Find $v_1$, $v_2$ and $v_3$.}
+\begin{cir}\draw (0,0) to[is=5 A] (0,2.6)--(1.8,2.6) to[R,l=$8\,\Omega$] (4.8,2.6) to[R,l=$4\,\Omega$] (7.8,2.6) to[R,l=$8\,\Omega$] (10.4,2.6); \draw (10.4,0) to[vsr=12 V] (10.4,2.6); \draw (1.8,2.6) to[R,l=$4\,\Omega$] (1.8,0); \draw (4.8,2.6) to[R,l=$2\,\Omega$] (4.8,0); \draw (0,0)--(10.4,0); \draw (1.8,2.6)--(1.8,4) to[R,l=$2\,\Omega$] (7.8,4)--(7.8,2.6); \draw (1.8,4)--(1.8,5.2) to[I,l=3 A] (7.8,5.2)--(7.8,4); \nd{1.8,2.6}{below left}{$v_1$} \nd{4.8,2.6}{above}{$v_2$} \nd{7.8,2.6}{below}{$v_3$}\end{cir}
+\readas{the 3 A arrow points from $v_1$ to $v_3$ in the scan. (If it pointed the other way: 14, 4.13 and 7.47 V.)}
+\step{Node 1: $\dfrac{v_1}{4}+\dfrac{v_1-v_2}{8}+\dfrac{v_1-v_3}{2}+3=5$, so $7v_1-v_2-4v_3=16$.\mk{1.5}}
+\step{Node 2: $\dfrac{v_2-v_1}{8}+\dfrac{v_2}{2}+\dfrac{v_2-v_3}{4}=0$, so $-v_1+7v_2-2v_3=0$.\mk{1.5}}
+\step{Node 3: $\dfrac{v_3-v_1}{2}+\dfrac{v_3-v_2}{4}+\dfrac{v_3-12}{8}=3$, so $-4v_1-2v_2+7v_3=36$.\mk{1.5}}
+\step{From node 2, $v_1=7v_2-2v_3$. Then $48v_2-18v_3=16$ and $-30v_2+15v_3=36$.\mk{0.5}}
+\step{Solve: $v_2=4.933$ V, $v_3=12.267$ V, $v_1=10$ V.\mk{1}}
+\ans{$v_1=10$ V, $v_2=4.93$ V, $v_3=12.27$ V.}
+\end{qbox}
+%% e_jun23_2
+\begin{qbox}{Thevenin and Norton: three parallel branches}{End Jun 2023 Q2, 6 marks}
+\asked{Find the Thevenin and Norton equivalents between a and b.}
+\begin{cir}\draw (0,4) to[I,l_=2 A] (0,0); \draw (0,4)--(7,4) to[short,-o] (8.4,4) node[right]{a}; \draw (0,0)--(7,0) to[short,-o] (8.4,0) node[right]{b}; \draw (3.2,2.8) to[vs=18 V] (3.2,4); \draw (3.2,2.8) to[R,l_=$4\,\Omega$] (3.2,1.4) to[R,l=$6\,\Omega$] (3.2,0); \draw (3.2,1.4)--(4.8,1.4) to[isr=3 A] (4.8,2.8)--(3.2,2.8); \draw (7,1.6) to[vsr=10 V] (7,4); \draw (7,1.6) to[R,l=$5\,\Omega$] (7,0); \node[left] at (3.2,1.4){Q}; \node[left] at (3.2,2.8){P};\end{cir}
+\step{Sources off: $R_{Th}=(4+6)\parallel5=3.33$\ohm.\mk{1.5}}
+\step{Turn 3 A beside 4\ohm\ into 12 V. The middle branch is then $18+12=30$ V behind 10\ohm.\mk{1}}
+\step{KCL at a: $2+\dfrac{V-30}{10}+\dfrac{V-10}{5}=0$.\mk{1}}
+\step{$20+V-30+2V-20=0$, so $V_{Th}=10$ V.\mk{1}}
+\step{$I_N=\dfrac{10}{3.33}=3$ A.\mk{1.5}}
+\ans{Thevenin: 10 V, 3.33\ohm. Norton: 3 A, 3.33\ohm.}
+\end{qbox}
+%% e_dec23_1b
+\begin{qbox}{Thevenin and Norton with a current-controlled source}{End Dec 2023 Q1b, 7 marks}
+\asked{Find the Thevenin and Norton equivalents across the 10\ohm\ resistor.}
+\begin{cir}\draw (0,0) to[vs=10 V] (0,2.5) to[R,l=$5\,\Omega$,i>^=$i_x$] (3.5,2.5)--(6,2.5) to[R,l=$10\,\Omega$] (6,0)--(0,0); \draw (3.5,0) to[di=$2i_x$] (3.5,2.5); \draw (6,2.5) to[short,-o] (7.6,2.5) node[right]{a}; \draw (6,0) to[short,-o] (7.6,0) node[right]{b};\end{cir}
+\step{$i_x=\dfrac{10-V}{5}$.\mk{1}}
+\step{Open circuit: $i_x+2i_x=\dfrac{V}{10}$, so $\dfrac{3(10-V)}{5}=\dfrac V{10}$.\mk{1.5}}
+\step{$60-6V=V$, so $V_{Th}=8.571$ V.\mk{1}}
+\step{Short circuit: $V=0$, $i_x=2$ A, $I_N=3i_x=6$ A.\mk{1.5}}
+\step{$R_{Th}=\dfrac{8.571}{6}=1.429$\ohm.\mk{1}}
+\step{Draw both circuits.\mk{1}}
+\ans{Thevenin: 8.571 V with 1.429\ohm\ in series. Norton: 6 A with 1.429\ohm\ in parallel.}
+\end{qbox}
+%% e_e24_1
+\begin{qbox}{Superposition with three sources}{End 2024 Q1, 5 marks}
+\asked{Find $V_o$ across the 5\ohm\ resistor by superposition.}
+\begin{cir}\draw (0,0) to[vs=4 V] (0,2.6) to[R,l=$2\,\Omega$] (2.6,2.6) to[R,l=$3\,\Omega$] (5.4,2.6) to[R,l=$1\,\Omega$] (8,2.6) to[R,l=$5\,\Omega$,v=$V_o$] (8,0)--(0,0); \draw (2.6,2.6)--(2.6,4) to[I,l=3 A] (5.4,4)--(5.4,2.6); \draw (5.4,0) to[vs=5 V] (5.4,1.3) to[R,l=$4\,\Omega$] (5.4,2.6); \nd{2.6,2.6}{below}{P} \nd{5.4,2.6}{above right}{Q}\end{cir}
+\method{$V_o=\frac56V_Q$ always (divider 1\ohm\ and 5\ohm). So find $V_Q$ for each source. Seen from Q there are three branches: $2+3=5$\ohm, 4\ohm\ and $1+5=6$\ohm.}
+\step{Common factor: $\frac15+\frac14+\frac16=0.6167$ S.\mk{0.5}}
+\step{\textbf{4 V alone:} $V_Q=\dfrac{4/5}{0.6167}=1.297$ V, so $V_o'=1.081$ V.\mk{1}}
+\step{\textbf{3 A alone:} 3 A beside 3\ohm\ is 9 V in the 5\ohm\ branch. $V_Q=\dfrac{9/5}{0.6167}=2.919$ V, so $V_o''=2.432$ V.\mk{1.5}}
+\step{\textbf{5 V alone:} $V_Q=\dfrac{5/4}{0.6167}=2.027$ V, so $V_o'''=1.689$ V.\mk{1}}
+\step{$V_o=1.081+2.432+1.689=5.20$ V.\mk{1}}
+\ans{$V_o=5.20$ V.}
+\end{qbox}
+%% e_e24_2
+\begin{qbox}{Supernode with three nodes}{End 2024 Q2, 5 marks}
+\asked{Find the three node voltages.}
+\begin{cir}\draw (0,2.6) to[dsr=$2i$] (0,4.4); \draw (0,2.6)--(0,2.6) to[R,l_=$4\,\Omega$] (0,0); \draw (0,4.4)--(3.6,4.4); \draw (7,2.6) to[vs=12 V] (0,2.6); \draw (3.6,4.4) to[R,l=$2\,\Omega$] (7,4.4)--(7,2.6) to[R,l=$4\,\Omega$,i>_=$i$] (7,0)--(0,0); \draw (0,4.4)--(-2,4.4) to[R,l_=$1\,\Omega$] (-2,0)--(0,0); \gnd{3.5,0} \nd{0,2.6}{below left}{1} \nd{0,4.4}{above}{2} \nd{7,2.6}{right}{3}\end{cir}
+\step{$i=\dfrac{V_3}{4}$. Source equations: $V_1-V_3=12$ and $V_2-V_1=2i=0.5V_3$.\mk{1.5}}
+\step{All three nodes are in one bubble; the 2\ohm\ is inside. KCL: $\dfrac{V_1}{4}+\dfrac{V_2}{1}+\dfrac{V_3}{4}=0$.\mk{1.5}}
+\step{Put $V_2=V_1+0.5V_3$: $1.25V_1+0.75V_3=0$.\mk{0.5}}
+\step{Put $V_1=V_3+12$: $2V_3=-15$, so $V_3=-7.5$ V.\mk{0.5}}
+\step{$V_1=4.5$ V and $V_2=4.5-3.75=0.75$ V.\mk{1}}
+\ans{$V_1=4.5$ V, $V_2=0.75$ V, $V_3=-7.5$ V.}
+\end{qbox}
+%% e_dec24_1
+\begin{qbox}{Nodal analysis with a dependent source}{End Dec 2024 Q1, 5 marks}
+\asked{Find $v_o$ across the 4\ohm\ resistor.}
+\begin{cir}\draw (0,2.6) to[R,l_=$4\,\Omega$,v^=$v_o$] (0,0); \draw (0,2.6) to[R,l=$6\,\Omega$] (3.4,2.6) to[R,l=$20\,\Omega$] (6.8,2.6); \draw (3.4,0) to[vs=60 V] (3.4,1.3) to[R,l=$20\,\Omega$] (3.4,2.6); \draw (6.8,0) to[dsr=$5v_o$] (6.8,2.6); \draw (0,0)--(6.8,0); \nd{0,2.6}{above}{A} \nd{3.4,2.6}{above}{B}\end{cir}
+\step{Node A: $\dfrac{v_o}{4}+\dfrac{v_o-V_B}{6}=0$, so $V_B=2.5v_o$.\mk{1.5}}
+\step{Node B: $\dfrac{V_B-v_o}{6}+\dfrac{V_B-60}{20}+\dfrac{V_B-5v_o}{20}=0$.\mk{1.5}}
+\step{Put $V_B=2.5v_o$: $0.25v_o+0.125v_o-3-0.125v_o=0$.\mk{1}}
+\step{$0.25v_o=3$, so $v_o=12$ V.\mk{1}}
+\ans{$v_o=12$ V ($V_B=30$ V).}
+\end{qbox}
+%% e_dec24_4
+\begin{qbox}{Superposition with a voltage-controlled current source}{End Dec 2024 Q4, 5 marks}
+\asked{Find $V_o$ by superposition.}
+\begin{cir}\draw (0,0) to[vs=10 V] (0,2.6) to[R,l=$2\,\Omega$] (3,2.6) to[R,l=$1\,\Omega$] (6.2,2.6) to[R,l=$4\,\Omega$,v=$V_o$] (6.2,0)--(0,0); \draw (3,0) to[is=2 A] (3,2.6); \draw (3,2.6)--(3,4) to[di=$0.5V_o$] (6.2,4)--(6.2,2.6); \nd{3,2.6}{below right}{X} \nd{6.2,2.6}{right}{Y}\end{cir}
+\step{KCL at Y (true in both cases): $\dfrac{V_X-V_o}{1}+0.5V_o=\dfrac{V_o}{4}$, so $V_X=0.75V_o$.\mk{1.5}}
+\step{The current leaving X toward Y is $V_o/4$ (it all passes the 4\ohm).\mk{0.5}}
+\step{\textbf{10 V alone:} $\dfrac{10-0.75V_o}{2}=\dfrac{V_o}{4}$, so $V_o'=8$ V.\mk{1}}
+\step{\textbf{2 A alone:} $2=\dfrac{0.75V_o}{2}+\dfrac{V_o}{4}$, so $V_o''=3.2$ V.\mk{1}}
+\step{$V_o=8+3.2=11.2$ V.\mk{1}}
+\ans{$V_o=11.2$ V.}
+\end{qbox}
+%% e_e25_1
+\begin{qbox}{Work backwards: find $I_s$}{End 2025 Q1, 5 marks}
+\asked{The output voltage is $V_o=16$ V. Find the source current $I_s$.}
+\begin{cir}\draw (0,0) to[is=$I_s$] (0,2.5)--(2,2.5) to[R,l=$4\,\Omega$] (5.5,2.5)--(8,2.5) to[R,l=$8\,\Omega$,v=$V_o$] (8,0)--(0,0); \draw (2,2.5) to[R,l=$6\,\Omega$] (2,0); \draw (5.5,0) to[di=$\frac14V_1$] (5.5,2.5); \nd{2,2.5}{above}{$V_1$} \nd{5.5,2.5}{above}{a}\end{cir}
+\step{KCL at a: $\dfrac{V_1-16}{4}+\dfrac{V_1}{4}=\dfrac{16}{8}$.\mk{2}}
+\step{$2V_1-16=8$, so $V_1=12$ V.\mk{1}}
+\step{KCL at 1: $I_s=\dfrac{12}{6}+\dfrac{12-16}{4}=2-1=1$ A.\mk{2}}
+\ans{$I_s=1$ A.}
+\end{qbox}
+%% e_e25_3
+\begin{qbox}{Thevenin equivalent with three sources}{End 2025 Q3, 5 marks}
+\asked{Find the Thevenin equivalent between P and Q.}
+\begin{cir}\draw (0,0) to[vs=16 V] (0,2.5) to[R,l=$2\,\Omega$] (2.6,2.5) to[R,l=$4\,\Omega$] (5.6,2.5)--(7.4,2.5) to[R,l=$4\,\Omega$] (9.6,2.5) to[short,-o] (10,2.5) node[right]{P}; \draw (2.6,2.5)--(2.6,3.9) to[I,l=8 A] (5.6,3.9)--(5.6,2.5); \draw (5.6,2.5) to[R,l=$6\,\Omega$] (5.6,0); \draw (7.4,0) to[isr=6 A] (7.4,2.5); \draw (0,0) to[short,-o] (10,0) node[right]{Q}; \nd{5.6,2.5}{below right}{N}\end{cir}
+\step{Sources off: $R_{Th}=\big[(2+4)\parallel6\big]+4=7$\ohm.\mk{1.5}}
+\step{8 A beside 4\ohm\ is 32 V in series with 4\ohm, helping the 16 V: 48 V behind 6\ohm.\mk{1}}
+\step{KCL at N: $\dfrac{V_N-48}{6}+\dfrac{V_N}{6}=6$.\mk{1}}
+\step{$2V_N=84$, so $V_N=42$ V. No current flows in the output 4\ohm, so $V_{Th}=42$ V.\mk{1.5}}
+\ans{$V_{Th}=42$ V, $R_{Th}=7$\ohm.}
+\end{qbox}

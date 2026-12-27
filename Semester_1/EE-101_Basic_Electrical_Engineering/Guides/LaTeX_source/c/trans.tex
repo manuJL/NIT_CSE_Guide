@@ -1,0 +1,19 @@
+
+\begin{ideabox}A capacitor cannot change its voltage instantly and an inductor cannot change its current instantly.
+So after a switch closes, voltages and currents move \emph{gradually} towards their new values, quickly at first
+and then more and more slowly. The time scale is the \textbf{time constant} $\tau$.\end{ideabox}
+
+\textbf{Numbers first} (charging capacitor; fraction of the full change completed):
+\begin{center}\begin{tabular}{@{}lcccccc@{}}\toprule Time & 0 & $\tau$ & $2\tau$ & $3\tau$ & $4\tau$ & $5\tau$\\\midrule
+Fraction done $1-e^{-t/\tau}$ & 0 & 0.632 & 0.865 & 0.950 & 0.982 & 0.993\\\bottomrule\end{tabular}\end{center}
+After $5\tau$ the change is over 99\% complete: engineers call it ``finished''.
+
+\begin{center}\begin{tikzpicture}\begin{axis}[width=8.5cm,height=4.6cm,xlabel={time in units of $\tau$},ylabel={$v_C/V$},xmin=0,xmax=5,ymin=0,ymax=1.1,grid=major,grid style={gray!20}]
+\addplot[main,very thick,domain=0:5,samples=80]{1-exp(-x)}; \addplot[ideac,thick,dashed,domain=0:5,samples=80]{exp(-x)};
+\addplot[gray,dashed] coordinates{(1,0)(1,0.632)(0,0.632)}; \node[main] at (axis cs:3.4,0.8){charging};\node[ideac] at (axis cs:2.4,0.25){discharging};
+\end{axis}\end{tikzpicture}\end{center}
+\keyf{v_C(t)=V_{\text{final}}+(V_{\text{initial}}-V_{\text{final}})\,e^{-t/\tau},\quad \tau=RC;\qquad i_L(t)=I_{\text{final}}+(I_{\text{initial}}-I_{\text{final}})\,e^{-t/\tau},\quad \tau=\frac{L}{R}}
+\symtab{$\tau$ & time constant (time to finish 63.2\% of the change) & s\\ $e^{-t/\tau}$ & the shrinking factor: 1 at $t=0$, 0.368 at $t=\tau$ & no unit}
+The \textbf{initial rate of change} is (total change)$/\tau$: the curve starts as if it would finish in one $\tau$.
+
+

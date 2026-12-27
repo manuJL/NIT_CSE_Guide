@@ -1,0 +1,20 @@
+\begin{pyq}{L12}{Inverse transform of $\frac{s}{(s^2-1)^2}$}{Mid 2025 Q6(b), 2.5 marks}
+\question{Find the inverse Laplace transform of $\dfrac{s}{(s^2-1)^2}$.}
+
+\what{$f(t)$.}
+
+\method{Notice $\dfrac{\dd}{\dd s}\dfrac1{s^2-1}=-\dfrac{2s}{(s^2-1)^2}$, then use $\Lap\{tf(t)\}=-F'(s)$.}
+
+\step{$\Lap\{\sinh t\}=\dfrac1{s^2-1}$.}
+
+\step{$\Lap\{t\sinh t\}=-\dfrac{\dd}{\dd s}\dfrac{1}{s^2-1}=\dfrac{2s}{(s^2-1)^2}$. \mk{1.5 marks}}
+
+\step{Divide by $2$. \mk{1 mark}}
+
+\ans{$\Linv\Big\{\dfrac{s}{(s^2-1)^2}\Big\}=\dfrac{t\sinh t}{2}$.}
+\verify{partial fractions give $\frac14\big(\frac1{(s-1)^2}-\frac1{(s+1)^2}\big)\to\frac t4(e^t-e^{-t})=\frac{t\sinh t}2$. Same answer.}
+\traps{
+Answering $t\sin t$ & $s^2-1$ (minus) belongs to $\sinh$; $s^2+1$ belongs to $\sin$.\\
+}
+\tip{a squared denominator with $s$ on top is the signature of ``multiplication by $t$''.}
+\end{pyq}

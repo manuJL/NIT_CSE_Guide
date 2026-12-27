@@ -1,0 +1,214 @@
+% ===================== CONCEPT: Engineering materials =====================
+\section{Engineering materials}\label{sec:materials}
+\idea{Every part is a compromise: strong but light, hard but not brittle, cheap but not rusting. Materials science gives a small family tree (metals, ceramics, polymers, composites) and a list of properties, so that you can choose the right one for a job and say \emph{why}.}
+\life{Look at a kitchen: a steel pressure cooker or aluminium pan (metal, conducts heat), a plastic handle (polymer, does not conduct), a china plate (ceramic, hard but breaks when dropped), a plywood shelf (composite, strong for its weight).}
+
+\subsection{The family tree}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily,n/.style={draw,rounded corners,align=center,fill=mainc!6,inner sep=3pt}]
+\node[n] (r) at (0,0) {\textbf{Engineering materials}};
+\node[n,fill=red!8] (m) at (-5,-1.1) {\textbf{Metals and alloys}}; \node[n,fill=orange!10] (c) at (0.2,-1.1) {\textbf{Ceramics}}; \node[n,fill=green!8] (p) at (3.3,-1.1) {\textbf{Polymers}}; \node[n,fill=blue!8] (k) at (6.6,-1.1) {\textbf{Composites}};
+\node[n] (f) at (-6.6,-2.5) {Ferrous (contain iron)\\wrought iron, steel,\\cast iron}; \node[n] (nf) at (-3.1,-2.5) {Non-ferrous\\Al, Cu, Zn, Ti, Mg,\\brass, bronze};
+\node[n] (c1) at (0.2,-2.5) {glass, brick, alumina,\\silicon carbide,\\diamond (sometimes)}; \node[n] (p1) at (3.4,-2.5) {thermoplastics,\\thermosets,\\elastomers (rubber)}; \node[n] (k1) at (6.7,-2.5) {glass fibre (GFRP),\\carbon fibre (CFRP),\\concrete, plywood};
+\foreach \a/\b in {r/m,r/c,r/p,r/k,m/f,m/nf,c/c1,p/p1,k/k1}{\draw[-{Latex[length=1.5mm]}] (\a) -- (\b);}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Property & Metals & Ceramics & Polymers & Composites\\
+\midrule
+Bonding & metallic & ionic / covalent & covalent chains, weak bonds between chains & two or more materials together\\
+Density (kg/m$^3$) & high: steel 7850, Al 2700 & medium: 2500--4000 & low: 900--1500 & low: about 1500--2000\\
+Stiffness $E$ (GPa) & high: steel 200, Al 70 & very high: alumina about 380 & low: 0.1--4 & high along the fibres: 40--150\\
+Strength & high & very high in compression, weak in tension & low & very high for its weight\\
+Ductility & good & none, brittle & usually good & low\\
+Heat and electricity & good conductors & insulators & insulators & depends\\
+Highest working temperature & medium to high & very high & low (below about 200\,$^\circ$C) & limited by the matrix\\
+Corrosion & many rust & excellent resistance & excellent resistance & good\\
+\bottomrule
+\end{tabularx}
+\end{center}
+(Values are typical, for comparison only.)
+
+\subsection{Mechanical properties: one line and one example each}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Property & Meaning & Example\\
+\midrule
+Strength & resistance to breaking or yielding under load (tensile, compressive, shear) & steel rope of a crane\\
+Stiffness & resistance to elastic deformation; measured by $E$ & machine-tool bed\\
+Elasticity & returns to its shape when unloaded & spring\\
+Plasticity & keeps the new shape without breaking & clay, hot steel in forging\\
+Ductility & can be drawn into wire (large plastic strain in tension) & copper wire\\
+Malleability & can be beaten or rolled into sheets (compression) & gold leaf, aluminium foil\\
+Brittleness & breaks with almost no plastic deformation & glass, cast iron\\
+Hardness & resists scratching, wear and indentation; Brinell, Rockwell, Vickers, Mohs tests & diamond\\
+Toughness & energy absorbed up to fracture; area under the whole curve; Izod, Charpy tests & car bumper, railway coupling\\
+Resilience & energy absorbed elastically and given back; area under the elastic part & springs\\
+Fatigue & failure under repeated load below the static strength & bicycle axle, aeroplane wing\\
+Creep & slow permanent stretching under constant load at high temperature & turbine blade\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The properties that are read from the stress--strain curve are taught with the curve in Section~\ref{sec:stress}.
+
+\subsection{Fatigue and the S--N curve}
+Bend a paper clip once: nothing happens. Bend it back and forth twenty times: it breaks. A repeated (cyclic) load makes a tiny crack that grows a little in each cycle until the part breaks suddenly.
+\begin{center}
+\begin{minipage}{0.56\linewidth}\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\draw[->] (0,0) -- (6.6,0) node[below left] {number of cycles to failure $N$ (log scale)}; \draw[->] (0,0) -- (0,4) node[above] {stress amplitude $S$};
+\foreach \x/\t in {1/10^4,2.2/10^5,3.4/10^6,4.6/10^7,5.8/10^8}{\draw (\x,0.05) -- (\x,-0.05); \node[above] at (\x,0) {$\t$};}
+\draw[very thick,blue!60!black] (0.6,3.5) -- (3.4,2.1) -- (6.2,2.1); \draw[very thick,red!70!black] (0.6,2.5) .. controls (2.6,1.6) and (4.4,1.1) .. (6.2,0.8);
+\node[blue!60!black,above] at (4.9,2.1) {steel: endurance limit $S_e$}; \node[red!70!black] at (4.6,1.6) {aluminium: no limit};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.42\linewidth}\small
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\draw[->] (0,0) -- (4.6,0) node[below] {time}; \draw[->] (0,-1) -- (0,1.3) node[above] {stress};
+\draw[thick,mainc] plot[domain=0:4.2,samples=80] (\x,{0.9*sin(\x*300)}); \draw[dashed] (0,0.9) -- (4.2,0.9) node[right] {$\sigma_{max}$}; \draw[dashed] (0,-0.9) -- (4.2,-0.9) node[right] {$\sigma_{min}$};
+\end{tikzpicture}
+
+\textbf{Types of cyclic load:} fully reversed ($+$ to $-$, as in a rotating axle), repeated (0 to maximum), fluctuating (between two unequal values).
+\end{minipage}
+\end{center}
+\textbf{How the curve is made:} many polished samples are loaded at different stress amplitudes $S$ and the cycles to failure $N$ are counted. \textbf{Endurance limit:} the stress below which steel survives practically any number of cycles (usually taken as $10^6$--$10^7$). For steel it is about half of the tensile strength. Aluminium has no such limit, so its fatigue strength is quoted at a fixed life, for example $5\times10^8$ cycles. \textbf{To improve fatigue life:} polished surface, rounded corners, no sharp notches, shot peening.
+
+\subsection{Ferrous metals}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Material & Carbon (\%) & Properties & Uses\\
+\midrule
+Wrought iron & below about 0.08 & soft, ductile, resists rust well & chains, gates, crane hooks (older)\\
+Low-carbon (mild) steel & 0.05--0.3 & ductile, tough, easy to weld & car bodies, nuts and bolts, beams, sheets\\
+Medium-carbon steel & 0.3--0.6 & stronger, can be hardened & shafts, gears, axles, rails\\
+High-carbon steel & 0.6--1.5 & hard, wear resistant, less ductile & springs, chisels, drills, files\\
+Grey cast iron & 2--4 (graphite flakes) & brittle, cheap, casts well, damps vibration & engine blocks, machine beds, pipes\\
+White cast iron & 2--4 (as iron carbide) & very hard and brittle & wear plates, start for malleable iron\\
+Ductile (nodular) iron & 3--4 (graphite balls) & strong and fairly ductile & crankshafts, gears\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Number to remember:} iron with less than about 2\% carbon is steel; above it is cast iron. More carbon means harder and stronger but less ductile.
+
+\textbf{Alloy steels} contain other elements added on purpose.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Element & What it does & Example\\
+\midrule
+Chromium (Cr) & corrosion resistance, hardness & stainless steel: at least 10.5\% Cr; ``18/8'' has 18\% Cr, 8\% Ni\\
+Nickel (Ni) & toughness, corrosion resistance & low-temperature tanks, stainless steel\\
+Manganese (Mn) & strength, removes the harm of sulphur, wear resistance & railway crossings, crusher jaws\\
+Tungsten (W), molybdenum (Mo) & keep hardness when red-hot & high-speed steel ``18-4-1'': 18\% W, 4\% Cr, 1\% V\\
+Vanadium (V) & fine grains, fatigue strength & springs, tools\\
+Silicon (Si) & elasticity, magnetic properties & springs, transformer sheets\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Non-ferrous metals and alloys}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Material & Properties & Uses\\
+\midrule
+Aluminium & light (2700 kg/m$^3$), conducts well, protective oxide layer & aircraft, window frames, foil, power lines\\
+Copper & excellent conductor of heat and electricity, ductile & wires, motor windings, radiators\\
+Brass (Cu + Zn) & easy to machine, resists corrosion, golden & taps, valves, musical instruments\\
+Bronze (Cu + Sn) & harder than brass, low friction, resists sea water & bearings, ship propellers, statues\\
+Duralumin (Al + 4\% Cu + Mg, Mn) & strong as mild steel at a third of the weight, after age-hardening & aircraft parts\\
+Titanium & strong, light, resists corrosion, costly & jet engines, body implants\\
+Zinc & low melting point, protects iron & galvanising, die casting\\
+Lead, tin & soft, low melting point & batteries (lead), coatings, solder\\
+\bottomrule
+\end{tabularx}
+\end{center}
+An \textbf{alloy} is a mixture of a metal with one or more other elements, made by melting together. It is usually stronger and harder than the pure metal, because atoms of a different size make it difficult for layers of atoms to slide.
+
+\subsection{Ceramics, polymers and composites}
+\textbf{Ceramics} are compounds of metals and non-metals (oxides, carbides, nitrides), made by heating powder. They are hard, resist heat and chemicals, do not conduct, but are brittle. \emph{Uses:} cutting-tool tips and grinding wheels (alumina, silicon carbide), furnace bricks, spark-plug insulators, tiles, glass.
+
+\textbf{Polymers} are very long chain molecules made of a repeated small unit (the monomer).
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Type & Behaviour & Structure & Examples and uses\\
+\midrule
+Thermoplastic & softens on heating again and again; can be recycled & separate chains & polythene bags, PVC pipes, nylon gears, ABS (3D printing)\\
+Thermoset & sets permanently; does not melt again, it chars & chains cross-linked in a network & Bakelite switches, epoxy, melamine plates\\
+Elastomer & stretches several times and returns & chains lightly cross-linked & rubber tyres, seals, O-rings\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Composites} join two or more different materials that stay separate inside. The \textbf{reinforcement} (fibres or particles) carries the load; the \textbf{matrix} holds it together, passes load to it and protects it.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\begin{scope}\draw[thick,fill=yellow!15] (0,0) rectangle (3,1.3); \foreach \y in {0.2,0.45,0.7,0.95,1.15}{\draw[line width=1.6pt,blue!50!black] (0.05,\y) -- (2.95,\y);} \node[below] at (1.5,0) {fibre composite (GFRP, CFRP)};\end{scope}
+\begin{scope}[xshift=4.8cm]\draw[thick,fill=yellow!15] (0,0) rectangle (3,1.3); \foreach \x/\y in {0.3/0.3,0.8/0.9,1.3/0.4,1.8/1.0,2.3/0.5,2.7/0.95,0.5/0.65,1.6/0.7,2.6/0.25,1.05/0.2}{\fill[blue!50!black] (\x,\y) circle (0.1);} \node[below] at (1.5,0) {particle composite (concrete, WC--Co)};\end{scope}
+\begin{scope}[xshift=9.6cm]\foreach \y/\c in {0/orange!25,0.33/yellow!25,0.66/orange!25,0.99/yellow!25}{\draw[thick,fill=\c] (0,\y) rectangle (3,\y+0.33);} \node[below] at (1.5,0) {layered composite (plywood)};\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & Alloy & Composite\\
+\midrule
+What is mixed & a metal with other elements & any two or more materials, not only metals\\
+Inside & mixed at the level of atoms; looks uniform & parts stay separate and can be seen\\
+Properties & nearly equal in all directions & strongest along the fibres\\
+Made by & melting together & placing fibres or particles in a matrix\\
+Strength for weight & medium & very high\\
+Example & brass, steel & glass-fibre plastic, reinforced concrete\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Choosing a material for the environment}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Environment & What goes wrong & Good choice and why\\
+\midrule
+Damp air, rain & iron rusts & galvanised or painted steel, aluminium, stainless steel\\
+Sea water & salt speeds up corrosion & bronze, cupro-nickel, titanium, stainless steel 316 (contains Mo)\\
+Acids and chemicals & metal is eaten away & glass, ceramics, PTFE (Teflon), PVC, high-Cr/Ni stainless steel\\
+High temperature & softening, creep, scaling & nickel superalloys (turbine blades), ceramics, refractory bricks\\
+Very low temperature & ordinary steel becomes brittle & aluminium, copper, austenitic stainless steel, 9\% Ni steel\\
+Rubbing and wear & surface is worn away & high-carbon or hardened steel, white cast iron, tungsten carbide\\
+Repeated load & fatigue cracks & forged alloy steel with polished surface\\
+Low weight needed & heavy parts waste fuel & aluminium and titanium alloys, carbon-fibre composite\\
+Electrical insulation & current leaks & porcelain, polymers\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Selection steps:} list what the part must do (load, temperature, surroundings) $\to$ list the needed properties $\to$ remove materials that fail $\to$ compare cost, availability and ease of manufacture.
+
+\begin{traps}
+``Diamond is a metal because it is hard'' & Diamond is pure carbon (covalent). It is grouped with ceramics or as a separate non-metal.\\
+Hardness = strength = toughness & Glass is hard but not tough. Hardness is about the surface, toughness is about energy.\\
+Writing ductility for malleability & Ductile: wire (tension). Malleable: sheet (compression).\\
+Calling concrete an alloy & It is a composite: stones and sand in a cement matrix.\\
+\end{traps}
+\begin{fullmarks}{(3 marks) Compare ferrous, non-ferrous, ceramic, diamond, polymer, composite \hfill End Dec 2025 Q3}
+Use a table with columns: main bond, key property, example and use. \mk{0.5 per row}
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Material & Bond & Key properties & Example and use\\
+\midrule
+Ferrous & metallic & strong, tough, cheap, magnetic, rusts & mild steel beams\\
+Non-ferrous & metallic & lighter or better conductor, resists rust & copper wire, aluminium body\\
+Ceramic & ionic/covalent & hard, heat resistant, brittle, insulator & alumina tool tips\\
+Diamond & covalent (carbon) & hardest natural material, conducts heat very well, electrical insulator & cutting and grinding tools\\
+Polymer & covalent chains & light, cheap, insulator, low melting & PVC pipe\\
+Composite & matrix + reinforcement & highest strength for its weight, direction dependent & carbon-fibre aircraft part\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{fullmarks}
+\howasked{Fatigue and S--N curve: Mid Oct 2023 (Sec.\ B) Q5(c). Steels and alloying elements: Mid Oct 2023 (Sec.\ B) Q5(e), End Dec 2024 Q3(i). Properties: Mid Oct 2025 (Sec.\ C) Q5, Mid Feb 2024 Q4. Composites against alloys: Mid Oct 2025 (Sec.\ E) Q7. Definitions: End May 2026 Q5. Comparison table: End Dec 2025 Q3.}

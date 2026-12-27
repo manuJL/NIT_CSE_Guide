@@ -1,0 +1,52 @@
+\subsection{Lagrange's linear equation $Pp+Qq=R$}\label{t:lagrange}
+\begin{topic}[End 2024, End 2026; Mid 2020, Mid 2023, End 2023 (old)]{Lagrange's method: from zero}
+\begin{idea}$Pp+Qq=R$ says: if you move in the direction $(P,Q,R)$, you stay on the surface. So the surface is made of curves along which $\frac{\dd x}{P}=\frac{\dd y}{Q}=\frac{\dd z}{R}$. Find two independent ``constants of the motion'' $u=c_1$, $v=c_2$; the general solution is $\phi(u,v)=0$.\end{idea}
+
+\begin{life}Smoke from incense follows the air current. Each smoke line is a characteristic curve; a sheet of smoke lines forms the surface.\end{life}
+
+\textbf{Numbers first.} For $p-q=z^2$ (End 2026) the curves are $x+y=c_1$, $x+\frac1z=c_2$. Along $x+y=3$: at $x=0$ take $z=1$, so $c_2=1$; at $x=0.5$, $z=\frac{1}{1-0.5}=2$. Along each line $z$ grows as $x$ grows.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=6.5cm,height=5cm,xmin=-1,xmax=3,ymin=-2,ymax=4,xlabel=$x$,ylabel=$y$,xtick=\empty,ytick=\empty]
+\foreach \c in {-1,0,1,2,3,4}{\addplot[gray,thin,domain=-1:3]{\c-x};}
+\addplot[methc,very thick,domain=-1:3]{2*x-1};
+\node[methc] at (axis cs:2.3,2.2) {\small $y=2x-1$};
+\end{axis}
+\end{tikzpicture}
+
+{\small P05: characteristics $x+y=c_1$ (grey) cross the data line $y=2x-1$ (orange) once each, so the data fix the solution.}
+\end{center}
+
+\keyf{Pp+Qq=R:\quad\frac{\dd x}{P}=\frac{\dd y}{Q}=\frac{\dd z}{R},\quad u=c_1,\ v=c_2\ \Rightarrow\ \phi(u,v)=0}
+
+\textbf{Multipliers.} If $\ell P+mQ+nR=0$ then $\ell\dd x+m\dd y+n\dd z=0$; if this is exact it integrates to an integral. Typical choices: $(1,1,1)$, $(x,y,z)$, $(\ell,m,n)$ themselves, $(\frac1x,\frac1y,\frac1z)$.
+
+\recognise{
+two of the fractions involve only two variables & integrate that pair directly (P05)\\
+$P$, $Q$, $R$ cyclic (like $mz-ny$, $nx-lz$, $ly-mx$) & multipliers $(x,y,z)$ and $(l,m,n)$ (P03)\\
+$x^2-yz$, $y^2-zx$, $z^2-xy$ & subtract fractions pairwise, or multipliers $(1,1,1)$, $(x,y,z)$ (P01)\\
+``passing through a given curve'' & find $\phi$ from the curve (P05)\\}
+
+\begin{recipe}
+\item Write $P$, $Q$, $R$ and the auxiliary equations.
+\item Find the first integral from an easy pair (or multipliers).
+\item Find a second, independent integral (often using the first).
+\item Write $\phi(u,v)=0$, or fit the given curve.
+\end{recipe}
+
+\begin{remember}two independent integrals, then $\phi(u,v)=0$.\end{remember}
+
+\asked{in 2 of the 3 new-scheme ends (5 marks), plus three old papers.}
+
+\begin{fullmarks}[5 marks]Auxiliary equations (1); first integral with the multipliers stated (1.5); second integral (1.5); general solution (1).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{multipliers $(1,1,1)$ and $(x,y,z)$}
+\question{Solve $(y-z)p+(z-x)q=x-y$.}
+\step{$P+Q+R=0$, so $\dd x+\dd y+\dd z=0$: $x+y+z=c_1$.}
+\step{$xP+yQ+zR=xy-xz+yz-xy+xz-yz=0$, so $x\dd x+y\dd y+z\dd z=0$: $x^2+y^2+z^2=c_2$.}
+\ans{$\phi(x+y+z,\ x^2+y^2+z^2)=0$.}
+\end{example}
+\fi

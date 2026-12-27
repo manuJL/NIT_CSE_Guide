@@ -1,0 +1,13 @@
+\begin{qbox}{Three meshes with two dependent sources}{Mid May 2023 Q6, 5 marks}
+\asked{Find $v_o$, the voltage across the $0.4v_x$ current source.}
+\begin{cir}\draw (0,0) to[vs=193 V] (0,3) to[R,l=$4\,\Omega$] (3,3) to[R,l=$2.5\,\Omega$] (6.5,3) to[R,l=$2\,\Omega$,v=$v_x$] (10,3); \draw (3,0) to[di] (3,3); \node at (2.35,2.35){\small$0.4v_x$}; \draw (6.5,0) to[is=0.5 A] (6.5,3); \draw (10,0) to[dsr=$0.8v_y$] (10,3); \draw (0,0) to[R,l_=$6\,\Omega$] (3,0) to[R,l_=$7.5\,\Omega$,v^=$v_y$] (6.5,0) to[R,l_=$8\,\Omega$] (10,0); \node at (3.45,2.65){\small$+$}; \node at (3.65,1.5){$v_o$}; \node at (3.45,0.35){\small$-$}; \node[main] at (1.5,1.5){$i_a$}; \node[main] at (4.8,1.5){$i_b$}; \node[main] at (8.4,1.5){$i_c$};\end{cir}
+\step{Source equations: $i_b-i_a=0.4v_x$ and $i_c-i_b=0.5$.\mk{1}}
+\step{Controls: $v_x=2i_c$. The current in the 7.5\ohm\ flows right to left, so $v_y=-7.5i_b$.\mk{1}}
+\step{KVL round the outer loop (both current sources avoided):
+\begin{align*}193&=4i_a+2.5i_b+2i_c+0.8v_y+8i_c+7.5i_b+6i_a\\193&=10i_a+10i_b+10i_c-6i_b .\end{align*}\mkd{1.5}}
+\step{Use $i_c=i_b+0.5$ and $i_a=i_b-0.8i_c=0.2i_b-0.4$:
+\begin{align*}193&=2i_b-4+4i_b+10i_b+5\\16i_b&=192\\i_b&=12\text{ A} .\end{align*}\mkd{1}}
+\step{$i_a=2$ A, $i_c=12.5$ A. In mesh $a$: $v_o=193-(4+6)\times2=173$ V.\mk{0.5}}
+\ans{$v_o=173$ V.}
+\traps{Making one KVL per mesh & two current sources would add two unknown voltages; use the outer loop only}
+\end{qbox}

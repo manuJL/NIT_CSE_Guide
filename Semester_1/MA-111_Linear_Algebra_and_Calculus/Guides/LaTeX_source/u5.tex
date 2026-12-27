@@ -1,0 +1,234 @@
+\clearpage
+\section{Unit 5: Vector calculus, differential part}
+\subsection{Point functions and derivatives of vectors}
+\idea{A scalar field gives a number at every point (temperature). A vector field gives an arrow at every point (wind).}
+A moving point has the position $\V r(t)=x(t)\ii+y(t)\jj+z(t)\kk$. Differentiate each component: $\V r'(t)=x'\ii+y'\jj+z'\kk$. The arrow $\V r'$ is \textbf{tangent} to the path.
+
+\textbf{Rules.} For vectors $\V a(t)$, $\V b(t)$ and a scalar $\phi(t)$:
+\[(\phi\V a)'=\phi'\V a+\phi\V a',\qquad(\V a\cdot\V b)'=\V a'\cdot\V b+\V a\cdot\V b',\qquad(\V a\times\V b)'=\V a'\times\V b+\V a\times\V b'\]
+In the cross product the order of the factors must stay the same.
+
+\subsection{Curves in space: tangent, normal, binormal}
+\idea{Sit in a car on a mountain road. One arrow points forward ($\V T$), one points to the inside of the bend ($\V N$), one stands at right angles to both ($\V B$). The three arrows travel with you.}
+\begin{center}
+\begin{tikzpicture}[x={(-0.75cm,-0.45cm)},y={(1cm,-0.12cm)},z={(0cm,1cm)},scale=1.05]
+\draw[thick,gray] plot[domain=-0.6:4.3,samples=60,variable=\t]({1.4*cos(\t r)},{1.4*sin(\t r)*1.5+\t*0.4},{0.45*\t});
+\coordinate(P)at(0,2.73,0.707);
+\fill[cbblue!12](P)--++(-1.6,0,0)--++(0,0,1.7)--++(1.6,0,0)--cycle;
+\draw[->,very thick,cbblue](P)--++(-1.9,0.4,0.62)node[left]{$\V T$};
+\end{tikzpicture}\qquad
+\begin{tikzpicture}[scale=1.0]
+\coordinate(O)at(0,0);
+\fill[ideaorange!18](0,0)--(2.4,0)--(3.2,1.2)--(0.8,1.2)--cycle;\fill[ansgreen!14](0,0)--(0.8,1.2)--(0.8,3.4)--(0,2.2)--cycle;\fill[cbblue!12](0,0)--(2.4,0)--(2.4,2.2)--(0,2.2)--cycle;
+\draw[->,very thick,trapred](O)--(2.4,0)node[right]{$\V T$};\draw[->,very thick,ansgreen](O)--(0.8,1.2)node[above right]{$\V N$};\draw[->,very thick,cbblue](O)--(0,2.2)node[above]{$\V B$};
+\node[font=\scriptsize,align=center] at (4.6,0.6){osculating plane\\($\V T$ and $\V N$)};\node[font=\scriptsize,align=center] at (3.7,2.0){rectifying plane\\($\V T$ and $\V B$)};\node[font=\scriptsize,align=center] at (-1.2,2.9){normal plane\\($\V N$ and $\V B$)};
+\draw[->,gray](3.45,0.6)--(2.4,0.6);\draw[->,gray](2.7,1.8)--(1.9,1.5);\draw[->,gray](-0.3,2.8)--(0.45,2.4);
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}Left: the tangent of a space curve. Right: the three arrows and the three planes they make.}
+\end{center}
+Let $s$ be the length along the curve, $\dfrac{ds}{dt}=|\V r'|$.
+\keyf{\V T=\frac{d\V r}{ds}=\frac{\V r'}{|\V r'|},\qquad\V N=\frac{d\V T/ds}{|d\V T/ds|},\qquad\V B=\V T\times\V N}
+
+\begin{tabularx}{\linewidth}{@{}lllX@{}}\toprule
+\textbf{Plane} & \textbf{Contains} & \textbf{Its normal} & \textbf{Equation at the point $\V r_0$}\\\midrule
+Osculating & $\V T,\V N$ & $\V B$ & $(\V R-\V r_0)\cdot\V B=0$\\
+Normal & $\V N,\V B$ & $\V T$ & $(\V R-\V r_0)\cdot\V T=0$\\
+Rectifying & $\V T,\V B$ & $\V N$ & $(\V R-\V r_0)\cdot\V N=0$\\\bottomrule
+\end{tabularx}
+
+\subsection{Curvature, torsion and Frenet's formulae}
+\idea{Curvature $\kappa$ says how fast the direction turns. Torsion $\tau$ says how fast the curve leaves its plane, like the thread of a screw.}
+\begin{itemize}
+\item $\kappa=\left|\dfrac{d\V T}{ds}\right|$, and the \textbf{radius of curvature} is $\rho=\dfrac1\kappa$. A straight line has $\kappa=0$. A circle of radius $a$ has $\kappa=\frac1a$.
+\item $\tau$ is defined by $\dfrac{d\V B}{ds}=-\tau\V N$. A flat curve has $\tau=0$.
+\end{itemize}
+For practical work, with $t$ as parameter:
+\keyf{\kappa=\frac{|\V r'\times\V r''|}{|\V r'|^3},\qquad\tau=\frac{(\V r'\times\V r'')\cdot\V r'''}{|\V r'\times\V r''|^2}}
+\textbf{Frenet's (or Serret--Frenet) formulae:}
+\keyf{\frac{d\V T}{ds}=\kappa\V N,\qquad\frac{d\V N}{ds}=\tau\V B-\kappa\V T,\qquad\frac{d\V B}{ds}=-\tau\V N}
+
+\begin{wex}{the helix (a screw thread)}
+$\V r=(3\cos t,\ 3\sin t,\ 4t)$. $\V r'=(-3\sin t,\ 3\cos t,\ 4)$, so $|\V r'|=\sqrt{9+16}=5$.
+\step{$\V r''=(-3\cos t,-3\sin t,0)$ and $\V r'''=(3\sin t,-3\cos t,0)$.}
+\step{$\V r'\times\V r''=(12\sin t,\ -12\cos t,\ 9)$, of length $\sqrt{144+81}=15$.}
+\step{$\kappa=\frac{15}{125}=\frac3{25}$. The triple product is $36\sin^2t+36\cos^2t=36$, so $\tau=\frac{36}{225}=\frac4{25}$.}
+\end{wex}
+
+\subsection{Velocity and acceleration}
+Velocity $\V v=\V r'$, speed $v=|\V v|$, acceleration $\V a=\V r''$. The acceleration splits into two parts:
+\keyf{\V a=\underbrace{\frac{dv}{dt}}_{a_T}\V T+\underbrace{\kappa v^2}_{a_N}\V N,\qquad a_T=\frac{\V v\cdot\V a}{v},\quad a_N=\frac{|\V v\times\V a|}v}
+$a_T$ changes the speed. $a_N$ turns the direction; this is what pushes you sideways in a bend.
+
+\textbf{Relative motion:} the velocity of $A$ seen from $B$ is $\V v_{AB}=\V v_A-\V v_B$; in the same way $\V a_{AB}=\V a_A-\V a_B$.
+
+\begin{wex}{tangential and normal parts}
+$\V r=(t^2,\ 2t,\ 0)$ at $t=1$. $\V v=(2,2,0)$, $v=2\sqrt2$, $\V a=(2,0,0)$.
+
+$a_T=\frac4{2\sqrt2}=\sqrt2$.\quad $\V v\times\V a=(0,0,-4)$, so $a_N=\frac4{2\sqrt2}=\sqrt2$.
+
+Check: $a_T^2+a_N^2=2+2=4=|\V a|^2$.
+\end{wex}
+
+\subsection{Gradient and directional derivative}
+\idea{The gradient is an arrow that points straight uphill. Its length is the steepest slope.}
+\keyf{\nabla\phi=\pd\phi x\ii+\pd\phi y\jj+\pd\phi z\kk}
+\begin{itemize}
+\item $\nabla\phi$ stands at right angles to the surface $\phi=c$. So it gives the \textbf{normal} of a surface.
+\item The slope in the direction of the \emph{unit} vector $\hat{\V n}$ is the \textbf{directional derivative}
+\end{itemize}
+\keyf{D_{\hat{\V n}}\phi=\nabla\phi\cdot\hat{\V n}\qquad\text{largest value }|\nabla\phi|\text{, in the direction of }\nabla\phi}
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\foreach \a/\b in {3.2/1.9,2.3/1.35,1.3/0.75}{\draw[cbblue,thick](0,0)ellipse(\a cm and \b cm);}
+\fill(1.626,0.955)circle(2.3pt);\draw[->,very thick,trapred](1.626,0.955)--(0.72,-0.57);
+\node[font=\small,text=trapred] at (0.25,-0.3){$\nabla\phi$};
+\draw[->,very thick,ansgreen](1.626,0.955)--(0.25,0.72)node[left,font=\small]{$\hat{\V n}$};
+\node[font=\small] at (4.5,0.9){level curves};\node[font=\small] at (4.6,-0.4){(top of the hill inside)};
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}$\nabla\phi$ crosses the level curves at right angles. The slope along $\hat{\V n}$ is smaller.}
+\end{center}
+\textbf{Angle between two surfaces} at a common point = angle between their gradients.
+
+\begin{wex}{four lines are enough}
+$\phi=x^2y$ at $(1,2)$ in the direction of $3\ii+4\jj$.
+\step{$\nabla\phi=(2xy,\ x^2)=(4,1)$ at the point.}
+\step{Unit vector: $\frac15(3,4)$.}
+\step{$D=\frac{4\cdot3+1\cdot4}5=\frac{16}5$.}
+\end{wex}
+
+\subsection{Divergence and curl}
+\idea{Divergence: does more flow out of a tiny box than into it? Curl: would a tiny paddle wheel turn?}
+\life{Air streaming out of a punctured tyre has positive divergence at the hole. Water in a whirlpool has curl.}
+For $\V F=F_1\ii+F_2\jj+F_3\kk$:
+\keyf{\nabla\cdot\V F=\pd{F_1}x+\pd{F_2}y+\pd{F_3}z,\qquad\nabla\times\V F=\dt{\ii&\jj&\kk\\\partial_x&\partial_y&\partial_z\\F_1&F_2&F_3}}
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{scope}\foreach \a in {0,45,...,315}{\draw[->,thick,cbblue](\a:0.35)--(\a:1.25);}\fill(0,0)circle(2pt);\node[font=\small] at(0,-1.8){$\nabla\cdot\V F>0$: a source};\end{scope}
+\begin{scope}[xshift=6cm]\foreach \a in {0,45,...,315}{\draw[->,thick,trapred](\a:1)arc(\a:\a+34:1);}\draw(0.18,0.18)--(-0.18,-0.18)(0.18,-0.18)--(-0.18,0.18);\node[font=\small] at(0,-1.8){$\nabla\times\V F\ne0$: rotation};\end{scope}
+\end{tikzpicture}
+\end{center}
+\textbf{Names:} $\nabla\cdot\V F=0$ everywhere: \textbf{solenoidal}. $\nabla\times\V F=\V0$ everywhere: \textbf{irrotational}.
+
+\subsection{Del applied twice, and del applied to products}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Twice} & \textbf{Result}\\\midrule
+$\nabla\cdot(\nabla\phi)$ & $\nabla^2\phi=\phi_{xx}+\phi_{yy}+\phi_{zz}$ (the Laplacian)\\
+$\nabla\times(\nabla\phi)$ & $\V0$ always\\
+$\nabla\cdot(\nabla\times\V F)$ & $0$ always\\
+$\nabla\times(\nabla\times\V F)$ & $\nabla(\nabla\cdot\V F)-\nabla^2\V F$\\\midrule
+\textbf{Products} & \\\midrule
+$\nabla(\phi\psi)$ & $\phi\nabla\psi+\psi\nabla\phi$\\
+$\nabla\cdot(\phi\V F)$ & $\phi\,\nabla\cdot\V F+\nabla\phi\cdot\V F$\\
+$\nabla\times(\phi\V F)$ & $\phi\,\nabla\times\V F+\nabla\phi\times\V F$\\
+$\nabla\cdot(\V F\times\V G)$ & $\V G\cdot(\nabla\times\V F)-\V F\cdot(\nabla\times\V G)$\\\bottomrule
+\end{tabularx}
+
+\textbf{With} $\V R=x\ii+y\jj+z\kk$ \textbf{and} $r=|\V R|$ (learn these four):
+\keyf{\nabla\cdot\V R=3,\qquad\nabla\times\V R=\V0,\qquad\nabla r^n=n r^{n-2}\V R,\qquad\nabla^2r^n=n(n+1)r^{n-2}}
+
+\traps{Using the given direction without making it a unit vector & Divide by its length first. This is the most frequent mistake in this topic.\\
+Taking the gradient of the surface at the wrong point & Two points may be given: one for $\phi$, one for the surface. Read slowly.\\
+$\nabla\cdot\V F$ written as a vector & Divergence is a number. Gradient and curl are vectors.\\
+Curl with the middle sign wrong & The $\jj$ component is $\pd{F_1}z-\pd{F_3}x$.\\}
+
+\howasked{Directional derivatives came in all 7 Hamirpur papers. The direction is given as a vector (Dec 2023), as $\overrightarrow{PQ}$ (Dec 2024), or as the normal to a second surface (Dec 2014, 2019, 2025; Mar 2021; Feb 2023).}
+
+\solved{5}
+\begin{pyq}{Write and prove Frenet's formulae}{NIT Hamirpur, MA-111 end-sem, Dec 2023, Q7}{1+4 marks}
+\question{Write and prove Frenet's formulae.}
+\step{Statement: $\V T'=\kappa\V N$, $\V N'=\tau\V B-\kappa\V T$, $\V B'=-\tau\V N$. The dash means $\frac d{ds}$.}
+\step{\textbf{First.} $\V T\cdot\V T=1$. Differentiate: $2\V T\cdot\V T'=0$. So $\V T'$ is at right angles to $\V T$. $\V N$ is defined as the unit vector along $\V T'$, and $\kappa=|\V T'|$. Hence $\V T'=\kappa\V N$.}
+\step{\textbf{Third.} $\V B\cdot\V B=1$ gives $\V B\cdot\V B'=0$, so $\V B'$ has no part along $\V B$.}
+\step{$\V B\cdot\V T=0$. Differentiate: $\V B'\cdot\V T+\V B\cdot\V T'=0$. But $\V B\cdot\V T'=\kappa\,\V B\cdot\V N=0$. So $\V B'\cdot\V T=0$: no part along $\V T$.}
+\step{So $\V B'$ is parallel to $\V N$. We write $\V B'=-\tau\V N$; this defines the torsion $\tau$.}
+\step{\textbf{Second.} $\V N=\V B\times\V T$. Differentiate:}
+\[\V N'=\V B'\times\V T+\V B\times\V T'=-\tau\,\V N\times\V T+\kappa\,\V B\times\V N .\]
+\step{Since $\V N\times\V T=-\V B$ and $\V B\times\V N=-\V T$:}
+\answer{$\V N'=\tau\V B-\kappa\V T$. All three formulae are proved.}
+\end{pyq}
+
+\begin{pyq}{A curve with equal curvature and torsion}{NIT Hamirpur, MA-111 end-sem, Dec 2024, Q7}{end-sem}
+\question{Define curvature and torsion. Show that they are equal for $\V r=a(3t-t^3)\ii+3at^2\jj+a(3t+t^3)\kk$.}
+\step{Definitions: $\kappa=|d\V T/ds|$, the rate at which the tangent turns. $\tau$ with $d\V B/ds=-\tau\V N$, the rate at which the osculating plane turns.}
+\step{$\V r'=3a(1-t^2,\ 2t,\ 1+t^2)$, $\V r''=6a(-t,\ 1,\ t)$, $\V r'''=6a(-1,\ 0,\ 1)$.}
+\step{$|\V r'|=3a\sqrt{(1-t^2)^2+4t^2+(1+t^2)^2}=3a\sqrt{2(1+t^2)^2}=3\sqrt2\,a(1+t^2)$.}
+\step{$\V r'\times\V r''=18a^2(t^2-1,\ -2t,\ 1+t^2)$, of length $18\sqrt2\,a^2(1+t^2)$.}
+\step{$(\V r'\times\V r'')\cdot\V r'''=108a^3(1-t^2+1+t^2)=216a^3$.}
+\[\kappa=\frac{18\sqrt2\,a^2(1+t^2)}{54\sqrt2\,a^3(1+t^2)^3}=\frac1{3a(1+t^2)^2},\qquad\tau=\frac{216a^3}{648a^4(1+t^2)^2}=\frac1{3a(1+t^2)^2}\]
+\answer{$\kappa=\tau=\dfrac1{3a(1+t^2)^2}$ (for $a>0$).}
+\end{pyq}
+
+\begin{pyq}{A vector of constant length}{NIT Hamirpur, CSS-111 end-sem, Dec 2014, Q5(d)}{one of 4 parts, 12 marks}
+\question{If $\V F(t)$ has constant magnitude, show that $\V F\cdot\dfrac{d\V F}{dt}=0$.}
+\step{$\V F\cdot\V F=|\V F|^2=c^2$, a constant.}
+\step{Differentiate: $\V F'\cdot\V F+\V F\cdot\V F'=2\,\V F\cdot\V F'=0$.}
+\answer{$\V F\cdot\V F'=0$. So the derivative is zero or at right angles to $\V F$. (Example: circular motion.)}
+\end{pyq}
+
+\begin{pyq}{Planes, and a direction $\overrightarrow{PQ}$}{NIT Hamirpur, MA-111 end-sem, Dec 2024, Q8}{end-sem}
+\question{Define the rectifying plane and the normal plane. Find the directional derivative of $f=x^2-y^2+2z^2$ at $P(1,2,3)$ in the direction of $PQ$ with $Q(5,0,4)$.}
+\step{The rectifying plane at a point of a curve contains $\V T$ and $\V B$; its normal is $\V N$. The normal plane contains $\V N$ and $\V B$; its normal is $\V T$.}
+\step{$\nabla f=(2x,-2y,4z)=(2,-4,12)$ at $P$.}
+\step{$\overrightarrow{PQ}=(4,-2,1)$, of length $\sqrt{16+4+1}=\sqrt{21}$.}
+\step{$D=\dfrac{2\cdot4+(-4)(-2)+12\cdot1}{\sqrt{21}}=\dfrac{28}{\sqrt{21}}$.}
+\answer{$\dfrac{28}{\sqrt{21}}=\dfrac{4\sqrt{21}}3\approx6.11$.}
+\end{pyq}
+
+\begin{pyq}{Direction normal to another surface}{NIT Hamirpur, MA-111 end-sem, Dec 2025, Q8; also Dec 2014, Q5(a)}{end-sem}\label{q:dd14}
+\question{Find the directional derivative of $\phi=xy^2+yz^3$ at $(2,-1,1)$ in the direction of the normal to $x\log z-y^2=-4$ at $(-1,2,1)$.}
+\step{$\nabla\phi=(y^2,\ 2xy+z^3,\ 3yz^2)=(1,-3,-3)$ at $(2,-1,1)$.}
+\step{Surface $S=x\log z-y^2$: $\nabla S=(\log z,\ -2y,\ \frac xz)=(0,-4,-1)$ at $(-1,2,1)$. Its length is $\sqrt{17}$.}
+\step{$D=\dfrac{0+12+3}{\sqrt{17}}$.}
+\answer{$D=\dfrac{15}{\sqrt{17}}\approx3.64$. For the opposite normal the sign is minus.}
+\end{pyq}
+
+\begin{pyq}{A given vector, and $\nabla r^n$}{NIT Hamirpur, MA-111 end-sem, Dec 2023, Q8}{2+3 marks}\label{q:dd23}
+\question{(i) Find the directional derivative of $xy^2+yz^3$ at $(2,-1,1)$ in the direction $\ii+2\jj+2\kk$. (ii) Prove $\nabla r^n=nr^{n-2}\V R$.}
+\step{(i) $\nabla f=(1,-3,-3)$ as before. The unit vector is $\frac13(1,2,2)$. So $D=\frac{1-6-6}3$.}
+\step{(ii) $r^2=x^2+y^2+z^2$. Differentiate for $x$: $2r\,\pd rx=2x$, so $\pd rx=\frac xr$.}
+\step{$\pd{}x r^n=nr^{n-1}\cdot\frac xr=nr^{n-2}x$. The same holds for $y$ and $z$.}
+\answer{(i) $-\dfrac{11}3$. (ii) $\nabla r^n=nr^{n-2}(x\ii+y\jj+z\kk)=nr^{n-2}\V R$.}
+\end{pyq}
+
+\begin{pyq}{Normal to a circle}{NIT Hamirpur, MA-111 end-sem, Mar 2021, Q9 and Feb 2023, Q8}{5 marks}\label{q:dd21}
+\question{Find the magnitude of the directional derivative of $f=x^2+3y^2$ in the direction normal to the circle $x^2+y^2=2$ at $P(1,1)$.}
+\step{$\nabla f=(2x,6y)=(2,6)$.}
+\step{The normal to the circle is $\nabla(x^2+y^2)=(2,2)$; the unit vector is $\frac1{\sqrt2}(1,1)$.}
+\answer{$\left|D\right|=\dfrac{2+6}{\sqrt2}=4\sqrt2\approx5.66$.}
+\end{pyq}
+
+\begin{pyq}{The Laplacian of $r^n$}{NIT Hamirpur, MA-111 end-sem, Dec 2019, Q5(a)}{4 marks}
+\question{Show that $\nabla^2(r^n)=n(n+1)r^{n-2}$ and deduce $\nabla^2\left(\frac1r\right)=0$.}
+\step{$\pd{}x r^n=nr^{n-2}x$. Differentiate once more with the product rule:}
+\[\pdd{}x r^n=nr^{n-2}+n(n-2)r^{n-4}x^2 .\]
+\step{Add the same for $y$ and $z$: $\;3nr^{n-2}+n(n-2)r^{n-4}(x^2+y^2+z^2)$.}
+\step{$x^2+y^2+z^2=r^2$, so the sum is $3nr^{n-2}+n(n-2)r^{n-2}=n(n+1)r^{n-2}$.}
+\answer{For $n=-1$ the factor $n+1$ is zero, so $\nabla^2\frac1r=0$ (for $r\ne0$).}
+\end{pyq}
+
+\begin{pyq}{Derivative of $\nabla\cdot(\nabla\phi)$}{NIT Hamirpur, MA-111 end-sem, Dec 2019, Q5(b); also NIT Kurukshetra, May 2024, Q4}{5 marks}\label{q:lap}
+\question{Find the directional derivative of $\nabla\cdot(\nabla\phi)$ at $(1,-2,1)$ in the direction of the normal to $xy^2z=3x+z^2$, where $\phi=2x^3y^2z^4$.}
+\step{$L=\nabla^2\phi=12xy^2z^4+4x^3z^4+24x^3y^2z^2$. This is an ordinary scalar function.}
+\step{Its gradient:}
+\begin{align*}
+L_x&=12y^2z^4+12x^2z^4+72x^2y^2z^2=48+12+288=348\\
+L_y&=24xyz^4+48x^3yz^2=-48-96=-144\\
+L_z&=48xy^2z^3+16x^3z^3+48x^3y^2z=192+16+192=400
+\end{align*}
+\step{Surface $S=xy^2z-3x-z^2$: $\nabla S=(y^2z-3,\ 2xyz,\ xy^2-2z)=(1,-4,2)$, of length $\sqrt{21}$.}
+\step{$D=\dfrac{348+576+800}{\sqrt{21}}$.}
+\answer{$D=\dfrac{1724}{\sqrt{21}}\approx376.2$.}
+\end{pyq}
+
+\begin{pyq}{Two results for the position vector}{NIT Hamirpur, MA-111 end-sem, Dec 2025, Q9}{end-sem}
+\question{For $\V R=x\ii+y\jj+z\kk$ show that (i) $\nabla\cdot\V R=3$ and (ii) $\nabla\times\V R=\V0$.}
+\step{(i) $\nabla\cdot\V R=\pd xx+\pd yy+\pd zz=1+1+1=3$.}
+\step{(ii) Every component of the curl is like $\pd zy-\pd yz=0-0$, because $x,y,z$ do not depend on each other.}
+\answer{$\nabla\cdot\V R=3$ and $\nabla\times\V R=\V0$: the field flows out from the origin and does not rotate.}
+\end{pyq}
+
+\begin{pyq}{Find constants from the steepest direction}{MNIT Jaipur, 22MAT101 end-term, Nov 2023, Q7}{5 marks}
+\question{The maximum value of the directional derivative of $\phi=ax^2y+by^2z+cz^2x$ at $(1,1,1)$ is in the direction parallel to $\frac{x-1}2=\frac{y-3}{-2}=\frac z1$ and has magnitude 15. Find $a,b,c$.}
+\step{The maximum is along $\nabla\phi$, and its size is $|\nabla\phi|$. At $(1,1,1)$: $\nabla\phi=(2a+c,\ a+2b,\ b+2c)$.}
+\step{The line has the direction $(2,-2,1)$ of length 3. So $\nabla\phi=\pm5(2,-2,1)=\pm(10,-10,5)$.}
+\step{Solve $2a+c=10$, $a+2b=-10$, $b+2c=5$.}
+\answer{$a=\dfrac{20}9,\ b=-\dfrac{55}9,\ c=\dfrac{50}9$, or all three signs reversed.}
+\end{pyq}

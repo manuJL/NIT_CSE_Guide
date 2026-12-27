@@ -1,0 +1,12 @@
+\begin{qbox}{Nodal analysis with a current-controlled source}{Mid 2023 Q1, 5 marks}
+\asked{Find $V_1$ and $V_o$.}
+\begin{cir}\draw (0,0) to[vs=40 V] (0,2.5) to[R,l=$20\,\Omega$] (3,2.5) to[R,l=$10\,\Omega$] (6,2.5)--(8.5,2.5) to[R,l=$10\,\Omega$] (8.5,0)--(0,0); \draw (3,2.5) to[R,l=$20\,\Omega$,i>_=$I_x$] (3,0); \draw (6,0) to[di=$4I_x$] (6,2.5); \gnd{4.5,0} \nd{3,2.5}{above}{$V_1$} \nd{6,2.5}{above}{$V_o$}\end{cir}
+\step{Control: $I_x=\dfrac{V_1}{20}$, so $4I_x=\dfrac{V_1}{5}$.\mk{0.5}}
+\step{Node 1:
+\begin{align*}\frac{V_1-40}{20}+\frac{V_1}{20}+\frac{V_1-V_o}{10}&=0\\4V_1-2V_o&=40 .\end{align*}\mkd{1.5}}
+\step{Output node:
+\begin{align*}\frac{V_o-V_1}{10}+\frac{V_o}{10}&=\frac{V_1}{5}\\2V_o&=3V_1 .\end{align*}\mkd{1.5}}
+\step{Put $2V_o=3V_1$ in the first: $V_1=40$ V. Then $V_o=60$ V.\mk{1.5}}
+\ans{$V_1=40$ V, $V_o=60$ V.}
+\traps{Leaving $I_x$ as a third unknown & write it as $V_1/20$ at once}
+\end{qbox}

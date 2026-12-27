@@ -1,0 +1,457 @@
+% ======================================================================
+% Figure library for MB-101 (TikZ / pgfplots). Every figure is a macro.
+% ======================================================================
+\tikzset{
+  bx/.style={draw=teal,fill=tealL,rounded corners=2pt,align=center,font=\small,inner sep=4pt},
+  bxn/.style={draw=navy,fill=navyL,rounded corners=2pt,align=center,font=\small,inner sep=4pt},
+  bxo/.style={draw=c2,fill=orange!8,rounded corners=2pt,align=center,font=\small,inner sep=4pt},
+  bxg/.style={draw=c3,fill=green!7,rounded corners=2pt,align=center,font=\small,inner sep=4pt},
+  bxr/.style={draw=c4,fill=red!5,rounded corners=2pt,align=center,font=\small,inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]},thick,draw=gray!70!black},
+  lab/.style={font=\footnotesize\itshape,text=gray!30!black,align=center},
+}
+
+% ---------- 1. Evolution of entrepreneurship (timeline) ----------
+\newcommand{\evo}[4]{\fill[teal] (#1,0) circle (3pt);
+ \ifnum#4=1 \node[bxn,text width=2.15cm,font=\scriptsize,anchor=south] at (#1,0.35) {\textbf{#2}\\[1pt]#3};
+ \else \node[bx,text width=2.15cm,font=\scriptsize,anchor=north] at (#1,-0.35) {\textbf{#2}\\[1pt]#3};\fi}
+\newcommand{\figEvolution}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[-{Stealth[length=3mm]},line width=1.6pt,teal] (0,0) -- (16.6,0);
+\evo{1.1}{Earliest period}{Merchant--adventurer trades; the capitalist takes the gains}{1}
+\evo{3.5}{Middle Ages}{Cleric: manages great building projects}{0}
+\evo{5.9}{17th century}{Risk becomes part of the idea}{1}
+\evo{8.3}{18th century}{Capital provider separated from capital user}{0}
+\evo{10.7}{19th--early 20th c.}{Organises and manages for personal gain}{1}
+\evo{13.1}{20th century}{Entrepreneur as \textbf{innovator} (Schumpeter)}{0}
+\evo{15.5}{21st century}{Creative destruction, disruptive technology, mindset}{1}
+\end{tikzpicture}}
+
+% ---------- 2. Entrepreneurial process: 4 phases ----------
+\newcommand{\figProcessFour}{%
+\begin{tikzpicture}[node distance=5mm]
+\node[bx,text width=3.1cm] (a) {\textbf{1. Identify and evaluate the opportunity}\\\scriptsize need, value, risk, competition};
+\node[bx,text width=3.1cm,right=of a] (b) {\textbf{2. Develop the business plan}\\\scriptsize market, finance, operations};
+\node[bx,text width=3.1cm,right=of b] (c) {\textbf{3. Determine the resources required}\\\scriptsize money, people, suppliers};
+\node[bx,text width=3.1cm,right=of c] (d) {\textbf{4. Manage the resulting enterprise}\\\scriptsize style, control, growth};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\end{tikzpicture}}
+
+% ---------- 2b. Six-stage cycle (Lall and Sahai, in Notes 1) ----------
+\newcommand{\figProcessSix}{%
+\begin{tikzpicture}
+\foreach \a/\t [count=\i] in {90/Identify an\\opportunity,30/Establish\\a vision,-30/Persuade\\others,-90/Gather\\resources,-150/{Create new venture,\\product or market},150/Change and\\adapt with time}{
+  \node[bx,text width=2.4cm,font=\scriptsize] (n\i) at (\a:2.5) {\textbf{\i.} \t};}
+\foreach \i/\j in {1/2,2/3,3/4,4/5,5/6,6/1}{\draw[arr] (n\i) to[bend left=12] (n\j);}
+\end{tikzpicture}}
+
+% ---------- 3. Traits wheel ----------
+\newcommand{\figTraits}{%
+\begin{tikzpicture}
+\node[circle,draw=teal,fill=teal,text=white,font=\small\bfseries,align=center,minimum size=2.4cm] (c) {Successful\\entrepreneur};
+\foreach \a/\t in {90/Need for\\achievement,38/Calculated\\risk-taking,0/Internal locus\\of control,-38/Vision and\\creativity,-90/Persistence\\(never gives up),-142/Leadership and\\networking,180/Self-confidence\\and independence,142/Flexibility and\\tolerance of ambiguity}{
+  \node[bx,text width=2.3cm,font=\scriptsize] (t) at ({4.0*cos(\a)},{2.6*sin(\a)}) {\t};
+  \draw[thick,teal!60] (c) -- (t);}
+\end{tikzpicture}}
+
+% ---------- 4. Classification tree of entrepreneurs ----------
+\newcommand{\figTypesTree}{%
+\begin{tikzpicture}[level distance=1.45cm,
+  every node/.style={font=\scriptsize,align=center},
+  level 1/.style={sibling distance=2.45cm}]
+\node[bx,font=\small\bfseries] {Types of entrepreneurs}
+  child {node[bxn,text width=2.1cm] {\textbf{Willingness to innovate} (Danhof)\\[1pt]Innovative\\Imitative\\Fabian\\Drone}}
+  child {node[bxn,text width=2.1cm] {\textbf{Type of business}\\[1pt]Business\\Trading\\Industrial\\Corporate\\Agricultural}}
+  child {node[bxn,text width=2.1cm] {\textbf{Use of technology}\\[1pt]Technical\\Non-technical\\Professional}}
+  child {node[bxn,text width=2.1cm] {\textbf{Motivation}\\[1pt]Pure\\Induced\\Motivated\\Spontaneous}}
+  child {node[bxn,text width=2.1cm] {\textbf{Ownership and\\gender/area}\\[1pt]Private, state,\\joint, co-operative\\Women, rural}}
+  child {node[bxn,text width=2.1cm] {\textbf{Your class notes}\\(Carsrud and Br\"annback)\\[1pt]Achievement\\Salesman\\Technology\\Manager}}
+  child {node[bxn,text width=2.1cm] {\textbf{Modern}\\[1pt]Social\\Serial\\Startup (scalable)\\Intrapreneur}};
+\end{tikzpicture}}
+
+% ---------- 5. Functions of an entrepreneur ----------
+\newcommand{\figFunctions}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center}]
+\node[bx,font=\small\bfseries] (r) at (0,0) {Functions of an entrepreneur};
+\node[bxn,text width=3.3cm] (a) at (-6.3,-1.9) {\textbf{1. Entrepreneurial}\\[1pt]Innovation\\Risk-taking\\Organisation building};
+\node[bxo,text width=3.3cm] (b) at (-2.1,-1.9) {\textbf{2. Promotional}\\[1pt]Investigation of ideas\\Detailed investigation\\Assembling requirements\\Financing the proposition};
+\node[bxg,text width=3.3cm] (c) at (2.1,-1.9) {\textbf{3. Managerial}\\[1pt]Planning, organising\\Staffing, directing\\Motivation, supervision\\Co-ordination, controlling};
+\node[bxr,text width=3.3cm] (d) at (6.3,-1.9) {\textbf{4. Commercial}\\[1pt]Production\\Finance\\Marketing\\Personnel\\Accounting};
+\foreach \n in {a,b,c,d}{\draw[arr] (r.south) -- (\n.north);}
+\end{tikzpicture}}
+
+% ---------- 6. Creative process ----------
+\newcommand{\figCreative}{%
+\begin{tikzpicture}[node distance=4mm]
+\node[bx,text width=2.45cm] (a) {\textbf{1. Opportunity or problem recognition}};
+\node[bx,text width=2.45cm,right=of a] (b) {\textbf{2. Immersion}\\\scriptsize collect everything relevant};
+\node[bx,text width=2.45cm,right=of b] (c) {\textbf{3. Incubation}\\\scriptsize the mind works in the background};
+\node[bxo,text width=2.45cm,right=of c] (d) {\textbf{4. Insight}\\\scriptsize the ``Aha!'' or ``Eureka!'' moment};
+\node[bxg,text width=2.45cm,right=of d] (e) {\textbf{5. Verification and application}\\\scriptsize test and use it};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+\end{tikzpicture}}
+
+% ---------- 7. Mind map example ----------
+\newcommand{\figMindMap}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center}]
+\node[circle,fill=teal,text=white,font=\small\bfseries,minimum size=2.1cm,align=center] (c) {Healthy\\snacks for\\hostel students};
+\foreach \a/\t/\col/\s in {90/Customers/c1/{late-night study\\gym-goers\\budget Rs 30--60},
+  18/Products/c2/{roasted makhana\\protein bars\\fruit cups},
+  -54/Channels/c3/{hostel vending\\machine\\delivery app},
+  -126/Pricing/c4/{small packs\\monthly pass},
+  162/Problems/navy/{canteen closes\\at 10 pm\\junk food only}}{
+  \node[draw=\col,thick,rounded corners,fill=white,font=\scriptsize\bfseries] (n) at (\a:2.6) {\t};
+  \draw[line width=2pt,\col] (c) -- (n);
+  \node[text=\col!80!black,font=\tiny,align=center] at (\a:4.15) {\s};
+  \draw[\col,thin] (n) -- (\a:3.55);}
+\end{tikzpicture}}
+
+% ---------- 8. 4 Ps of innovation ----------
+\newcommand{\figFourPsInnovation}{%
+\begin{tikzpicture}[every node/.style={align=center,font=\small}]
+\draw[thick,teal,fill=tealL] (0,0) rectangle (4.4,2.6); \draw[thick,teal,fill=orange!8] (4.4,0) rectangle (8.8,2.6);
+\draw[thick,teal,fill=green!7] (0,-2.6) rectangle (4.4,0); \draw[thick,teal,fill=red!5] (4.4,-2.6) rectangle (8.8,0);
+\node[text width=4cm] at (2.2,1.3) {\textbf{Product innovation}\\\footnotesize changes \emph{what} is offered\\[2pt]\scriptsize Toyota Prius hybrid; Tesla EVs; LED bulbs};
+\node[text width=4cm] at (6.6,1.3) {\textbf{Process innovation}\\\footnotesize changes \emph{how} it is made or delivered\\[2pt]\scriptsize Ford moving assembly line; online banking};
+\node[text width=4cm] at (2.2,-1.3) {\textbf{Position innovation}\\\footnotesize changes the \emph{context} or the customer it is aimed at\\[2pt]\scriptsize Lucozade: sick-room drink $\to$ sports drink};
+\node[text width=4cm] at (6.6,-1.3) {\textbf{Paradigm innovation}\\\footnotesize changes the \emph{business model} or mental model\\[2pt]\scriptsize smartphones;\\Zerodha's flat fee};
+\node[rotate=90,font=\scriptsize\itshape] at (-0.35,0) {Tidd and Bessant: the 4 Ps};
+\end{tikzpicture}}
+
+% ---------- 9. Kotler: structure of flows among five basic markets ----------
+\newcommand{\figMarketFlows}{%
+\begin{tikzpicture}[every node/.style={align=center}]
+\node[bxn,minimum width=2.7cm,minimum height=1cm] (R) at (0,2.6) {\textbf{Resource}\\\textbf{markets}};
+\node[bxn,minimum width=2.7cm,minimum height=1cm] (M) at (-4.8,0) {\textbf{Manufacturer}\\\textbf{markets}};
+\node[bxn,minimum width=2.7cm,minimum height=1cm] (C) at (4.8,0) {\textbf{Consumer}\\\textbf{markets}};
+\node[bxo,minimum width=2.7cm,minimum height=1cm] (G) at (0,0) {\textbf{Government}\\\textbf{markets}};
+\node[bxn,minimum width=2.7cm,minimum height=1cm] (I) at (0,-2.6) {\textbf{Intermediary}\\\textbf{markets}};
+\begin{scope}[font=\scriptsize\sffamily]
+\draw[arr] ([yshift=3pt]M.north) -- node[above,sloped]{money} ([xshift=-6pt]R.west);
+\draw[arr] ([xshift=-6pt,yshift=-6pt]R.west) -- node[below,sloped]{resources} ([xshift=8pt]M.north);
+\draw[arr] ([xshift=6pt]R.east) -- node[above,sloped]{money} ([yshift=3pt]C.north);
+\draw[arr] ([xshift=-8pt]C.north) -- node[below,sloped]{services} ([xshift=6pt,yshift=-6pt]R.east);
+\draw[arr] ([xshift=8pt]M.south) -- node[above,sloped]{goods and services} ([xshift=-6pt,yshift=6pt]I.west);
+\draw[arr] ([xshift=-6pt]I.west) -- node[below,sloped]{money} ([yshift=-3pt]M.south);
+\draw[arr] ([xshift=6pt]I.east) -- node[below,sloped]{goods and services} ([yshift=-3pt]C.south);
+\draw[arr] ([xshift=-8pt]C.south) -- node[above,sloped]{money} ([xshift=6pt,yshift=6pt]I.east);
+\draw[arr] ([yshift=4pt]G.west) -- node[above]{services, money} ([yshift=4pt]M.east);
+\draw[arr] ([yshift=-4pt]M.east) -- node[below]{taxes, goods} ([yshift=-4pt]G.west);
+\draw[arr] ([yshift=4pt]C.west) -- node[above]{taxes} ([yshift=4pt]G.east);
+\draw[arr] ([yshift=-4pt]G.east) -- node[below]{services} ([yshift=-4pt]C.west);
+\draw[arr,{Stealth}-{Stealth}] (G.north) -- node[right,align=left]{taxes in,\\services and\\money out} (R.south);
+\draw[arr,{Stealth}-{Stealth}] (G.south) -- node[right,align=left]{taxes, goods in,\\services and\\money out} (I.north);
+\end{scope}
+\end{tikzpicture}}
+
+% ---------- 10. Simple marketing system: industry and market ----------
+\newcommand{\figSimpleSystem}{%
+\begin{tikzpicture}
+\node[bxn,minimum width=3.2cm,minimum height=1.6cm,font=\small] (S) at (0,0) {\textbf{Industry}\\(a collection\\of sellers)};
+\node[bxo,minimum width=3.2cm,minimum height=1.6cm,font=\small] (B) at (8,0) {\textbf{Market}\\(a collection\\of buyers)};
+\draw[arr] ([yshift=4mm]S.east) -- node[above,font=\scriptsize]{Goods and services} ([yshift=4mm]B.west);
+\draw[arr] ([yshift=-4mm]B.west) -- node[below,font=\scriptsize]{Money} ([yshift=-4mm]S.west-|S.east);
+\draw[arr,dashed] (S.north) .. controls (2,2.2) and (6,2.2) .. node[above,font=\scriptsize]{Communication (advertising, direct mail)} (B.north);
+\draw[arr,dashed] (B.south) .. controls (6,-2.2) and (2,-2.2) .. node[below,font=\scriptsize]{Information (sales data, customer attitudes)} (S.south);
+\end{tikzpicture}}
+
+% ---------- 11. Market structures by competition ----------
+\newcommand{\figMarketSpectrum}{%
+\begin{tikzpicture}[every node/.style={align=center}]
+\shade[left color=green!25,right color=red!25] (0,0) rectangle (15.5,0.5);
+\foreach \x/\t/\s in {1.5/Perfect\\competition/{very many sellers\\identical product\\price taker},
+  4.6/Monopolistic\\competition/{many sellers\\branded, different\\some price control},
+  7.75/Oligopoly/{few big sellers\\depend on each\\other's moves},
+  10.9/Duopoly/{two sellers\\(a special\\oligopoly)},
+  14.0/Monopoly/{one seller\\no close substitute\\price maker}}{
+  \node[bx,text width=2.5cm,font=\scriptsize\bfseries] at (\x,1.3) {\t};
+  \node[font=\scriptsize,text width=2.9cm] at (\x,-0.8) {\s};
+  \fill[teal] (\x,0.25) circle (2.5pt);}
+\draw[arr] (0,-1.75) -- node[below,font=\scriptsize]{number of sellers falls; each seller's control over price rises} (15.5,-1.7);
+\draw[decorate,decoration={brace,amplitude=6pt,mirror},thick] (3.0,-2.45) -- (12.5,-2.45) node[midway,below=7pt,font=\scriptsize]{\textbf{imperfect competition} (where almost every real market lies)};
+\end{tikzpicture}}
+
+% ---------- 12. Dissolution of a partnership firm ----------
+\newcommand{\figDissolution}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center}]
+\node[bx,font=\small\bfseries] (r) at (0,0) {Dissolution of a partnership firm\\\scriptsize(Indian Partnership Act, 1932)};
+\foreach \x/\t/\s [count=\i] in {-7/By agreement/{Sec 40: all\\partners agree},
+  -4.2/Compulsory/{Sec 41: all partners\\(or all but one)\\insolvent; business\\becomes unlawful},
+  -1.4/On contingencies/{Sec 42: fixed term\\ends; venture\\completed; death or\\insolvency of a partner},
+  1.4/By notice/{Sec 43: partnership\\at will; any partner\\gives written notice},
+  4.2/By the court/{Sec 44: unsound mind,\\incapacity, misconduct,\\persistent breach,\\continuous losses,\\just and equitable},
+  7/On account of fraud/{a partner's fraud or\\breach of trust leads\\to dissolution\\(listed in your slides)}}{
+  \node[bxn,text width=2.35cm] (n\i) at (\x,-1.75) {\textbf{\t}};
+  \node[text width=2.45cm,anchor=north] at (\x,-2.35) {\s};
+  \draw[arr] (r.south) -- (n\i.north);}
+\end{tikzpicture}}
+
+% ---------- 13. Selling concept vs marketing concept (Kotler) ----------
+\newcommand{\figSellVsMarket}{%
+\begin{tikzpicture}[node distance=3mm,every node/.style={font=\scriptsize,align=center}]
+\node[font=\small\bfseries] (h1) at (-1.6,0) {Selling\\concept};
+\node[bxr,text width=2.2cm,right=of h1] (a1) {Starting point:\\\textbf{factory}};
+\node[bxr,text width=2.2cm,right=of a1] (b1) {Focus:\\\textbf{existing products}};
+\node[bxr,text width=2.2cm,right=of b1] (c1) {Means:\\\textbf{selling and promotion}};
+\node[bxr,text width=2.2cm,right=of c1] (d1) {Ends: profits through\\\textbf{sales volume}};
+\node[font=\small\bfseries] (h2) at (-1.6,-1.6) {Marketing\\concept};
+\node[bxg,text width=2.2cm,right=of h2] (a2) {Starting point:\\\textbf{market}};
+\node[bxg,text width=2.2cm,right=of a2] (b2) {Focus:\\\textbf{customer needs}};
+\node[bxg,text width=2.2cm,right=of b2] (c2) {Means:\\\textbf{integrated marketing}};
+\node[bxg,text width=2.2cm,right=of c2] (d2) {Ends: profits through\\\textbf{customer satisfaction}};
+\foreach \a/\b in {a1/b1,b1/c1,c1/d1,a2/b2,b2/c2,c2/d2}{\draw[arr] (\a)--(\b);}
+\node[font=\tiny\itshape,anchor=north] at ($(c2.south)+(-1.4,-0.15)$) {inside-out (selling) \quad versus \quad outside-in (marketing)};
+\end{tikzpicture}}
+
+% ---------- 14. Marketing mix 4P / 7P ----------
+\newcommand{\figMarketingMix}{%
+\begin{tikzpicture}[every node/.style={align=center}]
+\node[circle,fill=teal,text=white,minimum size=2.2cm,font=\small\bfseries] (c) {Target\\customer};
+\foreach \a/\t/\s in {135/Product/{quality, design,\\features, brand,\\packaging},45/Price/{list price,\\discounts,\\credit terms},-45/Place/{channels,\\coverage, stock,\\transport},-135/Promotion/{advertising,\\sales promotion,\\personal selling, PR}}{
+  \node[bxn,text width=2.4cm,font=\scriptsize] (n) at (\a:2.9) {\textbf{\t}\\\s};
+  \draw[thick,teal] (c) -- (n);}
+\node[bxo,text width=10.5cm,font=\scriptsize] at (0,-4.5) {\textbf{Three more Ps for services (7 Ps):} \textbf{People} (staff who serve) \quad \textbf{Process} (how the service is delivered) \quad \textbf{Physical evidence} (what the customer can see: the room, the app, the uniform)};
+\end{tikzpicture}}
+
+% ---------- 15. STP process ----------
+\newcommand{\figSTP}{%
+\begin{tikzpicture}[node distance=3mm and 4mm,every node/.style={font=\scriptsize,align=center}]
+\node[bxn,text width=2.6cm,minimum height=1.25cm] (s1) {1. Choose the \textbf{bases} and split the market};
+\node[bxn,text width=2.6cm,minimum height=1.25cm,right=of s1] (s2) {2. Write a \textbf{profile} of each segment};
+\node[bxo,text width=2.6cm,minimum height=1.25cm,right=of s2] (t1) {3. Measure each segment's \textbf{attractiveness}};
+\node[bxo,text width=2.6cm,minimum height=1.25cm,right=of t1] (t2) {4. \textbf{Select} the target segment(s)};
+\node[bxg,text width=2.6cm,minimum height=1.25cm,right=of t2] (p1) {5. Choose a \textbf{position} (POPs and PODs) for each target};
+\node[bxg,text width=2.6cm,minimum height=1.25cm,below=8mm of p1] (p2) {6. Build the \textbf{marketing mix} that delivers it};
+\draw[arr] (s1)--(s2); \draw[arr] (s2)--(t1); \draw[arr] (t1)--(t2); \draw[arr] (t2)--(p1); \draw[arr] (p1)--(p2);
+\node[fit=(s1)(s2),draw=navy,dashed,rounded corners,inner sep=3pt,label={[font=\small\bfseries,text=navy]above:Segmentation}] {};
+\node[fit=(t1)(t2),draw=c2,dashed,rounded corners,inner sep=3pt,label={[font=\small\bfseries,text=c2]above:Targeting}] {};
+\node[fit=(p1),draw=c3,dashed,rounded corners,inner sep=3pt,label={[font=\small\bfseries,text=c3]above:Positioning}] {};
+\end{tikzpicture}}
+
+% ---------- 16. Bases of consumer segmentation ----------
+\newcommand{\figSegBases}{%
+\begin{tikzpicture}[level distance=1.4cm,every node/.style={font=\scriptsize,align=center},level 1/.style={sibling distance=4.2cm}]
+\node[bx,font=\small\bfseries] {Bases for segmenting consumer markets}
+ child {node[bxn,text width=3.6cm] {\textbf{Geographic}\\nation, state, region, city size, climate, urban or rural}}
+ child {node[bxn,text width=3.6cm] {\textbf{Demographic}\\age and life cycle, gender, income, occupation, education, religion, generation, social class}}
+ child {node[bxn,text width=3.6cm] {\textbf{Psychographic}\\lifestyle, personality, values (VALS: innovators \dots\ survivors)}}
+ child {node[bxn,text width=3.6cm] {\textbf{Behavioural}\\occasions, benefits sought, user status, usage rate, loyalty, readiness, attitude}};
+\end{tikzpicture}}
+
+% ---------- 17. Five patterns of target market selection ----------
+\newcommand{\tgtgrid}[2]{% #1 = list of filled cells "c/r", #2 = caption
+\begin{tikzpicture}[scale=0.42]
+\foreach \c/\r in {#1}{\fill[teal!55] (\c-1,3-\r) rectangle (\c,4-\r);}
+\draw[gray] (0,0) grid (3,3);
+\node[font=\tiny] at (0.5,3.4) {M1}; \node[font=\tiny] at (1.5,3.4) {M2}; \node[font=\tiny] at (2.5,3.4) {M3};
+\node[font=\tiny] at (-0.5,2.5) {P1}; \node[font=\tiny] at (-0.5,1.5) {P2}; \node[font=\tiny] at (-0.5,0.5) {P3};
+\node[font=\scriptsize,align=center,text width=2.6cm,anchor=north] at (1.5,-0.2) {#2};
+\end{tikzpicture}}
+\newcommand{\figTargetPatterns}{%
+\begin{center}
+\tgtgrid{2/2}{Single-segment\\concentration}\hfill
+\tgtgrid{1/1,2/3,3/2}{Selective\\specialisation}\hfill
+\tgtgrid{1/2,2/2,3/2}{Product\\specialisation}\hfill
+\tgtgrid{3/1,3/2,3/3}{Market\\specialisation}\hfill
+\tgtgrid{1/1,1/2,1/3,2/1,2/2,2/3,3/1,3/2,3/3}{Full market\\coverage}
+\par\smallskip{\scriptsize P = product, M = market segment. A shaded cell means the firm sells that product to that segment.}
+\end{center}}
+
+% ---------- 18. Perceptual (positioning) map ----------
+\newcommand{\figPerceptual}{%
+\begin{tikzpicture}[scale=0.9]
+\draw[arr] (-4,0) -- (4,0) node[right,font=\scriptsize]{higher price};
+\draw[arr] (0,-3) -- (0,3) node[above,font=\scriptsize]{premium, stylish image};
+\node[font=\scriptsize,left] at (-4,0) {lower price};
+\node[font=\scriptsize,below] at (0,-3) {basic, functional image};
+\foreach \x/\y/\t in {-2.6/-1.9/Brand A,-1.4/-0.6/Brand B,2.4/2.1/Brand C,1.4/0.8/Brand D}{\fill[navy] (\x,\y) circle (3pt) node[right,font=\scriptsize]{\t};}
+\draw[c2,thick,dashed] (-1.6,1.6) circle (0.8) node[font=\scriptsize,align=center]{gap:\\stylish but\\affordable};
+\end{tikzpicture}}
+
+% ---------- 19. BCG matrix ----------
+\newcommand{\figBCG}[1][]{%
+\begin{tikzpicture}[every node/.style={align=center}]
+\fill[orange!10] (0,3) rectangle (4,6); \fill[yellow!12] (4,3) rectangle (8,6);
+\fill[green!10] (0,0) rectangle (4,3); \fill[red!8] (4,0) rectangle (8,3);
+\draw[thick] (0,0) rectangle (8,6); \draw[thick] (4,0)--(4,6); \draw[thick] (0,3)--(8,3);
+\node[text width=3.6cm] at (2,4.5) {\textbf{\large Stars}\\\footnotesize high share, high growth\\earn a lot, need a lot\\\textbf{Build or hold}};
+\node[text width=3.6cm] at (6,4.5) {\textbf{\large Question marks}\\\footnotesize low share, high growth\\need cash, future unclear\\\textbf{Build selectively or divest}};
+\node[text width=3.6cm] at (2,1.5) {\textbf{\large Cash cows}\\\footnotesize high share, low growth\\produce surplus cash\\\textbf{Hold or harvest}};
+\node[text width=3.6cm] at (6,1.5) {\textbf{\large Dogs}\\\footnotesize low share, low growth\\little profit\\\textbf{Harvest or divest}};
+\draw[arr] (-0.5,0) -- (-0.5,6.2); \node[rotate=90,font=\small] at (-1.0,3) {\textbf{Market growth rate} (low $\to$ high)};
+\draw[arr] (8,-0.5) -- (-0.2,-0.5); \node[font=\small] at (4,-1.0) {\textbf{Relative market share} (high on the left $\leftarrow$ low)};
+\node[font=\scriptsize] at (-0.25,3) {10\%}; \node[font=\scriptsize] at (4,-0.25) {1.0};
+#1
+\end{tikzpicture}}
+\newcommand{\bcgflows}{%
+\draw[-{Stealth},line width=1.4pt,ansg] (2.6,2.5) to[bend left=20] node[pos=0.55,right,font=\scriptsize\bfseries,fill=white,inner sep=1pt]{cash} (5.5,3.6);
+\draw[-{Stealth},line width=1.4pt,ansg] (1.6,2.6) -- node[left,font=\scriptsize\bfseries,fill=white,inner sep=1pt]{cash} (1.6,3.6);
+\draw[-{Stealth},line width=1.4pt,navy,dashed] (5.2,5.7) to[bend right=25] node[above,font=\scriptsize]{success path} (2.8,5.7);}
+
+% ---------- 20. Ansoff matrix ----------
+\newcommand{\figAnsoff}{%
+\begin{tikzpicture}[every node/.style={align=center}]
+\fill[green!12] (0,3) rectangle (4,6); \fill[yellow!15] (4,3) rectangle (8,6);
+\fill[yellow!15] (0,0) rectangle (4,3); \fill[red!12] (4,0) rectangle (8,3);
+\draw[thick] (0,0) rectangle (8,6); \draw[thick] (4,0)--(4,6); \draw[thick] (0,3)--(8,3);
+\node[text width=3.6cm] at (2,4.5) {\textbf{Market penetration}\\\footnotesize sell more of the same\\to the same customers\\\textbf{Risk: low}};
+\node[text width=3.6cm] at (6,4.5) {\textbf{Product development}\\\footnotesize new products for\\existing customers\\\textbf{Risk: medium}};
+\node[text width=3.6cm] at (2,1.5) {\textbf{Market development}\\\footnotesize existing products in\\new markets\\\textbf{Risk: medium}};
+\node[text width=3.6cm] at (6,1.5) {\textbf{Diversification}\\\footnotesize new products in\\new markets\\\textbf{Risk: highest}};
+\node[font=\small\bfseries] at (2,6.35) {Existing products}; \node[font=\small\bfseries] at (6,6.35) {New products};
+\node[font=\small\bfseries,rotate=90] at (-0.4,4.5) {Existing markets}; \node[font=\small\bfseries,rotate=90] at (-0.4,1.5) {New markets};
+\draw[-{Stealth[length=3mm]},line width=2pt,red!60!black] (1.0,3.6) -- (7.0,2.4) node[pos=0.5,above,sloped,font=\scriptsize\bfseries,fill=white,inner sep=1pt]{risk increases};
+\end{tikzpicture}}
+
+% ---------- 21. PLC curve ----------
+\newcommand{\figPLC}[1][0]{%
+\begin{tikzpicture}
+\begin{axis}[width=13.5cm,height=7cm,axis lines=middle,xmin=0,xmax=10.4,ymin=-2.6,ymax=11,
+  xtick=\empty,ytick=\empty,xlabel={Time},ylabel={Sales and profit},
+  xlabel style={at={(axis description cs:1,0.2)},anchor=north east,font=\small},
+  ylabel style={at={(axis description cs:0,1)},anchor=south,font=\small},clip=false]
+\addplot[domain=0:10,samples=120,very thick,teal] {9.5*exp(-((x-6.2)^2)/(2*1.9^2))*(x<6.2) + (x>=6.2)*(9.5*exp(-((x-6.2)^2)/(2*2.6^2)))};
+\addplot[domain=0:10,samples=120,very thick,c2,dashed] {(x<5.2)*(7.2*exp(-((x-5.2)^2)/(2*1.35^2))-2.2*exp(-((x-1.0)^2)/(2*0.8^2)) ) + (x>=5.2)*(7.2*exp(-((x-5.2)^2)/(2*2.2^2))-0.0)};
+\foreach \x in {2.2,4.6,7.6}{\edef\tmp{\noexpand\draw[gray,dashed] (axis cs:\x,-2.4) -- (axis cs:\x,10.6);}\tmp}
+\node[font=\small\bfseries] at (axis cs:1.1,10.4) {Introduction};
+\node[font=\small\bfseries] at (axis cs:3.4,10.4) {Growth};
+\node[font=\small\bfseries] at (axis cs:6.1,10.4) {Maturity};
+\node[font=\small\bfseries] at (axis cs:9.0,10.4) {Decline};
+\node[teal,font=\small] at (axis cs:9.6,6.3) {Sales};
+\node[c2,font=\small] at (axis cs:9.5,2.4) {Profit};
+\node[font=\scriptsize,c2] at (axis cs:3.5,-1.9) {loss at first};
+\ifnum#1=1
+\node[font=\scriptsize,navy,align=center] at (axis cs:1.1,8.9) {BCG view:\\question mark};
+\node[font=\scriptsize,navy] at (axis cs:3.4,8.9) {star};
+\node[font=\scriptsize,navy] at (axis cs:6.1,8.9) {cash cow};
+\node[font=\scriptsize,navy] at (axis cs:9.0,8.9) {dog};
+\fi
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- 22. Five product levels ----------
+\newcommand{\figProductLevels}{%
+\begin{tikzpicture}
+\foreach \r/\c/\t/\y/\o in {3.3/teal!12/Potential product/2.72/0,2.6/teal!22/Augmented product/1.7/-0.35,1.9/teal!34/Expected product/0.8/-0.7,1.35/teal!48/Basic product/-0.03/-0.95}{
+  \fill[\c,draw=teal] (0,\o) circle (\r); \node[font=\scriptsize\bfseries] at (0,\y) {\t};}
+\fill[teal,draw=teal] (0,-1.2) circle (0.62); \node[font=\scriptsize\bfseries,text=white,align=center] at (0,-1.2) {Core\\benefit};
+\node[font=\scriptsize,align=left,anchor=west,text width=5.4cm] at (3.7,1.6) {\textbf{Example: a hotel room}\\Core: rest and sleep\\Basic: room, bed, bathroom, towels\\Expected: clean bed, fresh towels, quiet\\Augmented: welcome drink, free breakfast\\Potential: future upgrades (serviced suites)};
+\node[font=\scriptsize,align=left,anchor=west,text width=5.4cm] at (3.7,-1.5) {\textbf{Example: a car}\\Core: getting from place to place\\Basic: body, engine, brand, design\\Expected: decent mileage, working tyres\\Augmented: service network, insurance\\Potential: connected or self-driving features};
+\end{tikzpicture}}
+
+% ---------- 23. Classification of products ----------
+\newcommand{\figProductClass}{%
+\begin{tikzpicture}[level distance=1.35cm,every node/.style={font=\scriptsize,align=center},
+  level 1/.style={sibling distance=7.8cm},level 2/.style={sibling distance=1.95cm}]
+\node[bx,font=\small\bfseries] {Products}
+ child {node[bxn] {\textbf{Consumer products} (for personal use)}
+   child {node[bxn,text width=1.75cm] {Convenience\\\tiny soap, chips, umbrella}}
+   child {node[bxn,text width=1.75cm] {Shopping\\\tiny clothes, furniture}}
+   child {node[bxn,text width=1.75cm] {Speciality\\\tiny luxury watch, designer suit}}
+   child {node[bxn,text width=1.75cm] {Unsought\\\tiny insurance, smoke detector}}}
+ child {node[bxo] {\textbf{Industrial products} (to make other goods)}
+   child {node[bxo,text width=1.75cm] {Materials and parts\\\tiny iron ore, tyres for cars}}
+   child {node[bxo,text width=1.75cm] {Capital items\\\tiny buildings, machines}}
+   child {node[bxo,text width=1.75cm] {Supplies and services\\\tiny lubricants, repair}}};
+\end{tikzpicture}}
+
+% ---------- 24. NPD process (8 stages) ----------
+\newcommand{\figNPD}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center}]
+\foreach \t/\s [count=\i] in {Idea generation/many ideas,Idea screening/drop poor ideas,Concept development\\and testing/describe and ask,Marketing strategy\\development/{target, price, plan},Business analysis/{sales, cost, profit},Product development/{prototype; alpha and\\beta tests},Test marketing/a few cities,Commercialisation/full launch}{
+  \pgfmathsetmacro{\w}{7.4-0.62*\i}
+  \pgfmathsetmacro{\y}{-0.78*\i}
+  \fill[teal!\the\numexpr 10+\i*9\relax,draw=teal] (-\w,\y+0.36) rectangle (\w,\y-0.36);
+  \node[font=\scriptsize\bfseries] at (-1.1,\y) {\i.\ \t};
+  \node[font=\tiny,anchor=west] at (1.4,\y) {\s};}
+\node[font=\scriptsize\itshape,align=left,anchor=west] at (5.3,-3.5) {The funnel narrows:\\many ideas go in,\\one product comes out.};
+\end{tikzpicture}}
+
+% ---------- 25. Break-even chart (numbers verified in Python) ----------
+\newcommand{\figBreakEven}{%
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=6.8cm,axis lines=left,xmin=0,xmax=1000,ymin=0,ymax=100000,
+  xlabel={Units made and sold},ylabel={Rupees},
+  scaled y ticks=false,
+  ytick={0,20000,40000,60000,80000,100000},yticklabels={0,20k,40k,60k,80k,100k},
+  xtick={0,200,400,600,800,1000},tick label style={font=\scriptsize},label style={font=\small},
+  legend style={font=\scriptsize,at={(0.02,0.98)},anchor=north west}]
+\addplot[domain=0:1000,thick,teal] {100*x}; \addlegendentry{Total revenue $=100\times Q$}
+\addplot[domain=0:1000,thick,c2] {30000+40*x}; \addlegendentry{Total cost $=30\,000+40\times Q$}
+\addplot[domain=0:1000,thick,gray,dashed] {30000}; \addlegendentry{Fixed cost $=30\,000$}
+\fill[navy] (axis cs:500,50000) circle (2.5pt);
+\node[font=\scriptsize,anchor=west] at (axis cs:515,45000) {break-even: 500 units};
+\node[font=\scriptsize,ansg] at (axis cs:870,96000) {profit};
+\node[font=\scriptsize,red!70!black] at (axis cs:150,24000) {loss};
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- 26. Price-quality strategies (Kotler 3x3) ----------
+\newcommand{\figPriceQuality}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center}]
+\foreach \r/\rl in {0/High,1/Medium,2/Low}{\node[font=\scriptsize\bfseries] at (-0.9,2.25-\r*1.1) {\rl};}
+\foreach \c/\cl in {0/High,1/Medium,2/Low}{\node[font=\scriptsize\bfseries] at (1.4+\c*2.8,3.2) {\cl};}
+\node[font=\small\bfseries] at (4.2,3.7) {Price};
+\node[font=\small\bfseries,rotate=90] at (-1.7,1.15) {Product quality};
+\foreach \t [count=\i from 0] in {Premium,High value,Super value,Overcharging,Medium value,Good value,Rip-off,False economy,Economy}{
+  \pgfmathtruncatemacro{\r}{int(\i/3)} \pgfmathtruncatemacro{\c}{mod(\i,3)}
+  \ifnum\r=\c \def\col{teal!25}\else\ifnum\r<\c \def\col{green!12}\else\def\col{red!10}\fi\fi
+  \node[draw=gray,fill=\col,minimum width=2.8cm,minimum height=1.1cm] at (1.4+\c*2.8,2.25-\r*1.1) {\textbf{\t}};}
+\end{tikzpicture}}
+
+% ---------- 27. Skimming vs penetration ----------
+\newcommand{\figSkimPen}{%
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=5.4cm,axis lines=left,xmin=0,xmax=10,ymin=0,ymax=10,xtick=\empty,ytick=\empty,
+  xlabel={Time since launch},ylabel={Price},label style={font=\small},legend style={font=\scriptsize,at={(0.98,0.98)},anchor=north east}]
+\addplot[very thick,teal,domain=0:10,samples=60] {3+6*exp(-0.45*x)}; \addlegendentry{Skimming: start high, lower step by step}
+\addplot[very thick,c2,dashed,domain=0:10,samples=60] {2.2+0.15*x}; \addlegendentry{Penetration: start low to win share fast}
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- 28. SWOT grid ----------
+\newcommand{\figSWOT}[4]{%
+\begin{tikzpicture}[every node/.style={align=left,font=\scriptsize,text width=6.6cm,anchor=north west}]
+\fill[green!10] (0,3.2) rectangle (7,6.4); \fill[red!7] (7,3.2) rectangle (14,6.4);
+\fill[teal!10] (0,0) rectangle (7,3.2); \fill[orange!10] (7,0) rectangle (14,3.2);
+\draw[thick] (0,0) rectangle (14,6.4); \draw[thick] (7,0)--(7,6.4); \draw[thick] (0,3.2)--(14,3.2);
+\node at (0.15,6.3) {\textbf{\small Strengths} (internal, helpful)\\#1};
+\node at (7.15,6.3) {\textbf{\small Weaknesses} (internal, harmful)\\#2};
+\node at (0.15,3.1) {\textbf{\small Opportunities} (external, helpful)\\#3};
+\node at (7.15,3.1) {\textbf{\small Threats} (external, harmful)\\#4};
+\end{tikzpicture}}
+
+% ---------- 29. Adopter categories ----------
+\newcommand{\figAdopters}{%
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=5cm,axis lines=none,xmin=-3.2,xmax=3.2,ymin=0,ymax=0.48]
+\addplot[fill=teal!15,draw=teal,thick,domain=-3.2:3.2,samples=100] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+\foreach \x in {-2,-1,0,1}{\edef\tmp{\noexpand\draw[teal,dashed] (axis cs:\x,0) -- (axis cs:\x,{exp(-(\x)^2/2)/sqrt(2*pi)});}\tmp}
+\node[font=\tiny,align=center] at (axis cs:-2.6,0.07) {Innovators\\2.5\%};
+\node[font=\tiny,align=center] at (axis cs:-1.5,0.1) {Early\\adopters\\13.5\%};
+\node[font=\tiny,align=center] at (axis cs:-0.5,0.15) {Early\\majority\\34\%};
+\node[font=\tiny,align=center] at (axis cs:0.5,0.15) {Late\\majority\\34\%};
+\node[font=\tiny,align=center] at (axis cs:1.8,0.1) {Laggards\\16\%};
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- 30. Business plan flow ----------
+\newcommand{\figBusinessPlan}{%
+\begin{tikzpicture}[node distance=3mm,every node/.style={font=\scriptsize,align=center}]
+\node[bxn,text width=2.0cm] (a) {Executive summary};
+\node[bxn,text width=2.0cm,right=of a] (b) {Venture and industry};
+\node[bxn,text width=2.0cm,right=of b] (c) {Marketing plan (STP, 4 Ps)};
+\node[bxn,text width=2.0cm,right=of c] (d) {Operations and technology};
+\node[bxn,text width=2.0cm,right=of d] (e) {Organisation and team};
+\node[bxn,text width=2.0cm,right=of e] (f) {Financial plan and risks};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}{\draw[arr] (\x)--(\y);}
+\end{tikzpicture}}
+
+% ---------- 31. Entrepreneur vs intrapreneur picture ----------
+\newcommand{\figIntra}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize,align=center}]
+\node[bxo,text width=4.6cm,minimum height=2.2cm] (e) at (0,0) {\textbf{Entrepreneur}\\[2pt]own idea + own money\\$\downarrow$\\own new firm\\bears the full risk, keeps the profit};
+\draw[thick,navy,rounded corners] (6.0,-1.6) rectangle (12.2,1.6);
+\node[font=\scriptsize\bfseries,navy,anchor=north west] at (6.1,1.55) {An existing company};
+\node[bxg,text width=4.4cm,minimum height=1.7cm] (i) at (9.1,-0.2) {\textbf{Intrapreneur}\\[2pt]own idea + company's money\\$\downarrow$\\new product inside the firm\\company bears the risk};
+\end{tikzpicture}}

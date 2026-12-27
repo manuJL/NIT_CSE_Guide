@@ -1,0 +1,14 @@
+\begin{qbox}{Superposition with three sources}{Mid Sep 2026 Q3, 6 marks}
+\asked{Find $V_o$ across the 3\ohm\ resistor by superposition.}
+\begin{cir}\draw (0,0) to[vs=20 V] (0,2.6) to[R,l=$6\,\Omega$] (7,2.6) to[R,l=$3\,\Omega$,v=$V_o$] (7,0)--(0,0); \draw (7,2.6)--(7,4) to[I,l_=2 A] (0,4)--(0,2.6); \draw (0,2.6)--(1.2,1.5) to[R,l_=$4\,\Omega$] (3.5,1.5) to[R,l_=$2\,\Omega$] (5.8,1.5)--(7,2.6); \draw (3.5,0) to[isr=1 A] (3.5,1.5); \gnd{1.8,0} \nd{0,2.6}{left}{A} \nd{7,2.6}{right}{B} \nd{3.5,1.5}{above}{C}\end{cir}
+\method{Keep one source at a time. A dead voltage source is a wire; a dead current source is a gap.}
+\step{\textbf{20 V alone.} From A to B there are two paths: 6\ohm, and $4+2=6$\ohm. Together 3\ohm. So
+\[V_o'=20\times\frac{3}{3+3}=10\text{ V}.\]\mkd{1.5}}
+\step{\textbf{2 A alone} (A is now at 0 V). The source takes 2 A out of B. From B to ground: $3\parallel6\parallel6=1.5$\ohm.
+\[V_o''=-2\times1.5=-3\text{ V}.\]\mkd{1.5}}
+\step{\textbf{1 A alone.} The 1 A enters C and divides. One path is 4\ohm\ to A (0 V). The other is 2\ohm\ to B and then $6\parallel3=2$\ohm, a total of 4\ohm. So 0.5 A goes to B:
+\[V_o'''=0.5\times2=1\text{ V}.\]\mkd{1.5}}
+\step{Add: $V_o=10-3+1=8$ V.\mk{1.5}}
+\ans{$V_o=8$ V.}
+\traps{Adding sizes without signs & the 2 A source pulls current out of B, so its share is negative}
+\end{qbox}

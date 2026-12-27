@@ -1,0 +1,41 @@
+\begin{sq}{8}{Gauss's law: integral form, differential form, and in a dielectric}
+\qtext{State and prove Gauss's law in integral form. From it, deduce the differential form $\nabla\cdot\vec D=\rho_f$. How is Gauss's law written inside a dielectric? Define $\vec D$, $\vec E$ and $\vec P$.}
+\asked{You must state and prove Gauss's law, turn it into its differential form, write it for a dielectric, and define $\vec D$, $\vec E$ and $\vec P$.}
+\method{Flux of a point charge $\to$ add charges $\to$ divergence theorem $\to$ ``true for every volume'' $\to$ split charge into free and bound.}
+\plain{Imagine a lamp inside a glass bag. However you shape the bag, all the light must cross it. In the same way every field line that starts on a charge must cross any closed surface around it, so the total flux depends only on the charge inside.}
+\step{\textbf{Statement.} The electric flux through any closed surface equals the enclosed charge divided by $\eps_0$:
+\[\oint\vec E\cdot d\vec A=\frac{Q_{\rm enc}}{\eps_0}.\] \mk{1}}
+\step{\textbf{Proof for one point charge $q$.} Draw a sphere of radius $r$ around it. Coulomb's law gives the field on the sphere, and we multiply it by the area:
+\calc{\text{flux}&=\frac{q}{4\pi\eps_0r^2}\times4\pi r^2\\&=\frac q{\eps_0}.}
+The $r^2$ has cancelled, so the flux is the same for every radius. Three remarks finish the proof:
+\pts{\item For any other closed shape around $q$, the same field lines cross it, so the flux is the same.
+\item A charge \emph{outside} sends lines in on one side and out on the other, so it adds nothing.
+\item For many charges, add their fluxes.} \mk{1}}
+\step{\textbf{Write the charge as a sum over the volume.} A small volume $dV$ holds the charge $\rho\,dV$, so
+\[Q_{\rm enc}=\int_V\rho\,dV.\]}
+\step{\textbf{Use the divergence theorem.} It turns a sum over a closed surface into a sum over the volume inside:
+\[\oint\vec E\cdot d\vec A=\int_V(\nabla\cdot\vec E)\,dV.\]
+Put both results into Gauss's law:
+\[\int_V(\nabla\cdot\vec E)\,dV=\int_V\frac{\rho}{\eps_0}\,dV.\] \mk{1}}
+\step{This is true for \emph{every} volume, even a tiny one around any point. So the two quantities being added must be equal at every point:
+\[\nabla\cdot\vec E=\frac{\rho}{\eps_0}.\] \mk{1}}
+\step{\textbf{In a dielectric} the total charge is free charge plus bound charge. The bound charge comes from the stretched molecules and is $\rho_b=-\nabla\cdot\vec P$. So
+\[\eps_0\nabla\cdot\vec E=\rho_f-\nabla\cdot\vec P.\]
+Move the $\vec P$ term to the left:
+\[\nabla\cdot(\eps_0\vec E+\vec P)=\rho_f.\]
+The bracket is called $\vec D$, so
+\[\nabla\cdot\vec D=\rho_f\qquad\text{and}\qquad\oint\vec D\cdot d\vec A=Q_{\rm free}.\] \mk{1}}
+\step{\textbf{For a linear dielectric} the polarisation is proportional to the field, $\vec P=\eps_0\chi_e\vec E$, where $\chi_e$ is the electric susceptibility. Then
+\calc{\vec D&=\eps_0\vec E+\eps_0\chi_e\vec E\\&=\eps_0(1+\chi_e)\vec E\\&=\eps_0\eps_r\vec E\w{because $\eps_r=1+\chi_e$}.} \mk{1}}
+\textbf{The three definitions:}
+\begin{center}\small\begin{tabular}{@{}lp{0.68\linewidth}@{}}\toprule Quantity & Definition\\\midrule
+$\vec E$ & force on a unit positive charge (V/m)\\
+$\vec P$ & electric dipole moment per unit volume of the material (C/m$^2$)\\
+$\vec D$ & $\eps_0\vec E+\vec P$; its flux equals the free charge enclosed (C/m$^2$)\\\bottomrule\end{tabular}\end{center}
+\ans{$\oint\vec E\cdot d\vec A=Q/\eps_0\ \Rightarrow\ \nabla\cdot\vec E=\rho/\eps_0$; in a dielectric $\nabla\cdot\vec D=\rho_f$ with $\vec D=\eps_0\vec E+\vec P=\eps\vec E$.}
+\begin{traps}
+Writing $\nabla\cdot\vec E=\rho_f/\eps_0$ in a dielectric & bound charges also produce $E$; only $D$ ignores them\\
+Skipping ``true for every volume'' & that sentence is the logical step that earns the mark
+\end{traps}
+\tip{Name the divergence theorem when you use it, and draw a closed surface with arrows leaving it.}
+\end{sq}

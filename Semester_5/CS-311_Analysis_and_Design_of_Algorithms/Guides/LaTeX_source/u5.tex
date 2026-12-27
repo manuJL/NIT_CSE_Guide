@@ -1,0 +1,83 @@
+\section{Unit 5: Branch and bound}
+\subsection{The general method}
+\idea{Make all children of a node at once, give each child an \textbf{estimate} of the best result it can lead to, and throw away children whose estimate is already worse than an answer we know.}
+\life{House hunting with a budget: you write a ``cheapest possible'' price next to each area. If you have already found a good flat for 9000, you do not even visit an area where the cheapest possible price is 10000.}
+
+Words used in this unit:
+\begin{itemize}
+\item \textbf{Live node:} made, but its children are not made yet.
+\item \textbf{E-node:} the node whose children are being made now.
+\item \textbf{Dead node:} finished, or killed by a bound.
+\end{itemize}
+
+\cmp{Point}{Backtracking}{Branch and bound}{
+Order of search & depth first & FIFO (a queue), LIFO (a stack) or \textbf{LC}: least cost first (a priority queue)\\
+Children & one at a time & all children of the E-node at once\\
+Used for & finding one or all feasible answers & optimisation: the best answer\\
+A node is killed when & it breaks a rule & it breaks a rule, \emph{or} its bound is worse than the best known answer\\}
+
+\textbf{LC search.} For every node $x$ calculate $\hat c(x)$, a lower bound on the cost of the best answer below $x$. Always expand the live node with the \textbf{smallest} $\hat c$. When the E-node is an answer node, stop: no other live node can be better.
+
+\textbf{Bounding.} Keep $U$, the cost of the best answer known so far (an upper bound). Kill every node with $\hat c(x)>U$. \textbf{FIFO branch and bound} uses the same test but takes the nodes in the order of a queue, so it usually makes more nodes.
+
+\subsection{0/1 knapsack with LC branch and bound}
+Branch and bound looks for a \emph{minimum}, so we change the sign: we minimise $-\sum p_ix_i$. For each node calculate two numbers.
+\begin{itemize}
+\item $\hat c$: minus the profit when the bag is filled \textbf{greedily, with a fraction} of the first item that does not fit. No real answer below this node can be better.
+\item $u$: minus the profit when the bag is filled greedily with \textbf{whole items only}, stopping at the first item that does not fit. This is a real answer. (Horowitz and Sahni continue with later items; both ways are correct.)
+\end{itemize}
+The items must be sorted by $p_i/w_i$. Update $U=\min(U,u)$.
+
+\subsection{Travelling salesman with a reduced cost matrix}
+\idea{Every tour leaves each city once and enters each city once. So the smallest number of every row, and then of every column, must be paid in any case. Their sum is a lower bound.}
+\begin{enumerate}
+\item \textbf{Reduce} the matrix: subtract the smallest number of each row from the row, and then the smallest number of each column from the column. Every row and column now has a 0. The sum of everything subtracted is $\hat c$ of the root.
+\item To go from $i$ to $j$: take the parent's matrix, set row $i$, column $j$ and the entry $(j,1)$ to $\infty$, and reduce again by $r$. Then
+\keyf{\hat c(\text{child})=\hat c(\text{parent})+A(i,j)+r}
+where $A$ is the parent's reduced matrix.
+\item Expand the live node with the smallest $\hat c$, until a complete tour is the E-node.
+\end{enumerate}
+\traps{Using the original matrix for $A(i,j)$ & Use the \emph{reduced matrix of the parent}.\\
+Forgetting to set $(j,1)$ to $\infty$ & Otherwise the tour could go back to city 1 too early.\\
+Reducing a row that is completely $\infty$ & Its minimum counts as 0.\\}
+
+\solved{5}
+\begin{pyq}{Travelling salesman with LC branch and bound}{NIT Hamirpur, CSD-312 end-sem, Nov 2019, Q5}{2 + 8 marks}\label{q:tsp}
+\question{Explain the general method of branch and bound. Then find the optimum tour with the reduction method, and draw a portion of the state space tree, using least cost branch and bound.}
+{\small\[\begin{bmatrix}\infty&20&30&10&11\\15&\infty&16&4&2\\3&5&\infty&2&4\\19&6&18&\infty&3\\16&4&7&16&\infty\end{bmatrix}\ \longrightarrow\ 
+\begin{bmatrix}\infty&10&17&0&1\\12&\infty&11&2&0\\0&3&\infty&0&2\\15&3&12&\infty&0\\11&0&0&12&\infty\end{bmatrix}\]}
+\step{\textbf{Root.} The row minimums are $10,2,2,3,4$ (sum 21). After that the column minimums are $1,0,3,0,0$ (sum 4). So $\hat c(1)=25$, and the matrix on the right is the reduced one.}
+\step{\textbf{Children of the root.}\par
+To 2: $25+10+0=35$. \quad To 3: $25+17+11=53$. \quad To 4: $25+0+0=25$. \quad To 5: $25+1+5=31$.\par
+Example ``to 3'': row 1, column 3 and the entry $(3,1)$ become $\infty$. Now column 1 holds $12,15,11$ with the minimum 11, so $r=11$.}
+\step{\textbf{Expand node 4} (path 1--4, cost 25), whose matrix has row 1, column 4 and entry $(4,1)$ set to $\infty$.\par
+To 2: $25+3+0=28$. \quad To 3: $25+12+13=50$. \quad To 5: $25+0+11=36$.}
+\step{\textbf{Expand the path 1--4--2} (cost 28).\par To 3: $28+11+13=52$. \quad To 5: $28+0+0=28$.}
+\step{\textbf{Expand 1--4--2--5} (cost 28). To 3: $28+0+0=28$. This is a complete tour, and no live node is cheaper. Stop.}
+\begin{center}\F{tsp}\end{center}
+The number on an edge is the next city.
+\answer{The tour is $1\to4\to2\to5\to3\to1$. Check with the first matrix: $10+6+2+7+3=28$. Trying all 24 tours by program confirms 28.}
+\end{pyq}
+
+\begin{pyq}{0/1 knapsack with LC branch and bound}{NIT Patna, CS44115 end-sem, May 2024, Q3(a)}{5 marks}\label{q:ksbb}
+\question{Profits 10, 10, 12, 18; weights 2, 4, 6, 9; capacity 15. Solve with least cost branch and bound. Show the complete state space tree and say which items are loaded.}
+The ratios are $5,\ 2.5,\ 2,\ 2$, so the items are already sorted.
+\step{\textbf{Node 1.} Whole items 1, 2, 3 weigh 12 and give 32, so $u=-32$. The space 3 takes $\frac39$ of item 4: $\frac39\times18=6$. So $\hat c=-38$. Set $U=-32$.}
+\step{\textbf{Expand 1.} Node 2 ($x_1=1$): $\hat c=-38$. Node 3 ($x_1=0$): items 2, 3 weigh 10 and give 22, plus $\frac59\times18=10$, so $\hat c=-32$.}
+\step{\textbf{Expand 2.} Node 4 ($x_2=1$): $-38$. Node 5 ($x_2=0$): items 1, 3 weigh 8 and give 22, plus $\frac79\times18=14$, so $\hat c=-36$.}
+\step{\textbf{Expand 4.} Node 6 ($x_3=1$): $-38$. Node 7 ($x_3=0$): items 1, 2, 4 weigh $2+4+9=15$ and give 38. All are whole, so $u=\hat c=-38$ and now $U=-38$.}
+\step{\textbf{Expand 6.} With item 4 the weight is 21, too heavy. Without it $\hat c=-32>U$: killed.}
+\step{\textbf{Expand 7.} Node 10 ($x_4=1$) is an answer with $-38$. Node 11 has $-20$: killed. Nodes 3 and 5 are killed too, because $-32$ and $-36$ are larger than $-38$.}
+\begin{center}\F{ks}\end{center}
+\answer{Load items 1, 2 and 4: $x=(1,1,0,1)$, profit 38, weight 15.}
+\end{pyq}
+
+\begin{pyq}{4 queens with branch and bound}{NIT Hamirpur, CSD-312 end-sem, Dec 2014, Q8, and supplementary, Dec 2014, Q6}{6 marks}
+\question{Explain the branch and bound technique. Apply it to generate the state space tree for the 4-queen problem.}
+4 queens has no cost, so there is nothing to optimise. Branch and bound here means: make \emph{all} children of the E-node at once, kill the attacked ones, and take the next live node from a queue (FIFO).
+\step{Level 1: the live nodes are $x_1=1,2,3,4$.}
+\step{Level 2: from 1 we get $(1,3),(1,4)$; from 2 only $(2,4)$; from 3 only $(3,1)$; from 4 we get $(4,1),(4,2)$. All others are killed at once.}
+\step{Level 3: $(1,3)$ has no child; $(1,4)$ gives $(1,4,2)$; $(2,4)$ gives $(2,4,1)$; $(3,1)$ gives $(3,1,4)$; $(4,1)$ gives $(4,1,3)$; $(4,2)$ has no child.}
+\step{Level 4: $(1,4,2)$ and $(4,1,3)$ die. $(2,4,1)$ gives $(2,4,1,3)$ and $(3,1,4)$ gives $(3,1,4,2)$.}
+\answer{The surviving nodes are the ones in the two trees of question \ref{q:q4}. The only difference is the order: level by level, not branch by branch. The answers are $(2,4,1,3)$ and $(3,1,4,2)$.}
+\end{pyq}

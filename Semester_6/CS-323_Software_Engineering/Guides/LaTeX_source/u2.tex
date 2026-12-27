@@ -1,0 +1,277 @@
+\clearpage
+\section{Unit 2: Architecture and project planning}
+\subsection{Software architecture}
+\idea{The \textbf{architecture} is the top-level picture of a system: its main parts, what each part shows to the outside, and how the parts talk to each other.}
+\life{The plan of a hospital shows the wards, the kitchen and the corridors between them. It does not show the colour of a chair. You decide it first, and it is very expensive to change later.}
+
+\textbf{Why we need it:} people can discuss the system, parts can be built by different teams, old parts can be reused, and qualities such as speed and safety can be judged before any code exists.
+
+\textbf{The software architect} translates the needs of all interested people (customer, manager, programmer, tester) into a structure. The architect chooses the parts and technologies, balances qualities that fight each other (for example security and speed), explains the decisions, and checks that the code follows them.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{View} & \textbf{Shows} & \textbf{Useful for}\\\midrule
+Module view & units of \emph{code} and how they use each other & planning the programming work, maintenance\\
+Component and connector (C\&C) view & units that \emph{run}, and the links between them & speed, reliability, how it works\\
+Allocation view & which part sits on which machine, or belongs to which team & deployment, hardware cost\\\bottomrule
+\end{tabularx}}
+
+A \textbf{component} is a running part, for example a server, a client, a database. A \textbf{connector} is the way they talk: a procedure call, HTTP, a pipe, a message queue.
+
+\needspace{9\baselineskip}
+\textbf{Architecture styles for the C\&C view}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.5cm}@{}}\toprule
+\textbf{Style} & \textbf{Rule} & \textbf{Good and bad} & \textbf{Example}\\\midrule
+Pipe and filter & each filter reads a stream, changes it, passes it on & easy to combine; bad for interaction & \cc{cat f | sort | uniq}, a compiler\\
+Shared data & all parts read and write one store & easy to add users; the store is a weak point & banking system\\
+Client--server & clients ask, the server answers; clients do not talk to each other & central control; server may be overloaded & web shop, 3-tier\\
+Publish--subscribe & parts announce events; interested parts are called & very loose coupling; order is hard to follow & screen buttons, ROS topics\\
+Peer to peer & every part is both client and server & no single weak point; hard to control & file sharing\\\bottomrule
+\end{tabularx}}
+
+\cfig{\begin{tikzpicture}[scale=.88,transform shape]
+\foreach \i/\t in {0/read,1/check,2/sort,3/print}{\node[bx] (f\i) at (\i*1.75,0){\t};}\foreach \i/\j in {0/1,1/2,2/3}{\draw[->,thick] (f\i)--(f\j);}\node[font=\scriptsize] at (2.6,-1.75){pipe and filter};
+\begin{scope}[xshift=8.3cm]\node[bx,fill=ideaorange!12] (d) at (0,0){database};\foreach \a/\i in {90/1,205/2,335/3}{\node[bx] (g\i) at (\a:1.75 and 1.25){A\i};\draw[<->,thick] (g\i)--(d);}\node[font=\scriptsize] at (0,-1.75){shared data};\end{scope}
+\begin{scope}[xshift=12cm]\foreach \i in {1,2,3}{\node[bx] (c\i) at (0,1.9-\i*.95){client};}\node[bx,fill=ideaorange!12] (s) at (2.7,0){server};\foreach \i in {1,2,3}{\draw[<->,thick] (c\i)--(s);}\node[font=\scriptsize] at (1.3,-1.75){client--server};\end{scope}
+\end{tikzpicture}}{Three common styles.}
+
+\textbf{Evaluating an architecture.} List the quality wishes as small stories (``when 1,000 users search at once, the answer comes in 2 seconds''). For each candidate architecture, mark how well each story is fulfilled. Note the \emph{trade-offs}. This is the idea of the method ATAM.
+
+\subsection{Effort estimation}
+\idea{Software cost is mainly people's time. First we estimate the \textbf{size}, then the \textbf{effort} in person-months, and then the \textbf{time} in months.}
+\textbf{One person-month (PM)} is the work of one person in one month. 12 PM can be 12 people for one month on paper. In reality it cannot, because people must talk to each other and some work cannot be split.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Method} & \textbf{How} & \textbf{Good and bad}\\\midrule
+Expert judgment & An experienced person says a number for each part, and adds the numbers. & quick; depends on one person's mood and memory\\
+Delphi & Several experts give numbers secretly. A coordinator shows the average and the reasons. They repeat until the numbers are close. & no strong person can push the others; slower\\
+Analogy & Look for the most similar old project and use its real effort. & real data; needs old projects\\
+Models & Use a formula such as COCOMO. & repeatable; needs a good size estimate\\\bottomrule
+\end{tabularx}}
+
+\textbf{Two ways to measure size}
+\cmp{Point}{Lines of code (LOC)}{Function points (FP)}{%
+Counts & lines in the program & what the user sees: inputs, outputs, files\\
+Known when & after coding & from the SRS, early\\
+Language & the same function has different LOC in C and Python & independent of the language\\
+Weak point & rewards long, bad code & weights are partly a matter of opinion\\}
+
+\subsubsection{Function points}
+Count five things and multiply each count with its weight.
+\begin{center}\small\begin{tabular}{@{}lccc@{}}\toprule
+\textbf{Function type} & \textbf{Low} & \textbf{Average} & \textbf{High}\\\midrule
+External inputs (screens that bring data in) & 3 & 4 & 6\\
+External outputs (reports, messages) & 4 & 5 & 7\\
+External inquiries (question with direct answer) & 3 & 4 & 6\\
+Internal logical files & 7 & 10 & 15\\
+External interface files & 5 & 7 & 10\\\bottomrule\end{tabular}\end{center}
+The sum is the \textbf{unadjusted function points} (UFP). Then give each of 14 questions about the system (for example ``Is performance critical?'') a value from 0 to 5. With their sum $\sum F_i$:
+\keyf{FP=\text{UFP}\times\Bigl(0.65+0.01\sum_{i=1}^{14}F_i\Bigr)}
+The bracket lies between $0.65$ and $1.35$. If all factors are ``average'', $F_i=3$, so $\sum F_i=42$ and the bracket is $1.07$.
+
+\subsubsection{Basic COCOMO}
+COCOMO means \emph{Constructive Cost Model} (Boehm, 1981). KLOC means thousand lines of code.
+\keyf{E=a\,(KLOC)^b\ \text{person-months},\qquad D=2.5\,E^{\,d}\ \text{months},\qquad \text{average staff}=\frac{E}{D}}
+\begin{center}\small\begin{tabular}{@{}lcccl@{}}\toprule
+\textbf{Mode} & $a$ & $b$ & $d$ & \textbf{Project}\\\midrule
+Organic & 2.4 & 1.05 & 0.38 & small team, known problem, easy rules (about 2--50 KLOC)\\
+Semi-detached & 3.0 & 1.12 & 0.35 & mixed team, medium size (about 50--300 KLOC)\\
+Embedded & 3.6 & 1.20 & 0.32 & hard limits: aircraft, medical device, tight hardware\\\bottomrule\end{tabular}\end{center}
+
+\begin{wex}{an organic project of 10 KLOC}
+\step{Effort: $E=2.4\times 10^{1.05}=2.4\times 11.22=26.9$ PM.}
+\step{Time: $D=2.5\times 26.9^{0.38}=2.5\times 3.49=8.7$ months.}
+\step{Staff: $26.9/8.7=3.1$, so about 3 people.}
+\step{Productivity: $10{,}000/26.9=371$ lines for each person-month.}
+\end{wex}
+
+\textbf{Meaning of the numbers.} $b>1$: twice the size needs a little more than twice the effort. $d<1$: twice the size needs much \emph{less} than twice the time, because more people work in parallel. For organic: $2^{1.05\times 0.38}=1.32$ times.
+
+\textbf{Three levels of COCOMO.} \emph{Basic}: only size. \emph{Intermediate}: multiply $E$ with the \textbf{effort adjustment factor}, the product of 15 \emph{cost drivers} (for example high reliability 1.15, very skilled programmers 0.70). \emph{Detailed}: cost drivers for each phase. \textbf{COCOMO II} (1995--2000) adds models for reuse and object points; its \emph{post-architecture model} is the most detailed one and is used after the architecture is known.
+
+\traps{Putting 32,000 into the formula & The formula wants KLOC, so put 32.\\
+Using $E=a\cdot K^b$ and then $D=2.5\,K^d$ & The time uses the \emph{effort}, not the size.\\
+Rounding $E$ too early & Keep two decimals until the end.\\
+Dividing the time by adding people & Staff is a result. More people late in a project make it later (Brooks's law).\\}
+
+\subsection{Scheduling: network, critical path, Gantt chart}
+\textbf{Work breakdown structure (WBS).} Split the project into smaller and smaller pieces until each piece can be estimated and given to one person. You can split by \emph{activity} (design, code, test), by \emph{product} (login, reports, database), or by a \emph{mixture} of both. This is why it is needed: nobody can estimate ``the whole system'', but everybody can estimate ``the login screen''.
+
+\cfig{\begin{tikzpicture}[scale=.92,transform shape,level distance=11mm,level 1/.style={sibling distance=43mm},level 2/.style={sibling distance=20mm},every node/.style={mod,minimum width=14mm},edge from parent path={(\tikzparentnode.south)--++(0,-2mm)-|(\tikzchildnode.north)}]
+\node{Library system} child{node{Analysis} child{node{interviews}} child{node{SRS}}} child{node{Design} child{node{classes}} child{node{database}}} child{node{Build} child{node{lending}} child{node{search}}};
+\end{tikzpicture}}{A small work breakdown structure.}
+
+\needspace{9\baselineskip}
+\textbf{Critical path method (CPM).} Each activity gets four times.
+\begin{itemize}
+\item \textbf{ES} (earliest start) $=$ the largest EF of all activities before it. \quad \textbf{EF} (earliest finish) $=$ ES $+$ duration.
+\item \textbf{LF} (latest finish) $=$ the smallest LS of all activities after it. \quad \textbf{LS} (latest start) $=$ LF $-$ duration.
+\item \textbf{Float} (or slack) $=$ LS $-$ ES. It says how long an activity can wait without delaying the project.
+\end{itemize}
+Go forward to get ES and EF. Go backward to get LF and LS. Activities with \textbf{float 0} form the \textbf{critical path}. It is the \emph{longest} path, and its length is the shortest possible project time.
+
+\textbf{A Gantt chart} is a bar chart: one row for each activity, time to the right. It is easy to read, and it shows who works when. \textbf{PERT} is like CPM, but each duration has three guesses: optimistic $o$, most likely $m$, pessimistic $p$. The expected time is $\dfrac{o+4m+p}{6}$.
+
+\subsection{Monitoring the project}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Picture} & \textbf{What it shows}\\\midrule
+Gantt chart with ``today'' line & For each activity, the part that is done is shaded. A bar that is shaded less than up to the line is late.\\
+Slip chart & A Gantt chart with one line from top to bottom that connects the \emph{real progress} of all activities. A line with strong bends to the left shows the late ones.\\
+Ball chart & Each activity has two circles (start, finish) with the planned date. When it happens, the circle turns green (in time) or red (late).\\
+Timeline chart & Both axes are time: planned time and real time. Each milestone is a line; if it bends sideways, the milestone was moved. It shows how the plan itself changed.\\
+Earned value & Compare the planned cost of the work that is \emph{done} (EV) with the planned work (PV) and the real cost (AC). $EV<PV$ means late; $EV<AC$ means too expensive.\\\bottomrule
+\end{tabularx}}
+
+Other ways are weekly reports, milestone reviews and inspections. (CSD-423, May 2018, Q5 and May 2022, Q4.)
+
+\subsection{The project manager, the team, contracts}
+\textbf{Duties of a project manager:} (1) plan: scope, estimate, schedule, staff; (2) organise: choose people, give work; (3) lead: solve conflicts, motivate; (4) watch: compare the plan with reality; (5) handle risks; (6) talk with the customer and higher managers; (7) care for quality and configuration. \textbf{Skills:} planning, communication, knowledge of the technology, and calm decisions with incomplete facts.
+
+\textbf{Staffing.} Few people are needed at the start (analysis), most during coding and testing, few at the end. This gives a curve like a hill.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Contract} & \textbf{Good} & \textbf{Bad}\\\midrule
+Fixed price & The customer knows the cost. The supplier earns more by being efficient. & Changes are difficult and expensive. The supplier adds a safety amount, or lowers the quality.\\
+Time and materials & Changes are easy; no safety amount. & The customer carries the risk. The supplier has no reason to hurry.\\
+Fixed price for each unit (for example, for each function point) & A larger system has a clear larger price. Suppliers can be compared. & Counting units leads to arguments; changed work is hard to price.\\\bottomrule
+\end{tabularx}}
+
+\textbf{Five stages of a team} (Tuckman): \emph{forming} (people meet and are polite), \emph{storming} (they argue about roles), \emph{norming} (they agree on rules), \emph{performing} (they work well), \emph{adjourning} (they part).
+\textbf{Maslow's hierarchy of needs}, from the bottom: body needs, safety, belonging, respect, self-fulfilment. A person looks for the higher need only when the lower ones are mostly met. \textbf{Oldham--Hackman job characteristics:} work motivates if it has \emph{skill variety, task identity, task significance, autonomy and feedback}. The first three make work meaningful, autonomy gives responsibility, and feedback shows the result. (These three topics are from CSD-423; they are not in the CS-323 syllabus.)
+
+\subsection{Configuration management}
+\idea{Many people change many files. \textbf{Software configuration management (SCM)} makes sure that we always know which version is right, who changed what, and why.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Word or task} & \textbf{Meaning}\\\midrule
+Configuration item & anything under control: code, SRS, tests, data\\
+Baseline & a version that was reviewed and accepted. From now on, changes need permission. Example: ``SRS version 1.0''.\\
+1. Identification & give each item a name and a version number\\
+2. Version control & keep all versions; combine parallel work (Git)\\
+3. Change control & request, study the effect, decide, change, test, release\\
+4. Configuration audit & check that the approved change, and only this change, was made\\
+5. Status report & tell everybody what was changed, when, by whom\\\bottomrule
+\end{tabularx}}
+
+The \textbf{change control board (CCB)} is a small group: project manager, senior developer, tester, and often the customer. It looks at each change request, weighs the benefit against the cost, risk and delay, and says \emph{accept}, \emph{reject} or \emph{later}. Without it, small wishes would quietly make the project bigger every week.
+
+\cfig{\begin{tikzpicture}[scale=.92,transform shape]\foreach \i/\t in {0/change\\request,1/study\\effect,2/board\\decides,3/change\\and test,4/audit,5/new\\baseline}{\node[bx] (k\i) at (\i*2.7,0){\t};}\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5}{\draw[->,thick] (k\i)--(k\j);}\draw[->,thick,trapred] (k2)--node[lab,right]{no}++(0,-1.2) node[below,font=\footnotesize]{tell the person who asked};\end{tikzpicture}}{The way of one change.}
+
+\subsection{Quality assurance plan and risk management}
+A \textbf{quality assurance plan} says in advance: which documents are written, which standards are used, which reviews take place and when, how tests are done, and how problems are reported.
+
+\textbf{A risk} is something bad that \emph{may} happen. (A problem has already happened.) Types: \emph{project} risks (people leave, money is short), \emph{technical} risks (the new library does not work), \emph{business} risks (nobody buys it).
+\keyf{\text{risk exposure}=\text{probability}\times\text{loss}}
+\textbf{Steps:} (1) \textbf{identify} with checklists, meetings and old projects; (2) \textbf{analyse}: probability and loss; (3) \textbf{rank} by exposure; (4) \textbf{plan}: \emph{avoid} (use the known technology), \emph{transfer} (insurance, or give the part to an expert company), \emph{reduce} (train a second person), or \emph{accept}; (5) \textbf{monitor} every week.
+
+\begin{wex}{which risk first?}
+Risk 1: the main programmer leaves; probability 0.2, loss Rs.\ 5,00,000. Risk 2: the server comes late; probability 0.6, loss Rs.\ 1,00,000.
+\step{Exposure 1 $=0.2\times 5{,}00{,}000=$ Rs.\ 1,00,000.}
+\step{Exposure 2 $=0.6\times 1{,}00{,}000=$ Rs.\ 60,000.}
+\answer{Work on risk 1 first, although it is less probable. For example, train a second person.}
+\end{wex}
+\howasked{``Why is software risk management important? Explain the process'', CS-612 Dec 2019; ``Risk identification'', CSD-423 May 2018; ``How is risk transfer handled?'', NIT Patna 2024.}
+
+\solved{2}
+\begin{pyq}{COCOMO for 400 KLOC in three modes}{NIT Hamirpur, CS-322 end-sem, May 2022 (paper 229), Q1; organic mode also in CS-612, Dec 2019, Q5(a)}{10 marks}\label{q:coc}
+\question{Suppose the project was estimated to be 400 KLOC. Calculate the effort and development time for each of the 3 modes by using the basic COCOMO model.}
+\step{\textbf{Organic.} $E=2.4\,(400)^{1.05}=1295.3$ PM.}
+\[D=2.5\,(1295.3)^{0.38}=38.1\ \text{months}\]
+\step{\textbf{Semi-detached.} $E=3.0\,(400)^{1.12}=2462.8$ PM.}
+\[D=2.5\,(2462.8)^{0.35}=38.5\ \text{months}\]
+\step{\textbf{Embedded.} $E=3.6\,(400)^{1.20}=4772.8$ PM.}
+\[D=2.5\,(4772.8)^{0.32}=37.6\ \text{months}\]
+\step{Add the average staff $E/D$; it makes the answer useful.}
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule\textbf{Mode}&\textbf{Effort (PM)}&\textbf{Time (months)}&\textbf{Staff}\\\midrule Organic&1295.3&38.1&34\\Semi-detached&2462.8&38.5&64\\Embedded&4772.8&37.6&127\\\bottomrule\end{tabular}\end{center}
+\answer{The time is nearly the same in all three modes, about 38 months. The effort of the embedded mode is 3.7 times that of the organic mode.}
+Program and output for this question and for \ref{q:cpm}:
+\pyfile[plan.py]{prog/plan.py}
+\outfile{prog/plan.out}
+\end{pyq}
+\begin{pyq}{COCOMO for 32,000 lines, with cost}{NIT Hamirpur, CS-322 end-sem, May 2022 (paper 233), Q6; with the salary in NIT Durgapur, CSO-741, Nov 2023, Q1(c)}{5 marks}\label{q:c32}
+\question{The size of an organic software product has been estimated to be 32,000 lines of source code. Calculate effort and nominal development time. (Durgapur adds: the average salary is Rs.\ 20,000 per month. Find the cost.)}
+\step{Size: $32{,}000$ lines $=32$ KLOC.}
+\step{Effort: $E=2.4\,(32)^{1.05}=2.4\times 38.05=91.33$ PM.}
+\step{Time: $D=2.5\,(91.33)^{0.38}=2.5\times 5.56=13.9$ months.}
+\step{Cost: every person-month is paid, so cost $=91.33\times 20{,}000=$ Rs.\ $18{,}26{,}600$.}
+\answer{About 91 person-months, 14 months, Rs.\ 18.3 lakh. (Do not multiply 14 months with the salary: that would pay only one person.)}
+\end{pyq}
+\begin{pyq}{COCOMO against reality}{NIT Hamirpur, CSD-423 end-sem, May 2018, Q2}{6 marks}
+\question{Apply basic COCOMO (organic) to the lines of code below to generate estimated work-months. Compare the figures with the actuals.}
+Use $E=2.4\,(SLOC/1000)^{1.05}$ for each project. For a: $2.4\times 6.05^{1.05}=2.4\times 6.62=15.9$.
+{\small\setlength{\tabcolsep}{4.2pt}\begin{center}\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
+Project&a&b&c&d&e&f&g&h&i\\\midrule
+SLOC&6050&8363&13334&5942&3315&38988&38614&12762&26500\\
+Actual&16.7&22.6&32.2&3.9&17.3&67.7&10.1&19.3&59.5\\
+Estimate&15.9&22.3&36.4&15.6&8.4&112.4&111.2&34.8&74.9\\
+Error (\%)&$-5$&$-1$&$+13$&$+300$&$-51$&$+66$&$+1001$&$+80$&$+26$\\\bottomrule\end{tabular}\end{center}}
+\answer{The model is good for a, b and c, and very bad for d and g, which needed far less work (perhaps much reused code). COCOMO gives a first guess. It must be adjusted with data of the own company.}
+\end{pyq}
+\begin{pyq}{Function points, LOC and effort}{NIT Hamirpur, CSD-423 end-sem, May 2022, Q2; the same counts in NIT Kurukshetra, ITPC-27, 2018}{6 marks}\label{q:fp}
+\question{Inputs 50, outputs 40, inquiries 35, internal files 6, external interface files 4; all average. The 14 factors are 4, 1, 0, 3, 3, 5, 4, 4, 3, 3, 2, 2, 4, 5. Constants 0.65 and 0.01. In COBOL at most 150 statements are used for one function point. Find (a) the adjusted function points, (b) the LOC, (c) the effort for an organic project ($a=2.4,\ b=1.05$).}
+\step{Unadjusted: $50\cdot4+40\cdot5+35\cdot4+6\cdot10+4\cdot7$}
+\[=200+200+140+60+28=628\]
+\step{Sum of the factors: $4+1+0+3+3+5+4+4+3+3+2+2+4+5=43$.}
+\step{Multiplier: $0.65+0.01\times43=1.08$.}
+\step{(a) $FP=628\times1.08=678.24$.}
+\step{(b) $LOC=678.24\times150=101{,}736$, that is $101.7$ KLOC.}
+\step{(c) $E=2.4\,(101.736)^{1.05}=307.7$ PM.}
+\answer{678 function points; about 1,01,736 lines; about 308 person-months.}
+\end{pyq}
+\begin{pyq}{Activity network of six activities}{NIT Hamirpur, CS-601 end-sem, Dec 2019, Q2(b)}{8 marks}\label{q:cpm}
+\question{A (5 weeks); B after A (4); C after A (5); D after B (6); E after C (3); F after D and E (4). (i) Draw the activity network. (ii) Compare earliest and latest times. (iii) Find the critical path.}
+\cfig{\begin{tikzpicture}[scale=.95,transform shape]
+\act{A}{0,0}{0&5&5}{A}{0}{0}{5}{trapred!12}
+\act{B}{3.4,1}{5&4&9}{B}{5}{0}{9}{trapred!12}
+\act{C}{3.4,-1}{5&5&10}{C}{7}{2}{12}{cblight}
+\act{D}{6.8,1}{9&6&15}{D}{9}{0}{15}{trapred!12}
+\act{E}{6.8,-1}{10&3&13}{E}{12}{2}{15}{cblight}
+\act{F}{10.2,0}{15&4&19}{F}{15}{0}{19}{trapred!12}
+\act{K}{14,0}{ES&dur&EF}{name}{LS}{float}{LF}{white}
+\draw[->,very thick,trapred] (A)--(B);\draw[->,very thick,trapred] (B)--(D);\draw[->,very thick,trapred] (D)--(F);\draw[->,thick] (A)--(C);\draw[->,thick] (C)--(E);\draw[->,thick] (E)--(F);
+\end{tikzpicture}}{Activity on node. Red: critical. The last box is the key.}
+\step{Forward: F can start only when both D (15) and E (13) are finished, so ES(F) $=15$, and EF(F) $=19$.}
+\step{Backward: LF(F) $=19$, LS(F) $=15$. So LF(D) $=$ LF(E) $=15$, LS(E) $=12$, LF(C) $=12$, LS(C) $=7$. For A, take the smaller of LS(B) $=5$ and LS(C) $=7$, so LF(A) $=5$.}
+\step{Compare: C and E have earliest and latest times that differ by 2 weeks. All others have no float.}
+\answer{Critical path A--B--D--F, length $5+4+6+4=19$ weeks. C and E can be delayed by 2 weeks \emph{together} (they share the float).}
+\end{pyq}
+\begin{pyq}{CPM with three starting activities}{NIT Hamirpur, CSD-423 end-sem, May 2018, Q8}{10 marks}
+\question{A hardware selection 6 weeks; B software design 4; C install hardware 3 (after A); D code and test 4 (after B); E file take-on 3 (after B); F write user manuals 10; G user training 3 (after E, F); H install and test system 2 (after C, D). Draw the network, do both passes, draw the activity table, and find the critical path.}
+\cfig{\begin{tikzpicture}[scale=.95,transform shape]
+\node[bx,minimum width=10mm] (S) at (-2.4,0){Start};
+\act{A}{0,2}{0&6&6}{A}{2}{2}{8}{cblight}
+\act{B}{0,-.1}{0&4&4}{B}{3}{3}{7}{cblight}
+\act{F}{0,-2.6}{0&10&10}{F}{0}{0}{10}{trapred!12}
+\act{C}{4,2}{6&3&9}{C}{8}{2}{11}{cblight}
+\act{D}{4,.1}{4&4&8}{D}{7}{3}{11}{cblight}
+\act{E}{4,-1.5}{4&3&7}{E}{7}{3}{10}{cblight}
+\act{H}{8,1}{9&2&11}{H}{11}{2}{13}{cblight}
+\act{G}{8,-2.2}{10&3&13}{G}{10}{0}{13}{trapred!12}
+\node[bx,minimum width=10mm] (Z) at (11,0){End};
+\draw[->,thick] (S)--(A);\draw[->,thick] (S)--(B);\draw[->,very thick,trapred] (S)--(F);\draw[->,thick] (A)--(C);\draw[->,thick] (B)--(D);\draw[->,thick] (B)--(E);\draw[->,thick] (C)--(H);\draw[->,thick] (D)--(H);\draw[->,thick] (E)--(G);\draw[->,very thick,trapred] (F)--(G);\draw[->,thick] (H)--(Z);\draw[->,very thick,trapred] (G)--(Z);
+\end{tikzpicture}}{Precedence network with ES, duration, EF on top, and LS, float, LF at the bottom.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrr@{}}\toprule\textbf{Activity}&\textbf{Duration}&\textbf{ES}&\textbf{EF}&\textbf{LS}&\textbf{LF}&\textbf{Float}\\\midrule
+A&6&0&6&2&8&2\\B&4&0&4&3&7&3\\C&3&6&9&8&11&2\\D&4&4&8&7&11&3\\E&3&4&7&7&10&3\\\textbf{F}&10&0&10&0&10&\textbf{0}\\\textbf{G}&3&10&13&10&13&\textbf{0}\\H&2&9&11&11&13&2\\\bottomrule\end{tabular}\end{center}
+\answer{Critical path F--G, 13 weeks. Writing the manuals decides the length of the project! To be faster, start there.}
+\end{pyq}
+\begin{pyq}{A larger network: four modules}{NIT Hamirpur, CSD-423 end-sem, May 2022, Q1}{9 marks}
+\question{X specify system 34 days; A, B, C, D specify modules (20, 15, 25, 15) after X; E check 2 after A, B, C, D; F, G, H, I design modules (7, 6, 4, 4) after E; J, K, L, M code and test (30, 28, 15, 25) after F, G, H, I. Draw the network, find the earliest completion, the floats, and the critical path.}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]
+\node[proc] (X) at (0,0){X\\34};\foreach \n/\d/\y in {A/20/1.8,B/15/.6,C/25/-.6,D/15/-1.8}{\node[proc] (\n) at (3,\y){\n\ \d};\draw[->,thick] (X)--(\n);}\node[proc] (E) at (6,0){E\\2};\foreach \n in {A,B,C,D}{\draw[->,thick] (\n)--(E);}
+\foreach \n/\d/\y/\m/\e in {F/7/1.8/J/30,G/6/.6/K/28,H/4/-.6/L/15,I/4/-1.8/M/25}{\node[proc] (\n) at (9,\y){\n\ \d};\node[proc] (\m) at (12,\y){\m\ \e};\draw[->,thick] (E)--(\n);\draw[->,thick] (\n)--(\m);\draw[->,thick] (\m)--(14.4,0);}\node[bx] at (14.9,0){End};
+\draw[->,line width=2pt,trapred] (X)--(C);\draw[->,line width=2pt,trapred] (C)--(E);\draw[->,line width=2pt,trapred] (E)--(F);\draw[->,line width=2pt,trapred] (F)--(J);\draw[->,line width=2pt,trapred] (J)--(14.4,0);
+\end{tikzpicture}}{Activity network with durations in days.}
+\step{Forward: E starts at $34+25=59$ and ends at $61$. The last bars end at $61+7+30=98$, $61+6+28=95$, $61+4+15=80$, $61+4+25=90$.}
+\step{So the project needs $98$ days.}
+\step{Floats: A $25-20=5$; B and D $25-15=10$; G and K $98-95=3$; H and L $98-80=18$; I and M $98-90=8$; X, C, E, F, J have 0.}
+\answer{98 days. Critical path X--C--E--F--J: $34+25+2+7+30=98$.}
+\end{pyq}
+\begin{pyq}{Closest analogy with Euclidean distance}{NIT Hamirpur, CSD-423 end-sem, May 2018, Q7}{4 marks}
+\question{Old modules (inputs, entity types, outputs, days): a (1, 2, 10; 2.60), b (10, 2, 1; 3.90), c (5, 1, 1; 1.83), d (2, 3, 11; 3.50), e (1, 3, 20; 4.30). A new module has 7 inputs, 1 entity type and 7 outputs. Which one is the closest?}
+Distance $=\sqrt{(i-7)^2+(t-1)^2+(o-7)^2}$.
+\step{a: $36+1+9=46$, distance $6.78$.\quad b: $9+1+36=46$, distance $6.78$.}
+\step{c: $4+0+36=40$, distance $6.32$.\quad d: $25+4+16=45$, distance $6.71$.}
+\step{e: $36+4+169=209$, distance $14.46$.}
+\answer{Module c is the closest, so the first estimate is about 1.83 days. The four best distances are nearly equal, so the choice is not safe: outputs differ a lot (1 against 7), and one should correct the estimate upward.}
+\end{pyq}

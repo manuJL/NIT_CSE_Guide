@@ -1,0 +1,69 @@
+\section{Unit 4: Streams and files}
+\subsection{Streams}
+\idea{A \textbf{stream} is a flow of bytes between the program and something outside: keyboard, screen, file.}
+\life{A water pipe. The program does not need to know if a tank, a river or a bottle is at the other end. It only turns the tap.}
+
+\cfig{\begin{tikzpicture}[n/.style={bx,inner sep=4pt}]\node[n](ios) at (0,2){ios};\node[n](i) at (-2.6,1){istream};\node[n](o) at (2.6,1){ostream};\node[n](io) at (0,0){iostream};\node[n](if) at (-5,0){ifstream};\node[n](of) at (5,0){ofstream};\node[n](f) at (0,-1){fstream};
+\foreach \a/\b in {i/ios,o/ios,io/i,io/o,if/i,of/o,f/io}{\draw[->,thick](\a)--(\b);}\node[font=\footnotesize] at (-5,-.65){read a file};\node[font=\footnotesize] at (5,-.65){write a file};\node[font=\footnotesize] at (2.1,-1){read and write};\end{tikzpicture}}{The stream classes. \cc{cin} is an istream object and \cc{cout} an ostream object. This is also a real example of a virtual base class: \cc{ios}.}
+
+\cmp{Point}{Stream}{File}{
+What & a flow of data, an object in the program & a place on the disk with a name\\
+Life & until the program ends or closes it & stays after the program ends\\
+Tie & \cc{ofstream f("a.txt");} joins the two & \\}
+
+\textbf{Why files?} Variables disappear when the program ends. Files keep large data, and other programs can use them.
+
+\subsection{Opening and closing}
+Two ways to open: with the constructor, \cc{ifstream f("a.txt");}, or with a function, \cc{ifstream f; f.open("a.txt");}. The function is useful to open several files one after another with one object. \cc{f.close()} closes the file; the destructor also does it. Always test: \cc{if (!f) cout << "cannot open";}
+
+\begin{tabular}{@{}ll@{\qquad}ll@{}}\toprule
+\textbf{Mode} & \textbf{Meaning} & \textbf{Mode} & \textbf{Meaning}\\\midrule
+\cc{ios::in} & read & \cc{ios::trunc} & remove the old content\\
+\cc{ios::out} & write (removes old content) & \cc{ios::ate} & go to the end after opening\\
+\cc{ios::app} & write only at the end & \cc{ios::binary} & binary file\\\bottomrule
+\end{tabular}
+
+Join modes with \cc{|}: \cc{ios::in | ios::out | ios::binary}.
+
+\textbf{Reading.} \cc{f >> word} reads one word; \cc{getline(f, line)} one line; \cc{f.get(ch)} one character; \cc{f.read((char*)\&x, sizeof x)} one object. Use the reading itself as the condition: \cc{while (f >> word)}. Do not use \cc{while (!f.eof())}; it often processes the last item twice.
+
+\subsection{File pointers and random access}
+\idea{Every file stream has a position, like a finger in a book. \textbf{Sequential access} reads from the front to the back. \textbf{Random access} moves the finger directly to a place.}
+
+\begin{tabular}{@{}ll@{}}\toprule
+\cc{seekg(n)} & move the \emph{get} (read) pointer to byte n\\
+\cc{seekp(n)} & move the \emph{put} (write) pointer to byte n\\
+\cc{tellg()}, \cc{tellp()} & tell the present position of the get and put pointer\\\bottomrule
+\end{tabular}
+
+\cc{seekg(offset, from)}: \emph{from} is \cc{ios::beg} (start), \cc{ios::cur} (present place) or \cc{ios::end}. The \textbf{offset} is the number of bytes to move; it may be negative. Record number $n$ (counted from 0) of equal records starts at byte \cc{n * sizeof(record)}.
+
+\subsection{Several source files; command-line arguments}
+A larger program is divided: \cc{account.h} has the class, \cc{account.cpp} the bodies of its functions, \cc{main.cpp} uses it. Protect the header against double inclusion with \cc{\#ifndef ACCOUNT\_H}, \cc{\#define ACCOUNT\_H}, \dots, \cc{\#endif}. Compile with \cc{g++ main.cpp account.cpp -o bank}.
+
+\textbf{Command-line arguments} are words typed after the program name. They allow the same program to work on other files or numbers without a change or a question to the user.
+\codefile[args.cpp, started with: ./args 10 20 30]{prog/args.cpp}
+\outfile{prog/args.out}
+\cc{argc} is 4, because the program name is word number 0.
+
+\traps{\cc{ios::out} to add data & It deletes the old content. Use \cc{ios::app}.\\
+Writing an object with a \cc{string} or a pointer by \cc{write()} & Only the address is stored, not the text. Use a \cc{char} array.\\
+No \cc{ios::binary} for \cc{read}/\cc{write} & On some systems bytes are changed.\\
+Using a stream after the end was reached & Call \cc{f.clear()} before \cc{seekg}.\\}
+
+\solved{4}
+\begin{pyq}{A stock file with random access}{NIT Hamirpur, CS-211 end-sem, Dec 2022, Q2; the four functions also in CSD-212 end-sem, Dec 2014, Q6. Storing objects in a file: Nov 2022 (Mathematics and Computing) Q9, and Nov 2023 Q4(b)}{6 + 2 marks}\label{q:stock}
+\question{(a) A file ``stock.dat'' has item name, code and cost. Add an item, modify an item, display the file. (b) Explain seekg(), seekp(), tellg(), tellp().}
+\step{Every record has the same size, so we can jump to any record.}
+\step{To modify: read until the code fits. The position is now \emph{after} the record. Go back one record and write.}
+\codefile[files.cpp]{prog/files.cpp}
+\outfile{prog/files.out}
+\answer{(b) \cc{seekp} is used in \cc{modify}, \cc{seekg} and \cc{tellg} in \cc{main}: at the end of the file \cc{tellg()} gives the size in bytes, and size divided by \cc{sizeof(Item)} gives the number of records.}
+\end{pyq}
+
+\begin{pyq}{Copy words that start with a vowel}{NIT Hamirpur, CSD-212 supplementary, Dec 2014, Q4}{5 marks}
+\question{Write a function vowelwords() that reads FIRST.TXT and creates SECOND.TXT with only those words that start with a lowercase vowel.}
+\codefile[vowel.cpp]{prog/vowel.cpp}
+\outfile{prog/vowel.out}
+\answer{``Every'' is not copied, because its vowel is a capital letter.}
+\end{pyq}

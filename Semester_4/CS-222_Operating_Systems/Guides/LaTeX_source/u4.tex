@@ -1,0 +1,310 @@
+\section{Unit 4: Memory management}
+\subsection{Addresses, binding and protection}
+\idea{Programs use logical addresses that start at 0. The memory management unit (MMU) changes each one into a physical address while the program runs.}
+
+\cfig{\begin{tikzpicture}[node distance=9mm]
+\node[bx] (c){CPU};\node[bx,right=14mm of c,diamond,aspect=1.7,inner sep=1pt] (l){$<$ limit?};\node[bx,right=14mm of l] (a){$+$ base};\node[bx,right=16mm of a] (m){Memory};\node[bx,below=8mm of l,fill=trapred!10,draw=trapred] (t){trap: addressing error};
+\draw[->,thick] (c)--node[above,font=\footnotesize]{logical}(l);\draw[->,thick] (l)--node[above,font=\footnotesize]{yes}(a);\draw[->,thick] (a)--node[above,font=\footnotesize]{physical}(m);\draw[->,thick] (l)--node[right,font=\footnotesize]{no}(t);
+\end{tikzpicture}}{Base and limit registers. This is how one process is kept out of the memory of another.}
+
+Our own numbers: base $=3000$ and limit $=1000$. Logical address 250 becomes $3000+250=3250$. Logical address 1200 is not below 1000, so the CPU traps to the OS.
+
+\subsection{Contiguous allocation}
+\textbf{Fixed partitions} are cut once. \textbf{Static-swapping} moves a whole job out to disk and brings another into the same place. \textbf{Dynamic partitions} are cut to the size of each job.
+
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}XX@{}}\toprule
+\textbf{Kind of waste} & \textbf{Where} & \textbf{Cure}\\\midrule
+Internal fragmentation & Inside the block given to a process (it is bigger than needed) & Smaller blocks\\
+External fragmentation & Between blocks: enough total space, but in small pieces & Compaction, or paging\\\bottomrule
+\end{tabularx}
+
+\cfig{\begin{tikzpicture}[x=0.8cm]
+\draw[thick] (0,0) rectangle (4,1);\fill[cbblue!25] (0,0) rectangle (3.1,1);\fill[pattern=north east lines,pattern color=trapred] (3.1,0) rectangle (4,1);\draw[thick] (0,0) rectangle (4,1);\node[font=\footnotesize] at (1.55,0.5){process, 3.1 KB};\node[font=\footnotesize,text=trapred] at (2.2,-0.45){internal: 0.9 KB wasted in a 4 KB block};
+\begin{scope}[xshift=6.4cm]\foreach \a/\b in {0/1.8,2.6/4.6,5.7/8}\fill[cbblue!25] (\a,0) rectangle (\b,1);\foreach \a/\b in {1.8/2.6,4.6/5.7}\fill[pattern=north east lines,pattern color=trapred] (\a,0) rectangle (\b,1);\draw[thick] (0,0) rectangle (8,1);\foreach \x in {1.8,2.6,4.6,5.7}\draw[thick] (\x,0)--(\x,1);\node[font=\footnotesize,text=trapred] at (4,-0.45){external: two free holes, each too small};\end{scope}
+\end{tikzpicture}}{Internal and external fragmentation}
+
+\textbf{Choosing a hole.} \emph{First fit}: the first hole that is big enough. \emph{Best fit}: the smallest hole that is big enough. \emph{Worst fit}: the biggest hole. First and best fit are usually better than worst fit; first fit is the fastest.
+
+\textbf{Overlays.} When a program is bigger than its memory, the programmer splits it. Parts that are never needed together (pass 1 and pass 2 of a compiler) use the same place, one after the other. A small overlay driver loads them. Virtual memory does this job automatically today.
+
+\begin{wex}{overlay}
+Pass 1 needs 70 KB, pass 2 needs 80 KB, the common tables need 50 KB and the overlay driver needs 10 KB.
+
+Without overlays: $70+80+50+10=210$ KB.
+
+With overlays only the bigger pass counts: $80+50+10=140$ KB.
+\end{wex}
+
+\subsection{Paging}
+\idea{Cut the program into equal pages and the memory into frames of the same size. Any page can go into any frame, and the page table remembers where.}
+\life{A book is taken apart and its sheets are put in any free lockers. A list says: sheet 0 is in locker 5, sheet 1 is in locker 2, and so on. The sheets do not have to be together.}
+
+\cfig{\begin{tikzpicture}
+\node[bx] (cpu) at (0,0){CPU};\draw[thick,cbblue,fill=cblight] (1.8,-0.35) rectangle (3.4,0.35);\draw[thick,cbblue,fill=cblight] (3.4,-0.35) rectangle (4.8,0.35);\node[font=\small] at (2.6,0){page $p$};\node[font=\small] at (4.1,0){offset $d$};\draw[->,thick] (cpu)--(1.8,0);
+\foreach \i in {0,...,3}\draw[thick,cbblue,fill={\ifnum\i=1 ansgreen!18\else white\fi}] (1.6,-1.6-\i*0.55) rectangle (3.6,-2.15-\i*0.55);
+\node[font=\small] at (2.6,-2.42){frame $f$};\node[font=\footnotesize] at (2.6,-4.1){page table};
+\draw[->,thick] (2.6,-0.35)--(2.6,-1.6);\draw[thick,cbblue,fill=cblight] (6.6,-0.35) rectangle (8.2,0.35);\draw[thick,cbblue,fill=cblight] (8.2,-0.35) rectangle (9.6,0.35);\node[font=\small] at (7.4,0){frame $f$};\node[font=\small] at (8.9,0){offset $d$};
+\draw[->,thick] (3.6,-2.42)-|(7.4,-0.35);\draw[->,thick] (4.8,0)to[bend left=25](8.9,0.35);
+\draw[thick,cbblue,fill=white] (11.6,-3.2) rectangle (13.6,0.8);\draw[thick,cbblue,fill=ansgreen!18] (11.6,-1.4) rectangle (13.6,-0.6);\node[font=\small] at (12.6,-1){frame $f$};\node[font=\footnotesize] at (12.6,-3.5){physical memory};\draw[->,thick] (9.6,0)--(10.6,0)|-(11.6,-1);
+\end{tikzpicture}}{Address translation in paging. The offset is copied without change.}
+
+\begin{wex}{translate an address}
+The page size is 1 KB $=1024$ bytes. The page table is: page 0 $\to$ frame 5, page 1 $\to$ frame 2, page 2 $\to$ frame 7. Translate logical address 1500.
+
+Page number $=1500\div1024=1$, and the remainder (offset) is $1500-1024=476$.
+
+Page 1 is in frame 2. So the physical address is $2\times1024+476=2524$.
+\end{wex}
+
+\textbf{How many bits?} A logical address space of $2^m$ bytes with pages of $2^n$ bytes needs $n$ offset bits and $m-n$ page bits.
+
+\textbf{Merits:} no external fragmentation; easy to share code and protect pages; the basis of virtual memory. \textbf{Demerits:} internal fragmentation in the last page (half a page on average); page tables use memory; each access needs one more memory access, unless a TLB helps.
+
+\subsection{The TLB and effective access time}
+The \textbf{translation look-aside buffer} (TLB, also called associative memory or associative registers) is a small, very fast memory that keeps the recently used page table entries.
+
+Let $\epsilon$ be the TLB search time, $m$ the memory access time and $h$ the hit ratio.
+\keyf{\text{EAT}=h(\epsilon+m)+(1-h)(\epsilon+2m)}
+On a hit: one TLB search and one memory access. On a miss: one more memory access, to read the page table.
+
+\subsection{Structure of the page table}
+With 32-bit addresses and 4 KB pages, a process may have $2^{20}$ pages. At 4 bytes per entry the table is 4 MB for \emph{each} process. Three ideas help.
+
+\textbf{1. Hierarchical (two-level) paging.} The page table is itself cut into pages. An outer table points to them. Parts that are not used are not kept.
+
+\cfig{\begin{tikzpicture}
+\foreach \x/\w/\t in {0/2.4/{$p_1$ (10)},2.4/2.4/{$p_2$ (10)},4.8/2.8/{offset $d$ (12)}}{\draw[thick,cbblue,fill=cblight] (\x,0) rectangle (\x+\w,0.65);\node[font=\small] at (\x+\w/2,0.32){\t};}
+\foreach \x/\n in {0.2/outer page table,4.4/page of page table,8.8/memory}{\foreach \i in {0,...,3}\draw[thick,cbblue,fill={\ifnum\i=2 ansgreen!18\else white\fi}] (\x,-1.2-\i*0.45) rectangle (\x+2,-1.65-\i*0.45);\node[font=\footnotesize] at (\x+1,-3.3){\n};}
+\draw[->,thick] (1.2,0)--(1.2,-1.2);\draw[->,thick] (2.2,-2.32)--(3.3,-2.32)|-(4.4,-1.2);\draw[->,thick] (3.6,0)|-(4.9,-0.75)--(4.9,-1.2);\draw[->,thick] (6.4,-2.32)--(7.6,-2.32)|-(8.8,-1.2);\draw[->,thick] (6.2,0)|-(9.6,-0.65)--(9.6,-1.2);
+\end{tikzpicture}}{Two-level paging with a 32-bit address and 4 KB pages}
+
+\textbf{2. Hashed page table.} The page number goes through a hash function to a slot. Each slot has a linked list of (page, frame) pairs. The CPU searches this short list. Useful for addresses longer than 32 bits.
+
+\cfig{\begin{tikzpicture}[c/.style={draw=cbblue,thick,fill=white,font=\small,minimum height=6.5mm}]
+\node[bx] (p) at (0,0){page $p$};\node[bx,circle,inner sep=3pt] (h) at (2.1,0){$H$};\foreach \i in {0,...,3}\draw[thick,cbblue,fill={\ifnum\i=1 ansgreen!18\else white\fi}] (3.8,0.9-\i*0.5) rectangle (4.8,0.4-\i*0.5);
+\node[c] (a) at (6.9,0.15){$q$ \textbar\ frame $s$ \textbar\ $\bullet$};\node[c,fill=ansgreen!18] (b) at (10.6,0.15){$p$ \textbar\ frame $r$ \textbar\ end};
+\draw[->,thick] (p)--(h);\draw[->,thick] (h)--(3.8,0.15);\draw[->,thick] (4.8,0.15)--(a);\draw[->,thick] (a)--(b);\node[font=\footnotesize] at (4.3,-1.4){hash table};
+\end{tikzpicture}}{Hashed page table}
+
+\textbf{3. Inverted page table.} One table for the whole computer, with one entry per \emph{frame}: (process id, page number). The size depends on the physical memory only. To translate, the hardware searches for (pid, $p$); if it is found at entry $i$, the frame number is $i$. It saves memory, but the search is slow (a hash table helps) and sharing pages is hard.
+
+\cfig{\begin{tikzpicture}
+\foreach \x/\w/\t in {0/1.2/pid,1.2/1.2/$p$,2.4/1.2/$d$}{\draw[thick,cbblue,fill=cblight] (\x,0) rectangle (\x+\w,0.6);\node[font=\small] at (\x+\w/2,0.3){\t};}
+\foreach \i/\t in {0/{P2, 7},1/{P1, 0},2/{pid, $p$},3/{P3, 4}}{\draw[thick,cbblue,fill={\ifnum\i=2 ansgreen!18\else white\fi}] (1.4,-1-\i*0.5) rectangle (4.2,-1.5-\i*0.5);\node[font=\small] at (2.8,-1.25-\i*0.5){\t};\node[font=\scriptsize] at (4.5,-1.25-\i*0.5){\i};}
+\draw[->,thick] (0.6,0)|-node[pos=0.3,left,font=\footnotesize]{search}(1.4,-2.25);
+\node[bx] (o) at (8.4,-2.25){physical address $=(i,d)$, here $i=2$};\draw[->,thick] (4.8,-2.25)--(o);
+\end{tikzpicture}}{Inverted page table}
+
+\subsection{Segmentation}
+\idea{Paging cuts a program into equal pieces that mean nothing to the programmer. Segmentation cuts it into meaningful parts of different sizes: main program, functions, stack, tables.}
+
+A logical address is (segment number $s$, offset $d$). The segment table gives a \textbf{base} and a \textbf{limit} for each segment. If $d<\text{limit}$, the physical address is base $+\ d$. Otherwise the CPU traps.
+
+\cmp{Point}{Paging}{Segmentation}{Size of pieces & Fixed, set by the hardware & Different, set by the program\\ Does the programmer see it? & No & Yes\\ Fragmentation & Internal & External\\ Table holds & Frame number & Base and limit\\ Sharing and protection & Per page & Natural: per function or table\\}
+
+\textbf{Paged segmentation} joins both: each segment has its own page table. The address is (segment, page, offset). There is no external fragmentation, and the parts still have a meaning.
+
+\subsection{Virtual memory and demand paging}
+\idea{Keep on the disk the pages that are not needed now, and bring a page into memory only when the program touches it. A program can then be larger than the memory.}
+\life{Your study table is small and your bookshelf is large. You keep on the table only the books in use, and fetch another when you need it.}
+
+Each page table entry has a \textbf{valid bit}. If the bit says ``not in memory'', the hardware raises a \textbf{page fault}.
+
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\node[bx] (c) at (0,0){process:\\load M};\node[bx] (t) at (4.2,0){page table\\valid bit = 0};\node[bx] (o) at (4.2,3){operating\\system};\node[bx] (d) at (10,3){disk\\(backing store)};\node[bx] (m) at (10,0){memory:\\free frame};
+\draw[->,thick] (c)--node[above]{1 reference}(t);\draw[->,thick] (t)--node[left]{2 trap}(o);\draw[->,thick] (o)--node[above]{3 find the page}(d);\draw[->,thick] (d)--node[right]{4 load page}(m);\draw[->,thick] (m)--node[above]{5 update table}(t);\draw[->,thick] (t) to[bend left=35] node[below]{6 restart the instruction}(c);
+\end{tikzpicture}}{The six steps of handling a page fault}
+
+\textbf{Effective access time with page faults.} Let $p$ be the page-fault rate, $m$ the memory time and $s$ the page-fault service time.
+\keyf{\text{EAT}=(1-p)\,m+p\,s}
+
+\begin{wex}{page faults are very costly}
+Memory time is 200 ns, the page-fault service time is 8 ms $=8\,000\,000$ ns, and one access in 1000 faults.
+
+$\text{EAT}=0.999\times200+0.001\times8\,000\,000$
+
+$\text{EAT}=199.8+8000=8199.8$ ns.
+
+The computer is about 40 times slower, with only one fault in a thousand.
+\end{wex}
+
+If there is no free frame, a \textbf{victim} page must leave. If its \textbf{dirty bit} is set, it was changed and must first be written to the disk.
+
+\subsection{Page replacement}
+The \textbf{reference string} is the list of pages that the program touches.
+
+\begin{tabularx}{\linewidth}{@{}p{2.4cm}Xp{5.2cm}@{}}\toprule
+\textbf{Algorithm} & \textbf{Victim} & \textbf{Comment}\\\midrule
+FIFO & The page that came first & Simple; can show Belady's anomaly\\
+Optimal & The page whose next use is farthest away & Fewest faults; needs the future, so it is only a measuring stick\\
+LRU & The page not used for the longest time & Close to optimal; needs hardware help\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{the three algorithms on 7, 0, 1, 2, 0, 3, 0, 4 with 3 frames}
+\textbf{FIFO: 7 faults}
+\FC{p_FIFO_s}
+\textbf{LRU: 6 faults}
+\FC{p_LRU_s}
+\textbf{Optimal: 6 faults}
+\FC{p_OPT_s}
+Red boxes show a page that was just loaded.
+\end{wex}
+
+\textbf{Belady's anomaly:} with FIFO, more frames can give \emph{more} faults. The string 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 gives 9 faults with 3 frames and 10 faults with 4 frames:
+
+\FC{p_bel3}
+\FC{p_bel4}
+
+LRU and optimal never show it. They are \textbf{stack algorithms}: the pages kept with $n$ frames are always among those kept with $n+1$ frames.
+
+\codefile[pagerep.cpp: Experiment 5 of your OS Lab]{prog/pagerep.cpp}
+\outfile{prog/pagerep.out}
+
+\subsubsection{How LRU is built, and its cheaper forms}
+True LRU needs a counter (time of last use) for each page, or a stack of page numbers that is changed at every access. Both are costly. So systems use one \textbf{reference bit} per page, which the hardware sets to 1 when the page is used:
+\begin{itemize}
+\item \textbf{Additional reference bits:} every few milliseconds shift the reference bit into the left end of an 8-bit number for that page. \cc{11000100} was used more recently than \cc{01110111}. The smallest number is the victim.
+\item \textbf{Second chance (clock):} pages stand in a circle with a hand. If the bit is 1, set it to 0 and move on. If it is 0, this page is the victim.
+\item \textbf{Enhanced second chance:} look at (reference bit, dirty bit). The best victim is (0,0), then (0,1), (1,0) and (1,1).
+\end{itemize}
+Two counting methods also exist: \textbf{LFU} removes the least frequently used page and \textbf{MFU} the most frequently used one.
+
+\cfig{\begin{tikzpicture}
+\foreach \i/\p/\b in {0/3/1,1/8/1,2/2/0,3/7/1,4/5/0,5/1/1}{\node[gn,minimum size=11mm,align=center,font=\scriptsize,fill={\ifnum\i=2 trapred!15\else cblight\fi}] (n\i) at (90-60*\i:1.8){page \p\\bit \b};}
+\draw[->,line width=1.4pt,ideaorange!80!black] (0,0)--(90:1.15);\draw[->,thick,gray] (75:2.6) arc (75:-20:2.6);\node[font=\footnotesize,align=left,anchor=west] at (3.2,0){The hand clears the bit of page 3, then of page 8,\\and stops at page 2, whose bit is 0.\\Page 2 is replaced.};
+\end{tikzpicture}}{Second chance (clock) algorithm}
+
+\subsection{Allocation of frames and thrashing}
+Frames can be shared equally among processes or in proportion to their size. With \textbf{local} replacement a process takes victims only from its own frames; with \textbf{global} replacement it may take frames from others.
+
+\idea{Thrashing: the processes have so few frames that they spend more time moving pages than doing work.}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=10.5cm,height=5.2cm,xlabel={degree of multiprogramming},ylabel={CPU use},xmin=0,xmax=10,ymin=0,ymax=1.05,axis lines=left,xtick=\empty,ytick=\empty,label style={font=\small},clip=false]
+\addplot[very thick,cbblue,smooth,tension=0.6] coordinates{(0,0)(1.5,0.38)(3,0.66)(4.5,0.85)(6,0.93)(6.7,0.88)(7.3,0.6)(8,0.3)(9.3,0.08)};
+\draw[dashed,trapred] (axis cs:6.3,0)--(axis cs:6.3,1.0);\node[font=\footnotesize,text=trapred] at (axis cs:8.3,0.95){thrashing starts here};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\textbf{How it happens.} CPU use is low, so the OS adds another process. That process takes frames from the others. They fault more and wait for the disk. CPU use falls again, so the OS adds yet another process.
+
+\textbf{How to stop it:}
+\begin{itemize}
+\item \textbf{Working-set model.} The working set is the set of pages used in the last $\Delta$ references. Let $D$ be the sum of all working-set sizes and $m$ the number of frames. If $D>m$, suspend a process.
+\item \textbf{Page-fault frequency.} If a process faults too often, give it more frames. If it faults very seldom, take some away. If no frame is free, suspend a process.
+\item Use local replacement, so that one process cannot rob the others. Or add memory.
+\end{itemize}
+
+\begin{wex}{working set}
+The last references are 2, 6, 1, 5, 7, 7, 7, 7, 5, 1 and $\Delta=10$. The working set is $\{1,2,5,6,7\}$, so its size is 5. This process should have at least 5 frames.
+\end{wex}
+
+\subsection{Solved questions for Unit 4}
+\begin{pyq}{Effective access time and the hit ratio}{NIT Hamirpur, CS-222 end-sem, May 2022 (no235), Q5}{3 marks}
+\question{Let the time to access a TLB be 30 ns and that to main memory be 90 ns. What should be the hit ratio so that the effective access time remains 129 ns?}
+\step{Time on a hit: $30+90=120$ ns.}
+\step{Time on a miss: $30+90+90=210$ ns.}
+\step{Let the hit ratio be $h$ and use the formula.}
+\[120h+210(1-h)=129\]
+\[210-90h=129\]
+\[90h=81\]
+\[h=0.9\]
+\answer{The hit ratio must be 0.9, that is 90\%.}
+\end{pyq}
+
+\begin{pyq}{Associative registers}{NIT Hamirpur, CSD-222 end-sem, May 2018, Q7}{5 marks}
+\question{A system has 80\% hit ratio, 50 ns to search the associative registers, and 750 ns to access memory. Find the time to access a page (a) when the page number is in associative memory, (b) when it is not, and (c) the effective memory access time.}
+\step{(a) Hit: one search and one memory access. $50+750=800$ ns.}
+\step{(b) Miss: one search, one access for the page table, one for the data. $50+750+750=1550$ ns.}
+\step{(c) Join them with the hit ratio 0.8.}
+\[0.8\times800+0.2\times1550=640+310=950\text{ ns}\]
+\answer{(a) 800 ns, (b) 1550 ns, (c) 950 ns.}
+\end{pyq}
+
+\begin{pyq}{Size of a page table and an inverted page table}{NIT Hamirpur, CSD-222 end-sem, May 2018, Q8}{5 marks}
+\question{A computer has a 32-bit logical address and 4 KB page size. It supports up to 512 MB of physical memory. What is the size of the page table for (a) a conventional single-level page table, (b) an inverted page table?}
+\step{(a) $4\text{ KB}=2^{12}$ bytes. The number of pages is $2^{32}\div2^{12}=2^{20}=1\,048\,576$. The table has one entry per page.}
+\step{(b) $512\text{ MB}=2^{29}$ bytes. The number of frames is $2^{29}\div2^{12}=2^{17}=131\,072$. The table has one entry per frame.}
+\step{The question gives no entry size. If each entry takes 4 bytes (our assumption, the usual one):}
+\[\text{(a)}\quad 2^{20}\times4=4\text{ MB for each process}\]
+\[\text{(b)}\quad 2^{17}\times4=512\text{ KB for the whole system}\]
+\answer{(a) $2^{20}$ entries (4 MB with 4-byte entries). (b) $2^{17}=128$ K entries (512 KB with 4-byte entries).}
+\end{pyq}
+
+\begin{pyq}{Access time with a TLB and page faults together}{NIT Hamirpur, CSD-222 end-sem, May 2018, Q10}{6 marks}
+\question{A paging disk has an average access and transfer time of 20 ms. The page table is in main memory, with an access time of 1 microsecond per memory access, so each reference through the page table takes two accesses. An associative memory reduces this to one access when the entry is found there. 80\% of the accesses are in the associative memory, and 10\% of the remaining (2\% of the total) cause page faults. What is the effective memory access time?}
+\step{Split all accesses into three groups. We work in microseconds ($\mu$s): 20 ms $=20\,000\ \mu$s.}
+
+\begin{tabular}{@{}lrr@{}}\toprule
+Group & Share & Time of one access\\\midrule
+Found in associative memory & 0.80 & 1 $\mu$s\\
+Not found there, but the page is in memory & 0.18 & 2 $\mu$s\\
+Page fault & 0.02 & $20\,000+2=20\,002$ $\mu$s\\\bottomrule
+\end{tabular}
+\step{Multiply and add.}
+\[0.8\times1+0.18\times2+0.02\times20\,002=0.8+0.36+400.04=401.2\ \mu\text{s}\]
+\answer{About $401.2\ \mu$s, or 0.4 ms. Almost all of it comes from the 2\% page faults.}
+\end{pyq}
+
+\begin{pyq}{Optimal and LRU, the most repeated string}{NIT Hamirpur, CSD-222 end-sem, May 2018, Q11(b) with 3 frames; MA-224, May 2022, Q6 with 2 frames; NIT Rourkela, CS3009 end-sem 2022, Q2(b) with 5 frames; NIT Delhi, CSB302 end-sem 2023, Q6(A); also in NIT Kurukshetra 2021}{part of 8 marks}
+\question{Reference string: 1,2,3,4,2,1,5,6,2,1,2,3,7,6,3,2,1,2,3,6. How many page faults would occur for the optimal and least recently used algorithms, with three frames that are empty at the start?}
+\textbf{LRU} (the victim is the page used longest ago):
+\FC{p_LRU_18}
+\textbf{Optimal} (the victim is the page whose next use is farthest away):
+\FC{p_OPT_18}
+\step{Count the F marks. LRU has 15. Optimal has 11.}
+\step{Learn the whole row, because the number of frames changes from paper to paper:}
+
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Frames & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\midrule
+FIFO & 20 & 18 & 16 & 14 & 10 & 10 & 7\\ LRU & 20 & 18 & 15 & 10 & 8 & 7 & 7\\ Optimal & 20 & 15 & 11 & 8 & 7 & 7 & 7\\\bottomrule
+\end{tabular}
+\answer{LRU: 15 page faults. Optimal: 11 page faults. (With 2 frames, FIFO and LRU both give 18, which is the answer to MA-224, May 2022.)}
+\end{pyq}
+
+\begin{pyq}{Optimal and LRU with hit ratio}{NIT Hamirpur, MA-224 end-sem, May 2023, Q7 (Mathematics and Computing)}{2 + 2 marks}
+\question{Reference stream 3,2,1,3,4,1,6,2,4,3,4,2,1,4,5,2,1,3,4 with 3 frames. Find the page faults for optimal and LRU, and the hit and miss ratios.}
+\textbf{Optimal:}
+\FC{p_OPT_23}
+\textbf{LRU:}
+\FC{p_LRU_23}
+\step{There are 19 references.}
+\step{Optimal has 10 faults and 9 hits. Hit ratio $=\frac{9}{19}=0.474$. Miss ratio $=\frac{10}{19}=0.526$.}
+\step{LRU has 14 faults and 5 hits. Hit ratio $=\frac{5}{19}=0.263$. Miss ratio $=\frac{14}{19}=0.737$.}
+\answer{Optimal: 10 faults, hit ratio 47.4\%. LRU: 14 faults, hit ratio 26.3\%.}
+\end{pyq}
+
+\begin{pyq}{Four frames}{NIT Hamirpur, CS-222 end-sem, May 2022 (no235), Q4}{4 marks}
+\question{Page references 7,0,1,2,0,3,0,4,2,3,0,3,2 with 4 page frames. Find the page faults using (i) optimal and (ii) least recently used.}
+\textbf{Optimal:}
+\FC{p_OPT_22}
+\textbf{LRU:}
+\FC{p_LRU_22}
+\answer{Both give 6 page faults.}
+\end{pyq}
+
+\begin{pyq}{First fit, best fit and worst fit}{NIT Hamirpur, MA-224 end-sem, May 2022, Q7. The same numbers are in NIT Rourkela, CS3009 end-sem 2019, Q5(a), and 2022, Q5(b)}{part of 4 marks}
+\question{Memory partitions of 100, 500, 200, 300 and 600 KB are available. How would best, worst and first fit place processes of 212, 417, 112 and 426 KB, in order? Which is the best algorithm?}
+\step{We treat the space left in a partition as a new, smaller hole.}
+
+{\small\begin{tabular}{@{}llll@{}}\toprule
+Process & First fit & Best fit & Worst fit\\\midrule
+212 KB & 500 (288 left) & 300 (88 left) & 600 (388 left)\\
+417 KB & 600 (183 left) & 500 (83 left) & 500 (83 left)\\
+112 KB & 288 (176 left) & 200 (88 left) & 388 (276 left)\\
+426 KB & \textbf{must wait} & 600 (174 left) & \textbf{must wait}\\\bottomrule
+\end{tabular}}
+\step{Compare. Only best fit places all four processes.}
+\answer{Best fit is the best \emph{for this data}. First fit and worst fit leave the 426 KB process waiting.}
+\end{pyq}
+
+\begin{pyq}{A page-replacement idea with counters}{NIT Hamirpur, CS-222 end-sem, May 2022 (no236), Q2}{5 marks}
+\question{We can minimise page faults by distributing heavily used pages evenly over all of memory. Associate with each page frame a counter of the number of pages associated with that frame. To replace a page, search for the frame with the smallest counter. Define an algorithm. Say (1) the initial value of the counters, (2) when they are increased, (3) when they are decreased, (4) how the page to be replaced is selected.}
+\step{Initial value: 0 for every frame, because no page has been linked with it.}
+\step{Increase: add 1 whenever a new page is linked with (loaded into) that frame.}
+\step{Decrease: subtract 1 whenever one of the pages linked with that frame is no longer needed, for example when its process ends.}
+\step{Choose: take the frame with the smallest counter. If several frames are equal, use FIFO among them.}
+\answer{As in the four steps. The idea comes from a well-known exercise in Silberschatz, \emph{Operating System Concepts}.}
+\end{pyq}

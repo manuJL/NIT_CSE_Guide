@@ -1,0 +1,155 @@
+\section{Unit 2: LR parsers}
+\subsection{The idea of LR parsing}
+\idea{An LR parser is a shift--reduce parser that always knows what to do. It keeps \emph{state numbers} on the stack. The state remembers which rules could be in progress.}
+\life{You read a sentence in a language you know well. After ``if it rains'' you already expect certain words. The state number is this expectation.}
+LR(1) means: read from \textbf{L}eft, \textbf{R}ightmost derivation in reverse, \textbf{1} token of lookahead. A table has two parts. \textbf{ACTION}[state, token]: shift to a state (s5), reduce by a rule (r2), accept, or error (empty). \textbf{GOTO}[state, nonterminal]: the next state after a reduction.
+\begin{algo}{the LR parsing program (the same for SLR, LALR and CLR)}
+push state 0
+repeat
+    s = state on top ; a = next token
+    if ACTION[s, a] = shift t then  push a and t ; read the next token
+    else if ACTION[s, a] = reduce A -> B then
+        pop |B| symbols with their states
+        t = state on top now ; push A and GOTO[t, A]
+    else if ACTION[s, a] = accept then stop
+    else error
+\end{algo}
+
+\subsection{LR(0) items, closure and goto}
+An \textbf{item} is a rule with a dot: $C\to c\cdot C$. The dot shows how much has been read.\par
+\textbf{Closure:} if the dot stands before a nonterminal $B$, add all rules of $B$ with the dot at the beginning. Repeat.\par
+\textbf{Goto}($I$, $X$): take the items of $I$ with the dot before $X$, move the dot over $X$, and take the closure.\par
+Add a new start rule $S'\to S$ first (\emph{augmented grammar}). Then the parser accepts exactly when it reduces by this rule. A set of items is one \textbf{state}. All sets together are the \textbf{canonical collection}. They form a DFA that recognises \textbf{viable prefixes}: the strings that can stand on the stack of the parser.
+\begin{wex}{LR(0) sets for (1) S $\to$ CC \quad (2) C $\to$ cC \quad (3) C $\to$ d}
+\F{cc_iSLR}
+\F{ccdfa}
+\end{wex}
+\subsection{LR(0) and SLR(1) tables}
+For each state $i$:
+\begin{enumerate}
+\item Dot before a terminal $a$: ACTION[$i,a$] = shift goto($i,a$).
+\item $A\to\alpha\cdot$ (dot at the end): reduce by this rule. \textbf{LR(0):} in \emph{all} terminal columns. \textbf{SLR(1):} only in the columns of \textbf{FOLLOW($A$)}.
+\item $S'\to S\cdot$: accept in column \$.
+\item Nonterminals: GOTO[$i,A$] = goto($i,A$).
+\end{enumerate}
+If a cell gets two values, the grammar is \textbf{not} in this class.
+\begin{wex}{the SLR table for this grammar, and parsing cdd}
+FOLLOW(S) = \{\$\}. \quad FOLLOW(C) = \{c, d, \$\}.
+\F{cc_SLR}
+\F{cc_tr}
+\end{wex}
+\watch{rN is the number of a \emph{rule}, sN is the number of a \emph{state}. Number the rules at the top of your answer.}
+
+\subsection{Canonical LR(1) tables (CLR)}
+\idea{FOLLOW is too coarse: it mixes all places where $A$ can stand. CLR keeps the correct lookahead with each item: $[A\to\alpha\cdot\beta,\ a]$.}
+\textbf{Closure for LR(1):} for the item $[A\to\alpha\cdot B\beta,\ a]$, add $[B\to\cdot\gamma,\ b]$ for each $b$ in FIRST($\beta a$).\par
+\textbf{Reduce} $A\to\alpha\cdot$ only in the column of its own lookahead.
+\begin{wex}{LR(1) sets for the same grammar}
+\F{cc_iCLR}
+In state 0: $[S'\to\cdot S,\$]$ gives $[S\to\cdot CC,\$]$. For $C$: FIRST($C$\,\$) = \{c, d\}, so the lookaheads of $C$ are c/d.\par
+There are 10 states in place of 7. States 3 and 6, 4 and 7, 8 and 9 have the same rules and differ only in the lookaheads.
+\end{wex}
+
+\subsection{LALR(1): merge the sets with the same core}
+\idea{The \textbf{core} is the item without its lookahead. LALR puts all LR(1) states with the same core together and unites the lookaheads. The table is as small as the SLR table and almost as strong as CLR.}
+\begin{wex}{the LALR table for the same grammar}
+Merge I3 with I6, I4 with I7, and I8 with I9: 7 states remain.
+\F{cc_LALR}
+(States are numbered again: 3 = 3+6, 4 = 4+7, 6 = 8+9.)
+\end{wex}
+\remember{Merging can never make a new \textbf{shift/reduce} conflict, because shifting depends only on the core. It \emph{can} make a new \textbf{reduce/reduce} conflict (see \ref{q:clr19}).}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}XXXX@{}}\toprule
+\textbf{Point} & \textbf{LR(0)} & \textbf{SLR(1)} & \textbf{LALR(1)} & \textbf{CLR(1)}\\\midrule
+Items & LR(0) & LR(0) & LR(1), merged & LR(1)\\
+Reduce in & all columns & FOLLOW(A) & united lookaheads & exact lookaheads\\
+States & small & same as LR(0) & same as LR(0) & many\\
+Power & weakest & more & more & strongest\\
+Used by & (teaching) & small languages & Yacc, Bison & rarely, big table\\\bottomrule\end{tabularx}\end{center}}
+\keyf{\text{LR(0)}\subset\text{SLR(1)}\subset\text{LALR(1)}\subset\text{CLR(1)}\qquad\text{LL(1)}\subset\text{CLR(1)}}
+An ambiguous grammar is in none of these classes.
+
+\subsection{Using ambiguous grammars}
+\idea{The ambiguous grammar $E\to E+E\mid E*E\mid(E)\mid\mathbf{id}$ is short, and its table is small. We keep it and solve each conflict by a rule.}
+\begin{itemize}
+\item After $E+E$ with \cc{*} next: \cc{*} is stronger, so \textbf{shift}. After $E*E$ with \cc{+} next: \textbf{reduce}.
+\item After $E+E$ with \cc{+} next: left associative, so \textbf{reduce}. For a right associative operator such as \cc{\^{}}: \textbf{shift}.
+\item Dangling else: \textbf{shift} the \cc{else}. Then it belongs to the nearest \cc{if}.
+\end{itemize}
+
+\subsection{Table size, implementation and Yacc}
+Most cells of the ACTION table are empty, and many rows are equal. So a real parser stores equal rows once, stores a row as a short list of (token, action) with a default entry, and stores GOTO by columns.\par
+\textbf{Yacc} (and Bison) makes a LALR(1) parser from a grammar. A file has three parts, like Lex: declarations \cc{\%\%} rules with actions \cc{\%\%} C functions. \cc{\$\$} is the value of the left side, \cc{\$1}, \cc{\$2} are the values on the right. \cc{\%left}, \cc{\%right} give the precedence; the line that comes \emph{later} is stronger. Without such lines Yacc shifts at a shift/reduce conflict, and takes the earlier rule at a reduce/reduce conflict. Unit 3 shows a complete program.
+\traps{Forgetting $S'\to S$ & Without it there is no clear accept.\\
+FOLLOW used in a CLR table & CLR uses the lookahead of the item.\\
+``CLR has no conflict, so LALR has none'' & Merge the states and look again.\\
+Closure stopped too early & New items can have the dot before another nonterminal.\\}
+
+\solved{2}
+\begin{pyq}{LR(0) or not?}{NIT Hamirpur, CSD-314 end-sem, Dec 2019, Q3(a)}{5 marks}
+\question{Check whether the grammars are LR(0): (i) E $\to$ T+E \textbar\ T, \ T $\to$ a \qquad (ii) E $\to$ E+T \textbar\ T, \ T $\to$ a}
+\step{\textbf{(i)} Rules: 1. E $\to$ T+E, \ 2. E $\to$ T, \ 3. T $\to$ a.}
+\F{k1_i}\F{k1_t}
+\step{In I2 the parser can reduce E $\to$ T, but it can also shift +. An LR(0) parser reduces in \emph{every} column, so there is a shift/reduce conflict: \textbf{not LR(0)}. (FOLLOW(E) = \{\$\} has no +, so the grammar is SLR(1).)}
+\step{\textbf{(ii)} Rules: 1. E $\to$ E+T, \ 2. E $\to$ T, \ 3. T $\to$ a.}
+\F{k2_i}\F{k2_t}
+\step{I1 has E$'$ $\to$ E$\cdot$ and E $\to$ E$\cdot$+T: accept is only in column \$, shift only in column +. No double entry.}
+\answer{(i) is not LR(0), (ii) is LR(0). Only the side of the recursion is different.}
+\end{pyq}
+
+\begin{pyq}{Is it SLR(1)?}{NIT Hamirpur, CSD-314 mid-sem, 2020, Q4}{6 marks}\label{q:slr}
+\question{Construct the SLR(1) parsing table and check whether the grammar is SLR(1): S $\to$ aAd \textbar\ ace \textbar\ bAe, \ A $\to$ c.}
+\step{Rules: 1. S $\to$ aAd, \ 2. S $\to$ ace, \ 3. S $\to$ bAe, \ 4. A $\to$ c. \quad FOLLOW(S) = \{\$\}, FOLLOW(A) = \{d, e\}.}
+\F{mid_i}\F{mid_t}
+\step{State 5 is reached after \texttt{ac}. Shift e (for \texttt{ace}), or reduce A $\to$ c, because e is in FOLLOW(A). But e follows A only after \texttt{b}, not after \texttt{a}. FOLLOW is too coarse.}
+\answer{ACTION[5, e] = s9/r4: shift/reduce conflict. \textbf{Not SLR(1).} (It is LALR(1) and CLR(1): there the lookahead of A $\to$ c in this state is only d.)}
+\end{pyq}
+
+\begin{pyq}{CLR(1), but not LALR(1)}{NIT Hamirpur, CSD-314 end-sem, Dec 2019, Q3(b); nearly the same grammar at NIT Delhi, mid-sem 2023}{5 marks}\label{q:clr19}
+\question{S $\to$ Aa \textbar\ bAc \textbar\ Bc \textbar\ bBa, \ A $\to$ d, \ B $\to$ d. Check whether it is CLR(1) and LALR(1). Construct the LR(1) parsing table.}
+\step{Rules: 1. S $\to$ Aa, \ 2. S $\to$ bAc, \ 3. S $\to$ Bc, \ 4. S $\to$ bBa, \ 5. A $\to$ d, \ 6. B $\to$ d.}
+\F{c19_i}\F{c19_t}
+\step{No double entry: \textbf{CLR(1)}.}
+\step{\textbf{LALR:} I5 = \{A $\to$ d$\cdot$, a; \ B $\to$ d$\cdot$, c\} and I9 = \{A $\to$ d$\cdot$, c; \ B $\to$ d$\cdot$, a\} have the same core. Merged: A $\to$ d$\cdot$, a/c and B $\to$ d$\cdot$, a/c. In the columns a and c there is now r5/r6.}
+\answer{CLR(1): yes (13 states). LALR(1): no, reduce/reduce conflict after merging I5 and I9.}
+\end{pyq}
+
+\begin{pyq}{CLR and LALR(1)?}{NIT Hamirpur, CSD-314 end-sem, Dec 2020, Q2}{10 marks}\label{q:q20}
+\question{Z $\to$ A; \ A $\to$ aBcB \textbar\ B \textbar\ D; \ B $\to$ b \textbar\ Ff; \ D $\to$ dE; \ E $\to$ FcA \textbar\ FcE; \ F $\to$ b}
+\step{The full CLR collection has 24 states:}
+\F{q20_i}
+\step{I6: B $\to$ b$\cdot$ in \$, F $\to$ b$\cdot$ in f. \quad I10: B $\to$ b$\cdot$ in c, F $\to$ b$\cdot$ in f. \quad I15: F $\to$ b$\cdot$ in c. \quad I20: B $\to$ b$\cdot$ in \$, F $\to$ b$\cdot$ in c and f. Inside each state the lookaheads are different: no conflict. \textbf{CLR(1).}}
+\step{\textbf{LALR:} I6, I10 and I20 have the same core \{B $\to$ b$\cdot$, F $\to$ b$\cdot$\}. Merged: B $\to$ b$\cdot$ in c, \$ \ and \ F $\to$ b$\cdot$ in c, f. Both want to reduce in column \textbf{c}.}
+\answer{CLR(1): yes. LALR(1): no, reduce/reduce conflict on c. (Merged collection: 20 states.)}
+\end{pyq}
+
+\begin{pyq}{LALR or CLR?}{NIT Hamirpur, CS-313 end-sem, Nov 2023, Q2(a)}{6 marks}\label{q:q23}
+\question{S $\to$ aAC \textbar\ bB; \ A $\to$ Abc \textbar\ Abd \textbar\ e; \ B $\to$ f \textbar\ g; \ C $\to$ h \textbar\ i. Check whether the grammar is LALR or CLR.}
+\step{Rules: 1. S $\to$ aAC, \ 2. S $\to$ bB, \ 3. A $\to$ Abc, \ 4. A $\to$ Abd, \ 5. A $\to$ e, \ 6. B $\to$ f, \ 7. B $\to$ g, \ 8. C $\to$ h, \ 9. C $\to$ i.}
+\F{q23_i}
+\step{Lookaheads: the items of A can be followed by b, h, i; all others by \$. Each state with a dot at the end holds \emph{only one} item. So there cannot be a conflict, not even in LR(0).}
+\F{q23_t}
+\answer{The grammar is LR(0), and therefore also SLR(1), LALR(1) and CLR(1). All collections have 15 states, so the LALR table and the CLR table are equal.}
+\end{pyq}
+
+\begin{pyq}{Three small grammars}{NIT Hamirpur, CSD-314 end-sem, Dec 2020, Q3}{10 marks}
+\question{G1: A $\to$ bAc \textbar\ \eps. \ G2: A $\to$ bAb \textbar\ b. \ G3: A $\to$ bAb \textbar\ c. (a) FIRST and FOLLOW of A, and the LR(0) automaton for all three. (b) Parsing table for G1 without conflicts, and the steps for ``bbcc''.}
+\step{(a) FIRST: G1 \{b, \eps\}, \ G2 \{b\}, \ G3 \{b, c\}. \quad FOLLOW: G1 \{c, \$\}, \ G2 \{b, \$\}, \ G3 \{b, \$\}.}
+\step{\textbf{G1:}}\F{G1_i}
+\step{\textbf{G2:}}\F{G2_i}
+\step{\textbf{G3:}}\F{G3_i}
+\step{As a drawing, each set is a circle. For G1: I0 $\xrightarrow{A}$ I1; \ I0 $\xrightarrow{b}$ I2; \ I2 $\xrightarrow{b}$ I2; \ I2 $\xrightarrow{A}$ I3; \ I3 $\xrightarrow{c}$ I4. For G2 the last arrow has b. For G3 there are also I0 $\xrightarrow{c}$ I3 and I2 $\xrightarrow{c}$ I3, then I2 $\xrightarrow{A}$ I4 $\xrightarrow{b}$ I5.}
+\step{(b) An LR(0) table for G1 has a conflict (reduce A $\to$ \eps\ in every column, but also shift b). With FOLLOW(A) = \{c, \$\} it disappears. Rules: 1. A $\to$ bAc, \ 2. A $\to$ \eps.}
+\F{G1_t}\F{G1_tr}
+\answer{bbcc is accepted. The reduction by A $\to$ \eps\ happens in the middle, when the first c is seen. (G2 is not LR(1) at all: the parser cannot see where the middle is.)}
+\end{pyq}
+
+\begin{pyq}{LR table with a dangling else}{NIT Hamirpur, CSD-314 end-sem, Dec 2014, Q3}{12 marks}
+\question{stmt $\to$ if e then stmt \textbar\ if e then stmt else stmt \textbar\ while e do stmt \textbar\ begin list end \textbar\ s; \quad list $\to$ list ; stmt \textbar\ stmt. Construct an LR parsing table, resolve the dangling-else in the usual way, and add error correction. Show the behaviour on (i) if e then s ; if e then s end \ (ii) while e do begin s ; if e then s ; end.}
+\step{Short names: i = if, t = then, l = else, w = while, d = do, b = begin, f = end; e, s, ; stay. S = stmt, L = list. Rules: 1. S $\to$ ietS, \ 2. S $\to$ ietSlS, \ 3. S $\to$ wedS, \ 4. S $\to$ bLf, \ 5. S $\to$ s, \ 6. L $\to$ L;S, \ 7. L $\to$ S.}
+\F{de_i}
+\step{The other states only move the dot. I14 has S $\to$ ietS$\cdot$ (reduce on else) and S $\to$ ietS$\cdot$lS (shift else). \textbf{Shift} (bold in the table), so the else goes to the nearest if.}
+\F{de_t}
+\step{\textbf{(i)} i e t s is reduced to S (r5, then r1). State 1 with ``;'' is an empty cell: the program has no ``begin''. A good correction: message ``begin missing or unexpected ;'', delete the token and continue.}
+\step{\textbf{(ii)} w e d b s ; i e t s ; goes well up to the second ``;''. Then state 13 expects a statement but sees ``end'': empty cell. Correction: message ``statement missing after ;'', and use an empty statement (push S, state 16) without reading a token. Then r6, shift end, r4, r3, accept.}
+\answer{One conflict, solved by shifting. Both inputs have one error each: (i) a missing ``begin'', (ii) an extra ``;'' before ``end''.}
+\end{pyq}

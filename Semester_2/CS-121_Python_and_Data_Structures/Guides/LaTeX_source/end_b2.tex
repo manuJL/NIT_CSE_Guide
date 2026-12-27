@@ -1,0 +1,492 @@
+\section{Regular expressions}
+\begin{idea}A \textbf{regular expression} (regex) is a small pattern language that describes a set of strings, such as ``ten digits'' or ``a word, then @, then a domain''. The module \code{re} searches text for the pattern.\end{idea}
+\begin{life}A stencil: anything that fits through the stencil's holes matches.\end{life}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Example match}\\
+\midrule
+\code{.} & any one character except a new line & \code{c.t}: cat, cot\\
+\code{\textbackslash d}, \code{\textbackslash w}, \code{\textbackslash s} & a digit; a letter/digit/underscore; a space & \code{\textbackslash d\textbackslash d}: 42\\
+\code{[abc]}, \code{[a-z]}, \code{[\^{}0-9]} & one of these; a range; anything except & \code{[A-Z]}: Q\\
+\code{*}, \code{+}, \code{?} & 0 or more; 1 or more; 0 or 1 of the previous item & \code{ab+}: ab, abbb\\
+\code{\{m\}}, \code{\{m,n\}} & exactly $m$; between $m$ and $n$ & \code{\textbackslash d\{3\}}: 123\\
+\code{\^{}}, \code{\$} & start, end of the string & \code{\^{}\textbackslash d+\$}: only digits\\
+\code{( )}, \code{|} & group; or & \code{(cat|dog)s}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Function} & \textbf{What it returns}\\
+\midrule
+\code{re.match(p, s)} & a match object if \code{p} matches at the \textbf{start} of \code{s}, else \code{None}\\
+\code{re.search(p, s)} & the first match \textbf{anywhere}, else \code{None}\\
+\code{re.fullmatch(p, s)} & a match only if the \textbf{whole} string fits\\
+\code{re.findall(p, s)} & a list of all matching substrings\\
+\code{re.sub(p, r, s)} & a new string with every match replaced by \code{r}\\
+\code{re.split(p, s)} & the pieces between matches\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Write patterns as raw strings, \code{r"\textbackslash d+"}, so that Python does not treat the backslash itself.
+
+\begin{qbox}{Q7.1 Predict the output of re functions; validate inputs}{Medium \textbullet{} Syllabus U5 \textbullet{} 5 marks}
+\begin{pycode}{Program}
+import re
+s = "Call 98765-43210 or 91234-56789 before 5 pm"
+print(re.findall(r"\d{5}-\d{5}", s))
+print(re.findall(r"\d+", s))
+print(re.match(r"Call", s) is not None, re.match(r"or", s))
+print(re.search(r"or", s).start())
+print(re.sub(r"\d", "#", "pin 1234"))
+print(re.split(r"[,;]\s*", "a, b;c ,d"))
+
+def valid_mobile(m):
+    return re.fullmatch(r"[6-9]\d{9}", m) is not None
+def valid_email(e):
+    return re.fullmatch(r"[\w.]+@[\w]+\.[a-z]{2,}", e) is not None
+print(valid_mobile("9876543210"), valid_mobile("5876543210"), valid_mobile("98765"))
+print(valid_email("asha.k@nith.ac"), valid_email("asha@@nith"))
+password_ok = re.fullmatch(r"(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[$#@]).{6,12}", "ABd1234@1")
+print(password_ok is not None)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+['98765-43210', '91234-56789']
+['98765', '43210', '91234', '56789', '5']
+True None
+17
+pin ####
+['a', 'b', 'c ', 'd']
+True False False
+True False
+True
+\end{pyout}
+\asked{Outputs, and a regex check for a mobile number, an e-mail and a password.}
+\step{\code{\textbackslash d\{5\}-\textbackslash d\{5\}} means five digits, a hyphen, five digits: both phone numbers.}
+\step{\code{\textbackslash d+} finds every run of digits, including the 5 of ``5 pm''.}
+\step{\code{match} only looks at the start: ``Call'' matches, ``or'' does not (\code{None}); \code{search} finds ``or'' at index 17.}
+\step{\code{re.split(r"[,;]\textbackslash s*", \dots)} splits at a comma or semicolon followed by any spaces; the space \emph{before} the comma in \code{"c ,d"} stays.}
+\step{An Indian mobile number: first digit 6--9, then nine more digits; \code{fullmatch} rejects anything longer or shorter.}
+\step{The password pattern uses look-aheads \code{(?=.*[a-z])}: ``somewhere ahead there is a small letter'', and so on; \code{.\{6,12\}} fixes the length (NITKKR Mid 2025's rules).}
+\ans{As in the output box.}
+\begin{traps}
+Using \code{match} to find a pattern in the middle & \code{match} anchors at the start; use \code{search}\\
+\code{"\textbackslash d"} without \code{r} & works by luck here, but \code{"\textbackslash b"} would become a backspace\\
+\end{traps}
+\tip{Always test a validation regex on one good and two bad inputs in the answer.}
+\end{qbox}
+
+\section{Classes and objects}
+\begin{idea}A \textbf{class} is a blueprint; an \textbf{object} (instance) is one thing built from it. The class bundles \textbf{data} (attributes) and \textbf{behaviour} (methods). \code{\_\_init\_\_} is the constructor, called automatically when an object is created; \code{self} is the object being worked on.\end{idea}
+\begin{life}The class \code{Car} is the design drawing; your car and your neighbour's car are two objects built from it, each with its own colour and number plate.\end{life}
+
+\begin{center}
+\begin{tikzpicture}
+\node[draw=teal,fill=teal!6,rectangle split,rectangle split parts=3,align=left,font=\small] (cls) at (0,0)
+ {\textbf{class Car}\nodepart{second}\code{model}, \code{year}\nodepart{third}\code{start()}, \code{details()}};
+\node[obj,align=left] (o1) at (5.5,0.8) {c1: model = "Nexon"\\\phantom{c1: }year = 2024};
+\node[obj,align=left] (o2) at (5.5,-0.8) {c2: model = "Creta"\\\phantom{c2: }year = 2021};
+\draw[ptr,dashed] (o1.west) -- node[above,lbl,sloped]{instance of} (cls.east);
+\draw[ptr,dashed] (o2.west) -- (cls.east);
+\end{tikzpicture}
+\end{center}
+
+\begin{qbox}{Q8.1 Class Car with a constructor; find and fix the error}{Must \textbullet{} MNITJ End 2025 Q9 \textbullet{} 5 + 2 marks}
+\asked{(A) A class \code{Car} whose constructor sets \code{model} and \code{year}; methods \code{start()} (prints ``Car is starting'') and \code{details()}; create an object and call both. (B) Find and correct the error in the \code{Student} class below.}
+\begin{pycode}{(A) Answer program}
+class Car:
+    def __init__(self, model, year):     # constructor
+        self.model = model               # instance attributes
+        self.year = year
+
+    def start(self):
+        print("Car is starting")
+
+    def details(self):
+        print("Model:", self.model, "| Year:", self.year)
+
+c1 = Car("Nexon", 2024)                  # __init__ runs automatically
+c1.start()
+c1.details()
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Car is starting
+Model: Nexon | Year: 2024
+\end{pyout}
+\begin{pycode}{(B) The given program}
+class Student:
+    def __init__(self, name, roll):
+        name = name
+        self.roll = roll
+
+s = Student("Rahul", 101)
+print(s.name)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Traceback (most recent call last):
+  File "program.py", line 7, in <module>
+AttributeError: 'Student' object has no attribute 'name'
+\end{pyout}
+\step{Line 3 of (B) assigns the parameter to itself: \code{name} is just a local variable of \code{\_\_init\_\_}, so the object never gets a \code{name} attribute.}
+\step{Fix: \code{self.name = name}. Then \code{print(s.name)} prints \code{Rahul}.}
+\ans{(A) as shown. (B) \code{AttributeError}: replace \code{name = name} by \code{self.name = name}.}
+\begin{traps}
+Forgetting \code{self} as the first parameter of a method & calling \code{c1.start()} passes the object automatically, so the method must accept it\\
+Calling \code{Car.\_\_init\_\_()} yourself & \code{Car("Nexon", 2024)} calls it for you\\
+\end{traps}
+\tip{Draw the class box and the object boxes; then the code.}
+\end{qbox}
+
+\begin{qbox}{Q8.2 Class Point with distances}{High \textbullet{} MNITJ End 2023 Q8 \textbullet{} 6 marks}
+\asked{A class \code{Point} for 3-D points with methods \code{Distance} (between two points) and \code{DistanceOrigin}. Sample: $P(1, 2, 3)$, $Q(2, 3, 4)$ give $|OP| = 3.74165$, $|OQ| = 5.385$, $|PQ| = 1.73205$.}
+\method{$d(p, q) = \sqrt{\sum_i (p_i - q_i)^2}$; the distance from the origin is the distance to $(0, 0, 0)$.}
+\begin{pycode}{Answer program}
+import math
+class Point:
+    def __init__(self, x, y, z):
+        self.x, self.y, self.z = x, y, z
+    def Distance(self, other):
+        return math.sqrt((self.x - other.x) ** 2 + (self.y - other.y) ** 2
+                         + (self.z - other.z) ** 2)
+    def DistanceOrigin(self):
+        return self.Distance(Point(0, 0, 0))     # reuse the first method
+
+P = Point(*map(float, input("P(x1,y1,z1): ").split()))
+Q = Point(*map(float, input("Q(x2,y2,z2): ").split()))
+print(f"From origin to P: {P.DistanceOrigin():.5f}")
+print(f"From origin to Q: {Q.DistanceOrigin():.3f}")
+print(f"From P to Q: {P.Distance(Q):.5f}")
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+P(x1,y1,z1): 1 2 3
+Q(x2,y2,z2): 2 3 4
+From origin to P: 3.74166
+From origin to Q: 5.385
+From P to Q: 1.73205
+\end{pyout}
+\step{$|OP| = \sqrt{1 + 4 + 9} = \sqrt{14} = 3.74166$ (the paper truncates to 3.74165); $|OQ| = \sqrt{29} = 5.385$; $|PQ| = \sqrt{1+1+1} = \sqrt 3 = 1.73205$.}
+\ans{As in the output box.}
+\begin{traps}
+Writing \code{Distance(P, Q)} as a plain function & the question asks for a method: \code{P.Distance(Q)}\\
+\end{traps}
+\tip{\code{*map(float, \dots)} unpacks the three numbers into the three parameters.}
+\end{qbox}
+
+\subsection{Class variables, instance variables, public and private}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Class variable} & \textbf{Instance (object) variable}\\
+\midrule
+Defined & in the class body & in methods, as \code{self.name}\\
+Shared? & one copy shared by all objects & each object has its own\\
+Example & \code{Student.college = "NITH"}, a counter of objects & \code{self.roll}\\
+\midrule
+ & \textbf{Public} \code{name} & \textbf{Private} \code{\_\_name}\\
+\midrule
+Access from outside & yes & not directly: Python renames it to \code{\_Class\_\_name} (name mangling)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q8.3 Class and object variables; private members; a student-marks class}{Medium \textbullet{} BIT End 2022 Q5 \textbullet{} 5 marks}
+\begin{pycode}{Program}
+class Student:
+    college = "NIT Hamirpur"          # class variable (shared)
+    count = 0
+
+    def __init__(self, name, marks):
+        self.name = name              # public instance variable
+        self.__marks = marks          # private: dict subject -> marks
+        Student.count += 1
+
+    def total(self):
+        return sum(self.__marks.values())
+
+s1 = Student("Asha", {"Python": 88, "Maths": 92, "Physics": 79, "Chem": 85, "English": 90})
+s2 = Student("Ravi", {"Python": 75, "Maths": 68, "Physics": 81, "Chem": 70, "English": 77})
+s1.college = "changed only for s1"     # creates an INSTANCE variable that hides the class one
+print(s1.college, "|", s2.college, "|", Student.count)
+print(s1.name, s1.total(), s2.total())
+try:
+    print(s1.__marks)
+except AttributeError as e:
+    print("AttributeError:", e)
+print(s1._Student__marks["Python"])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+changed only for s1 | NIT Hamirpur | 2
+Asha 434 371
+AttributeError: 'Student' object has no attribute '__marks'
+88
+\end{pyout}
+\asked{Explain the difference with this program.}
+\step{\code{count} is shared: after two objects it is 2 for everyone.}
+\step{Assigning \code{s1.college} does not change the class variable; it gives \code{s1} its own attribute. \code{s2} still sees the class value.}
+\step{\code{\_\_marks} cannot be reached as \code{s1.\_\_marks}; it is stored as \code{\_Student\_\_marks}. Python has no true privacy, only this renaming.}
+\ans{As in the output box.}
+\begin{traps}
+``\code{s1.college = \dots} changes it for all'' & only \code{Student.college = \dots} changes the shared value\\
+\end{traps}
+\tip{Garbage collection (asked with this in BIT End 2022) is in Section 18.}
+\end{qbox}
+
+\section{Inheritance, composition and the method resolution order}
+\begin{idea}\textbf{Inheritance} (``is-a''): a child class gets all the attributes and methods of its parent and can add or \textbf{override} them. \textbf{Composition} (``has-a''): a class holds an object of another class as an attribute.\end{idea}
+\begin{center}
+\begin{tikzpicture}[cls/.style={draw=teal,fill=teal!6,font=\small\sffamily,minimum width=13mm,minimum height=6mm},inh/.style={-{Triangle[open,length=2.5mm]},thick,teal!70!black}]
+\node[cls] (a1) at (0,0) {A}; \node[cls] (b1) at (0,-1.2) {B}; \draw[inh] (b1)--(a1); \node[lbl] at (0,-2.0) {single};
+\node[cls] (a2) at (2.4,0.6) {A}; \node[cls] (b2) at (2.4,-0.4) {B}; \node[cls] (c2) at (2.4,-1.4) {C};
+\draw[inh] (b2)--(a2); \draw[inh] (c2)--(b2); \node[lbl] at (2.4,-2.0) {multilevel};
+\node[cls] (a3) at (4.4,0) {A}; \node[cls] (b3) at (5.9,0) {B}; \node[cls] (c3) at (5.15,-1.2) {C};
+\draw[inh] (c3)--(a3); \draw[inh] (c3)--(b3); \node[lbl] at (5.15,-2.0) {multiple};
+\node[cls] (a4) at (8.2,0) {A}; \node[cls] (b4) at (7.4,-1.2) {B}; \node[cls] (c4) at (9.0,-1.2) {C};
+\draw[inh] (b4)--(a4); \draw[inh] (c4)--(a4); \node[lbl] at (8.2,-2.0) {hierarchical};
+\node[cls] (a5) at (11.4,0.6) {A}; \node[cls] (b5) at (10.6,-0.4) {B}; \node[cls] (c5) at (12.2,-0.4) {C}; \node[cls] (d5) at (11.4,-1.4) {D};
+\draw[inh] (b5)--(a5); \draw[inh] (c5)--(a5); \draw[inh] (d5)--(b5); \draw[inh] (d5)--(c5); \node[lbl] at (11.4,-2.0) {hybrid (diamond)};
+\end{tikzpicture}
+\end{center}
+The open-triangle arrow points from the child to the parent. \textbf{MRO} (method resolution order): when a method is called, Python searches the class, then its parents from left to right, each class only once, ending with \code{object}. \code{Class.\_\_mro\_\_} shows the order. \code{super()} calls the \emph{next} class in the MRO.
+
+\begin{qbox}{Q9.1 Multilevel inheritance with constructors}{Must \textbullet{} BIT End 2023 Q5(a) \textbullet{} 5 marks}
+\asked{A program with at least three levels of inheritance, each with a constructor.}
+\begin{pycode}{Answer program}
+class Person:
+    def __init__(self, name):
+        self.name = name
+        print("Person constructor")
+
+class Student(Person):
+    def __init__(self, name, roll):
+        super().__init__(name)           # build the Person part first
+        self.roll = roll
+        print("Student constructor")
+
+class GradStudent(Student):
+    def __init__(self, name, roll, thesis):
+        super().__init__(name, roll)
+        self.thesis = thesis
+        print("GradStudent constructor")
+
+    def show(self):
+        print(self.name, self.roll, self.thesis)
+
+g = GradStudent("Meera", 21, "Graph colouring")
+g.show()
+print([c.__name__ for c in GradStudent.__mro__])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Person constructor
+Student constructor
+GradStudent constructor
+Meera 21 Graph colouring
+['GradStudent', 'Student', 'Person', 'object']
+\end{pyout}
+\step{Each constructor first calls \code{super().\_\_init\_\_} so the parent part is built; the messages therefore print from the top of the chain down.}
+\step{\code{g} has all three attributes because each level added one.}
+\ans{As in the output box: Person, Student, GradStudent constructors in that order; the MRO is GradStudent, Student, Person, object.}
+\begin{traps}
+Forgetting \code{super().\_\_init\_\_(\dots)} & the parent's attributes (\code{name}) are never created: \code{AttributeError} later\\
+\end{traps}
+\tip{Draw the three boxes stacked with arrows up; label it ``multilevel''.}
+\end{qbox}
+
+\begin{qbox}{Q9.2 Hybrid (diamond) inheritance and the MRO}{Must \textbullet{} BIT End 2023 Q5(b), Syllabus U5 \textbullet{} 5 marks}
+\begin{pycode}{Program}
+class A:
+    def hello(self):
+        print("A.hello")
+class B(A):
+    def hello(self):
+        print("B.hello")
+        super().hello()
+class C(A):
+    def hello(self):
+        print("C.hello")
+        super().hello()
+class D(B, C):
+    def hello(self):
+        print("D.hello")
+        super().hello()
+
+D().hello()
+print([k.__name__ for k in D.__mro__])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+D.hello
+B.hello
+C.hello
+A.hello
+['D', 'B', 'C', 'A', 'object']
+\end{pyout}
+\asked{Output and the order in which the classes are searched.}
+\step{The MRO of \code{D} is D, B, C, A, object: parents left to right, and \code{A} only after both of its children (C3 linearisation).}
+\step{Each \code{super().hello()} calls the \emph{next class in D's MRO}, not necessarily the written parent: from \code{B} it goes to \code{C}, not to \code{A}.}
+\step{So \code{A.hello} runs exactly once, at the end.}
+\ans{\code{D.hello}, \code{B.hello}, \code{C.hello}, \code{A.hello}; MRO \code{['D', 'B', 'C', 'A', 'object']}.}
+\begin{traps}
+``B's super() is A'' & in an object of class D, B's \code{super()} is C\\
+Printing \code{A.hello} twice & the MRO lists each class once\\
+\end{traps}
+\tip{Write the MRO first, then follow it with your finger.}
+\end{qbox}
+
+\begin{qbox}{Q9.3 Overriding, and composition versus inheritance}{Medium \textbullet{} Syllabus U5 \textbullet{} 5 marks}
+\begin{pycode}{Program}
+class Engine:
+    def start(self):
+        return "engine on"
+
+class Vehicle:
+    def describe(self):
+        return "a vehicle"
+
+class Car(Vehicle):                  # Car IS-A Vehicle (inheritance)
+    def __init__(self):
+        self.engine = Engine()       # Car HAS-A Engine (composition)
+    def describe(self):              # overriding
+        return "a car, not just " + super().describe()
+    def start(self):
+        return "Car: " + self.engine.start()   # delegation to the part
+
+c = Car()
+print(c.describe())
+print(c.start(), isinstance(c, Vehicle), isinstance(c, Engine))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+a car, not just a vehicle
+Car: engine on True False
+\end{pyout}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Inheritance} & \textbf{Composition}\\
+\midrule
+Relation & is-a (Car is a Vehicle) & has-a (Car has an Engine)\\
+How & \code{class Car(Vehicle)} & \code{self.engine = Engine()}\\
+Coupling & tight: child depends on parent's details & loose: the part can be replaced\\
+Reuse & of the whole interface & of chosen behaviour, by delegation\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\ans{\code{a car, not just a vehicle}; \code{Car: engine on True False}.}
+\end{qbox}
+
+\section{Properties, decorators, static and class methods}
+\begin{idea}A \textbf{decorator} is a function that takes a function and returns a new one with extra behaviour; \code{@name} above a \code{def} applies it. \code{@property} turns a method into an attribute that is read without brackets, and lets a \textbf{setter} check new values.\end{idea}
+
+\begin{qbox}{Q10.1 Write a decorator; predict the output}{High \textbullet{} Syllabus U5 \textbullet{} 5 marks}
+\begin{pycode}{Program}
+def shout(func):
+    def wrapper(name):
+        print("before")
+        result = func(name).upper()
+        print("after")
+        return result
+    return wrapper
+
+@shout                     # same as: greet = shout(greet)
+def greet(name):
+    return "hello " + name
+
+print(greet("asha"))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+before
+after
+HELLO ASHA
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \textit{defines the function }\texttt{shout}\textit{; its body runs only when it is called} & \\
+2 & 9 & \textit{(no variables yet)} & \\
+3 & 10 & \textit{defines the function }\texttt{greet}\textit{; its body runs only when it is called} & \\
+4 & 9 & \textit{(no variables yet)} \textit{(calls shout() now; this line finishes later)} & \\
+5 & 2 & \textit{defines the function }\texttt{wrapper}\textit{; its body runs only when it is called} & \\
+6 & 7 & \textit{in shout():} \textit{(no variables yet)} & \\
+7 & 7 & \textit{shout returns } \texttt{\textless{}function\ shout.\textless{}locals\textgreater{}.wrapper\ at\ 0x7fc28c9b41a0\textgreater{}} & \\
+8 & 9 & \textit{back from the call:} \textit{(no variables yet)} & \\
+9 & 10 & \textit{defines the function }\texttt{greet}\textit{; its body runs only when it is called} & \\
+10 & 13 & \textit{(no variables yet)} \textit{(calls wrapper() now; this line finishes later)} & \\
+11 & 3 & \textit{in wrapper():} \texttt{name\ =\ \textquotesingle{}asha\textquotesingle{}} & \texttt{before}\\
+12 & 4 & \textit{in wrapper():} \texttt{name\ =\ \textquotesingle{}asha\textquotesingle{}} \textit{(calls greet() now; this line finishes later)} & \\
+13 & 11 & \textit{in greet():} \texttt{name\ =\ \textquotesingle{}asha\textquotesingle{}} & \\
+14 & 11 & \textit{greet returns } \texttt{\textquotesingle{}hello\ asha\textquotesingle{}} & \\
+15 & 4 & \textit{in wrapper():} \textit{back from the call:} \texttt{name\ =\ \textquotesingle{}asha\textquotesingle{}}, \chg{\texttt{result\ =\ \textquotesingle{}HELLO\ ASHA\textquotesingle{}}} & \\
+16 & 5 & \textit{in wrapper():} \texttt{name\ =\ \textquotesingle{}asha\textquotesingle{}}, \texttt{result\ =\ \textquotesingle{}HELLO\ ASHA\textquotesingle{}} & \texttt{after}\\
+17 & 6 & \textit{in wrapper():} \texttt{name\ =\ \textquotesingle{}asha\textquotesingle{}}, \texttt{result\ =\ \textquotesingle{}HELLO\ ASHA\textquotesingle{}} & \\
+18 & 6 & \textit{wrapper returns } \texttt{\textquotesingle{}HELLO\ ASHA\textquotesingle{}} & \\
+19 & 13 & \textit{back from the call:} \textit{(no variables yet)} & \texttt{HELLO\ ASHA}\\
+\end{tracetab}
+\asked{Explain the decorator and give the output.}
+\step{\code{@shout} replaces \code{greet} by \code{shout(greet)}, which is the inner function \code{wrapper}.}
+\step{Calling \code{greet("asha")} therefore runs \code{wrapper}: it prints ``before'', calls the original function, upper-cases its result, prints ``after'' and returns.}
+\ans{\code{before}, \code{after}, \code{HELLO ASHA}.}
+\begin{traps}
+Printing \code{HELLO ASHA} first & the wrapper prints ``before'' and ``after'' before the returned value is printed\\
+\end{traps}
+\tip{Always write the equivalent line \code{greet = shout(greet)}; it explains everything.}
+\end{qbox}
+
+\begin{qbox}{Q10.2 Property with validation; static and class methods}{High \textbullet{} Syllabus U5 \textbullet{} 5 marks}
+\begin{pycode}{Program}
+class Account:
+    rate = 0.05                                  # class variable
+
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self.balance = balance                   # goes through the setter
+
+    @property
+    def balance(self):                           # getter: read as acc.balance
+        return self._balance
+
+    @balance.setter
+    def balance(self, value):                    # setter: runs on acc.balance = value
+        if value < 0:
+            raise ValueError("balance cannot be negative")
+        self._balance = value
+
+    @staticmethod
+    def is_valid_pin(pin):                       # no self, no cls: a plain helper
+        return len(pin) == 4 and pin.isdigit()
+
+    @classmethod
+    def with_bonus(cls, owner):                  # gets the class: an alternative constructor
+        return cls(owner, 1000 * (1 + cls.rate))
+
+a = Account("Asha", 500)
+a.balance = 800
+print(a.balance, Account.is_valid_pin("1234"), Account.is_valid_pin("12a4"))
+b = Account.with_bonus("Ravi")
+print(b.owner, b.balance)
+try:
+    a.balance = -5
+except ValueError as e:
+    print("Error:", e)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+800 True False
+Ravi 1050.0
+Error: balance cannot be negative
+\end{pyout}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Kind} & \textbf{First parameter} & \textbf{Typical use}\\
+\midrule
+instance method & \code{self} (the object) & work on one object's data\\
+\code{@classmethod} & \code{cls} (the class) & alternative constructors; class-wide data\\
+\code{@staticmethod} & none & a helper that belongs with the class logically\\
+\code{@property} & \code{self} & computed or checked attribute, read without \code{()}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\ans{\code{800 True False}; \code{Ravi 1050.0}; \code{Error: balance cannot be negative}.}
+\begin{traps}
+Storing the value in \code{self.balance} inside the setter & that calls the setter again forever; store it in \code{self.\_balance}\\
+\end{traps}
+\tip{Encapsulation = keep the data behind methods/properties that check it.}
+\end{qbox}

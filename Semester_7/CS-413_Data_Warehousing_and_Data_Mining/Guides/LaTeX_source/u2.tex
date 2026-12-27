@@ -1,0 +1,91 @@
+\section{Unit 2: Architecture and OLAP}
+\subsection{The warehouse process and the three tiers}
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\node[bx](s)at(0,0){Sources:\\databases, files,\\web, outside data};\node[bx](e)at(3.2,0){ETL:\\extract, clean,\\transform, load,\\refresh};\node[bx,fill=ideaorange!12](w)at(6.6,0){Data warehouse\\+ metadata};\node[bx](m)at(6.6,-1.8){Data marts};\node[bx](o)at(9.8,0){OLAP server\\ROLAP, MOLAP,\\HOLAP};\node[bx](c)at(13,0){Tools:\\reports, analysis,\\data mining};
+\draw[->,thick](s)--(e);\draw[->,thick](e)--(w);\draw[->,thick](w)--(o);\draw[->,thick](o)--(c);\draw[->,thick](w)--(m);\draw[->,thick](m)-|(o);
+\node[above=9mm of w,font=\footnotesize\bfseries]{bottom tier};\node[above=7mm of o,font=\footnotesize\bfseries]{middle tier};\node[above=7mm of c,font=\footnotesize\bfseries]{top tier};
+\end{tikzpicture}}{Three-tier architecture}
+\begin{enumerate}
+\item \textbf{Bottom tier:} the warehouse server, nearly always a relational database, filled by back end tools.
+\item \textbf{Middle tier:} the OLAP server.
+\item \textbf{Top tier:} client with query, report and mining tools.
+\end{enumerate}
+\textbf{Models:} \emph{enterprise warehouse} (whole company), \emph{data mart} (one department), \emph{virtual warehouse}. \textbf{Building:} top-down (first the warehouse; clean, but slow and expensive), bottom-up (first marts; quick, but hard to join), or both together.
+
+\subsection{The managers}
+Anahory and Murray divide the work into three programs:
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}X@{}}\toprule
+\textbf{Part} & \textbf{Work}\\\midrule
+Load manager & extracts and loads the data fast, does simple transformations\\
+Warehouse manager & checks consistency, builds the star schema, makes indexes, partitions and \emph{aggregations}, archives and saves old data\\
+Query manager & sends each query to the right table (often a small aggregation), schedules queries, watches which are frequent\\\bottomrule
+\end{tabularx}}
+
+\subsection{Distributed and virtual warehouses}
+\textbf{Distributed:} parts lie on several servers (by region or department) with a common catalogue. Good for growth and for local questions; joins over the network are slow. \textbf{Virtual:} only a set of \emph{views} over the daily databases; no copy. Cheap and always current, but it loads the daily systems and has no history.
+
+\subsection{OLAP operations}
+\life{A digital map: zoom out (roll-up), zoom in (drill-down), show only one state (slice), turn the map (pivot).}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}XX@{}}\toprule
+\textbf{Operation} & \textbf{Meaning} & \textbf{Example}\\\midrule
+Roll-up & summarise: climb a hierarchy or drop a dimension & city $\to$ country\\
+Drill-down (roll-down) & more detail: the reverse & quarter $\to$ month\\
+Slice & fix \emph{one} dimension & time = Q1\\
+Dice & choose ranges on \emph{two or more} dimensions & time in \{Q1, Q2\} and item in \{TV, PC\}\\
+Pivot (rotate) & exchange the axes & items as rows, cities as columns\\
+Drill-across, drill-through & over several fact tables; down to the source rows & \\\bottomrule
+\end{tabularx}}
+
+\begin{wex}{a small cube}
+\begin{center}\small\begin{tabular}{lcc|c}&Delhi&Shimla&all\\\midrule Jan&10&4&14\\Feb&12&6&18\\\midrule Q1 (Jan, Feb)&22&10&32\end{tabular}\end{center}
+Roll-up on time: the row Q1. Roll-up over place: the column ``all''. Slice place = Shimla: 4, 6. Drill-down from 22: 10 and 12.
+\end{wex}
+
+\subsection{Types of OLAP servers}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}XXX@{}}\toprule
+\textbf{Point} & \textbf{ROLAP} & \textbf{MOLAP} & \textbf{HOLAP}\\\midrule
+Storage & relational tables & arrays (cubes) & details in tables, sums in arrays\\
+Query speed & slower, SQL joins & very fast, direct index & fast for sums\\
+Data size & very large & limited; empty cells waste space & large\\
+Loading & quick & slow: the cube is calculated before & medium\\
+Good for & many or changing dimensions & dense cubes, few dimensions & mixed work\\\bottomrule
+\end{tabularx}}
+
+\traps{``Slice and dice are the same'' & slice: one dimension, one value; dice: a sub-cube\\
+``OLAP finds patterns by itself'' & OLAP answers your question; mining finds new ones\\
+Mixing OLTP and OLAP & T = transactions, A = analysis\\}
+
+\solved{2}
+\begin{pyq}{From the base cuboid to the answer}{NIT Hamirpur, CSD-421 May 2018, Q5(b); CS-719 (M.Tech) Dec 2020, Q4}{2 and 8 marks}\label{q:olap}
+\question{(i) Base cuboid [location, supplier, time, product]. Which OLAP operations list the total count of a certain product for each location per year? (ii) Warehouse with time, doctor, patient; measures count, charge. (a) Three classes of schemas. (b) Draw one. (c) From [day, doctor, patient] to the total fee of each doctor in 2020. (d) The same in SQL with fee(day, month, year, doctor, hospital, patient, count, charge).}
+\step{(i) Roll up on time from day to month to year. Roll up on supplier to \emph{all}. Slice for product = the given product.}
+\step{(ii)(a) Star, snowflake, fact constellation.}
+\step{(b) Star: fact fee(time\_key, doctor\_key, patient\_key, count, charge) with Time(day, month, year), Doctor(name, phone, speciality), Patient(name, sex, address).}
+\step{(c) Roll up on time from day to year. Slice for year = 2020. Roll up on patient to \emph{all}.}
+\step{(d)}
+\begin{code}[language=SQL]{total fee of each doctor}
+SELECT doctor, SUM(charge)
+FROM fee
+WHERE year = 2020
+GROUP BY doctor;
+\end{code}
+\end{pyq}
+
+\begin{pyq}{OLAP and its operations}{NIT Patna, CS6403 Mid-sem 2022, Q3}{6 marks}
+\question{What do you mean by OLAP? Explain various OLAP operations in the multidimensional data model.}
+\step{OLAP = online analytical processing: quick, interactive questions over many dimensions of summarised data, for decisions.}
+\step{Give the table of operations, and show them on the small cube of this unit (draw the cube once and mark slice and dice).}
+\end{pyq}
+
+\begin{pyq}{Architecture of a data mining system}{NIT Trichy, CSPE14 End-sem 2021 (both papers), Q2}{10 marks}
+\question{You design a data mining system for a bank (or a consumer goods company). Describe the architecture and the purpose of each component.}
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\node[bx,minimum width=5cm](a)at(0,0){User interface};\node[bx,minimum width=5cm](b)at(0,-1){Pattern evaluation};\node[bx,minimum width=5cm](c)at(0,-2){Data mining engine};\node[bx,minimum width=5cm](d)at(0,-3){Database or warehouse server};\node[bx,minimum width=5cm](e)at(0,-4){Databases, warehouse, web, files};\node[bx,fill=ideaorange!12](k)at(5.2,-1.5){Knowledge base};
+\draw[<->,thick](a)--(b);\draw[<->,thick](b)--(c);\draw[<->,thick](c)--(d);\draw[<->,thick](d)--node[right]{cleaning, integration}(e);\draw[<->,thick](k)--(b);\draw[<->,thick](k)--(c);
+\end{tikzpicture}}{Parts of a data mining system}
+\step{Server: fetches the needed data. Engine: modules for association, classification, clustering, outliers. Pattern evaluation: keeps only interesting patterns. Knowledge base: hierarchies, thresholds, old experience. Interface: queries and pictures.}
+\step{For the bank: sources are accounts, cards, loans; tasks: credit risk (classification), groups of customers (clustering), fraud (outliers). Choose \emph{tight coupling} with the warehouse (Unit 4), and protect private data.}
+\end{pyq}

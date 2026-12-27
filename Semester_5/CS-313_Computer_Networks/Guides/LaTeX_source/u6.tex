@@ -1,0 +1,154 @@
+\section{Unit 6: Session, presentation and application layer}
+\subsection{Session layer and remote procedure call}
+\textbf{Session layer, design issues:} \emph{dialogue control} (who may speak now, with a token), \emph{synchronisation points} (after a crash a long transfer continues from the last point, not from the start), and \emph{activity management} (group messages into units, such as one money transfer).
+
+\textbf{Remote procedure call (RPC)}
+\idea{Call a function on another computer as if it were in your own program. Two small helper pieces, the \emph{stubs}, hide the network.}
+\life{In a restaurant you tell the waiter your order. The waiter brings it to the kitchen and comes back with the food. You never see the kitchen.}
+\F{rpc}
+
+\subsection{Presentation layer: data format and compression}
+\textbf{Design issues:} different computers store numbers and text in different ways (big endian and little endian). The layer translates to a common format (ASN.1 in OSI; today JSON, XML or Protocol Buffers in the application), and it compresses and encrypts.
+
+\textbf{Compression} is \textbf{lossless} (every bit comes back: ZIP, PNG) or \textbf{lossy} (small, invisible errors: JPEG, MP3, MPEG).
+\begin{itemize}
+\item \textbf{Run length coding:} \texttt{AAAAABB} $\to$ \texttt{5A2B}.
+\item \textbf{Huffman coding:} short codes for frequent letters.
+\item \textbf{Dictionary coding (LZ77, LZW):} replace a repeated piece by a short reference.
+\item \textbf{Transform coding (JPEG):} the cosine transform finds small high frequencies, and these are rounded away. \textbf{Video (MPEG):} send only the \emph{changes} between pictures.
+\end{itemize}
+
+\subsection{Cryptography}
+Four goals: \textbf{secrecy}, \textbf{authentication} (who is it?), \textbf{integrity} (nothing was changed) and \textbf{non-repudiation} (the sender cannot deny it).
+
+\textbf{Substitution} replaces letters (Caesar: shift by $k$). \textbf{Transposition} keeps the letters and changes their order.
+\begin{wex}{columnar transposition with the key 3 1 2}
+Plain text NETWORKS, written in rows of 3: \ N E T \ / \ W O R \ / \ K S X (X fills the gap).\par
+The key numbers stand above the columns: 3 above N W K, 1 above E O S, 2 above T R X.\par
+Read the columns in the order 1, 2, 3: EOS TRX NWK.\par
+Cipher text: EOSTRXNWK.
+\end{wex}
+\cmp{Point}{Symmetric (secret key)}{Asymmetric (public key)}{
+Keys & one shared key & a pair: public and private\\
+Keys for $n$ people & $n(n-1)/2$ & $2n$\\
+Speed & fast & slow\\
+Problem & how to share the key & is this public key genuine? (certificate)\\
+Examples & DES, AES, S-DES (teaching) & RSA, Diffie--Hellman, elliptic curves\\}
+\textbf{RSA:}
+\begin{enumerate}
+\item Choose primes $p,q$. Calculate $n=pq$ and $\phi=(p-1)(q-1)$.
+\item Choose $e$ with no common factor with $\phi$. Find $d$ with $e\,d\bmod\phi=1$.
+\item Public key $(e,n)$, private key $(d,n)$.
+\end{enumerate}
+\keyf{C=M^e\bmod n\qquad M=C^d\bmod n}
+\textbf{Digital signature:} the sender encrypts a \emph{hash} (short fingerprint) of the message with the \emph{private} key. Everybody can check it with the public key. \textbf{TLS/SSL} uses all of this: certificate, key exchange with public keys, then fast symmetric encryption. That is HTTPS.
+
+\textbf{S-DES} (asked at NIT Trichy) is a small DES for teaching: 8-bit blocks, a 10-bit key, two rounds. Order: initial permutation, round with key $K_1$, swap the halves, round with $K_2$, inverse permutation. To decrypt use $K_2$ first and $K_1$ second.
+
+\subsection{Names: DNS}
+\idea{People like names, routers need numbers. DNS is the telephone book, spread over many servers.}
+\F{dnstree}
+{\small\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{Record} & \textbf{Meaning} & \textbf{Example (our own)}\\\midrule
+A & name $\to$ IPv4 address & www.example.org\quad A\quad 192.0.2.10\\
+AAAA & name $\to$ IPv6 address & www.example.org\quad AAAA\quad 2001:db8::10\\
+NS & name server of a zone & example.org\quad NS\quad ns1.example.org\\
+MX & mail server, with a preference & example.org\quad MX\quad 10 mail.example.org\\
+CNAME & another name (alias) & ftp.example.org\quad CNAME\quad www.example.org\\
+SOA & main data of the zone, serial number & refresh and expiry times\\
+PTR & IP address $\to$ name & reverse lookup\\\bottomrule
+\end{tabularx}}
+\cmp{Point}{Recursive query}{Iterative query}{
+Who does the work & the asked server finds the final answer & the asked server gives the address of the next server\\
+Typical place & host to its local resolver & resolver to root, TLD and authoritative servers\\
+Load & on the server & on the one who asks\\}
+\textbf{Caching:} each answer has a time to live (TTL). Until it ends, the resolver answers from memory. DNS uses UDP port 53, and TCP for large answers.
+
+\subsection{Web, file transfer, e-mail, terminals}
+\textbf{HTTP} (port 80; HTTPS 443): request (method GET, POST, \dots; path; headers) and answer (status 200, 301, 404, 500; headers; body). It is \emph{stateless}; cookies help to remember a user. \textbf{Non-persistent} (HTTP/1.0): a new TCP connection for each object, about 2 RTT each. \textbf{Persistent} (HTTP/1.1): one connection for many objects. HTTP/2 sends several at the same time, HTTP/3 uses QUIC.
+
+\textbf{FTP:} two TCP connections: control (port 21) stays open, data (port 20 or a random port) is opened for each file. \textbf{FTAM} (File Transfer, Access and Management) is the OSI standard for the same work. It uses a \emph{virtual filestore}: a common model of files and their attributes, to which each real file system is mapped.
+
+\textbf{E-mail.}
+\F{mail}
+\cmp{Point}{POP3 (port 110)}{IMAP (port 143)}{
+Mail stays & normally on your computer & on the server\\
+Folders & only on your computer & on the server\\
+Several devices & difficult & easy\\
+Part of a mail & no & yes (first the header, then the rest)\\}
+\textbf{MIME} lets mail carry pictures and other languages by coding them as text (Base64). \textbf{PGP} and S/MIME encrypt and sign mails.
+
+\textbf{Virtual terminals.} Hundreds of terminal types exist. A \emph{network virtual terminal} is an ideal terminal; each side translates between it and the real one, so $n$ types need only $n$ translators. \textbf{Telnet} (port 23) works like this but sends passwords openly. \textbf{SSH} (port 22) is encrypted.
+
+\textbf{Public networks:} a network of a telephone company or ISP, open to paying customers (X.25 networks, ISDN, the internet), in contrast to a private network of one company. A \textbf{VPN} makes a private network over a public one.
+
+\solved{6}
+\begin{pyq}{RSA: find the private key}{NIT Hamirpur, CS-324 end-sem (Paper B), May 2023, Q3}{7 marks}\label{q:rsa}
+\question{A participant A uses two prime numbers, 13 and 17, to generate the public and private keys. The public key of A is 35. What is the private key of A?}
+\step{$n=13\times17=221$. \quad $\phi=12\times16=192$.}
+\step{We need $35\,d\bmod192=1$. Extended Euclid:}
+\step{$192=5\times35+17$ \quad and \quad $35=2\times17+1$.}
+\step{Backwards: $1=35-2\times17=35-2\,(192-5\times35)=11\times35-2\times192$.}
+\step{So $d=11$. Check: $35\times11=385=2\times192+1$.}
+\answer{The private key is $d=11$ (with $n=221$).}
+\end{pyq}
+
+\begin{pyq}{RPC and compression}{NIT Hamirpur, CS-324 end-sem (Paper B), May 2023, Q7; RPC also in MA-751, May 2022}{8 marks}\label{q:rpc}
+\question{Describe the following: (a) Remote procedure call. (b) Data compression techniques.}
+\step{(a) Draw the figure with the two stubs. The five parts: (1) the client calls the client stub like a normal function; (2) the stub packs the parameters into a message (\emph{marshalling}) and the system sends it; (3) the server stub unpacks it; (4) it calls the real function; (5) the result goes back in the same way.}
+\step{\textbf{Problems:} a pointer has no meaning on another machine; the two machines may store numbers differently; the server can crash. Did the function run or not? So a system promises \emph{at least once} or \emph{at most once}. Safe functions are \emph{idempotent}: doing them twice does no harm.}
+\step{(b) Lossless and lossy, with run length, Huffman, dictionary, JPEG and MPEG, and one small example each.}
+\step{Huffman example: a 5, b 2, c 1. Codes a = 0, b = 10, c = 11. Bits: $5\times1+2\times2+1\times2=11$ in place of $8\times2=16$ with two bits per letter.}
+\answer{RPC hides the network behind stubs. Compression removes repetition (lossless) or details that people do not notice (lossy).}
+\end{pyq}
+
+\begin{pyq}{SMTP, FTP and HTTP}{NIT Hamirpur, CS-324 end-sem, May 2022, Q5(a)}{5 marks}
+\question{Elaborate the similarities and differences in SMTP, FTP and HTTP protocols.}
+\step{\textbf{Similar:} all are application protocols, use TCP, follow client and server, and send readable commands with number codes as answers (HTTP up to version 1.1).}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule
+\textbf{Point} & \textbf{SMTP} & \textbf{FTP} & \textbf{HTTP}\\\midrule
+Job & send mail between servers & copy files in both directions & load web pages and objects\\
+Port & 25 & 21 control, 20 data & 80 (443 with TLS)\\
+Connections & 1, persistent & 2: control and data & 1, persistent since 1.1\\
+Direction & push (the sender starts) & both & mostly pull (the reader starts)\\
+State & kept during the session & kept (user, folder) & stateless\\
+Data format & 7-bit text, others through MIME & text or binary & any, no coding needed\\\bottomrule\end{tabularx}\end{center}}
+\answer{The table. Main point: SMTP pushes, HTTP pulls, and FTP needs a separate connection for control (``out of band'').}
+\end{pyq}
+
+\begin{pyq}{What happens after you type a URL?}{NIT Hamirpur, CS-324 end-sem, May 2022, Q5(b)}{5 marks}\label{q:url}
+\question{Sketch the packet exchange for http://result2022.nith.ac.in/classbtech/endsem.htm. Your DNS resolver is 165.64.7.20. Neither your host nor the resolver has any cached entries. DNS uses UDP only. Include the packets sent by your DNS server and the control packets for TCP setup and teardown.}
+\F{url}
+\step{\textbf{DNS:} 8 packets: 1 question and 1 answer between host and resolver, and 3 pairs between the resolver and the root, \texttt{.in} and \texttt{nith.ac.in} servers. (If \texttt{ac.in} is a separate step with its own server, add one pair.)}
+\step{\textbf{TCP opening:} 3 packets. \textbf{HTTP:} request, answer (one or more segments) and an ACK. \textbf{TCP closing:} 4 packets (3, if FIN and ACK are joined).}
+\answer{DNS first (recursive for the host, iterative for the resolver), then the handshake to port 80, \texttt{GET /classbtech/endsem.htm}, then the four closing packets.}
+\end{pyq}
+
+\begin{pyq}{DNS and its records}{NIT Hamirpur, CSE-380 end-sem (open elective), May 2022, Q5; iterative DNS also in CS-600, Dec 2019}{9 marks}
+\question{Explain the hierarchical structure of the Domain Name Server. Explain the various resource records with examples. Explain how these records are used to resolve a host name, with an example.}
+\step{\textbf{Structure:} draw the tree: root, top-level domains (\texttt{.in}, \texttt{.com}, \texttt{.org}), second level, hosts. A \emph{zone} is the part that one organisation manages with its own name servers.}
+\step{\textbf{Records:} write the table. Each record has five parts: name, TTL, class (IN), type, value.}
+\step{\textbf{Example} (our own names): find \texttt{www.example.org}. The resolver asks the root server and gets an \textbf{NS} record for \texttt{.org} together with an \textbf{A} record of that server. It asks this server and gets the NS and A records for \texttt{example.org}. It asks \texttt{ns1.example.org} and gets \textbf{A} 192.0.2.10. It stores all answers for their TTL.}
+\answer{NS records show the way down the tree, A records give the final address.}
+\end{pyq}
+
+\begin{pyq}{Transactions and sessions}{NIT Hamirpur, CS-324 end-sem (Paper A), May 2023, Q5(a)}{5 marks}
+\question{Compare transaction-oriented and session-oriented protocols. Describe one protocol from each category.}
+\cmp{Point}{Transaction-oriented}{Session-oriented}{
+Form & one question, one answer & a long dialogue with start and end\\
+Setup & none or very short & login or negotiation\\
+State on the server & none between two questions & kept during the session\\
+After a crash & just ask again & the session must be built again\\
+Examples & DNS, DHCP, HTTP/1.0 & FTP, SSH, Telnet, SMTP\\}
+\step{\textbf{DNS:} a question in one UDP packet with an ID; the answer has the same ID. If nothing comes back, the client asks again.}
+\step{\textbf{FTP:} the client opens the control connection to port 21 and sends USER and PASS. The server remembers the user and the current folder (CWD). RETR and STOR open data connections. QUIT ends the session.}
+\answer{A transaction is complete in itself; a session has a memory.}
+\end{pyq}
+
+\begin{pyq}{Two protocols that use caching}{NIT Hamirpur, CS-324 end-sem (Paper A), May 2023, Q5(b)}{5 marks}
+\question{Give two different examples of application-layer protocols that rely on caching to improve the performance seen by the user. Explain why caching is used, where the caches are located, and how they work.}
+\step{\textbf{HTTP.} Where: in the browser, in proxy servers of a campus or ISP, and in content delivery networks (CDN) near the user. How: the answer says how long it is fresh (\texttt{Cache-Control: max-age}). Later the cache asks \texttt{If-Modified-Since} or \texttt{If-None-Match}; the server answers \texttt{304 Not Modified} without sending the file again.}
+\step{\textbf{DNS.} Where: in the browser, in the operating system, in the resolver of the ISP. How: each record has a TTL; until it ends the answer comes from memory. The addresses of the \texttt{.com} or \texttt{.in} servers are stored too, so root servers are seldom asked.}
+\step{\textbf{Why:} shorter delay, less traffic, less load on the servers. \textbf{Danger:} old data; so TTL and validation are needed.}
+\answer{HTTP and DNS. NIT Patna asked both ideas as stories in its mid-sem of 2025 (Q4: slow pages, Q5: slow names).}
+\end{pyq}

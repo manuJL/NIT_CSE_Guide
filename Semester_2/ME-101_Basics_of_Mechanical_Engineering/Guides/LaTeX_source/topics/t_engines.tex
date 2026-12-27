@@ -1,0 +1,269 @@
+% ===================== CONCEPT: IC engines =====================
+\section{IC engines, MPFI, CRDI and hybrid vehicles}\label{sec:engines}
+\idea{An internal combustion (IC) engine burns fuel \emph{inside} the cylinder. The hot gas pushes the piston; the connecting rod and crank turn that push into rotation. Everything else (valves, spark plug, injectors) only decides \emph{when} air, fuel and fire enter and leave.}
+\life{A scooter or car uses a four-stroke petrol engine; a truck or tractor uses a four-stroke diesel; old scooters, chainsaws and very large ships use two-stroke engines.}
+
+\subsection{Classification of IC engines}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Based on & Types (examples)\\
+\midrule
+Number of strokes & two-stroke (chainsaw), four-stroke (car)\\
+Ignition & spark ignition, SI (petrol); compression ignition, CI (diesel)\\
+Fuel & petrol, diesel, CNG/LPG gas, bi-fuel\\
+Working cycle & Otto, Diesel, Dual\\
+Cylinder arrangement & in-line, V, opposed (boxer), radial\\
+Cooling & air-cooled (motorcycle), water-cooled (car)\\
+Fuel supply & carburettor, MPFI, CRDI\\
+Speed & low, medium, high speed\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Main parts}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\fill[mainc!8] (0.1,2.7) rectangle (2.4,4.2);
+\draw[very thick] (0,1) -- (0,4.3) -- (2.5,4.3) -- (2.5,1); \draw[thick,fill=gray!40] (0.08,1.9) rectangle (2.42,2.7);
+\foreach \y in {2.3,2.5}{\draw[very thick] (0.08,\y) -- (2.42,\y);}
+\draw[line width=3pt,gray!70] (1.25,2.2) -- (1.9,0.1); \draw[thick,fill=white] (1.25,2.2) circle (0.1); \draw[thick] (1.25,-0.4) circle (0.82); \draw[thick,fill=white] (1.9,0.1) circle (0.12); \draw[line width=2.5pt] (1.25,-0.4) -- (1.83,0.02); \draw[thick,fill=white] (1.25,-0.4) circle (0.14);
+\draw[thick,fill=blue!15] (0.35,4.3) -- (0.95,4.3) -- (0.75,4.5) -- (0.72,5.2) -- (0.58,5.2) -- (0.55,4.5) -- cycle; \draw[thick,fill=red!15] (1.55,4.3) -- (2.15,4.3) -- (1.95,4.5) -- (1.92,5.2) -- (1.78,5.2) -- (1.75,4.5) -- cycle; \draw[very thick,orange!80!black] (1.25,4.9) -- (1.25,4.1);
+\foreach \a/\b/\c/\d/\t in {0.55/4.9/-1.4/5.0/inlet valve,1.95/4.9/3.7/5.0/exhaust valve,1.25/4.9/1.25/5.5/{spark plug (SI) or injector (CI)},0/3.6/-1.4/3.6/cylinder,0.1/2.4/-1.4/2.6/piston rings,2.4/2.1/3.7/2.3/{piston: receives the gas push},1.55/1.2/3.7/1.2/{connecting rod: joins piston and crank},1.6/-0.15/3.7/0.1/{crank and crankshaft: give rotation},2.0/-0.7/3.7/-0.9/{flywheel: stores energy, keeps rotation smooth}}{\draw[gray] (\a,\b) -- (\c,\d); \ifdim\c pt<0pt \node[left] at (\c,\d) {\t}; \else \ifdim\c pt>3pt \node[right] at (\c,\d) {\t}; \else \node[above] at (\c,\d) {\t}; \fi\fi}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Four-stroke SI (petrol) engine}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+% #1 x, #2 piston top y, #3 gas colour, #4 inlet open(0.35)/closed(0), #5 exhaust, #6 arrow dir, #7 title, #8 text
+\newcommand{\cyl}[8]{\begin{scope}[xshift=#1cm]
+\fill[#3] (0.05,#2) rectangle (1.95,3); \draw[thick] (0,0.2) -- (0,3); \draw[thick] (2,0.2) -- (2,3);
+\draw[thick] (0,3) -- (0.2,3) (0.8,3) -- (1.2,3) (1.8,3) -- (2,3);
+\draw[thick,fill=blue!20] (0.15,3-#4) rectangle (0.85,3.1-#4); \draw[thick] (0.5,3.1-#4) -- (0.5,3.7); \draw[thick,fill=red!20] (1.15,3-#5) rectangle (1.85,3.1-#5); \draw[thick] (1.5,3.1-#5) -- (1.5,3.7);
+\draw[thick,fill=gray!40] (0.05,#2-0.4) rectangle (1.95,#2); \draw[line width=2pt,gray] (1,#2-0.2) -- (1.2,-0.3); \draw[thick] (1,-0.55) circle (0.35);
+#6
+\node[align=center] at (1,-2.0) {\textbf{#7}\\#8};\end{scope}}
+\cyl{0}{1.2}{blue!10}{0.3}{0}{\draw[load,blue!60!black] (-0.3,3.7) -- (0.2,3.15); \draw[load] (1,1.7) -- (1,1.25);}{1. Suction}{inlet valve open\\piston goes down\\petrol--air mixture enters\\crank $0^\circ$--$180^\circ$}
+\cyl{3.7}{2.3}{orange!25}{0}{0}{\draw[load] (1,1.2) -- (1,1.85);}{2. Compression}{both valves closed\\piston goes up\\spark near the end\\$180^\circ$--$360^\circ$}
+\cyl{7.4}{1.4}{red!30}{0}{0}{\draw[load] (1,2.4) -- (1,1.45); \node[red!80!black] at (1,2.75) {\ding{72}};}{3. Power (expansion)}{both valves closed\\hot gas pushes piston down\\only stroke giving work\\$360^\circ$--$540^\circ$}
+\cyl{11.1}{1.9}{gray!30}{0}{0.3}{\draw[load,gray!80!black] (1.8,3.15) -- (2.3,3.7); \draw[load] (1,1.0) -- (1,1.45);}{4. Exhaust}{exhaust valve open\\piston goes up\\burnt gas leaves\\$540^\circ$--$720^\circ$}
+\end{tikzpicture}
+\end{center}
+One cycle takes \textbf{four strokes}, that is \textbf{two turns} of the crankshaft ($720^\circ$), and gives one power stroke. The flywheel carries the piston through the other three strokes.
+
+\textbf{CI (diesel) engine: the same four strokes, two changes.} (1) Only \emph{air} enters in suction. (2) There is no spark: near the end of compression, diesel is sprayed into the hot compressed air and starts to burn by itself.
+
+\subsection{Two-stroke engine}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\newcommand{\tst}[3]{\begin{scope}[xshift=#1cm]
+\fill[#3] (0.05,#2) rectangle (1.95,3.4);\draw[thick] (0,-0.2) -- (0,0.4) (0,0.8) -- (0,1.5) (0,2) -- (0,3.4) -- (2,3.4) -- (2,2.1) (2,1.6) -- (2,-0.2);
+\draw[thick] (0,-0.2) .. controls (-0.1,-1.6) and (2.1,-1.6) .. (2,-0.2);
+\draw[thick,fill=gray!40] (0.04,#2-1) rectangle (1.96,#2); \draw[line width=2pt,gray] (1,#2-0.6) -- (1.2,-0.6);\draw[thick] (1,-0.75) circle (0.3);\draw[very thick,orange!80!black] (1,3.8) -- (1,3.2);}
+\tst{0}{2.6}{red!25} \draw[load] (-0.7,0.6) -- (-0.02,0.6); \node[left] at (-0.7,0.6) {inlet port open}; \draw[load] (1,1.9) -- (1,2.5); \node[align=center] at (1,-2.05) {\textbf{Upward stroke}\\above: compression, then spark\\below: fresh charge enters crankcase};\end{scope}
+\tst{7}{1.45}{gray!20} \draw[load,gray!80!black] (2.02,1.85) -- (2.7,1.85) node[right] {exhaust port open}; \draw[load,blue!60!black] (-0.35,0.0) -- (-0.35,1.75) -- (0.5,1.75); \node[left,align=right] at (-0.4,1.2) {transfer port:\\fresh charge\\goes up}; \draw[load] (1,2.4) -- (1,1.5); \node[align=center] at (1,-2.05) {\textbf{Downward stroke}\\above: power, then exhaust and scavenging\\below: charge is squeezed and transferred};\end{scope}
+\end{tikzpicture}
+\end{center}
+The piston itself opens and closes \textbf{ports} (holes) in the cylinder wall, so no valves are needed. Fresh charge pushes the burnt gas out; this is called \textbf{scavenging}. One cycle = two strokes = one turn ($360^\circ$).
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & Two-stroke & Four-stroke\\
+\midrule
+Cycle completed in & 1 turn of crankshaft & 2 turns\\
+Power strokes & 1 per turn & 1 per 2 turns\\
+Gas exchange & ports, opened by the piston & valves, opened by cams\\
+Flywheel & lighter (smoother turning) & heavier\\
+Power for the same size and speed & more (in theory 2 times, in practice about 1.3 to 1.5) & less\\
+Fuel consumption, pollution & higher: some fresh fuel escapes with exhaust & lower\\
+Thermal efficiency & lower & higher\\
+Lubrication & oil mixed with petrol & separate oil sump\\
+Use & chainsaws, old scooters, huge ship diesels & cars, trucks, motorcycles, generators\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & SI (petrol) engine & CI (diesel) engine\\
+\midrule
+Cycle & Otto & Diesel or Dual\\
+Taken in during suction & air + petrol (air only in direct injection) & air only\\
+Ignition & spark plug & heat of compression\\
+Compression ratio & 8--12 & 14--22\\
+Fuel supply & carburettor or injectors at low pressure (about 3 bar) & high-pressure injector\\
+Efficiency & lower & higher\\
+Weight, noise, vibration & less & more\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Efficiencies of an IC engine}
+The energy of the fuel is lost step by step:
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[fill=red!15,thick] (0,0) rectangle (3,1.6) node[midway,align=center] {Fuel energy\\$\dot m_f\times CV$\\100 kW}; \draw[fill=orange!15,thick] (5.2,0.2) rectangle (8.2,1.4) node[midway,align=center] {Indicated power IP\\35 kW (at piston)}; \draw[fill=green!12,thick] (10.4,0.35) rectangle (13.4,1.25) node[midway,align=center] {Brake power BP\\28 kW (at shaft)};
+\draw[load] (3,0.8) -- (5.2,0.8); \draw[load] (8.2,0.8) -- (10.4,0.8); \draw[load,gray] (4.1,0.75) -- (4.1,-0.5) node[below,align=center] {lost to cooling water\\and exhaust: 65 kW}; \draw[load,gray] (9.3,0.75) -- (9.3,-0.5) node[below,align=center] {friction power FP:\\7 kW};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Quantity & Formula and meaning & In the example\\
+\midrule
+Indicated power & $\mathrm{IP}=\tfrac{p_m\,L\,A\,N'\,k}{60}$ kW ($p_m$ in kPa) & 35 kW\\[6pt]
+Brake power & $\mathrm{BP}=\tfrac{2\pi NT}{60\,000}$ kW ($T$ in N\,m) & 28 kW\\[6pt]
+Friction power & $\mathrm{FP}=\mathrm{IP}-\mathrm{BP}$ & 7 kW\\
+Mechanical efficiency & $\eta_m=\mathrm{BP}/\mathrm{IP}$ & 80\%\\
+Indicated thermal efficiency & $\eta_{ith}=\mathrm{IP}/(\dot m_f\,CV)$ & 35\%\\
+Brake thermal efficiency & $\eta_{bth}=\mathrm{BP}/(\dot m_f\,CV)=\eta_{ith}\times\eta_m$ & 28\%\\
+Relative efficiency & $\eta_{ith}/\eta_{air\text{-}standard}$ & 0.35/0.565 = 62\%\\
+Volumetric efficiency & mass of air really taken in $\div$ mass that would fill the swept volume at outside conditions & typically about 80--90\%\\
+Specific fuel consumption (SFC) & fuel used per hour per kW of power, $\mathrm{SFC}=\dot m_f(\mathrm{kg/h})/\mathrm{BP}$ & see below\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{symtab}
+$p_m$ & mean effective pressure & kPa\\
+$L$, $A$ & stroke, piston area & m, m$^2$\\
+$N$ & speed of the crankshaft & rev/min\\
+$N'$ & power strokes per minute: $N/2$ for four-stroke, $N$ for two-stroke & per min\\
+$k$ & number of cylinders & \\
+$\dot m_f$, $CV$ & fuel burnt per second, calorific value (petrol about 44\,000) & kg/s, kJ/kg\\
+\end{symtab}
+\begin{prac}{Worked example (new): one engine, all efficiencies}
+A four-stroke, four-cylinder petrol engine has bore 80 mm, stroke 90 mm, speed 3000 rev/min, MEP 800 kPa, brake torque 95 N\,m, fuel use 8.5 kg/h with $CV=44\,000$ kJ/kg.\par
+\textbf{Cylinder area and power strokes.} A four-stroke engine has one power stroke in two turns.
+\begin{calc}
+A &= \dfrac{\pi}{4}\times0.08^2 = 0.005027\unit{m^2}\\
+N' &= \dfrac{3000}{2} = 1500\unit{per\ minute}
+\end{calc}
+\textbf{Indicated power} (power given by the gas to the pistons of all $k=4$ cylinders).
+\begin{calc}
+\mathrm{IP} &= \dfrac{p_m\,L\,A\,N'\,k}{60}\\
+\mathrm{IP} &= \dfrac{800\times0.09\times0.005027\times1500\times4}{60} = 36.19\unit{kW}
+\end{calc}
+\textbf{Brake power} (power at the shaft), and the power lost by friction.
+\begin{calc}
+\mathrm{BP} &= \dfrac{2\pi NT}{60\,000}\\
+\mathrm{BP} &= \dfrac{2\pi\times3000\times95}{60\,000} = 29.85\unit{kW}\\
+\mathrm{FP} &= \mathrm{IP}-\mathrm{BP} = 36.19-29.85 = 6.34\unit{kW}
+\end{calc}
+\textbf{Mechanical efficiency.}
+\begin{calc}
+\eta_m &= \dfrac{\mathrm{BP}}{\mathrm{IP}} = \dfrac{29.85}{36.19} = 0.825 = 82.5\%
+\end{calc}
+\textbf{Fuel power} (heat of the fuel burnt in one second).
+\begin{calc}
+\text{fuel power} &= \dfrac{8.5}{3600}\times44\,000 = 103.9\unit{kW}
+\end{calc}
+\textbf{Thermal efficiencies}, first with the indicated power, then with the brake power.
+\begin{calc}
+\eta_{ith} &= \dfrac{36.19}{103.9} = 0.348 = 34.8\%\\
+\eta_{bth} &= \dfrac{29.85}{103.9} = 0.287 = 28.7\%
+\end{calc}
+\textbf{Specific fuel consumption} (fuel per hour for each kilowatt at the shaft).
+\begin{calc}
+\mathrm{SFC} &= \dfrac{8.5}{29.85} = 0.285\unit{kg/kWh}
+\end{calc}
+\end{prac}
+
+\subsection{MPFI: multi-point fuel injection (petrol)}\label{sec:mpfi}
+In the old carburettor, all cylinders shared one mixture that was never exactly right. In MPFI each cylinder has \textbf{its own injector} in the inlet port, just before the inlet valve. A computer, the \textbf{ECU} (electronic control unit), reads sensors many times a second and decides how long each injector stays open.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily,bx/.style={draw,thick,fill=#1,align=center,inner sep=3pt,minimum height=0.6cm},bx/.default=white]
+\node[bx=gray!10] (tank) at (0,4) {Fuel tank\\+ electric pump}; \node[bx=gray!10] (fil) at (2.7,4) {Filter}; \node[bx=orange!20,minimum width=6cm] (rail) at (7.6,4) {Fuel rail (about 3 bar)}; \node[bx=gray!10] (reg) at (12.6,4) {Pressure\\regulator};
+\draw[load,black] (tank) -- (fil); \draw[load,black] (fil) -- (rail); \draw[load,black] (rail) -- (reg); \draw[load,gray] (reg.north) -- ++(0,0.4) -| node[pos=0.25,above] {extra fuel returns} (tank.north);
+\foreach \i in {1,2,3,4}{\draw[thick,fill=orange!45] ({4.2+\i*1.35},3.7) -- ++(0.15,-0.7) -- ++(0.15,0.7) -- cycle; \draw[thick,fill=mainc!10] ({3.95+\i*1.35},1.75) rectangle ++(0.8,0.95); \node at ({4.35+\i*1.35},2.2) {cyl.\,\i};}
+\node[align=left] at (11.4,3.2) {one injector\\per cylinder};
+\draw[load,blue!60!black] (2.6,2.85) node[left] {air} -- (5.1,2.85); \node[blue!60!black] at (3.9,3.05) {throttle, manifold};
+\draw[load,gray] (10.3,1.95) -- (12.0,1.95); \node[bx=green!10] at (13.0,1.95) {Catalytic\\converter};
+\node[bx=yellow!25,minimum width=6.6cm] (ecu) at (7.6,0.4) {\textbf{ECU} (computer)};
+\draw[load,red!70!black,dashed] (5.2,0.75) -- (5.2,2.9) ; \node[red!70!black,left,align=right] at (5.15,1.3) {injection signal};
+\node[bx=blue!6,align=left] (sen) at (1.6,0.4) {Sensors: air flow/pressure,\\throttle position, engine speed,\\coolant temperature, knock}; \draw[load,black] (sen) -- (ecu);
+\draw[load,black] (11.4,1.9) -- (11.4,0.4) -- (ecu.east) node[pos=0,right,align=left] {oxygen (lambda) sensor};
+\end{tikzpicture}
+\end{center}
+\textbf{Why MPFI is better:} each cylinder gets the same, exact amount; fuel is sprayed as a fine mist, so it burns more completely; more power and better mileage; easy cold starting; quick response; and the air--fuel ratio can be held at the value the catalytic converter needs.
+
+\textbf{Why the catalytic converter needs it.} The converter must remove three gases: CO and HC (these need oxygen) and NO$_x$ (this must lose oxygen). All three jobs are done well only in a very narrow window around the chemically correct air--fuel ratio of 14.7 : 1 ($\lambda=1$). A carburettor cannot hold this; MPFI with an oxygen sensor can.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\begin{axis}[width=9.6cm,height=5.4cm,xlabel={air--fuel ratio},ylabel={conversion efficiency (\%)},xmin=13.8,xmax=15.6,ymin=0,ymax=105,axis lines=left,xtick={14,14.7,15.4},font=\scriptsize\sffamily,clip=false]
+\fill[green!15] (axis cs:14.6,0) rectangle (axis cs:14.8,100);
+\addplot[very thick,red!70!black,smooth] coordinates {(13.8,97)(14.3,96)(14.6,93)(14.75,80)(14.85,45)(15,18)(15.5,6)}; \addplot[very thick,blue!60!black,smooth] coordinates {(13.8,15)(14.2,35)(14.5,72)(14.65,90)(14.8,95)(15.1,97)(15.5,98)}; \addplot[very thick,mainc,dashed,smooth] coordinates {(13.8,40)(14.2,58)(14.5,78)(14.65,86)(14.8,90)(15.1,92)(15.5,93)};
+\node[right,red!70!black] at (axis cs:15.1,17) {NO$_x$}; \node[above,blue!60!black] at (axis cs:15.4,98) {CO}; \node[below,mainc] at (axis cs:15.4,91) {HC}; \node[align=center] at (axis cs:14.7,111) {window near 14.7};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+(The curves show the shape to draw in the exam; exact values depend on the converter.)
+
+\subsection{CRDI: common rail direct injection (diesel)}\label{sec:crdi}
+In an old diesel engine the pump made the pressure and also timed the injection, so at low speed the pressure was low and the spray poor. In CRDI a pump keeps diesel at very high pressure in one thick pipe shared by all injectors, the \textbf{common rail}. Pressure is always ready; the ECU only opens the injectors.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily,bx/.style={draw,thick,fill=#1,align=center,inner sep=3pt,minimum height=0.7cm},bx/.default=white]
+\node[bx=gray!10] (t) at (0,4) {Diesel tank}; \node[bx=gray!10] (f) at (2.2,4) {Filter +\\feed pump}; \node[bx=red!15] (h) at (4.7,4) {High-pressure\\pump}; \node[bx=red!30,minimum width=5.4cm] (r) at (9.3,4) {\textbf{Common rail} (about 1000--2500 bar)};
+\draw[load,black] (t) -- (f); \draw[load,black] (f) -- (h); \draw[load,black] (h) -- (r);
+\foreach \i in {1,2,3,4}{\draw[very thick,red!60!black] ({6.1+\i*1.28},3.65) -- ++(0,-0.35); \draw[thick,fill=orange!45] ({6.0+\i*1.28},3.3) rectangle ++(0.2,-0.6); \draw[thick,fill=mainc!10] ({5.75+\i*1.28},1.7) rectangle ++(0.7,0.95); \draw[orange!80!black] ({6.1+\i*1.28},2.7) -- ++(-0.2,-0.35) ({6.1+\i*1.28},2.7) -- ++(0,-0.4) ({6.1+\i*1.28},2.7) -- ++(0.2,-0.35);}
+\node[left,align=right] at (6.6,2.95) {electronic injectors\\(solenoid or piezo),\\directly in the cylinder};
+\node[bx=yellow!25,minimum width=5.4cm] (e) at (9.3,0.5) {\textbf{ECU}}; \draw[load,red!70!black,dashed] (12.4,0.5) -- (12.4,3.0) -- (11.4,3.0); \draw[dashed,red!70!black] (e.east) -- (12.4,0.5); \node[right,red!70!black,align=left] at (12.45,1.7) {injection\\signal};
+\node[bx=blue!6,align=left] (s) at (3.6,0.5) {Sensors: rail pressure, engine speed,\\accelerator pedal, air mass, temperature}; \draw[load,black] (s) -- (e); \draw[load,gray] (r.north) -- ++(0,0.4) -| node[pos=0.25,above] {pressure control valve: extra diesel returns} (t.north);
+\end{tikzpicture}
+\end{center}
+\textbf{Multiple injections.} In each cycle the injector can open several times: a tiny \emph{pilot} injection first (soft start, less noise), then the \emph{main} injection, then a small \emph{post} injection (burns soot).\par
+\textbf{Advantages:} very fine spray and better mixing, more power and torque, better fuel economy, less smoke and noise, easy starting. \textbf{Disadvantages:} costly parts, needs very clean diesel, needs skilled service.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & MPFI & CRDI\\
+\midrule
+Engine, fuel & SI, petrol & CI, diesel\\
+Injection place & inlet port, outside the cylinder & directly inside the cylinder\\
+Pressure & low, about 3 bar & very high, about 1000--2500 bar\\
+Mixture burns by & spark & heat of compression\\
+Shared pipe & fuel rail & common rail\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Hybrid engines (hybrid vehicles)}\label{sec:hybrid}
+A \textbf{hybrid} vehicle has two sources of power: an IC engine and an electric motor with a battery. The engine is used where it is efficient (steady speed), and the motor where the engine is poor (starting, slow traffic). When braking, the motor works as a generator and charges the battery: this is \textbf{regenerative braking}.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily,bx/.style={draw,thick,fill=#1,align=center,minimum width=1.5cm,minimum height=0.65cm},bx/.default=white]
+\begin{scope}
+\node[bx=red!12] (e) at (0,0) {Engine}; \node[bx=yellow!25] (g) at (2.2,0) {Generator}; \node[bx=green!12] (b) at (2.2,-1.4) {Battery}; \node[bx=blue!10] (m) at (4.4,0) {Motor}; \node[bx=gray!20] (w) at (6.3,0) {Wheels};
+\draw[load,black] (e) -- (g); \draw[load,blue!60!black] (g) -- (m); \draw[load,blue!60!black] (g) -- (b); \draw[{Latex}-{Latex},thick,blue!60!black] (b) -| (m); \draw[load,black] (m) -- (w);
+\node at (3.1,1.0) {\textbf{Series:} only the motor drives the wheels};
+\end{scope}
+\begin{scope}[xshift=8.8cm]
+\node[bx=red!12] (e) at (0,0) {Engine}; \node[bx=green!12] (b) at (0,-1.4) {Battery}; \node[bx=blue!10] (m) at (2.2,-1.4) {Motor}; \node[bx=gray!10] (t) at (2.9,0) {Transmission}; \node[bx=gray!20] (w) at (5.2,0) {Wheels};
+\draw[load,black] (e) -- (t); \draw[{Latex}-{Latex},thick,blue!60!black] (b) -- (m); \draw[load,black] (m) -- (m|-t.south); \draw[load,black] (t) -- (w);
+\node at (2.6,1.0) {\textbf{Parallel:} engine and motor both drive the wheels};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\textbf{Series--parallel (power split):} a planetary gear set lets the car use either path (example: Toyota Prius). \textbf{Plug-in hybrid:} a larger battery that can also be charged from the mains.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Advantages} & \textbf{Disadvantages}\\
+\midrule
+Better mileage, mainly in city traffic & Higher price (two power systems)\\
+Lower CO$_2$ and pollution & Heavier because of battery and motor\\
+Braking energy is recovered & Battery ageing and costly replacement\\
+Engine can be smaller and can stop when idle & Complicated to maintain; high-voltage safety\\
+Quiet and strong at low speed (motor torque) & Less benefit on long highway trips\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{traps}
+Saying that diesel engines have spark plugs & They ignite by the heat of compression. Glow plugs only help cold starting.\\
+Mixing up MPFI and CRDI & MPFI: petrol, low pressure, inlet port. CRDI: diesel, very high pressure, inside the cylinder.\\
+Using $N$ for power strokes of a four-stroke engine & There is one power stroke in two turns: use $N/2$.\\
+\end{traps}
+\begin{fullmarks}{(3--5 marks) MPFI, CRDI or hybrid engine with a neat sketch}
+Same plan for all three: one-line definition \mk{1}; block diagram with labels \mk{1.5--2}; how it works in four short steps, following the arrows of the diagram \mk{1}; three advantages (for hybrids also two disadvantages) \mk{1}. The block diagram carries the most marks, so practise drawing each one in three minutes.
+\end{fullmarks}
+\howasked{MPFI: Mid Oct 2023 (Sec.\ B) Q5(b), End May 2024 Q7, End Dec 2024 Q2(iii), Mid Oct 2025 (Sec.\ E) Q4. CRDI: Mid Oct 2024 (Paper 2) Q2, End Dec 2024 Q2(ii). Hybrid: Mid Oct 2023 (Sec.\ C) Q6, Mid Civil Q2, Mid ECE Q1. Two- and four-stroke: Mid Oct 2023 (Sec.\ C) Q3. SFC and MEP: End May 2026 Q1.}

@@ -1,0 +1,12 @@
+\begin{qbox}{A dependent source that behaves like a current source}{Mid Feb 2022 (set A) Q1b, 5 marks; set B Q4}
+\asked{Find the Thevenin equivalent across A--B and the current in a 12\ohm\ load. (Set B: find the load for maximum power, and that power.)}
+\begin{cir}\draw (0,0) to[R,l=$2\,\Omega$] (0,1.4) to[vs=16 V] (0,2.8) to[short,i=$i_x$] (3,2.8) to[di=$10i_x$] (6,2.8) to[R,l=$3\,\Omega$] (6,0)--(0,0); \draw (3,0) to[isr=0.9 A] (3,2.8); \draw (6,2.8) to[short,-o] (7.6,2.8) node[right]{A}; \draw (6,0) to[short,-o] (7.6,0) node[right]{B}; \nd{3,2.8}{above}{N}\end{cir}
+\readas{in the paper the 2\ohm\ is drawn in the bottom wire. It is in series with the 16 V source either way.}
+\step{KCL at N: $i_x+0.9=10i_x$, so $i_x=0.1$ A.\mk{1.5}}
+\step{The dependent source always sends $10i_x=1$ A into A, for any load. So $V_{Th}=1\times3=3$ V.\mk{1}}
+\step{Sources off: $i_x=10i_x$ gives $i_x=0$, so that branch is open and $R_{Th}=3$\ohm.\mk{1.5}}
+\step{Load current: $\dfrac{3}{3+12}=0.2$ A.\mk{1}}
+\step{Set B: $R_L=3$\ohm\ and $P_{\max}=\dfrac{3^2}{4\times3}=0.75$ W.}
+\ans{$V_{Th}=3$ V, $R_{Th}=3$\ohm, load current 0.2 A. Maximum power 0.75 W at 3\ohm.}
+\traps{Thinking the 16 V must affect the answer & the branch current is fixed by $i_x+0.9=10i_x$}
+\end{qbox}

@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\input{preamble}
+\renewcommand{\bookname}{Mid-Sem Guide}
+\hypersetup{pdftitle={ME-101 Mid-Sem Guide}}
+\begin{document}
+\maketitleblock{Mid-Sem Guide}{NIT Hamirpur, first year\quad\textbar\quad 30 marks, 90 minutes\quad\textbar\quad made from all 12 available mid-sem papers (2023--2026)}{%
+\textbf{How to use this book.} Read the evidence (Part A) first, so that you know what is worth your time. Then follow the study plan. Every idea is taught from zero with a small number example, and the real exam question is solved right after it. At the end you find practice papers and the answer to every question of every mid-sem paper.
+
+\smallskip
+\textbf{What is inside}
+\begin{itemize}
+\item \textbf{Study plan:} one table with times, breaks and checkpoints; what to do if time runs out.
+\item \textbf{Part A, The evidence:} which topics came in which paper, repeated questions, ranked predictions, how to collect every mark.
+\item \textbf{Part B, The concepts:} beams, trusses, forces, stress and strain, bending, torsion and materials first (they fill the February papers), then thermodynamics, steam, cycles and engines (they fill the September/October papers).
+\item \textbf{Part C, The final push:} three practice papers with answers, the answer key to all 12 papers, and the formula sheet.
+\end{itemize}
+\remember{There are \textbf{two kinds of mid-sem}. If you study ME-101 in the \emph{second} semester, your mid is in February and is mostly mechanics and strength of materials. If you study it in the \emph{first} semester, your mid is in September or October and is mostly thermodynamics and engines. Ask your teacher which units are included, then use the matching half of this book.}
+\textbf{Manufacturing} (Unit 4: casting, forging, machining, 3D printing) has not come in any of the 12 mid-sem papers. It is in the End-Sem Guide and the Concepts Book.}
+\booktoc
+
+\section*{Study plan: one day, about seven hours of work}\addcontentsline{toc}{section}{Study plan}\markboth{Study plan}{}
+The times are for the \textbf{February (second-semester)} paper. The start times are only an example: shift them all if you begin later.
+\begin{plantab}
+8:00 & 15 & Read Part A: topic table and predictions. & Part A\\
+8:15 & 50 & Supports, reactions, SFD and BMD. Copy the 4 m example by hand, then follow \sol{beams2}. & \sect{beams}\\
+9:05 & 35 & Without looking, solve \sol{beams3} and the cantilever \sol{beams4}. & \sect{beams}\\
+9:40 & 10 & Break. & \\
+9:50 & 50 & Trusses: method of joints, then \sol{trusses1} and \sol{trusses5}. & \sect{truss}\\
+10:40 & 20 & Method of sections: \sol{trusses3}. & \sect{truss}\\
+11:00 & 10 & \textbf{Checkpoint 1.} Can you draw an SFD and BMD and solve a joint without help? If not, repeat one of them now. & \\
+11:10 & 15 & Break. & \\
+11:25 & 40 & Stress--strain curve: draw it three times with all points. Ductile/brittle, true/engineering, toughness/resilience. & \sect{stress}\\
+12:05 & 25 & Stepped bar: \sol{stress_strain2}. & \sect{stress}\\
+12:30 & 60 & Lunch. & \\
+13:30 & 40 & Bending equation: write the assumptions and derivation twice. & \sect{bending}\\
+14:10 & 35 & Torsion equation and hollow shaft: \sol{som3}. & \sect{torsion}\\
+14:45 & 25 & Centroid with a table: \sol{centroid1}; two forces: \sol{forces1}. & \sect{centroid}, \sect{forces}\\
+15:10 & 15 & Break. & \\
+15:25 & 30 & Zeroth law, first law, adiabatic compression, steam $T$--$h$ diagram. & \sect{thermo}, \sect{steam}\\
+15:55 & 15 & Materials: table of properties, alloy against composite. & \sect{materials}\\
+16:10 & 75 & \textbf{Checkpoint 2.} Practice Paper 1 with a clock. Then mark it. & \sect{practice}\\
+17:25 & 15 & Read the formula sheet aloud; sleep on time. & \sect{formulas}\\
+\end{plantab}
+\textbf{For a September/October paper} keep the same clock, but replace the morning by \sect{thermo} and \sect{steam}, the early afternoon by \sect{cycles} (Otto and Diesel) and \sect{engines}, the late afternoon by \sect{materials} and the stress--strain curve, and use Practice Paper 3.
+\watch{\textbf{If time runs out (only two hours left):} (1) one simply supported beam with a UDL, 30 min; (2) one truss by joints, 30 min; (3) stress--strain curve with all labels, 15 min; (4) bending derivation, 25 min; (5) formula sheet, 20 min. In the February papers these topics gave 18 of 30 marks in 2024, 24 in 2025 and 22 in 2026.}
+
+\bookpart{A}{The evidence}
+\section{What the papers show}\label{sec:evidence}
+\subsection{The 12 papers and the names used in this book}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Name in this book & File in the course folder & Kind\\
+\midrule
+Mid Oct 2023 (Sec.\ B) & \textsf{\footnotesize 2023midsems(B)}: heading ``September 2023'', dated 28-10-2023 & 1st sem\\
+Mid Oct 2023 (Sec.\ C) & \textsf{\footnotesize 2023Midsems(C)} & 1st sem\\
+Mid Feb 2024 & \textsf{\footnotesize MID SEM 2024} & 2nd sem\\
+Mid Oct 2024 (Paper 2) & \textsf{\footnotesize MID SEM 2024-25 (Paper 2)} & 1st sem\\
+Mid Oct 2024 (Paper 3) & \textsf{\footnotesize IMG\_20241007 \dots\ (Paper 3)} & 1st sem\\
+Mid Civil & \textsf{\footnotesize MID SEM 2024-25 (Paper 1)}: Civil branch, no date printed & 1st-sem type\\
+Mid ECE & \textsf{\footnotesize MID SEM 2025 (Paper 1)}: ECE branch, no date printed & 1st-sem type\\
+Mid Feb 2025 & \textsf{\footnotesize MID SEM 2025 (Paper 2)} & 2nd sem\\
+Mid Oct 2025 (Sec.\ E) & \textsf{\footnotesize MID SEM 2025-26 (Paper 1)} & 1st sem\\
+Mid Oct 2025 (Sec.\ C) & \textsf{\footnotesize MID SEM 2025-26 (Paper 2)} & 1st sem\\
+Mid Feb 2026 & \textsf{\footnotesize IMG\_20260225 \dots\ MID SEM 2026} & 2nd sem\\
+Mid Sep 2026 & \textsf{\footnotesize IMG\_20260925 \dots\ MID SEM 2026-27} & 1st sem\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The shape of the paper}
+\begin{itemize}
+\item 30 marks in 90 minutes, so \textbf{3 minutes per mark}. A 6-mark question deserves 18 minutes.
+\item Usually 5 to 8 questions, all compulsory, mostly 4 to 7 marks each. Some papers begin with one question of many short parts (Mid Feb 2025: six parts of 2 marks; Mid Civil: ten parts of 1 mark).
+\item Numericals and derivations with a diagram give most of the marks. A steam-table extract is sometimes printed on the paper; otherwise carry one if your teacher allows it.
+\end{itemize}
+
+\subsection{Topic against paper}
+A dot means the topic was asked. The three February papers are in the coloured columns.
+\begin{center}\footnotesize\setlength{\tabcolsep}{2.8pt}
+\newcolumntype{F}{>{\columncolor{mainc!12}}c}
+\begin{tabular}{@{}lFFFccccccccc@{}}
+\toprule
+ & Feb & Feb & Feb & Oct 23 & Oct 23 & Oct 24 & Oct 24 & Mid & Mid & Oct 25 & Oct 25 & Sep\\
+Topic & 24 & 25 & 26 & B & C & P2 & P3 & Civil & ECE & E & C & 26\\
+\midrule
+Beams: reactions, SFD, BMD & \Y & \Y & \Y & & & & & & & & & \\
+Trusses & \Y & \Y & \Y & & & & & & & & & \\
+Stress--strain curve, properties & \Y & \Y & \Y & \Y & & \Y & & \Y & & \Y & \Y & \Y\\
+Bending equation & & \Y & & & & & & & & & & \\
+Torsion of shafts & \Y & & & & & & & \Y & & & & \\
+Bars: elongation & \Y & & & & & & & & & & & \\
+Forces, centroid & & \Y & \Y & & & & & & & & & \\
+Materials: steels, fatigue, composites & & & & \Y & & & & & & \Y & \Y & \\
+\midrule
+Definitions, zeroth law, processes & & \Y & & & & \Y & \Y & \Y & \Y & & \Y & \\
+First law, SFEE & & & \Y & \Y & & & \Y & & & \Y & & \Y\\
+Second law, Carnot, reversible engines & & & & & \Y & & \Y & & & \Y & \Y & \Y\\
+Steam properties & & \Y & & & \Y & \Y & \Y & \Y & \Y & \Y & \Y & \Y\\
+Rankine cycle & & & & \Y & & & & \Y & \Y & & & \\
+Otto cycle & & & & & & \Y & \Y & & \Y & & & \\
+Diesel cycle & & & & \Y & \Y & \Y & & & & \Y & \Y & \Y\\
+MPFI, CRDI, hybrid, strokes & & & & \Y & \Y & \Y & & \Y & \Y & \Y & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Marks in the three February papers:}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Topic & Feb 2024 & Feb 2025 & Feb 2026 & Total of 90\\
+\midrule
+Beams (with cantilever, supports, pure bending) & 6 & 10 & 10 & 26\\
+Trusses & 6 & 6 & 7 & 19\\
+Stress--strain curve and properties & 6 & 2 & 5 & 13\\
+Bending equation (derivation) & 0 & 6 & 0 & 6\\
+Torsion & 6 & 0 & 0 & 6\\
+Stepped bar & 6 & 0 & 0 & 6\\
+Centroid, two forces & 0 & 2 & 4 & 6\\
+Thermodynamics and steam & 0 & 4 & 4 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+\remember{Beams and trusses together gave 45 of the 90 February marks: \textbf{half of the paper}. Learn them first.}
+
+\subsection{Questions reused word for word or nearly so}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+Question & Appeared in\\
+\midrule
+Stress--strain curve with salient points; ductile against brittle; engineering against true & Mid Oct 2023 (Sec.\ B) Q5, Mid Oct 2024 (Paper 2) Q3, Mid Feb 2025 Q1(e), Mid Oct 2025 (Sec.\ C) Q6, Mid Oct 2025 (Sec.\ E) Q8, Mid Feb 2026 Q1, Mid Sep 2026 Q5\\
+SFD and BMD of a simply supported beam with point loads and a UDL & Mid Feb 2025 Q3, Mid Feb 2026 Q3 (reactions only: Mid Feb 2024 Q3) and in four of the six end-sems (May 2024, Dec 2024, May 2025, Dec 2025); Dec 2023 also had one according to the older guide\\
+Forces in truss members & Mid Feb 2024 Q5, Mid Feb 2025 Q4, Mid Feb 2026 Q4\\
+Diesel efficiency with $P$--$V$ and $T$--$S$ diagrams & Mid Oct 2023 (Sec.\ C) Q4, Mid Oct 2024 (Paper 2) Q4, Mid Oct 2025 (Sec.\ C) Q4\\
+Three Carnot engines, 1000 K and 300 K, works $4:3:2$ & End May 2024 Q9 and Mid Sep 2026 Q3, \textbf{same numbers}\\
+Hybrid engine, advantages and disadvantages & Mid Oct 2023 (Sec.\ C) Q6, Mid Civil Q2, Mid ECE Q1\\
+Zeroth law, enthalpy, dryness fraction & Mid Civil Q1, Mid ECE Q1, Mid Feb 2025 Q1(a), and End Dec 2024 Q1\\
+Quasi-static process; first against second law & Mid Oct 2024 (Paper 2 and Paper 3), Mid Oct 2025 (Sec.\ C) Q1\\
+MPFI and why it is needed & Mid Oct 2023 (Sec.\ B) Q5(b), Mid Oct 2025 (Sec.\ E) Q4\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The clue in the latest papers}
+The latest \emph{February} paper (2026) kept the pattern of 2025: one truss (7 marks, all members), one simply supported beam (5), one cantilever (5), the stress--strain curve (5), a centroid (4) and one small first-law question (4). New in 2026 were the \textbf{cantilever} and the \textbf{dam centroid}. Torsion, stepped bars and the bending derivation were left out in 2026, so they are due again.
+
+The latest paper of all (September 2026) shows that teachers \emph{do} reuse end-sem questions: its Carnot question is exactly End May 2024 Q9. So solve the end-sem beams and trusses as extra practice (End-Sem Guide).
+
+\subsection{Ranked predictions: February paper}
+These are estimates from the pattern of the old papers, not promises.
+\begin{predtab}
+1 & SFD and BMD of a simply supported beam: point loads and a UDL, with the maximum moment & \mustc & \sol{beams2}, \sol{beams3}\\
+2 & Forces in all members of a truss (method of joints), often fixed to a wall & \mustc & \sol{trusses5}, \sol{trusses1}\\
+3 & Stress--strain curve of a ductile material with points, toughness and resilience & \mustc & \sect{stress}\\
+4 & Assumptions and derivation of the bending equation & \highc & \sect{bending}\\
+5 & Cantilever SFD and BMD, or pure bending & \highc & \sol{beams4}\\
+6 & Torsion: hollow or solid shaft, stress and twist & \highc & \sol{som3}\\
+7 & Centroid of a composite area & \highc & \sol{centroid1}\\
+8 & First law for a closed system, or zeroth law & \highc & \sol{thermo9}, \sect{thermo}\\
+9 & Selected truss members by the method of sections & \medc & \sol{trusses3}\\
+10 & Stepped bar: diameter and length from stress and elongation & \medc & \sol{stress_strain2}\\
+11 & Steam formation on a $T$--$h$ diagram & \medc & \sect{steam}\\
+12 & Two forces from their resultants; equilibrium & \medc & \sol{forces1}\\
+13 & Composite against alloy; five mechanical properties & \medc & \sol{materials4}, \sol{materials5}\\
+\end{predtab}
+\subsection{Ranked predictions: September/October paper}
+\begin{predtab}
+1 & Diesel cycle: derivation or numerical with MEP & \mustc & \sect{diesel}, \sol{cycles3}\\
+2 & Reversible engines: series, two sinks, engine with heat pump & \mustc & \sol{thermo12}, \sol{thermo13}\\
+3 & Stress--strain curve, ductile and brittle & \mustc & \sect{stress}\\
+4 & Steam: condition, heat added, mixing, turbine work & \mustc & \sol{steam2}, \sol{steam8}\\
+5 & Otto cycle: derivation or numerical & \highc & \sect{otto}, \sol{cycles1}\\
+6 & First law for flow systems (SFEE) & \highc & \sol{thermo10}\\
+7 & First and second law statements, COP & \highc & \sol{thermo6}\\
+8 & MPFI, CRDI or hybrid with sketch & \highc & \sect{engines}\\
+9 & Definitions: zeroth law, enthalpy, dryness fraction, path and state & \highc & \sect{thermo}\\
+10 & Five properties; steels; fatigue & \medc & \sect{materials}\\
+11 & Rankine cycle (not named in the current syllabus) & \lowc & \sol{steam10}\\
+\end{predtab}
+
+\subsection{How to collect every mark}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Draw first.} A free-body diagram, a $P$--$V$ diagram or a labelled curve starts the marks even if the calculation fails.
+\item \textbf{Write the formula, then numbers, then the unit.} One line for each.
+\item \textbf{Beams:} write the check (moments about the other support). Mark values on the SFD and BMD, not only shapes.
+\item \textbf{Trusses:} finish with a table: member, force, tension or compression.
+\item \textbf{Derivations:} assumptions first, then numbered steps, then a box around the result.
+\item \textbf{Wrong or missing data in the paper?} Write ``Assuming \dots'' and continue. Teachers accept a stated assumption.
+\item \textbf{Clock:} at 45 minutes you should have about 15 marks written. Leave a question that is stuck and come back.
+\end{enumerate}
+
+\bookpart{B}{The concepts}
+\input{topics/t_beams}\input{qmid/beams}
+\input{topics/t_trusses}\input{qmid/trusses}
+\input{topics/t_forces}\input{qmid/forces}
+\input{topics/t_centroid}\input{qmid/centroid}
+\input{topics/t_stress_strain}\input{qmid/stress_strain}
+\input{topics/t_bending}
+\input{topics/t_torsion}\input{qmid/som}
+\input{topics/t_materials}\input{qmid/materials}
+\input{topics/t_thermo}\input{qmid/thermo}
+\input{topics/t_steam}\input{qmid/steam}
+\input{topics/t_cycles}\input{qmid/cycles}
+\input{topics/t_engines}\input{qmid/engines}
+
+\bookpart{C}{The final push}
+\input{parts/practice_mid}
+\input{parts/key_mid}
+\clearpage\section{Formula sheet}\label{sec:formulas}
+\input{parts/formula_mech}\input{parts/formula_thermo}
+\end{document}

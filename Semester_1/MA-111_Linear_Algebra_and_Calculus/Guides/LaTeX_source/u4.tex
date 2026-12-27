@@ -1,0 +1,222 @@
+\clearpage
+\section{Unit 4: Integral calculus}
+\subsection{Double integrals in $x$ and $y$}
+\idea{Cut the region into tiny tiles. Multiply each tile area by the height above it. Add everything.}
+\life{Rain falls on a field, more in one corner than in another. The total water is the sum over all small squares of (rain depth) $\times$ (area of the square).}
+\[\iint_Rf(x,y)\,dA=\int_{x=a}^{b}\left(\int_{y=y_1(x)}^{y_2(x)}f\,dy\right)dx\]
+\textbf{Always draw the region first.} With a \emph{vertical} strip: $y$ runs from the lower curve to the upper curve, then $x$ runs between two numbers. The \emph{outer} limits must be numbers.
+
+\begin{wex}{over a triangle}
+Integrate $f=x+2y$ over the triangle between $y=0$, $y=x$ and $x=1$.
+\step{Vertical strip: $y$ from $0$ to $x$. Inner integral: $\int_0^x(x+2y)\,dy=x^2+x^2=2x^2$.}
+\step{Outer integral: $\int_0^12x^2\,dx=\frac23$.}
+\end{wex}
+
+\subsection{Changing the order of integration}
+\idea{The same region can be cut in vertical strips or in horizontal strips. The sum is the same, but one way may be much easier.}
+\begin{enumerate}
+\item Read the four limits and draw the four boundary lines.
+\item Shade the region and mark the corners.
+\item Turn the strip by 90 degrees. Where does it begin, where does it end?
+\item If the end changes from one curve to another, split into two integrals.
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[name=l,width=6.4cm,height=5.6cm,axis lines=middle,xmin=-0.15,xmax=1.5,ymin=-0.15,ymax=2.3,xtick={1},ytick={1,2},xlabel=$x$,ylabel=$y$,title={\small vertical strips},samples=40]
+\addplot[fill=cblight,draw=none,domain=0:1]{2-x}--(axis cs:1,1)\closedcycle;
+\addplot[fill=cblight,draw=none] coordinates{(0,0)(0,2)(1,1)(0.8,0.64)(0.6,0.36)(0.4,0.16)(0.2,0.04)(0,0)};
+\addplot[thick,cbblue,domain=0:1.2]{x^2};\addplot[thick,trapred,domain=0:1.2]{2-x};
+\addplot[fill=ideaorange!60,draw=ideaorange] coordinates{(0.45,0.2)(0.52,0.27)(0.52,1.48)(0.45,1.55)(0.45,0.2)};
+\end{axis}
+\begin{axis}[at={(l.east)},xshift=1.6cm,anchor=west,width=6.4cm,height=5.6cm,axis lines=middle,xmin=-0.15,xmax=1.5,ymin=-0.15,ymax=2.3,xtick={1},ytick={1,2},xlabel=$x$,ylabel=$y$,title={\small horizontal strips: two kinds},samples=40]
+\addplot[fill=cblight,draw=none] coordinates{(0,0)(0,2)(1,1)(0.8,0.64)(0.6,0.36)(0.4,0.16)(0.2,0.04)(0,0)};
+\addplot[thick,cbblue,domain=0:1.2]{x^2};\addplot[thick,trapred,domain=0:1.2]{2-x};
+\addplot[fill=ideaorange!60,draw=ideaorange] coordinates{(0,0.45)(0.67,0.45)(0.72,0.52)(0,0.52)(0,0.45)};
+\addplot[fill=ansgreen!50,draw=ansgreen] coordinates{(0,1.45)(0.55,1.45)(0.48,1.52)(0,1.52)(0,1.45)};
+\addplot[dashed,gray] coordinates{(0,1)(1,1)};
+\end{axis}
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}The region of the Hamirpur question of Dec 2024 and Dec 2025: above $y=x^2$ (blue), below $y=2-x$ (red).}
+\end{center}
+\tip{If the inner integral looks impossible ($e^{x^2}$, $\frac{\cos x}x$, $\frac1{\log y}$, $\frac1{1+y^4}$), the question wants you to change the order.}
+
+\subsection{Polar coordinates and change of variables}
+\idea{For circles use $r$ and $\theta$. A small polar tile has the sides $dr$ and $r\,d\theta$, so its area is $r\,dr\,d\theta$.}
+\begin{center}
+\begin{tikzpicture}[scale=1.15]
+\draw[->,gray](0,0)--(4.4,0)node[right]{$x$};\draw[->,gray](0,0)--(0,2.9)node[above]{$y$};
+\draw[gray!70](0,0)--(20:4.2);\draw[gray!70](0,0)--(38:4.2);
+\fill[ideaorange!45](20:2.7)arc(20:38:2.7)--(38:3.4)arc(38:20:3.4)--cycle;
+\draw[thick,cbblue](20:2.7)arc(20:38:2.7)--(38:3.4)arc(38:20:3.4)--cycle;
+\draw(20:1.1)arc(20:38:1.1);\node[font=\small] at (29:1.5){$d\theta$};
+\node[font=\small] at (13:3.05){$dr$};\node[font=\small] at (29:3.85){$r\,d\theta$};
+\end{tikzpicture}
+\end{center}
+\keyf{x=r\cos\theta,\ y=r\sin\theta,\ x^2+y^2=r^2,\qquad dx\,dy=r\,dr\,d\theta}
+\textbf{In general,} for new variables $u,v$:
+\keyf{dx\,dy=\left|\frac{\partial(x,y)}{\partial(u,v)}\right|du\,dv}
+\begin{tabular}{@{}ll@{}}\toprule
+\textbf{Circle} & \textbf{Polar form}\\\midrule
+$x^2+y^2=a^2$ & $r=a$, $\theta$ from 0 to $2\pi$\\
+$x^2+y^2=2ax$ (centre on the $x$-axis) & $r=2a\cos\theta$, $\theta$ from $-\frac\pi2$ to $\frac\pi2$\\
+$x^2+y^2=2ay$ (centre on the $y$-axis) & $r=2a\sin\theta$, $\theta$ from 0 to $\pi$\\\bottomrule
+\end{tabular}
+
+\subsection{Applications of double integrals}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Area & $\iint_R dx\,dy$ or $\iint_R r\,dr\,d\theta$\\
+Volume between two surfaces & $\iint_R(z_{\text{top}}-z_{\text{bottom}})\,dx\,dy$\\
+Mass of a plate with density $\rho$ & $M=\iint\rho\,dx\,dy$\\
+Centre of mass & $\bar x=\frac1M\iint\rho x\,dx\,dy$,\quad $\bar y=\frac1M\iint\rho y\,dx\,dy$\\
+Volume of revolution about the $x$-axis & $\iint2\pi y\,dx\,dy=\iint2\pi r^2\sin\theta\,dr\,d\theta$\\
+Surface area of $z=f(x,y)$ & $\iint\sqrt{1+f_x^2+f_y^2}\,dx\,dy$\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{area of a circle}
+$\int_0^{2\pi}\int_0^ar\,dr\,d\theta=\int_0^{2\pi}\frac{a^2}2\,d\theta=\pi a^2$, as you know from school.
+\end{wex}
+
+\subsection{Triple integrals, cylindrical and spherical coordinates}
+\idea{Now the tiles are small boxes. For round bodies use coordinates that fit the body.}
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+\begin{scope}
+\draw[->](0,0)--(3,0)node[right]{$y$};\draw[->](0,0)--(0,3.2)node[above]{$z$};\draw[->](0,0)--(-1.4,-1.2)node[left]{$x$};
+\coordinate(P)at(1.7,2.0);\coordinate(Q)at(1.7,-0.7);
+\draw[dashed](0,0)--(Q)node[midway,below,font=\small]{$r$};\draw[thick,cbblue](Q)--(P)node[midway,right,font=\small]{$z$};\draw[dashed](0,2.7)--(P);
+\fill(P)circle(2pt)node[right,font=\small]{$P$};\draw[->,ideaorange,thick](-0.6,-0.51)to[bend right=30]node[below,font=\small]{$\theta$}(0.75,-0.31);
+\node[font=\small] at (0.6,-2){cylindrical: $r,\theta,z$};
+\end{scope}
+\begin{scope}[xshift=7.4cm]
+\draw[->](0,0)--(3,0)node[right]{$y$};\draw[->](0,0)--(0,3.2)node[above]{$z$};\draw[->](0,0)--(-1.4,-1.2)node[left]{$x$};
+\coordinate(P)at(1.7,2.0);\coordinate(Q)at(1.7,-0.7);
+\draw[very thick,cbblue](0,0)--(P)node[pos=0.68,below right=-1pt,font=\small]{$\rho$};\draw[dashed](0,0)--(Q)--(P);
+\fill(P)circle(2pt)node[right,font=\small]{$P$};\draw[->,ansgreen,thick](0,1.5)to[bend left=22]node[above,font=\small]{$\phi$}(0.93,1.1);
+\draw[->,ideaorange,thick](-0.6,-0.51)to[bend right=30]node[below,font=\small]{$\theta$}(0.75,-0.31);
+\node[font=\small] at (0.6,-2){spherical: $\rho,\theta,\phi$ ($\phi$ from the $z$-axis)};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xll@{}}\toprule
+\textbf{System} & \textbf{Formulas} & \textbf{Volume element} & \textbf{Use for}\\\midrule
+Cylindrical & $x=r\cos\theta,\ y=r\sin\theta,\ z=z$ & $r\,dz\,dr\,d\theta$ & cylinder, paraboloid\\
+Spherical & $x=\rho\sin\phi\cos\theta$, $y=\rho\sin\phi\sin\theta$, $z=\rho\cos\phi$ & $\rho^2\sin\phi\,d\rho\,d\phi\,d\theta$ & sphere, cone\\\bottomrule
+\end{tabularx}
+
+In spherical coordinates $x^2+y^2+z^2=\rho^2$ and $x^2+y^2=\rho^2\sin^2\phi$. A whole sphere needs $0\le\phi\le\pi$ and $0\le\theta\le2\pi$. The part with $x,y,z\ge0$ (first octant) needs $0\le\phi\le\frac\pi2$, $0\le\theta\le\frac\pi2$.
+
+\textbf{Applications:} volume $\iiint dV$, mass $\iiint\rho\,dV$, moment of inertia about the $z$-axis $\iiint\rho\,(x^2+y^2)\,dV$.
+
+\begin{wex}{volume of a ball}
+$\int_0^{2\pi}\int_0^\pi\int_0^a\rho^2\sin\phi\,d\rho\,d\phi\,d\theta=2\pi\cdot2\cdot\frac{a^3}3=\frac43\pi a^3$.
+\end{wex}
+
+\traps{Forgetting the $r$ in $r\,dr\,d\theta$ & This is the most common loss of marks in this unit. Write $dA=r\,dr\,d\theta$ as a line of its own.\\
+Copying the limits when the order changes & The limits must be read again from the drawing. They are nearly always different.\\
+$z$ from 0 to 1 in $0\le z\le x^2+y^2\le1$ & The roof is $z=r^2$, not $z=1$.\\
+Mixing up $\theta$ and $\phi$ & Some books exchange the letters. Say once which angle starts at the $z$-axis.\\}
+
+\solved{4}
+\begin{pyq}{Change the order, two pieces}{NIT Hamirpur, MA-111 end-sem, Dec 2024, Q5 and Dec 2025, Q5}{end-sem}\label{q:ord}
+\question{Change the order of integration in $\int_0^1\int_{x^2}^{2-x}xy\,dy\,dx$ and hence evaluate it.}
+\step{Region: $x$ from 0 to 1, $y$ from the parabola $y=x^2$ up to the line $y=2-x$. They meet at $(1,1)$. (See the drawing in this unit.)}
+\step{Horizontal strips start at $x=0$. For $0\le y\le1$ they end at the parabola, $x=\sqrt y$. For $1\le y\le2$ they end at the line, $x=2-y$.}
+\[I=\int_0^1\int_0^{\sqrt y}xy\,dx\,dy+\int_1^2\int_0^{2-y}xy\,dx\,dy\]
+\step{First part: $\int_0^1y\cdot\frac y2\,dy=\frac16$.}
+\step{Second part: $\frac12\int_1^2y(2-y)^2\,dy$. With $w=2-y$: $\frac12\int_0^1(2-w)w^2\,dw=\frac12\left(\frac23-\frac14\right)=\frac5{24}$.}
+\answer{$I=\dfrac16+\dfrac5{24}=\dfrac9{24}=\dfrac38$.}
+\watch{The paper of Dec 2025 prints $dx\,dy$ with the same limits. The inner limits contain $x$, so the inner variable must be $y$. Write this in one sentence and go on.}
+\end{pyq}
+
+\begin{pyq}{An easy region with $e^x$}{NIT Hamirpur, MA-111 end-sem, Dec 2023, Q6}{5 marks}
+\question{Evaluate $\int_0^2\int_1^{e^x}dx\,dy$ by changing the order of integration.}
+\step{The limit $e^x$ belongs to $y$. So the region is $0\le x\le2$, $1\le y\le e^x$. (Read the printed $dx\,dy$ as $dy\,dx$.)}
+\step{Horizontal strip: from the curve $x=\log y$ to the line $x=2$. And $y$ runs from 1 to $e^2$.}
+\[I=\int_1^{e^2}\int_{\log y}^2dx\,dy=\int_1^{e^2}(2-\log y)\,dy\]
+\step{$\int\log y\,dy=y\log y-y$. So $I=\big[2y-y\log y+y\big]_1^{e^2}=(3e^2-2e^2)-3$.}
+\answer{$I=e^2-3\approx4.39$.}
+\end{pyq}
+
+\begin{pyq}{A parabola and a line}{NIT Hamirpur, MA-111 end-sem, Mar 2021, Q7; also NIT Durgapur, Dec 2023, Q7}{5 marks}\label{q:3a}
+\question{Evaluate $\int_0^{2a}\int_{y^2/4a}^{3a-y}(x^2+y^2)\,dx\,dy$ by changing the order of integration.}
+\step{The parabola $y^2=4ax$ and the line $x+y=3a$ meet at $(a,2a)$. The line meets the $x$-axis at $(3a,0)$.}
+\step{Vertical strips start at $y=0$. They end at the parabola for $0\le x\le a$ and at the line for $a\le x\le3a$:}
+\[I=\int_0^a\int_0^{2\sqrt{ax}}(x^2+y^2)\,dy\,dx+\int_a^{3a}\int_0^{3a-x}(x^2+y^2)\,dy\,dx .\]
+\step{First part: $\int_0^a\left(2\sqrt a\,x^{5/2}+\frac83a^{3/2}x^{3/2}\right)dx=\frac47a^4+\frac{16}{15}a^4=\frac{172}{105}a^4$.}
+\step{Second part: $\int_a^{3a}\left[x^2(3a-x)+\frac{(3a-x)^3}3\right]dx=\left(26-20\right)a^4+\frac{16}{12}a^4=\frac{22}3a^4$.}
+\answer{$I=\dfrac{172}{105}a^4+\dfrac{770}{105}a^4=\dfrac{942}{105}a^4=\dfrac{314}{35}a^4$.}
+\end{pyq}
+
+\begin{pyq}{When the inner integral is impossible}{NIT Hamirpur, CSS-111 end-sem, Dec 2014, Q4(b)}{one of 4 parts, 12 marks}
+\question{Evaluate $\int_0^1\int_{e^x}^{e}\frac1{\log y}\,dy\,dx$ by changing the order of integration.}
+\step{$\frac1{\log y}$ has no elementary integral in $y$, so change. Region: $0\le x\le1$, $e^x\le y\le e$.}
+\step{Horizontal strip: $x$ from $0$ to $\log y$, and $y$ from 1 to $e$.}
+\[I=\int_1^e\frac1{\log y}\left(\int_0^{\log y}dx\right)dy=\int_1^e\frac{\log y}{\log y}\,dy\]
+\answer{$I=e-1$.}
+\end{pyq}
+
+\begin{pyq}{Change of variables in a parallelogram}{NIT Hamirpur, MA-111 end-sem, Feb 2023, Q6}{5 marks}
+\question{Evaluate $\iint_R(x+y)^2\,dx\,dy$, where $R$ is the parallelogram with vertices $(1,0),(3,1),(2,2),(0,1)$, using $u=x+y$, $v=x-2y$.}
+\step{Find $(u,v)$ at the corners: $(1,0)\to(1,1)$; $(3,1)\to(4,1)$; $(2,2)\to(4,-2)$; $(0,1)\to(1,-2)$. A rectangle: $1\le u\le4$, $-2\le v\le1$.}
+\step{Jacobian: $\frac{\partial(u,v)}{\partial(x,y)}=\dt{1&1\\1&-2}=-3$. So $dx\,dy=\frac13\,du\,dv$.}
+\step{$I=\frac13\int_{-2}^1\int_1^4u^2\,du\,dv=\frac13\cdot3\cdot\frac{64-1}3$.}
+\answer{$I=21$.}
+\end{pyq}
+
+\begin{pyq}{A cylinder cut by a sloping plane}{NIT Hamirpur, MA-111 end-sem, Dec 2025, Q6}{end-sem}
+\question{Using a double integral, find the volume bounded by the cylinder $x^2+y^2=4$ and the planes $y+z=4$ and $z=0$.}
+\step{The base is the disc of radius 2. The roof is $z=4-y$, which is positive over the whole disc.}
+\step{$V=\int_0^{2\pi}\int_0^2(4-r\sin\theta)\,r\,dr\,d\theta=\int_0^{2\pi}\left(8-\frac83\sin\theta\right)d\theta$.}
+\step{The integral of $\sin\theta$ over a full turn is zero.}
+\answer{$V=16\pi$ cubic units.}
+\end{pyq}
+
+\begin{pyq}{Paraboloid and cylinder}{NIT Hamirpur, MA-111 end-sem, Dec 2019, Q4(a)}{4 marks}
+\question{Find the volume bounded by the paraboloid $x^2+y^2=az$, the cylinder $x^2+y^2=2ay$ and the plane $z=0$.}
+\step{The base is the circle $r=2a\sin\theta$, $0\le\theta\le\pi$. The roof is $z=\frac{r^2}a$.}
+\step{$V=\int_0^\pi\int_0^{2a\sin\theta}\frac{r^2}a\,r\,dr\,d\theta=\frac1a\int_0^\pi\frac{16a^4\sin^4\theta}4\,d\theta=4a^3\int_0^\pi\sin^4\theta\,d\theta$.}
+\step{$\int_0^\pi\sin^4\theta\,d\theta=2\cdot\frac34\cdot\frac12\cdot\frac\pi2=\frac{3\pi}8$.}
+\answer{$V=\dfrac{3\pi a^3}2$.}
+\end{pyq}
+
+\begin{pyq}{The question that came four times}{NIT Hamirpur, MA-111 end-sem, Dec 2019 Q4(b), Mar 2021 Q8, Feb 2023 Q7, Dec 2025 Q7}{4 to 5 marks}\label{q:cyl}
+\question{By transforming into cylindrical coordinates evaluate $\iiint(x^2+y^2+z^2)\,dx\,dy\,dz$ over the region $0\le z\le x^2+y^2\le1$.}
+\step{In cylindrical coordinates $x^2+y^2+z^2=r^2+z^2$ and $dV=r\,dz\,dr\,d\theta$.}
+\step{Limits: $0\le z\le r^2$ (the roof is the paraboloid), $0\le r\le1$, $0\le\theta\le2\pi$.}
+\step{Inner integral: $\int_0^{r^2}(r^2+z^2)\,r\,dz=r\left(r^4+\frac{r^6}3\right)=r^5+\frac{r^7}3$.}
+\step{Middle integral: $\int_0^1\left(r^5+\frac{r^7}3\right)dr=\frac16+\frac1{24}=\frac5{24}$.}
+\answer{$I=2\pi\cdot\dfrac5{24}=\dfrac{5\pi}{12}$.}
+\end{pyq}
+
+\begin{pyq}{Spherical coordinates in the first octant}{NIT Hamirpur, MA-111 end-sem, Dec 2023, Q5}{5 marks}
+\question{Evaluate $\int_0^1\int_0^{\sqrt{1-x^2}}\int_0^{\sqrt{1-x^2-y^2}}\dfrac{dx\,dy\,dz}{\sqrt{1-x^2-y^2-z^2}}$ by changing to spherical coordinates.}
+\step{All variables start at 0 and end at the unit sphere: the first octant of the unit ball. So $0\le\rho\le1$, $0\le\phi\le\frac\pi2$, $0\le\theta\le\frac\pi2$.}
+\[I=\int_0^{\pi/2}d\theta\int_0^{\pi/2}\sin\phi\,d\phi\int_0^1\frac{\rho^2}{\sqrt{1-\rho^2}}\,d\rho\]
+\step{The first is $\frac\pi2$, the second is 1.}
+\step{For the third put $\rho=\sin t$: $\int_0^{\pi/2}\sin^2t\,dt=\frac\pi4$.}
+\answer{$I=\dfrac\pi2\cdot1\cdot\dfrac\pi4=\dfrac{\pi^2}8$.}
+\end{pyq}
+
+\begin{pyq}{The ice-cream cone}{NIT Hamirpur, MA-111 end-sem, Dec 2024, Q6; also MANIT Bhopal, Dec 2026, Q3}{end-sem}\label{q:cone}
+\question{By triple integration find the volume enclosed above by the sphere $x^2+y^2+z^2=a^2$ and below by the cone $x^2+y^2=z^2$.}
+\step{On the cone $\rho\sin\phi=\rho\cos\phi$, so $\phi=\frac\pi4$. The body is $0\le\rho\le a$, $0\le\phi\le\frac\pi4$, $0\le\theta\le2\pi$.}
+\step{$V=2\pi\int_0^{\pi/4}\sin\phi\,d\phi\int_0^a\rho^2\,d\rho=2\pi\left(1-\frac1{\sqrt2}\right)\frac{a^3}3$.}
+\answer{$V=\dfrac{\pi a^3}3\,(2-\sqrt2)$.}
+\end{pyq}
+
+\begin{pyq}{A triple integral over a tetrahedron}{NIT Hamirpur, CSS-111 end-sem, Dec 2014, Q4(c)}{one of 4 parts, 12 marks}
+\question{Compute $\iiint\frac{dx\,dy\,dz}{(1+x+y+z)^3}$ over the region bounded by the coordinate planes and $x+y+z=1$.}
+\step{Limits: $0\le z\le1-x-y$, $0\le y\le1-x$, $0\le x\le1$.}
+\step{Inner: $\left[-\frac1{2(1+x+y+z)^2}\right]_{z=0}^{1-x-y}=\frac1{2(1+x+y)^2}-\frac18$.}
+\step{Middle: $\left[-\frac1{2(1+x+y)}-\frac y8\right]_0^{1-x}=\frac1{2(1+x)}-\frac14-\frac{1-x}8$.}
+\step{Outer: $\int_0^1$ of this is $\frac12\log2-\frac14-\frac1{16}$.}
+\answer{$I=\dfrac12\log2-\dfrac5{16}\approx0.034$.}
+\end{pyq}
+
+\begin{pyq}{Area common to a circle and a cardioid}{MNIT Jaipur, 22MAT101 end-term, Nov 2025, Q5}{5 marks}
+\question{Find the area common to the circle $r=a$ and the cardioid $r=a(1+\cos\theta)$.}
+\step{They meet where $\cos\theta=0$, at $\theta=\frac\pi2$. For $0\le\theta\le\frac\pi2$ the circle is the inner curve; for $\frac\pi2\le\theta\le\pi$ the cardioid is.}
+\step{Double the upper half:}
+\[A=2\left[\int_0^{\pi/2}\frac{a^2}2\,d\theta+\int_{\pi/2}^\pi\frac{a^2(1+\cos\theta)^2}2\,d\theta\right]\]
+\step{First: $\frac{\pi a^2}4$. Second: $\frac{a^2}2\left(\frac\pi2-2+\frac\pi4\right)=\frac{a^2}2\left(\frac{3\pi}4-2\right)$.}
+\answer{$A=\dfrac{\pi a^2}2+\dfrac{3\pi a^2}4-2a^2=\left(\dfrac{5\pi}4-2\right)a^2$.}
+\end{pyq}

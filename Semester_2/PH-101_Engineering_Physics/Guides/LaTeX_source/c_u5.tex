@@ -1,0 +1,260 @@
+% Concepts Book, Unit 5
+\section{Unit 5: Physics of solids}
+
+\needspace{11\baselineskip}\subsection{Classical free electron theory (Drude and Lorentz)}
+\oneline{A metal is a box of free electrons that fly about like gas molecules; a voltage makes them drift slowly, and collisions with ions cause resistance.}
+\daily{A crowd in a street full of poles. Everyone runs in random directions and bumps into poles. If the street slopes a little, the whole crowd slowly shifts downhill.}
+\begin{center}\figDrude\end{center}
+\numfirst Copper at room temperature: $n=8.5\times10^{28}$ m$^{-3}$, $\sigma=5.8\times10^7$ S/m.
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Quantity & How & Value\\\midrule
+time between collisions $\tau$ & $m\sigma/ne^2$ & $2.4\times10^{-14}$ s\\
+mobility $\mu$ & $e\tau/m$ & $4.3\times10^{-3}$ m$^2$/V\,s\\
+drift speed for $E=0.1$ V/m & $\mu E$ & 0.43 mm/s\\
+random speed at 300 K (classical) & $\sqrt{3kT/m}$ & $1.2\times10^5$ m/s\\\bottomrule\end{tabular}\end{center}
+The drift is 300 million times slower than the random motion. The lamp still lights at once, because the electric field, not the electron, travels along the wire at nearly the speed of light.
+\formulahead\keyf{v_d=\frac{eE\tau}{m},\qquad J=nev_d=\sigma E,\qquad\sigma=\frac{ne^2\tau}{m}=ne\mu}
+\begin{symtab}
+$n$ & free electrons per unit volume & m$^{-3}$\\
+$\tau$ & relaxation time (mean time between collisions) & s\\
+$v_d$ & drift velocity & m/s\\
+$\mu$ & mobility: drift speed per unit field & m$^2$\,V$^{-1}$\,s$^{-1}$\\
+$\sigma$ & electrical conductivity & S/m
+\end{symtab}
+\input{boxes/s61}
+\begin{traps}
+``Electrons travel at the speed of light in a wire'' & the field does; the drift is below 1 mm/s\\
+``Resistance comes from electrons hitting each other'' & in this model they hit the ions
+\end{traps}
+\howasked{Mid Sep 2026 (8 + 2 marks), End Dec 2024 (6 marks), End Dec 2023. See S61.}
+\begin{fullmarks}{8 marks [2+(1+1)+2+2]}
+\pts{\item Four assumptions (2).
+\item $\sigma=ne^2\tau/m$ (1) and $\mu=e\tau/m$ (1), each with its line of derivation. Two merits: Ohm's law, Wiedemann--Franz law (2).
+\item Two failures: specific heat, no insulators (2).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Quantum free electron theory (Sommerfeld)}
+\oneline{Keep the free electrons but obey two quantum rules: allowed energies only, and at most two electrons in each state.}
+\daily{Filling a cinema from the front row. Even in winter (0 K) not everyone can sit in row 1. People fill the rows one after the other; the last filled row is the Fermi level.}
+\textbf{Assumptions.} (1) The potential inside the metal is constant, with high walls at the surface: a particle in a big box. (2) The energies are quantised, as in the box. (3) The Pauli principle: two electrons (opposite spins) for each state. (4) Electrons follow Fermi--Dirac statistics, not Maxwell--Boltzmann. (5) Attraction to ions and repulsion between electrons are ignored.
+\numfirst Why is the heat capacity of electrons so small? Only electrons within about $kT$ of the Fermi level have empty seats just above them. For copper $kT=0.026$ eV at 300 K and $E_F=7.1$ eV. The fraction is about
+\calc{\frac{kT}{E_F}&=\frac{0.026}{7.1}\\&=0.0037\approx0.4\%.}
+Classical theory said 100\%. That solves the biggest puzzle.
+\begin{center}\small\begin{tabular}{@{}p{0.27\linewidth}p{0.32\linewidth}p{0.32\linewidth}@{}}\toprule
+ & Classical (Drude) & Quantum (Sommerfeld)\\\midrule
+Energies & any & allowed levels only\\
+Statistics & Maxwell--Boltzmann & Fermi--Dirac\\
+Average energy at 0 K & 0 & $\frac35E_F$ (several eV)\\
+Specific heat of electrons & $\frac32R$ (wrong) & about 1\% of that (right)\\
+Resistivity against $T$ & $\propto\sqrt T$ (wrong) & $\propto T$ (right)\\
+Potential & constant & constant\\\bottomrule\end{tabular}\end{center}
+\textbf{Merits:} correct specific heat, correct temperature dependence of the conductivity, correct magnetic susceptibility, better Wiedemann--Franz constant. \textbf{Drawbacks:} still cannot say why some solids are metals and others insulators, nor explain the positive Hall coefficient of some metals. The reason is that it ignores the periodic potential of the ions. That is the job of band theory.
+\begin{traps}
+``At 0 K all electrons have zero energy'' & Pauli's rule forces them to fill levels up to $E_F$\\
+``Quantum free electron theory explains insulators'' & only band theory does
+\end{traps}
+\howasked{Failures of the classical theory and how they are cured (End Dec 2024, Mid Sep 2026). See S61.}
+\begin{fullmarks}{5 marks: ``Quantum free electron theory: assumptions, merits, drawbacks''}
+\pts{\item Three assumptions, including the Pauli principle and Fermi--Dirac statistics (2).
+\item Two merits: specific heat, $\rho\propto T$ (2).
+\item Drawback: no explanation of insulators, because the periodic potential is ignored (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Fermi level and Fermi--Dirac distribution}
+\oneline{The Fermi--Dirac function gives the chance that a state is occupied; the Fermi level is where the chance is exactly one half.}
+\daily{Water in a glass. When it is still (0 K) there is a sharp surface: full below, empty above. Shake it a little (heat) and only the region near the surface becomes blurred.}
+\begin{center}\figFermiDirac\end{center}
+\numfirst At 300 K, $kT=0.0259$ eV:
+\begin{center}\small\begin{tabular}{@{}cccccc@{}}\toprule
+$E-E_F$ & $-0.10$ eV & $-0.05$ eV & 0 & $+0.05$ eV & $+0.10$ eV\\\midrule
+$f(E)$ & 0.979 & 0.874 & 0.500 & 0.126 & 0.021\\\bottomrule\end{tabular}\end{center}
+Add the first and the last, or the second and the fourth: the sum is always 1.
+\formulahead\keyf{f(E)=\frac1{e^{(E-E_F)/kT}+1},\qquad E_F=\frac{h^2}{8m}\left(\frac{3n}{\pi}\right)^{2/3},\qquad\bar E=\tfrac35E_F\ (0\text{ K})}
+\begin{symtab}
+$f(E)$ & probability that a state of energy $E$ is filled & none\\
+$E_F$ & Fermi energy: highest filled energy at 0 K & J or eV\\
+$n$ & free electrons per unit volume & m$^{-3}$\\
+$\bar E$ & average energy of an electron at 0 K & J or eV
+\end{symtab}
+\textbf{Reading the formula.} Below $E_F$ at 0 K: the exponent is $-\infty$, $e^{-\infty}=0$, so $f=1$. Above $E_F$: the exponent is $+\infty$, so $f=0$. At $E=E_F$: $e^0=1$, so $f=\frac12$.
+\input{boxes/s66}
+\begin{traps}
+``$f(E)$ is the number of electrons'' & it is a probability; multiply by the density of states\\
+Using $k$ in J/K with eV & use $k=8.617\times10^{-5}$ eV/K
+\end{traps}
+\howasked{Cases and plot (seven papers); numericals (End May 2026, End Feb 2023). See S66, S58, S59.}
+\begin{fullmarks}{5 marks}
+\pts{\item Formula with symbols (1).
+\item Three cases (2).
+\item Graph at 0 K and at two higher temperatures, all crossing at $\frac12$ (1).
+\item Meaning of $E_F$ (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Density of states}
+\oneline{It counts how many seats for electrons there are at each energy; in a metal block the number grows as the square root of the energy.}
+\daily{A stadium: the higher the ring, the longer it is, and the more seats it has.}
+\begin{center}\figDOS\end{center}
+\numfirst Count the lowest states of a cube. The energy depends on $n_x^2+n_y^2+n_z^2$:
+\begin{center}\small\begin{tabular}{@{}cll@{}}\toprule
+energy (units of $h^2/8ma^2$) & sets $(n_x,n_y,n_z)$ & electrons (2 for each set)\\\midrule
+3 & (1,1,1) & 2\\
+6 & (2,1,1) (1,2,1) (1,1,2) & 6\\
+9 & (2,2,1) (2,1,2) (1,2,2) & 6\\
+14 & (1,2,3) in six orders & 12\\\bottomrule\end{tabular}\end{center}
+The numbers grow with energy. For a real crystal there are so many states that we may use a smooth formula.
+\formulahead\keyf{g(E)=\frac{\pi}{2}\left(\frac{8m}{h^2}\right)^{3/2}\sqrt E,\qquad n=\int_0^\infty g(E)\,f(E)\,dE}
+\begin{symtab}
+$g(E)$ & states per unit volume per unit energy & J$^{-1}$\,m$^{-3}$\\
+$g(E)f(E)$ & electrons per unit volume per unit energy: seats $\times$ chance that they are taken & J$^{-1}$\,m$^{-3}$
+\end{symtab}
+\input{boxes/s60}
+\begin{traps}
+Missing the factor 2 for spin & each dot holds two electrons\\
+Volume of a full sphere & only the positive octant counts: $\frac18$
+\end{traps}
+\howasked{Derivation (eight papers); plot against $E$ and $k$ (End May 2024, Dec 2025, May 2026). See S60.}
+\begin{fullmarks}{5 marks}
+\pts{\item Definition (1).
+\item Box energies and one dot per state (1).
+\item Octant of a sphere, $N(E)$ with spin (1).
+\item Differentiate (1).
+\item Graph $g\propto\sqrt E$ (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Periodic potential and Bloch's theorem}
+\oneline{In a crystal the potential repeats from atom to atom, so the electron wave is a free wave whose shape repeats from atom to atom.}
+\daily{Floor tiles with a pattern: walk one tile further and everything looks the same.}
+\begin{center}\figKPpotential\end{center}
+\numfirst Take a repeating part $u=1,2,1,2,\dots$ at the points $x=0,\frac a2,a,\frac{3a}2$. Multiply by a slow wave. The size of $\psi$ goes $1,2,1,2$: the pattern repeats with the lattice, so $|\psi|^2$ is the same in every cell. The electron belongs to the whole crystal.
+\formulahead\keyf{V(x+a)=V(x)\quad\Rightarrow\quad\psi_k(x)=e^{ikx}u_k(x),\quad u_k(x+a)=u_k(x)}
+\begin{symtab}
+$a$ & distance between neighbouring ions & m\\
+$u_k(x)$ & part of the wave that repeats in every cell & m$^{-1/2}$\\
+$k$ & wave number of the electron wave & m$^{-1}$
+\end{symtab}
+\textbf{Why it is true, in words.} All cells are identical, so the chance of finding the electron must be the same in each: $|\psi(x+a)|^2=|\psi(x)|^2$. Two numbers with the same size can differ only by a phase factor $e^{i\theta}$. Write this factor as $e^{ika}$. Then $\psi(x+a)=e^{ika}\psi(x)$, which is the theorem in another form.
+\begin{traps}
+``$\psi$ itself is periodic'' & only $u_k$ and $|\psi|^2$ are; $\psi$ also has the phase $e^{ikx}$
+\end{traps}
+\howasked{State and explain (End Dec 2023, End Dec 2024, End May 2025); motion in a periodic potential (Mid May 2023 set B). See S64.}
+\begin{fullmarks}{2 marks}
+\pts{\item Statement with $V(x+a)=V(x)$ (1).
+\item $\psi_k=e^{ikx}u_k(x)$ with $u_k$ periodic (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Kronig--Penney model and the origin of energy bands}
+\oneline{Replace the real potential by a row of identical walls; solving it shows bands of allowed energies separated by forbidden gaps.}
+\daily{Speed bumps at equal distances on a road. At some speeds the car rides smoothly; at others every bump adds to the shaking and you cannot keep that speed.}
+\begin{center}\figKPplot\end{center}
+\numfirst Which energies are allowed? Take $P=\frac{3\pi}2=4.71$ and test the left side $P\frac{\sin\alpha a}{\alpha a}+\cos\alpha a$:
+\begin{center}\small\begin{tabular}{@{}cccl@{}}\toprule
+$\alpha a$ & left side & between $-1$ and 1? & result\\\midrule
+$0.5\pi$ & 3.00 & no & forbidden\\
+$0.8\pi$ & 0.29 & yes & allowed\\
+$1.2\pi$ & $-1.54$ & no & forbidden\\
+$1.6\pi$ & $-0.58$ & yes & allowed\\
+$2.2\pi$ & 1.21 & no & forbidden\\\bottomrule\end{tabular}\end{center}
+\formulahead\keyf{P\,\frac{\sin\alpha a}{\alpha a}+\cos\alpha a=\cos ka,\qquad\alpha=\frac{\sqrt{2mE}}\hbar,\qquad P=\frac{mV_0ba}{\hbar^2}}
+\begin{symtab}
+$V_0,b$ & height and width of each barrier & J, m\\
+$a$ & width of a well (distance between ions when $b\to0$) & m\\
+$P$ & barrier strength: how tightly the ion holds electrons & none\\
+$\alpha$ & contains the energy & m$^{-1}$
+\end{symtab}
+\input{boxes/s63}
+\textbf{A second way to see bands.} Bring atoms together from far away. Each atomic level splits, because the Pauli principle forbids identical states. $N$ atoms give $N$ levels so close that they form a band.
+\begin{center}\figBandFormation\end{center}
+\begin{traps}
+``Gaps are places in the crystal'' & they are \emph{energies} the electron cannot have\\
+``$P\to0$ means tight binding'' & $P\to0$ is a free electron; $P\to\infty$ is tight binding
+\end{traps}
+\howasked{8 marks in End May 2025 and End Dec 2025, with the split [1+2+1+1+1+1+1]; Mid May 2023 set B. See S63.}
+\begin{fullmarks}{8 marks}
+\pts{\item Assumptions with figure (1).
+\item Two Schrödinger equations (2).
+\item Final condition (1).
+\item Plot with allowed regions (1).
+\item Effect of $P$ (1).
+\item Two limits (1).
+\item $E$--$k$ sketch (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{\texorpdfstring{$E$--$k$}{E-k} diagram and Brillouin zones}
+\oneline{A graph of electron energy against wave number: a parabola with breaks where the electron wave is reflected by the lattice.}
+\daily{A staircase with ramps: you walk smoothly along a ramp, then must jump to reach the next one.}
+\begin{center}\figEk\end{center}
+\textbf{Why are the gaps at $k=\pm n\pi/a$?} There the wavelength is
+\calc{\lambda&=\frac{2\pi}{k}\\&=2\pi\times\frac a{n\pi}\\&=\frac{2a}n.}
+Waves reflected from neighbouring ions differ in path by $2a$, a whole number of wavelengths, so they add up. The electron wave is turned back and becomes a standing wave. A standing wave can sit \emph{on} the ions (lower energy) or \emph{between} them (higher energy). The difference is the gap.
+\numfirst For $a=3$ \AA\ the first break is at
+\calc{k&=\frac\pi a\\&=\frac{\pi}{3\times10^{-10}}\\&=1.05\times10^{10}\ \text{m}^{-1}.}
+A free electron would have this energy there:
+\calc{E&=\frac{\hbar^2k^2}{2m}\\&=\frac{(1.055\times10^{-34})^2\times(1.05\times10^{10})^2}{2\times9.1\times10^{-31}}\\&=6.7\times10^{-19}\ \text{J}=4.2\ \text{eV}.}
+
+The range from $-\pi/a$ to $+\pi/a$ is the \textbf{first Brillouin zone}. One band has room for $2N$ electrons, where $N$ is the number of unit cells.
+\begin{traps}
+Drawing a smooth parabola & show the breaks at $\pm\pi/a$, $\pm2\pi/a$ with flat ends
+\end{traps}
+\howasked{Significance of the E--k diagram (Supp Jul 2023); draw it (End May 2025, Dec 2025, Mid May 2023 set B). See S72, S63.}
+\begin{fullmarks}{3 marks}
+\pts{\item Diagram with dashed free-electron parabola and gaps at $\pm n\pi/a$ (1).
+\item Slope gives the velocity and curvature gives the effective mass (1).
+\item Shows the band gap and whether it is direct or indirect (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Effective mass}
+\oneline{In a crystal an electron answers a push as if its mass were different; this apparent mass includes the pull of all the ions.}
+\daily{Pushing a trolley on a carpet or on ice: the trolley is the same but it feels heavier or lighter.}
+\begin{center}\figEffMass\end{center}
+\numfirst Take a band $E=Ck^2$. Its curvature is $2C$. With $C=6.1\times10^{-39}$ J\,m$^2$ the mass is
+\calc{m^*&=\frac{\hbar^2}{2C}\\&=\frac{(1.055\times10^{-34})^2}{2\times6.1\times10^{-39}}\\&=9.1\times10^{-31}\ \text{kg}.}
+This is the mass of a free electron. With $C$ ten times larger (a sharply curved band) the mass is ten times \emph{smaller}. In GaAs it is $0.067\,m_e$, which is why GaAs is used in fast devices.
+\formulahead\keyf{v=\frac1\hbar\frac{dE}{dk},\qquad m^*=\frac{\hbar^2}{d^2E/dk^2}}
+\begin{symtab}
+$m^*$ & effective mass & kg\\
+$dE/dk$ & slope of the $E$--$k$ curve & J\,m\\
+$d^2E/dk^2$ & curvature (how sharply it bends) & J\,m$^2$
+\end{symtab}
+\input{boxes/s62}
+\textbf{Holes.} Near the top of a band the curve bends downwards, so $m^*$ is negative. An electron with negative mass and negative charge moves like a particle with positive mass and \emph{positive} charge. This is a hole. It explains the positive Hall coefficient.
+\begin{traps}
+``The electron really becomes heavier'' & only its response to a force changes\\
+Using the slope for the mass & the slope gives velocity, the curvature gives the mass
+\end{traps}
+\howasked{Five papers, 1 to 5 marks. See S62.}
+\begin{fullmarks}{5 marks}
+\pts{\item Definition (1).
+\item $v=\frac1\hbar dE/dk$ (1).
+\item $\hbar\,dk/dt=F$ (1).
+\item Acceleration and result (1).
+\item Sign at the bottom and the top of the band (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Classification of solids}
+\oneline{Whether the highest occupied band is part-filled, or full with a small or large gap above it, decides if a solid is a metal, a semiconductor or an insulator.}
+\daily{A full car park: no car can move. If the next floor is close, a few cars go up and then cars on both floors can move. If it is far too high, nothing moves.}
+\begin{center}\figBandsClassify\end{center}
+\numfirst The chance of a jump across the gap goes roughly as $e^{-E_g/2kT}$ at 300 K:
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule
+Solid & $E_g$ & $e^{-E_g/2kT}$ & Class\\\midrule
+copper & no gap in the way & -- & metal\\
+germanium & 0.7 eV & $1.3\times10^{-6}$ & semiconductor\\
+silicon & 1.1 eV & $5.8\times10^{-10}$ & semiconductor\\
+diamond & 5.5 eV & $6\times10^{-47}$ & insulator\\\bottomrule\end{tabular}\end{center}
+Note how a gap five times larger changes the chance by a factor of $10^{37}$.
+\begin{center}\small\begin{tabular}{@{}p{0.23\linewidth}p{0.22\linewidth}p{0.22\linewidth}p{0.22\linewidth}@{}}\toprule
+ & Metal & Semiconductor & Insulator\\\midrule
+Highest band & part-filled or overlapping & full, small gap above & full, large gap above\\
+Conductivity (S/m) & about $10^7$ & $10^{-6}$ to $10^4$ & below $10^{-10}$\\
+On heating & resistance grows & resistance falls & stays insulating\\\bottomrule\end{tabular}\end{center}
+\begin{traps}
+``Insulators have no conduction band'' & they have one, but it is empty\\
+``A full band conducts well'' & in a full band no electron can change its state, so no current
+\end{traps}
+\howasked{Mid Sep 2019, Supp Jul 2023; formation of bands and direct or indirect gaps (End Mar 2021). See S72.}
+\begin{fullmarks}{5 marks}
+\pts{\item Three band diagrams (2).
+\item One line for each class with a typical $E_g$ and example (2).
+\item Effect of temperature (1).}
+\end{fullmarks}
+\mem{Unit 5 in one breath: Drude $\sigma=ne^2\tau/m$; Pauli fills up to $E_F$; $f(E_F)=\frac12$; $g\propto\sqrt E$; Bloch $\psi=e^{ikx}u_k$; Kronig--Penney gives gaps at $k=n\pi/a$; $m^*=\hbar^2/(d^2E/dk^2)$; gap size decides the class.}

@@ -1,0 +1,31 @@
+\begin{ideabox}An alternating current has no single value. The \textbf{average} is the steady current that carries the same charge. The \textbf{rms} value is the steady current that gives the same heat.\end{ideabox}
+\begin{lifebox}Average: the marks of a class shared out equally. rms: heating is like damage from hail: one large stone does more damage than two half-size stones, so big values must count more. That is why we square first.\end{lifebox}
+
+\subsubsection{Integration is adding thin slices}
+\textbf{Numbers first.} A current rises steadily from 0 to 10 A in 2 s: $i=5t$. Cut the 2 s into four slices of 0.5 s and use the middle value of each slice.
+\begin{center}\begin{tabular}{@{}lccccc@{}}\toprule Slice (s) & 0--0.5 & 0.5--1.0 & 1.0--1.5 & 1.5--2.0 & Sum\\\midrule Middle value $i$ (A) & 1.25 & 3.75 & 6.25 & 8.75 & \\ Area $i\times0.5$ & 0.625 & 1.875 & 3.125 & 4.375 & \textbf{10.0}\\ $i^2$ (A$^2$) & 1.56 & 14.06 & 39.06 & 76.56 & \\ Area $i^2\times0.5$ & 0.78 & 7.03 & 19.53 & 38.28 & \textbf{65.6}\\\bottomrule\end{tabular}\end{center}
+With thinner and thinner slices the last row settles at 66.67. The integral sign means exactly this sum:
+\[\int_0^2 5t\,dt=10,\qquad \int_0^2(5t)^2dt=\frac{25\times2^3}{3}=66.67 .\]
+\begin{fig}{The area under $i$ gives the average. The area under $i^2$ gives the rms value.}\begin{tikzpicture}\begin{axis}[width=6.6cm,height=4.3cm,axis lines=left,xlabel={$t$ (s)},ylabel={$i$ (A)},xmin=0,xmax=2.3,ymin=0,ymax=11]
+\addplot[ybar interval,fill=main!20,draw=main] coordinates{(0,1.25)(0.5,3.75)(1,6.25)(1.5,8.75)(2,0)}; \addplot[very thick,ideac,domain=0:2]{5*x};\end{axis}\end{tikzpicture}\qquad
+\begin{tikzpicture}\begin{axis}[width=6.6cm,height=4.3cm,axis lines=left,xlabel={$t$ (s)},ylabel={$i^2$ (A$^2$)},xmin=0,xmax=2.3,ymin=0,ymax=110]
+\addplot[ybar interval,fill=fullc!20,draw=fullc] coordinates{(0,1.56)(0.5,14.06)(1,39.06)(1.5,76.56)(2,0)}; \addplot[very thick,ideac,domain=0:2,samples=40]{25*x^2};\end{axis}\end{tikzpicture}\end{fig}
+\keyf{I_{av}=\frac{\text{area under }i}{T},\qquad I_{rms}=\sqrt{\frac{\text{area under }i^2}{T}},\qquad k_f=\frac{I_{rms}}{I_{av}},\qquad k_p=\frac{I_{max}}{I_{rms}}}
+\symtab{$I_{av}$ & average value over one period (half a period for a symmetrical wave) & A\\ $I_{rms}$ & root-mean-square (effective) value & A\\ $T$ & period & s\\ $k_f$ & form factor & none\\ $k_p$ & peak (crest) factor & none}
+
+\subsubsection{Areas you should know by heart}
+No calculus is needed if you know these.
+\begin{center}\begin{tabular}{@{}lcc@{}}\toprule Piece of the wave (duration $b$) & Area under $i$ & Area under $i^2$\\\midrule Flat at height $h$ & $hb$ & $h^2b$\\ Straight ramp from 0 to $h$ (or $h$ to 0) & $\frac12hb$ & $\frac13h^2b$\\ Straight line from $p$ to $q$ & $\frac12(p+q)b$ & $\frac13(p^2+pq+q^2)b$\\ Half sine of peak $h$ & $\frac{2}{\pi}hb$ & $\frac12h^2b$\\\bottomrule\end{tabular}\end{center}
+\subsubsection{Table of standard waves}
+\begin{center}\begin{tabular}{@{}lcccc@{}}\toprule Wave (peak $V_m$) & Average & rms & Form factor & Peak factor\\\midrule Sine (average over half cycle) & $0.637V_m$ & $0.707V_m$ & 1.11 & 1.414\\ Full-wave rectified sine & $0.637V_m$ & $0.707V_m$ & 1.11 & 1.414\\ Half-wave rectified sine & $0.318V_m$ & $0.5V_m$ & 1.57 & 2\\ Triangle or sawtooth from 0 & $0.5V_m$ & $0.577V_m$ & 1.155 & 1.732\\ Square wave ($\pm V_m$, half cycle) & $V_m$ & $V_m$ & 1 & 1\\\bottomrule\end{tabular}\end{center}
+\mistakes{Making the square of a negative piece negative & a square is always positive: a $-1$ V step heats just like a $+1$ V step\\ Averaging a sine wave over a full cycle & the answer is zero; use half a cycle\\ Using the wrong period & find where the \emph{whole} pattern repeats, including flat zero parts}
+\begin{fullmarks}{Average and rms value of a sine wave (derivation, 4 marks)}
+\step{Let $i=I_m\sin\theta$. Take half a cycle, from 0 to $\pi$.}
+\step{Average: add up thin slices and divide by the width $\pi$:
+\begin{align*}I_{av}&=\frac1\pi\int_0^\pi I_m\sin\theta\,d\theta\\&=\frac{I_m}{\pi}\big[-\cos\theta\big]_0^\pi\\&=\frac{2I_m}{\pi}=0.637I_m .\end{align*}\mkd{1.5}}
+\step{rms: average the square, using $\sin^2\theta=\frac12(1-\cos2\theta)$:
+\begin{align*}I_{rms}^2&=\frac1\pi\int_0^\pi I_m^2\,\frac{1-\cos2\theta}{2}\,d\theta\\&=\frac{I_m^2}{2} .\end{align*}
+So $I_{rms}=\dfrac{I_m}{\sqrt2}=0.707I_m$.\mk{1.5}}
+\step{Form factor $=0.707/0.637=1.11$. Peak factor $=1/0.707=1.414$.\mk{1}}
+\end{fullmarks}
+

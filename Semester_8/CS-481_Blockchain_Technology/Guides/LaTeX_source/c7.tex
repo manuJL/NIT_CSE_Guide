@@ -1,0 +1,49 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+\textbf{Real questions}
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.2cm}>{\raggedright\arraybackslash}p{5cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & The whole end-sem paper, in 3 hours & \fp{BITM_IT353_End_2025}\\
+2 & Signing a transaction (Q1b) & \fp{BITM_IT353_End_2025}\\
+3 & \texttt{view} and \texttt{pure} (Q5a) & \fp{BITM_IT353_End_2025}\\
+4 & Fabric is modular: what does this give? (Q5b) & \fp{BITM_IT353_End_2025}\\
+5 & Contract for 10 customers (Q1a); send, receive, withdraw (Q5a) & \fp{NITP_CS6475_End_2022}\\
+6 & RSA: $p=13$, $q=17$, public key 35: private key (Q2b) \emph{(11)} & \fp{NITP_CS6475_End_2022}\\
+7 & Merkle tree, and the difference in Ethereum (Q5b) & \fp{NITP_CS6475_End_2022}\\
+8 & 51\% attack in PoW, PoS, PBFT (Q6b) & \fp{NITP_CS6475_End_2022}\\
+9 & Array functions in Solidity (Q5) & \fp{NITP_CS6475_Mid_2022}\\
+10 & Attacks on signatures and on cryptosystems (Q4i) & \fp{NITP_CS6475_Mid_2022}\\
+11 & Multiple choice with several right answers (Q1) & \fp{IITP_CS578_End_2022}\\
+12 & Transaction order and time stamp dependence (Q2) & \fp{IITP_CS578_End_2022}\\
+\end{longtable}}
+\tip{No.~8: PoW needs more than half of the computing power. In PoS with a finality vote, one third of the stake can stop finality, and two thirds can finalize what they want. PBFT is unsafe from one third of faulty nodes on.}
+
+\needspace{9\baselineskip}
+\textbf{Our own questions} for topics without a paper:
+\begin{enumerate}
+\item Name the three properties of the Garay model and one attack against each.
+\item On $y^2=x^3+2x+2$ over $\mathbb Z_{17}$ calculate $3G$ from $G=(5,1)$. \emph{($(10,6)$)}
+\item Why does an interactive proof become non-interactive with a hash? Name the trick. \emph{(Fiat--Shamir)}
+\item An attacker has 10\% of the power. After 6 confirmations, how likely is a successful double spend? \emph{(0.024\%)}
+\item What is the difference between a transparent and a shielded transfer in Zcash? What does a nullifier do?
+\item Write as constraints with one multiplication each: $x^2+x=30$. \emph{($x\cdot x=a$; $(a+x)\cdot1=30$)}
+\end{enumerate}
+
+\clearpage
+\section{Formula sheet and summary}
+\begin{enumerate}
+\item \textbf{Byzantine:} $n\ge3f+1$, votes needed $2f+1$. Only crashes (Raft): $n\ge2f+1$.
+\item \textbf{FLP:} no deterministic agreement in a fully asynchronous network, even with one crash. Ways out: randomness, or timing assumptions.
+\item \textbf{Block hash} $<$ target. Expected tries = $2^{256}$/target. New target = old target $\times\,T/14$, with $T$ = days needed for the last 2016 blocks (at most factor 4).
+\item \textbf{Block times:} $P(\text{a block in }t\text{ min})=1-e^{-t/10}$. $k$ blocks: Poisson with $\lambda=t/10$. 99\% for 5 blocks: 116 min; 6 blocks: 131 min.
+\item \textbf{Catch up from $z$ behind:} $(q/p)^z$ if $q<p$, else 1.
+\item \textbf{Bitcoin supply:} $210\,000\cdot50\cdot(1+\frac12+\frac14+\dots)\approx21$ million.
+\item \textbf{Garay:} common prefix, chain quality, chain growth. Together: consistency and liveness.
+\item \textbf{Elliptic curve:} $\lambda=\frac{3x^2+a}{2y}$ or $\frac{y_2-y_1}{x_2-x_1}$; $x_3=\lambda^2-x_1-x_2$; $y_3=\lambda(x_1-x_3)-y_1$.
+\item \textbf{ECDSA:} $r=(kG)_x$, $s=k^{-1}(z+rd)$. Check: $(zs^{-1}G+rs^{-1}Q)_x=r$. Never use $k$ twice.
+\item \textbf{RSA signature:} $S=M^d$, check $S^e=M\pmod n$.
+\item \textbf{Zero knowledge:} completeness, soundness, zero knowledge. \textbf{Schnorr:} $t=g^r$, $s=r+cx$, check $g^s=ty^c$.
+\item \textbf{SNARK:} program $\to$ gates $\to$ R1CS $\to$ polynomials $\to$ short proof. \textbf{Pairing:} $e(aP,bQ)=e(P,Q)^{ab}$.
+\item \textbf{Safe contract:} check, effect, interaction; \texttt{call} with result check; lock.
+\end{enumerate}
+\textbf{Facts that change} (checked 27 December 2026): Bitcoin reward (bitbo.io); Ethereum plans (Ethereum Foundation blog of 1 December 2026; bitcoinfoundation.org of 15 December 2026); Solidity 0.9.0 (soliditydeveloper.com, 8 December 2026); Zcash (Galaxy Research, 31 July 2026; zecstats.org, November 2026); Indian tax (taxguru.in, December 2026) and reporting duty (fiuindia.gov.in).

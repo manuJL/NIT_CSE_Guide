@@ -1,0 +1,42 @@
+\begin{sq}{13}{Wave equation in free space; speed $c$; transverse nature}
+\qtext{Using Maxwell's equations obtain the wave equations for $\vec E$ and $\vec B$ in free space. Show the speed is $c=1/\sqrt{\mu_0\eps_0}$. Prove $\vec E$, $\vec B$, $\vec k$ are mutually perpendicular, find $E/B$ and the impedance of free space. In which medium do EM waves travel at the speed of light?}
+\asked{You must derive the wave equation for $\vec E$ and $\vec B$, read off the speed, prove that $\vec E$, $\vec B$ and the direction of travel are at right angles, and find $E/B$ and the impedance of free space.}
+\method{Take the curl of Faraday's law, simplify the left side with a standard identity, and replace the right side with the Ampère--Maxwell law.}
+\plain{We have two laws that each mix $\vec E$ and $\vec B$. We want one equation with only $\vec E$ in it. Taking the curl of the first law brings in $\nabla\times\vec B$, and the second law tells us what $\nabla\times\vec B$ is in terms of $\vec E$. That removes $\vec B$, exactly as you remove $y$ from two simultaneous equations.}
+\step{Write the four laws for empty space. There is no charge ($\rho=0$) and no current ($\vec J=0$):
+\calc{\nabla\cdot\vec E&=0&&(1)\\\nabla\cdot\vec B&=0&&(2)\\\nabla\times\vec E&=-\pd{\vec B}{t}&&(3)\\\nabla\times\vec B&=\mu_0\eps_0\pd{\vec E}{t}&&(4)} \mk{1}}
+\step{Take the curl of both sides of law (3), Faraday's law. Space and time derivatives may be done in either order, so the curl moves inside:
+\[\nabla\times(\nabla\times\vec E)=-\pd{}{t}(\nabla\times\vec B).\]}
+\step{\textbf{Simplify the left side} with the standard identity
+\[\nabla\times(\nabla\times\vec E)=\nabla(\nabla\cdot\vec E)-\nabla^2\vec E.\]
+Law (1) says $\nabla\cdot\vec E=0$, so the first term vanishes and only $-\nabla^2\vec E$ is left. ($\nabla^2$ means: add the second derivatives with respect to $x$, $y$ and $z$.)}
+\step{\textbf{Replace $\nabla\times\vec B$ on the right side} by law (4):
+\calc{-\nabla^2\vec E&=-\pd{}{t}\left(\mu_0\eps_0\pd{\vec E}{t}\right)\\
+\nabla^2\vec E&=\mu_0\eps_0\,\pd{^2\vec E}{t^2}.}
+Starting from law (4) instead of (3), and repeating the same moves, gives
+\[\nabla^2\vec B=\mu_0\eps_0\,\pd{^2\vec B}{t^2}.\] \mk{2}}
+\step{\textbf{Speed.} The standard wave equation is $\nabla^2f=\dfrac1{v^2}\pd{^2f}{t^2}$. Compare the number in front of the time derivative:
+\calc{\frac1{v^2}&=\mu_0\eps_0\\
+v&=\frac1{\sqrt{\mu_0\eps_0}}\\
+&=\frac1{\sqrt{4\pi\times10^{-7}\times8.85\times10^{-12}}}\\
+&=\frac1{\sqrt{1.112\times10^{-17}}}\\
+&=3.0\times10^8\ \text{m/s}=c.}
+This is the measured speed of light, so light is an electromagnetic wave. \mk{1}}
+\step{\textbf{Transverse nature.} Take a plane wave $\vec E=\vec E_0e^{i(\vec k\cdot\vec r-\omega t)}$, where $\vec k$ points along the direction of travel. Differentiating this exponential with respect to $x$ only multiplies it by $ik_x$, and the same happens for $y$ and $z$. So for such a wave $\nabla$ simply means ``multiply by $i\vec k$''. Law (1) becomes
+\[i\,\vec k\cdot\vec E=0.\]
+A zero dot product means a right angle, so $\vec k\perp\vec E$. In the same way law (2) gives $\vec k\cdot\vec B=0$, so $\vec k\perp\vec B$. \mk{1}}
+\step{\textbf{$\vec E$ and $\vec B$ are perpendicular to each other.} A time derivative multiplies the wave by $-i\omega$. So law (3) becomes
+\calc{i\vec k\times\vec E&=i\omega\vec B\\\vec B&=\frac{\vec k\times\vec E}{\omega}.}
+A cross product is at right angles to both of its parts, so $\vec B\perp\vec E$.}
+\step{\textbf{Ratio of the sizes.} Since $\vec k\perp\vec E$, the cross product has the size $kE_0$:
+\calc{B_0&=\frac{k}{\omega}E_0\\&=\frac{E_0}{c}\w{because $\omega/k=c$}\\\frac{E_0}{B_0}&=c.}}
+\step{\textbf{Impedance of free space} is the ratio of $E$ to $H$, and $H=B/\mu_0$:
+\calc{\eta_0&=\frac EH=\mu_0\,\frac EB\\&=\mu_0c\\&=4\pi\times10^{-7}\times3\times10^8\\&=377\ \Omega.}
+It can also be written $\eta_0=\sqrt{\mu_0/\eps_0}$. \textbf{Medium:} only in a vacuum ($\mu_r=\eps_r=1$) is the speed exactly $c$. \mk{1}}
+\ans{$\nabla^2\vec E=\mu_0\eps_0\,\partial^2\vec E/\partial t^2$; $v=1/\sqrt{\mu_0\eps_0}=3\times10^8$ m/s; $\vec E\perp\vec B\perp\vec k$; $E_0/B_0=c$; $\eta_0\approx377\ \Omega$; speed $c$ only in vacuum.}
+\begin{traps}
+Keeping $\nabla(\nabla\cdot\vec E)$ to the end & it is zero because there is no charge; write that sentence\\
+Writing $E/B=1/c$ & it is $E/B=c$, so $B$ is a very small number of tesla
+\end{traps}
+\tip{Draw $\vec E$ along $x$, $\vec B$ along $y$ and travel along $z$ (figure above). The drawing collects the ``transverse'' mark.}
+\end{sq}

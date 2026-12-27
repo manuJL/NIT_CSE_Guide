@@ -1,0 +1,13 @@
+\begin{qbox}{Clipped full-wave rectified sine}{Mid May 2023 Q2, 5 marks}
+\asked{Find the average and rms values of a full-wave rectified sine wave that is cut flat at $0.707V_m$.}
+\begin{fig}{The wave follows the sine up to $45^\circ$, stays flat to $135^\circ$, then follows the sine down.}\begin{tikzpicture}\begin{axis}[wav,width=10cm,height=4cm,xlabel={$\theta$},ylabel={$v$},xmin=0,xmax=390,ymin=0,ymax=1.15,xtick={45,135,180,360},xticklabels={$45^\circ$,$135^\circ$,$180^\circ$,$360^\circ$},ytick={0.707,1},yticklabels={$0.707V_m$,$V_m$}]\addplot[domain=0:360,samples=145]{min(abs(sin(x)),0.707)};\addplot[dashed,thin,gray,domain=0:360,samples=100]{abs(sin(x))};\end{axis}\end{tikzpicture}\end{fig}
+\step{The period is $\pi$. By symmetry: two sine pieces of $0$ to $\frac\pi4$, and one flat piece of width $\frac\pi2$.\mk{0.5}}
+\step{Area of one sine piece: $V_m\left[-\cos\theta\right]_0^{\pi/4}=V_m(1-0.707)=0.293V_m$.\mk{1}}
+\step{Area of the flat piece: $0.707V_m\times\frac\pi2=1.111V_m$.\mk{0.5}}
+\step{$V_{av}=\dfrac{2(0.293)+1.111}{\pi}V_m=0.540V_m$.\mk{0.5}}
+\step{Square of one sine piece: $V_m^2\left[\frac\theta2-\frac{\sin2\theta}{4}\right]_0^{\pi/4}=V_m^2(0.3927-0.25)=0.1427V_m^2$.\mk{1}}
+\step{Square of the flat piece: $0.5V_m^2\times\frac\pi2=0.7854V_m^2$.\mk{0.5}}
+\step{$V_{rms}=V_m\sqrt{\dfrac{2(0.1427)+0.7854}{\pi}}=0.584V_m$.\mk{1}}
+\ans{$V_{av}=0.540V_m$, $V_{rms}=0.584V_m$.}
+\traps{Using the peak $V_m$ for the flat part & the top is cut at $0.707V_m$}
+\end{qbox}

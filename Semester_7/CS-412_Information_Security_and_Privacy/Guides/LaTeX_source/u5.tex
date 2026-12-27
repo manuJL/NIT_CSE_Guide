@@ -1,0 +1,200 @@
+\section{Unit 5: Security protocols}
+\subsection{Passwords and secure login}
+\idea{A server must never store the password itself. It stores a random \emph{salt} and a slow hash of salt and password.}
+\cfig{\begin{tikzpicture}[font=\small,node distance=7mm]
+\node[bx](p){password};\node[bx,right=of p](h){slow hash\\(bcrypt, Argon2)};\node[bx,right=of h](t){table: user, salt, hash};\node[above=4mm of h](s){salt (random, one per user)};
+\draw[->,thick](p)--(h);\draw[->,thick](s)--(h);\draw[->,thick](h)--(t);
+\end{tikzpicture}}{Storing a password}
+\textbf{Why salt:} two users with the same password get different hashes, and a table prepared before (\emph{rainbow table}) is useless. \textbf{Why slow:} the thief can test only few guesses per second. Also: lock or slow down after wrong logins, and a second factor.
+
+\subsection{Replay attacks and Needham--Schroeder}
+\textbf{Replay:} the attacker records a valid message and sends it again. Three defences: sequence numbers, time stamps (clocks must agree), nonces (challenge and response).\par
+\textbf{Needham--Schroeder} (symmetric). $A$ and $B$ share the keys $K_a$, $K_b$ with a key distribution centre (KDC). $K_s$ = new session key.
+\cfig{\begin{tikzpicture}[font=\small]
+\node[bx](k)at(4.5,2.6){KDC};\node[bx](a)at(0,0){A};\node[bx](b)at(9,0){B};
+\draw[->,thick]([xshift=-4pt]a.north)--node[left,align=right]{1. $ID_A\|ID_B\|N_1$}([xshift=-3pt]k.south west);
+\draw[<-,thick]([xshift=5pt]a.north east)--node[right,xshift=4pt,yshift=-4pt]{2. $E(K_a,[K_s\|ID_B\|N_1\|T])$}(k.south);
+\draw[->,thick]([yshift=2pt]a.east)--node[above]{3. ticket $T=E(K_b,[K_s\|ID_A])$}([yshift=2pt]b.west);
+\draw[<-,thick]([yshift=-6pt]a.east)--node[below]{4. $E(K_s,N_2)$}([yshift=-6pt]b.west);
+\draw[->,thick](a.south)--++(0,-0.75)-|node[pos=0.25,below]{5. $E(K_s,f(N_2))$}(b.south);
+\end{tikzpicture}}{Needham--Schroeder with symmetric keys}
+
+\subsection{E-mail security: PGP and S/MIME}
+\textbf{PGP} gives five services: authentication (signature), confidentiality (session key), compression (ZIP), e-mail compatibility (radix-64: only printable characters), and segmentation of long mails.
+\cfig{\begin{tikzpicture}[font=\small,node distance=5mm]
+\node[bx](m){Mail $M$};\node[bx,right=of m](s){Sign hash with\\sender's private key};\node[bx,right=of s](z){Compress};\node[bx,right=of z](e){Encrypt with\\session key $K_s$};\node[bx,right=of e](r){Radix-64};
+\foreach\x/\y in{m/s,s/z,z/e,e/r}\draw[->,thick](\x)--(\y);\node[bx,below=6mm of e](k){$K_s$ encrypted with\\receiver's public key};\draw[->,thick](k.east)-|(r.south);
+\end{tikzpicture}}{Order of work in PGP: sign, compress, encrypt, encode}
+There is no central CA. Users sign the keys of people they know: the \textbf{web of trust}. Keys are kept in a private and a public \emph{key ring}.\par
+\textbf{S/MIME} does the same with X.509 certificates from a CA; companies use it. MIME header fields: version, content type, transfer encoding, content ID, description.
+
+\subsection{SSL and TLS}
+\idea{TLS makes a secure tunnel above TCP. A \textbf{handshake} agrees on keys and checks the server; then the \textbf{record protocol} carries the data.}
+SSL is the old name (versions 2 and 3, both broken). TLS 1.2 and 1.3 are used today.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.9cm}X@{}}\toprule
+\textbf{Part} & \textbf{Job}\\\midrule
+Handshake protocol & choose algorithms, check certificates, make the keys\\
+Change cipher spec & ``from now on I use the new keys'' (not needed in TLS 1.3)\\
+Alert protocol & warnings and fatal errors\\
+Record protocol & cut into pieces of at most $2^{14}$ bytes, compress (now removed), add MAC, encrypt, add header\\\bottomrule
+\end{tabularx}}
+
+A \textbf{session} is an agreement between client and server (keys, algorithms). Many \textbf{connections} can use one session, so the slow handshake is done once.\par
+\textbf{TLS 1.3} (2018): one round trip, only Diffie--Hellman with fresh keys, only modern ciphers that encrypt and authenticate together.
+
+\subsection{IPsec}
+IPsec protects every IP packet, so programs need no change. It is the base of many VPNs.
+\cmp{Point}{AH (authentication header)}{ESP (encapsulating security payload)}{
+Integrity and origin & yes, also for the fixed parts of the IP header & yes, for the ESP part\\
+Secrecy & \textbf{no} & \textbf{yes}\\
+Replay protection & yes (sequence number and window) & yes\\}
+\cfig{\begin{tikzpicture}[font=\footnotesize,every node/.style={draw,thick,minimum height=7mm,inner sep=4pt}]
+\node[draw=none]at(-2.1,0){Transport mode:};\node[anchor=west,fill=cblight](a)at(0,0){IP header};\node[anchor=west,fill=ideaorange!15](b)at(a.east){ESP};\node[anchor=west,fill=gray!20](c)at(b.east){TCP + data (encrypted)};\node[anchor=west,fill=ideaorange!15]at(c.east){ESP trailer, MAC};
+\node[draw=none]at(-2.1,-1.1){Tunnel mode:};\node[anchor=west,fill=ansgreen!18](d)at(0,-1.1){\textbf{new} IP header};\node[anchor=west,fill=ideaorange!15](e)at(d.east){ESP};\node[anchor=west,fill=gray!20](f)at(e.east){old IP header + TCP + data (encrypted)};\node[anchor=west,fill=ideaorange!15]at(f.east){ESP trailer, MAC};
+\end{tikzpicture}}{ESP in the two modes}
+A \textbf{security association} (SA) is a one-way agreement: which keys and algorithms. It is named by the SPI number, the destination address, and AH or ESP. IKE makes the keys, with Diffie--Hellman.
+
+\subsection{SSH}
+SSH replaces telnet: secure remote login over TCP port 22. Three layers: \emph{transport} (server key, encryption, integrity), \emph{user authentication} (public key or password), \emph{connection} (several channels in one tunnel).\par
+\textbf{Port forwarding} sends another TCP connection through the SSH tunnel.
+\cmp{Kind}{Command}{Meaning}{
+Local (\cc{-L}) & \cc{ssh -L 8080:web:80 server} & my port 8080 leads through the server to \cc{web:80}\\
+Remote (\cc{-R}) & \cc{ssh -R 9000:localhost:3000 server} & port 9000 \emph{on the server} leads back to port 3000 on my machine\\}
+
+\subsection{Web security}
+\cmp{Point}{SQL injection}{Cross-site scripting (XSS)}{
+Idea & input is used as part of a database command & input is shown as part of a web page and runs as a script\\
+Victim & the server's database & the browser of another visitor\\
+Example & \cc{' OR '1'='1} in the password field & a comment that contains a \cc{script} tag\\
+Harm & read, change or delete data; login without password & stolen session cookie; false page\\
+Cure & prepared statements; least rights; input checks & encode output; content security policy; HttpOnly cookies\\}
+\begin{code}[language=Python]{unsafe and safe query}
+# unsafe: the input becomes part of the command
+cur.execute("SELECT * FROM users WHERE name='" + n + "' AND pw='" + p + "'")
+# safe: the input is only a value
+cur.execute("SELECT * FROM users WHERE name=? AND pw=?", (n, p))
+\end{code}
+\textbf{Session security:} after login the server gives a random session number in a cookie. Protect it: long and random, only over HTTPS (Secure), HttpOnly, new number after login (against \emph{session fixation}), SameSite against cross-site request forgery, end after some time.
+
+\subsection{Database, file system, program and memory security}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Area} & \textbf{Danger} & \textbf{Defence}\\\midrule
+Database & injection; too many rights; \emph{inference} (secret facts from harmless averages) & GRANT and REVOKE, views, encryption, audit, limits for statistical queries\\
+File system & reading or changing files of others; stolen disk & owner/group/others rights, access control lists, disk encryption, hashes of system files\\
+Program & buffer overflow, unsafe input, backdoors, race between check and use & input checks, safe languages, code review, least privilege, updates\\
+Memory & one process reads another; code injected into the stack & separate address spaces, non-executable stack (NX), random addresses (ASLR), stack canary\\\bottomrule
+\end{tabularx}}
+
+\textbf{Buffer overflow:} a program copies 100 bytes into a place for 64. The extra bytes cover the return address, and the function ``returns'' into code of the attacker.
+
+\subsection{Wireless security: IEEE 802.11 and WEP}
+\textbf{WEP} (1999) wanted to make radio as safe as a cable. It uses RC4 with a key of 40 or 104 bits and an open IV of 24 bits.
+\keyf{C=(M\,\|\,CRC(M))\oplus RC4(IV\,\|\,K)}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}X>{\raggedright\arraybackslash}p{3.7cm}@{}}\toprule
+\textbf{Weakness of WEP} & \textbf{Why} & \textbf{Better in WPA2 / WPA3}\\\midrule
+IV too short & only $2^{24}\approx16.8$ million values; a busy network repeats one within hours: same key stream & 48-bit packet number\\
+RC4 with weak IVs & the first key bytes leak (FMS attack, 2001); key found in minutes & AES-CCMP\\
+CRC is no MAC & CRC is linear; bits can be flipped and the CRC repaired & real MAC (CBC-MAC)\\
+One shared key, by hand & nobody changes it & fresh keys from the 4-way handshake; WPA3: SAE\\
+No replay protection & old frames are accepted & packet number must grow\\\bottomrule
+\end{tabularx}}
+
+WPA (2003) was a bridge for old hardware (TKIP). WPA2 = IEEE 802.11i (2004). WPA3 came in 2018.
+\traps{``IPsec tunnel mode encrypts nothing of the header'' & it encrypts the \emph{whole old packet}, also its header\\
+``HTTPS stops SQL injection'' & TLS protects the way, not the program behind it\\
+Hashing a password in the browser and calling it safe & then the hash \emph{is} the password; see the solved question\\
+WEP = IEEE 802.11 & 802.11 is the standard for the whole wireless LAN; WEP was only its first security part\\}
+
+\solved{5}
+\begin{pyq}{Known-key attack on Needham--Schroeder}{NIT Hamirpur, CSD-410 End-sem Dec 2014, Q7}{60-mark paper, marks not printed}
+\question{Explain how a known-key attack is possible on the Needham--Schroeder protocol for key exchange, and solve it.}
+\step{Write the five messages (figure above).}
+\step{Attack: Mallory recorded message 3 of an \emph{old} session: $E(K_b,[K_s\|ID_A])$. Later he finds the old session key $K_s$ (a known key).}
+\step{He sends the old message 3 to B again. B cannot see that it is old.}
+\step{B sends $E(K_s,N_2)$. Mallory knows $K_s$, so he answers with $E(K_s,f(N_2))$. Now B believes that he talks to A.}
+\step{Cure 1 (Denning): put a time stamp in the ticket: $E(K_b,[K_s\|ID_A\|T])$. B accepts only fresh tickets. The clocks must agree. Kerberos does this.}
+\step{Cure 2 (Neuman--Stubblebine): B first sends a nonce, which the KDC puts into the ticket. Then no common clock is needed.}
+\end{pyq}
+
+\begin{pyq}{Hashed passwords on the line}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q1(e) and Q1(b)}{2 and 2 marks}
+\question{Why does sending the hash of a password, when only the hash is stored on the host, not solve the problems of plain passwords? Give one attack. What is a challenge--response protocol?}
+\step{The host compares the received value with the stored hash. So the hash itself opens the door; it works like a password.}
+\step{Attack: \emph{replay} or ``pass the hash''. Eve records the hash on the line, or steals the hash table, and sends the hash. She never needs the password. A dictionary attack on the hash is possible too.}
+\step{Challenge--response: the server sends a fresh random $N$; the client answers $H(N\|\text{key})$ or HMAC; the server computes the same and compares. Each answer is valid only once, so a replay fails.}
+\end{pyq}
+
+\begin{pyq}{PGP and compression}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q2(c)}{3 marks}
+\question{Why does PGP compress the message? Why after the signature but before encryption?}
+\step{Compression saves space for sending and storing.}
+\step{\textbf{After the signature:} the signature can be stored with the readable message and checked later without compressing again. Also different versions of ZIP give different results, so a signature on the compressed form would fail.}
+\step{\textbf{Before encryption:} encrypted data looks random and cannot be compressed. And compressed text has less repetition, so cryptanalysis is harder.}
+\end{pyq}
+
+\needspace{26\baselineskip}
+\begin{pyq}{SSL with a time line}{NIT Hamirpur, CSD-410 End-sem Dec 2014, Q9; ``describe SSL/TLS'' also MA-411 Nov 2023, Q10}{4 marks in MA-411}
+\question{Draw a time line diagram for SSL and explain its working in detail.}
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\draw[thick](0,0)--(0,-7.4);\draw[thick](8,0)--(8,-7.4);\node[bx]at(0,0.3){Client};\node[bx]at(8,0.3){Server};
+\draw[->,thick](0,-0.5)--node[above]{ClientHello: version, random, session ID, cipher list}(8,-0.9);
+\draw[<-,thick](0,-1.6)--node[above]{ServerHello: chosen cipher, random}(8,-1.2);
+\draw[<-,thick](0,-2.4)--node[above]{Certificate, (ServerKeyExchange), (CertificateRequest)}(8,-2.0);
+\draw[<-,thick](0,-3.1)--node[above]{ServerHelloDone}(8,-2.8);
+\draw[->,thick](0,-3.6)--node[above]{(Certificate), ClientKeyExchange, (CertificateVerify)}(8,-4.0);
+\draw[->,thick](0,-4.5)--node[above]{ChangeCipherSpec, Finished}(8,-4.8);
+\draw[<-,thick](0,-5.7)--node[above]{ChangeCipherSpec, Finished}(8,-5.3);
+\draw[<->,very thick,ansgreen](0,-6.6)--node[above]{application data, encrypted}(8,-6.6);
+\node[rotate=90,font=\scriptsize]at(-0.5,-1){phase 1};\node[rotate=90,font=\scriptsize]at(-0.5,-2.6){phase 2};\node[rotate=90,font=\scriptsize]at(-0.5,-3.9){phase 3};\node[rotate=90,font=\scriptsize]at(-0.5,-5.2){phase 4};
+\end{tikzpicture}}{SSL handshake; messages in brackets are optional}
+\step{Phase 1: both agree on version and ciphers and exchange two random numbers.}
+\step{Phase 2: the server shows its certificate; the client checks the CA signature, the name and the dates.}
+\step{Phase 3: the client sends the \emph{pre-master secret}, encrypted with the server's public key (or a Diffie--Hellman value).}
+\step{Both compute: master secret = function of pre-master secret and both random numbers. From it come four keys: encryption and MAC, one for each direction.}
+\step{Phase 4: both switch to the new keys. ``Finished'' holds a hash of all earlier messages, so any change in the handshake is seen.}
+\step{Then the record protocol cuts, adds the MAC, encrypts and sends the data.}
+\end{pyq}
+
+\begin{pyq}{Threats to web security and SSL}{NIT Hamirpur, CS-741 (M.Tech) End-sem May 2022, Q5; replay and sniffing also in Q4(a) and in CSE-733 (dual degree) Dec 2022, Q1(a)}{10 marks}\label{q:sslthreat}
+\question{Describe how each threat is countered by a feature of SSL.}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}X@{}}\toprule
+\textbf{Threat} & \textbf{Feature of SSL}\\\midrule
+(a) Brute-force search of the key & long keys (128 or 256 bits) with fresh keys for each session; old 40-bit export keys were unsafe\\
+(b) Replay of handshake messages & the two random numbers (nonces) are new each time, so old messages give other keys, and ``Finished'' does not fit; inside a session each record has a sequence number in its MAC\\
+(c) Man in the middle & the server's certificate and key: the attacker cannot decrypt the pre-master secret or sign the key exchange. Does not help if the user ignores a certificate warning\\
+(d) Password sniffing & all application data, also the password, is encrypted\\
+(e) IP spoofing & a false address is useless: without the session keys the records fail the MAC check\\\bottomrule
+\end{tabularx}}
+\end{pyq}
+
+\begin{pyq}{IPsec tunnel mode; remote port forwarding}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q1(i) and Q1(j)}{2 and 2 marks}
+\question{Explain the tunnel mode of IPsec. What is remote port forwarding?}
+\step{Tunnel mode: the \emph{whole} IP packet is encrypted and put into a new packet with a new IP header. The new addresses are those of two gateways. So the inside addresses are hidden, and the PCs need no IPsec. It is used between two offices (VPN).}
+\step{Transport mode, for comparison: only the content is protected, the header stays; used from end to end.}
+\step{Remote port forwarding (SSH \cc{-R}): a port on the remote SSH server is connected through the tunnel to a port on my side. Example: \cc{ssh -R 9000:localhost:3000 server}. Whoever connects to port 9000 of the server reaches my program on port 3000, although my computer is behind a firewall.}
+\end{pyq}
+
+\begin{pyq}{WEP: features, weakness, cure}{NIT Hamirpur, CSD-410 supplementary Dec 2014, Q5(a)}{5 marks}\label{q:wep}
+\question{Describe the security issues in a wireless environment. Explain the features of WEP, analyse its vulnerability, and the approaches to mitigate it.}
+\step{Issues of radio: everybody near can listen; false access points; devices are lost; denial of service by jamming; weak devices.}
+\step{WEP features: shared key of 40 or 104 bits, 24-bit IV sent openly, RC4 encryption, CRC-32 as integrity value, open or shared-key authentication.}
+\step{Vulnerability: the table in the section on WEP. Example for the short IV: with 1000 frames per second all $2^{24}$ values are used after $16\,777\,216/1000\approx16\,777$ s, that is about 4.7 hours. Two frames with the same IV: $C_1\oplus C_2=M_1\oplus M_2$.}
+\step{Mitigation: WPA (TKIP: a key for each packet, message check ``Michael'', IV of 48 bits), WPA2 with AES-CCMP, WPA3; 802.1X login; a VPN above the radio.}
+\end{pyq}
+
+\begin{pyq}{WEP and IEEE 802.11 are not the same}{NIT Hamirpur, CS-422 End-sem May 2023, Q4(a), second part; open system authentication: CS-741 (M.Tech) May 2022, Q2}{part of 4 marks; 10 marks}\label{q:wep23}
+\question{(i) Is there a difference between WEP and IEEE 802.11? (ii) Open system authentication has only a request with the station's MAC address and a response. What are its benefits and vulnerabilities?}
+\step{(i) IEEE 802.11 is the standard for wireless LANs: frequencies, frames, medium access (CSMA/CA), roaming, and security. WEP is one part of its first version, only for security. In 802.11i it was replaced; today it is not allowed.}
+\step{(ii) Benefits: simple and quick, works with every device, keeps out some wrong devices by mistake, fits open hotspots.}
+\step{Vulnerabilities: it proves nothing. MAC addresses are sent openly and can be copied (spoofing), so the filter is passed. The client cannot check the access point (``evil twin''). Requests can be flooded. Real protection must come later (WPA2, WPA3, TLS).}
+\end{pyq}
+
+\begin{pyq}{SQL injection and cross-site scripting}{NIT Hamirpur, CSD-410 supplementary Dec 2014, Q5(b)}{5 marks}
+\question{Define SQL injection and cross-site scripting. How are they relevant to website security? Give countermeasures.}
+\step{SQL injection: the attacker types a piece of SQL into a form, and the program joins it into its query. Example: name \cc{admin' -{}-}. The query becomes \cc{... WHERE name='admin' -{}- ' AND pw='...'}. The rest is a comment, so no password is needed.}
+\step{XSS: the attacker stores a script in a page (stored), sends a link with a script (reflected), or misuses the page's own script (DOM based). It runs in the browser of the victim with the rights of the site.}
+\step{Relevance: both come from \emph{trusting input}. They have been among the most common web weaknesses for years. SQL injection hurts the database, XSS the users.}
+\step{Countermeasures: the last row of the table in the section on web security.}
+\end{pyq}

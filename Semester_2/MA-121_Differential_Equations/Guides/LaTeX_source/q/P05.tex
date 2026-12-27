@@ -1,0 +1,35 @@
+\begin{pyq}{P05}{Lagrange's equation through a given curve}{End 2026 Q6, 5 marks}
+\question{Find the solution of the partial differential equation \ $\pd zx-\pd zy=z^2$ \ that satisfies $z=4$ on the line $y=2x-1$.}
+
+\what{a \emph{particular} solution: first the general solution by Lagrange's method, then fix the arbitrary function with the given data.}
+
+\method{Auxiliary equations $\to$ two integrals $u=c_1$, $v=c_2$ $\to$ put the given curve into both $\to$ find the relation between $c_1$ and $c_2$ $\to$ replace $c_1,c_2$ by $u,v$.}
+
+\step{Here $P=1$, $Q=-1$, $R=z^2$. Auxiliary equations:
+\[\frac{\dd x}{1}=\frac{\dd y}{-1}=\frac{\dd z}{z^2}. \] \mk{1 mark}}
+
+\step{From the first two: $\dd x=-\dd y$, so $\dd x+\dd y=0$ and \ $x+y=c_1$.}
+
+\step{From the first and third: $\dd x=\dfrac{\dd z}{z^2}$. Integrate both sides: $x=-\dfrac1z+\text{const}$, so \ $x+\dfrac1z=c_2$. \mk{1 mark}}
+
+\step{Now use the data. On the line $y=2x-1$ we have $z=4$. Put these into the two integrals:
+\[c_1=x+(2x-1)=3x-1,\qquad c_2=x+\tfrac14 .\]}
+
+\step{Eliminate $x$: from the first, $x=\dfrac{c_1+1}{3}$; so $c_2=\dfrac{c_1+1}{3}+\dfrac14$, i.e.
+\[12c_2=4c_1+7 .\] \mk{1.5 marks}}
+
+\step{This relation holds on every characteristic, so replace $c_1=x+y$ and $c_2=x+\frac1z$:
+\[12x+\frac{12}{z}=4x+4y+7\ \Longrightarrow\ \frac{12}{z}=4y-8x+7 .\]}
+
+\step{Solve for $z$. \mk{1.5 marks}}
+
+\ans{$z=\dfrac{12}{4y-8x+7}$.}
+
+\verify{$p=\frac{96}{(4y-8x+7)^2}$, $q=\frac{-48}{(4y-8x+7)^2}$, so $p-q=\frac{144}{(4y-8x+7)^2}=z^2$. On $y=2x-1$: $4(2x-1)-8x+7=3$, so $z=12/3=4$. (SymPy.)}
+
+\traps{
+Stopping at $\phi(x+y,\ x+1/z)=0$ & The question gives a curve; the arbitrary function must be found.\\
+Writing $\dd x/1=\dd y/1$ & $Q=-1$ (the equation has $-\partial z/\partial y$); the sign changes the first integral to $x+y$.\\
+}
+\tip{picture it: the characteristics $x+y=c_1$ are parallel lines; each one crosses the data line $y=2x-1$ exactly once, and that crossing fixes $z$ along the whole characteristic.}
+\end{pyq}

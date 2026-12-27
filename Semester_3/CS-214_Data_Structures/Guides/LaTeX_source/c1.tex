@@ -1,0 +1,161 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction and complexity}
+\subsection{Data type, data structure, abstract data type}
+\idea{A data type says what values you can store. A data structure says how the values are arranged. An abstract data type (ADT) says what you can \emph{do} with them, without saying how it is done.}
+\life{A water tap is an ADT: you may open it, close it, or change the flow. You do not need to know the pipes inside. Two houses can have different pipes (different data structures) and the same tap (the same ADT).}
+
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}XX@{}}\toprule
+\textbf{Word} & \textbf{Meaning} & \textbf{Example}\\\midrule
+Data type & A set of values and the basic operations on them & \cc{int}: whole numbers with $+,-,\times$\\
+Data structure & An arrangement of data in memory with links between items & array, linked list, tree\\
+ADT & A list of operations and the rules they obey; no code & Stack: push, pop, peek, isEmpty; the last item in is the first out\\\bottomrule
+\end{tabularx}
+
+\begin{center}
+\begin{tikzpicture}[level distance=11mm,every node/.style={bx},edge from parent/.style={draw=gray!55!black,thick},level 1/.style={sibling distance=72mm},level 2/.style={sibling distance=36mm},level 3/.style={sibling distance=20mm}]
+\node{Data structures} child{node{Primitive: int, char, float, pointer}} child{node{Non-primitive} child{node{Linear: array, stack,\\ queue, linked list}} child{node{Non-linear:\\ tree, graph}}};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Linear} means every item has one item before it and one after it. \textbf{Non-linear} means one item can be joined to many.
+
+\howasked{``Define data structure. List the various linear and non-linear data structures and explain them in brief'' (NIT Hamirpur, CS-306, Nov 2022, Q1a, 4 marks). ``What is the Abstract Data Type? Explain it with example. What are the advantages?'' (NIT Hamirpur, CS-212 supplementary, Dec 2014, Q3, 5 marks).}
+
+\tip{For the ADT question write three things: the definition, one ADT with its list of operations (use Queue: enqueue, dequeue, isEmpty), and two advantages: the user's program does not change when the inside changes, and the inside can be tested alone.}
+
+\subsection{Counting steps: running time}
+\idea{We do not measure time in seconds, because that depends on the computer. We count how many basic steps are done when the input has size $n$.}
+
+\begin{wex}{the same job done in two ways}
+The job: for a list $X$, find the average of the first item, then of the first two items, and so on.
+
+\textbf{Method 1} adds from the start every time. For 8 items it does $1+2+3+\dots+8$ additions.
+\[1+2+\dots+8=\frac{8\times 9}{2}=36\]
+\textbf{Method 2} keeps a running total. It does one addition for each item, so 8 additions.
+
+For $n$ items the counts are $\frac{n(n+1)}{2}$ and $n$. For $n=1000$ that is $500\,500$ against $1000$.
+\end{wex}
+
+\codefile[avg.cpp: this is also Experiment 1 of your Data Structures Lab]{prog/avg.cpp}
+\outfile{prog/avg.out}
+
+\textbf{Space complexity} is the extra memory the algorithm needs, counted in the same way. Both methods above need $n$ cells for the answer; Method 2 needs one more variable.
+
+\subsection{Big O, Omega and Theta}
+\idea{Big O keeps only the part that grows fastest and throws away constants. It answers: ``when the input becomes very large, how does the work grow?''}
+
+\textbf{Small example first.} Let $f(n)=3n^2+5n+2$.
+
+\begin{tabular}{@{}rrrr@{}}\toprule
+$n$ & $3n^2$ & $5n+2$ & share of $3n^2$ in the total\\\midrule
+10 & 300 & 52 & 85\%\\
+100 & 30\,000 & 502 & 98\%\\
+1000 & 3\,000\,000 & 5\,002 & 99.8\%\\\bottomrule
+\end{tabular}
+
+The $n^2$ part decides everything, so $f(n)$ is $O(n^2)$.
+
+\textbf{The exact rules.} Here $c$, $c_1$, $c_2$ and $n_0$ are fixed positive numbers.
+
+\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{Notation} & \textbf{Rule, for all $n\ge n_0$} & \textbf{In words}\\\midrule
+$f=O(g)$ & $f(n)\le c\,g(n)$ & grows no faster than $g$ (upper bound)\\
+$f=\Omega(g)$ & $f(n)\ge c\,g(n)$ & grows at least as fast as $g$ (lower bound)\\
+$f=\Theta(g)$ & $c_1g(n)\le f(n)\le c_2g(n)$ & grows at the same rate as $g$\\\bottomrule
+\end{tabularx}
+
+\textbf{Prove $3n^2+5n+2=O(n^2)$.} For $n\ge1$ we know $5n\le5n^2$ and $2\le2n^2$. So
+\[3n^2+5n+2\le 3n^2+5n^2+2n^2=10n^2 .\]
+The rule holds with $c=10$ and $n_0=1$.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=6cm,xlabel={input size $n$},ylabel={steps},xmin=1,xmax=10,ymin=0,ymax=100,axis lines=left,label style={font=\small},tick label style={font=\footnotesize},clip=false]
+\addplot[thick,ansgreen,domain=1:10]{ln(x)/ln(2)} node[right,font=\footnotesize]{$\log_2 n$};
+\addplot[thick,cbblue,domain=1:10]{x} node[right,font=\footnotesize]{$n$};
+\addplot[thick,ideaorange,domain=1:10,samples=40]{x*ln(x)/ln(2)} node[right,font=\footnotesize]{$n\log_2 n$};
+\addplot[thick,trapred,domain=1:10,samples=40]{x^2} node[right,font=\footnotesize]{$n^2$};
+\addplot[thick,rempurple,domain=1:6.64,samples=40]{2^x} node[left,font=\footnotesize]{$2^n$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\keyf{1<\log n<n<n\log n<n^2<n^3<2^n<n!\quad\text{(for large }n)}
+
+\subsection{How to find the complexity of code}
+\begin{tabularx}{\linewidth}{@{}Xl@{}}\toprule
+\textbf{Code shape} & \textbf{Time}\\\midrule
+Simple statement, array access, pointer move & $O(1)$\\
+One loop from 1 to $n$, step fixed & $O(n)$\\
+Two loops, one inside the other, each up to $n$ & $O(n^2)$\\
+Loop where the counter is doubled or halved & $O(\log n)$\\
+Two loops one \emph{after} the other & add, then keep the larger\\
+Recursion $T(n)=T(n-1)+c$ & $O(n)$\\
+Recursion $T(n)=2T(n/2)+cn$ (merge sort) & $O(n\log n)$\\
+Recursion $T(n)=2T(n-1)+c$ & $O(2^n)$\\\bottomrule
+\end{tabularx}
+
+\textbf{Best, worst and average case} are about \emph{which input} you give. Insertion sort on a sorted list does $n-1$ comparisons (best). On a reversed list it does $\frac{n(n-1)}{2}$ (worst).
+
+\traps{Saying ``big O is the worst case'' & Big O is an upper bound on growth. You can give a big O for the best case as well.\\
+Calling two nested loops $O(n^2)$ without looking & If the inner loop halves its limit each time, the total can be $O(n)$; see S3.\\
+Writing $O(2n)$ or $O(n^2+n)$ & Drop constants and smaller terms: $O(n)$ and $O(n^2)$.\\}
+
+\solved{1}
+\begin{pyq}{When does $2^n/4$ pass $n^2$?}{NIT Hamirpur, CSO-316 end-sem, Dec 2014, Q2(b)}{part of 6 marks}
+\question{Compare two functions $n^2$ and $2^n/4$ for various values of $n$. Determine when second becomes larger than first.}
+\step{Make a table.}
+
+\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
+$n$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\\midrule
+$n^2$ & 1 & 4 & 9 & 16 & 25 & 36 & 49 & 64 & 81\\
+$2^n/4$ & 0.5 & 1 & 2 & 4 & 8 & 16 & 32 & 64 & 128\\\bottomrule
+\end{tabular}
+
+\step{Read the table. At $n=8$ both are 64. At $n=9$ the second is larger.}
+\step{Say why it stays larger. When $n$ grows by 1, the second function doubles. The first is multiplied by $\left(\frac{n+1}{n}\right)^2$, which is less than 2 for $n\ge3$.}
+\answer{They are equal at $n=8$, and $2^n/4$ is larger for every $n\ge9$. An $n^2$ algorithm is better for large inputs.}
+\end{pyq}
+
+\begin{pyq}{Quick sort time for a larger array}{NIT Hamirpur, CS-201 end-sem, Dec 2020, Q4(a)}{1.5 marks}
+\question{In worst case, quick sort takes 50 seconds to sort an array of size 10. If it takes 10 minutes in the worst case to sort an array of size $n$, what is the approximate value of $n$?}
+\step{The worst case of quick sort is $O(n^2)$. So we may write time $=k\,n^2$, where $k$ is a constant.}
+\step{Find $k$ from the first fact.}
+\[50=k\times10^2\]
+\[k=0.5\]
+\step{Change 10 minutes into seconds: $10\times60=600$ seconds.}
+\step{Use the same rule for the unknown size.}
+\[600=0.5\,n^2\]
+\[n^2=1200\]
+\[n=\sqrt{1200}=34.64\]
+\answer{$n\approx 35$.}
+\end{pyq}
+
+\begin{pyq}{A loop that is not $n\log n$}{NIT Rourkela, CS2005 mid-sem, 2019, Q3(b)}{2.5 marks}
+\question{What is the time complexity of \cc{fun()}?}
+\begin{code}{the function in the paper}
+int fun(int n) {
+    int count = 0;
+    for (int i = n; i > 0; i /= 2)
+        for (int j = 0; j < i; j++)
+            count += 1;
+    return count;
+}
+\end{code}
+\step{Write how often the inner loop runs for each $i$. It runs $n$ times, then $n/2$, then $n/4$, and so on down to 1.}
+\step{Add them.}
+\[n+\frac n2+\frac n4+\dots+1 < n\left(1+\frac12+\frac14+\dots\right)=2n\]
+\answer{The time is $\Theta(n)$. The outer loop runs about $\log_2n$ times, but the inner loop gets shorter each time.}
+\end{pyq}
+
+\begin{pyq}{Output of a recursive function}{NIT Hamirpur, CS-201 end-sem, Dec 2020, Q4(c). The same function is in NIT Silchar, CS-201 mid-sem, Sept 2019}{2 marks}
+\question{What will \cc{fun(5)} return?}
+\codefile[fun.cpp]{prog/fun.cpp}
+\step{Read the rule: $f(1)=1$, and for larger $n$, $f(n)=1+\sum_{k=1}^{n-1}f(k)\,f(n-k)$.}
+\step{Build up from small values.}
+\[f(2)=1+f(1)f(1)=2\]
+\[f(3)=1+f(1)f(2)+f(2)f(1)=1+2+2=5\]
+\[f(4)=1+f(1)f(3)+f(2)f(2)+f(3)f(1)=1+5+4+5=15\]
+\[f(5)=1+15+2\times5+5\times2+15=51\]
+\answer{\cc{fun(5)} returns 51. We ran the program and it printed the same value.}
+\end{pyq}

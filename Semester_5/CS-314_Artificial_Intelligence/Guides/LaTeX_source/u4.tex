@@ -1,0 +1,96 @@
+\section{Unit 4: Learning and language}
+\subsection{Ways to learn}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}XX@{}}\toprule\textbf{Kind} & \textbf{Idea} & \textbf{Example}\\\midrule
+Rote learning & store the result, look it up next time (caching) & a checkers program keeps the values of positions\\
+By advice & an advice in words is turned into rules (``operationalised'') & ``avoid taking points'' becomes ``play a low card if \dots''\\
+From examples (inductive) & find a general rule from many cases & spam filter\\
+Explanation based & \emph{one} example plus strong theory; explain why it works, then generalise the explanation & one fork in chess teaches ``attack two pieces''\\
+In problem solving & remember solved problems: parameter adjustment, macro-operators, chunking & a robot saves ``open the door'' as one big step\\\bottomrule\end{tabularx}\end{center}}
+\textbf{Inductive learning} sees pairs $(x,f(x))$ and looks for a simple function $h$ that is close to $f$. \textbf{Overfitting:} $h$ learns the noise too. So keep some data for a test, and prefer the simplest rule that fits (\emph{Occam's razor}).\par
+\textbf{Classification} = the answer is a class (spam or not). \textbf{Regression} = the answer is a number.
+
+\subsection{Naive Bayes classifier}
+\idea{For each class ask: how common is the class, and how normal is each feature in this class? Multiply. The greatest product wins.}
+\keyf{\text{class}=\arg\max_c\ P(c)\prod_i P(x_i\mid c)}
+``Naive'': it treats the features as independent when the class is known. This is seldom true, but the result is often good.\par
+\textbf{Number features} (income): use the normal curve with mean $\mu$ and variance $\sigma^2$ of the class: \[P(x\mid c)=\tfrac{1}{\sqrt{2\pi\sigma^2}}\,e^{-(x-\mu)^2/(2\sigma^2)}\]
+\textbf{Zero problem:} one value that was never seen makes the whole product 0. \textbf{Laplace correction:} $(count+1)/(n+k)$, where $k$ = number of possible values.
+\begin{wex}{spam or not? (text classification)}
+Spam: ``win money now'', ``win prize''. Good: ``meeting now'', ``project meeting money''. New mail: ``win money''.\par
+There are 6 different words; each class has 5 words; prior $\frac12$ each.\par
+Spam: $\frac12\cdot\frac{2+1}{5+6}\cdot\frac{1+1}{5+6}=\frac12\cdot\frac3{11}\cdot\frac2{11}=0.0248$\par
+Good: $\frac12\cdot\frac{0+1}{11}\cdot\frac{1+1}{11}=0.0083$\par
+Spam wins.
+\end{wex}
+
+\subsection{Decision trees}
+\idea{A tree of questions. Ask first the question that makes the groups most pure.}
+\keyf{H(S)=-\sum_i p_i\log_2p_i\qquad Gini(S)=1-\sum_i p_i^2\qquad Gain(S,A)=H(S)-\sum_v\frac{|S_v|}{|S|}H(S_v)}
+$p_i$ = part of class $i$ in the group $S$; $S_v$ = the rows where feature $A$ has the value $v$. Entropy $H$ is 0 for a pure group and 1 for a half--half group of two classes.
+\begin{wex}{one split by hand}
+14 days, 9 yes and 5 no: $H=0.940$. Wind weak: 6 yes, 2 no, $H=0.811$. Wind strong: 3 yes, 3 no, $H=1$.\par
+$Gain=0.940-\frac8{14}\cdot0.811-\frac6{14}\cdot1=0.048$. A weak question. Try the other features.
+\end{wex}
+\textbf{ID3:} choose the feature with the greatest gain, split, repeat for each group; stop if the group is pure. \textbf{C4.5} uses the gain ratio, \textbf{CART} uses Gini. \textbf{Pruning} cuts branches that do not help on test data.
+
+\subsection{Language models and n-grams}
+\idea{A language model gives a probability to a sentence. An n-gram model looks only at the last $n-1$ words.}
+\keyf{P(w_i\mid w_{i-1})=\frac{count(w_{i-1}\,w_i)}{count(w_{i-1})}\quad\text{(bigram)}}
+\begin{wex}{a bigram model from three sentences}
+Text: \textit{the robot moves} \textbar\ \textit{the robot sees the wall} \textbar\ \textit{the wall moves}. \ $\langle s\rangle$ = start, $\langle/s\rangle$ = end.\par
+$P(the\mid\langle s\rangle)=3/3$, \ $P(robot\mid the)=2/4$, \ $P(moves\mid robot)=1/2$, \ $P(\langle/s\rangle\mid moves)=2/2$\par
+$P(\text{the robot moves})=1\cdot0.5\cdot0.5\cdot1=0.25$\par
+$P(sees\mid wall)=0/2=0$: ``the wall sees \dots'' gets 0. So \emph{smoothing} is needed: add 1 to every count.
+\end{wex}
+
+\subsection{Bag of words, vector space, information retrieval}
+\textbf{Bag of words:} count the words, forget the order. ``Dog bites man'' and ``man bites dog'' become equal.\par
+\textbf{Vector space model:} every document is a vector with one number per word. The best number is \textbf{tf-idf}:
+\keyf{w=tf\cdot\log\frac{N}{df}\qquad\cos(d,q)=\frac{d\cdot q}{|d|\,|q|}}
+$tf$ = how often the word is in this document, $N$ = number of documents, $df$ = documents that contain the word. A word that is everywhere gets weight 0.
+\begin{wex}{ranking three documents}
+D1 = robot path robot, \ D2 = robot vision, \ D3 = stock price. \ Query: robot path.\par
+$idf(robot)=\log_{10}\frac32=0.176$, \quad $idf(path)=\log_{10}\frac31=0.477$\par
+D1: robot $2\cdot0.176=0.352$, path 0.477. \ Query: 0.176, 0.477.\par
+$\cos(D1,q)=\dfrac{0.352\cdot0.176+0.477\cdot0.477}{0.593\cdot0.509}=0.96$ \quad $\cos(D2,q)=0.12$ \quad $\cos(D3,q)=0$\par
+Ranking: D1, D2, D3.
+\end{wex}
+\textbf{Quality of a search:} \emph{precision} = relevant documents found / all found. \emph{Recall} = relevant documents found / all relevant. If 10 are found, 6 of them are relevant, and 12 relevant ones exist: precision 0.6, recall 0.5.
+\traps{Prior forgotten & Multiply by $P(c)$ too.\\
+Entropy of two halves not weighted & Weight with $|S_v|/|S|$.\\
+kNN called a trained model & It only stores the data; all work is done at the question.\\}
+
+\solved{4}
+\begin{pyq}{Naive Bayes for tax cheating}{NIT Hamirpur, CSE-413(d) end-sem, Dec 2019, Q8(b)}{6 marks}
+\question{Predict the class of X = (Refund = No, Married, Income = 120K) with naive Bayes from the table.}
+\begin{center}\small\begin{tabular}{@{}lllll@{\hspace{10mm}}lllll@{}}\toprule No. & Refund & Status & Income & Evade & No. & Refund & Status & Income & Evade\\\midrule
+1 & Yes & Single & 125K & No & 6 & No & Married & 60K & No\\2 & No & Married & 100K & No & 7 & Yes & Divorced & 220K & No\\3 & No & Single & 70K & No & 8 & No & Single & 85K & Yes\\4 & Yes & Married & 120K & No & 9 & No & Married & 75K & No\\5 & No & Divorced & 95K & Yes & 10 & No & Single & 90K & Yes\\\bottomrule\end{tabular}\end{center}
+\step{\textbf{Priors:} $P(No)=\frac7{10}$, $P(Yes)=\frac3{10}$.}
+\step{\textbf{Class No:} $P(Refund=No)=\frac47$, $P(Married)=\frac47$. Income: mean 110, variance 2975.}
+\step{$P(120\mid No)=\dfrac{1}{\sqrt{2\pi\cdot2975}}\,e^{-(120-110)^2/(2\cdot2975)}=0.0072$}
+\step{Product: $0.7\cdot\frac47\cdot\frac47\cdot0.0072=0.0016$}
+\step{\textbf{Class Yes:} $P(Refund=No)=1$, $P(Married)=\frac03=0$. Product: 0. (Income: mean 90, variance 25: also far away from 120.)}
+\answer{Evade = No. Mention: the zero can be avoided with the Laplace correction $\frac{0+1}{3+3}=\frac16$; the answer stays No.}
+\end{pyq}
+\begin{pyq}{Rote learning; kNN and decision tree}{NIT Hamirpur, CSE-413(d) end-sem, Dec 2019, Q8(a)}{3 + 3 marks}
+\question{What is learning? Explain rote learning. How does k-nearest neighbour differ from decision tree learning?}
+\step{\textbf{Learning:} a change in the system so that it does the same task better the next time.}
+\step{\textbf{Rote learning:} save computed values and look them up. Needed: \emph{organised storage} (quick to find), \emph{generalisation} (few entries), and a decision between \emph{storing and computing} again. The world must be stable.}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule\textbf{Point} & \textbf{kNN} & \textbf{Decision tree}\\\midrule Training & none, it stores all examples (lazy) & builds a tree (eager)\\Prediction & slow: distance to all examples & quick: a few questions\\Explanation & ``similar to these $k$ cases'' & a path of rules\\Sensitive to & scale of features, useless features & small changes of the data, overfitting\\\bottomrule\end{tabular}\end{center}
+\answer{kNN: vote of the $k$ nearest stored examples. Tree: rules learned before.}
+\end{pyq}
+\begin{pyq}{Gini and a tree for the tip}{NIT Patna, end-sem 2025, Q5}{part of 10 marks}
+\question{Compute the Gini impurity of ``Tip'' and the split by ``Service''. Build a tree. Data (Service, Time, Tip): Good, Dinner, High; Average, Lunch, Low; Good, Dinner, High; Poor, Lunch, Low; Excellent, Dinner, High.}
+\step{3 High, 2 Low: $Gini=1-\left(\frac35\right)^2-\left(\frac25\right)^2=1-0.36-0.16=0.48$}
+\step{Split by Service: Good = \{High, High\}, Average = \{Low\}, Poor = \{Low\}, Excellent = \{High\}. All groups are pure: Gini 0. Gain $=0.48$.}
+\F{dt}
+\answer{One question is enough. Look also at \emph{Time}: Dinner = High, Lunch = Low. It is pure too and has only two branches, so it is the simpler tree. Five rows are far too few to trust either.}
+\end{pyq}
+\begin{pyq}{Gradient descent}{NIT Hamirpur, CS-411 end-sem, 1 Dec 2023 (Physics and Photonic Science), Q5}{10 marks}
+\question{Explain the types of gradient descent. What are vanishing and exploding gradients? (Neural networks are not named in the CS-314 unit list; learn this only as extra.)}
+\step{$w\leftarrow w-\eta\,dE/dw$, \ $E$ = error, $\eta$ = learning rate. Our own example: $E=(w-3)^2$, $w=0$, $\eta=0.1$: \ $w=0.6,\ 1.08,\ 1.464,\dots\to3$.}
+\step{\textbf{Batch:} all data for each step; steady but slow. \textbf{Stochastic:} one example; quick but jumps. \textbf{Mini-batch:} for example 32; the usual choice.}
+\step{\textbf{Vanishing:} in a deep network many factors smaller than 1 are multiplied (sigmoid slope is at most 0.25; $0.25^{10}\approx10^{-6}$), so the first layers hardly learn. Help: ReLU, good start weights, residual connections, LSTM.}
+\step{\textbf{Exploding:} factors greater than 1; the weights jump. Help: clip the gradient, smaller $\eta$.}
+\answer{Batch, stochastic, mini-batch; products of small factors vanish, of big factors explode.}
+\end{pyq}

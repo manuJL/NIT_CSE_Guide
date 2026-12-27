@@ -1,0 +1,112 @@
+\section{Unit 5: Samples and tests}
+\textbf{Population:} all; \textbf{sample:} the part that we measure. \emph{Descriptive} statistics describes the sample (centre, spread, form, pictures). \emph{Inferential} statistics concludes from the sample to the population (estimation, tests).
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Sampling method} & \textbf{How (100 of 1000 students)}\\\midrule
+Simple random & draw 100 names by chance\\
+Systematic & random start, then every 10th name of the list\\
+Stratified & from every year of study a share by chance\\
+Cluster & choose some hostels by chance and ask everybody there\\
+Convenience & ask whom you meet: cheap, but not representative\\\bottomrule
+\end{tabularx}}
+
+\keyf{\bar x=\frac1n\sum x_i,\qquad s^2=\frac1{n-1}\sum(x_i-\bar x)^2,\qquad E[\bar x]=\mu,\quad sd(\bar x)=\frac\sigma{\sqrt n}}
+\textbf{Central limit theorem:} the mean of many independent values is nearly normal, whatever the single values look like (rule of thumb: $n\ge30$). Our test: 100,000 samples of 30 exponential values with mean 2: the means had standard deviation 0.364; the formula says $2/\sqrt{30}=0.365$.
+
+\textbf{Normal population:} $\frac{\bar x-\mu}{\sigma/\sqrt n}$ is standard normal; $\frac{\bar x-\mu}{s/\sqrt n}$ is $t$-distributed with $n-1$ degrees of freedom; $\frac{(n-1)s^2}{\sigma^2}$ is chi-square distributed with $n-1$; $\bar x$ and $s^2$ are independent.
+
+\textbf{Test in five steps:} (1) $H_0$ (no change) and $H_1$; (2) level $\alpha$; (3) test value; (4) compare with the table; (5) answer in words.
+\cfig{\begin{tikzpicture}[yscale=2,xscale=.85]\foreach \s in {0,8}{\begin{scope}[xshift=\s cm]\draw[thick,domain=-3.3:3.3,samples=80] plot(\x,{.8*exp(-\x*\x/2)});\draw (-3.4,0)--(3.4,0);\end{scope}}\fill[trapred!60] (-3.3,0)--plot[domain=-3.3:-1.96,samples=20](\x,{.8*exp(-\x*\x/2)})--(-1.96,0);\fill[trapred!60] (1.96,0)--plot[domain=1.96:3.3,samples=20](\x,{.8*exp(-\x*\x/2)})--(3.3,0);\begin{scope}[xshift=8cm]\fill[trapred!60] (-3.3,0)--plot[domain=-3.3:-1.645,samples=20](\x,{.8*exp(-\x*\x/2)})--(-1.645,0);\node[below,font=\small] at (-1.645,0){$-1.645$};\node[font=\small] at (0,-.35){one-tailed, $H_1:\mu<\mu_0$};\end{scope}\node[below,font=\small] at (-1.96,0){$-1.96$};\node[below,font=\small] at (1.96,0){$1.96$};\node[font=\small] at (0,-.35){two-tailed, $H_1:\mu\ne\mu_0$};\end{tikzpicture}}{Reject $H_0$ in the red area ($\alpha=5\%$). For 1\%: 2.576 (two-tailed), 2.326 (one-tailed).}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Question} & \textbf{Test value} & \textbf{Table}\\\midrule
+Mean, $\sigma$ known or $n$ large & $z=\frac{\bar x-\mu_0}{\sigma/\sqrt n}$ & normal\\
+Mean, small $n$, normal population & $t=\frac{\bar x-\mu_0}{s/\sqrt n}$ & $t$, $n-1$\\
+Attribute (share $p$ of yes) & $z=\frac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}$ & normal\\
+Observed and expected counts & $\chi^2=\sum\frac{(O-E)^2}E$ & chi-square, classes $-1$\\\bottomrule
+\end{tabularx}}
+
+\textbf{Error of type 1:} reject a true $H_0$ (probability $\alpha$). \textbf{Type 2:} keep a wrong $H_0$. \textbf{$p$-value:} probability of a result at least as extreme if $H_0$ is true; reject if $p<\alpha$.
+\begin{wex}{Attributes and a dice}
+\step{60 of 100 users like the new page. More than half? $z=\frac{0.6-0.5}{\sqrt{0.25/100}}=2>1.645$: yes, at 5\%.}
+\step{Dice, 60 throws: 8, 12, 9, 11, 7, 13; expected 10 each. $\chi^2=(4+4+1+1+9+9)/10=2.8$. The limit (5 degrees of freedom, 5\%) is 11.07: no sign that it is unfair.}
+\end{wex}
+
+\section{Unit 6: Applications}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+& \textbf{Least squares (line)} & \textbf{Nearest neighbours}\\\midrule
+Assumes & the border is a line & close points are similar\\
+Bias, variance & large bias, small variance & small bias, large variance for $k=1$\\
+Work & at the training & at the question; keeps all data\\\bottomrule
+\end{tabularx}}
+
+\textbf{PCA} finds the direction with the largest spread (no classes). Steps: subtract the mean; covariance matrix $C$; eigenvalues $\lambda$ and eigenvectors from $\det(C-\lambda I)=0$; keep the largest. Share of the spread: $\lambda_1/\sum\lambda$. \textbf{LDA} uses the classes: it looks for the direction where the class means are far apart and each class is narrow: $w=S_W^{-1}(m_1-m_2)$.
+
+\begin{wex}{LDA by hand}
+Class A: (1,1), (2,3), (3,2). Class B: (5,4), (6,6), (7,5).
+\step{Means: $m_A=(2,2)$, $m_B=(6,5)$. Spread inside each class: $\begin{pmatrix}2&1\\1&2\end{pmatrix}$, together $S_W=\begin{pmatrix}4&2\\2&4\end{pmatrix}$.}
+\step{$w=S_W^{-1}(m_B-m_A)=\frac1{12}\begin{pmatrix}4&-2\\-2&4\end{pmatrix}\begin{pmatrix}4\\3\end{pmatrix}=\frac1{12}\begin{pmatrix}10\\4\end{pmatrix}$, the same direction as $(5,2)$.}
+\step{Values $5x+2y$: A: 7, 16, 19; B: 33, 42, 45. The class means give 14 and 40; border in the middle: 27. New point (4,3): 26: class A.}
+\end{wex}
+\textbf{Perceptron:} $y=\operatorname{sign}(w\cdot x+b)$; for each error $w\leftarrow w+\eta\,t\,x$, $b\leftarrow b+\eta\,t$ ($t=\pm1$). It ends only if a line can separate the classes. The \textbf{decision boundary} is $w\cdot x+b=0$, a line or plane.
+
+\textbf{Logistic regression} gives a probability:
+\keyf{p=\frac1{1+e^{-(a+bx)}},\qquad\ln\frac p{1-p}=a+bx}
+Example (own): $a=-4$, $b=1$ per hour of study: 4 hours: $p=0.5$; 6 hours: $1/(1+e^{-2})=0.88$. It is fitted by maximum likelihood. \textbf{Neural network:} many such units in layers, trained by backpropagation (see the book of CS-363).
+\pyfile[learn.py]{prog/learn.py}
+\outfile{prog/learn.out}
+Part 3 repeats the attribute test above without a table. The exact chance is 2.8\%; the normal formula gave $P(z\ge2)=2.3\%$. Both are below 5\%.
+
+\traps{Divide by $n$ for the sample variance & Use $n-1$ for a sample.\\
+``$H_0$ is proved'' & We only did not find enough against it.\\
+$\sigma$ instead of $\sigma/\sqrt n$ in a test of the mean & The mean of $n$ values spreads less.\\
+Large correlation means cause & Both may have a third cause.\\
+PCA without subtracting the mean & Subtract the mean first; scale different units.\\}
+
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\subsection{Solved questions for Units 5 to 6}
+\begin{pyq}{Light bulbs}{NIT Kurukshetra, CSIC-221 end-sem, 2024, Q6 (second choice)}{5 marks}
+\question{Claim: mean life 1200 hours. 36 bulbs: mean 1180, standard deviation 150. Test at 1\%.}
+\step{$H_0:\mu=1200$. The consumers fear a shorter life: $H_1:\mu<1200$, one-tailed.}
+\step{$z=\dfrac{1180-1200}{150/\sqrt{36}}=\dfrac{-20}{25}=-0.8$.}
+\step{Limit $-2.33$. $-0.8>-2.33$: do not reject $H_0$. (Two-tailed: limits $\pm2.576$, same result.)}
+\answer{The sample does not contradict the claim.}
+\end{pyq}
+\begin{pyq}{Concrete}{NIT Kurukshetra, CSIC-221 end-sem, 2024, Q3}{5 marks}
+\question{Strengths in MPa: 38, 42, 39, 40, 41. Use the univariate normal distribution. (The paper does not say what is wanted. We estimate the parameters and give examples.)}
+\step{$\bar x=200/5=40$. Squares: $4+4+1+0+1=10$. $s^2=10/4=2.5$, $s=1.58$. (Maximum likelihood divides by 5: $\hat\sigma^2=2$.)}
+\step{Density: $f(x)=\dfrac1{1.58\sqrt{2\pi}}e^{-(x-40)^2/5}$.}
+\step{Example: $P(X>42)=P(z>1.265)=0.103$.}
+\step{95\% interval for the mean, $t_4=2.776$: $40\pm2.776\cdot1.58/\sqrt5=40\pm1.96$.}
+\end{pyq}
+\begin{pyq}{PCA with six points}{NIT Kurukshetra, CSIC-221 mid-sem 2, 2024, Q1}{5 marks}
+\question{(2,1), (3,5), (4,3), (5,6), (6,7), (7,8). Principal component?}
+\step{Mean $(4.5,\,5)$. Sums: $\sum\tilde x^2=17.5$, $\sum\tilde x\tilde y=22$, $\sum\tilde y^2=34$.}
+\step{Divide by $n=6$: $C=\begin{pmatrix}2.917&3.667\\3.667&5.667\end{pmatrix}$ (with $n-1=5$ all numbers are 1.2 times larger; the direction is the same).}
+\step{$\lambda^2-8.583\lambda+3.083=0$: $\lambda_1=8.208$, $\lambda_2=0.376$.}
+\step{Vector: $(2.917-8.208)a+3.667b=0$: $b=1.443a$. Length 1: $(0.570,\,0.822)$.}
+\answer{First component $(0.570,0.822)$; it holds $8.208/8.583=95.6\%$ of the spread.}
+\end{pyq}
+\begin{pyq}{Height and weight}{NIT Kurukshetra, CSIC-221 end-sem, 2024, Q8}{5 marks}
+\question{Height 160, 165, 170, 175, 180; weight 55, 60, 65, 70, 75. Principal components?}
+\step{Both deviations are $-10,-5,0,5,10$. All sums are 250; with $n-1=4$: $C=\begin{pmatrix}62.5&62.5\\62.5&62.5\end{pmatrix}$.}
+\step{$\lambda(\lambda-125)=0$: $\lambda_1=125$ with $(1,1)/\sqrt2$; $\lambda_2=0$ with $(1,-1)/\sqrt2$.}
+\answer{The vector $(1,1)/\sqrt2$ holds 100\% of the spread: one number is enough here.}
+\end{pyq}
+\begin{pyq}{Three neighbours}{NIT Kurukshetra, CSIC-221 end-sem, 2024, Q9}{5 marks}
+\question{(1,2) A, (2,3) A, (3,3) B, (6,7) B, (7,8) B. Class of (5,6) with $k=3$?}
+\step{Squared distances: 32, 18, 13, 2, 8. The three smallest: 2 (B), 8 (B), 13 (B).}
+\answer{Class \textbf{B}, three votes to zero.}
+\end{pyq}
+\begin{pyq}{Eigenvalues, equations, a minimum}{NIT Kurukshetra, CSIC-221, 2024: mid-sem 1, Q3, Q4; mid-sem 2, Q4 (second choice)}{5 marks each}
+\question{(a) $2x-3y=6$, $4x-y=5$ with matrices. (b) Eigenvalues and eigenvectors of $\begin{pmatrix}1&1\\3&-1\end{pmatrix}$. (c) Minimum of $3x^4-4x^3-12x^2+3$.}
+\step{(a) $\det A=2\cdot(-1)-(-3)\cdot4=10$. $\begin{pmatrix}x\\y\end{pmatrix}=\frac1{10}\begin{pmatrix}-1&3\\-4&2\end{pmatrix}\begin{pmatrix}6\\5\end{pmatrix}=\begin{pmatrix}0.9\\-1.4\end{pmatrix}$.}
+\step{(b) $(1-\lambda)(-1-\lambda)-3=\lambda^2-4=0$: $\lambda=2$ with $(1,1)$; $\lambda=-2$ with $(1,-3)$.}
+\step{(c) $f'=12x(x^2-x-2)=12x(x-2)(x+1)=0$: $x=-1,0,2$. $f''=36x^2-24x-24$: 36, $-24$, 72: minima at $-1$ and 2.}
+\step{$f(-1)=-2$, $f(2)=-29$: the smallest value is $-29$ at $x=2$.}
+\end{pyq}

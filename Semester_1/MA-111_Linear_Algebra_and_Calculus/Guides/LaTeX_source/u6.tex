@@ -1,0 +1,186 @@
+\clearpage
+\section{Unit 6: Vector calculus, integral part}
+\subsection{Line integral}
+\idea{Walk along a curve and add up how much the field pushes you forward. The result is the work.}
+\life{Cycle with the wind behind you and the wind helps: positive work. Against the wind: negative. With the wind from the side: zero.}
+\keyf{\int_C\V F\cdot d\V r=\int_C(F_1\,dx+F_2\,dy+F_3\,dz)=\int_{t_1}^{t_2}\V F(\V r(t))\cdot\V r'(t)\,dt}
+\textbf{How to do it:} write $x,y,z$ with one parameter $t$, replace $dx,dy,dz$, integrate from start to end.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}\toprule
+\textbf{Curve} & \textbf{Parameter form}\\\midrule
+Circle $x^2+y^2=a^2$ & $x=a\cos t,\ y=a\sin t$, $t$ from 0 to $2\pi$\\
+$y=x^2$ from $(0,0)$ to $(1,1)$ & $x=t,\ y=t^2$, $t$ from 0 to 1\\
+Straight line from $A$ to $B$ & $\V r=A+t(B-A)$, $t$ from 0 to 1\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{wex}{work along a parabola}
+$\V F=y\ii+x^2\jj$ along $y=x^2$ from $(0,0)$ to $(1,1)$. Put $x=t$, $y=t^2$, $dx=dt$, $dy=2t\,dt$.
+\[\int_0^1(t^2+t^2\cdot2t)\,dt=\frac13+\frac24=\frac56\]
+\end{wex}
+
+\subsection{Irrotational and conservative fields, potential}
+\idea{In some fields the work depends only on the start and the end, not on the way. Gravity is one of them: only the height difference counts.}
+These four statements mean the same (in a region without holes):
+\begin{enumerate}
+\item $\nabla\times\V F=\V0$ (\textbf{irrotational}).
+\item $\V F=\nabla\phi$ for some scalar $\phi$, the \textbf{potential} (\textbf{conservative}).
+\item $\int_A^B\V F\cdot d\V r=\phi(B)-\phi(A)$ on every path.
+\item $\oint\V F\cdot d\V r=0$ on every closed curve.
+\end{enumerate}
+\textbf{How to find $\phi$:} integrate $F_1$ for $x$. Then compare with $F_2$ and $F_3$ to find the part that has no $x$.
+
+\textbf{Solenoidal:} $\nabla\cdot\V F=0$. No sources: what flows into a closed surface also flows out. Every curl is solenoidal, since $\nabla\cdot(\nabla\times\V A)=0$.
+
+\subsection{Surface integral and flux}
+\idea{Flux tells how much of the field passes through a surface, like water through a net.}
+\keyf{\iint_S\V F\cdot\hat{\V n}\,dS}
+\textbf{Method:} project the surface $S$ on a flat plane. If $S$ is $g(x,y,z)=c$ and $R$ is its shadow on the $xy$-plane:
+\keyf{\hat{\V n}=\frac{\nabla g}{|\nabla g|},\qquad dS=\frac{dx\,dy}{|\hat{\V n}\cdot\kk|}}
+If the surface stands upright, use the shadow on the $yz$- or $zx$-plane. On a cylinder $x^2+y^2=a^2$: $\hat{\V n}=(\cos\theta,\sin\theta,0)$ and $dS=a\,d\theta\,dz$. On a sphere: $\hat{\V n}=\V r/a$ and $dS=a^2\sin\phi\,d\phi\,d\theta$.
+
+\textbf{Volume integral:} $\iiint_Vf\,dV$ of a scalar as in Unit 4; for a vector field integrate each component.
+
+\subsection{The three great theorems}
+\idea{What happens \emph{inside}, added up, equals what happens \emph{on the edge}.}
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{6.1cm}X@{}}\toprule
+\textbf{Theorem} & \textbf{Statement} & \textbf{In words}\\\midrule
+Green & $\displaystyle\oint_CP\,dx+Q\,dy=\iint_R\left(\pd Qx-\pd Py\right)dx\,dy$ & closed curve in the plane $\leftrightarrow$ flat region; $C$ anticlockwise\\[12pt]
+Stokes & $\displaystyle\oint_C\V F\cdot d\V r=\iint_S(\nabla\times\V F)\cdot\hat{\V n}\,dS$ & closed curve in space $\leftrightarrow$ any surface with this edge\\[12pt]
+Gauss & $\displaystyle\iint_S\V F\cdot\hat{\V n}\,dS=\iiint_V\nabla\cdot\V F\,dV$ & \emph{closed} surface $\leftrightarrow$ volume; $\hat{\V n}$ points outwards\\\bottomrule
+\end{tabularx}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+\begin{scope}\draw[thick,fill=cblight](0,0)to[out=60,in=180](1.6,1.2)to[out=0,in=80](2.9,0)to[out=-100,in=0](1.4,-1)to[out=180,in=-120](0,0);
+\draw[->,very thick,trapred](2.9,0.02)--(2.87,0.25);\draw[->,very thick,trapred](1.5,1.2)--(1.3,1.18);\foreach\x/\y in{0.8/0,1.5/0.5,2.1/-0.2,1.4/-0.5}{\draw[->,cbblue](\x,\y)arc(0:300:0.15);}
+\node[font=\small] at(1.4,-1.7){Green};\end{scope}
+\begin{scope}[xshift=5.2cm]\draw[thick,fill=cblight](0,0)arc(180:0:1.5 and 1.5);\draw[thick,fill=cblight!60](1.5,0)ellipse(1.5 and 0.35);\draw[->,very thick,trapred](1.4,-0.35)--(1.65,-0.35);\draw[->,thick,ansgreen](2.4,1.2)--(3.0,2.0)node[right]{$\hat{\V n}$};\node[font=\small] at(1.5,-1.7){Stokes: a bowl and its rim};\end{scope}
+\begin{scope}[xshift=11cm]\draw[thick,fill=cblight](0,0)--(0,1.8)arc(180:0:1 and 0.3)--(2,0)arc(0:-180:1 and 0.3);\draw[thick](0,1.8)arc(180:360:1 and 0.3);
+\draw[->,thick,ansgreen](1,1.8)--(1,2.7)node[right]{$\hat{\V n}$};\draw[->,thick,ansgreen](2,0.9)--(2.8,0.9);\draw[->,thick,ansgreen](0,0.9)--(-0.8,0.9);\draw[->,thick,ansgreen](1,-0.3)--(1,-1.1);\node[font=\small] at(1,-1.7){Gauss: top, bottom, side};\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Right-hand rule for Stokes:} the fingers follow $C$, the thumb shows $\hat{\V n}$.
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{7.3cm}X@{}}\toprule
+\textbf{The question says} & \textbf{Use}\\\midrule
+Closed curve in the $xy$-plane, $\int P\,dx+Q\,dy$ & Green\\
+Closed curve in space, or a circle at $z=1.5$ & Stokes, with the flat disc as $S$\\
+Closed surface: sphere, box, cylinder with both ends & Gauss\\
+Surface that is \emph{not} closed & direct surface integral, or close it with a lid and subtract the lid\\
+``Verify'' & calculate \emph{both} sides and compare\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{Green gives an area formula}
+Put $P=-\frac y2$ and $Q=\frac x2$. Then $Q_x-P_y=1$, so $\frac12\oint(x\,dy-y\,dx)$ is the area inside $C$. For the ellipse $x=a\cos t$, $y=b\sin t$:
+$\frac12\int_0^{2\pi}(ab\cos^2t+ab\sin^2t)\,dt=\pi ab$.
+\end{wex}
+
+\traps{Going round $C$ clockwise & Green and Stokes then give the wrong sign. In the plane keep the region on your \emph{left}.\\
+Using Gauss for a surface that is not closed & A cone without a lid or a triangle in space is not closed.\\
+Forgetting top or bottom when verifying Gauss & A cylinder has three parts: top, bottom and curved side.\\
+$P_y-Q_x$ in Green & It is $Q_x-P_y$: ``the second for $x$ minus the first for $y$''.\\
+Verifying by only one side & The question is then half answered. Both numbers must stand on the paper.\\}
+
+\howasked{Green: ``State and verify'' (Dec 2023, Dec 2024). Gauss: ``verify'' or ``evaluate'' (5 of 7 papers). Stokes: with the same field in Feb 2023 and Dec 2025. The new papers always end with this unit.}
+
+\solved{6}
+\begin{pyq}{State and verify Green's theorem}{NIT Hamirpur, MA-111 end-sem, Dec 2023, Q9; also NIT Durgapur, 2019-20, Q7(b)}{1+4 marks}\label{q:gr23}
+\question{State Green's theorem. Verify it for $\int_C(xy+y^2)\,dx+x^2\,dy$, where $C$ is bounded by $y=x$ and $y=x^2$.}
+\step{Statement: for a closed curve $C$ (anticlockwise) around a region $R$, $\oint P\,dx+Q\,dy=\iint_R(Q_x-P_y)\,dx\,dy$, if the first partial derivatives are continuous.}
+\step{\textbf{Double integral.} $Q_x-P_y=2x-(x+2y)=x-2y$. Between $x=0$ and $x=1$ the parabola is below the line:}
+\[\int_0^1\int_{x^2}^x(x-2y)\,dy\,dx=\int_0^1\left[xy-y^2\right]_{x^2}^xdx=\int_0^1(x^4-x^3)\,dx=\frac15-\frac14=-\frac1{20}.\]
+\step{\textbf{Line integral, part 1:} on $y=x^2$ from $(0,0)$ to $(1,1)$, $dy=2x\,dx$:}
+\[\int_0^1(x^3+x^4+2x^3)\,dx=\frac34+\frac15=\frac{19}{20}.\]
+\step{\textbf{Part 2:} back on $y=x$ from $(1,1)$ to $(0,0)$, $dy=dx$: $\;\int_1^0(x^2+x^2+x^2)\,dx=-1$.}
+\answer{$\frac{19}{20}-1=-\frac1{20}$. Both sides agree, so the theorem is verified.}
+\end{pyq}
+
+\begin{pyq}{Green between $y=\sqrt x$ and $y=x^2$}{NIT Hamirpur, MA-111 end-sem, Dec 2024, Q9; also NIT Kurukshetra, mid-term II, 2024, Q4}{end-sem}\label{q:gr24}
+\question{Verify Green's theorem for $\oint(3x^2-8y^2)\,dx+(4y-6xy)\,dy$, $C$ the boundary of the region between $y=\sqrt x$ and $y=x^2$.}
+\step{$Q_x-P_y=-6y+16y=10y$. The curves meet at $(0,0)$ and $(1,1)$.}
+\[\int_0^1\int_{x^2}^{\sqrt x}10y\,dy\,dx=5\int_0^1(x-x^4)\,dx=5\left(\frac12-\frac15\right)=\frac32\]
+\step{Lower curve $y=x^2$, forward: $\int_0^1\left[3x^2-8x^4+(4x^2-6x^3)2x\right]dx=\int_0^1(3x^2+8x^3-20x^4)\,dx=1+2-4=-1$.}
+\step{Upper curve, backward. Use $x=y^2$, $dx=2y\,dy$, $y$ from 1 to 0:}
+\[\int_1^0\left[(3y^4-8y^2)2y+4y-6y^3\right]dy=\int_1^0(6y^5-22y^3+4y)\,dy=-\left(1-\frac{11}2+2\right)=\frac52 .\]
+\answer{$-1+\frac52=\frac32$, equal to the double integral. Verified.}
+\end{pyq}
+
+\begin{pyq}{Stokes on a circle}{NIT Hamirpur, MA-111 end-sem, Feb 2023, Q10 and Dec 2025, Q10}{5 marks}\label{q:stokes}
+\question{Evaluate by Stokes' theorem $\int_C\V F\cdot d\V R$ with $\V F=y\ii+xz^3\jj-zy^3\kk$ and $C$ the circle $x^2+y^2=4$, $z=1.5$.}
+\step{Take as $S$ the flat disc of radius 2 at $z=1.5$, with $\hat{\V n}=\kk$. The curve runs anticlockwise seen from above.}
+\step{Only the $\kk$ component of the curl is needed: $\pd{}x(xz^3)-\pd{}y(y)=z^3-1$.}
+\step{On the disc $z=\frac32$: $z^3-1=\frac{27}8-1=\frac{19}8$, a constant.}
+\step{Multiply by the area $\pi\cdot2^2=4\pi$.}
+\answer{$\dfrac{19}8\cdot4\pi=\dfrac{19\pi}2$.}
+\tip{Do not calculate the other two components of the curl. Write ``only the $\kk$ component is needed because $\hat{\V n}=\kk$''.}
+\end{pyq}
+
+\begin{pyq}{Flux through a triangle}{NIT Hamirpur, CSS-111 end-sem, Dec 2014, Q5(b) and MA-111 end-sem, Feb 2023, Q9}{5 marks (2023)}\label{q:tri}
+\question{Evaluate $\int_S\V F\cdot d\V S$, $\V F=x\ii+(z^2-zx)\jj-xy\kk$, where $S$ is the triangular surface with vertices $(2,0,0)$, $(0,2,0)$, $(0,0,4)$.}
+\step{Plane through the points: $\frac x2+\frac y2+\frac z4=1$, that is $2x+2y+z=4$.}
+\step{$\nabla g=(2,2,1)$. With the shadow on the $xy$-plane, $\hat{\V n}\,dS=(2,2,1)\,dx\,dy$.}
+\step{$\V F\cdot(2,2,1)=2x+2z^2-2zx-xy$ with $z=4-2x-2y$.}
+\step{Shadow: the triangle $0\le y\le2-x$, $0\le x\le2$. Integrate the four terms:}
+
+\begin{tabular}{@{}lcccc@{}}\toprule
+Term & $2x$ & $2z^2$ & $-2zx$ & $-xy$\\\midrule
+Integral & $\frac83$ & $\frac{32}3$ & $-\frac83$ & $-\frac23$\\\bottomrule
+\end{tabular}
+\answer{$\frac83+\frac{32}3-\frac83-\frac23=10$ (normal pointing away from the origin).}
+\end{pyq}
+
+\begin{pyq}{Evaluate and verify Gauss' theorem}{NIT Hamirpur, MA-111 end-sem, Dec 2023, Q10}{3+2 marks}
+\question{Evaluate $\int_S\V F\cdot\hat{\V n}\,dS$ for $\V F=x\ii-y\jj+(z^2-1)\kk$, $S$ the closed surface bounded by $z=0$, $z=1$ and $x^2+y^2=4$. Also verify the divergence theorem.}
+\step{\textbf{Volume side.} $\nabla\cdot\V F=1-1+2z=2z$. So $\iiint2z\,dV=4\pi\int_0^12z\,dz=4\pi$.}
+\step{\textbf{Top} $z=1$, $\hat{\V n}=\kk$: $\V F\cdot\kk=1-1=0$. Flux 0.}
+\step{\textbf{Bottom} $z=0$, $\hat{\V n}=-\kk$: $\V F\cdot(-\kk)=-(0-1)=1$. Flux $=1\cdot4\pi=4\pi$.}
+\step{\textbf{Side}, $\hat{\V n}=(\cos\theta,\sin\theta,0)$, $x=2\cos\theta$, $y=2\sin\theta$: $\V F\cdot\hat{\V n}=2\cos^2\theta-2\sin^2\theta=2\cos2\theta$. Its integral over a full turn is 0.}
+\answer{Total flux $0+4\pi+0=4\pi$, equal to the volume integral. Verified.}
+\end{pyq}
+
+\begin{pyq}{Gauss for a cylinder of radius $a$ and height $h$}{NIT Hamirpur, MA-111 end-sem, Dec 2024, Q10}{end-sem}
+\question{Verify the divergence theorem for $\V F=y\ii+x\jj+z^2\kk$ over the cylinder bounded by $x^2+y^2=a^2$, $z=0$, $z=h$.}
+\step{$\nabla\cdot\V F=0+0+2z$. Volume side: $\pi a^2\int_0^h2z\,dz=\pi a^2h^2$.}
+\step{Top: $\V F\cdot\kk=h^2$, flux $\pi a^2h^2$. Bottom: $-z^2=0$, flux 0.}
+\step{Side: $\V F\cdot\hat{\V n}=a\sin\theta\cos\theta+a\cos\theta\sin\theta=a\sin2\theta$. Integral over a full turn: 0.}
+\answer{Both sides are $\pi a^2h^2$. Verified.}
+\end{pyq}
+
+\begin{pyq}{Gauss on a sphere}{NIT Hamirpur, MA-111 end-sem, Dec 2019, Q5(c); also NIT Raipur, 2025, Q12}{5 marks}\label{q:sph}
+\question{Verify the divergence theorem for $\V F=x^3\ii+y^3\jj+z^3\kk$ and the sphere $x^2+y^2+z^2=a^2$.}
+\step{$\nabla\cdot\V F=3(x^2+y^2+z^2)=3\rho^2$. In spherical coordinates}
+\[\iiint3\rho^2\,dV=4\pi\int_0^a3\rho^4\,d\rho=\frac{12\pi a^5}5 .\]
+\step{Surface: $\hat{\V n}=\frac1a(x,y,z)$, so $\V F\cdot\hat{\V n}=\frac1a(x^4+y^4+z^4)$. By symmetry the three terms give the same.}
+\step{$z=a\cos\phi$: $\iint z^4\,dS=2\pi a^6\int_0^\pi\cos^4\phi\sin\phi\,d\phi=2\pi a^6\cdot\frac25=\frac{4\pi a^6}5$.}
+\answer{Surface side: $\frac1a\cdot3\cdot\frac{4\pi a^6}5=\frac{12\pi a^5}5$. Both sides agree.}
+\end{pyq}
+
+\begin{pyq}{A thick pipe}{NIT Hamirpur, MA-111 end-sem, Mar 2021, Q10}{5 marks}
+\question{Find with Gauss' theorem the outward flux of $\V F=\log(x^2+y^2)\ii-\left(\frac{2z}x\tan^{-1}\frac yx\right)\jj+z\sqrt{x^2+y^2}\,\kk$ across the boundary of $1\le x^2+y^2\le2$, $0\le z\le2$.}
+\step{$\pd{F_1}x=\frac{2x}{x^2+y^2}$. \quad $\pd{F_2}y=-\frac{2z}x\cdot\frac{1/x}{1+y^2/x^2}=-\frac{2z}{x^2+y^2}$. \quad $\pd{F_3}z=\sqrt{x^2+y^2}$.}
+\step{In cylindrical coordinates $\nabla\cdot\V F=\frac{2\cos\theta}r-\frac{2z}{r^2}+r$. The first term gives 0 over a full turn.}
+\step{$\iiint=2\pi\int_1^{\sqrt2}\int_0^2\left(-\frac{2z}{r^2}+r\right)r\,dz\,dr=2\pi\int_1^{\sqrt2}\left(-\frac4r+2r^2\right)dr$.}
+\step{$=2\pi\left(-4\log\sqrt2+\frac23(2\sqrt2-1)\right)$.}
+\answer{Flux $=\dfrac{4\pi}3(2\sqrt2-1)-4\pi\log2\approx-1.05$.}
+\end{pyq}
+
+\begin{pyq}{Conservative field, potential and work}{NIT Durgapur, MAC01 end-term, Dec 2023, Q9 (second choice)}{6 marks}
+\question{Prove that $\V F=(y^2\cos x+z^3)\ii+(2y\sin x-4)\jj+(3xz^2+2)\kk$ is conservative. Find its scalar potential and the work done from $(0,1,-1)$ to $(\frac\pi2,-1,2)$.}
+\step{Curl: $\ii$: $0-0$. $\jj$: $3z^2-3z^2=0$. $\kk$: $2y\cos x-2y\cos x=0$. So $\nabla\times\V F=\V0$.}
+\step{Integrate $F_1$ for $x$: $\phi=y^2\sin x+xz^3+g(y,z)$.}
+\step{$\phi_y=2y\sin x+g_y$ must be $2y\sin x-4$: $g=-4y+h(z)$. $\phi_z=3xz^2+h'$ must be $3xz^2+2$: $h=2z$.}
+\step{$\phi=y^2\sin x+xz^3-4y+2z$. At the end point: $1+4\pi+4+4=9+4\pi$. At the start: $0+0-4-2=-6$.}
+\answer{$\phi=y^2\sin x+xz^3-4y+2z+c$; work $=15+4\pi\approx27.6$.}
+\end{pyq}
+
+\begin{pyq}{Stokes when the curve is tilted}{MANIT Bhopal, MC1101 end-term, Dec 2026, Q4}{5 marks}
+\question{Use Stokes' theorem to evaluate $\oint_C(-y^3\,dx+x^3\,dy-z^3\,dz)$, where $C$ is the intersection of $x^2+y^2=1$ and $x+y+z=1$, anticlockwise when projected on the $xy$-plane.}
+\step{$\nabla\times\V F=(0,\ 0,\ 3x^2+3y^2)$.}
+\step{$S$ is the part of the plane inside the cylinder. With the shadow on the $xy$-plane, $\hat{\V n}\,dS=(1,1,1)\,dx\,dy$.}
+\step{So the integral is $\iint_{x^2+y^2\le1}3(x^2+y^2)\,dx\,dy=\int_0^{2\pi}\int_0^13r^2\,r\,dr\,d\theta$.}
+\answer{$2\pi\cdot\dfrac34=\dfrac{3\pi}2$.}
+\end{pyq}

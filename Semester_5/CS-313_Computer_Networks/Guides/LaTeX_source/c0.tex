@@ -1,0 +1,99 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 5 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 43 question papers of five NITs}
+
+\subsubsection*{Start here}
+How does a message travel from your phone to a computer on the other side of the world? The work is split into \textbf{layers}. Each layer solves one problem: sending bits, finding errors, sharing a cable, finding a route, making the delivery reliable, and speaking the language of an application. This course goes through the layers from bottom to top.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Binary and hexadecimal numbers, powers of 2, logarithms, simple probability, shortest paths in a graph. Some C or C++ for the lab.\\
+Leads to & Cryptography and Network Security, Distributed Systems, Internet of Things, Cloud Computing.\\
+Used in & Robotics: robots talk over Wi-Fi, TCP and UDP (ROS 2 normally runs on UDP). Security: almost every attack uses a protocol. AI: training on many computers. Jobs: backend, cloud, network engineer. GATE CSE: Computer Networks is a fixed part of the syllabus.\\
+Course books & Tanenbaum (the syllabus follows it closely); Kurose and Ross (the easiest to read); Forouzan (many exam numbers come from it).\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 to see what is really asked.
+\item Study one unit of Part 2 at a time. Do the small example with a pencil first.
+\item Do the solved questions with the answer covered. Sliding windows and subnetting need practice, not reading.
+\item In the last two weeks use Part 3: practice list, formula sheet, summary.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. The C++ programs were compiled and run; the black boxes show their real output. Numerical answers were checked by program. The marks are the ones printed in the papers. We do not split them into steps, because no official marking scheme is known.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+\textbf{NIT Hamirpur, B.Tech.\ CSE:} CS-324 (May 2022, two in May 2023), CS-380 (May 2023) & 4 & 4 & 0\\
+\textbf{NIT Hamirpur, other courses:} see the list below & 9 & 8 & 1\\
+NIT Kurukshetra (2019 to 2025) & 7 & 5 & 2\\
+NIT Trichy (2021 to 2024) & 12 & 6 & 6\\
+NIT Patna (2021 to 2026) & 9 & 1 & 8\\
+NIT Delhi (2023) & 2 & 2 & 0\\\midrule
+\textbf{Total} & \textbf{43} & \textbf{26} & \textbf{17}\\\bottomrule
+\end{tabularx}
+
+\textbf{The nine other Hamirpur papers} are counted in their own column:
+\begin{itemize}
+\item CSE-380, May 2022: Computer Networks as an \emph{open elective}.
+\item CS-475, Dec 2014 (supplementary) and CSE-425A, May 2022: \emph{Advanced} Computer Networks for B.Tech.\ CSE.
+\item CS-600, Dec 2019, two papers: Topics in Computer Networks, one for M.Tech.\ and one for the 7th semester of the Dual Degree. They are variants of each other.
+\item ECD-423, May 2018 and May 2022, and EC-421, May 2023: Electronics and Communication.
+\item MA-751, May 2022: M.Sc.\ Mathematics and Scientific Computing.
+\end{itemize}
+All papers could be read. Two Patna files contain copies of papers that are also in other files; the copies are not counted twice.
+
+\watch{There are only \textbf{four} Hamirpur papers of the CSE core course, all of them end-sem papers from 2022 and 2023, when the course was in Semester 6. We have no mid-sem paper. A count of ``2 of 4'' is a hint, not a law. The nine other papers help to see what Hamirpur teachers like.}
+
+\clearpage
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. ``Hamirpur'' means the four CSE papers, ``Hamirpur*'' the nine others. The count comes from a keyword search, corrected by hand for Hamirpur. It can be off by one or two for the scans.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & subnetting and address blocks (26 of 43 papers), OSI and TCP/IP layers, sliding windows, HTTP/FTP/e-mail, distance vector routing\\
+Asked more at NIT Hamirpur than elsewhere & classful and classless addressing in words, IPv4 against IPv6, HDLC and PPP, link utilisation with sliding windows, fragmentation, Ethernet and bridges, ARP and DHCP\\
+Asked elsewhere, not in the four CSE papers & \textbf{CRC (0 of 4, but 3 of the 9 other Hamirpur papers and 9 of the 30 elsewhere)}, CSMA, congestion control, TCP congestion window, circuit against packet switching, Hamming code\\
+In your syllabus, but rarely asked & Fourier analysis, ISDN, ATM, X.25, Novell NetWare, token bus and token ring, DQDB, WDMA, satellite networks, session layer, FTAM, virtual terminals. We found DQDB once (Dec 2014) and none of the others as a full question.\\\bottomrule
+\end{tabularx}
+
+\tip{CRC, Hamming code, CSMA/CD and congestion control are missing from the four CSE papers, but all four are in the syllabus and in other Hamirpur papers. They are easy marks in a mid-sem. Learn them.}
+
+\clearpage
+\subsection{Questions that come back}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.3cm}>{\raggedright\arraybackslash}p{7.2cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+A network with hosts drawn on two routers: divide the address with VLSM & CS-324 May 2022; CS-600 Dec 2019 (both papers, other numbers) & \ref{q:vlsm}, \ref{q:vlsm2}\\
+ARP request and reply in Ethernet frames (same addresses, word for word) & CS-600 Dec 2019, both papers & \ref{q:arp}\\
+Fields of the TCP, UDP and IP headers, 10 marks & CS-324 May 2022 Q4 and May 2023 Q4 (same words) & \ref{q:frag15}, \ref{q:quic}\\
+Fragment a packet: length, offset, MF & CS-324 May 2022; CS-600 Dec 2019 (both) & \ref{q:frag15}, \ref{q:frag6}\\
+How many bits for the sequence number? & CS-380 May 2023, three times in one paper & \ref{q:seq1}\\
+Explain the OSI model & CS-324 2022, CS-380 2023, ECD-423 2022, MA-751 2022 & \ref{q:osi}\\
+Distance vector and count to infinity & CS-324 May 2022, CSE-380 May 2022 & \ref{q:dv}, \ref{q:dvj}\\
+IPv4 against IPv6 & CS-600 (both), CSE-425A, EC-421, CS-475 & Unit 5\\
+Remote procedure call & CS-324 May 2023, MA-751 May 2022 & \ref{q:rpc}\\
+\end{longtable}}
+Questions also travel between institutes. ``An ISP is granted a block starting with 120.60.4.0/20 \dots 100 organizations \dots 8 addresses'' is at NIT Trichy (Dec 2022) and at NIT Patna (May 2024). The block 245.248.128.0/20 is at NIT Trichy (Nov 2023) and at NIT Kurukshetra (May 2024). NIT Kurukshetra used almost the same paper twice in 2019.
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item \textbf{All questions are compulsory}, and most have two parts of 5 marks: one part ``explain'', one part ``calculate''.
+\item \textbf{Two kinds of paper.} CS-324 in 2022 and Paper A in 2023 mix theory with practical questions about IP. Paper B of 2023 and CS-380 are almost only calculations, many of them close to old GATE questions.
+\item \textbf{Paper A of 2023 also asks about the present:} net neutrality, QUIC, video streaming. Read one good article about each before the exam.
+\item NIT Trichy likes TCP graphs, S-DES and strange MAC protocols. NIT Patna likes scenarios (``users report slow pages\dots'').
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+There are only four CSE papers, so the rank uses all thirteen Hamirpur papers. \Must: in at least 3 of the 4 CSE papers, or in 2 of them and at least 3 of the others. \High: at least 3 Hamirpur papers, or at least 12 papers in total. \Medium: the rest that was seen.
+
+{\small\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8cm}rrr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{CSE (of 4)} & \textbf{Other (of 9)} & \textbf{All (of 43)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}}

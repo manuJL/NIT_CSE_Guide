@@ -1,0 +1,46 @@
+% ================= UNIT 3 (part 3): machines, generation =================
+\section{The DC machine}\label{sec:dc}
+\begin{ideabox}Turn a coil in a magnet and it gives voltage: a generator. Feed the same coil with current and it turns: a motor. It is one machine used in two directions.\end{ideabox}
+\begin{lifebox}A table fan makes wind from electricity. A windmill makes electricity from wind. The blades and the shaft are alike; only the direction of energy differs.\end{lifebox}
+\input{fm/dcm}
+\input{fm/dcgen}
+\textbf{Numbers first.} 4 poles, 500 conductors, 20 mWb per pole, 1000 rpm.
+\begin{center}\begin{tabular}{@{}lccl@{}}\toprule Winding & Parallel paths $A$ & $E_g=P\Phi ZN/60A$ & Suits\\\midrule Lap & $A=P=4$ & 166.7 V & high current, low voltage\\ Wave & $A=2$ & 333.3 V & high voltage, low current\\\bottomrule\end{tabular}\end{center}
+\symtab{$P$ & number of poles & --\\ $\Phi$ & flux per pole & Wb\\ $Z$ & total number of armature conductors & --\\ $N$ & speed & rpm\\ $A$ & number of parallel paths & --}
+\input{fm/dctypes}
+\keyf{\text{Generator: }E_g=V+I_aR_a+V_{brush}\qquad\text{Motor: }E_b=V-I_aR_a-V_{brush},\quad T=0.159\,\Phi ZI_a\frac PA}
+\begin{exbox}{Example: short-shunt compound generator}{End Mar 2021 Q5B}
+150 A at 250 V. Shunt field 130\ohm, series field 0.1\ohm, armature 0.1\ohm, 1 V drop per brush.
+\step{Short shunt: the series field carries the \emph{load} current. The shunt field sees $V+I_LR_{se}=250+15=265$ V.}
+\step{$I_{sh}=265/130=2.04$ A.}
+\step{$I_a=150+2.04=152.04$ A.}
+\step{$E_g=265+152.04\times0.1+2=282.2$ V.}
+\ans{$E_g=282.2$ V.}
+\end{exbox}
+\input{fm/backemf}
+\mistakes{Writing $E_g=V-I_aR_a$ for a generator & a generator must make more than it delivers: use plus. A motor uses minus\\ Using $A=2$ for a lap winding & lap: $A=P$. Wave: $A=2$\\ Forgetting that there are two brushes & 1 V per brush means 2 V in total}
+\asks{Construction, types or working: Jun 2023, 2024, Dec 2024, 2025, Dec 2025, May 2026 (6 of the 11 end-semester papers). Generator numericals: undated, Mar 2021, Jul 2021, Feb 2023 (4 papers). Your information for the coming end-semester says machines are less likely, so do them after the transformer.}
+
+\section{AC machines: induction and synchronous}\label{sec:acm}
+\begin{ideabox}Three-phase current in three fixed coils makes a magnetic field that rotates by itself. Put any metal cage inside and it is dragged round: the induction motor.\end{ideabox}
+\begin{lifebox}Stir a cup of tea with a spoon. The tea follows the spoon but never quite catches up. The difference in speed is the slip.\end{lifebox}
+\textbf{Numbers first} (50 Hz, 4 poles, $N_s=1500$ rpm):
+\begin{center}\begin{tabular}{@{}lccc@{}}\toprule Condition & Rotor speed & Slip & Rotor frequency $sf$\\\midrule Standstill & 0 & 100\% & 50 Hz\\ Full load & 1440 rpm & 4\% & 2 Hz\\ No load & 1490 rpm & 0.67\% & 0.33 Hz\\\bottomrule\end{tabular}\end{center}
+\input{fm/im}
+\textbf{Importance of slip} (End undated Q5b, 2 marks): slip is what produces the rotor EMF, current and torque; the torque rises with slip in the working range; the slip fixes the rotor frequency $sf$ and the rotor copper loss ($s\,\times$ air-gap power). So a small slip means a good efficiency.
+\input{fm/sync}
+\input{fm/magmach}
+\subsection{Single-phase induction motor}
+One phase gives a field that only pulsates; it does not rotate. So the motor has no starting torque. A second (starting) winding with a capacitor supplies a current about $90^\circ$ ahead and makes a rotating field. Ceiling fans use this ``capacitor motor''.
+\asks{End Mar 2021 Q5A, End Jul 2021 Q5b, End (undated) Q5b, End Feb 2023 Q5b, Mid Feb 2022 (set A) Q5.}
+
+\section{Power generation, transmission and distribution}\label{sec:grid}
+\begin{ideabox}Send power at high voltage and small current. The wires then waste little heat.\end{ideabox}
+\begin{fig}{From the power station to the home}\resizebox{\linewidth}{!}{\figGrid}\end{fig}
+\textbf{Numbers first.} Send 10 MW through a line of 5\ohm\ (single-phase picture, unity power factor):
+\begin{center}\begin{tabular}{@{}cccc@{}}\toprule Voltage & Current & Loss $I^2R$ & Loss as a share\\\midrule 11 kV & 909 A & 4.13 MW & 41\%\\ 132 kV & 75.8 A & 28.7 kW & 0.29\%\\\bottomrule\end{tabular}\end{center}
+Twelve times the voltage means one-twelfth of the current and $1/144$ of the loss.
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXXX@{}}\toprule Station & Energy source & Good points & Bad points\\\midrule Thermal & coal heats water; steam turns a turbine & cheap to build, near cities & pollution, ash; efficiency 30--40\%\\ Hydro & falling water turns a turbine & no fuel, clean, quick start; common in Himachal & costly dam; depends on rain\\ Nuclear & fission of uranium makes steam & little fuel, large output & radioactive waste, high cost\\ Solar & photovoltaic cells & clean, no moving parts & only by day; needs area\\ Wind & wind turns blades & clean & output changes with the wind\\\bottomrule\end{tabularx}\end{center}
+\textbf{Distribution.} \emph{Radial}: one feeder from the substation; simple and cheap, but a fault cuts off everyone beyond it. \emph{Ring main}: the feeder makes a closed loop, so each consumer can be fed from two sides; reliable but costly.\par
+\textbf{Industrial distribution:} 11 kV incoming line $\to$ plant transformer (11 kV/415 V) $\to$ main panel $\to$ sub-panels and motor control centres $\to$ machines, with circuit breakers, relays, earthing and capacitor banks for the power factor.
+\asks{Not asked as a separate question in our papers; it is in the official syllabus.}

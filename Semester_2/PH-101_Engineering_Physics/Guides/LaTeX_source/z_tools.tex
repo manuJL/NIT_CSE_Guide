@@ -1,0 +1,35 @@
+% Ten-minute maths toolbox shared by the guides
+\section{Ten-minute maths toolbox}
+Read this once if calculus feels hard. Every derivation in this guide uses only these moves. The Concepts Book teaches each of them slowly.
+
+\begin{zero}{derivative and integral}
+\textbf{Derivative $=$ how fast something changes.} If you walk 6 m in 2 s, your position changes at 3 m/s. The derivative $\frac{dx}{dt}$ is this rate over a very small time. \textbf{Integral $=$ adding up many small pieces.} Slices of 3 m, 2 m and 1 m make 6 m; $\int$ is the same sum with very thin slices.
+
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Function & Derivative & Example\\\midrule
+$x^n$ & $nx^{n-1}$ & $x^3\to3x^2$; at $x=2$ the rate is 12\\
+$\sin kx$ & $k\cos kx$ & $\sin5x\to5\cos5x$\\
+$\cos kx$ & $-k\sin kx$ & note the minus sign\\
+$e^{kx}$ & $k\,e^{kx}$ & $e^{-2x}\to-2e^{-2x}$\\
+$e^{ikx}$ & $ik\,e^{ikx}$ & twice gives $-k^2e^{ikx}$, because $i^2=-1$\\\bottomrule\end{tabular}\end{center}
+To integrate $x^n$, go backwards: $\int x^n\,dx=\frac{x^{n+1}}{n+1}$. So $\int_0^2x^2dx=\frac{2^3}3=2.67$.
+\end{zero}
+
+\begin{zero}{the curly $\partial$ and the symbol $\nabla$}
+$\pd{f}{x}$ means: change only $x$, and treat all the other letters as plain numbers. For $f=x^2y$, $\pd fx=2xy$ and $\pd fy=x^2$. The symbol $\nabla$ (``del'') collects the three derivatives $\left(\pd{}x,\pd{}y,\pd{}z\right)$.
+\begin{center}\small\begin{tabular}{@{}p{0.2\linewidth}p{0.34\linewidth}p{0.36\linewidth}@{}}\toprule
+Written & Say it as & Picture\\\midrule
+$\nabla f$ (gradient) & which way $f$ rises fastest & the steepest way up a hill\\
+$\nabla\cdot\vec A$ (divergence) & how much $\vec A$ flows \emph{out of} a point & a tap: water spreading out\\
+$\nabla\times\vec A$ (curl) & how much $\vec A$ \emph{swirls round} a point & a whirlpool turning a paddle wheel\\
+$\nabla^2f$ & the second derivative in all three directions & how sharply $f$ is curved\\\bottomrule\end{tabular}\end{center}
+\end{zero}
+
+\begin{zero}{four facts used again and again}
+\begin{enumerate}
+\item \textbf{Divergence theorem:} outflow through a closed surface $=$ sum of all the sources inside: $\oint\vec A\cdot d\vec a=\int(\nabla\cdot\vec A)\,dV$.
+\item \textbf{Stokes' theorem:} total circulation round a loop $=$ sum of all the little swirls on the surface inside it: $\oint\vec A\cdot d\vec l=\int(\nabla\times\vec A)\cdot d\vec a$.
+\item \textbf{The divergence of a curl is always zero:} $\nabla\cdot(\nabla\times\vec A)=0$.
+\item \textbf{Curl of a curl:} $\nabla\times(\nabla\times\vec A)=\nabla(\nabla\cdot\vec A)-\nabla^2\vec A$.
+\end{enumerate}
+\end{zero}

@@ -1,0 +1,246 @@
+\section{Unit 2: Search strategies}
+\subsection{A problem as a state space}
+\idea{Write a problem as states and moves. Then ``solving'' means ``finding a path from the start to a goal''.}
+A \textbf{problem} has five parts: the start state, the operators (moves), the state space (all states that can be reached), the goal test, and the path cost.
+\begin{wex}{two jugs of 4 and 3 litres, get 2 litres into the big one}
+State: $(x,y)$ = litres in the big and the small jug. Start (0,0). Goal (2,$y$).\par
+Rules: fill a jug; empty a jug; pour one into the other until the first is empty or the second is full.\par
+Solution: (0,0) $\to$ (0,3) $\to$ (3,0) $\to$ (3,3) $\to$ (4,2) $\to$ (0,2) $\to$ (2,0). Six moves.
+\end{wex}
+This list of rules is a \textbf{production system}: a set of rules (\emph{if} condition \emph{then} action), a database with the present state, a control strategy that chooses the rule, and a rule applier. \textbf{A good control strategy} (1) causes motion and (2) is systematic, so that it does not repeat states for ever.
+
+\subsection{Search without knowledge (uninformed)}
+$b$ = branching factor, $d$ = depth of the nearest goal, $m$ = greatest depth, $l$ = limit.
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}Xlll@{}}\toprule
+\textbf{Method} & \textbf{Takes next} & \textbf{Complete?} & \textbf{Time} & \textbf{Space}\\\midrule
+Breadth first (BFS) & the oldest node: a queue & yes & $O(b^d)$ & $O(b^d)$\\
+Depth first (DFS) & the newest node: a stack & no (endless branch) & $O(b^m)$ & $O(bm)$\\
+Depth limited & DFS down to level $l$ & only if $l\ge d$ & $O(b^l)$ & $O(bl)$\\
+Iterative deepening & limits 0, 1, 2, \dots & yes & $O(b^d)$ & $O(bd)$\\
+Uniform cost & the smallest path cost $g$ & yes (costs $>0$) & \multicolumn{2}{l}{depends on the costs}\\
+Bidirectional & from both sides & yes & $O(b^{d/2})$ & $O(b^{d/2})$\\\bottomrule\end{tabularx}\end{center}}
+BFS and iterative deepening find the path with the \emph{fewest steps}. Uniform cost finds the \emph{cheapest} path.
+\begin{wex}{why iterative deepening is not wasteful}
+$b=10$, $d=5$. BFS makes $10+100+1000+10\,000+100\,000=111\,110$ nodes.\par
+Iterative deepening makes $5\cdot10+4\cdot100+3\cdot1000+2\cdot10\,000+100\,000=123\,450$ nodes.\par
+Only 11\% more, but it keeps only about 50 nodes in memory.
+\end{wex}
+\textbf{Forward or backward?} Search from the side with fewer states and with the smaller branching factor, and in the direction in which the user thinks (see \ref{q:fb}).
+
+\subsection{Heuristics: greedy search and A*}
+\idea{A heuristic $h(n)$ is an estimate of the cost from node $n$ to the goal. It is a rule of thumb: often good, never guaranteed.}
+\life{In a foreign town you want to reach the tower that you can see. You always take the street that points towards it. Usually this is good, sometimes it is a dead end.}
+\keyf{f(n)=g(n)+h(n)}
+$g(n)$ = cost from the start to $n$ (known), $h(n)$ = estimated cost to the goal, $f(n)$ = estimated cost of the whole path through $n$.
+\cmp{Method}{Uses}{Result}{
+Greedy best first & $f=h$ & quick, but can give a bad path\\
+Uniform cost & $f=g$ & best path, but looks in all directions\\
+A* & $f=g+h$ & best path if $h$ is admissible\\}
+\textbf{Admissible:} $h(n)\le h^*(n)$, where $h^*$ is the true cost. It never overestimates. \textbf{Consistent:} $h(n)\le c(n,n')+h(n')$ for each step; then no node must be opened twice.\par
+\textbf{8-puzzle:} $h_1$ = number of tiles in the wrong place; $h_2$ = sum of the Manhattan distances. Both are admissible, and $h_2\ge h_1$, so $h_2$ is the better one (it \emph{dominates}).
+\codefile[astar.py: A* on a part of the map of Romania]{prog/astar.py}
+\outfile{prog/astar.out}
+
+\subsection{Problem reduction and AO*}
+Some problems break into parts that must \emph{all} be solved (AND, drawn with an arc), or offer alternatives (OR). This is an \textbf{AND--OR graph}. AO* looks for the cheapest \emph{solution tree}, not for a path. After opening a node it corrects the costs of all ancestors.
+\cmp{Point}{A*}{AO*}{
+Graph & OR graph & AND--OR graph\\
+Solution & a path & a tree of solved parts\\
+Lists & open and closed & one graph; costs are sent upwards again\\
+After the first solution & stops; it is the best (admissible $h$) & stops when the root is marked solved; does not look at all solutions\\}
+\textbf{Agenda search:} a list (agenda) of tasks. Each task has reasons (justifications) and a rating. Always do the task with the best rating. If a new reason for a known task appears, its rating goes up (see \ref{q:agenda}).
+
+\subsection{Hill climbing and other local search}
+\idea{Keep only \emph{one} state. Look at its neighbours. Go to a better one. Stop if none is better.}
+\F{hills}
+\cmp{Problem}{What it is}{Help}{
+Local maximum & every neighbour is worse, but a higher top exists elsewhere & random restart, go back some steps\\
+Plateau & all neighbours are equal & a big jump\\
+Ridge & the way up is not one of the single moves & apply two or more moves before testing\\}
+\textbf{Simple} hill climbing takes the first better neighbour; \textbf{steepest ascent} takes the best neighbour.\par
+\textbf{Simulated annealing:} sometimes go to a \emph{worse} state too, with probability $e^{-\Delta E/T}$, where $\Delta E$ = how much worse, $T$ = temperature. $T$ is high at first (many jumps) and falls slowly (at the end only improvements).
+
+\subsection{Genetic algorithms}
+\idea{Keep many solutions. Let the good ones have children. Mix (\textbf{crossover}) and change a little (\textbf{mutation}).}
+\begin{algo}{genetic algorithm}
+make a random population of strings (chromosomes)
+repeat until good enough or enough generations
+    calculate the fitness of each string
+    select parents: better fitness, better chance      (roulette wheel)
+    crossover: cut two parents and exchange the tails
+    mutation: flip a bit with a small probability
+\end{algo}
+\cmp{Kind}{What is changed}{Example}{
+Genetic algorithm & strings of fixed length & 01101 stands for $x=13$\\
+Genetic programming & programs, as trees & the tree of \cc{x*x + 1}\\
+Gene expression programming & strings of fixed length that are turned into trees & combines both advantages\\}
+
+\subsection{Games: minimax and alpha--beta}
+\idea{In a game for two, my best move depends on the \emph{best answer} of the other player. MAX wants a big value, MIN wants a small one.}
+Give the leaves a value. Go up: at a MAX node take the greatest child, at a MIN node the smallest. Time $O(b^m)$, space $O(bm)$.\par
+\textbf{Alpha--beta:} $\alpha$ = the best value that MAX already has for sure; $\beta$ = the best value that MIN already has. \textbf{Cut as soon as $\alpha\ge\beta$.}
+\life{You compare shops. Shop 1 sells the phone for 10\,000. In shop 2 the first price you see is 12\,000 and you know that it only gets more expensive. You leave without looking further.}
+\begin{itemize}
+\item The value of the root is \emph{always} the same as with minimax. Only the work changes.
+\item Best order of moves: time $O(b^{m/2})$, so twice the depth in the same time. Worst order: nothing is cut.
+\item In real games the tree is too deep: stop at a depth and use an \emph{evaluation function}. \emph{Horizon effect:} something bad happens just after the last level.
+\item With dice there are chance nodes: take the average with the probabilities (\emph{expectiminimax}).
+\end{itemize}
+\codefile[alphabeta.py: the three game trees of the Hamirpur papers of 2019 and 2023]{prog/alphabeta.py}
+\outfile{prog/alphabeta.out}
+
+\subsection{Constraint satisfaction}
+\idea{A CSP has variables, a domain for each variable, and constraints. A solution gives each variable a value and breaks no constraint.}
+\begin{wex}[asked at NIT Patna]{colour the map of Australia with three colours}
+\F{aus}
+Give SA = red. NT and WA touch SA and each other: NT = green, WA = blue. Q touches NT and SA: blue. NSW touches Q and SA: green. V touches NSW and SA: blue. T (Tasmania) is free: any colour.
+\end{wex}
+\textbf{Backtracking:} give one variable a value; if a constraint breaks, go back. Better with:
+\begin{itemize}
+\item \textbf{MRV:} next the variable with the fewest values left. \textbf{Degree:} if equal, the one with the most constraints.
+\item \textbf{Least constraining value:} first the value that leaves the most freedom to the others.
+\item \textbf{Forward checking:} remove impossible values of the neighbours at once. \textbf{Arc consistency (AC-3):} do this along all arcs until nothing changes.
+\end{itemize}
+\textbf{Local search (min-conflicts):} begin with a full but wrong assignment; take a variable in conflict; give it the value with the fewest conflicts; repeat. It solves very large $n$-queens problems quickly.
+\traps{Pruning at equality forgotten & Cut also when $\alpha=\beta$.\\
+A* stopped when the goal is \emph{seen} & Stop when the goal is \emph{taken} from the open list.\\
+Greedy called optimal & It ignores the cost already paid.\\
+DFS called complete & It can run down an endless branch.\\}
+
+\solved{2}
+\begin{pyq}{State space 2k, 2k+1}{NIT Hamirpur, CSE-413(d) end-sem, Dec 2019, Q3}{6 marks}
+\question{The start is 1, and state k has the successors 2k and 2k+1. (a) Draw states 1 to 15. (b) Goal 11: give the order of visits for BFS, depth-limited search with limit 3, and iterative deepening. (c) How well would bidirectional search work? Branching factor in each direction?}
+\begin{center}\F{bin15}\end{center}
+\step{\textbf{BFS:} 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11.}
+\step{\textbf{Limit 3:} 1, 2, 4, 8, 9, 5, 10, 11.}
+\step{\textbf{Iterative deepening:} limit 0: 1. \ Limit 1: 1, 2, 3. \ Limit 2: 1, 2, 4, 5, 3, 6, 7. \ Limit 3: 1, 2, 4, 8, 9, 5, 10, 11.}
+\step{\textbf{Bidirectional:} very good. Forward the branching factor is 2. Backward it is 1, because each state $n$ has only one parent $\lfloor n/2\rfloor$: 11 $\to$ 5 $\to$ 2 $\to$ 1.}
+\answer{Backward search alone solves it without any choice, so searching from the goal is best.}
+\end{pyq}
+\begin{pyq}{BFS or DFS?}{NIT Hamirpur, CS-472(b) supplementary, Dec 2014, Q2(a)}{part of Q2}
+\question{Which parameters evaluate a search technique? Compare BFS and DFS. Which is preferable for: (i) chess, (ii) medical diagnosis, (iii) the best sequence of manufacturing steps, (iv) testing whether two expressions of propositional calculus are equivalent?}
+\step{\textbf{Parameters:} completeness, optimality, time, space.}
+\step{(i) \textbf{DFS} (depth limited): the tree is too wide to store a whole level.}
+\step{(ii) \textbf{DFS}: follow one hypothesis with its questions to the end; a doctor does the same.}
+\step{(iii) \textbf{BFS}: we want the shortest sequence, and BFS finds it first.}
+\step{(iv) \textbf{BFS}: a chain of rewriting steps can be endless in one branch; BFS still finds the shortest proof. (Another method: compare truth tables.)}
+\answer{DFS, DFS, BFS, BFS. The reason counts more than the word.}
+\end{pyq}
+\begin{pyq}{A* is complete and optimal}{NIT Hamirpur, CS-472(b) supplementary, Dec 2014, Q2(b)}{part of Q2}
+\question{Describe the A* search algorithm. Prove that A* is complete and optimal.}
+\step{\textbf{Algorithm:} OPEN = \{start\}. Repeat: take the node with the smallest $f=g+h$ from OPEN. If it is a goal, stop. Else put it on CLOSED and put its children on OPEN; if a child is already known with a greater $g$, correct $g$ and the parent.}
+\step{\textbf{Complete:} each step costs at least $\varepsilon>0$ and each node has finitely many children. So only finitely many nodes have $f\le C^*$ (the best cost). A* takes nodes in order of $f$, so it must reach the goal after finitely many steps.}
+\step{\textbf{Optimal} (with admissible $h$): suppose A* takes a bad goal $G_2$ with $g(G_2)>C^*$. Then $f(G_2)=g(G_2)+0>C^*$.}
+\step{At this moment some node $n$ of the best path is on OPEN, already with its correct $g$. $f(n)=g(n)+h(n)\le g(n)+h^*(n)=C^*$.}
+\step{So $f(n)\le C^*<f(G_2)$, and A* would have taken $n$ first. Contradiction.}
+\answer{Complete for finite branching and positive step costs; optimal if $h$ never overestimates.}
+\end{pyq}
+\begin{pyq}{A* from Lugoj to Bucharest}{NIT Patna, end-sem 2025, Q2; also NIT Silchar, end-sem 2023, Q1(a)}{10 marks; 6 marks}
+\question{Trace A* from Lugoj to Bucharest with the straight-line distance. Show the order of nodes with f, g and h.}
+\step{Expand Lugoj: Mehadia $70+241=311$, Timisoara $111+329=440$.}
+\step{Mehadia (311) $\to$ Drobeta $145+242=387$. \ Drobeta $\to$ Craiova $265+160=425$.}
+\step{Craiova (425) $\to$ Pitesti $403+100=503$, Rimnicu $411+193=604$.}
+\step{Timisoara (440) is now the smallest! $\to$ Arad $229+366=595$.}
+\step{Pitesti (503) $\to$ Bucharest $504+0=504$. \ Take Bucharest (504): goal.}
+\answer{Lugoj -- Mehadia -- Drobeta -- Craiova -- Pitesti -- Bucharest, cost 504. Do not forget the visit to Timisoara. (The papers give slightly different $h$ for Pitesti, 98 or 100, and Fagaras, 176 or 178. The path is the same.)}
+\end{pyq}
+\begin{pyq}{AO* by hand}{NIT Patna, end-sem 2024, Q2}{10 marks}
+\question{Solve with AO*. Each edge costs 1. A has an AND arc to B and C, or the single child D. h: B 4, C 2, D 3. B has the children E (6) or F (8); C has G (2) and H (0) with an AND arc; D has the children I (0) or J (0).}
+\F{ao}
+\step{First costs of A: by B and C: $(4+1)+(2+1)=8$. By D: $3+1=4$. Mark D.}
+\step{Open D: the cheapest child is I with $0+1=1$. So D becomes 1.}
+\step{Send the change upwards: A by D is now $1+1=2$, still better than 8. I is a solved leaf, so D and A are solved.}
+\answer{Solution A $\to$ D $\to$ I, cost 2. B and C were never opened. \emph{Problems of AO*:} it can stop with a solution that is not the best if $h$ overestimates; it repeats work when costs change; loops are difficult.}
+\end{pyq}
+\begin{pyq}{Hill climbing: problems and solutions}{NIT Hamirpur, CSE-413(d) end-sem, Dec 2019, Q5; also Silchar 2019 and 2024}{4 marks}\label{q:hill}
+\question{What is the hill climbing algorithm? State its problems and solutions in brief.}
+\step{State the loop in three lines, draw the hill picture, and give the table with local maximum, plateau and ridge.}
+\answer{Restarts, bigger jumps, several moves at once, or simulated annealing.}
+\end{pyq}
+\begin{pyq}{8-puzzle by hill climbing}{NIT Hamirpur, CSE-700 end-sem, May 2022, Q5(a) (no start state given); the numbers are from NIT Patna, mid-sem 2024, Q3}{part of 10 marks; 6 marks}\label{q:puz}
+\question{Propose a solution to the 8-puzzle with hill climbing. Devise your own heuristic function and justify it.}
+\step{\textbf{Heuristic:} $h$ = sum of the Manhattan distances of the tiles (steps left/right plus steps up/down to the right place). The empty place is not counted.}
+\step{\textbf{Why it is right:} one move changes one tile by one step, so at least $h$ moves are needed: it never overestimates. $h=0$ only in the goal.}
+\step{Start: tile 8 is 1 step away, tile 6 is 2, tile 5 is 2. $h=5$. Always take the move with the smallest $h$.}
+\F{puz}
+\answer{Five moves: 5 up, 6 right, 8 down, 5 left, 6 up. Here hill climbing works. With other start states it can stop at a local minimum; then use A*.}
+\end{pyq}
+\begin{pyq}{Characteristics of problems}{NIT Hamirpur, CS-411 end-sem, Dec 2022, Q4(a) (five); CSE-700, May 2022, Q5(b) (three)}{5 marks}\label{q:char}
+\question{Discuss 5 problem characteristics that influence the design of solutions to AI problems.}
+\step{\textbf{Can it be divided?} An integral of a sum: yes. Blocks world: no, the parts disturb each other.}
+\step{\textbf{Can steps be ignored or undone?} Theorem proving: ignorable. 8-puzzle: recoverable. Chess: irrecoverable, so plan ahead.}
+\step{\textbf{Is the universe predictable?} 8-puzzle: yes. Bridge (cards): no, so plan with probabilities.}
+\step{\textbf{Is any solution enough, or the best one?} ``Is Marcus dead?'': any path. Travelling salesman: the best path.}
+\step{\textbf{Is the answer a state or a path?} Meaning of a sentence: a state. Water jug: the path.}
+\step{Also possible: how much knowledge is needed; does the program need talks with a person?}
+\answer{One question, one yes-example and one no-example for each.}
+\end{pyq}
+\begin{pyq}{Forward or backward search}{NIT Hamirpur, CS-411 end-sem, Dec 2022, Q1(c); also Silchar 2019}{4 marks}\label{q:fb}
+\question{In many situations search is possible in both directions. Discuss the factors that help us to decide.}
+\step{\textbf{Number of start and goal states:} go from the smaller set to the bigger one. (Driving home: many starts, one goal. Going backward from home is easier.)}
+\step{\textbf{Branching factor:} go in the direction with fewer choices. (Theorem proving: from a few axioms thousands of theorems follow, so go backward from the theorem.)}
+\step{\textbf{Explaining to a user:} go in the direction in which the person thinks (medical program: backward from the disease).}
+\step{\textbf{What starts the work:} a new fact: forward. A question: backward.}
+\answer{Four factors; if both are equal, use bidirectional search.}
+\end{pyq}
+\begin{pyq}{Agenda search}{NIT Hamirpur, CS-411 end-sem, Dec 2022, Q5(a)}{4 marks}\label{q:agenda}
+\question{What is agenda search? How is it different from other heuristic techniques? For which problems is it useful, for which not? Why?}
+\step{\textbf{Loop:} take the most promising task from the agenda; do it; for each new task: if it is already on the agenda, add the new reason, else insert it; calculate the rating from all its reasons.}
+\step{\textbf{Difference:} in best first search, a second way to the same node is only a competitor; we keep the cheaper one. In agenda search \emph{several reasons add up} and make a task more important.}
+\step{\textbf{Useful:} when many weak hints point to one task: discovery programs such as AM, medical hypotheses. \textbf{Not useful:} when one reason is enough, or for path problems like the 8-puzzle; then the bookkeeping only costs time.}
+\answer{Best first search with justifications that support each other.}
+\end{pyq}
+\begin{pyq}{Alpha--beta on a small tree}{NIT Hamirpur, CSE-413(d) end-sem, Dec 2019, Q4}{6 marks}\label{q:g19}
+\question{Apply alpha--beta to the tree with the leaves 6, 5, 8, 10, 2, 1, 15, 18 (A is MAX, two children each). Show the cuts and the pruned parts.}
+\F{g19}
+\step{D = max(6, 5) = 6. So B $\le$ 6: $\beta=6$ at B.}
+\step{E: the first leaf is 8, so E $\ge$ 8. $\alpha=8\ge\beta=6$: \textbf{beta cut}, leaf 10 (K) is not seen. B = 6, and $\alpha=6$ at A.}
+\step{F = max(2, 1) = 2. So C $\le$ 2. $\beta=2\le\alpha=6$: \textbf{alpha cut}, the whole of G is not seen.}
+\answer{Value 6, move A $\to$ B. Pruned: K, and G with N and O. 5 of 8 leaves are visited.}
+\end{pyq}
+\begin{pyq}{The two game trees of 2023}{NIT Hamirpur, CS-411 end-sem, 21 Nov 2023, Q3; and 1 Dec 2023, Q1(c)}{10 marks; 5 marks}\label{q:g23}
+\question{(1) Solve with minimax and alpha--beta; explain time and space. (2) Which move should the first player choose? Which nodes are not examined?}
+\F{g23a}
+\step{(1) Left MIN: min(4, $\ge$6) = 4; leaf 2 is cut. $\alpha=4$. Middle MIN: the first child is 2, so $\le2$: the other four leaves are cut. Right MIN: min(5, $\ge$7) = 5; the last 5 is cut. Root: max(4, 2, 5) = \textbf{5}, the right move.}
+\step{Minimax: time $O(b^m)$, space $O(bm)$. Alpha--beta: the same in the worst case, $O(b^{m/2})$ with the best order.}
+\F{g23b}
+\step{(2) B: E = 3, F $\ge$ 8 (cut O), G $\ge$ 7 (cut Q), so B = 3. \ C: H = 1, so C $\le$ 1: I, T and U are cut. \ D: J = 8, K $\ge$ 10 (cut Y), so D = 8.}
+\answer{(1) value 5; six leaves are not visited. (2) Move to D, value 8. Not examined: O, Q, I, T, U, Y.}
+\end{pyq}
+\begin{pyq}{A better order of the nodes}{NIT Hamirpur, CS-472(b) supplementary, Dec 2014, Q6}{6 marks}\label{q:g14}
+\question{Leaves (three for each MAX node): 10 20 30 \textbar\ 15 40 10 \textbar\ 15 50 30 \textbar\textbar\ 25 35 5 \textbar\ 5 10 20 \textbar\ 35 40 50. (a) Use minimax and give the moves. (b) Re-order the nodes for maximal pruning.}
+\F{g14}
+\step{(a) s, t, u = 30, 40, 50, so y = 30. \ v, w, x = 35, 20, 50, so z = 20. Root: max(30, 20) = 30. MAX moves to y, MIN answers with s, MAX takes the leaf 30. In the given order, 5 of the 18 leaves are cut.}
+\step{(b) \textbf{Rule:} best move first. Under MAX: the greatest child first. Under MIN: the smallest child first. So: y before z; under y: s, t, u (30, 40, 50); under z: w, v, x (20, 35, 50); in each group of leaves the greatest first.}
+\F{g14r}
+\answer{Value 30. After the new order only 8 of 18 leaves are visited: 3 + 1 + 1 for y and 3 for z.}
+\end{pyq}
+\begin{pyq}{SCOOBY + DOOO = BUSTED}{NIT Hamirpur, CS-411 end-sem, Dec 2022, Q4(b)}{5 marks}
+\question{Solve the constraint satisfaction problem: SCOOBY + DOOO = BUSTED. Different letters are different digits.}
+\step{\textbf{Columns} from the right, with carries $c_1\dots c_5$:\par $Y+O=D+10c_1$ \quad $B+O+c_1=E+10c_2$ \quad $O+O+c_2=T+10c_3$\par $O+D+c_3=S+10c_4$ \quad $C+c_4=U+10c_5$ \quad $S+c_5=B$}
+\step{S and B are different, so $c_5=1$ and $B=S+1$. Then $C+c_4\ge10$, so $C=9$, $c_4=1$, $U=0$.}
+\step{$c_4=1$: $O+D+c_3=S+10$. Try S = 1, B = 2: then $O+D+c_3=11$.}
+\step{O = 4: $4+4+c_2=T$, so $c_3=0$ and D = 7. $Y+4=7$ gives Y = 3, $c_1=0$. $2+4+0=6$, so E = 6, $c_2=0$. T = 8. All digits are different.}
+\step{Check: $194423+7444=201867$.}
+\answer{S 1, C 9, O 4, B 2, Y 3, D 7, U 0, T 8, E 6. A program tested all assignments: this is the only solution. (A digital copy of the paper can read ``DOM''; the page shows DOOO.)}
+\end{pyq}
+\begin{pyq}{Decrypt the cryptogram}{NIT Hamirpur, CS-472(b) supplementary, Dec 2014, Q5}{6 marks}
+\question{Decrypt: HJYVW XR BQZ PYJJNJ, YWVNJOPXR BQOB MNX OJZ! Illustrate the search tree and the constraints.}
+\step{\textbf{Constraint:} one code letter = one plain letter, different letters stay different; each word must be an English word. (A dot stands for a letter that we do not know yet.)}
+\step{BQOB begins and ends with the same letter: THAT. So B = T, Q = H, O = A. Then BQZ = \texttt{TH.}: THE, so Z = E.}
+\step{OJZ = \texttt{A.E}: ARE (or ATE, ACE). T is used, so try J = R. MNX before ARE: YOU. M = Y, N = O, X = U.}
+\step{PYJJNJ = \texttt{..RROR}: MIRROR. P = M, Y = I. \ XR = \texttt{U.}: US, R = S.}
+\step{HJYVW = \texttt{.RI..}: with YWVNJOPXR = \texttt{I..ORAMUS} = IGNORAMUS we get W = G, V = N, so HJYVW = \texttt{.RING} = BRING.}
+\answer{BRING US THE MIRROR, IGNORAMUS THAT YOU ARE!}
+\end{pyq}
+\begin{pyq}{Maximise x$^2$ with a genetic algorithm}{NIT Hamirpur, CS-411 mid-term, Sep 2022, Q3}{20 marks}\label{q:ga}
+\question{Maximize f(x) = x$^2$ with x in the interval [0, 31] using a Genetic Algorithm. Total iteration number = 4.}
+\step{\textbf{Code:} five bits, because $2^5=32$. Population of four (own choice, say this): 01101, 11000, 01000, 10011.}
+\begin{center}\small\begin{tabular}{@{}lrrrr@{}}\toprule\textbf{String} & \textbf{x} & \textbf{f = x$^2$} & \textbf{f / sum} & \textbf{Expected copies 4f / sum}\\\midrule 01101 & 13 & 169 & 0.14 & 0.58, take 1\\11000 & 24 & 576 & 0.49 & 1.97, take 2\\01000 & 8 & 64 & 0.05 & 0.22, take 0\\10011 & 19 & 361 & 0.31 & 1.23, take 1\\\midrule Sum & & 1170 & & \\\bottomrule\end{tabular}\end{center}
+\step{\textbf{Crossover} after bit 4: 0110\textbar1 and 1100\textbar0 give 01100 (12) and 11001 (25). After bit 2: 11\textbar000 and 10\textbar011 give 11011 (27) and 10000 (16).}
+\step{\textbf{New fitness:} 144, 625, 729, 256. Sum 1754 (before: 1170), best 729 (before: 576).}
+\step{Three more rounds in the same way. In the exam choose the random numbers yourself and write them down. Our program does four rounds:}
+\codefile[ga.py]{prog/ga.py}
+\outfile{prog/ga.out}
+\answer{The true maximum is $31^2=961$ at 11111. After four rounds this run has 29 (841): all strings became equal too early (\emph{premature convergence}), and only a mutation of the bit with value 2 can help. Say this in the exam: a GA gives a good answer, not a guaranteed one.}
+\end{pyq}

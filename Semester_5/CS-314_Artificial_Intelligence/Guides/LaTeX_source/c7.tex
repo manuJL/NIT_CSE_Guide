@@ -1,0 +1,77 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real questions}
+Solve these without help. The file name gives the course code or institute, the exam and the year. Codes that start with CS (CS-411, CSE-413D, CSE-700) are NIT Hamirpur papers; NITS is Silchar, NITP is Patna, NITT is Trichy and NITD is Delhi.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{8.9cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & The whole paper, in 3 hours & \fp{CSE-413D_End_Dec_2019_no213}\\
+2 & The whole paper, in 3 hours & \fp{CS-411_End_Dec_2022}\\
+3 & AI for the exploitation of ground water: data, learning, reasoning, planning (Q1, Q2) & \fp{CS-411_End_Dec_2023_no61}\\
+4 & Water jugs 4 and 3 gallons: production rules, breadth first to level 2 (Q1c) & \fp{NITS_CS401_End_2019_Dec}\\
+5 & A* from Timisoara to Bucharest (Q1a) & \fp{NITS_CS401_Mid_2024_Sep}\\
+6 & Uniform cost search and A* on a graph (Q1); alpha--beta and a MIN player who does not play well (Q2) & \fp{NITP_AI_Mid_2025}\\
+7 & Automated taxi, AO*, containers with water, 8-puzzle with A* (Q1 to Q4) & \fp{NITP_Combined_Sem4_Mid_2026}\\
+8 & Game tree with backed-up values and the nodes that are not visited (Q6c) & \fp{NITS_CS401_End_2019_Nov}\\
+9 & YOUR + YOU = HEART: find Y+U+R+E (Q1b) & \fp{NITS_CS401_End_2022_Nov}\\
+10 & BASE + BALL = GAMES (Q2b) & \fp{NITS_CS401_End_2023_Nov}\\
+11 & 8 queens: fitness and selection of four chromosomes, crossover at 4 (Q1) & \fp{NITP_Combined_Sem4_End_2026}\\
+12 & Ten sentences into first-order logic (Q1) & \fp{NITP_AI_End_2022}\\
+13 & Hounds, cats, mice and light sleepers: resolution (Q3) & \fp{NITP_AI_Mid_2025}\\
+14 & The Himalayan club: a climber who is not a skier (Q4a) & \fp{NITS_CS401_End_2022_Nov}\\
+15 & Who has an exciting life? Resolution refutation (Q3b) & \fp{NITS_CS401_End_2023_Nov}\\
+16 & Umbrella and rain: does the conclusion follow? (Q4b) & \fp{NITD_Combined_Sem5_End_2023}\\
+17 & Forward and backward state space planning; STRIPS for blocks (Q3) & \fp{NITP_AI_End_2025}\\
+18 & Will the person play? Naive Bayes on five rows (Q4) & \fp{NITP_AI_End_2025}\\
+19 & Monkey and bananas as a search problem; agent types (Q1, Q2) & \fp{NITS_CS401_Mid_2022_Sep}\\
+\end{longtable}}
+\tip{Answers to check: No.~5: Timisoara--Arad--Sibiu--Rimnicu--Pitesti--Bucharest, 536. No.~8: value 8. No.~9: 9426 + 942 = 10368, sum 17. No.~10: 7483 + 7455 = 14938. No.~11: 24, 23, 20, 11 non-attacking pairs. No.~14: Ritika dislikes snow, so she is no skier. No.~16: no; from ``umbrella $\to$ rain'' and ``no umbrella'' nothing follows. No.~18: one factor of the class No is 0, so the answer is Yes.}
+
+\clearpage
+\section{Formula and algorithm sheet}
+{\small\begin{multicols}{2}
+\textbf{BFS:} queue, $O(b^d)$ time and space. \textbf{DFS:} stack, $O(b^m)$, space $O(bm)$. \textbf{Iterative deepening:} $O(b^d)$, space $O(bd)$.\par
+\textbf{A*:} $f=g+h$. Admissible: $h\le h^*$. Consistent: $h(n)\le c+h(n')$.\par
+\textbf{Greedy:} $f=h$. \textbf{Uniform cost:} $f=g$.\par
+\textbf{8-puzzle:} $h$ = sum of Manhattan distances.\par
+\textbf{AO*:} AND: add all children with edges. OR: take the smallest. Send changes up.\par
+\textbf{Alpha--beta:} cut if $\alpha\ge\beta$. Best order: $O(b^{m/2})$.\par
+\textbf{Annealing:} worse step with $e^{-\Delta E/T}$.\par
+\textbf{GA:} selection, crossover, mutation. Expected copies: $f_i/\bar f$.\par
+\textbf{PSO:} $v=Wv+c_1r_1(p-x)+c_2r_2(g-x)$, $x=x+v$.\par
+\textbf{CSP:} MRV, degree, least constraining value, forward checking, AC-3, min-conflicts.\par
+\textbf{Implication:} $p\to q\equiv\lnot p\lor q$.\par
+\textbf{All / some:} $\forall$ with $\to$; $\exists$ with $\land$.\par
+\textbf{Clause form:} remove $\to$; $\lnot$ inward; rename; quantifiers left; Skolem; drop $\forall$; AND of ORs; split; rename.\par
+\textbf{Resolution:} negate the goal, reach the empty clause.\par
+\textbf{Bayes:} $P(H|E)=P(E|H)P(H)/P(E)$.\par
+\textbf{Bayesian network:} $\prod P(x_i|\text{parents})$.\par
+\textbf{Certainty:} $CF_1+CF_2-CF_1CF_2$ (both positive).\par
+\textbf{STRIPS:} preconditions, delete list, add list.\par
+\textbf{Naive Bayes:} $\arg\max P(c)\prod P(x_i|c)$; Laplace $(n_i+1)/(n+k)$.\par
+\textbf{Entropy:} $-\sum p\log_2p$. \textbf{Gini:} $1-\sum p^2$. \textbf{Gain:} $H-\sum\frac{|S_v|}{|S|}H(S_v)$.\par
+\textbf{Bigram:} $count(ab)/count(a)$.\par
+\textbf{tf-idf:} $tf\cdot\log(N/df)$. \textbf{Cosine:} $d\cdot q/(|d||q|)$.\par
+\textbf{Precision:} right found / found. \textbf{Recall:} right found / all right.\par
+\end{multicols}}
+
+\section{One-page summary}
+\begin{enumerate}
+\item \textbf{AI:} act rationally. Weak AI exists, strong AI does not. Turing test = behaviour; Chinese room = no understanding.
+\item \textbf{NP-hard} problems are the reason for heuristics.
+\item \textbf{Search:} state, operators, goal, cost. Know the table: complete? time? space?
+\item \textbf{A*} is optimal if $h$ never overestimates. Proof: a node of the best path is always on OPEN.
+\item \textbf{Hill climbing} fails at local maximum, plateau, ridge. Restart, jump, anneal.
+\item \textbf{Minimax and alpha--beta:} the same value, less work. Best move first. \emph{The most frequent question at NIT Hamirpur with a drawing: 4 of 7 papers.}
+\item \textbf{Problem characteristics:} divide? undo? predict? any or best? state or path?
+\item \textbf{Logic:} translate, clauses, negate the goal, resolve. Look for the missing fact.
+\item \textbf{Rules:} forward from facts, backward from the goal. Conflicts: order, special first, recency, refraction.
+\item \textbf{Structures:} semantic network (inheritance), partitioned network (``every''), frame (slots), CD (fixed acts), script (usual events).
+\item \textbf{Uncertainty:} Bayes with priors; network = product of tables; collider opens when it is seen.
+\item \textbf{Planning:} STRIPS lists; goal stack is linear; Sussman needs nonlinear; partial order with causal links; hierarchical = rough plan first.
+\item \textbf{Learning:} rote, advice, examples, explanation based. Naive Bayes, decision tree.
+\item \textbf{Text:} n-gram, bag of words, tf-idf, cosine.
+\item \textbf{Agents:} PEAS; reflex, model, goal, utility, learning. Reactive, layered, cognitive (BDI).
+\item \textbf{Swarms:} ants (pheromone), PSO ($p$ and $g$).
+\item \textbf{Expert system:} rules + engine + explanation; the shell has no rules; getting knowledge is the bottleneck.
+\item \textbf{Semantic web:} RDF triples, ontology (OWL), SPARQL.
+\end{enumerate}

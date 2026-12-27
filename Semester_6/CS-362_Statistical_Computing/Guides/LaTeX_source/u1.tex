@@ -1,0 +1,90 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: The learning problem}
+We have examples $(x_i,y_i)$ and search a function $f$ with $f(x)\approx y$ also for \emph{new} $x$. The \textbf{loss} $L$ measures one error, the \textbf{risk} is the average loss:
+\keyf{R(f)=E[L(y,f(x))]\ \text{(true, unknown)},\qquad R_{emp}(f)=\frac1n\sum_{i=1}^{n}L(y_i,f(x_i))\ \text{(on our data)}}
+For $L=(y-f(x))^2$ the best function is the mean of $y$ for this $x$: $f(x)=E[y|x]$. For classes with loss 0 or 1 take the most probable class.
+
+\textbf{Well-posed} (Hadamard): a solution exists, is unique, and changes only little when the data change a little. Else \textbf{ill-posed}. Learning is ill-posed: many curves go through the same points. Remedy: more data, simpler functions, \emph{regularization}.
+
+\textbf{Function approximation and supervised learning:} approximation wants to reproduce a known function; supervised learning has only noisy examples and wants to be good on new ones. \textbf{Unsupervised} learning has no $y$: groups, main directions.
+\cfig{\begin{tikzpicture}[scale=.82]\draw[->] (0,0)--(8.4,0) node[right]{complexity};\draw[->] (0,0)--(0,4) node[above]{error};\draw[cbblue,very thick,domain=.7:8,samples=60] plot(\x,{2.5/\x});\draw[trapred,very thick,domain=.7:8,samples=60] plot(\x,{.045*\x*\x});\draw[black,very thick,domain=.75:7.7,samples=60] plot(\x,{2.5/\x+.045*\x*\x+.35});\draw[dashed] (3.03,0)--(3.03,1.6);\node[cbblue] at (7.4,.62){bias$^2$};\node[trapred] at (7.7,1.95){variance};\node at (6.3,3.4){total};\node[font=\small] at (1.4,-.35){underfitting};\node[font=\small] at (6.4,-.35){overfitting};\end{tikzpicture}}{Total error = bias$^2$ + variance + noise. The best model is in the middle.}
+\textbf{Bias:} the model is too simple, wrong on average. \textbf{Variance:} the model changes much with other training data. More data reduces the variance, not the bias.
+
+\textbf{Curse of dimensionality:} with many features all points are far from each other. To catch 10\% of evenly spread data with a small cube, its edge must be $0.1^{1/d}$ of the full edge: $d=2$: 0.32; $d=10$: \textbf{0.79}. This is no ``neighbourhood'' any more. Remedy: fewer features (choose them, PCA), more data.
+
+\section{Unit 2: Probability}
+\textbf{Axioms:} $P(A)\ge0$; $P(\text{everything})=1$; for events that exclude each other $P(A\cup B)=P(A)+P(B)$. \textbf{Counting:} order matters: $\frac{n!}{(n-k)!}$; not: $\binom nk=\frac{n!}{k!(n-k)!}$. \textbf{Binomial theorem:} $(a+b)^n=\sum\binom nka^kb^{n-k}$.
+\keyf{P(A|B)=\frac{P(A\cap B)}{P(B)},\qquad P(A_i|B)=\frac{P(B|A_i)P(A_i)}{\sum_jP(B|A_j)P(A_j)}}
+\begin{wex}{Bayes}
+1\% of all messages are attacks. An alarm finds 95\% of them, but also rings for 5\% of the good ones. It rings. Attack?
+\step{$P=\dfrac{0.01\cdot0.95}{0.01\cdot0.95+0.99\cdot0.05}=\dfrac{0.0095}{0.0590}=0.161$. Most alarms are false, because attacks are rare.}
+\end{wex}
+\needspace{9\baselineskip}
+\textbf{Mean and variance:} $E[X]=\sum xP(x)$, $\;Var(X)=E[X^2]-E[X]^2$, $\;E[aX+b]=aE[X]+b$, $\;Var(aX+b)=a^2Var(X)$.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xlll@{}}\toprule
+\textbf{Distribution} & \textbf{Use} & \textbf{Formula} & \textbf{Mean} & \textbf{Variance}\\\midrule
+Binomial & hits in $n$ independent trials & $\binom nkp^k(1-p)^{n-k}$ & $np$ & $np(1-p)$\\
+Poisson & number of rare events in a time & $e^{-\lambda}\lambda^k/k!$ & $\lambda$ & $\lambda$\\
+Exponential & waiting time to the next event & $\lambda e^{-\lambda x}$ & $1/\lambda$ & $1/\lambda^2$\\
+Normal & sums of many small effects & $\frac1{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}$ & $\mu$ & $\sigma^2$\\\bottomrule
+\end{tabularx}}
+
+\begin{wex}{Three quick ones}
+\step{5 coin throws, exactly 3 heads: $\binom53/2^5=10/32=0.3125$.}
+\step{2 calls per minute on average, at least 3 calls: $1-P(0)-P(1)-P(2)=1-e^{-2}(1+2+\frac{2^2}{2})=1-5e^{-2}=0.323$.}
+\step{Mean waiting time 5 minutes, wait more than 3: $e^{-3/5}=0.549$.}
+\end{wex}
+\textbf{Least squares:} the line $y=a+bx$ with the smallest sum of squared errors:
+\keyf{b=\frac{\sum(x-\bar x)(y-\bar y)}{\sum(x-\bar x)^2},\quad a=\bar y-b\bar x,\qquad r=\frac{\sum(x-\bar x)(y-\bar y)}{\sqrt{\sum(x-\bar x)^2\sum(y-\bar y)^2}}}
+$r$ is the \textbf{correlation}, between $-1$ and $1$; $r^2$ is the share of the variance of $y$ that the line explains. Curves: for $y=ae^{bx}$ take logarithms and fit a line. Correlation is not a cause.
+
+\section{Unit 3: R}
+\pyfile[basics.R (not run here: try it)]{prog/basics.R}
+\textbf{Remember:} the index starts at 1; vectors are calculated element by element; \cc{matrix} fills \emph{column by column}; a data frame is a list of columns with equal length; \cc{lapply} gives a list, \cc{sapply} a vector if possible. For distributions: \cc{dnorm} (density), \cc{pnorm} (area to the left), \cc{qnorm} (inverse), \cc{rnorm} (random numbers); the same letters with \cc{binom}, \cc{pois}, \cc{exp}, \cc{t}.
+
+\section{Unit 4: Python with pandas}
+\textbf{Steps of cleaning:} look (\cc{info}, \cc{describe}), count missing values, remove double rows, fill or delete missing values, correct types, join tables, save.
+\pyfile[clean.py]{prog/clean.py}
+\outfile{prog/clean.out}
+\textbf{Joins:} \emph{inner}: only keys that are in both tables; \emph{left}: all rows of the left table; \emph{outer}: all keys; missing values become NaN. \textbf{Fill or delete?} Few missing values by chance: delete or fill with mean (median if there are extreme values). If the reason for missing matters (poor marks are hidden), filling gives wrong results.
+
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\subsection{Solved questions for Units 1 to 4}
+\begin{pyq}{Normal distribution}{NIT Kurukshetra, CSIC-221 mid-sem 1, 2024, Q1}{5 marks}
+\question{Mean 30, standard deviation 5. Find (a) $P(26\le X\le40)$, (b) $P(X\ge45)$, (c) $P(|X-30|>5)$. Areas from 0 to $z$: 0.8: 0.2881; 1: 0.3413; 2: 0.4772; 3: 0.4987.}
+\step{$z=(x-\mu)/\sigma$.}
+\step{(a) $z$ from $-0.8$ to $2$: $0.2881+0.4772=0.7653$.}
+\cfig{\begin{tikzpicture}[yscale=2.6]\fill[cbteal!35] (-.8,0)--plot[domain=-.8:2,samples=40](\x,{.4*exp(-\x*\x/2)*2})--(2,0)--cycle;\draw[thick,domain=-3.3:3.3,samples=80] plot(\x,{.4*exp(-\x*\x/2)*2});\draw[->] (-3.5,0)--(3.6,0) node[right]{$z$};\foreach \x/\t in {-.8/$-0.8$,0/0,2/2}\draw (\x,.02)--(\x,-.02) node[below,font=\small]{\t};\end{tikzpicture}}{Draw the area first; then you see whether to add or subtract.}
+\step{(b) $z=3$: $0.5-0.4987=0.0013$. \quad(c) $z<-1$ or $z>1$: $1-2\cdot0.3413=0.3174$.}
+\end{pyq}
+\begin{pyq}{Grouped data}{NIT Kurukshetra, CSIC-221 mid-sem 1, 2024, Q2}{5 marks}
+\question{Marks 25--35: 7 students; 35--45: 31; 45--55: 33; 55--65: 17; 65--75: 11; 75--85: 1. Mean, median, mode?}
+\step{Mean with the class centres: $(7\cdot30+31\cdot40+33\cdot50+17\cdot60+11\cdot70+1\cdot80)/100=4970/100=49.7$.}
+\step{Median: student 50 is in 45--55 (before it: 38): $45+\frac{50-38}{33}\cdot10=48.6$.}
+\step{Mode: largest class 33, neighbours 31 and 17: $45+\frac{33-31}{2\cdot33-31-17}\cdot10=46.1$.}
+\end{pyq}
+\begin{pyq}{Correlation}{NIT Kurukshetra, CSIC-221 mid-sem 2, 2024, Q3}{5 marks}
+\question{X: 128, 129, 130, 140, 132, 135, 125, 130, 132, 135; Y: 80, 89, 90, 95, 96, 94, 80, 100, 96, 100. Pearson correlation?}
+\step{Make the numbers small: $u=x-130$, $v=y-90$. (Shifting does not change $r$.)}
+\step{$\sum u=16$, $\sum v=20$, $\sum uv=215$, $\sum u^2=188$, $\sum v^2=514$, $n=10$.}
+\step{$r=\dfrac{215-16\cdot20/10}{\sqrt{(188-16^2/10)(514-20^2/10)}}=\dfrac{183}{\sqrt{162.4\cdot474}}=0.660$.}
+\answer{0.66: larger X goes together with larger Y, but not strictly.}
+\end{pyq}
+\begin{pyq}{Two regression lines}{NIT Kurukshetra, CSIC-221 mid-sem 2, 2024, Q4}{5 marks}
+\question{X: 1 to 7; Y: 9, 8, 10, 12, 11, 13, 14. Lines of Y on X and of X on Y?}
+\step{$\bar x=4$, $\bar y=11$. $\sum(x-\bar x)(y-\bar y)=26$, $\sum(x-\bar x)^2=28$, $\sum(y-\bar y)^2=28$.}
+\step{Y on X: $b=26/28=0.929$: $y=11+0.929(x-4)=7.286+0.929x$.}
+\step{X on Y: $b'=26/28=0.929$: $x=4+0.929(y-11)=-6.214+0.929y$.}
+\step{Check: $r=\sqrt{bb'}=0.929$. Both lines go through $(4,11)$.}
+\end{pyq}
+\begin{pyq}{Exam score}{NIT Kurukshetra, CSIC-221 end-sem, 2024, Q4, Q5}{5 + 5 marks}
+\question{Hours 2, 4, 6, 8, 10; score 50, 55, 60, 65, 70. Pearson and Spearman correlation; regression line; score for 6 hours?}
+\step{Each step of 2 hours gives exactly 5 points: all points are on a line. Pearson $r=1$.}
+\step{Spearman uses the ranks: both 1, 2, 3, 4, 5, all differences $d=0$: $\rho=1-\frac{6\sum d^2}{n(n^2-1)}=1$.}
+\step{$b=100/40=2.5$, $a=60-2.5\cdot6=45$: $y=45+2.5x$. For 6 hours: \textbf{60}.}
+\end{pyq}

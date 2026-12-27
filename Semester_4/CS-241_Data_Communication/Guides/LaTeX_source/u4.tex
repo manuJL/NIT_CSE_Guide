@@ -1,0 +1,60 @@
+\section{Unit 4: Digital modulation, PCM and multiplexing}
+\subsection{ASK, FSK, PSK, QAM}
+\begin{pyq}{Four digital modulations}{NIT Hamirpur, CSD-315, December 2014, Q2 (4 marks). QPSK in detail: supplementary paper, Q7; FSK: supplementary paper, Q8(i)}{4 marks}
+\question{Discuss the representation and the spectra of ASK, PSK, QPSK and FSK signals with waveforms.}
+\cfig{\input{fig/keying}}{Bits 10110 as ASK, FSK and PSK}
+\begin{center}\small\begin{tabularx}{0.98\linewidth}{@{}p{1.2cm}Xp{3.6cm}l@{}}\toprule & Signal & Bandwidth ($S$: baud, $0\le d\le1$) & Remark\\\midrule ASK & $A\cos\omega_ct$ for 1, nothing for 0 & $(1+d)S$ & sensitive to noise\\ FSK & $\cos\omega_1t$ or $\cos\omega_2t$ & $(1+d)S+2\Delta f$ & strong, but wide\\ PSK & $\pm\cos\omega_ct$ & $(1+d)S$ & best against noise\\ QPSK & phases $45^\circ,135^\circ,225^\circ,315^\circ$ & $(1+d)S$, $S=N/2$ & half the bandwidth of PSK\\\bottomrule\end{tabularx}\end{center}
+\step{Spectrum: ASK and PSK: one hump around $f_c$. FSK: two humps, around $f_1$ and $f_2$. $2\Delta f$ is the distance of the two carriers.}
+\answer{Waveforms, four formulas, bandwidth. QPSK sends 2 bits with each symbol.}
+\end{pyq}
+\cfig{\resizebox{0.95\linewidth}{!}{\input{fig/const}}}{Constellations: each point is one signal element; the distance from the centre is the amplitude, the angle is the phase}
+\textbf{QAM} changes amplitude and phase. More points give more bits per symbol, but the points come nearer to each other: noise makes more errors.
+\begin{wex}{bit rate for 1000 baud}
+FSK, ASK, BPSK: 1 bit per symbol: 1000 bps. 16-QAM: $\log_216=4$ bits: 4000 bps. (Asked: NIT Rourkela, end-sem 2023, Q5(b).)
+\end{wex}
+\subsection{From analog to digital}
+\textbf{Pulse modulation:} the pulses are sampled in time but still analog. PAM: height; PWM: width; PPM: position of the pulse follows the message. PWM is used for motors in robots.
+\begin{pyq}{PCM transmitter and receiver}{NIT Hamirpur, CSD-315, supplementary, December 2014, Q3 (6 marks); short note on PCM in the main paper, Q8(iv)}{6 marks}
+\question{Describe the PCM transmitter and receiver with a block diagram.}
+\cfig{\resizebox{0.98\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=8mm}]
+\node[b] (a) at (0,0){low-pass\\filter};\node[b] (b) at (2.8,0){sampler};\node[b] (c) at (5.5,0){quantizer};\node[b] (d) at (8.3,0){encoder};\node[b,fill=ideaorange!15] (e) at (11.2,0){channel,\\repeaters};\draw[->,thick] (-1.7,0)--(a);\draw[->,thick] (a)--(b);\draw[->,thick] (b)--node[above]{PAM}(c);\draw[->,thick] (c)--(d);\draw[->,thick] (d)--node[above]{bits}(e);
+\node[b,fill=ansgreen!12] (f) at (8.3,-1.8){regenerate\\pulses};\node[b,fill=ansgreen!12] (g) at (5.5,-1.8){decoder};\node[b,fill=ansgreen!12] (h) at (2.8,-1.8){hold circuit};\node[b,fill=ansgreen!12] (i) at (0,-1.8){low-pass\\filter};\draw[->,thick] (e.south)|-(f.east);\draw[->,thick] (f)--(g);\draw[->,thick] (g)--(h);\draw[->,thick] (h)--(i);\draw[->,thick] (i)--(-1.7,-1.8);\end{tikzpicture}}}{PCM: transmitter above, receiver below}
+\step{\textbf{Filter:} cuts frequencies above $f_{max}$ (against aliasing). \textbf{Sampler:} $f_s\ge2f_{max}$.}
+\step{\textbf{Quantizer:} rounds to $L=2^{n}$ levels, step $\Delta=\frac{V_{max}-V_{min}}L$, error at most $\Delta/2$. \textbf{Encoder:} $n$ bits for each sample.}
+\step{Bit rate $=n f_s$. Quality for a sine wave: SNR$_{dB}=6.02n+1.76$.}
+\step{Example telephone: 4 kHz, so 8000 samples per second; 8 bits: 64 kbps, 49.9 dB.}
+\step{\textbf{Receiver:} makes clean pulses, turns codes into levels, smooths them.}
+\answer{Diagram, four steps, 64 kbps example. Small steps for small voices (companding: A-law, $\mu$-law) reduce the error for quiet signals.}
+\end{pyq}
+\begin{pyq}{Delta modulation and how ADM helps}{NIT Hamirpur, CSD-315, December 2014, Q7 (6 marks); one advantage and disadvantage: supplementary paper, Q9(b)}{6 marks}
+\question{What are the demerits of DM? Discuss in detail how they are overcome by ADM.}
+\step{DM sends one bit per sample: 1 if the signal is above the stairs, else 0. The stairs go up or down by a fixed step $\Delta$.}
+\cfig{\input{fig/dm}}{Delta modulation with its two errors. The bits stand under the axis.}
+\step{\textbf{Slope overload:} the signal rises faster than $\Delta/T_s$. No overload for a sine wave $A\sin2\pi f_mt$ if $\Delta f_s\ge2\pi f_mA$.}
+\step{\textbf{Granular noise:} the signal is flat, but the stairs jump up and down by $\Delta$.}
+\step{A large $\Delta$ cures the first and makes the second worse. A small $\Delta$ does the opposite.}
+\step{\textbf{ADM} changes the step: equal bits in a row (1,1,1) mean overload: $\Delta$ grows, for example $\times1.5$. Changing bits (1,0,1,0) mean a flat signal: $\Delta$ shrinks. The receiver sees the same bits and does the same, so nothing extra is sent.}
+\answer{Two errors, figure, rule for the step. DM is simple and needs fewer bits; PCM has better quality.}
+\end{pyq}
+\textbf{DPCM} sends the difference between a sample and its prediction. The difference is small, so fewer bits are enough.
+\textbf{Demodulation} is the way back: ASK by an envelope detector, FSK by two filters, PSK by multiplying with the same carrier (coherent).
+\subsection{Multiplexing}
+\cmp{Point}{FDM}{TDM}{Shared & frequency: each has a band all the time & time: each has the whole band for a slot\\ Signals & analog & digital\\ Lost & guard bands & synchronization bits, empty slots\\ Problem & crosstalk between bands & exact clock needed\\ Use & radio, cable TV; with light: WDM & telephone lines (T1, E1)\\}
+\textbf{Synchronous TDM:} each sender has its slot, also when it is silent. \textbf{Statistical (asynchronous) TDM:} slots only for active senders, so each slot needs an address.
+\begin{pyq}{TDM with different rates}{NIT Rourkela, CS3001 end-sem, 2025, Q7(b)}{3 marks}
+\question{Two channels of 200 kbps and two of 150 kbps are multiplexed with multiple-slot TDM without synchronization bits. Find the frame rate, the frame duration and the data rate.}
+\step{The largest common part is 50 kbps. So: 4, 4, 3 and 3 slots of one bit: 14 bits in a frame.}
+\step{Frame rate: $200\,000/4=50\,000$ frames per second. Duration: $1/50\,000=20\ \mu$s.}
+\step{Data rate: $50\,000\times14=700$ kbps. Check: $2\cdot200+2\cdot150=700$.}
+\answer{50\,000 frames per second, 20 $\mu$s, 700 kbps.}
+\end{pyq}
+\begin{pyq}{CDMA}{NIT Hamirpur, CSD-315, December 2014, Q8(iii)}{3 marks}
+\question{Write a short note on CDMA.}
+\step{All stations send at the same time on the same band. Each has its own code (chip sequence) of $+1$ and $-1$.}
+\step{Codes are orthogonal: $C_i\cdot C_j=0$ for $i\ne j$ and $C_i\cdot C_i=n$.}
+\step{Example (our own) with $n=4$: $C_1=(1,1,1,1)$, $C_2=(1,-1,1,-1)$. Station 1 sends bit 1 ($+1$), station 2 sends bit 0 ($-1$). On the line: $C_1-C_2=(0,2,0,2)$.}
+\step{Receiver for station 2: $(0,2,0,2)\cdot(1,-1,1,-1)=-4$; divided by 4: $-1$, so bit 0. For station 1: $+4/4=+1$, bit 1.}
+\step{Good: no slots, hard to listen to, all cells use the same frequency. Weak: the near--far problem needs power control. Use: 3G telephones, GPS.}
+\answer{Codes in place of bands or slots, with one small calculation.}
+\end{pyq}
+\life{A party: FDM: groups in different rooms. TDM: one speaks after the other. CDM: all speak at once, but each pair in its own language.}

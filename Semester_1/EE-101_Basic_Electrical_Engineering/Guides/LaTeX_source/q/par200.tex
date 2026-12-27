@@ -1,0 +1,15 @@
+\begin{qbox}{Coil in parallel with an R--C branch (asked twice)}{Mid (undated) Q4, End Jul 2021 Q2a}
+\asked{A coil (10\ohm, 0.12 H) is in parallel with 20\ohm\ in series with 40 $\mu$F, on 200 V, 50 Hz. Find the currents, the power factor and the power, and draw the phasor diagram.}
+\begin{cir}\draw (0,0) to[sV,l={200 V}] (0,2.8)--(6,2.8); \draw (3,2.8) to[R,l=$10\,\Omega$,i>_=$I_1$] (3,1.4) to[L,l=0.12 H] (3,0); \draw (6,2.8) to[R,l=$20\,\Omega$,i>_=$I_2$] (6,1.4) to[C,l=$40\,\mu$F] (6,0)--(0,0);\end{cir}
+\step{$X_L=314.16\times0.12=37.70$\ohm\ and $X_C=\dfrac{1}{314.16\times40\times10^{-6}}=79.58$\ohm.\mk{1}}
+\step{$\phas Z_1=10+j37.70=39.00\angle75.14^\circ$\ohm.\mk{0.5}}
+\step{$\phas Z_2=20-j79.58=82.05\angle-75.89^\circ$\ohm.\mk{0.5}}
+\step{$\phas I_1=\dfrac{200}{\phas Z_1}=5.128\angle-75.14^\circ$ A.\mk{0.5}}
+\step{$\phas I_2=\dfrac{200}{\phas Z_2}=2.437\angle75.89^\circ$ A.\mk{0.5}}
+\step{$\phas I=1.909-j2.592=3.219\angle-53.64^\circ$ A.\mk{1}}
+\step{Power factor $=\cos53.64^\circ=0.593$ lagging.\mk{0.5}}
+\step{$P=200\times3.219\times0.593=381.8$ W. Total impedance $=\dfrac{200}{3.219}=62.1$\ohm.\mk{0.5}}
+\begin{fig}{Phasor diagram}\begin{tikzpicture}[scale=0.65]\draw[ph] (0,0)--(4.5,0) node[right]{$V$}; \draw[ph,main] (0,0)--(1.315,-4.956) node[below]{$I_1$}; \draw[ph,ideac] (0,0)--(0.594,2.364) node[above]{$I_2$}; \draw[ph,fullc] (0,0)--(1.909,-2.592) node[right]{$I$}; \draw[dashed,gray] (1.315,-4.956)--(1.909,-2.592)--(0.594,2.364);\end{tikzpicture}\end{fig}
+\ans{$I_1=5.13$ A, $I_2=2.44$ A, $I=3.22$ A lagging by $53.6^\circ$; power factor 0.593 lagging; 381.8 W.}
+\traps{Adding 5.13 and 2.44 & the currents are $151^\circ$ apart, so the total is \emph{smaller} than $I_1$}
+\end{qbox}

@@ -1,0 +1,180 @@
+\section{Unit 3: The memory hierarchy}
+\subsection{Why a hierarchy works}
+\idea{Fast memory is small and expensive, large memory is slow. Because programs reuse data, a small fast memory in front of a large slow one looks both large and fast.}
+\life{Your desk holds the books of today, the shelf those of the semester, the library all books. You walk to the library only seldom.}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}XX@{}}\toprule
+\textbf{Property} & \textbf{Meaning} & \textbf{Example}\\\midrule
+Inclusion & what is in the upper level is also in the lower level & a word in L1 is also in L2 and in main memory\\
+Coherence & copies of the same item in different levels must agree & write-through or write-back updates the lower copy\\
+Locality & programs use a small part of the memory at one time & temporal: a loop counter again; spatial: the next array element\\\bottomrule
+\end{tabularx}}
+
+\subsection{Cache organisations}
+A cache holds \textbf{blocks} (lines). Four questions: Where can a block go? How is it found? Which one leaves? What happens on a write?
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\foreach\x/\t/\a in{0/{Direct mapped\\12 mod 8 = 4}/{4},5/{2-way, 4 sets\\12 mod 4 = 0}/{0,1},10/{Fully associative\\anywhere}/{0,1,2,3,4,5,6,7}}{
+\foreach\i in{0,...,7}\draw[thick](\x+\i*0.45,0)rectangle++(0.45,0.8);
+\foreach\i in\a\fill[ideaorange!45](\x+\i*0.45+0.03,0.03)rectangle++(0.39,0.74);
+\node[align=center]at(\x+1.8,-0.65){\t};}
+\foreach\i in{1,2,3}\draw[ultra thick,cbblue](5+\i*0.9,-0.1)--++(0,1);
+\end{tikzpicture}}{Where may block 12 of the memory go in a cache of 8 blocks? (orange)}
+\begin{center}\begin{tikzpicture}[font=\footnotesize,every node/.style={draw,thick,minimum height=7mm,anchor=west}]\node[minimum width=4cm,fill=cblight]at(0,0){tag};\node[minimum width=3cm,fill=ideaorange!12]at(4,0){index (set)};\node[minimum width=2.6cm]at(7,0){block offset};\end{tikzpicture}\end{center}
+\keyf{\text{offset bits}=\log_2(\text{block size})\quad\text{index bits}=\log_2\frac{\text{cache size}}{\text{block size}\cdot\text{ways}}\quad\text{tag}=\text{rest}}
+Direct mapped = 1 way. Fully associative = one set, no index.
+\begin{wex}{fields of a cache}
+32 KB, 4-way, blocks of 64 bytes, 32-bit addresses.\par
+Offset: $\log_264=6$. Sets: $32768/(64\cdot4)=128$, index 7. Tag: $32-7-6=19$.
+\end{wex}
+\cmp{Point}{Write-through}{Write-back}{
+On a write & cache and memory are written & only the cache; the block gets a \emph{dirty} bit\\
+Traffic & high; a write buffer helps & low; the block is written once when it leaves\\
+Coherence & simple & needs more care\\
+Goes with & no-write-allocate & write-allocate\\}
+\textbf{Sectored (sub-block) cache:} one tag for a large sector, and a valid bit for each sub-block. Few tags, and only the needed sub-block is loaded.\par
+\textbf{Virtual and physical addresses.} A cache with \emph{physical} addresses is simple but needs the translation first. A cache with \emph{virtual} addresses is fast, but two processes may use the same address (flush, or add a process number), and one physical block may have two names (synonyms). The usual compromise: \textbf{virtually indexed, physically tagged}: the index comes from the page offset, which does not change; the tag is compared after the TLB.
+
+\subsection{Performance, and how to reduce misses}
+\keyf{\text{average access time}=\text{hit time}+\text{miss rate}\times\text{miss penalty}}
+\keyf{CPI=CPI_{ideal}+\text{memory accesses per instruction}\times\text{miss rate}\times\text{penalty}}
+\begin{wex}{one and two levels}
+L1: 1 cycle, 5\% misses. Memory: 100 cycles. Average $1+0.05\cdot100=6$ cycles.\par
+Add L2: 10 cycles, 20\% of its accesses miss (local miss rate). Average $1+0.05\,(10+0.2\cdot100)=2.5$ cycles.
+\end{wex}
+\textbf{The three Cs:} \emph{compulsory} (first use), \emph{capacity} (cache too small), \emph{conflict} (too many blocks for one set). With several processors a fourth C comes: \emph{coherence}.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Method} & \textbf{Improves} & \textbf{Price}\\\midrule
+Larger blocks & compulsory misses & higher penalty; too large: more conflicts\\
+Larger cache & capacity misses & hit time, cost, energy\\
+Higher associativity & conflict misses & hit time (8-way is nearly fully associative)\\
+Victim cache & conflict misses & a few extra blocks\\
+Several levels & penalty & area\\
+Critical word first, early restart & penalty & control logic\\
+Write buffer; reads before writes & penalty & must check the buffer\\
+Non-blocking cache, prefetch & penalty, miss rate & bandwidth\\
+Small and simple L1 & hit time & more misses\\
+Compiler: loop interchange, blocking, fusion & miss rate & none in hardware\\\bottomrule
+\end{tabularx}}
+
+\begin{wex}{loop interchange}
+C stores rows together. \cc{for j, for i: x[i][j]} jumps a full row at each step: with long rows every access is a miss. \cc{for i, for j: x[i][j]} walks along the row: with 64-byte blocks and 8-byte numbers only 1 of 8 accesses misses.
+\end{wex}
+
+\subsection{Interleaved memory}
+Memory is split into $m$ modules that work at the same time.\par
+\textbf{Low-order interleaving:} the \emph{last} address bits choose the module. Neighbouring words lie in different modules, so a block is read almost $m$ times faster.\par
+\textbf{High-order interleaving:} the \emph{first} bits choose the module. Neighbouring words lie in the same module: no gain for a block, but different programs can use different modules, and a broken module can be switched off.
+
+\subsection{Virtual memory}
+\idea{Each program sees its own large address space. The page table says where each page is, in main memory or on disk.}
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\node[bx](v)at(0,0){virtual address\\page number \textbar\ offset};\node[bx,right=9mm of v](t){TLB};\node[bx,below=9mm of t](p){page table\\in memory};\node[bx,right=14mm of t](f){frame number \textbar\ offset\\physical address};\node[bx,right=9mm of f](c){cache,\\memory};\node[bx,below=11mm of f,xshift=6mm](d){page fault:\\load from disk};
+\draw[->,thick](v)--(t);\draw[->,thick](t)--node[above]{hit}(f);\draw[->,thick](t)--node[left]{miss}(p);\draw[->,thick](p.east)--node[left,pos=0.8]{valid}(f.south west);\draw[->,thick](p)--node[below]{no}(d);\draw[->,thick](f)--(c);
+\end{tikzpicture}}{Address translation. The TLB is a small cache of the page table}
+\begin{wex}{size of a page table; time with a TLB}
+32-bit addresses, pages of 4 KB, 4 bytes per entry. Offset 12 bits, so $2^{20}$ pages. Table $=2^{20}\cdot4=4$ MB per process. Therefore: tables of several levels, or inverted tables.\par
+TLB 1 ns with 98\% hits, memory 100 ns: $0.98\cdot(1+100)+0.02\cdot(1+100+100)=103$ ns.
+\end{wex}
+\cmp{Point}{Paging}{Segmentation}{
+Unit & fixed size (for example 4 KB) & a logical part (code, stack), any size\\
+Seen by programmer & no & yes\\
+Waste & inside the last page (internal) & holes between segments (external)\\
+Address & one number & two: segment and offset\\}
+\textbf{Management:} always fully associative (a miss costs millions of cycles), always write-back, pages carry protection bits. Demand paging loads a page only when it is touched. Too little memory for the \emph{working set} means \textbf{thrashing}.
+\subsection{Replacement policies}
+\textbf{FIFO}: the oldest page leaves. \textbf{LRU}: the page not used for the longest time leaves. \textbf{Optimal}: the page used farthest in the future leaves; not possible in practice, but a measure. \textbf{Random} and \textbf{clock} (one use bit, near LRU) are cheap.
+\begin{wex}{three frames, references 7 0 1 2 0 3 0 4 2 3}
+\begin{center}\small\begin{tabular}{l|cccccccccc|c}&7&0&1&2&0&3&0&4&2&3&faults\\\midrule
+FIFO&F&F&F&F&-&F&F&F&F&F&9\\LRU&F&F&F&F&-&F&-&F&F&F&8\\Optimal&F&F&F&F&-&F&-&F&-&-&6\\\end{tabular}\end{center}
+\end{wex}
+\remember{\textbf{Belady's anomaly:} with FIFO \emph{more} frames can give \emph{more} faults. String 1 2 3 4 1 2 5 1 2 3 4 5: 3 frames 9 faults, 4 frames 10. LRU never does this (10 and 8).}
+\traps{Dividing by the ways in the tag, not in the index & more ways: fewer sets, longer tag\\
+Mixing local and global miss rate of L2 & global = L1 rate $\times$ local L2 rate\\
+``A higher hit ratio is always better'' & look at the average time\\
+Byte or word addresses? & read the question, and write what you use\\}
+
+\solved{3}
+\begin{pyq}{Direct mapped fields}{NIT Hamirpur, CSD-411 End-sem 2019, Q4}{5 marks}
+\question{Explain set-associative mapping. A computer uses 16-bit addresses and a direct-mapped cache of 2 KB with 64 bytes per block. A word is 1 byte. Find the bits of tag, block and word.}
+\step{Set-associative: the cache is divided into sets of $k$ blocks. Memory block $j$ goes to set $j \bmod S$, into any of its $k$ places. So only $k$ tags are compared. It lies between direct mapped ($k=1$) and fully associative (one set).}
+\step{Word: $\log_264=6$ bits.}
+\step{Blocks: $2048/64=32$, so 5 bits.}
+\step{Tag: $16-5-6=5$ bits.}
+\answer{Tag 5, block 5, word 6.}
+\end{pyq}
+
+\begin{pyq}{Two set-associative caches}{NIT Hamirpur, CS-613 (M.Tech) 2019, Q7; Nov 2023, Q9}{5 marks each}
+\question{(i) 128 blocks in sets of four; main memory 16\,384 blocks of 256 eight-bit words. How many address bits, and how many for tag, set and word? (ii) 2-way cache of 16 KB, blocks of 256 bytes, main memory 128 KB. Tag bits? Tag directory size?}
+\step{(i) Memory: $2^{14}\cdot2^8=2^{22}$ words: 22 bits. Word 8. Sets $128/4=32$: 5. Tag $22-5-8=9$.}
+\step{(ii) $128\text{ KB}=2^{17}$: 17 bits. Offset 8. Blocks $16384/256=64$, sets 32: 5. Tag $17-5-8=4$.}
+\step{Directory: one tag for each block: $64\cdot4=256$ bits $=32$ bytes (without valid and dirty bits).}
+\answer{(i) 22 = 9 + 5 + 8. (ii) 4 bits; 256 bits.}
+(The scan of (i) ends after the data; the question asked is the standard one of this exercise, so we answer all of it.)
+\end{pyq}
+
+\begin{pyq}{Which cache design is best?}{NIT Hamirpur, CSE-471 supplementary Dec 2014, Q4}{10 marks}
+\question{Direct-mapped caches with 8 words in total. C1 has 1-word, C2 2-word and C3 4-word lines. Access times 2, 3, 5 cycles; miss stall 25. Program a: 1, 134, 212, 1, 135, 213, 162, 161, 2, 44, 41, 221. Program b: 6, 214, 175, 214, 6, 84, 65, 174, 64, 105, 85, 215. Which is best by miss rate and by time?}
+\step{Block = address div line size. Index = block mod number of lines (8, 4, 2).}
+\step{Program a with C2 (blocks 0, 67, 106, 0, 67, 106, 81, 80, 1, 22, 20, 110; index mod 4: 0, 3, 2, 0, 3, 2, 1, 0, 1, 2, 0, 2): M M M H H H M M M M M M: 9 misses.}
+
+{\small\begin{tabularx}{\linewidth}{@{}Xccccc@{}}\toprule
+ & \textbf{a: misses} & \textbf{a: cycles} & \textbf{b: misses} & \textbf{b: cycles} & \\\midrule
+C1 & 11 of 12 & $12\cdot2+11\cdot25=299$ & 11 & 299 &\\
+C2 & 9 of 12 & $12\cdot3+9\cdot25=261$ & 10 & 286 &\\
+C3 & 10 of 12 & $12\cdot5+10\cdot25=310$ & 11 & 335 &\\\bottomrule
+\end{tabularx}}
+
+\answer{C2 is best, for both programs, by miss rate (75\% and 83\%) and by time. Too small lines miss spatial locality; too large lines leave only two places.}
+\end{pyq}
+
+\begin{pyq}{Hits and misses in five caches}{NIT Hamirpur, CSE-471 supplementary Dec 2014, Q5}{10 marks}
+\question{Word addresses 3, 180, 43, 2, 191, 88, 190, 14, 181, 44, 186, 253. Cache of 16 words, empty at the start. For each configuration give tag, index, and hit or miss: (a) 1-word lines, direct mapped; (b) 2-word, direct mapped; (c) 1-word, 2-way; (d) 2-word, 2-way; (e) 1-word, fully associative.}
+\step{Block $=$ address div line size; index $=$ block mod sets; tag $=$ block div sets. Sets: 16, 8, 8, 4, 1.}
+\begin{center}\footnotesize\begin{tabular}{r|rrc|rrc|rrc|rrc}\toprule
+&\multicolumn{3}{c|}{(a)}&\multicolumn{3}{c|}{(b)}&\multicolumn{3}{c|}{(c)}&\multicolumn{3}{c}{(d)}\\Address&tag&ind.&&tag&ind.&&tag&ind.&&tag&ind.&\\\midrule
+3&0&3&M&0&1&M&0&3&M&0&1&M\\180&11&4&M&11&2&M&22&4&M&22&2&M\\43&2&11&M&2&5&M&5&3&M&5&1&M\\2&0&2&M&0&1&\textbf{H}&0&2&M&0&1&\textbf{H}\\191&11&15&M&11&7&M&23&7&M&23&3&M\\88&5&8&M&5&4&M&11&0&M&11&0&M\\190&11&14&M&11&7&\textbf{H}&23&6&M&23&3&\textbf{H}\\14&0&14&M&0&7&M&1&6&M&1&3&M\\181&11&5&M&11&2&\textbf{H}&22&5&M&22&2&\textbf{H}\\44&2&12&M&2&6&M&5&4&M&5&2&M\\186&11&10&M&11&5&M&23&2&M&23&1&M\\253&15&13&M&15&6&M&31&5&M&31&2&M\\\bottomrule\end{tabular}\end{center}
+\step{(e) No index; the tag is the whole address. No address comes twice, so 12 misses.}
+\answer{Hits: (a) 0, (b) 3, (c) 0, (d) 3, (e) 0. Only larger lines help here, because no word is used twice but neighbours are.}
+\end{pyq}
+
+\begin{pyq}{Set-associative or sectored?}{NIT Hamirpur, CSD-411 End-sem 2019, Q7}{5 marks}
+\question{A machine has a set-associative cache. Another option is sectored mapping. Which is promising? Compare.}
+\cmp{Point}{Set-associative}{Sectored}{
+Tags & one for each block & one for a sector of many blocks: small tag memory\\
+Valid bits & one for each block & one for each sub-block\\
+On a miss & load one block & new sector: old sector leaves, load only the needed sub-block\\
+Use of space & good & unused sub-blocks stay empty\\
+Miss rate & lower & higher at the same size\\
+Good for & general programs & very large caches; slow or narrow bus\\}
+\answer{For a normal machine: set-associative, because the miss rate is lower and tag memory is cheap today. Sectored pays if tags must be few, for example for a large cache whose tags are on the processor chip.}
+\end{pyq}
+
+\begin{pyq}{Interleaved memory}{NIT Hamirpur, CS-613 (M.Tech) 2019 and Nov 2023, Q5}{5 marks}\label{q:inter}
+\question{What do you mean by multiway interleaved memory organisation? Draw a diagram for four-way high-order interleaving.}
+\step{Definition from this unit. Take 16 words, a 4-bit address (our choice): the upper 2 bits choose the module, the lower 2 the word.}
+\cfig{\begin{tikzpicture}[font=\footnotesize,scale=0.9]
+\foreach\m/\w in{0/0--3,1/4--7,2/8--11,3/12--15}{\node[bx,minimum width=22mm,inner sep=2pt](m\m)at(\m*3.3,0){Module \m\\words \w};\draw[->,thick](\m*3.3-0.8,1.35)--(\m*3.3-0.8,0.45);\draw[->,thick](\m*3.3+0.7,2.0)--(\m*3.3+0.7,0.45);\draw[<->,thick](\m*3.3,-0.45)--(\m*3.3,-1);}
+\draw[thick](-2,1.35)--(9.1,1.35);\draw[thick](-2,2.0)--(10.6,2.0);\draw[ultra thick](-1,-1)--(10.9,-1)node[midway,below]{data bus};
+\node[left]at(-2,1.35){upper 2 bits: decoder};\node[left]at(-2,2.0){lower 2 bits: word};
+\end{tikzpicture}}{Four-way high-order interleaving}
+\step{In low-order interleaving module 0 would have the words 0, 4, 8, 12.}
+\answer{High-order: independent programs in parallel, easy to extend, safe when a module fails. Low-order: fast reading of blocks and vectors.}
+\end{pyq}
+
+\begin{pyq}{Cost of a hierarchy}{NIT Hamirpur, CS-613 (M.Tech) Nov 2023, Q7}{5 marks}
+\question{Cache: 25 ns, 512 KB, \$1.25 per KB. Main memory: $t_2$ unknown, 32 MB, \$0.2 per KB. Disk: 4 ms, $s_3$ unknown, \$0.0002 per KB. Total at most \$15\,000. What will $t_2$ be?}
+\step{Cost: $512\cdot1.25=640$. $32\cdot1024\cdot0.2=6553.6$.}
+\step{Left for the disk: $15000-640-6553.6=7806.4$. $s_3=7806.4/0.0002=39.0\cdot10^6$ KB, about 39 GB.}
+\step{$t_2$ does \emph{not} follow from the cost. You need the wanted average time and the hit ratios:}
+\keyf{t=h_1t_1+(1-h_1)h_2t_2+(1-h_1)(1-h_2)t_3}
+\step{``Assume necessary data'': $h_1=0.98$, $h_2=0.999$, wanted $t=120$ ns (our choice). $24.5+0.01998\,t_2+80=120$, so $t_2=776$ ns.}
+\answer{$s_3\approx39$ GB. For $t_2$ data are missing in the paper; show the formula and your assumption.}
+\end{pyq}
+
+\begin{pyq}{Hit ratio, block size, loop fusion}{NIT Hamirpur, CS-613 (M.Tech) Dec 2022}{short parts}
+\question{(a) Why is a high hit ratio alone not the objective? (b) Larger blocks or more blocks? (c) What does loop fusion do?}
+\step{(a) The aim is a short average time. Example (our numbers): cache A: 1 cycle, 96\% hits. Cache B: 3 cycles, 97\%. Penalty 50. A: $1+0.04\cdot50=3$. B: $3+0.03\cdot50=4.5$. B has more hits but is slower.}
+\step{(b) Larger blocks use spatial locality and need fewer tags, but transfer longer, and few blocks mean conflicts. More blocks help temporal locality. The miss rate falls with the block size at first and then rises.}
+\step{(c) \cc{for i: a[i]=b[i]+1;} and \cc{for i: c[i]=a[i]*2;} become one loop. \cc{a[i]} is still in the cache (even in a register) when it is used again, and there is one loop overhead instead of two.}
+\end{pyq}

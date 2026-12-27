@@ -1,0 +1,23 @@
+\begin{pyq}{H18}{Variation of parameters: $y''+y=\tan x$, with verification}{Mid 2021 (old) Q5, 3+2 marks}
+\question{Solve $\dfrac{\dd^2y}{\dd x^2}+y=\tan x$ by the method of variation of parameters and verify the solution.}
+
+\what{the general solution and a check by substitution.}
+
+\method{$y_1=\cos x$, $y_2=\sin x$, $W=1$ $\to$ $u_1,u_2$ $\to$ PI $\to$ substitute back.}
+
+\step{$W=\cos^2x+\sin^2x=1$; $R=\tan x$. \mk{0.5 mark}}
+
+\step{$u_1=-\int\sin x\tan x\dd x=-\int(\sec x-\cos x)\dd x=-\log(\sec x+\tan x)+\sin x$. \mk{1 mark}}
+
+\step{$u_2=\int\cos x\tan x\dd x=-\cos x$. \mk{0.5 mark}}
+
+\step{PI $=u_1\cos x+u_2\sin x=-\cos x\log(\sec x+\tan x)$ (the $\sin x\cos x$ terms cancel). \mk{1 mark}}
+
+\step{\textbf{Verify.} Let $L=\log(\sec x+\tan x)$, so $L'=\sec x$. For $y_p=-\cos x\,L$: $y_p'=\sin x\,L-1$, $y_p''=\cos x\,L+\sin x\sec x=\cos x\,L+\tan x$. Then $y_p''+y_p=\tan x$. \mk{2 marks}}
+
+\ans{$y=c_1\cos x+c_2\sin x-\cos x\,\log(\sec x+\tan x)$.}
+\traps{
+$\frac{\dd}{\dd x}\log(\sec x+\tan x)=\tan x$ & It is $\sec x$; this fact makes the verification short.\\
+}
+\tip{the 2 ``verify'' marks need $y'$ and $y''$ written out, not just ``it satisfies''.}
+\end{pyq}

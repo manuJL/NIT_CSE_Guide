@@ -1,0 +1,35 @@
+\begin{pyq}{W02}{Wave equation by separation of variables}{End 2025 Q6(a), 5 marks}
+\question{Obtain the solution of the one-dimensional wave equation using separation of variables.}
+
+\what{the derivation for a string of length $l$ fixed at both ends.}
+
+\method{$y=X(x)T(t)$ $\to$ three cases $\to$ periodic case $\to$ boundary conditions $\to$ superpose $\to$ coefficients from the initial shape and velocity.}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=7.5cm,height=4cm,xmin=0,xmax=1,ymin=-1.2,ymax=1.2,xlabel=$x/l$,ylabel=$y$,xtick={0,1},ytick=\empty]
+\addplot[main,very thick,domain=0:1,samples=60]{sin(deg(pi*x))};
+\addplot[methc,thick,domain=0:1,samples=60]{0.8*sin(deg(2*pi*x))};
+\addplot[ansc,thick,domain=0:1,samples=60]{0.6*sin(deg(3*pi*x))};
+\end{axis}
+\end{tikzpicture}
+
+{\small The first three modes $\sin\frac{n\pi x}l$, $n=1,2,3$: each vibrates with frequency $\frac{nc}{2l}$.}
+\end{center}
+
+\step{Wave equation $y_{tt}=c^2y_{xx}$, ends fixed: $y(0,t)=y(l,t)=0$; initial shape $y(x,0)=f(x)$, initial velocity $y_t(x,0)=g(x)$. Put $y=X(x)T(t)$: $\frac{X''}{X}=\frac{T''}{c^2T}=\mu$. \mk{1 mark}}
+
+\step{Cases: $\mu>0$ gives exponentials, $\mu=0$ gives $X=Ax+B$; with $X(0)=X(l)=0$ both give only $X\equiv0$. So $\mu=-\lambda^2$: $X=A\cos\lambda x+B\sin\lambda x$, $T=C\cos c\lambda t+D\sin c\lambda t$ (vibrations). \mk{1.5 marks}}
+
+\step{$X(0)=0\Rightarrow A=0$; $X(l)=0\Rightarrow\sin\lambda l=0\Rightarrow\lambda=\frac{n\pi}l$. Superpose:
+\[y(x,t)=\sum_{n=1}^\infty\sin\frac{n\pi x}l\Big(A_n\cos\frac{n\pi ct}l+B_n\sin\frac{n\pi ct}l\Big). \]\mk{1.5 marks}}
+
+\step{At $t=0$: $f(x)=\sum A_n\sin\frac{n\pi x}l$, so $A_n=\frac2l\int_0^lf(x)\sin\frac{n\pi x}l\dd x$. Differentiating in $t$ and putting $t=0$: $g(x)=\sum B_n\frac{n\pi c}l\sin\frac{n\pi x}l$, so $B_n=\frac{2}{n\pi c}\int_0^lg(x)\sin\frac{n\pi x}l\dd x$. \mk{1 mark}}
+
+\ans{$y(x,t)=\displaystyle\sum_{n=1}^\infty\sin\frac{n\pi x}{l}\Big(A_n\cos\frac{n\pi ct}{l}+B_n\sin\frac{n\pi ct}{l}\Big)$ with $A_n,B_n$ as in Step 4.}
+\verify{each term satisfies $y_{tt}=c^2y_{xx}$ and vanishes at $x=0,l$ (SymPy).}
+\traps{
+Choosing $e^{-c^2\lambda^2t}$ in time & That is the heat equation; the wave equation has $T''$, giving $\cos$ and $\sin$.\\
+}
+\tip{say in words why each case is rejected or kept: those sentences carry marks.}
+\end{pyq}

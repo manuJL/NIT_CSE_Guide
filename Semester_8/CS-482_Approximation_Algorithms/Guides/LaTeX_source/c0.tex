@@ -1,0 +1,45 @@
+\booktitle{Concepts, evidence and solved questions}{Semester 8, stream elective II \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus. Papers of this course: none found anywhere}
+
+\subsubsection*{Start here}
+Some problems have a fast exact method. Some have only slow ones. Some have a fast one that is still \emph{too slow for a graph with a billion edges}. In the last two cases we take a fast method with a \textbf{guarantee}: ``never worse than 1.5 times the best''. That is an \textbf{approximation algorithm}.
+
+\textbf{Attention, this syllabus is special.} The usual book on this subject treats set cover, knapsack and travelling salesman. The syllabus here is almost completely about \textbf{matching and edge cover}: choosing edges in a graph.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+How many papers exist? & \textbf{None.} We found no paper of CS-482 and none of an approximation course in the collection used for this series (NIT Hamirpur and other institutes). So this book shows \emph{no exam pattern}. Six real questions of related courses fit single topics.\\
+Know before starting & Greedy, graphs, NP-completeness (CS-311); linear programming and duality (CS-242); a little probability.\\
+Leads to & Combinatorial optimization, scientific computing, research on large graphs.\\
+Used in & Sparse equation solvers, job and organ exchange markets, comparing networks, privacy. GATE CSE: greedy, matching as graph theory, P and NP; approximation itself is not in it.\\
+Course books & Williamson and Shmoys (free on the authors' page); Vazirani. \textbf{Best fit to this syllabus:} the survey of Pothen, Ferdous and Manne, \emph{Approximation algorithms in combinatorial scientific computing}, Acta Numerica 28 (2019), pages 541 to 633. Units 2 to 6 follow almost the same list of topics (our observation).\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series.\\\bottomrule
+\end{tabularx}
+
+\remember{Boxes marked \textbf{S1 to S6} are real past questions of \emph{related} courses. All other examples and exercises were written for this book and are marked \textbf{our own example}. All numbers were checked with a program; the two programs were run and the black boxes show real output.}
+
+\textbf{Symbols:} $n$ = vertices, $m$ = edges, $w$ = weight, $\Delta$ = largest degree, OPT = best possible value, $M$ = matching, $C$ = edge cover, $b(v)$ = number wanted at vertex $v$, $\varepsilon$ = small number.
+
+\toc
+
+\bookpart{1}{The evidence}
+\section{What we know, and what we do not}
+\subsection{No papers}
+
+{\small\begin{tabularx}{\linewidth}{@{}Xl@{}}\toprule
+\textbf{Related paper with a fitting question} & \textbf{Fits}\\\midrule
+NIT Hamirpur, CS-311 Analysis and Design of Algorithms, end-sem, Nov 2022, set A, Q4 & Unit 1: NP-hard\\
+NIT Hamirpur, CS-725 Combinatorial Optimization (M.Tech./Ph.D.), end-sem, Dec 2019, Q7 & Unit 2: flow, bipartite matching\\
+NIT Hamirpur, MA-614 Operations Research, end-sem, Dec 2019, Q2 & Unit 3: weighted matching\\
+NIT Durgapur, CSE726 Incentive Mechanisms, end-sem, 2023, Q3(a) and (b) & Unit 3: stable matching\\
+NIT Hamirpur, MA-434 Analysis and Design of Algorithms (Mathematics and Computing), end-sem, Nov 2023, A4 & Unit 6: colouring\\\bottomrule
+\end{tabularx}}
+
+Six questions of five different courses are \textbf{not a pattern}. We do not calculate frequencies from them.
+
+\subsection{What to learn first}
+Only \emph{our suggestion}, from the hours in the syllabus (6, 5, 7, 5, 7, 6) and from what later units need.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\Must & definition of the ratio; matching and edge cover; greedy $\frac12$ with proof; augmenting path and $1-\frac1k$; stable matching; matroid; LP duality as a proof of quality\\
+\High & greedy $\frac32$ for edge cover; $k$-extendible systems; Suitor; Sinkhorn--Knopp and $1-\frac1e$; edge cover by matching; Luby\\
+\Medium & Dulmage--Mendelsohn, block triangular form, anonymization, colouring limit, fill, $\frac23-\varepsilon$ and $1-\varepsilon$\\\bottomrule\end{tabularx}\end{center}
+\tip{The same small graph with four vertices is used through the whole book (Unit 1, Figure 1). Learn it by heart: with it you can show greedy, duality, both reductions and the nearest neighbour method.}

@@ -1,0 +1,25 @@
+\begin{pyq}{L21}{A system of three equations by Laplace}{End 2026 Q5, 5 marks}
+\question{Solve using the Laplace transform: $y_1'+y_2'=e^t-e^{-t}$, $\;y_2'+y_3'=e^t$, $\;y_3'+y_1'=2e^t+e^{-t}$; $y_1(0)=1$, $y_2(0)=1$, $y_3(0)=0$.}
+
+\what{$y_1,y_2,y_3$.}
+
+\method{Transform each equation $\to$ a linear system in $Y_1,Y_2,Y_3$ $\to$ add all three to get the sum $\to$ subtract each equation $\to$ invert.}
+
+\step{With $\Lap\{y_k'\}=sY_k-y_k(0)$:
+\[s(Y_1+Y_2)-2=\tfrac1{s-1}-\tfrac1{s+1},\quad s(Y_2+Y_3)-1=\tfrac1{s-1},\quad s(Y_3+Y_1)-1=\tfrac2{s-1}+\tfrac1{s+1}. \]\mk{1.5 marks}}
+
+\step{Add all three: $2s(Y_1+Y_2+Y_3)-4=\frac{4}{s-1}$, so $s(Y_1+Y_2+Y_3)=2+\frac2{s-1}$.}
+
+\step{Subtract the second equation (in the form $s(Y_2+Y_3)=1+\frac1{s-1}$): $sY_1=1+\frac1{s-1}=\frac{s}{s-1}$, so $Y_1=\frac1{s-1}$. \mk{1 mark}}
+
+\step{Subtract the third ($s(Y_3+Y_1)=1+\frac2{s-1}+\frac1{s+1}$): $sY_2=1-\frac1{s+1}=\frac{s}{s+1}$, so $Y_2=\frac1{s+1}$. \mk{1 mark}}
+
+\step{Finally use the second equation, $s(Y_2+Y_3)=1+\frac1{s-1}=\frac{s}{s-1}$, so $Y_2+Y_3=\frac1{s-1}$ and $Y_3=\frac1{s-1}-\frac1{s+1}$. \mk{1 mark}}
+
+\ans{$y_1=e^t$, \ $y_2=e^{-t}$, \ $y_3=e^t-e^{-t}$.}
+\verify{$y_1'+y_2'=e^t-e^{-t}$ \checkmark; $y_2'+y_3'=-e^{-t}+e^t+e^{-t}=e^t$ \checkmark; $y_3'+y_1'=e^t+e^{-t}+e^t$ \checkmark; initial values $1,1,0$ \checkmark.}
+\traps{
+Forgetting the initial values in $sY-y(0)$ & The constants $2$, $1$, $1$ on the left come from them.\\
+}
+\tip{for a symmetric system ``sum of pairs'', add everything first: the total is easy, and each unknown is total minus one equation.}
+\end{pyq}

@@ -1,0 +1,473 @@
+%%% c rect
+\idea{The wall socket gives AC, which keeps changing direction. Phones and circuits need DC, which does not. A rectifier is a set of one-way valves that lets the current through the load in one direction only.}
+\subsection{Three rectifier circuits}
+\begin{topic}[a rectifier question in 12 of the 13 mid-semester papers]{Half-wave, centre-tapped and bridge}
+\oneline{A half-wave rectifier uses one half of the AC wave; a full-wave rectifier turns the other half over and uses both.}
+\dailylife{A bicycle pump pushes air only on the down stroke: that is half wave. A double-action pump pushes air on both strokes: that is full wave, and the flow is twice as steady.}
+\fig[Input and the two kinds of output.]{\figRectWaves}
+\cb{\begin{center}\begin{tabular}{@{}c@{\qquad}c@{}}\figHWR&\figFWCT\\\small Half wave&\small Centre-tapped full wave\end{tabular}\end{center}
+\fig[Bridge rectifier: $D_1,D_3$ conduct when the top is positive, $D_2,D_4$ when the bottom is positive.]{\figBridge}}
+\end{topic}
+\begin{topic}[needed in every rectifier question]{Words and formulas you must know}
+\cb{\textbf{Average and rms in numbers.} Take four readings of a current: 0, 10, 0, 10 A.
+Average $=(0+10+0+10)/4=5$ A. For the rms value, square them (0, 100, 0, 100), take the average (50), and take the square root: 7.07 A. The average tells how much charge flows. The rms value tells how much a resistor heats up.}
+\begin{symtab}
+$V_m$ & peak value of the voltage. $V_m=\sqrt2\,V_{rms}$ for a sine wave & V\\
+$I_{dc}$ & average value of the load current & A\\
+$I_{rms}$ & heating value of the load current & A\\
+$\gamma$ (ripple factor) & unwanted AC part divided by DC part: $\gamma=\sqrt{(I_{rms}/I_{dc})^2-1}$ & none\\
+$\eta$ (efficiency) & DC power in the load divided by AC power taken in & \%\\
+PIV & peak inverse voltage: the largest reverse voltage a diode must survive & V\\
+TUF & transformer utilisation factor: DC power divided by the transformer rating & none\\
+\end{symtab}
+\tabw{P{0.25\linewidth}YYY}{\textbf{Quantity} & \textbf{Half wave} & \textbf{Centre tap} & \textbf{Bridge}\\\midrule
+Diodes & 1 & 2 & 4\\
+$V_{dc}$ (ideal diodes) & $V_m/\pi=0.318V_m$ & $2V_m/\pi=0.636V_m$ & $2V_m/\pi=0.636V_m$\\
+$V_{rms}$ & $V_m/2$ & $V_m/\sqrt2$ & $V_m/\sqrt2$\\
+Ripple factor $\gamma$ & 1.21 & 0.482 & 0.482\\
+Highest efficiency & 40.6\,\% & 81.2\,\% & 81.2\,\%\\
+PIV of each diode & $V_m$ & $2V_m$ & $V_m$\\
+Ripple frequency & $f$ & $2f$ & $2f$\\
+TUF & 0.287 & 0.693 & 0.812\\
+Silicon diode drop & 0.7 V & 0.7 V & 1.4 V (two in series)\\}
+For the centre tap, $V_m$ is the peak of \emph{one half} of the secondary.
+\begin{traps}
+Using the rms voltage as $V_m$ & 230 V is an rms value. The peak is $230\sqrt2=325$ V.\\
+Giving PIV $=V_m$ for a centre tap & The OFF diode sees both halves of the secondary, so it is $2V_m$.\\
+Using 1.21 or 40.6\,\% for a square wave & Those numbers are only for sine waves.\\
+\end{traps}
+\end{topic}
+%%% c filt
+\subsection{Filters: L, C and Pi}
+\begin{topic}[Mid 2023; Mid 2024; End Mar 2021; End 2026]{Smoothing the output}
+\oneline{A filter removes the ripple: a capacitor holds the voltage up, and an inductor keeps the current from changing.}
+\dailylife{A capacitor is a water tank on the roof. The pump runs in bursts, but the tap gives a steady flow. An inductor is a heavy flywheel. It is hard to speed up and hard to slow down.}
+\fig[Capacitor filter: it charges near each peak and supplies the load between peaks.]{\figCfilterWave}
+\cb{\begin{center}\begin{tabular}{@{}cc@{}}\figCfilter&\figLfilter\\\small C filter&\small L filter\\[6pt]\figPifilter&\figRCfilter\\\small Pi (CLC) filter&\small RC (CRC) filter\end{tabular}\end{center}}
+\textbf{Ripple of a C filter in numbers.} Load current $I_{dc}=100$ mA, $C=1000\ \mu$F, full wave from 50 Hz (100 refills per second). In 10 ms the load takes $0.1\times0.01=1$ mC. The voltage falls by $1\text{ mC}/1000\ \mu\text{F}=1$ V.
+\keyf{V_{r(pp)}=\frac{I_{dc}}{f_rC}\qquad V_{dc}=V_m-\frac{V_{r(pp)}}2}
+\keyf{\gamma=\frac{1}{4\sqrt3fR_LC}\ \text{(full wave)}\qquad \gamma=\frac{1}{2\sqrt3fR_LC}\ \text{(half wave)}}
+\begin{symtab}
+$V_{r(pp)}$ & peak-to-peak ripple voltage & V\\
+$f,\ f_r$ & supply frequency; ripple frequency ($f$ for half wave, $2f$ for full wave) & Hz\\
+$C,\ L$ & filter capacitance, inductance & F, H\\
+$R_L$ & load resistance & $\Omega$\\
+$\omega$ & $2\pi f$, angular frequency of the supply & rad/s\\
+\end{symtab}
+\tabw{P{0.2\linewidth}YYY}{ & \textbf{C (shunt)} & \textbf{L (series)} & \textbf{Pi (C--L--C)}\\\midrule
+How it works & stores charge, by-passes ripple & opposes change of current & C by-passes, L blocks, C by-passes again\\
+Ripple factor (full wave) & $\dfrac1{4\sqrt3fR_LC}$ & $\dfrac{R_L}{3\sqrt2\,\omega L}$ & $\dfrac{\sqrt2}{8\,\omega^3C_1C_2LR_L}$\\[8pt]
+DC output & high, near $V_m$ & about $2V_m/\pi$ & high, near $V_m$\\
+Best for & light load (large $R_L$) & heavy load (small $R_L$) & light load, very low ripple\\
+Regulation & poor & better & poor\\}
+\end{topic}
+%%% q R01
+\begin{tq}{R01}{Half-wave rectifier: average, rms, efficiency, ripple factor, PIV}{End Jul 2022}{End Jul 2022 QIV(a) (5); Dec 2014 set A Q2a (5)}
+\qtext{Discuss the half-wave rectifier circuit and derive the following figures of merit: average value, rms value, efficiency, ripple factor and PIV.}
+\asked{You must draw the circuit, say when the diode conducts, and derive five results.}
+\plain{Integration here only means adding up thin slices. We cut the hump of current into very thin strips, add their areas, and spread the total over the whole cycle. That gives the average.}
+\begin{steps}
+\item \textbf{Circuit and working.} In the positive half cycle the diode is ON and the load gets the input voltage. In the negative half cycle it is OFF and the load gets nothing. \fig{\figHWR} \mk{1}
+\item \textbf{Current.} Let the input be $v_s=V_m\sin\theta$, $r_f$ the forward resistance of the diode and $R_L$ the load. Then
+\calc{i&=I_m\sin\theta\quad\text{for }0\le\theta\le\pi,\qquad I_m=\frac{V_m}{r_f+R_L}\\i&=0\quad\text{for }\pi\le\theta\le2\pi}
+\item \textbf{Average (DC) value.} Add the slices from 0 to $\pi$ and divide by the full cycle $2\pi$. \fig{\figSlices}
+\calc{I_{dc}&=\frac1{2\pi}\int_0^{\pi}I_m\sin\theta\,d\theta\\&=\frac{I_m}{2\pi}\Big[-\cos\theta\Big]_0^{\pi}\\&=\frac{I_m}{2\pi}(1+1)\\&=\frac{I_m}{\pi}} \mk{1}
+\item \textbf{Rms value.} Square, average, take the root. Use $\sin^2\theta=\frac{1-\cos2\theta}2$. Over 0 to $\pi$ its area is $\pi/2$:
+\calc{I_{rms}^2&=\frac1{2\pi}\int_0^{\pi}I_m^2\sin^2\theta\,d\theta\\&=\frac{I_m^2}{2\pi}\times\frac{\pi}2\\&=\frac{I_m^2}4\\I_{rms}&=\frac{I_m}2} \mk{1}
+\item \textbf{Efficiency.}
+\calc{\eta&=\frac{P_{dc}}{P_{ac}}=\frac{I_{dc}^2R_L}{I_{rms}^2(r_f+R_L)}\\&=\frac{(I_m/\pi)^2}{(I_m/2)^2}\times\frac{R_L}{r_f+R_L}\\&=\frac{4}{\pi^2}\times\frac{1}{1+r_f/R_L}}
+Its largest value (for $r_f\ll R_L$) is $4/\pi^2=40.6\,\%$. \mk{1}
+\item \textbf{Ripple factor.}
+\calc{\gamma&=\sqrt{\left(\frac{I_{rms}}{I_{dc}}\right)^2-1}\\&=\sqrt{\left(\frac{\pi}2\right)^2-1}\\&=1.21} \mk{0.5}
+\item \textbf{PIV.} In the negative half the diode is open, no current flows, and the whole input is across the diode. So PIV $=V_m$. \mk{0.5}
+\end{steps}
+\answer{$I_{dc}=I_m/\pi$, $I_{rms}=I_m/2$, $\eta_{max}=40.6\,\%$, $\gamma=1.21$, PIV $=V_m$.}
+\begin{traps}
+Dividing by $\pi$ instead of $2\pi$ & The output is zero in the second half, but the average is taken over the whole cycle.\\
+Saying the ripple is ``low'' & $\gamma=1.21$ means that the AC part is \emph{larger} than the DC part.\\
+\end{traps}
+\end{tq}
+%%% q R02
+\begin{tq}{R02}{Centre-tapped full-wave rectifier: efficiency, ripple factor, PIV, ripple frequency}{Mid 2026, Mid Feb 2020, End Paper 9}{Mid 2026 Q6 (5); Mid Feb 2020 Q2 (5); End Paper 9 (undated) Q2a (5)}
+\qtext{Explain the working of a centre-tapped full-wave rectifier circuit and hence find the expressions for its rectification efficiency, ripple factor and peak inverse voltage. (2020 also asks for the ripple frequency.)}
+\asked{You must draw the circuit, explain both half cycles, and derive four results.}
+\begin{steps}
+\item \textbf{Circuit.} The secondary has a tap in the middle. Each half gives $v_s=V_m\sin\theta$. \fig{\figFWCT} \mk{1}
+\item \textbf{Positive half cycle.} The top end is positive. $D_1$ is ON and $D_2$ is OFF. Current flows through $D_1$, then through $R_L$, and back to the tap.
+\item \textbf{Negative half cycle.} The bottom end is positive. $D_2$ is ON and $D_1$ is OFF. Current flows through $R_L$ in the \emph{same} direction. \fig{\figRectWaves} \mk{1}
+\item \textbf{Average value.} Now there is a hump in every interval of $\pi$, so we average over $\pi$:
+\calc{I_{dc}&=\frac1{\pi}\int_0^{\pi}I_m\sin\theta\,d\theta\\&=\frac{I_m}{\pi}(1+1)\\&=\frac{2I_m}{\pi}}
+where $I_m=\dfrac{V_m}{r_f+R_L}$. \mk{0.5}
+\item \textbf{Rms value.}
+\calc{I_{rms}^2&=\frac1\pi\int_0^\pi I_m^2\sin^2\theta\,d\theta\\&=\frac{I_m^2}{\pi}\times\frac\pi2\\I_{rms}&=\frac{I_m}{\sqrt2}} \mk{0.5}
+\item \textbf{Efficiency.}
+\calc{\eta&=\frac{I_{dc}^2R_L}{I_{rms}^2(r_f+R_L)}\\&=\frac{4/\pi^2}{1/2}\times\frac{R_L}{r_f+R_L}\\&=\frac{8}{\pi^2}\times\frac1{1+r_f/R_L}}
+The largest value is $8/\pi^2=81.2\,\%$. \mk{1}
+\item \textbf{Ripple factor.}
+\calc{\gamma&=\sqrt{\left(\frac{I_m/\sqrt2}{2I_m/\pi}\right)^2-1}\\&=\sqrt{\frac{\pi^2}8-1}\\&=0.482} \mk{0.5}
+\item \textbf{PIV.} When $D_1$ conducts, its cathode is at $+V_m$. The anode of $D_2$ is at $-V_m$. So $D_2$ has $2V_m$ across it: PIV $=2V_m$. \mk{0.5}
+\item \textbf{Ripple frequency.} There are two humps in each input cycle, so $f_r=2f=100$ Hz for a 50 Hz supply.
+\end{steps}
+\answer{$I_{dc}=2I_m/\pi$, $I_{rms}=I_m/\sqrt2$, $\eta_{max}=81.2\,\%$, $\gamma=0.482$, PIV $=2V_m$, $f_r=2f$.}
+\begin{traps}
+Writing PIV $=V_m$ & That is for the half-wave and the bridge circuit.\\
+Drawing negative humps & The second half is turned over, so all humps are positive.\\
+\end{traps}
+\examtip{This question has come word for word in three papers. Practise it once with a watch: 9 minutes.}
+\end{tq}
+%%% q R03
+\begin{tq}{R03}{Bridge rectifier: working, efficiency, comparison with half wave}{Mid Oct 2024, May 2022, Sep 2019}{Mid Sep 2019 Q6a (2.5); Mid Oct 2024 Q5a (3); Mid May 2022 Q4a (3)}
+\qtext{Draw and explain the working of a full-wave bridge rectifier and find the expression for its rectification efficiency. (2022: list the differences from a half-wave rectifier.)}
+\asked{You must draw four diodes the right way round, name the pair that conducts in each half, derive the efficiency, and compare.}
+\begin{steps}
+\item \textbf{Circuit.} \fig{\figBridge} \mk{0.5}
+\item \textbf{Positive half.} The top is positive. $D_1$ and $D_3$ are ON, $D_2$ and $D_4$ are OFF. The path is: source top, $D_1$, $R_L$, ground, $D_3$, source bottom.
+\item \textbf{Negative half.} The bottom is positive. $D_2$ and $D_4$ are ON. The current passes through $R_L$ in the same direction. \mk{1}
+\item \textbf{Efficiency.} The output wave is the same as in the centre-tapped circuit, so $I_{dc}=2I_m/\pi$ and $I_{rms}=I_m/\sqrt2$. Two diodes conduct in series, so the total resistance is $2r_f+R_L$:
+\calc{\eta&=\frac{(2I_m/\pi)^2R_L}{(I_m/\sqrt2)^2(2r_f+R_L)}\\&=\frac8{\pi^2}\times\frac{R_L}{2r_f+R_L}}
+For $r_f\to0$ this is 81.2\,\%. \mk{1.5}
+\end{steps}
+\tabw{lYY}{\textbf{Point} & \textbf{Half wave} & \textbf{Bridge}\\\midrule
+Diodes & 1 & 4\\
+Uses & one half of the wave & both halves\\
+$V_{dc}$ & $0.318V_m$ & $0.636V_m$\\
+Ripple factor, frequency & 1.21, $f$ & 0.482, $2f$\\
+Efficiency & 40.6\,\% & 81.2\,\%\\
+Transformer & current flows one way only, so the core may saturate & current flows both ways\\
+Diode drop (Si) & 0.7 V & 1.4 V\\}
+\answer{$\eta=\dfrac{8}{\pi^2}\cdot\dfrac{R_L}{2r_f+R_L}$, at most 81.2\,\%. PIV $=V_m$, and no centre tap is needed.}
+\begin{traps}
+Drawing one diode the wrong way round & It short-circuits the source in one half cycle. Rule: both diodes at the $+$ output point \emph{towards} it; both diodes at ground point \emph{away} from it.\\
+\end{traps}
+\end{tq}
+%%% q R04
+\begin{sq}{R04}{Half-wave rectifier with a square-wave input}{Mid 2026, Oct 2024, Sep 2019}{Mid 2026 Q3 (5); Mid Oct 2024 Q5b (3); Mid Sep 2019 Q6b (2.5)}
+\qtext{The input ($+10$ V, $-10$ V square wave) and the output ($+10$ V, 0) of a half-wave rectifier are shown. Calculate the ripple factor and the rectification efficiency.}
+\asked{You must find the DC and rms values of a square wave yourself. The sine-wave numbers 1.21 and 40.6\,\% do not apply.}
+\fig{\wv{$v_i$ (V)}{10,-10}{-14}{15}{4.4}{(0,10)(1,10)(1,-10)(2,-10)(2,10)(3,10)(3,-10)(4,-10)}\quad\wv{$v_o$ (V)}{10}{-14}{15}{4.4}{(0,10)(1,10)(1,0)(2,0)(2,10)(3,10)(3,0)(4,0)}}
+\begin{steps}
+\item \textbf{DC value.} The output is 10 V for half of the time and 0 for the other half:
+\calc{V_{dc}&=\frac{10+0}{2}\\&=5\ \text{V}} \mk{1}
+\item \textbf{Rms value.} Square, average, root:
+\calc{V_{rms}&=\sqrt{\frac{10^2+0^2}{2}}\\&=\sqrt{50}\\&=7.07\ \text{V}} \mk{1}
+\item \textbf{Ripple factor.}
+\calc{\gamma&=\sqrt{\left(\frac{7.07}{5}\right)^2-1}\\&=\sqrt{2-1}\\&=1} \mk{1.5}
+\item \textbf{Efficiency} (load $R$):
+\calc{\eta&=\frac{V_{dc}^2/R}{V_{rms}^2/R}\\&=\frac{25}{50}\\&=50\,\%} \mk{1.5}
+\end{steps}
+\answer{$\gamma=1$ (100\,\%) and $\eta=50\,\%$.}
+\begin{traps}
+Writing $\gamma=1.21$ from memory & 1.21 belongs to a sine wave. The question shows a square wave exactly to test this.\\
+\end{traps}
+\end{sq}
+%%% q R05
+\begin{sq}{R05}{Half-wave output for ideal and silicon diode; $V_{dc}$ in terms of $V_m$}{Mid 2023 (undated)}{Mid 2023 (undated) Q2 (5)}
+\qtext{Draw the output waveform for the half-wave rectifier circuit considering (a) an ideal diode, (b) a silicon diode. For case (a) obtain $V_{dc}$ in terms of $V_m$.}
+\asked{You must draw two graphs and derive one average.}
+\begin{steps}
+\item \textbf{Ideal diode.} $v_o=v_i$ in the positive half and 0 in the negative half. The peak is $V_m$. \mk{1}
+\item \textbf{Silicon diode.} The diode turns on only when $v_i>0.7$ V. Then $v_o=v_i-0.7$. The hump starts a little late, ends a little early, and its peak is $V_m-0.7$. \fig{\wvf{(a) $v_o$}{1}{$V_m$}{-0.4}{1.5}{max(0,sin(x))}\quad\wvf{(b) $v_o$}{0.8}{$V_m-0.7$}{-0.4}{1.5}{max(0,sin(x)-0.2)}} \mk{2}
+\item \textbf{Average for (a).} Add the slices of the hump and spread them over one full cycle:
+\calc{V_{dc}&=\frac1{2\pi}\int_0^\pi V_m\sin\theta\,d\theta\\&=\frac{V_m}{2\pi}\times2\\&=\frac{V_m}{\pi}=0.318V_m} \mk{2}
+\end{steps}
+\answer{(a) Peak $V_m$, $V_{dc}=V_m/\pi=0.318V_m$. (b) Peak $V_m-0.7$ and $V_{dc}\approx0.318(V_m-0.7)$.}
+\end{sq}
+%%% q R06
+\begin{sq}{R06}{Half-wave rectifier with $200\cos\omega t$ and 5 k$\Omega$}{End Mar 2021}{End Mar 2021 QIII(a) (6)}
+\qtext{A voltage of $200\cos\omega t$ is applied to a half-wave rectifier with a load resistance of 5 k$\Omega$. Find (i) the maximum DC current component, (ii) rms current, (iii) ripple factor, (iv) TUF, (v) rectifier efficiency. (The paper prints the unit as ``kW''; k$\Omega$ is meant.)}
+\asked{You must use the half-wave formulas with $V_m=200$ V. Cosine or sine makes no difference to averages.}
+\begin{steps}
+\item Peak current (ideal diode):
+\calc{I_m&=\frac{200}{5000}\\&=40\ \text{mA}} \mk{1}
+\item DC component:
+\calc{I_{dc}&=\frac{I_m}{\pi}=\frac{40}{\pi}\\&=12.73\ \text{mA}} \mk{1}
+\item Rms current:
+\calc{I_{rms}&=\frac{I_m}2\\&=20\ \text{mA}} \mk{1}
+\item Ripple factor:
+\calc{\gamma&=\sqrt{\left(\frac{20}{12.73}\right)^2-1}\\&=1.21} \mk{1}
+\item TUF is the DC power divided by the rating of the secondary. The rating uses the rms voltage $V_m/\sqrt2$ and the rms current $I_m/2$:
+\calc{P_{dc}&=(12.73\text{ mA})^2\times5\text{ k}\Omega=0.811\ \text{W}\\\text{rating}&=141.4\times20\text{ mA}=2.828\ \text{VA}\\\text{TUF}&=\frac{0.811}{2.828}=0.287} \mk{1}
+\item Efficiency:
+\calc{P_{ac}&=(20\text{ mA})^2\times5\text{ k}\Omega=2.0\ \text{W}\\\eta&=\frac{0.811}{2.0}=40.6\,\%} \mk{1}
+\end{steps}
+\answer{$I_{dc}=12.73$ mA, $I_{rms}=20$ mA, $\gamma=1.21$, TUF $=0.287$, $\eta=40.6\,\%$.}
+\end{sq}
+%%% q R07
+\begin{sq}{R07}{Full-wave rectifier: 10 V peak, 1 k$\Omega$}{Mid 2023 (New)}{Mid 2023 (New) Q3a (3)}
+\qtext{In a full-wave rectifier, the input voltage is 10 V (peak) and the load resistance is 1 k$\Omega$. Calculate the peak output voltage, average output voltage and ripple factor.}
+\asked{You must use the full-wave formulas. No diode type is given, so take ideal diodes and say so.}
+\begin{steps}
+\item Peak output with ideal diodes: $V_m=10$ V. \mk{1}
+\item Average output:
+\calc{V_{dc}&=\frac{2V_m}{\pi}=\frac{20}{\pi}\\&=6.37\ \text{V}} \mk{1}
+\item Rms output is $10/\sqrt2=7.07$ V. Ripple factor:
+\calc{\gamma&=\sqrt{\left(\frac{7.07}{6.37}\right)^2-1}\\&=0.482} \mk{1}
+\end{steps}
+\answer{Peak 10 V, average 6.37 V, $\gamma=0.482$.}
+\end{sq}
+%%% q R08
+\begin{sq}{R08}{Bridge with silicon diodes: 120 V rms, 1 k$\Omega$}{Mid May 2022}{Mid May 2022 Q4b (3)}
+\qtext{A full-wave bridge rectifier with a 120 V rms sinusoidal input has a load resistor of 1 k$\Omega$. (i) If silicon diodes are employed, what is the dc voltage available at the load? (ii) Find the maximum current through each diode during conduction. (iii) What is the required power rating and PIV rating of each diode?}
+\asked{You must change rms to peak, subtract two diode drops, and then find current, power and reverse voltage.}
+\begin{steps}
+\item Peak input:
+\calc{V_m&=120\sqrt2\\&=169.7\ \text{V}} \mk{0.5}
+\item Two silicon diodes conduct in series, so the peak load voltage is
+\calc{V_{o(peak)}&=169.7-1.4\\&=168.3\ \text{V}} \mk{0.5}
+\item DC voltage:
+\calc{V_{dc}&=0.636\times168.3\\&=107\ \text{V}} \mk{0.5}
+\item Maximum diode current:
+\calc{I_{max}&=\frac{168.3}{1\text{ k}\Omega}\\&=168.3\ \text{mA}} \mk{0.5}
+\item Power rating:
+\calc{P_D&=0.7\times168.3\text{ mA}\\&=118\ \text{mW}} \mk{0.5}
+\item PIV. An OFF diode sees the load voltage plus the drop of one ON diode:
+\calc{\text{PIV}&=168.3+0.7\\&=169\ \text{V}} \mk{0.5}
+\end{steps}
+\answer{$V_{dc}=107$ V, $I_{max}=168.3$ mA, $P_D\approx118$ mW, PIV $\approx169$ V.}
+\end{sq}
+%%% q R09
+\begin{sq}{R09}{Ideal bridge on 230 V, 50 Hz with a 4:1 transformer}{Mid Sep 2026}{Mid Sep 2026 Q5a (3)}
+\qtext{In the bridge type circuit shown, the diodes are assumed to be ideal. The primary to secondary turns ratio is 4:1 and the primary is on 230 V, 50 Hz. Find (i) dc output voltage, (ii) peak inverse voltage, (iii) output frequency.}
+\asked{You must step the voltage down, change it to peak, and apply the bridge formulas.}
+\begin{steps}
+\item Secondary rms voltage:
+\calc{V_s&=\frac{230}{4}\\&=57.5\ \text{V}}
+\item Peak secondary voltage:
+\calc{V_m&=57.5\sqrt2\\&=81.3\ \text{V}} \mk{1}
+\item DC output:
+\calc{V_{dc}&=\frac{2\times81.3}{\pi}\\&=51.8\ \text{V}} \mk{1}
+\item PIV of a bridge is $V_m=81.3$ V. \mk{0.5}
+\item Output frequency is $2\times50=100$ Hz. \mk{0.5}
+\end{steps}
+\answer{$V_{dc}=51.8$ V, PIV $=81.3$ V, $f_{out}=100$ Hz.}
+\end{sq}
+%%% q R10
+\begin{sq}{R10}{Two-diode full-wave rectifier with diode resistance}{Mid Sep 2026}{Mid Sep 2026 Q5b (2)}
+\qtext{A full-wave rectifier uses two diodes, each of constant internal resistance 20 $\Omega$. The rms secondary voltage from the centre tap to each end is 50 V and the load is 980 $\Omega$. Find (i) the mean load current, (ii) the rms load current.}
+\asked{You must include the 20 $\Omega$ of the one diode that conducts.}
+\begin{steps}
+\item Peak voltage of each half: $V_m=50\sqrt2=70.7$ V. \mk{0.5}
+\item Peak current:
+\calc{I_m&=\frac{V_m}{r_f+R_L}=\frac{70.7}{20+980}\\&=70.7\ \text{mA}} \mk{0.5}
+\item Mean current:
+\calc{I_{dc}&=\frac{2I_m}{\pi}=\frac{141.4}{\pi}\\&=45\ \text{mA}} \mk{0.5}
+\item Rms current:
+\calc{I_{rms}&=\frac{I_m}{\sqrt2}\\&=50\ \text{mA}} \mk{0.5}
+\end{steps}
+\answer{$I_{dc}=45$ mA, $I_{rms}=50$ mA.}
+\begin{traps}
+Adding both diode resistances & Only one diode conducts at a time in a centre-tapped circuit.\\
+\end{traps}
+\end{sq}
+%%% q R11
+\begin{sq}{R11}{Centre-tapped rectifier: complete set of values}{Mid Oct 2025}{Mid Oct 2025 Q2 (6)}
+\qtext{With reference to the full-wave rectifier shown (220 V supply, turns ratio 2:1, $R_L=100\ \Omega$), determine (i) peak, dc component, rms and ac component of the load voltage, (ii) the same for the load current, (iii) ripple factor, (iv) peak and average diode currents, (v) total power supplied to the load. Neglect diode and winding resistances.}
+\asked{You must first find the voltage of \emph{one half} of the secondary and then fill in a list of standard values.}
+\fig{\cktCT{220 V}{$V_{SM}$}{100 $\Omega$}}
+\given{We read 2:1 as primary to \emph{whole} secondary, as the figure shows it. So the whole secondary has 110 V rms and each half has 55 V rms.}
+\begin{steps}
+\item \textbf{Peak load voltage.}
+\calc{V_{SM}&=55\sqrt2\\&=77.8\ \text{V}} \mk{1}
+\item \textbf{DC component.}
+\calc{V_{dc}&=\frac{2\times77.8}{\pi}\\&=49.5\ \text{V}} \mk{0.5}
+\item \textbf{Rms value.}
+\calc{V_{rms}&=\frac{77.8}{\sqrt2}\\&=55\ \text{V}} \mk{0.5}
+\item \textbf{AC component.}
+\calc{V_{ac}&=\sqrt{V_{rms}^2-V_{dc}^2}\\&=\sqrt{55^2-49.5^2}\\&=23.9\ \text{V}} \mk{0.5}
+\item \textbf{Load currents.} Divide every voltage by 100 $\Omega$: peak 0.778 A, dc 0.495 A, rms 0.55 A, ac 0.239 A. \mk{1}
+\item \textbf{Ripple factor.}
+\calc{\gamma&=\frac{23.9}{49.5}\\&=0.483} \mk{0.5}
+\item \textbf{Diode currents.} The peak is the same as in the load, 0.778 A. Each diode works for half of the time, so its average is
+\calc{I_{D(avg)}&=\frac{0.495}{2}\\&=0.248\ \text{A}} \mk{1}
+\item \textbf{Power in the load.}
+\calc{P&=I_{rms}^2R_L=0.55^2\times100\\&=30.25\ \text{W}} \mk{1}
+\end{steps}
+\answer{Voltages: 77.8, 49.5, 55, 23.9 V. Currents: 0.778, 0.495, 0.55, 0.239 A. $\gamma=0.483$. Diode: peak 0.778 A, average 0.248 A. Power 30.25 W.}
+\begin{traps}
+Not stating how you read 2:1 & If it means primary to \emph{each half}, every voltage and current doubles and the power is 121 W. Write your reading in one line.\\
+\end{traps}
+\end{sq}
+%%% q R12
+\begin{sq}{R12}{Bridge with two diodes and three 2.2 k$\Omega$ resistors}{Mid 2024}{Mid 2024 Q6 (5)}
+\qtext{Sketch $v_o$ for the network shown (170 V peak sine, ideal diodes) and determine the DC voltage available.}
+\asked{You must find which diode conducts in each half and what the resistors then do.}
+\fig{\begin{circuitikz}[font=\small]\coordinate (T) at (3,3.2); \coordinate (B) at (3,0); \coordinate (L) at (1.2,1.6); \coordinate (R) at (4.8,1.6); \draw (-0.6,3.2) node[ocirc]{}--(T); \draw (-0.6,0) node[ocirc]{}--(B); \draw (L) to[D*,l=$D_1$] (T); \draw (L) to[D*,l_=$D_2$] (B); \draw (T) to[R,l=2.2 k$\Omega$] (R) to[R,l=2.2 k$\Omega$] (B); \draw (L) to[R,l_=2.2 k$\Omega$] (R); \node at (2.3,1.85){$-$}; \node at (3,1.98){$v_o$}; \node at (3.75,1.85){$+$}; \node at (-0.6,2.8){$+$}; \node at (-0.6,1.6){$v_i$}; \node at (-0.6,0.4){$-$};\end{circuitikz}\quad\wvf{$v_o$ (V)}{0.333}{$56.7$}{-0.1}{0.5}{0.333*abs(sin(x))}}
+\begin{steps}
+\item \textbf{Positive half (top $+$).} $D_2$ is ON and joins the left point to the bottom. $D_1$ is OFF. \mk{1}
+\item Now the load (2.2 k$\Omega$) is in parallel with the lower-right 2.2 k$\Omega$:
+\calc{R_p&=\frac{2.2\times2.2}{2.2+2.2}\\&=1.1\ \text{k}\Omega} \mk{1}
+\item This is in series with the upper-right 2.2 k$\Omega$ across the input:
+\calc{v_o&=v_i\times\frac{1.1}{2.2+1.1}=\frac{v_i}3\\V_{o(peak)}&=\frac{170}3=56.7\ \text{V}} \mk{1}
+\item \textbf{Negative half.} $D_1$ is ON. By symmetry the output is the same size with the \emph{same} polarity. So the output is full wave. \mk{1}
+\item DC value:
+\calc{V_{dc}&=0.636\times56.7\\&=36.0\ \text{V}} \mk{1}
+\end{steps}
+\answer{Full-wave humps of 56.7 V peak, $V_{dc}=36$ V.}
+\end{sq}
+%%% q R13
+\begin{sq}{R13}{Two diodes on top, two equal resistors below: DC level and PIV}{Mid Feb--Mar 2025}{Mid Feb--Mar 2025 Q1 (6)}
+\qtext{Calculate the output dc level and the required PIV for each diode in the circuit shown below. (Input peak $V_m$; resistors $R$, $R$ and load $R_L$.)}
+\asked{You must follow the current in each half cycle and find the load voltage in symbols.}
+\fig{\begin{circuitikz}[font=\small]\coordinate (T) at (3,3.2); \coordinate (B) at (3,0); \coordinate (L) at (1.2,1.6); \coordinate (R) at (4.8,1.6); \draw (-0.6,3.2) node[ocirc]{}--(T); \draw (-0.6,0) node[ocirc]{}--(B); \draw (T) to[D*,l_=$D_1$] (L); \draw (R) to[D*,l_=$D_2$] (T); \draw (L) to[R,l_=$R$] (B); \draw (R) to[R,l=$R$] (B); \draw (L) to[R,l_=$R_L$] (R); \node at (2.2,1.85){$+$}; \node at (3.8,1.85){$-$}; \node at (-0.6,1.6){$v_i$};\end{circuitikz}}
+\begin{steps}
+\item \textbf{Positive half (top $+$).} $D_1$ is ON and joins the left point to the top. $D_2$ is OFF. \mk{1}
+\item The current goes from the left point through $R_L$ and then through the right-hand $R$ to the bottom. (The left-hand $R$ is directly across the source and does not affect the load.)
+\[V_L=V_m\,\frac{R_L}{R+R_L}\quad\text{(peak)}\] \mk{1.5}
+\item \textbf{Negative half (bottom $+$).} $D_2$ is ON. The current goes from the bottom through the left-hand $R$, through $R_L$ from left to right again, and through $D_2$. The load voltage has the same size and polarity. So the output is full wave. \mk{1}
+\item \textbf{DC level.} \keyf{V_{dc}=\frac{2V_m}\pi\cdot\frac{R_L}{R+R_L}=0.636\,V_m\,\frac{R_L}{R+R_L}} For $R_L=R$ this is $0.318V_m$. \mk{1}
+\item \textbf{PIV.} In the positive half the cathode of $D_2$ is at the top, $+V_m$. Its anode is at the voltage of the right-hand $R$, which is $V_m\frac{R}{R+R_L}$. The difference is
+\[\text{PIV}=V_m-V_m\frac{R}{R+R_L}=V_m\,\frac{R_L}{R+R_L}.\] \mk{1.5}
+\end{steps}
+\answer{$V_{dc}=0.636V_m\dfrac{R_L}{R+R_L}$ and PIV $=V_m\dfrac{R_L}{R+R_L}$ for each diode. For $R_L=R$: $V_{dc}=0.318V_m$, PIV $=0.5V_m$.}
+\end{sq}
+%%% q R14
+\begin{sq}{R14}{Unequal secondary windings, and one diode burnt}{Mid Jan 2023, End Jun 2023}{Mid Jan 2023 Q8 (4) with $V_{on}=0.7$ V, $D_2$ burnt; End Jun 2023 Q7 (5) with $V_{on}=0.3$ V, $D_1$ burnt}
+\qtext{A 120 V rms source feeds a 30-turn primary. The secondary halves have 60 turns (to $D_1$) and 30 turns (to $D_2$). The output goes through 10 $\Omega$ to $R_L=15\ \Omega$. (a) Sketch the output voltage across $R_L$. (b) Sketch it when one diode is burnt (open).}
+\asked{You must notice that the two humps have different heights, and that a burnt diode removes its own hump.}
+\fig{\begin{circuitikz}[font=\small]\draw (-1.6,0) to[sV,l=120 V] (-1.6,3)--(0,3) to[L] (0,0)--(-1.6,0); \draw[thick] (0.42,0.3)--(0.42,2.7); \draw[thick] (0.52,0.3)--(0.52,2.7); \draw (1,1.5) to[L] (1,3); \draw (1,0) to[L] (1,1.5); \draw (1,1.5)--(2,1.5) node[ground]{}; \draw (1,3) to[D*,l=$D_1$] (4,3)--(4,0); \draw (1,0) to[D*,l_=$D_2$] (4,0); \draw (4,1.5) to[R,l=10 $\Omega$,*-] (6.4,1.5) to[R,l=15 $\Omega$] (6.4,-0.6) node[ground]{}; \node[font=\scriptsize] at (1.75,2.4){60 turns}; \node[font=\scriptsize] at (1.75,0.6){30 turns}; \node[font=\scriptsize] at (-0.65,1.5){30 turns}; \node at (5.95,1.15){$+$}; \node at (5.8,0.45){$V_{out}$}; \node at (5.95,-0.25){$-$};\end{circuitikz}}
+\begin{steps}
+\item \textbf{Peak secondary voltages.} The primary peak is $120\sqrt2=169.7$ V.
+\calc{V_{m1}&=169.7\times\frac{60}{30}=339.4\ \text{V}\\V_{m2}&=169.7\times\frac{30}{30}=169.7\ \text{V}} \mk{1}
+\item \textbf{Divider.} $R_L$ receives the fraction $15/(10+15)=0.6$ of the rectified voltage. \mk{0.5}
+\item \textbf{January 2023 ($V_{on}=0.7$ V).}
+\calc{V_{o1}&=(339.4-0.7)\times0.6=203.2\ \text{V}\\V_{o2}&=(169.7-0.7)\times0.6=101.4\ \text{V}} \mk{1.5}
+\item \textbf{June 2023 ($V_{on}=0.3$ V).}
+\calc{V_{o1}&=(339.4-0.3)\times0.6=203.5\ \text{V}\\V_{o2}&=(169.7-0.3)\times0.6=101.6\ \text{V}}
+\item \textbf{Waveform.} Tall and short humps alternate. \fig{\wvf{$V_{out}$, both good}{1,0.5}{203,101}{-0.2}{1.35}{max(sin(x),-0.5*sin(x))}\quad\wvf{$D_2$ burnt}{1}{203}{-0.2}{1.35}{max(0,sin(x))}} \mk{1}
+\item \textbf{Burnt diode.} $D_2$ burnt: only the 203 V humps remain. $D_1$ burnt: only the 101.6 V humps remain, in the other half cycle. In both cases the circuit has become a half-wave rectifier. \mk{1}
+\end{steps}
+\answer{Alternate humps of 203.2 V and 101.4 V (for 0.3 V drops: 203.5 V and 101.6 V). $D_2$ burnt: only the 203 V humps. $D_1$ burnt: only the 101.6 V humps.}
+\end{sq}
+%%% q R15
+\begin{sq}{R15}{Bridge of Ge and Si diodes with a 5 V battery}{End Mar 2023}{End Mar 2023 Q3 (5)}
+\qtext{A 200 V peak-to-peak, 60 Hz source feeds a 60:15 turn transformer. The bridge has two Ge and two Si diodes. A 5 V battery is in series with the 100 $\Omega$ load. Sketch the output waveform of the voltage across $R_L$.}
+\asked{You must find the secondary peak, subtract the drops of the two conducting diodes and add the battery.}
+\begin{steps}
+\item \textbf{Secondary peak.} The primary peak is $200/2=100$ V.
+\calc{V_m&=100\times\frac{15}{60}\\&=25\ \text{V}} \mk{1}
+\item \textbf{Diode drops.} In each half cycle one Ge and one Si diode conduct in series: $0.3+0.7=1$ V. The bridge output is $|v_s|-1$, with a peak of 24 V. \mk{1}
+\item \textbf{Battery.} In the figure its $-$ plate faces the bridge and its $+$ plate faces the load. So it \emph{helps}: \[V_{OUT}=|v_s|-1+5=|v_s|+4.\] \mk{1}
+\item \textbf{Largest value:} $25+4=29$ V. \textbf{Smallest value:} when $v_s=0$ the battery alone still drives current through the four diodes, so $V_{OUT}=4$ V. \mk{1}
+\item \textbf{Sketch.} Full-wave humps between 4 V and 29 V, at 120 Hz. \fig{\wvf{$V_{OUT}$ (V)}{4,29}{4,29}{-2}{36}{4+25*abs(sin(x))}} \mk{1}
+\end{steps}
+\answer{Full-wave humps that never reach zero: from 4 V up to 29 V.}
+\begin{traps}
+Ignoring the polarity of the battery & If it were drawn the other way, $V_{OUT}=|v_s|-6$ with a peak of 19 V and flat zero parts.\\
+\end{traps}
+\end{sq}
+%%% q R16
+\begin{tq}{R16}{Full-wave rectifier with capacitor filter}{Mid 2023 (undated)}{Mid 2023 (undated) Q1 (5)}
+\qtext{Explain the working principle of a full-wave rectifier with the help of a circuit diagram using a capacitor filter, and draw the output waveform for a sinusoidal input.}
+\asked{You must draw a full-wave rectifier with $C$ across the load and explain charging and discharging.}
+\begin{steps}
+\item \textbf{Circuit.} A bridge rectifier with a large capacitor $C$ in parallel with $R_L$. \fig{\begin{circuitikz}[font=\small]\coordinate (T) at (3,3); \coordinate (B) at (3,0); \coordinate (L) at (1.5,1.5); \coordinate (R) at (4.5,1.5); \draw (0,0) to[sV,l=$v_s$] (0,3)--(T); \draw (0,0)--(B); \draw (T) to[D*] (R); \draw (B) to[D*] (R); \draw (L) to[D*] (T); \draw (L) to[D*] (B); \draw (L)--++(-0.5,0) node[ground]{}; \draw (R)--(8,1.5) to[R,l=$R_L$] (8,-0.5) node[ground]{}; \draw (6,1.5) to[C,l=$C$,*-] (6,-0.5) node[ground]{};\end{circuitikz}} \mk{1.5}
+\item \textbf{Charging.} When the rectified voltage rises above the capacitor voltage, a pair of diodes conducts and $C$ charges quickly to the peak $V_m$. \mk{1}
+\item \textbf{Discharging.} After the peak the input falls faster than the capacitor voltage. The diodes become reverse biased and turn OFF. $C$ now supplies the load and discharges slowly through $R_L$ with the time constant $R_LC$, which is much longer than the time between two peaks. \mk{1}
+\item \textbf{Repeat.} At the next hump $C$ is filled again. The output stays close to $V_m$ with a small ripple. \fig{\figCfilterWave} \mk{1}
+\item \textbf{Formulas.}
+\[V_{r(pp)}=\frac{I_{dc}}{2fC},\qquad V_{dc}=V_m-\frac{V_{r(pp)}}2,\qquad\gamma=\frac1{4\sqrt3fR_LC}\] \mk{0.5}
+\end{steps}
+\answer{$C$ charges to $V_m$ at each peak and feeds the load in between, so the output is nearly steady DC with a small 100 Hz ripple. A larger $C$ or $R_L$ gives less ripple.}
+\end{tq}
+%%% q R17
+\begin{tq}{R17}{RC filter: construction and working}{End 2026}{End 2026 Q2 (5)}
+\qtext{Describe the construction and working of the RC filter used in rectifier circuits.}
+\asked{You must draw the filter, explain what each part does to DC and to ripple, and give the formulas.}
+\begin{steps}
+\item \textbf{Construction.} A shunt capacitor $C_1$ is followed by a series resistor $R$ and a second shunt capacitor $C_2$ across the load. \fig{\figRCfilter} \mk{1.5}
+\item \textbf{First capacitor.} $C_1$ charges to the peak and removes most of the ripple. The voltage across it is a DC part $V_{dc}$ with a small ripple $V_r$. \mk{1}
+\item \textbf{DC path.} A capacitor blocks DC, so for DC the circuit is just $R$ in series with $R_L$:
+\[V_{dc}'=V_{dc}\,\frac{R_L}{R+R_L}\]
+$R$ is chosen much smaller than $R_L$, so little DC is lost. \mk{1}
+\item \textbf{Ripple path.} For the ripple, $C_2$ has a small reactance $X_{C2}=1/(2\pi f_rC_2)$, much smaller than $R$ and $R_L$. So $R$ and $C_2$ form a divider for the ripple:
+\[V_r'=V_r\,\frac{X_{C2}}{\sqrt{R^2+X_{C2}^2}}\] \mk{1}
+\item \textbf{Numbers.} For $f_r=100$ Hz, $C_2=100\ \mu$F and $R=100\ \Omega$, $X_{C2}=15.9\ \Omega$. The ripple falls to 16\,\%. With $R_L=1$ k$\Omega$ the DC falls only to 91\,\%. \mk{0.5}
+\end{steps}
+\textbf{Advantages:} cheap, small, light, no magnetic field. \textbf{Disadvantages:} DC voltage drop and heat in $R$; suitable only for small load currents.
+\answer{$R$ and $C_2$ pass DC almost fully but divide the ripple down: $V_r'=V_rX_{C2}/\sqrt{R^2+X_{C2}^2}$ and $V_{dc}'=V_{dc}R_L/(R+R_L)$.}
+\end{tq}
+%%% q R18
+\begin{tq}{R18}{Inductive filter against capacitive filter}{End Mar 2021}{End Mar 2021 QIII(b), second half}
+\asked{You must compare a series L filter with a shunt C filter.}
+\begin{center}\begin{tabular}{@{}cc@{}}\figLfilter&\figCfilter\\\small Inductive (series L)&\small Capacitive (shunt C)\end{tabular}\end{center}
+\tabw{P{0.2\linewidth}YY}{\textbf{Point} & \textbf{Inductor filter} & \textbf{Capacitor filter}\\\midrule
+Connection & in series with the load & in parallel with the load\\
+Principle & opposes any change of \emph{current} & opposes any change of \emph{voltage}\\
+Ripple factor & $\dfrac{R_L}{3\sqrt2\omega L}$: less ripple at heavy load & $\dfrac1{4\sqrt3fR_LC}$: less ripple at light load\\[8pt]
+DC output & lower, about $0.636V_m$ & higher, near $V_m$\\
+Diode current & flows all the time, no surge & short, high pulses\\
+Regulation & better & poor\\
+Size and cost & bulky and costly & small and cheap\\}
+\answer{L in series smooths the current and suits heavy loads. C in parallel holds the voltage and suits light loads.}
+\end{tq}
+%%% q R19
+\begin{tq}{R19}{Prove: \% regulation $=\dfrac{r_f}{R_L}\times100$ for both rectifiers}{End Dec 2025}{End Dec 2025 Q1 (4)}
+\qtext{Show that the regulation of both the half-wave and full-wave rectifier is given by \% regulation $=\dfrac{R_f}{R_L}\times100\,\%$.}
+\asked{You must write the DC output with load and without load, and divide the difference by the loaded value.}
+\plain{Regulation tells how much the output voltage sags when you connect the load. Zero is perfect.}
+\begin{steps}
+\item \textbf{Definition.} \[\%\text{ regulation}=\frac{V_{NL}-V_{FL}}{V_{FL}}\times100\]
+$V_{NL}$ is the DC output with no load and $V_{FL}$ is the DC output with full load. \mk{1}
+\item \textbf{Half wave.} $I_{dc}=\dfrac{V_m}{\pi(r_f+R_L)}$, so
+\calc{V_{FL}&=I_{dc}R_L=\frac{V_m}\pi\cdot\frac{R_L}{r_f+R_L}\\V_{NL}&=\frac{V_m}\pi\quad(R_L\to\infty)} \mk{1}
+\item \textbf{Divide.}
+\calc{\frac{V_{NL}}{V_{FL}}&=\frac{r_f+R_L}{R_L}=1+\frac{r_f}{R_L}\\\frac{V_{NL}-V_{FL}}{V_{FL}}&=\frac{r_f}{R_L}} \mk{1}
+\item \textbf{Full wave.} Only the constant changes, from $V_m/\pi$ to $2V_m/\pi$:
+\[V_{FL}=\frac{2V_m}\pi\cdot\frac{R_L}{r_f+R_L},\qquad V_{NL}=\frac{2V_m}\pi.\]
+The constant cancels in the division and the result is the same. \mk{1}
+\end{steps}
+\answer{\% regulation $=\dfrac{r_f}{R_L}\times100$ for both. (For a bridge, two diodes conduct, so replace $r_f$ by $2r_f$.)}
+\end{tq}
+%%% q R20
+\begin{sq}{R20}{Design a 5 V regulated DC supply from 110 V, 60 Hz}{Mid 2026}{Mid 2026 Q5 (5)}
+\qtext{Design a power supply of output DC regulated voltage of 5 V from the household AC supply of 110 V, 60 Hz. Use electronic components of your choice.}
+\asked{You must choose and justify a transformer, a rectifier, a filter and a regulator, with values.}
+\fig{\begin{tikzpicture}[font=\scriptsize,b/.style={draw,thick,fill=tealbg,minimum height=1cm,align=center}]\node[b](a){transformer\\110 V : 9 V rms}; \node[b,right=0.7 of a](r){bridge\\4 $\times$ 1N4007}; \node[b,right=0.7 of r](c){capacitor\\1000 $\mu$F, 25 V}; \node[b,right=0.7 of c](z){75 $\Omega$, 1 W and\\5.1 V, 1 W Zener}; \draw[-{Stealth},thick]($(a.west)+(-0.9,0)$) node[left]{AC}--(a); \draw[-{Stealth},thick](a)--(r); \draw[-{Stealth},thick](r)--(c); \draw[-{Stealth},thick](c)--(z); \draw[-{Stealth},thick](z)--++(1.9,0) node[right]{5 V};\end{tikzpicture}}
+\given{We choose the load current: up to 50 mA. This is our own assumption, so write it down.}
+\begin{steps}
+\item \textbf{Transformer.} Choose 110 V to 9 V rms. The peak is $9\sqrt2=12.7$ V. \mk{1}
+\item \textbf{Bridge rectifier.} Two silicon diodes drop 1.4 V, so the peak is $12.7-1.4=11.3$ V. The ripple frequency is 120 Hz. \mk{1}
+\item \textbf{Capacitor.} Let the regulator draw 70 mA in all and allow 1 V of ripple:
+\calc{C&=\frac{I}{f_rV_r}=\frac{0.07}{120\times1}\\&=583\ \mu\text{F}}
+Use the next standard value, 1000 $\mu$F. The ripple is then only 0.58 V and the lowest input is about 10.7 V. \mk{1}
+\item \textbf{Zener regulator.} Use a 5.1 V Zener, the standard value nearest to 5 V. At the lowest input the series resistor must carry the 50 mA load and some Zener current:
+\calc{R_s&=\frac{10.7-5.1}{0.07}\\&=80\ \Omega}
+Use the standard value 75 $\Omega$. \mk{1}
+\item \textbf{Ratings (worst case, no load).} All the current goes through the Zener:
+\calc{I_Z&=\frac{11.3-5.1}{75}=83\ \text{mA}\\P_Z&=5.1\times0.083=0.42\ \text{W}\\P_R&=(0.083)^2\times75=0.51\ \text{W}}
+Choose 1 W parts for both. \mk{1}
+\end{steps}
+\answer{110:9 V transformer, bridge of 1N4007 diodes, 1000 $\mu$F capacitor, 75 $\Omega$ 1 W resistor and 5.1 V 1 W Zener. (A 7805 regulator IC in place of the last two parts is an equally good answer.)}
+\end{sq}
+%%% q R21
+\begin{sq}{R21}{Half-wave rectifier with diode resistance: all values}{Dec 2014 set A}{Dec 2014 set A (old code CSD-115) Q2b (5)}
+\qtext{A half-wave rectifier uses a diode with a forward resistance of 100 $\Omega$. The input is 220 V (rms) and the load is 2 k$\Omega$. Determine (i) $I_{max}$, $I_{dc}$ and $I_{rms}$, (ii) PIV when the diode is ideal, (iii) load output voltage, (iv) DC output power and AC input power, (v) ripple factor and efficiency.}
+\asked{You must use the half-wave formulas with the diode resistance included.}
+\begin{steps}
+\item Peak voltage: $V_m=220\sqrt2=311.1$ V.
+\item Currents:
+\calc{I_{max}&=\frac{311.1}{100+2000}=148.2\ \text{mA}\\I_{dc}&=\frac{148.2}\pi=47.2\ \text{mA}\\I_{rms}&=\frac{148.2}2=74.1\ \text{mA}} \mk{1.5}
+\item PIV $=V_m=311.1$ V. \mk{0.5}
+\item Load voltage:
+\calc{V_{dc}&=47.16\text{ mA}\times2\text{ k}\Omega\\&=94.3\ \text{V}} \mk{1}
+\item Powers:
+\calc{P_{dc}&=(0.04716)^2\times2000=4.45\ \text{W}\\P_{ac}&=(0.0741)^2\times2100=11.5\ \text{W}} \mk{1}
+\item Ripple factor and efficiency:
+\calc{\gamma&=\sqrt{\left(\frac{74.1}{47.2}\right)^2-1}=1.21\\\eta&=\frac{4.45}{11.52}=38.6\,\%} \mk{1}
+\end{steps}
+\answer{148.2, 47.2 and 74.1 mA; PIV 311 V; $V_{dc}=94.3$ V; 4.45 W and 11.5 W; $\gamma=1.21$; $\eta=38.6\,\%$.}
+\end{sq}
+%%% q R22
+\begin{sq}{R22}{Centre tap, 5:1, 230 V, 100 $\Omega$}{Dec 2014 set B}{Dec 2014 set B (old code CSD-115) Q2b (3)}
+\qtext{In a centre-tap rectifier the transformer turn ratio is 5:1, the rms primary voltage is 230 V, $R_d=0$ and $R_L=100\ \Omega$. Find (i) dc output voltage, (ii) peak inverse voltage, (iii) rectifier efficiency.}
+\asked{You must split the secondary into two halves and apply the centre-tap formulas.}
+\begin{steps}
+\item Whole secondary: $230/5=46$ V rms. Each half: 23 V rms.
+\calc{V_m&=23\sqrt2\\&=32.5\ \text{V}} \mk{1}
+\item DC output:
+\calc{V_{dc}&=\frac{2\times32.5}\pi\\&=20.7\ \text{V}} \mk{1}
+\item PIV $=2V_m=65$ V. \mk{0.5}
+\item With $R_d=0$ the efficiency is the ideal value, 81.2\,\%. \mk{0.5}
+\end{steps}
+\answer{$V_{dc}=20.7$ V, PIV $=65$ V, $\eta=81.2\,\%$ (5:1 read as primary to whole secondary; if it means each half, 41.4 V and 130 V).}
+\end{sq}

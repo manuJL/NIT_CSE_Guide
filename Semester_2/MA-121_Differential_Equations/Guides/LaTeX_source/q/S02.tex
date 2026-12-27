@@ -1,0 +1,24 @@
+\begin{pyq}{S02}{Simultaneous linear equations (homogeneous)}{Mid 2024 Q4, 5 marks}
+\question{Solve the simultaneous equations $\dfrac{\dd x}{\dd t}=5x+y$, $\;\dfrac{\dd y}{\dd t}=y-4x$.}
+
+\what{$x(t)$ and $y(t)$ with two arbitrary constants.}
+
+\method{Write with $\D=\od{}{t}$ $\to$ eliminate $y$ to get one equation in $x$ $\to$ solve $\to$ get $y$ from the first equation (no new constants).}
+
+\step{Operator form: $(\D-5)x-y=0$ and $4x+(\D-1)y=0$. \mk{1 mark}}
+
+\step{From the first equation $y=(\D-5)x=\od xt-5x$. Substitute into the second:
+\[4x+(\D-1)(\D-5)x=0\ \Longrightarrow\ (\D^2-6\D+9)x=0\ \Longrightarrow\ (\D-3)^2x=0 . \]\mk{1.5 marks}}
+
+\step{Roots $3,3$: $\;x=(c_1+c_2t)e^{3t}$. \mk{1 mark}}
+
+\step{$y=\od xt-5x$. Here $\od xt=c_2e^{3t}+3(c_1+c_2t)e^{3t}$, so
+\[y=\big(c_2+3c_1+3c_2t-5c_1-5c_2t\big)e^{3t}=(c_2-2c_1-2c_2t)e^{3t}. \]\mk{1.5 marks}}
+
+\ans{$x=(c_1+c_2t)e^{3t}$, $\;y=(c_2-2c_1-2c_2t)e^{3t}$.}
+\verify{$\od xt=(3c_1+c_2+3c_2t)e^{3t}$ and $5x+y=(5c_1+5c_2t+c_2-2c_1-2c_2t)e^{3t}=(3c_1+c_2+3c_2t)e^{3t}$. Equal.}
+\traps{
+Solving for $y$ separately with new constants $c_3,c_4$ & $y$ must come from $x$ through the first equation; a second-order system has only $2$ constants.\\
+}
+\tip{always eliminate using the equation that gives the other unknown \emph{without} integrating.}
+\end{pyq}

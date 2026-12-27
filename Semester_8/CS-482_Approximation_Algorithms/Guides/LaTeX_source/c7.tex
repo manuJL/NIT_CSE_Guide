@@ -1,0 +1,44 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+\textbf{Real questions of related courses:} the six solved boxes. More for the basics: \fp{CS-604_End_May_2018_no76} Q7 (minimum spanning tree: a matroid), \fp{CSE-709_End_Dec_2022} (graph theory with chromatic number), \fp{MA-614_End_Dec_2019_no190} Q1 (transport problem, a relative of $b$-matching).\par
+\needspace{9\baselineskip}
+\textbf{Our own questions} (answers in brackets):
+\begin{enumerate}
+\item Path with weights 5, 8, 5. Greedy, optimum, ratio? \emph{(8; 10; 0.8)}
+\item Path with weights 1, 3, 3, 1 (five vertices). Best matching? \emph{(4: first and third, or second and fourth)}
+\item No augmenting path shorter than 7 exists. How good is $M$ at least? \emph{($2k-1=7$, $k=4$: $\frac34$)}
+\item Find your own graph in which matchings, seen as sets of edges, break the exchange rule of a matroid.
+\item Star with centre and 5 leaves, all weights 2. Minimum edge cover? \emph{(10: all edges)}
+\item Triangle with weights 1: LP optimum of matching? Integer optimum? \emph{(1.5; 1)}
+\item Run Gale--Shapley with the women proposing in S4. \emph{(the same matching: it is the only stable one)}
+\item Reduce the edge cover of the path 2, 3, 2 to matching with $w'$. \emph{($w'=2,1,2$; matching 4; $\mu(V)=8$; cover 4)}
+\item Sinkhorn--Knopp for $\begin{pmatrix}1&1\\1&1\end{pmatrix}$: result? \emph{(all $\frac12$ after one round)}
+\item Path of 5 vertices: eliminate the middle first and then the others from the ends; or go from one end to the other. How much fill? \emph{(1; 0)}
+\item Why is a method without a proof of its ratio called a \emph{heuristic}?
+\end{enumerate}
+
+\clearpage
+\section{Formula sheet and summary}
+\begin{enumerate}
+\item \textbf{Ratio $\alpha$:} for \emph{all} inputs: maximum: $\mathrm{ALG}\ge\alpha\,\mathrm{OPT}$, $\alpha\le1$; minimum: $\mathrm{ALG}\le\alpha\,\mathrm{OPT}$, $\alpha\ge1$.
+\item \textbf{PTAS:} $1\pm\varepsilon$, polynomial for each fixed $\varepsilon$. \textbf{FPTAS:} polynomial in $n$ and in $1/\varepsilon$.
+\item \textbf{Matching:} at most one chosen edge at each vertex. \textbf{Edge cover:} at least one. $b$-versions: at most / at least $b(v)$.
+\item \textbf{Gallai:} largest matching + smallest edge cover $=n$ (no isolated vertices).
+\item \textbf{Berge:} $M$ is largest $\iff$ no augmenting path. No such path shorter than $2k-1$: $|M|\ge(1-\frac1k)|M^*|$.
+\item \textbf{Matroid:} subsets stay independent; the larger set can lend an element to the smaller. Greedy is exact. $k$-extendible: greedy gives $\frac1k$; matching and $b$-matching: $k=2$.
+\item \textbf{Submodular:} the gain of an element shrinks when the set grows. Greedy with matching limits: $\frac13$; with ``at most $k$ elements'': $1-\frac1e$.
+\item \textbf{Duality:} each dual solution is a bound: dual $\le$ LP $\le$ OPT (for a minimum).
+\item \textbf{Edge cover to matching:} $w'(u,v)=\mu(u)+\mu(v)-w(u,v)$; $w(C)=\mu(V)-w'(M)$.
+\item \textbf{$b$-edge cover to matching:} the complement of a $b'$-matching with $b'(v)=\deg(v)-b(v)$.
+\end{enumerate}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{4cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Problem} & \textbf{Guarantees}\\\midrule
+Largest matching & maximal: $\frac12$; Sinkhorn--Knopp: $1-\frac1e=0.632$, two-sided 0.866; short paths: $1-\frac1k$; exact $O(m\sqrt n)$\\
+Edge weights & greedy, path growing, locally dominant, Suitor: $\frac12$; short augmentations: $\frac23-\varepsilon$; scaling: $1-\varepsilon$\\
+Vertex weights & exact by order of weight; paths up to length 3: $\frac23$\\
+$b$-edge cover & greedy and primal--dual: $\frac32$; $b$-nearest neighbour: 2; maximal dual: $\Delta$\\
+Colouring & no $n^{1-\varepsilon}$ unless P = NP; $\Delta+1$ colours are always enough\\
+Fill & no PTAS unless P = NP\\\bottomrule\end{tabularx}}
+
+\textbf{Source of the ratios:} the survey named on page 1 (Pothen, Ferdous, Manne 2019), consulted on 27 December 2026.

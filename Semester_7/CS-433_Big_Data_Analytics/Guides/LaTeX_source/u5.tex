@@ -1,0 +1,52 @@
+\section{Unit 5: Hive and HBase}
+\subsection{Hive}
+\idea{SQL for files in HDFS: you write a query, Hive makes MapReduce (or Tez, Spark) jobs of it.}
+\textbf{Services:} shell (\texttt{beeline}, before \texttt{hive}), HiveServer2 (for JDBC/ODBC), \textbf{metastore} = table names, columns, places, kept in a small RDBMS (embedded Derby, or MySQL for many users).
+\begin{center}\small\begin{tabular}{l}\texttt{CREATE EXTERNAL TABLE temp(city STRING, t INT) PARTITIONED BY (year INT)}\\\texttt{ROW FORMAT DELIMITED FIELDS TERMINATED BY ',' LOCATION '/data/temp';}\\\texttt{SELECT city, MAX(t) FROM temp WHERE year = 2024 GROUP BY city;}\end{tabular}\end{center}
+\textbf{Managed table:} DROP deletes the data. \textbf{External table:} DROP deletes only the description. \textbf{Partition} = a folder for each value (year), reads less. \textbf{Bucket} = fixed number of files by hash: joins, samples. \textbf{UDF:} one row $\to$ one value; \textbf{UDAF:} many rows $\to$ one; \textbf{UDTF:} one row $\to$ many (\texttt{explode}).
+\cmp{Point}{Hive}{Traditional database}{
+Schema & checked when reading; loading is only a move of files & checked when writing\\
+Answer time & seconds to hours & milliseconds\\
+Changes & weak, only special tables (ORC, ACID) & full\\
+Index & little, uses partitions & yes\\}
+\subsection{HBase}
+\idea{A sorted telephone book over many machines: find one name quickly, although there are a billion.}
+Table $\to$ row key (sorted bytes) $\to$ \emph{column family} (fixed) $\to$ column (free) $\to$ time stamp $\to$ value. \textbf{Region} = range of row keys; a \emph{region server} serves many regions; the \emph{master} assigns them; \emph{ZooKeeper} knows who lives.\par
+\textbf{Write:} log (WAL) $\to$ MemStore (memory) $\to$ when full: HFile in HDFS. \textbf{Read:} MemStore + block cache + HFiles. \textbf{Compaction} joins HFiles.\par
+\needspace{9\baselineskip}
+\textbf{Clients:} shell, Java, REST, Thrift. Example:
+\begin{center}\small\texttt{create 'st','info'}\quad\texttt{put 'st','r1','info:name','Asha'}\quad\texttt{get 'st','r1'}\quad\texttt{scan 'st'}\end{center}
+\cmp{Point}{HBase}{RDBMS}{
+Schema & only families fixed, empty cells cost nothing & all columns fixed\\
+Index & only the row key & many\\
+Transactions & one row & many rows, ACID\\
+Joins, SQL & no (Phoenix adds SQL) & yes\\
+Size & billions of rows & millions\\}
+\textbf{Near the syllabus:} \emph{CAP theorem}: if the network is divided (P), a distributed store must give up consistency or availability; HBase keeps C, Cassandra A. \emph{Replication} = copies (safety, reading); \emph{sharding} = pieces (size, writing).
+
+\solved{5}
+\begin{pyq}{HBase on HDFS, and Hive against HBase}{NIT Hamirpur, CS-662 May 2022, Q4(b); storage of HBase also BIT Mesra End 2023, Q5(a)}{5 marks}
+\question{How is an HBase table distributed over a cluster? Differentiate between Hive and HBase.}
+\step{At the start one region holds all rows. If it becomes too large (default limit 10 GB), it is \emph{split} in the middle; both halves can go to other region servers. The master balances them.}
+\step{Each region has one \emph{store} for each family: one MemStore and several HFiles. The HFiles are cut into HDFS blocks with three copies.}
+\step{Server fails: ZooKeeper notices, the master gives its regions to others, the log is replayed. Bad row keys (time stamps) send all writes to one region: a \emph{hot spot}.}
+\cmp{Point}{Hive}{HBase}{
+Kind & warehouse with SQL & key-value store\\
+Work & batch over whole tables & single rows in real time\\
+Changes & rarely & all the time\\}
+\end{pyq}
+
+\begin{pyq}{Schemas in Pig}{NIT Hamirpur, CS-662 May 2022, Q4(a)}{5 marks}
+\question{How is the schema handled in Pig while loading and with UNION?}
+\step{LOAD \dots\ AS (year:int, t:int): names and types. Without types: \texttt{bytearray}. Without AS: fields are \texttt{\$0, \$1}, DESCRIBE says ``schema unknown''. A value that does not fit becomes \emph{null} with a warning; the program goes on.}
+\step{UNION joins two relations without order and without removing duplicates. Equal schemas: kept; types that fit: the wider one is taken; different number of fields: the result has no schema.}
+\answer{\texttt{UNION ONSCHEMA a, b;} joins by names; missing fields become null.}
+\end{pyq}
+
+\begin{pyq}{Highest temperature for each city}{IIT Patna, CS555 Mid 2021, Q19}{3 marks}
+\question{New Delhi 22, Bombay 15, Patna 30, Raipur 25, Bombay 16, Bhopal 28, Raipur 12. Find the maximum for each city.}
+\step{Map: (city, $t$). Shuffle: Bombay [15,16], Raipur [25,12], \dots\ Reduce: max. A combiner is allowed.}
+\step{The same as a query. HiveQL would use the same SELECT; here it was run with SQLite:}
+\pyfile[The query]{prog/hive.py}
+\outfile{prog/hive.txt}
+\end{pyq}

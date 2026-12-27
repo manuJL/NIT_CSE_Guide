@@ -1,0 +1,42 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+\textbf{Real questions of related courses:} the five solved boxes. More: \fp{MA-311_End_Dec_2022_no19} Q4 (three matrix games), \fp{MA-614_End_Dec_2019_no190} Q5 (graphical method), \fp{MA-311_End_Dec_2023_no19} (LP duality).\par
+\needspace{9\baselineskip}
+\textbf{Our own questions} (answers in brackets):
+\begin{enumerate}
+\item Laplacian and eigenvalues of the path with 3 vertices. \emph{(0, 1, 3)}
+\item Number of spanning trees of the cycle of 4 from its eigenvalues 0, 2, 2, 4. \emph{($\frac14\cdot2\cdot2\cdot4=4$)}
+\item How many eigenvalues 0 has the Laplacian of a graph with three separate parts? \emph{(3)}
+\item Which part of the volume of a ball in dimension 100 lies in the outer 5\% of the radius? \emph{($1-0.95^{100}=99.4\%$)}
+\item 1024 experts, one of them never wrong. At most how many mistakes with majority voting? \emph{(10)}
+\item CG by hand: $A=\begin{pmatrix}2&0\\0&1\end{pmatrix}$, $b=(2,1)$. After how many steps exact? \emph{(2: result $(1,1)$)}
+\item $\kappa=10\,000$: how many times fewer steps has CG, roughly? \emph{($\sqrt\kappa=100$)}
+\item Reduce $(3,1),(7,2)$. \emph{(determinant $-1$: the lattice is $\mathbb Z^2$, result $(1,0),(0,1)$ up to signs)}
+\item Minkowski: bound for the shortest vector with $n=2$, $\det=3$? \emph{($\sqrt2\cdot\sqrt3=2.45$)}
+\item LP rounding for vertex cover on a triangle: LP value, rounded value, optimum? \emph{(1.5; 3; 2)}
+\item Why does random assignment cut half of the edges on average?
+\end{enumerate}
+
+\clearpage
+\section{Formula sheet and summary}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}@{}}\toprule
+\textbf{Unit} & \textbf{One sentence} & \textbf{One theorem} & \textbf{One application}\\\midrule
+1 Spectral & small $\lambda_2$ = graph is nearly cut & Cheeger: $\frac{\lambda_2}2\le\phi\le\sqrt{2\lambda_2}$ & clustering\\
+2 Convex & in high dimension the volume sits at the edge & Brunn--Minkowski: $|A+B|^{1/n}\ge|A|^{1/n}+|B|^{1/n}$ & volume by random walk\\
+3 Weights & punish the wrong ones by a factor & loss $\le$ best $+\eta T+\frac{\ln N}\eta$ & boosting, games\\
+4 Iterative & only multiply by $A$ & CG: $O(\sqrt\kappa\ln\frac1\varepsilon)$ steps & simulation\\
+5 Lattices & find short vectors in a grid & $\lambda_1\le\sqrt n\,\det^{1/n}$ & breaking weak ciphers\\
+6 Relaxation & solve an easier problem, then round & Max-Cut $\ge0.878\,$OPT & vertex cover, Max-Cut\\\bottomrule\end{tabularx}}
+
+\begin{enumerate}
+\item $x^TLx=\sum_{(u,v)\in E}(x_u-x_v)^2$. Number of zeros among the eigenvalues = number of parts. Trees: $\frac1n\lambda_2\cdots\lambda_n$.
+\item Conductance $\phi(S)=\dfrac{\text{edges leaving }S}{\text{sum of degrees in }S}$ for the smaller side. Mixing time $\approx\dfrac{\ln n}{\text{gap}}$; $\pi_v=\dfrac{\deg v}{2m}$.
+\item John: $E\subseteq K\subseteq nE$; symmetric: $\sqrt n\,E$. Isotropic: mean 0, covariance $I$.
+\item Hoeffding: $P(|\bar X-\mu|\ge t)\le2e^{-2nt^2}$ for values in $[0,1]$.
+\item MW: $w_i\leftarrow w_i(1-\eta\,\ell_i)$ or $w_ie^{-\eta\ell_i}$; $T=\dfrac{4\ln N}{\varepsilon^2}$ rounds for mean error $\varepsilon$.
+\item Min--max: $\max_p\min_qp^TGq=\min_q\max_pp^TGq$.
+\item Jacobi converges $\iff$ spectral radius of $I-D^{-1}A$ is below 1. Steepest descent $\sim\kappa$, CG $\sim\sqrt\kappa$ steps.
+\item LLL: $|\mu|\le\frac12$ and $\|b_k^*\|^2\ge(\frac34-\mu^2)\|b_{k-1}^*\|^2$; first vector $\le2^{(n-1)/2}\lambda_1$; polynomial time.
+\item Vertex cover LP: take $x_v\ge\frac12$: factor 2. MAX-CUT: random $\frac12$, SDP 0.878.
+\end{enumerate}

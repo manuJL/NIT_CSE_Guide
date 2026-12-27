@@ -1,0 +1,521 @@
+\clearpage
+\section{Unit 3: Writing functions, objects, strings and files}
+Now you write your own functions, learn how arguments really travel, where variables live, and meet three kinds of objects you use every day: strings, files and functions themselves.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Topic} & \textbf{What you will be able to do} & \textbf{Likely marks}\\
+\midrule
+3.1 Function basics & define, call, return one or many values & 2--5\\
+3.2 Parameter passing & predict when a caller's variable changes & 3--5\\
+3.3 Custom vs standard; refactoring & turn repeated code into a function & 2--3\\
+3.4 Scope and globals & LEGB, \code{global}, \code{nonlocal} & 3--5\\
+3.5 Reusable functions; recursion & defaults, docstrings, recursive solutions & 3--5\\
+3.6 Functions as data & \code{lambda}, \code{map}, \code{filter}, \code{sorted} & 3--5\\
+3.7 Objects & identity, type, value, mutability & 2--3\\
+3.8 Strings & indexing, slicing, methods & 3--5\\
+3.9 Files & open modes, read, write, \code{with} & 5\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Function basics: def, parameters, return}
+\begin{idea}\code{def name(parameters):} packages a block of code under a name. Calling \code{name(arguments)} runs it; \code{return value} sends a result back and ends the call. Without \code{return}, a function returns \code{None}.\end{idea}
+\begin{life}A recipe card written once and used many times; the ingredients are the parameters, the dish is the return value.\end{life}
+\begin{center}
+\begin{tikzpicture}
+\node[draw=teal,fill=teal!5,align=left,font=\ttfamily\small,inner sep=5pt] (f) {def area(w, h):\\\ \ \ \ return w * h};
+\node[obj] (c) at (-5.6,0) {area(3, 4)};
+\node[obj] (r) at (5.0,0) {12};
+\draw[ptr] (c) -- node[above,lbl]{w = 3, h = 4} (f);
+\draw[ptr] (f) -- node[above,lbl]{returns} (r);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Part} & \textbf{Meaning}\\
+\midrule
+\code{def} & keyword that starts a definition\\
+parameters & names in the definition that receive values\\
+arguments & values given in the call\\
+\code{return} & ends the call and gives back a value (a tuple if several)\\
+docstring & a string on the first line of the body, shown by \code{help()}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{pycode}{Defining and calling}
+def area(w, h):
+    """Return the area of a w x h rectangle."""
+    return w * h
+
+def min_max(nums):
+    return min(nums), max(nums)      # two values = one tuple
+
+def greet(name):
+    print("Hi", name)                # no return: gives None
+
+a = area(3, 4)
+lo, hi = min_max([4, 9, 1])
+r = greet("Asha")
+print(a, lo, hi, r)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Hi Asha
+12 1 9 None
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \textit{defines the function }\texttt{area}\textit{; its body runs only when it is called} & \\
+2 & 5 & \textit{defines the function }\texttt{min\_max}\textit{; its body runs only when it is called} & \\
+3 & 8 & \textit{defines the function }\texttt{greet}\textit{; its body runs only when it is called} & \\
+4 & 11 & \textit{(no variables yet)} \textit{(calls area() now; this line finishes later)} & \\
+5 & 3 & \textit{in area():} \texttt{w\ =\ 3}, \texttt{h\ =\ 4} & \\
+6 & 3 & \textit{area returns } \texttt{12} & \\
+7 & 11 & \textit{back from the call:} \chg{\texttt{a\ =\ 12}} & \\
+8 & 12 & \texttt{a\ =\ 12} \textit{(calls min\_max() now; this line finishes later)} & \\
+9 & 6 & \textit{in min\_max():} \texttt{nums\ =\ [4,\ 9,\ 1]} & \\
+10 & 6 & \textit{min\_max returns } \texttt{(1,\ 9)} & \\
+11 & 12 & \textit{back from the call:} \texttt{a\ =\ 12}, \chg{\texttt{lo\ =\ 1}}, \chg{\texttt{hi\ =\ 9}} & \\
+12 & 13 & \texttt{a\ =\ 12}, \texttt{lo\ =\ 1}, \texttt{hi\ =\ 9} \textit{(calls greet() now; this line finishes later)} & \\
+13 & 9 & \textit{in greet():} \texttt{name\ =\ \textquotesingle{}Asha\textquotesingle{}} & \texttt{Hi\ Asha}\\
+14 & 9 & \textit{greet returns } \texttt{None} & \\
+15 & 13 & \textit{back from the call:} \texttt{a\ =\ 12}, \texttt{lo\ =\ 1}, \texttt{hi\ =\ 9}, \chg{\texttt{r\ =\ None}} & \\
+16 & 14 & \texttt{a\ =\ 12}, \texttt{lo\ =\ 1}, \texttt{hi\ =\ 9}, \texttt{r\ =\ None} & \texttt{12\ 1\ 9\ None}\\
+\end{tracetab}
+\begin{traps}
+Printing inside the function and using the result outside & \code{print} shows; only \code{return} gives a value back\\
+Code after \code{return} in the same block & never runs\\
+\end{traps}
+\howasked{``What is a function? Explain with an example'' (2, BIT Mid 2022); ``write a function that \dots'' (3--5).}
+\begin{fullmarks}{2 marks: ``Function and call''}
+Definition, the syntax with labels (def, name, parameters, body, return), one 3-line example with its call and output.
+\end{fullmarks}
+\defs{\textbf{Function:} a named, reusable block of code.\quad \textbf{Fruitful function:} one that returns a value.\quad \textbf{Void function:} returns \code{None}.}
+
+\subsection{Parameter passing}
+\begin{idea}Python passes \textbf{references to objects} (``call by object reference''). A function that \textbf{mutates} a mutable argument changes the caller's object; a function that \textbf{re-assigns} its parameter changes only its local name.\end{idea}
+\begin{life}Lending your notebook (a list): if your friend writes in it, you see the writing. If your friend instead picks up a different notebook, yours is untouched.\end{life}
+\begin{center}
+\begin{tikzpicture}
+\node[var] (n) at (0,0.6) {nums}; \node[var] (L) at (5.2,0.6) {L (inside f)};
+\node[obj] (o) at (2.2,0.6) {[1, 2, 3]}; \draw[ptr] (n)--(o); \draw[ptr] (L)--(o);
+\node[var] (x) at (0,-0.7) {x}; \node[var] (k) at (5.2,-0.7) {k (inside f)};
+\node[obj] (v) at (2.2,-0.7) {5}; \node[obj] (v2) at (7.4,-0.7) {6};
+\draw[ptr] (x)--(v); \draw[ptr,dashed,gray] (k)--(v); \draw[ptr] (k)--(v2);
+\node[lbl,anchor=west,text width=3.6cm] at (8.0,0.4) {shared list: mutation visible; \code{k = k + 1} re-points only \code{k}};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Argument kind} & \textbf{Example}\\
+\midrule
+positional & \code{f(1, 2)}\\
+keyword & \code{f(b=2, a=1)}\\
+default & \code{def f(a, b=10)}\\
+variable positional & \code{def f(*args)}: a tuple\\
+keyword-only & \code{def f(*, sep=",")}: must be named\\
+variable keyword & \code{def f(**kwargs)}: a dict\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{pycode}{Mutation versus re-assignment}
+def f(L, k):
+    L.append(4)
+    k = k + 1
+    L = [0]
+    return k
+
+nums = [1, 2, 3]
+x = 5
+y = f(nums, x)
+print(nums, x, y)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+[1, 2, 3, 4] 5 6
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \textit{defines the function }\texttt{f}\textit{; its body runs only when it is called} & \\
+2 & 7 & \chg{\texttt{nums\ =\ [1,\ 2,\ 3]}} & \\
+3 & 8 & \texttt{nums\ =\ [1,\ 2,\ 3]}, \chg{\texttt{x\ =\ 5}} & \\
+4 & 9 & \texttt{nums\ =\ [1,\ 2,\ 3]}, \texttt{x\ =\ 5} \textit{(calls f() now; this line finishes later)} & \\
+5 & 2 & \textit{in f():} \chg{\texttt{L\ =\ [1,\ 2,\ 3,\ 4]}}, \texttt{k\ =\ 5} & \\
+6 & 3 & \textit{in f():} \texttt{L\ =\ [1,\ 2,\ 3,\ 4]}, \chg{\texttt{k\ =\ 6}} & \\
+7 & 4 & \textit{in f():} \chg{\texttt{L\ =\ [0]}}, \texttt{k\ =\ 6} & \\
+8 & 5 & \textit{in f():} \texttt{L\ =\ [0]}, \texttt{k\ =\ 6} & \\
+9 & 5 & \textit{f returns } \texttt{6} & \\
+10 & 9 & \textit{back from the call:} \chg{\texttt{nums\ =\ [1,\ 2,\ 3,\ 4]}}, \texttt{x\ =\ 5}, \chg{\texttt{y\ =\ 6}} & \\
+11 & 10 & \texttt{nums\ =\ [1,\ 2,\ 3,\ 4]}, \texttt{x\ =\ 5}, \texttt{y\ =\ 6} & \texttt{[1,\ 2,\ 3,\ 4]\ 5\ 6}\\
+\end{tracetab}
+\begin{pycode}{All the argument kinds}
+def report(title, *marks, sep=", ", **extra):
+    print(title + ":", sep.join(str(m) for m in marks), extra)
+report("Asha", 90, 85, 77)
+report("Ravi", 66, sep=" | ", branch="CSE", year=1)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Asha: 90, 85, 77 {}
+Ravi: 66 {'branch': 'CSE', 'year': 1}
+\end{pyout}
+\begin{traps}
+``Python is call by value'' & mutations of a list are visible to the caller\\
+``Python is call by reference'' & re-assigning a parameter does not change the caller's variable\\
+\end{traps}
+\howasked{``Explain the ways of passing arguments'' (5, NITKKR End 2019); output prediction with a list and a number (3--5).}
+\begin{fullmarks}{5 marks: ``Parameter passing in Python''}
+``Call by object reference'' in one line; the names-and-arrows diagram; the program above with its output; the argument-kinds table with one example each.
+\end{fullmarks}
+\defs{\textbf{Parameter:} a name in the definition.\quad \textbf{Argument:} a value in the call.\quad \textbf{Call by object reference:} the parameter refers to the same object as the argument.}
+
+\subsection{Custom versus standard functions, and refactoring}
+\begin{idea}\textbf{Standard} (built-in or library) functions come with Python: \code{len}, \code{max}, \code{math.sqrt}. \textbf{Custom} functions are the ones you write. \textbf{Refactoring} means improving the structure of working code without changing what it does, for example moving repeated lines into one function.\end{idea}
+\begin{life}Buying a ready-made tool versus making your own; refactoring is tidying a messy room without throwing anything useful away.\end{life}
+\begin{pycode}{Before and after refactoring}
+# before: the same three lines twice
+a = [3, 8, 1]
+total = 0
+for v in a:
+    total += v
+print("avg", total / len(a))
+b = [10, 20]
+total = 0
+for v in b:
+    total += v
+print("avg", total / len(b))
+
+# after: one custom function, used twice (sum and len are standard functions)
+def average(values):
+    return sum(values) / len(values)
+print("avg", average(a), "avg", average(b))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+avg 4.0
+avg 15.0
+avg 4.0 avg 15.0
+\end{pyout}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Standard} & \textbf{Custom}\\
+\midrule
+Written by & Python developers & you\\
+Available & always (built-in) or after \code{import} & after its \code{def} runs\\
+Examples & \code{print}, \code{len}, \code{sorted}, \code{math.sqrt} & \code{average}, \code{is\_prime}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{traps}
+Re-writing a standard function by hand in an exam answer that allows it & lose time; use \code{sum}, \code{max} unless told not to\\
+\end{traps}
+\howasked{``Differentiate built-in and user-defined functions'' (2); ``refactor this code'' (3).}
+\begin{fullmarks}{2 marks}
+Table of three rows and one example of each.
+\end{fullmarks}
+\defs{\textbf{Refactoring:} restructuring code without changing its behaviour.\quad \textbf{DRY:} ``don't repeat yourself''.}
+
+\subsection{Scope and global variables}
+\begin{idea}A name's \textbf{scope} is the part of the program where it can be used. Python looks a name up Local $\rightarrow$ Enclosing $\rightarrow$ Global $\rightarrow$ Built-in (LEGB). An assignment inside a function creates a local name unless the name is declared \code{global} (or \code{nonlocal} for an enclosing function).\end{idea}
+\begin{life}Rooms in a house: what is said in a bedroom (local) stays there; announcements in the hall (global) are heard everywhere.\end{life}
+\begin{center}
+\begin{tikzpicture}
+\draw[fill=teal!5,draw=teal] (0,0) ellipse (3.2 and 1.7); \draw[fill=teal!10,draw=teal] (0,-0.25) ellipse (2.4 and 1.2);
+\draw[fill=teal!18,draw=teal] (0,-0.45) ellipse (1.6 and 0.8); \draw[fill=tagc!35,draw=teal] (0,-0.6) ellipse (0.8 and 0.4);
+\node[lbl] at (0,1.4) {B: built-in}; \node[lbl] at (0,0.7) {G: module}; \node[lbl] at (0,0.1) {E: outer function}; \node[lbl] at (0,-0.6) {L: local};
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{LEGB, global and nonlocal}
+x = "global"
+def outer():
+    x = "enclosing"
+    def inner():
+        nonlocal x
+        x = "changed by inner"
+    inner()
+    return x
+counter = 0
+def bump():
+    global counter
+    counter += 1
+r = outer()
+bump()
+bump()
+print(r, x, counter, len("abc"))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+changed by inner global 2 3
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{x\ =\ \textquotesingle{}global\textquotesingle{}}} & \\
+2 & 2 & \textit{defines the function }\texttt{outer}\textit{; its body runs only when it is called} & \\
+3 & 9 & \texttt{x\ =\ \textquotesingle{}global\textquotesingle{}}, \chg{\texttt{counter\ =\ 0}} & \\
+4 & 10 & \textit{defines the function }\texttt{bump}\textit{; its body runs only when it is called} & \\
+5 & 13 & \texttt{x\ =\ \textquotesingle{}global\textquotesingle{}}, \texttt{counter\ =\ 0} \textit{(calls outer() now; this line finishes later)} & \\
+6 & 3 & \textit{in outer():} \chg{\texttt{x\ =\ \textquotesingle{}enclosing\textquotesingle{}}} & \\
+7 & 4 & \textit{defines the function }\texttt{inner}\textit{; its body runs only when it is called} & \\
+8 & 7 & \textit{in outer():} \texttt{x\ =\ \textquotesingle{}enclosing\textquotesingle{}} \textit{(calls inner() now; this line finishes later)} & \\
+9 & 6 & \textit{in inner():} \chg{\texttt{x\ =\ \textquotesingle{}changed\ by\ inner\textquotesingle{}}} & \\
+10 & 6 & \textit{inner returns } \texttt{None} & \\
+11 & 7 & \textit{in outer():} \textit{back from the call:} \chg{\texttt{x\ =\ \textquotesingle{}changed\ by\ inner\textquotesingle{}}} & \\
+12 & 8 & \textit{in outer():} \texttt{x\ =\ \textquotesingle{}changed\ by\ inner\textquotesingle{}} & \\
+13 & 8 & \textit{outer returns } \texttt{\textquotesingle{}changed\ by\ inner\textquotesingle{}} & \\
+14 & 13 & \textit{back from the call:} \texttt{x\ =\ \textquotesingle{}global\textquotesingle{}}, \texttt{counter\ =\ 0}, \chg{\texttt{r\ =\ \textquotesingle{}changed\ by\ inner\textquotesingle{}}} & \\
+15 & 14 & \texttt{x\ =\ \textquotesingle{}global\textquotesingle{}}, \texttt{counter\ =\ 0}, \texttt{r\ =\ \textquotesingle{}changed\ by\ inner\textquotesingle{}} \textit{(calls bump() now; this line finishes later)} & \\
+16 & 12 & \textit{in bump():} \textit{(no variables yet)} & \\
+17 & 12 & \textit{bump returns } \texttt{None} & \\
+18 & 14 & \textit{back from the call:} \texttt{x\ =\ \textquotesingle{}global\textquotesingle{}}, \chg{\texttt{counter\ =\ 1}}, \texttt{r\ =\ \textquotesingle{}changed\ by\ inner\textquotesingle{}} & \\
+19 & 15 & \texttt{x\ =\ \textquotesingle{}global\textquotesingle{}}, \texttt{counter\ =\ 1}, \texttt{r\ =\ \textquotesingle{}changed\ by\ inner\textquotesingle{}} \textit{(calls bump() now; this line finishes later)} & \\
+20 & 12 & \textit{in bump():} \textit{(no variables yet)} & \\
+21 & 12 & \textit{bump returns } \texttt{None} & \\
+22 & 15 & \textit{back from the call:} \texttt{x\ =\ \textquotesingle{}global\textquotesingle{}}, \chg{\texttt{counter\ =\ 2}}, \texttt{r\ =\ \textquotesingle{}changed\ by\ inner\textquotesingle{}} & \\
+23 & 16 & \texttt{x\ =\ \textquotesingle{}global\textquotesingle{}}, \texttt{counter\ =\ 2}, \texttt{r\ =\ \textquotesingle{}changed\ by\ inner\textquotesingle{}} & \texttt{changed\ by\ inner\ global\ 2\ 3}\\
+\end{tracetab}
+\textbf{Lifetime:} a local variable exists only while its function runs; a global one exists until the program ends.
+\begin{traps}
+\code{counter += 1} in a function without \code{global} & \code{UnboundLocalError}: the name is local but read before it has a value\\
+\end{traps}
+\howasked{``Differentiate global and local variables'' (3, BIT End 2022, NITJ End 2024); ``scope and lifetime'' (4, NITKKR Mid 2022); output questions (3).}
+\begin{fullmarks}{3 marks: ``Local versus global variables''}
+A comparison table (where created, visible in, lifetime, how to modify); a 6-line example with \code{global} and its output; the LEGB order.
+\end{fullmarks}
+\defs{\textbf{Scope:} the region where a name is visible.\quad \textbf{Lifetime:} how long a variable exists.\quad \textbf{global / nonlocal:} declare that an assignment refers to the module / enclosing variable.}
+
+\subsection{Making functions reusable, and recursion}
+\begin{idea}A reusable function takes everything it needs as parameters, returns its result instead of printing it, has sensible defaults and a docstring. A \textbf{recursive} function solves a problem by calling itself on a smaller version, stopping at a \textbf{base case}.\end{idea}
+\begin{life}Recursion: to count the people in a queue, ask the person in front ``how many are ahead of you?'' and add one.\end{life}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=0.72cm]
+\foreach \k/\t in {0/{power(2, 3) = 2 * power(2, 2)},1/{power(2, 2) = 2 * power(2, 1)},2/{power(2, 1) = 2 * power(2, 0)},3/{power(2, 0) = 1 \ (base case)}}
+ {\node[cell,minimum width=52mm,anchor=west] at (\k*0.5,-\k) {\t};}
+\foreach \k/\v in {3/1,2/2,1/4,0/8}{\node[lbl,text=remc!70!black,anchor=west] at (7.3,-\k) {returns \v};}
+\node[lbl,anchor=west] at (9,-1.5) {call stack: four frames};
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{Recursive functions}
+def power(b, n):
+    if n == 0:
+        return 1
+    return b * power(b, n - 1)
+def gcd(a, b):
+    return a if b == 0 else gcd(b, a % b)
+print(power(2, 3), gcd(84, 36))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+8 12
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \textit{defines the function }\texttt{power}\textit{; its body runs only when it is called} & \\
+2 & 5 & \textit{defines the function }\texttt{gcd}\textit{; its body runs only when it is called} & \\
+3 & 7 & \textit{(no variables yet)} \textit{(calls power() now; this line finishes later)} & \\
+4 & 2 & \textit{in power():} \texttt{b\ =\ 2}, \texttt{n\ =\ 3} & \\
+5 & 4 & \textit{in power():} \texttt{b\ =\ 2}, \texttt{n\ =\ 3} \textit{(calls power() now; this line finishes later)} & \\
+6 & 2 & \textit{in power():} \texttt{b\ =\ 2}, \texttt{n\ =\ 2} & \\
+7 & 4 & \textit{in power():} \texttt{b\ =\ 2}, \texttt{n\ =\ 2} \textit{(calls power() now; this line finishes later)} & \\
+8 & 2 & \textit{in power():} \texttt{b\ =\ 2}, \texttt{n\ =\ 1} & \\
+9 & 4 & \textit{in power():} \texttt{b\ =\ 2}, \texttt{n\ =\ 1} \textit{(calls power() now; this line finishes later)} & \\
+10 & 2 & \textit{in power():} \texttt{b\ =\ 2}, \texttt{n\ =\ 0} & \\
+11 & 3 & \textit{in power():} \texttt{b\ =\ 2}, \texttt{n\ =\ 0} & \\
+12 & 3 & \textit{power returns } \texttt{1} & \\
+13 & 4 & \textit{power returns } \texttt{2} & \\
+14 & 4 & \textit{power returns } \texttt{4} & \\
+15 & 4 & \textit{power returns } \texttt{8} & \\
+16 & 6 & \textit{in gcd():} \texttt{a\ =\ 84}, \texttt{b\ =\ 36} \textit{(calls gcd() now; this line finishes later)} & \\
+17 & 6 & \textit{in gcd():} \texttt{a\ =\ 36}, \texttt{b\ =\ 12} \textit{(calls gcd() now; this line finishes later)} & \\
+18 & 6 & \textit{in gcd():} \texttt{a\ =\ 12}, \texttt{b\ =\ 0} & \\
+19 & 6 & \textit{gcd returns } \texttt{12} & \\
+20 & 6 & \textit{gcd returns } \texttt{12} & \\
+21 & 6 & \textit{gcd returns } \texttt{12} & \\
+22 & 7 & \textit{back from the call:} \textit{(no variables yet)} & \texttt{8\ 12}\\
+\end{tracetab}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Recursion} & \textbf{Iteration (loop)}\\
+\midrule
+Idea & smaller copy of the same problem & repeat a step\\
+Stops at & base case & loop condition false\\
+Memory & one stack frame per call (limit about 1000) & constant\\
+Good for & trees, divide and conquer, Hanoi & simple counting\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{traps}
+Missing or unreachable base case & \code{RecursionError: maximum recursion depth exceeded}\\
+\end{traps}
+\howasked{Factorial, Fibonacci, GCD, ${}^{n}C_{r}$, Hanoi, sum of digits by recursion (3--5); ``recursion versus iteration'' (3).}
+\begin{fullmarks}{5 marks: ``Explain recursion with an example''}
+Definition with base case and recursive case; factorial code; the staircase of calls with return values; the recursion-versus-iteration table.
+\end{fullmarks}
+\defs{\textbf{Recursion:} a function calling itself.\quad \textbf{Base case:} the input answered without a further call.\quad \textbf{Call stack:} the frames of active calls.}
+
+\subsection{Functions as data: lambda, map, filter, sorted}
+\begin{idea}Functions are \textbf{first-class objects}: they can be assigned to variables, stored in lists or dictionaries, passed as arguments and returned from other functions. \code{lambda args: expression} creates a small function without a name.\end{idea}
+\begin{life}A TV remote whose buttons you can re-assign: the button holds an action (a function) that you pass around.\end{life}
+\begin{pycode}{Functions passed, stored and returned}
+def twice(f, x):
+    return f(f(x))
+def make_multiplier(k):
+    return lambda x: x * k          # returns a new function
+triple = make_multiplier(3)
+ops = [abs, str, triple]
+words = ["kiwi", "fig", "banana", "apple"]
+print(twice(triple, 2), [op(-4) for op in ops])
+print(list(map(len, words)), list(filter(lambda w: "a" in w, words)))
+print(sorted(words), sorted(words, key=len), sorted(words, key=lambda w: w[-1]))
+print(max(words, key=len), min([(3, "c"), (1, "z")]))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+18 [4, '-4', -12]
+[4, 3, 6, 5] ['banana', 'apple']
+['apple', 'banana', 'fig', 'kiwi'] ['fig', 'kiwi', 'apple', 'banana'] ['banana', 'apple', 'fig', 'kiwi']
+banana (1, 'z')
+\end{pyout}
+\begin{traps}
+\code{sorted(words, key=len())} & pass the function \code{len}, do not call it\\
+\end{traps}
+\howasked{``What is a lambda function? Use it with map and filter'' (3--5); output questions (3).}
+\begin{fullmarks}{3 marks: ``lambda with map and filter''}
+Definition, syntax \code{lambda parameters: expression}, one example each of \code{map}, \code{filter}, \code{sorted(key=)} with outputs.
+\end{fullmarks}
+\defs{\textbf{First-class function:} a function that can be used like any other value.\quad \textbf{Higher-order function:} takes or returns a function (\code{map}, \code{filter}).}
+
+\subsection{Objects: identity, type, value and mutability}
+\begin{idea}Every object has an \textbf{identity} (\code{id()}: which object), a \textbf{type} and a \textbf{value}. \textbf{Mutable} objects (list, dict, set) can change their value in place; \textbf{immutable} ones (int, float, str, tuple, frozenset) cannot: an ``update'' makes a new object.\end{idea}
+\begin{life}A whiteboard (mutable: wipe and rewrite) versus a printed page (immutable: print a new page).\end{life}
+\begin{pycode}{Identity and mutability}
+a = [1, 2]
+b = a
+c = [1, 2]
+same, equal = a is b, a == c
+b.append(3)
+s = "hi"
+old_id = id(s)
+s += "!"
+print(a, same, equal, a is c, id(s) == old_id)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+[1, 2, 3] True True False False
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{a\ =\ [1,\ 2]}} & \\
+2 & 2 & \texttt{a\ =\ [1,\ 2]}, \chg{\texttt{b\ =\ [1,\ 2]}} & \\
+3 & 3 & \texttt{a\ =\ [1,\ 2]}, \texttt{b\ =\ [1,\ 2]}, \chg{\texttt{c\ =\ [1,\ 2]}} & \\
+4 & 4 & \texttt{a\ =\ [1,\ 2]}, \texttt{b\ =\ [1,\ 2]}, \texttt{c\ =\ [1,\ 2]}, \chg{\texttt{same\ =\ True}}, \chg{\texttt{equal\ =\ True}} & \\
+5 & 5 & \chg{\texttt{a\ =\ [1,\ 2,\ 3]}}, \chg{\texttt{b\ =\ [1,\ 2,\ 3]}}, \texttt{c\ =\ [1,\ 2]}, \texttt{same\ =\ True}, \texttt{equal\ =\ True} & \\
+6 & 6 & \texttt{a\ =\ [1,\ 2,\ 3]}, \texttt{b\ =\ [1,\ 2,\ 3]}, \texttt{c\ =\ [1,\ 2]}, \texttt{same\ =\ True}, \texttt{equal\ =\ True}, \chg{\texttt{s\ =\ \textquotesingle{}hi\textquotesingle{}}} & \\
+7 & 7 & \texttt{a\ =\ [1,\ 2,\ 3]}, \texttt{b\ =\ [1,\ 2,\ 3]}, \texttt{c\ =\ [1,\ 2]}, \texttt{same\ =\ True}, \texttt{equal\ =\ True}, \texttt{s\ =\ \textquotesingle{}hi\textquotesingle{}}, \chg{\texttt{old\_id\ =\ 94227551005296}} & \\
+8 & 8 & \texttt{a\ =\ [1,\ 2,\ 3]}, \texttt{b\ =\ [1,\ 2,\ 3]}, \texttt{c\ =\ [1,\ 2]}, \texttt{same\ =\ True}, \texttt{equal\ =\ True}, \chg{\texttt{s\ =\ \textquotesingle{}hi!\textquotesingle{}}}, \texttt{old\_id\ =\ 94227551005296} & \\
+9 & 9 & \texttt{a\ =\ [1,\ 2,\ 3]}, \texttt{b\ =\ [1,\ 2,\ 3]}, \texttt{c\ =\ [1,\ 2]}, \texttt{same\ =\ True}, \texttt{equal\ =\ True}, \texttt{s\ =\ \textquotesingle{}hi!\textquotesingle{}}, \texttt{old\_id\ =\ 94227551005296} & \texttt{[1,\ 2,\ 3]\ True\ True\ False\ False}\\
+\end{tracetab}
+\begin{center}
+\begin{tikzpicture}
+\node[var] (a) at (0,0.4) {a}; \node[var] (b) at (0,-0.3) {b}; \node[var] (c) at (0,-1.0) {c};
+\node[obj] (o1) at (2.2,0.05) {[1, 2, 3]}; \node[obj] (o2) at (2.2,-1.0) {[1, 2]};
+\draw[ptr] (a)--(o1); \draw[ptr] (b)--(o1); \draw[ptr] (c)--(o2);
+\node[var] (s) at (5.5,-0.3) {s}; \node[obj] (h1) at (7.6,0.2) {"hi"}; \node[obj] (h2) at (7.6,-0.8) {"hi!"};
+\draw[ptr,dashed,gray] (s)--(h1); \draw[ptr] (s)--(h2);
+\end{tikzpicture}
+\end{center}
+\begin{traps}
+Using \code{is} to compare numbers or strings & \code{is} tests identity; use \code{==} for values (\code{is None} is the exception)\\
+\end{traps}
+\howasked{``Mutable versus immutable objects with examples'' (3); ``\code{==} versus \code{is}'' (2).}
+\begin{fullmarks}{3 marks: ``Mutable and immutable objects''}
+Definitions, a two-column table of types, the diagram of \code{b.append} versus \code{s += "!"}, and the output.
+\end{fullmarks}
+\defs{\textbf{Identity:} which object, given by \code{id()}.\quad \textbf{Mutable:} can be changed in place.\quad \textbf{Alias:} a second name for the same object.}
+
+\subsection{String objects}
+\begin{idea}A string is an immutable sequence of characters, indexed from 0 (or from $-1$ at the end), sliced with \code{s[start:stop:step]}, and processed with many methods that return \emph{new} strings.\end{idea}
+\begin{life}Beads on a string, each with a number tag; you can read any bead, but to change one you make a new necklace.\end{life}
+\begin{center}
+\begin{tikzpicture}
+\foreach \c [count=\i from 0] in {H,E,L,L,O}{\node[cell] at (\i*0.95,0) {\c}; \node[idx] at (\i*0.95,0.6) {\i}; \pgfmathtruncatemacro{\n}{\i-5}\node[idx,text=warnc] at (\i*0.95,-0.6) {\n};}
+\end{tikzpicture}
+\end{center}
+\textbf{Small example first} (\code{s = "HELLO"}): \code{s[1]} is \code{E}; \code{s[-1]} is \code{O}; \code{s[1:3]} is \code{EL}; \code{s[::-1]} is \code{OLLEH}; \code{s[10]} raises \code{IndexError} but \code{s[1:10]} is \code{ELLO}.
+\begin{pycode}{Methods and operations}
+s = "  Python is Fun  "
+t = s.strip()
+print(repr(t), t.lower(), t.upper(), t.title(), t.swapcase())
+print(t.split(), t.split("i"), "-".join(["a", "b", "c"]))
+print(t.find("is"), t.rfind("n"), t.count("n"), t.replace("Fun", "easy"))
+print(t.startswith("Py"), "42".isdigit(), "ab1".isalnum(), t.partition(" is "))
+print("ab" + "cd", "ab" * 3, "th" in "Python", len(t), ord("A"), chr(97))
+try:
+    t[0] = "J"
+except TypeError as e:
+    print("TypeError:", e)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+'Python is Fun' python is fun PYTHON IS FUN Python Is Fun pYTHON IS fUN
+['Python', 'is', 'Fun'] ['Python ', 's Fun'] a-b-c
+7 12 2 Python is easy
+True True True ('Python', ' is ', 'Fun')
+abcd ababab True 13 65 a
+TypeError: 'str' object does not support item assignment
+\end{pyout}
+\begin{traps}
+\code{s.upper()} without using the result & \code{s} is unchanged; write \code{s = s.upper()}\\
+\code{s[len(s)]} & the last index is \code{len(s) - 1}\\
+\end{traps}
+\howasked{Slicing outputs (3); palindrome, vowel count, word count (5); ``explain join and split; why are strings immutable'' (3, NITKKR Mid 2022).}
+\begin{fullmarks}{5 marks: ``String slicing and methods''}
+The index diagram with positive and negative indexes; a slicing table of five examples; a methods table of eight methods with results; one sentence on immutability with the \code{TypeError} example.
+\end{fullmarks}
+\defs{\textbf{Slicing:} taking a substring by \code{[start:stop:step]}.\quad \textbf{Immutable:} cannot be changed after creation.}
+
+\subsection{File objects}
+\begin{idea}\code{open(path, mode)} returns a \textbf{file object} that reads or writes a file on disk. Text files hold characters in lines; the file object keeps a \textbf{position} that moves as you read or write. \code{with} closes the file automatically.\end{idea}
+\begin{life}A notebook in a cupboard: open it (for reading, writing on a fresh page, or adding at the end), use it, put it back (close).\end{life}
+\begin{center}
+\begin{tikzpicture}
+\foreach \c [count=\i from 0] in {a,b,c,{\textbackslash n},x,y,{\textbackslash n}}{\node[cell,minimum width=8mm] at (\i*0.8,0) {\c};}
+\draw[ptr] (0.4,-0.9) node[below,lbl]{position after \code{read(1)}} -- (0.4,-0.4);
+\draw[ptr,ideac] (2.8,0.9) node[above,lbl]{after \code{readline()}} -- (2.8,0.4);
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{Write, append, read, tell and seek}
+with open("notes.txt", "w") as f:
+    f.write("line 1\nline 2\n")
+with open("notes.txt", "a") as f:
+    f.write("line 3\n")
+with open("notes.txt") as f:
+    print(repr(f.read(4)), f.tell())
+    print(repr(f.readline()))
+    print(f.readlines())
+    f.seek(0)
+    print(len(f.read()), "characters")
+import os
+print(os.path.exists("notes.txt"), os.path.getsize("notes.txt"))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+'line' 4
+' 1\n'
+['line 2\n', 'line 3\n']
+21 characters
+True 21
+\end{pyout}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Mode} & \textbf{Meaning}\\
+\midrule
+\code{r} & read (error if missing)\\
+\code{w} & write: create, or erase and rewrite\\
+\code{a} & append at the end\\
+\code{x} & create only (error if it exists)\\
+\code{+} & add the other direction (\code{r+}, \code{w+})\\
+\code{b} & binary (\code{rb}, \code{wb}) for images and other non-text files\\
+\bottomrule
+\end{tabularx}
+\end{center}
+A \textbf{path} gives the file's place in folders: relative (\code{data/a.txt}, from the current folder) or absolute (\code{/home/user/a.txt}, \code{C:\textbackslash notes\textbackslash a.txt}).
+\begin{traps}
+Opening with \code{w} to add a line & erases everything; use \code{a}\\
+Forgetting \code{\textbackslash n} in \code{write} & lines run together\\
+\end{traps}
+\howasked{``File operations: open, read, write, close'' (3, BIT End 2022); count lines, words and characters (5); copy a file (5); open versus \code{with open} (2, MNITJ End 2025).}
+\begin{fullmarks}{5 marks: ``File handling in Python''}
+The modes table; the read methods (\code{read}, \code{readline}, \code{readlines}, iteration); a program that writes then reads and counts; one line on \code{with} and on \code{FileNotFoundError}.
+\end{fullmarks}
+\defs{\textbf{File object:} the program's handle to an open file.\quad \textbf{Text/binary file:} characters with line breaks / raw bytes.\quad \textbf{File pointer:} the current read/write position.}

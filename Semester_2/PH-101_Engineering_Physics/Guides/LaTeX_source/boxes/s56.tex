@@ -1,0 +1,41 @@
+\begin{sq}{56}{Derive the Schrödinger equation (time dependent and independent)}
+\qtext{State the requirements of a wave function and derive the time-dependent and time-independent Schrödinger equations for a particle of mass $m$ in a potential $V$. (Also: write the 3-D equation in spherical coordinates and separate it.)}
+\asked{You must list the conditions on a wave function and derive the time-dependent and the time-independent Schrödinger equations (5 marks). One paper also asked for the equation in spherical coordinates.}
+\method{Differentiate a free wave to find what gives $p^2\Psi$ and what gives $E\Psi$. Then use energy $=$ kinetic $+$ potential.}
+\step{\textbf{Requirements of $\Psi$.}
+\pts{\item It has only one value at each point (single-valued).
+\item It is finite everywhere.
+\item It is continuous, and so is its slope.
+\item It can be normalised (total probability 1).}}
+\step{\textbf{The free wave.} A particle with momentum $p$ and energy $E$ is a wave $\Psi=Ae^{i(kx-\omega t)}$. de Broglie gives $k=p/\hbar$ and Planck gives $\omega=E/\hbar$. So
+\[\Psi=Ae^{i(px-Et)/\hbar}.\] \mk{1}}
+\step{\textbf{Differentiate twice with respect to $x$.} Each derivative brings down the factor $ip/\hbar$:
+\calc{\pd\Psi x&=\frac{ip}\hbar\,\Psi\\\pd{^2\Psi}{x^2}&=\left(\frac{ip}\hbar\right)^2\Psi=-\frac{p^2}{\hbar^2}\,\Psi\w{because $i^2=-1$}\\p^2\,\Psi&=-\hbar^2\,\pd{^2\Psi}{x^2}.} \mk{1}}
+\step{\textbf{Differentiate once with respect to $t$.} This brings down $-iE/\hbar$:
+\calc{\pd\Psi t&=-\frac{iE}{\hbar}\,\Psi\\i\hbar\,\pd\Psi t&=E\,\Psi\w{multiply by $i\hbar$; $-i\times i=1$}.} \mk{1}}
+\step{\textbf{Energy balance.} Total energy is kinetic plus potential energy:
+\[E=\frac{p^2}{2m}+V.\]
+Multiply every term by $\Psi$:
+\[E\Psi=\frac{p^2\Psi}{2m}+V\Psi.\]
+Put in the two results from steps 3 and 4:
+\keyf{i\hbar\pd{\Psi}{t}=-\frac{\hbar^2}{2m}\pd{^2\Psi}{x^2}+V\Psi\qquad\text{(time dependent)}} \mk{1}}
+\step{\textbf{Time-independent form.} If $V$ does not change with time, write $\Psi(x,t)=\psi(x)\,e^{-iEt/\hbar}$. The left side becomes
+\[i\hbar\times\left(-\frac{iE}\hbar\right)\psi\,e^{-iEt/\hbar}=E\,\psi\,e^{-iEt/\hbar}.\]
+The factor $e^{-iEt/\hbar}$ is in every term, so cancel it:
+\keyf{-\frac{\hbar^2}{2m}\frac{d^2\psi}{dx^2}+V\psi=E\psi\qquad\text{(time independent)}}
+It is often written
+\[\frac{d^2\psi}{dx^2}+\frac{2m}{\hbar^2}(E-V)\,\psi=0.\]
+In three dimensions replace $d^2/dx^2$ by $\nabla^2=\dfrac{\partial^2}{\partial x^2}+\dfrac{\partial^2}{\partial y^2}+\dfrac{\partial^2}{\partial z^2}$. \mk{1}}
+\step{\textbf{Spherical coordinates} (asked once, Mid February 2024). In an atom the potential depends only on the distance from the nucleus, $V(r)$. So we describe a point by its distance $r$, the angle $\theta$ down from the $z$-axis and the angle $\phi$ round the $z$-axis, instead of $x,y,z$. Written in these letters, $\nabla^2$ has three parts, one for each. This is a standard result that you quote, not derive:
+\calc{\nabla^2\psi={}&\frac1{r^2}\pd{}{r}\Big(r^2\pd\psi r\Big)\\&+\frac1{r^2\sin\theta}\pd{}{\theta}\Big(\sin\theta\pd\psi\theta\Big)\\&+\frac1{r^2\sin^2\theta}\pd{^2\psi}{\phi^2}.}
+The equation itself is $-\dfrac{\hbar^2}{2m}\nabla^2\psi+V(r)\,\psi=E\psi$.}
+\step{\textbf{Separate it.} Look for a solution that is a product of a distance part and an angle part, $\psi=R(r)\,Y(\theta,\phi)$. Put it in, divide by $RY$ and multiply by $-2mr^2/\hbar^2$. One group of terms then contains only $r$, and the other only the angles. They add to zero for all $r$ and all angles. This is possible only if each group is a constant. The constant is called $l(l+1)$:
+\[\frac1R\frac{d}{dr}\Big(r^2\frac{dR}{dr}\Big)-\frac{2mr^2}{\hbar^2}(V-E)=l(l+1),\]
+\[\frac1Y\bigg[\frac1{\sin\theta}\pd{}{\theta}\Big(\sin\theta\pd Y\theta\Big)+\frac1{\sin^2\theta}\pd{^2Y}{\phi^2}\bigg]=-l(l+1).\] \mk{5}}
+\ans{TDSE: $i\hbar\,\partial\Psi/\partial t=-\frac{\hbar^2}{2m}\partial^2\Psi/\partial x^2+V\Psi$; TISE: $-\frac{\hbar^2}{2m}\psi''+V\psi=E\psi$.}
+\begin{traps}
+Losing the minus sign & it comes from $i^2=-1$ in the second derivative\\
+Using the time-independent form when $V$ depends on $t$ & the separation works only if $V$ does not contain $t$
+\end{traps}
+\tip{Strictly, the Schrödinger equation is a postulate and this is a justification of it. Examiners accept these steps as ``the derivation''.}
+\end{sq}

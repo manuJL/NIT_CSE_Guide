@@ -1,0 +1,193 @@
+% ==========================================================
+% Figures part B: spectroscopy (UV, IR, NMR)
+% ==========================================================
+
+% ---------- Electronic energy levels and transitions ----------
+\newcommand{\figUVlevels}{%
+\begin{tikzpicture}[scale=0.95]
+ \draw[arr] (-0.6,0) -- (-0.6,5.4) node[above,slbl] {energy};
+ \foreach \y/\t in {0.3/{$\sigma$ (bonding)},1.4/{$\pi$ (bonding)},2.4/{$n$ (non-bonding, lone pair)},3.6/{$\pi^{*}$ (antibonding)},4.9/{$\sigma^{*}$ (antibonding)}}
+   {\draw[thick] (0,\y) -- (7.2,\y); \node[slbl,anchor=west] at (7.3,\y) {\t};}
+ \draw[arr,red!70!black] (0.6,0.3) -- (0.6,4.9); \node[slbl,anchor=west,inner sep=1pt] at (0.65,1.9) {$\sigma\to\sigma^{*}$};
+ \draw[arr,orange!80!black] (2.0,0.3) -- (2.0,3.6); \node[slbl,anchor=west,inner sep=1pt] at (2.05,0.85) {$\sigma\to\pi^{*}$};
+ \draw[arr,blue!70!black] (3.4,1.4) -- (3.4,3.6); \node[slbl,anchor=west,inner sep=1pt] at (3.45,1.9) {$\pi\to\pi^{*}$};
+ \draw[arr,green!50!black] (4.8,2.4) -- (4.8,4.9); \node[slbl,anchor=west,inner sep=1pt] at (4.85,4.25) {$n\to\sigma^{*}$};
+ \draw[arr,violet] (6.2,2.4) -- (6.2,3.6); \node[slbl,anchor=west] at (6.25,3.0) {$n\to\pi^{*}$};
+ \node[slbl,align=center] at (3.6,-0.55) {longest arrow = most energy = shortest wavelength ($\sigma\to\sigma^{*}$, below 200 nm)\\ shortest arrow = least energy = longest wavelength ($n\to\pi^{*}$, about 270--300 nm)};
+\end{tikzpicture}}
+
+% ---------- UV-Vis spectrophotometer block diagram ----------
+\newcommand{\figSpectro}{%
+\begin{tikzpicture}[node distance=0.45cm,box/.style={draw,thick,rounded corners=2pt,fill=cylight,align=center,font=\footnotesize,minimum height=1.1cm,text width=1.65cm}]
+ \node[box] (src) {Source\\ (\ce{D2} lamp UV, W lamp visible)};
+ \node[box,right=of src] (mono) {Mono-\\chromator (prism or grating)};
+ \node[box,right=of mono,text width=1.5cm] (cell) {Sample cell (quartz cuvette)};
+ \node[box,right=of cell] (det) {Detector (photo-\\multiplier or photodiode)};
+ \node[box,right=of det,text width=1.5cm] (rec) {Amplifier and recorder};
+ \draw[arr] (src) -- (mono); \draw[arr] (mono) -- node[above,slbl]{$\lambda$} (cell); \draw[arr] (cell) -- node[above,slbl]{$I$} (det); \draw[arr] (det) -- (rec);
+ \node[slbl,below=0.15cm of cell] {$I_0$ in, $I$ out};
+\end{tikzpicture}}
+
+% ---------- Beer-Lambert picture ----------
+\newcommand{\figBeerLambert}{%
+\begin{tikzpicture}[scale=0.95]
+ \fill[cyteal!25] (2,0) rectangle (4.5,1.6); \draw[thick] (2,0) rectangle (4.5,1.6);
+ \draw[line width=3pt,orange] (0,0.8) -- (2,0.8); \draw[line width=1.4pt,orange] (4.5,0.8) -- (6.5,0.8);
+ \draw[arr] (1.0,0.8) -- (1.8,0.8); \draw[arr] (5.3,0.8) -- (6.3,0.8);
+ \node[lbl] at (0.6,1.15) {$I_0$}; \node[lbl] at (5.9,1.15) {$I$};
+ \draw[<->] (2,-0.25) -- node[below,slbl] {path length $b$ (cm)} (4.5,-0.25);
+ \node[slbl] at (3.25,1.85) {solution, concentration $c$};
+\end{tikzpicture}}
+
+% ---------- Shifts: bathochromic etc. ----------
+\newcommand{\figShifts}{%
+\begin{tikzpicture}
+\begin{axis}[width=8.6cm,height=5cm,xmin=180,xmax=400,ymin=0,ymax=1.25,clip=false,xlabel={wavelength $\lambda$ (nm)},ylabel={absorbance},ytick=\empty,axis lines=left,label style={font=\small},tick label style={font=\footnotesize}]
+ \addplot[thick,black,domain=200:400,samples=120] {0.8*exp(-((x-280)/22)^2)};
+ \draw[arr,red!70!black] (axis cs:292,0.86) -- (axis cs:330,0.86); \node[slbl,red!70!black] at (axis cs:332,0.96) {red (bathochromic)};
+ \draw[arr,blue!70!black] (axis cs:268,0.86) -- (axis cs:230,0.86); \node[slbl,blue!70!black] at (axis cs:236,0.96) {blue (hypsochromic)};
+ \draw[arr,green!45!black] (axis cs:280,0.82) -- (axis cs:280,1.15); \node[slbl,green!45!black,anchor=west] at (axis cs:283,1.17) {hyperchromic};
+ \draw[arr,violet] (axis cs:280,0.55) -- (axis cs:280,0.25); \node[slbl,violet,anchor=west] at (axis cs:312,0.38) {hypochromic};
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- Solvent polarity effect ----------
+\newcommand{\figSolvent}{%
+\begin{tikzpicture}[scale=0.9]
+ \node[lbl] at (1.2,4.6) {non-polar solvent (hexane)}; \node[lbl] at (6.2,4.6) {polar solvent (water, ethanol)};
+ \foreach \x/\a/\b/\c in {0/3.6/2.0/1.0, 5/3.2/1.3/0.85} {
+   \draw[thick] (\x,\a) -- ++(2.4,0) node[right,slbl] {$\pi^{*}$};
+   \draw[thick] (\x,\b) -- ++(2.4,0) node[right,slbl] {$n$};
+   \draw[thick] (\x,\c) -- ++(2.4,0) node[right,slbl] {$\pi$};
+   \draw[arr,violet] (\x+0.6,\b) -- (\x+0.6,\a);
+   \draw[arr,blue!70!black] (\x+1.6,\c) -- (\x+1.6,\a);
+ }
+ \node[slbl,violet,align=center] at (4.6,-0.1) {$n\to\pi^{*}$ gap grows:\\ blue shift};
+ \node[slbl,blue!70!black,align=center] at (7.9,-0.1) {$\pi\to\pi^{*}$ gap shrinks:\\ red shift};
+ \draw[dashed,gray] (2.8,1.95) -- (5,1.3); \node[slbl,gray!50!black,align=center] at (4.0,2.3) {$n$ lowered by\\ H-bonding};
+\end{tikzpicture}}
+
+% ---------- IR modes (generic) ----------
+\newcommand{\figIRmodes}{%
+\begin{tikzpicture}[scale=0.8,atom/.style={circle,fill=gray!60,draw,inner sep=2.5pt},cat/.style={circle,fill=black,inner sep=3pt}]
+ \foreach \x/\name in {0/{symmetric\\stretch},3.4/{asymmetric\\stretch},6.8/{scissoring\\(in-plane)},10.2/{rocking\\(in-plane)},13.6/{wagging\\(out-of-plane)},17/{twisting\\(out-of-plane)}} {
+   \draw (\x-0.8,0.9)--(\x,0)--(\x+0.8,0.9);
+   \node[cat] at (\x,0) {}; \node[atom] at (\x-0.8,0.9) {}; \node[atom] at (\x+0.8,0.9) {};
+   \node[slbl,align=center] at (\x,-0.9) {\name};
+ }
+ \draw[arr] (-0.8,0.9) -- (-1.3,1.45); \draw[arr] (0.8,0.9) -- (1.3,1.45);
+ \draw[arr] (2.6,0.9) -- (2.1,1.45); \draw[arr] (4.2,0.9) -- (3.7,0.35);
+ \draw[arr] (6.0,0.9) -- (6.55,1.0); \draw[arr] (7.6,0.9) -- (7.05,1.0);
+ \draw[arr] (9.4,0.9) -- (9.75,1.35); \draw[arr] (11.0,0.9) -- (11.35,0.45);
+ \node[slbl] at (12.8,1.35) {$+$}; \node[slbl] at (14.4,1.35) {$+$};
+ \node[slbl] at (16.2,1.35) {$+$}; \node[slbl] at (17.8,1.35) {$-$};
+ \node[slbl,align=center] at (8.5,-1.9) {$+$ = moves towards you, $-$ = moves away from you (out of the page)};
+\end{tikzpicture}}
+
+% ---------- CO2 and H2O modes ----------
+\newcommand{\figCOtwoModes}{%
+\begin{tikzpicture}[scale=0.8,O/.style={circle,fill=red!60,draw,inner sep=3pt},C/.style={circle,fill=black,inner sep=3pt}]
+ \foreach \x/\lab in {0/{symmetric stretch\\ 1340 cm$^{-1}$, IR inactive},5.2/{asymmetric stretch\\ 2350 cm$^{-1}$, IR active},10.4/{bending (two, same energy)\\ 667 cm$^{-1}$, IR active}} {
+  \node[O] at (\x-1,0) {}; \node[C] at (\x,0) {}; \node[O] at (\x+1,0) {}; \draw (\x-1,0)--(\x+1,0);
+  \node[slbl,align=center] at (\x,-0.9) {\lab};}
+ \draw[arr] (-1.2,0)--(-1.8,0); \draw[arr] (1.2,0)--(1.8,0);
+ \draw[arr] (4.4,0.3)--(3.9,0.3); \draw[arr] (5.0,0.3)--(5.5,0.3); \draw[arr] (6.4,0.3)--(5.9,0.3);
+ \draw[arr] (9.4,0.2)--(9.4,0.7); \draw[arr] (10.4,0.65)--(10.4,0.2); \draw[arr] (11.4,0.2)--(11.4,0.7);
+\end{tikzpicture}}
+\newcommand{\figHtwoOModes}{%
+\begin{tikzpicture}[scale=0.8,O/.style={circle,fill=red!60,draw,inner sep=3pt},H/.style={circle,fill=gray!30,draw,inner sep=2pt}]
+ \foreach \x/\lab in {0/{symmetric stretch\\ 3657 cm$^{-1}$},4.5/{asymmetric stretch\\ 3756 cm$^{-1}$},9/{bending (scissoring)\\ 1595 cm$^{-1}$}} {
+  \draw (\x-0.8,0)--(\x,0.6)--(\x+0.8,0); \node[O] at (\x,0.6) {}; \node[H] at (\x-0.8,0) {}; \node[H] at (\x+0.8,0) {};
+  \node[slbl,align=center] at (\x,-0.8) {\lab};}
+ \draw[arr] (-0.9,-0.05)--(-1.4,-0.35); \draw[arr] (0.9,-0.05)--(1.4,-0.35);
+ \draw[arr] (3.6,-0.05)--(3.1,-0.35); \draw[arr] (5.2,0.1)--(4.8,0.4);
+ \draw[arr] (8.1,0)--(8.5,0); \draw[arr] (9.9,0)--(9.5,0);
+ \node[slbl] at (4.5,-1.6) {all three modes of water change the dipole moment, so all three are IR active};
+\end{tikzpicture}}
+
+% ---------- IR sketch: 2-propanol vs propanone ----------
+\newcommand{\figIRpropanol}{%
+\begin{tikzpicture}
+\begin{axis}[width=12.5cm,height=4.6cm,x dir=reverse,xmin=1000,xmax=4000,ymin=0,ymax=105,xlabel={wavenumber (cm$^{-1}$)},ylabel={\% T},axis lines=left,label style={font=\small},tick label style={font=\footnotesize},clip=false,legend columns=2,legend style={font=\footnotesize,at={(0.5,1.08)},anchor=south,draw=none}]
+ \addplot[thick,blue!70!black,domain=1000:4000,samples=300] {95 - 60*exp(-((x-3350)/130)^2) - 45*exp(-((x-2970)/35)^2) - 35*exp(-((x-1130)/30)^2)};
+ \addlegendentry{2-propanol (\ce{(CH3)2CHOH})}
+ \addplot[thick,red!70!black,dashed,domain=1000:4000,samples=300] {97 - 40*exp(-((x-2970)/35)^2) - 75*exp(-((x-1715)/22)^2) - 25*exp(-((x-1220)/25)^2)};
+ \addlegendentry{propanone (\ce{CH3COCH3})}
+ \node[slbl,blue!70!black] at (axis cs:3350,24) {broad O--H 3200--3550};
+ \node[slbl,red!70!black] at (axis cs:1715,15) {sharp C=O 1715};
+ \node[slbl,blue!70!black] at (axis cs:1130,48) {C--O 1130};
+\end{axis}
+\end{tikzpicture}}
+
+% ---------- Correlation chart of IR regions ----------
+\newcommand{\figIRregions}{%
+\begin{tikzpicture}[scale=0.95]
+ \draw[thick] (0,0) -- (14,0);
+ \foreach \w/\x in {4000/0,3000/3.5,2500/5.25,2000/7,1500/8.75,1000/10.5,600/11.9} {\draw (\x,0.1)--(\x,-0.1) node[below,slbl] {\w};}
+ \node[slbl] at (7,-0.75) {wavenumber (cm$^{-1}$)};
+ \fill[blue!15] (0,0.2) rectangle (2.45,1.0); \node[slbl,align=center] at (1.2,0.6) {O--H, N--H\\ 3200--3650};
+ \fill[gray!20] (2.45,0.2) rectangle (3.5,1.0); \node[slbl,align=center] at (2.98,0.6) {C--H\\ 3000};
+ \fill[green!15] (4.4,0.2) rectangle (5.6,1.0); \node[slbl,align=center] at (5.0,0.6) {C$\equiv$C, C$\equiv$N\\ 2100--2260};
+ \fill[red!15] (6.3,0.2) rectangle (7.7,1.0); \node[font=\scriptsize,align=center] at (7.0,0.6) {C=O\\ 1650--1850};
+ \fill[orange!20] (7.7,0.2) rectangle (8.75,1.0); \node[font=\scriptsize,align=center] at (8.24,0.6) {C=C\\ 1640};
+ \fill[violet!15] (8.75,0.2) rectangle (11.9,1.0); \node[slbl,align=center] at (10.3,0.6) {fingerprint region\\ 1500--600};
+ \node[slbl] at (4.4,1.3) {functional-group region (4000--1500)};
+\end{tikzpicture}}
+
+% ---------- NMR splitting patterns and Pascal triangle ----------
+\newcommand{\figNMRsplit}{%
+\begin{tikzpicture}[scale=0.85]
+ \foreach \x/\name/\h in {0/{singlet\\ 0 neighbours}/{1}, 2.6/{doublet\\ 1 neighbour}/{1,1}, 5.6/{triplet\\ 2 neighbours}/{1,2,1}, 9/{quartet\\ 3 neighbours}/{1,3,3,1}} {
+   \node[slbl,align=center] at (\x+0.6,-0.6) {\name};
+ }
+ \draw[thick] (0.6,0) -- (0.6,1.6);
+ \draw[thick] (2.9,0) -- (2.9,1.2); \draw[thick] (3.5,0) -- (3.5,1.2);
+ \draw[thick] (5.6,0) -- (5.6,0.6); \draw[thick] (6.2,0) -- (6.2,1.2); \draw[thick] (6.8,0) -- (6.8,0.6);
+ \draw[thick] (8.7,0) -- (8.7,0.4); \draw[thick] (9.3,0) -- (9.3,1.2); \draw[thick] (9.9,0) -- (9.9,1.2); \draw[thick] (10.5,0) -- (10.5,0.4);
+ \draw (0,0) -- (11.1,0);
+ \node[slbl] at (6.2,1.45) {1 : 2 : 1}; \node[slbl] at (9.6,1.45) {1 : 3 : 3 : 1};
+ \node[slbl] at (3.2,1.45) {1 : 1};
+ \draw[<->] (5.6,0.75) -- node[above,font=\tiny] {$J$} (6.2,0.75);
+\end{tikzpicture}}
+
+% ---------- Chemical shift scale ----------
+\newcommand{\figShiftScale}{%
+\begin{tikzpicture}[scale=0.95]
+ \draw[thick] (0,0) -- (12,0);
+ \foreach \d in {0,...,12} {\draw (12-\d,0.1) -- (12-\d,-0.1) node[below,font=\tiny] {\d};}
+ \node[slbl] at (6,-0.65) {chemical shift $\delta$ (ppm)};
+ \draw[arr] (5.5,1.05) -- (0.5,1.05); \node[slbl,anchor=south] at (3,1.1) {downfield (deshielded)};
+ \draw[arr] (6.5,1.05) -- (11.5,1.05); \node[slbl,anchor=south] at (9,1.1) {upfield (shielded)};
+ \node[slbl,align=center,fill=white] at (12,0.5) {TMS\\ 0};
+ \node[slbl,align=center] at (11.1,-1.3) {alkyl\\ 0.9--1.5};
+ \node[slbl,align=center] at (9.5,-1.3) {$\equiv$C--H\\ 2--3};
+ \node[slbl,align=center] at (8.3,-1.3) {H--C--O\\ 3.3--4};
+ \node[slbl,align=center] at (6.6,-1.3) {C=C--H\\ 4.5--6.5};
+ \node[slbl,align=center] at (4.8,-1.3) {Ar--H\\ 6.5--8};
+ \node[slbl,align=center] at (2.4,-1.3) {CHO\\ 9--10};
+ \node[slbl,align=center] at (0.8,-1.3) {COOH\\ 10--12};
+\end{tikzpicture}}
+
+% ---------- NMR instrument ----------
+\newcommand{\figNMRinst}{%
+\begin{tikzpicture}[scale=0.9]
+ \draw[thick] (4.55,1.6) -- (7.5,1.6); \draw[thick] (2.05,1.6) -- (-0.6,1.6) -- (-0.6,-0.6) node[below,slbl] {RF oscillator};
+ \fill[gray!35,draw] (0,0) rectangle (1.4,3.2); \fill[gray!35,draw] (5.2,0) rectangle (6.6,3.2);
+ \node[slbl,rotate=90] at (0.7,1.6) {magnet N}; \node[slbl,rotate=90] at (5.9,1.6) {magnet S};
+ \fill[cylight,draw] (3.0,0.3) rectangle (3.6,2.9); \node[slbl,align=center] at (3.3,3.25) {sample tube\\ (spinning)};
+ \draw[thick,red!70!black] (2.4,1.6) circle (0.35); \node[slbl,anchor=north,align=center] at (2.1,1.1) {RF coil\\ (sends)};
+ \draw[thick,blue!70!black] (4.2,1.6) circle (0.35); \node[slbl,anchor=north,align=center] at (4.5,1.1) {receiver\\ coil};
+ \node[draw,fill=cylight,slbl,align=center] at (8.6,1.6) {detector,\\ amplifier,\\ recorder};
+ \draw[<->] (1.5,-0.35) -- node[below,slbl] {sweep coils vary the field $B_0$} (5.1,-0.35);
+\end{tikzpicture}}
+
+% ---------- Nuclear spin in a magnetic field ----------
+\newcommand{\figSpinLevels}{%
+\begin{tikzpicture}[scale=0.9]
+ \draw[thick] (0,1.5) -- (1.5,1.5); \node[slbl,anchor=east] at (0,1.5) {no field};
+ \draw[thick] (3,2.4) -- (4.5,2.4) node[right,slbl] {$\beta$ (against field, $m=-\tfrac12$)};
+ \draw[thick] (3,0.6) -- (4.5,0.6) node[right,slbl] {$\alpha$ (with field, $m=+\tfrac12$)};
+ \draw[dashed] (1.5,1.5) -- (3,2.4); \draw[dashed] (1.5,1.5) -- (3,0.6);
+ \draw[arr,red!70!black] (3.75,0.6) -- (3.75,2.4); \node[slbl,red!70!black,anchor=east] at (3.7,1.5) {$\Delta E = h\nu$};
+ \node[slbl] at (2.2,-0.1) {field $B_0$ applied $\rightarrow$};
+\end{tikzpicture}}

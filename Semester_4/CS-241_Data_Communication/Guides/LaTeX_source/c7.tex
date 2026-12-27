@@ -1,0 +1,55 @@
+\bookpart{3}{Practice and revision}
+{\renewcommand{\needspace}[1]{}\section{Practice list}}
+Real past questions, not solved in this book. The files are in \cc{Previous\_Year\_Papers\_Web/}, folder \cc{CS-241\_Data\_Communication} in \cc{NIT\_Hamirpur/Sem\_4/} and in \cc{Other\_NITs/Sem\_4/}.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.6cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Pulse modulation schemes; one way to make PWM (6) & CSD-315\_End\_Dec\_2014, Q6\\
+2 & Modulation and demodulation of DPCM (6) & CSD-315\_Supp\_Dec\_2014, Q6\\
+3 & Digital communication system; QPSK (6) & CSD-315\_Supp\_Dec\_2014, Q7\\
+4 & Superheterodyne receiver (6; not in your syllabus now) & CSD-315\_End\_Dec\_2014, Q4\\
+5 & AM: carrier 10 V at 1 MHz, message 6 V at 5 kHz: index, bandwidth, power (4) & NITR\_CS3001\_End\_2019, Q3(b)\\
+6 & Three 4 kHz voices from 20 to 32 kHz with FDM (5) & NITR\_CS3001\_End\_2019, Q7\\
+7 & 100 and 200 kbps multiplexed: frame rate, duration, link rate (5) & NITR\_CS3001\_End\_2019, Q11\\
+8 & Six 1 Mbps lines, 10 bits at a time, synchronous TDM (5) & NITR\_CS3001\_End\_2024, Q2\\
+9 & Carrier 750 W, depth 50\%: sideband and total power (5) & NITR\_CS3001\_End\_2024, Q5\\
+10 & Capacity: 5 MHz and 42 dB (3) & NITR\_CS3001\_Mid\_2022, Q3(i)\\
+11 & Attenuation if 1/70 of the strength arrives (3) & NITR\_CS3001\_Mid\_2022, Q2(i)\\
+12 & Six codes for a bit stream, with HDB3 and B8ZS (4) & NITR\_CS3001\_Mid\_2023, Q4(d), Q6(c)\\
+13 & 200 kHz signal, 1024 levels: bit rate, SNR$_{dB}$ (5) & NITR\_CS3001\_Mid\_2023, Q3(b)\\
+14 & CRC of 10011101 with $x^3+1$; third bit inverted (4) & NITR\_CS3001\_End\_2025, Q5(b)\\
+15 & 2-D parity: which errors are found? (5) & NITR\_CS3001\_End\_2025, Q6\\
+16 & Bandwidth after SSB and narrow-band FM, 10 kHz message (5) & NITD\_ECB256\_Mid\_2023, Q5\\
+\end{longtable}}
+\textbf{Answers.} 5: $m=0.6$ (undermodulated), 10 kHz, $50(1+0.18)=59$ W for 1 $\Omega$. 7: 1 and 2 slots: 100\,000 frames per second, 10 $\mu$s, 300 kbps. 8: input slot 10 $\mu$s, 6 Mbps, output slot 1.67 $\mu$s, frame 10 $\mu$s. 9: 93.75 W in both sidebands, 843.75 W, 4 kHz. 10: 69.8 Mbps. 11: $-18.5$ dB. 13: 4 Mbps, 62 dB. 14: 10011101\,100; with the error the remainder is 100. 15: one, two and three errors: yes; four: not if they form a rectangle.
+
+\section{Summary on one page}
+\begin{multicols}{2}\small
+\textbf{Unit 1.} Sender, receiver, message, medium, protocol. Protocol: syntax, semantics, timing. OSI: 7 layers; TCP/IP: 4 or 5.
+
+\textbf{Unit 2.} Composite signal $=$ sum of sines. Bandwidth $=$ highest minus lowest frequency. Bit rate $=$ baud $\times$ bits per element. Line codes: the receiver needs changes for its clock.
+
+\textbf{Unit 3.} Modulation: small antenna, sharing, less noise. AM: two sidebands; $P_c$ is most of the power. FM: constant power, wide band, strong against noise.
+
+\textbf{Unit 4.} ASK, FSK, PSK; QPSK 2 bits; QAM amplitude and phase. PCM: filter, sample, quantize, encode. DM: one bit; slope overload, granular noise; ADM changes the step. FDM, TDM, CDM.
+
+\textbf{Unit 5.} Fibre $>$ coaxial $>$ twisted pair. Nyquist without noise, Shannon with noise. Latency: propagation, transmission, queue, processing. Circuit: reserved. Packet: shared.
+
+\textbf{Unit 6.} Parity: odd numbers of errors. 2-D parity: up to 3. Checksum: cancelling errors pass. CRC: remainder 0 is good. Hamming: places 1, 2, 4, 8; the wrong groups add up to the place.
+\end{multicols}
+\needspace{16\baselineskip}
+\section{Formula sheet}
+\begin{tabularx}{\linewidth}{@{}p{4.9cm}X@{}}\toprule
+\textbf{Item} & \textbf{Formula}\\\midrule
+dB & $10\log_{10}(P_2/P_1)$; \ $20\log_{10}(V_2/V_1)$\\
+Wavelength; antenna & $c/f$; \ about $\lambda/4$\\
+Bit rate and baud & $N=S\log_2L$\\
+AM & $m=A_m/A_c$; \ $P_t=P_c(1+m^2/2)$; \ $B=2f_m$\\
+FM & $\beta=\Delta f/f_m$; \ $B=2(\Delta f+f_m)$; \ $P=A_c^2/2R$\\
+ASK, PSK; FSK & $(1+d)S$; \ $(1+d)S+2\Delta f$\\
+PCM & $f_s\ge2f_{max}$; \ $nf_s$; \ $6.02n+1.76$ dB\\
+DM without overload & $\Delta f_s\ge2\pi f_mA$\\
+Nyquist; Shannon & $2B\log_2L$; \ $B\log_2(1+\text{SNR})$\\
+Latency & distance/speed $+$ size/rate $+$ queue $+$ processing\\
+Hamming & $2^r\ge m+r+1$\\
+Detect $s$; correct $t$ & $d_{min}\ge s+1$; \ $d_{min}\ge2t+1$\\\bottomrule
+\end{tabularx}

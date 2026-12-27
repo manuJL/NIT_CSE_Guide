@@ -1,0 +1,32 @@
+\begin{sq}{51}{Expectation values in the box}
+\qtext{For the $n$-th state of the infinite well find $\avg x$, $\avg{x^2}$, $\avg p$, $\avg{p^2}$. What happens to the first excited energy if the width is doubled?}
+\asked{You must find four averages (expectation values) for the $n$-th state of the box, at two marks each, and say what happens to an energy when the box becomes twice as wide.}
+\method{$\avg Q=\int_0^L\psi_n\,\hat Q\,\psi_n\,dx$. Use $\sin^2\theta=\frac12(1-\cos2\theta)$.}
+\plain{An expectation value is an ordinary average. Take every possible value, multiply it by its probability, and add up. Here the adding up is an integral from one wall to the other.}
+\step{\textbf{$\avg x$: set it up.} Put in $\psi_n^2=\dfrac2L\sin^2\dfrac{n\pi x}{L}$, then rewrite the sine squared with $\sin^2\theta=\frac12(1-\cos2\theta)$:
+\calc{\avg x&=\frac2L\int_0^Lx\sin^2\frac{n\pi x}{L}\,dx\\&=\frac1L\int_0^Lx\,dx-\frac1L\int_0^Lx\cos\frac{2n\pi x}{L}\,dx.}
+The first integral is $\dfrac{L^2}2$. The second is zero (integrate by parts: the cosine and the sine come back to the same value after whole cycles). So
+\calc{\avg x&=\frac1L\times\frac{L^2}2-0\\&=\frac L2.}
+This is the middle of the box, as the symmetric graph suggests. \mk{2}}
+\step{\textbf{$\avg{x^2}$: the same split.}
+\[\avg{x^2}=\frac1L\int_0^Lx^2\,dx-\frac1L\int_0^Lx^2\cos\frac{2n\pi x}{L}\,dx.\]
+The two integrals are
+\calc{\int_0^Lx^2\,dx&=\frac{L^3}{3}\\\int_0^Lx^2\cos\frac{2n\pi x}L\,dx&=\frac{L^3}{2n^2\pi^2}\w{by parts, twice}.}
+Divide each by $L$ and subtract:
+\[\avg{x^2}=\frac{L^2}3-\frac{L^2}{2n^2\pi^2}.\] \mk{2}}
+\step{\textbf{$\avg p$.} The momentum operator is $-i\hbar\,d/dx$, so
+\[\avg p=-i\hbar\int_0^L\psi_n\frac{d\psi_n}{dx}\,dx.\]
+By the chain rule $\psi\dfrac{d\psi}{dx}=\dfrac12\dfrac{d(\psi^2)}{dx}$. Integrating a derivative gives the function back:
+\calc{\avg p&=-\frac{i\hbar}2\big[\psi_n^2\big]_0^L\\&=-\frac{i\hbar}{2}(0-0)\w{$\psi_n=0$ at both walls}\\&=0.} \mk{2}}
+\step{\textbf{$\avg{p^2}$.} The operator is $\hat p^2=-\hbar^2\dfrac{d^2}{dx^2}$. Two derivatives of the sine give $-\dfrac{n^2\pi^2}{L^2}\psi_n$. So
+\calc{\avg{p^2}&=\hbar^2\,\frac{n^2\pi^2}{L^2}\int_0^L\psi_n^2\,dx\\&=\hbar^2\,\frac{n^2\pi^2}{L^2}\times1\w{normalised}\\&=\frac{n^2\pi^2\hbar^2}{L^2}.}
+Check: $\avg{p^2}/2m$ equals $E_n$, as it should. \mk{2}}
+\step{\textbf{Double the width.} The energy varies as $1/L^2$, so every level falls to one-quarter. The first excited state ($n=2$) had the energy $4E_1$:
+\calc{E_2^{\rm new}&=\frac14\times4E_1\\&=E_1.}
+It becomes equal to the old ground-state energy. \mk{2}}
+\ans{$\avg x=L/2$, $\avg{x^2}=L^2\left(\frac13-\frac1{2n^2\pi^2}\right)$, $\avg p=0$, $\avg{p^2}=n^2\pi^2\hbar^2/L^2$; doubled width: new $E_2=\dfrac{h^2}{8mL^2}=$ old $E_1$.}
+\begin{traps}
+Saying $\avg{p^2}=\avg p^2=0$ & the particle moves both ways; the average of $p$ is 0 but the average of $p^2$ is not\\
+Leaving out $-i\hbar$ in $\hat p$ & the operator is $-i\hbar\,d/dx$, not $d/dx$
+\end{traps}
+\end{sq}

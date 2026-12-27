@@ -1,0 +1,83 @@
+\section{Unit 3: Implementation}
+\subsection{How many cuboids?}
+\idea{A cube is the set of all possible group-bys. Computing all of them makes queries fast but needs much space.}
+\keyf{n\text{ dimensions without hierarchy: }2^n\qquad\text{with }L_i\text{ levels: }\prod_{i=1}^{n}(L_i+1)}
+The $+1$ is the level ``all''. If the question says ``levels \emph{including} all'', do not add 1.
+\begin{wex}{count and draw}
+Time with 4 levels, item with 3, place with 2 (without ``all''): $5\cdot4\cdot3=60$ cuboids.
+\cfig{\begin{tikzpicture}[font=\footnotesize,every node/.style={inner sep=2pt}]
+\node(o)at(0,3){all};\node(a)at(-2.5,2){A};\node(b)at(0,2){B};\node(c)at(2.5,2){C};\node(ab)at(-2.5,1){AB};\node(ac)at(0,1){AC};\node(bc)at(2.5,1){BC};\node(abc)at(0,0){ABC};
+\draw(o)--(a)(o)--(b)(o)--(c)(a)--(ab)(a)--(ac)(b)--(ab)(b)--(bc)(c)--(ac)(c)--(bc)(ab)--(abc)(ac)--(abc)(bc)--(abc);
+\node[right]at(3.4,3){apex, 0 dimensions};\node[right]at(3.4,0){base, 3 dimensions};
+\end{tikzpicture}}{Lattice for three dimensions without hierarchies: $2^3=8$ cuboids}
+\end{wex}
+\subsection{Computing the cube}
+\textbf{What to store?} Nothing (slow), all (huge), or some cuboids: \emph{partial materialisation}. An \textbf{iceberg cube} stores only cells above a limit (\cc{HAVING COUNT(*) >= 10}). A \textbf{cube shell} stores only cuboids with few dimensions.\par
+\textbf{SQL:}
+\begin{code}[language=SQL]{complex aggregation at several granularities}
+SELECT item, city, year, SUM(amount)
+FROM   sales
+GROUP BY CUBE (item, city, year);      -- all 8 group-bys
+-- GROUP BY ROLLUP (year, month, day): 4 group-bys along one hierarchy
+-- GROUPING SETS ((item, city), (year)): exactly these two
+\end{code}
+\needspace{9\baselineskip}
+\textbf{Methods:}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}X@{}}\toprule
+\textbf{Method} & \textbf{Idea}\\\midrule
+Multiway array aggregation & MOLAP; cut the array into \emph{chunks}, compute several cuboids in one pass; from the base up\\
+BUC (bottom-up construction) & starts at the apex and partitions; drops small groups early (Apriori idea); good for iceberg cubes\\
+Star-cubing & mixes both, with a tree\\\bottomrule
+\end{tabularx}}
+
+General help: sort or hash equal values together; compute a cuboid from its \emph{smallest} finished parent; share the reading of the data.
+
+\subsection{Indexes and the query manager}
+\begin{wex}{bitmap index}
+Table: row 1 city = Delhi, 2 = Pune, 3 = Delhi, 4 = Goa. One bit vector for each value: Delhi 1010, Pune 0100, Goa 0001. ``Delhi or Goa'' = 1010 OR 0001 = 1011: rows 1, 3, 4. Quick for columns with few different values.
+\end{wex}
+A \textbf{join index} stores for each dimension value the rows of the fact table that belong to it.\par
+\textbf{OLAP query processing:} (1) Which operations? (2) Which stored cuboids \emph{can} answer: they must have the needed dimensions at the same or a finer level. (3) Take the one with the lowest cost.
+\begin{wex}{choosing a cuboid}
+Query on \{brand, state\} with year = 2024. Stored: 1. \{year, item, city\}. 2. \{year, brand, country\}. 3. \{year, brand, state\}. 4. \{item, state\} for 2024. Number 2 is too coarse. 1, 3 and 4 are possible; 1 is the largest. Usually 3 is best: it needs no further summing.
+\end{wex}
+
+\subsection{Back end tools: ETL}
+\textbf{E}xtract, \textbf{T}ransform (clean, change formats, join keys), \textbf{L}oad (with sorting, indexes, partitions), then \textbf{refresh}: load only the changes (incremental) at fixed times. Usually ETL takes the largest part of the work in a warehouse project.
+
+\subsection{Tuning and testing}
+\textbf{Tuning:} aggregations for frequent queries, partitions by date, bitmap indexes, parallel queries, more memory, loading at night. Watch the queries, because users change their questions.\par
+\textbf{Testing:} unit test (each part), integration test (all parts of the loading together), system test (full size), acceptance test (users). Also test: Is the number of rows equal in source and warehouse? Do sums agree? Does the loading fit into the night? Can we restore after a crash?
+\traps{$2^n$ although hierarchies are given & use $\prod(L_i+1)$\\
+Adding 1 when ``all'' is already counted & read the question\\
+Forgetting the planes and lines in the size of a cube & the base cuboid is not the whole cube\\}
+
+\solved{3}
+\begin{pyq}{Number of cuboids}{NIT Hamirpur, CSD-421 End-sem May 2018, Q5(c)}{2 marks}
+\question{Four dimensions. Each has three levels (including all). How many cuboids, including base and apex?}
+\step{Each dimension is at one of 3 levels, independent of the others.}
+\answer{$3^4=81$ cuboids.}
+\end{pyq}
+
+\begin{pyq}{Size and chunk order of a cube}{NIT Hamirpur, CSD-421 End-sem May 2022 (dual degree), Q4}{10 marks}
+\question{Base cuboid with $|A|=1\,000\,000$, $|B|=100$, $|C|=1000$. Each dimension is cut into 10 parts for chunking. (A) Draw the lattice (one level each). (B) Each cell has 4 bytes. Total size of the dense cube? (C) Which order of the chunks needs the least memory, and how much for the 2-D planes?}
+\step{(A) The lattice with 8 cuboids of this unit.}
+\step{(B) Add all cuboids:}
+\begin{center}\small\begin{tabular}{lr}ABC&100\,000\,000\,000\\AB&100\,000\,000\\AC&1\,000\,000\,000\\BC&100\,000\\A, B, C&1\,000\,000 + 100 + 1\,000\\all&1\\\midrule cells&101\,101\,101\,101\\\end{tabular}\end{center}
+Times 4 bytes: 404\,404\,404\,404 bytes, about 404 GB. (Short way: $(10^6+1)(100+1)(1000+1)$.)
+\step{(C) Rule: the smallest dimension first, the largest last. The order is $B\to C\to A$: the largest plane then needs only one chunk in memory.}
+Chunk lengths: $A$ 100\,000, $B$ 10, $C$ 100.
+\begin{center}\small\begin{tabular}{llr}Plane&In memory&Cells\\\midrule BC (smallest)&the whole plane $100\cdot1000$&100\,000\\BA&one row of chunks $100\cdot100\,000$&10\,000\,000\\CA (largest)&one chunk $100\cdot100\,000$&10\,000\,000\\\midrule&&20\,100\,000\end{tabular}\end{center}
+\answer{(B) 404\,404\,404\,404 bytes. (C) Order $B$, $C$, $A$: 20\,100\,000 cells, so 80\,400\,000 bytes. The worst order $A$, $C$, $B$ needs over 1000 million cells.}
+\end{pyq}
+
+\begin{pyq}{The ETL cycle}{NIT Hamirpur, CS-421 End-sem May 2023, Q5}{5 marks}
+\question{In what way can the ETL cycle be used in a typical data warehouse? Explain with a suitable instance.}
+\step{Draw: sources $\to$ staging area $\to$ warehouse $\to$ marts.}
+\step{Example: a chain with shops in two states and an online shop.}
+\step{\textbf{Extract:} each night take the new sales: SQL from shop 1, CSV file from shop 2, JSON from the web shop. Take only changes since the last time.}
+\step{\textbf{Transform:} 12/05/23 and 2023-05-12 become one date form; dollars become rupees; two entries of the same customer become one; a missing pin code is filled; codes become warehouse keys.}
+\step{\textbf{Load:} first dimensions, then facts; build indexes and aggregations. Write an entry in the metadata.}
+\step{\textbf{Check and repeat:} compare numbers of rows and sums, write errors to a list, start again next night.}
+\end{pyq}

@@ -1,0 +1,87 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: The ideas of OOP}
+\subsection{Procedural and object oriented programming}
+\idea{In \textbf{procedural} programming the program is a list of functions, and data moves freely between them. In \textbf{object oriented} programming, data and its functions live together in an object.}
+\life{A bank. Procedural: all the money lies on a table, and every clerk may touch it. OOP: the money is in a locked counter, and you must ask the cashier.}
+
+\cfig{\begin{tikzpicture}[b/.style={bx,minimum width=22mm}]
+\node[b,fill=trapred!10,draw=trapred](g) at (0,1.3){shared data};\foreach \i/\x in {1/-2.4,2/0,3/2.4}{\node[b](f\i) at (\x,0){function \i};\draw[<->,thick](g)--(f\i);}\node at (0,-.9){Procedural};
+\begin{scope}[xshift=8cm]\foreach \i/\x in {1/-1.9,2/1.9}{\draw[thick,cbblue,rounded corners] (\x-1.5,-.4) rectangle (\x+1.5,1.8);\node[b,fill=trapred!10,draw=trapred,minimum width=20mm] at (\x,.1){data (hidden)};\node[b,minimum width=20mm] at (\x,1.2){functions};}\draw[<->,thick] (-.4,1.2)--(.4,1.2);\node at (0,-.9){Object oriented: objects send messages};\end{scope}\end{tikzpicture}}{Who may touch the data?}
+
+\cmp{Point}{Procedural (C)}{Object oriented (C++)}{
+Main unit & function & class and object\\
+Attention on & steps & data\\
+Design direction & top-down: divide the task into functions & bottom-up: build classes, then combine them\\
+Safety of data & shared data can be changed from anywhere & private data only through member functions\\
+Adding a new kind & change many functions & add a new class, often by inheritance\\
+Reuse & copy or call functions & inheritance, templates\\}
+
+\subsection{The basic words}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Word} & \textbf{Meaning} & \textbf{Example}\\\midrule
+Class & the plan: which data and functions & the building plan of a house\\
+Object & a real thing made from the plan & one house\\
+Encapsulation & binding data and functions into one unit & a medicine capsule\\
+Data hiding & outside code cannot touch the private part & the PIN inside the ATM\\
+Abstraction & show \emph{what} it does, not \emph{how} & you drive a car without knowing the engine\\
+Inheritance & a new class takes over what an old one has & an electric car \emph{is a} car\\
+Polymorphism & one name, several behaviours & ``open'': a door, a file, a bank account\\
+Dynamic binding & the function is chosen while the program runs & virtual functions\\
+Message passing & calling a member function of an object & \cc{a.withdraw(300)}\\\bottomrule
+\end{tabularx}
+
+\cmp{Point}{Abstraction}{Encapsulation}{
+Question & \emph{What} should the user see? & \emph{How} do we pack and protect it?\\
+Level & design & code\\
+In C++ & abstract classes, a small public interface & class with \cc{private} data\\
+Example & \cc{withdraw()} is offered & \cc{balance} cannot be touched\\}
+
+\codefile[first.cpp: a class with hidden data]{prog/first.cpp}
+\outfile{prog/first.out}
+\cc{cout} prints \cc{true} as 1 and \cc{false} as 0.
+
+\subsection{Benefits and uses}
+\textbf{Benefits:} hidden data is safe; inheritance avoids writing code twice; a class can be tested alone; a program can grow by adding classes; real things map to classes, so a team can divide the work.
+
+\textbf{Applications:} games and graphics, simulation, databases, robots, operating systems, office programs, web browsers.
+
+\subsection{Steps of object oriented design}
+\begin{enumerate}
+\item \textbf{Read the problem} and underline the nouns and the verbs.
+\item \textbf{Nouns} become classes or data members. \textbf{Verbs} become member functions.
+\item \textbf{Find relations}: \emph{is a} (inheritance), \emph{has a} (a member object), \emph{uses a} (a parameter).
+\item \textbf{Decide what is private} and what is public.
+\item \textbf{Write the classes, test each one}, then write \cc{main}.
+\end{enumerate}
+\begin{wex}{a library}
+``A \emph{member} \emph{borrows} a \emph{book}. A \emph{student} is a member who may keep three books.'' Classes: \cc{Book}, \cc{Member}, \cc{Student}. Student \emph{is a} Member. Member \emph{has} a list of Book pointers. Functions: \cc{borrow()}, \cc{giveBack()}. Private: the list and the limit.
+\end{wex}
+
+\traps{``Encapsulation and data hiding are the same'' & Encapsulation is putting together. Hiding is the access rule. Encapsulation makes hiding possible.\\
+A class uses memory for its data & Only objects do. The class is a plan.\\
+Defining four words without an example & Add one everyday example and one line of code for each word.\\}
+
+\solved{1}
+\begin{pyq}{Problems of procedural programming}{NIT Hamirpur, CS-211 end-sem, Nov 2023, Q1(b); similar: CSD-212 supplementary, Dec 2014, Q1(B); CS-211 (Mathematics and Computing), Nov 2022, Q1}{3 marks}
+\question{Explain procedure-oriented programming with an example. Describe some of its issues and how OOP resolves them.}
+In procedure-oriented programming the task is divided into functions which are called one after another. Example: \cc{readMarks()}, \cc{findAverage()}, \cc{printResult()} all work on a shared array \cc{marks[]}.
+
+\begin{tabularx}{\linewidth}{@{}XX@{}}\toprule
+\textbf{Issue} & \textbf{How OOP resolves it}\\\midrule
+Any function can change the shared data by mistake. & The data is \cc{private}; only member functions change it.\\
+If the form of the data changes, many functions must change. & Only the member functions of that class change.\\
+Real things (a student, an account) have no direct form. & Each becomes a class.\\
+Similar code is copied. & Inheritance and templates reuse it.\\\bottomrule
+\end{tabularx}
+\answer{Write the definition, the small example and the table.}
+\end{pyq}
+
+\begin{pyq}{Data hiding, and a way around it}{NIT Hamirpur, CS-211 end-sem, Nov 2023: Q1(a) in one paper, Q5 in the other}{4 and 6 marks}\label{q:hide}
+\question{Explain data hiding. Is it possible to access private data members without using member functions? If yes, explain with a program.}
+Data hiding means that data members are declared \cc{private}, so that code outside the class cannot read or change them directly. It protects the object from wrong values, such as a negative balance.
+
+\textbf{Yes, it is possible.} The proper way is a \textbf{friend function}: the class itself names a function that may use its private members. There is also a trick with a \textbf{pointer} to the memory of the object.
+\codefile[privptr.cpp]{prog/privptr.cpp}
+\outfile{prog/privptr.out}
+\answer{Friend function: allowed and controlled by the class. Pointer trick: it works because \cc{private} is checked only by the compiler, not by the memory; but it destroys data hiding and must not be used in real programs. Also mention nested classes and friend classes.}
+\end{pyq}

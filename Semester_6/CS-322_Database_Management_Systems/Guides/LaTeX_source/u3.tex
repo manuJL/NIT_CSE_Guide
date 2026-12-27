@@ -1,0 +1,218 @@
+\section{Unit 3: Relational database design}
+\subsection{What goes wrong in a badly designed table}
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule
+\ky{roll} & \ky{course} & name & teacher & teacher\_room\\\midrule
+1 & DB & Asha & Rao & 204\\1 & OS & Asha & Sen & 310\\2 & DB & Ravi & Rao & 204\\\bottomrule\end{tabular}\end{center}
+\begin{itemize}
+\item \textbf{Redundancy:} ``Rao sits in room 204'' is stored twice.
+\item \textbf{Update anomaly:} Rao moves to room 205. If only one row is changed, the table contradicts itself.
+\item \textbf{Insertion anomaly:} a new course cannot be stored before a student takes it, because \emph{roll} is part of the key.
+\item \textbf{Deletion anomaly:} when student 1 leaves OS, we also lose the fact that Sen sits in room 310.
+\end{itemize}
+\idea{Normalisation splits such a table so that \textbf{each fact is stored in exactly one place}.}
+
+\subsection{Functional dependencies}
+\idea{$X\fd Y$ (``$X$ determines $Y$'') means: if two rows agree on $X$, they must also agree on $Y$.}
+\life{Roll number $\fd$ name. If you know the roll number, there is only one possible name. The reverse is false: two students can have the same name.}
+
+A dependency is \textbf{trivial} if $Y\subseteq X$. It is \textbf{partial} if $Y$ depends on only a part of a candidate key. It is \textbf{transitive} if a key determines $Y$ through another non-key attribute: key $\fd A\fd Y$.
+
+\needspace{9\baselineskip}
+\textbf{Armstrong's rules} (sound and complete: they give all true dependencies and no false one):
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Reflexivity & if $Y\subseteq X$, then $X\fd Y$ & roll, name $\fd$ name\\
+Augmentation & if $X\fd Y$, then $XZ\fd YZ$ & add the same to both sides\\
+Transitivity & if $X\fd Y$ and $Y\fd Z$, then $X\fd Z$ & chain\\\midrule
+Union, decomposition & $X\fd Y,\ X\fd Z$ is the same as $X\fd YZ$ & only the right side may be split\\\bottomrule\end{tabular}\end{center}
+
+\subsection{The closure, and how to find all keys}
+The \textbf{closure} $X^+$ is the set of all attributes that $X$ determines. Start with $X$. Look for a dependency whose whole left side is inside your set, and add its right side. Repeat until nothing changes.
+
+\begin{wex}[relation from NIT Hamirpur, CSD-313, Dec 2020]{closure of $AD$}
+$R(A,B,C,D,E,F,G,H)$ with $CH\fd G,\ A\fd BC,\ B\fd CFH,\ E\fd A,\ F\fd EG$.
+
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Set so far} & \textbf{Rule used} & \textbf{Added}\\\midrule
+$AD$ & $A\fd BC$ & $B,C$\\$ABCD$ & $B\fd CFH$ & $F,H$\\$ABCDFH$ & $F\fd EG$ & $E,G$\\$ABCDEFGH$ & & everything: $AD$ is a super key\\\bottomrule\end{tabular}
+\end{wex}
+
+\needspace{9\baselineskip}
+\textbf{Finding all candidate keys}
+\begin{enumerate}
+\item Write down the attributes that are \textbf{never on a right side}. Nobody determines them, so they are in \emph{every} key.
+\item If their closure is everything, they form the only candidate key. Stop.
+\item If not, add one more attribute at a time, then two, and test each closure. Do not test a set that contains a key you already have.
+\end{enumerate}
+An attribute that is in some candidate key is called \textbf{prime}.
+
+\textbf{Two uses of the closure.} (1) Does $X\fd Y$ follow from $F$? Yes, if $Y\subseteq X^+$. (2) Are $F$ and $G$ equivalent? Yes, if every dependency of $F$ follows from $G$ \emph{and} every dependency of $G$ follows from $F$.
+
+\subsection{The canonical (minimal) cover}
+It is the shortest set of dependencies that means the same.
+\begin{enumerate}
+\item Split the right sides: $A\fd BC$ becomes $A\fd B$ and $A\fd C$.
+\item Remove extra letters on the left: in $AB\fd C$, drop $B$ if $C\in A^+$.
+\item Remove dependencies that follow from the others: drop $X\fd Y$ if $Y\in X^+$ \emph{without using it}.
+\item Join the right sides again if the question says ``canonical cover''.
+\end{enumerate}
+The result is equivalent to the first set, but it is not always unique: another order of removal can give another minimal cover.
+
+\subsection{Normal forms}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Form} & \textbf{Rule} & \textbf{What it forbids}\\\midrule
+1NF & every cell holds one single value & lists and tables inside a cell\\
+2NF & 1NF, and no non-prime attribute depends on a \emph{part} of a candidate key & partial dependency\\
+3NF & for every nontrivial $X\fd A$: $X$ is a super key \textbf{or} $A$ is prime & transitive dependency\\
+BCNF & for every nontrivial $X\fd A$: $X$ is a super key & everything except keys on the left\\
+4NF & for every nontrivial multivalued dependency $X\twoheadrightarrow Y$: $X$ is a super key & two independent lists in one table\\\bottomrule
+\end{tabularx}
+
+\cfig{\begin{tikzpicture}
+\foreach \w/\h/\t/\c in {13/3.5/1NF/gray!10,11/2.8/2NF/cblight,9/2.1/3NF/ansgreen!12,7/1.4/BCNF/ideaorange!15,4/.75/4NF/rempurple!15}{\draw[thick,fill=\c,rounded corners] (-\w/2,-\h/2) rectangle (\w/2,\h/2);\node[anchor=west,font=\small\bfseries] at (-\w/2+.1,0){\t};}
+\end{tikzpicture}}{Every relation in BCNF is also in 3NF, 2NF and 1NF. The reverse is false.}
+
+\remember{``The key, the whole key, and nothing but the key.'' Every non-key fact must depend on the key (1NF), on the whole key (2NF), and on nothing but the key (3NF).}
+
+\textbf{How to find the highest normal form.} First find all candidate keys. Then take each dependency and ask in this order: Is the left side a super key? If yes for all: \textbf{BCNF}. Is the right side prime for the others? If yes: \textbf{3NF}. Is there a non-prime attribute that depends on a part of a key? If no: \textbf{2NF}. If yes: only \textbf{1NF}.
+
+\subsection{Good decompositions}
+\textbf{Lossless join:} joining the parts again gives exactly the old table. If not, extra wrong rows appear; they are called \textbf{spurious tuples}. For two parts there is an easy test:
+\keyf{R_1\cap R_2\fd R_1\quad\text{or}\quad R_1\cap R_2\fd R_2}
+In words: the common columns must be a key of one of the parts.
+
+\begin{wex}{spurious tuples}
+Split \cc{(name, city, phone)} into \cc{(name, city)} and \cc{(city, phone)}. Data: (Asha, Shimla, 11), (Ravi, Shimla, 22).
+\step{Joining on \emph{city} gives four rows: Asha--11, Asha--22, Ravi--11, Ravi--22.}
+\step{Asha--22 and Ravi--11 are wrong. The common column \emph{city} is not a key of either part.}
+\answer{Prevention: split only on a common column that is a key of one part (primary key and foreign key).}
+\end{wex}
+
+\needspace{9\baselineskip}
+\textbf{Dependency preserving:} every old dependency can be checked inside one of the parts, without a join.
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xcc@{}}\toprule
+\textbf{Method} & \textbf{Steps} & \textbf{Lossless} & \textbf{Preserving}\\\midrule
+3NF synthesis & Take the canonical cover. Make one table for each left side with all it determines. Add a table with a candidate key, if no table contains one. Drop tables that lie inside others. & always & always\\
+BCNF split & Find $X\fd Y$ that breaks BCNF. Replace $R$ by $XY$ and $R-Y$. Repeat. & always & not always\\\bottomrule
+\end{tabularx}
+
+If both properties cannot be had, lossless join must stay. A table that gives wrong rows is useless; a dependency that must be checked by a join is only slow. NIT Kurukshetra asks exactly this in four of its papers: ``which one must definitely be satisfied? Why?''
+
+\textbf{Multivalued dependency.} A teacher has several phones and several courses, and the two lists have nothing to do with each other. In one table, every phone must be paired with every course. We write $teacher\twoheadrightarrow phone$. The cure (4NF) is two tables: \cc{(teacher, phone)} and \cc{(teacher, course)}.
+
+\subsection{From an ER diagram to tables}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{In the diagram} & \textbf{In the tables}\\\midrule
+Strong entity & one table; its key is the primary key; a composite attribute is stored as its parts; a derived one is left out\\
+Weak entity & one table with the owner's key as a foreign key; primary key = owner key + partial key\\
+$1{:}N$ relationship & no new table: put the key of the ``1'' side into the ``$N$'' side\\
+$1{:}1$ relationship & put the key of one side into the other; choose the side with total participation\\
+$M{:}N$ relationship & a new table; primary key = both keys; its own attributes go here\\
+Multivalued attribute & a new table (key, value)\\
+Relationship of degree $n$ & a new table with all $n$ keys\\
+Generalisation & a table for the parent and one for each child with the same key; or only child tables, if total and disjoint\\\bottomrule
+\end{tabularx}
+
+\solved{3}
+\begin{pyq}{ER diagram with a weak entity to tables}{NIT Hamirpur, CSD-313 end-sem, Dec 2014, Q1(c)}{marks not split}\label{q:spj}
+\question{Design a relational database corresponding to the ER diagram below. Also specify the primary key and foreign key of each relation. For foreign keys, mention the relation in which they are the primary key.}
+\begin{center}\begin{tikzpicture}[scale=.95,transform shape]
+\node[ent] (s) at (0,0){Supplier};\node[irel] (a) at (2.8,0){SS};\node[went] (y) at (5.6,0){Supply};\node[irel] (b) at (8.4,0){SPJ};\node[ent] (j) at (11.2,0){Project};\node[irel] (c) at (5.6,-1.6){SP};\node[ent] (p) at (5.6,-3.1){Part};
+\node[att] (s1) at (0,1){\ky{SNo}};\node[att] (s2) at (0,-1){SName};\node[att] (q) at (5.6,1.1){Quantity};\node[att] (j1) at (11.2,1){\ky{PrjNo}};\node[att] (j2) at (11.2,-1){PrjName};\node[att] (p1) at (3.6,-3.1){\ky{PNo}};\node[att] (p2) at (7.8,-3.1){PName};
+\draw (s)--(s1) (s)--(s2) (y)--(q) (j)--(j1) (j)--(j2) (p)--(p1) (p)--(p2);\draw[thick] (s)--node[card]{1}(a) (b)--node[card]{1}(j) (c)--node[card]{1}(p);\draw[thick,double,double distance=1.3pt] (a)--node[card]{$n$}(y) (y)--node[card]{$n$}(b) (y)--node[card]{$n$}(c);
+\end{tikzpicture}\end{center}
+\step{Supplier, Project and Part are strong. Each becomes a table with its own key.}
+\step{Supply is weak and has three owners. It has no partial key, so its key is made of the three owner keys.}
+\step{SS, SPJ and SP are identifying relationships. They need no tables, because the owner keys are already in Supply.}
+\answer{\cc{Supplier(\ky{SNo}, SName)}; \cc{Project(\ky{PrjNo}, PrjName)}; \cc{Part(\ky{PNo}, PName)}; \cc{Supply(\ky{SNo}, \ky{PrjNo}, \ky{PNo}, Quantity)}. In Supply, \cc{SNo} is a foreign key to Supplier, \cc{PrjNo} to Project, and \cc{PNo} to Part.}
+\end{pyq}
+
+\begin{pyq}{ER diagram $A$--$R_1$--$B$--$R_2$--$C$ to tables}{NIT Hamirpur, CSD-313 end-sem (B.Tech.), Dec 2020, Q2(a)}{3 marks}
+\question{Convert the ER diagram: $A$ is drawn with a double box and has the attributes $a_1$ (underlined), $a_2$, $a_3$. $B$ has $b_1$ (underlined), $b_2,b_3,b_4$. $C$ has $c_1$ (underlined), $c_2$. $R_1$ joins $A$ and $B$. $R_2$ joins $B$ and $C$ and has the attribute $r_{21}$.}
+\step{$A$ is weak, so it borrows the key of its owner $B$.}
+\step{No cardinalities are printed. We state the assumption that $R_2$ is $M{:}N$. Then it needs its own table.}
+\answer{\cc{B(\ky{b1}, b2, b3, b4)}; \cc{C(\ky{c1}, c2)}; \cc{A(\ky{b1}, \ky{a1}, a2, a3)} with \cc{b1} from B; \cc{R2(\ky{b1}, \ky{c1}, r21)} with \cc{b1} from B and \cc{c1} from C.}
+\end{pyq}
+
+\begin{pyq}{How many super keys?}{NIT Hamirpur, CSD-313 end-sem (B.Tech.), Dec 2020, Q1(b). The same relation with ``how many candidate keys?'' is at NIT Kurukshetra (end-sem 2021) and NIT Trichy (Test 2, 2021)}{4 marks}\label{q:sk}
+\question{$R(A,B,C,D,E,F,G,H)$ with $CH\fd G,\ A\fd BC,\ B\fd CFH,\ E\fd A,\ F\fd EG$. How many super keys are possible?}
+\step{$D$ is on no right side, so $D$ is in every key.}
+\step{$D^+=D$, so $D$ alone is not a key. Try pairs: $AD^+$ is everything (worked out above).}
+\step{There is a circle: $A\fd B$, $B\fd F$, $F\fd E$, $E\fd A$. So $B$, $E$, $F$ can do the same as $A$. The candidate keys are $AD$, $BD$, $DE$, $DF$.}
+\step{$CD^+=CD$, $GD^+=GD$, $HD^+=HD$, and $CDGH^+=CDGH$. So $C$, $G$, $H$ do not help.}
+\step{A super key therefore contains $D$, at least one of $\{A,B,E,F\}$, and any of $\{C,G,H\}$. Count: $(2^4-1)\times2^3=15\times8$.}
+\answer{\textbf{120 super keys} (and 4 candidate keys).}
+\end{pyq}
+
+\begin{pyq}{Are two sets of dependencies equivalent?}{NIT Hamirpur, CS-312 (set A), Nov 2022, Q1(b), and CSD-313, Dec 2020, Q5(a)}{5 marks}\label{q:eq}
+\question{$R(A,B,C,D)$, $FD_1=\{A\fd B,\ B\fd C,\ A\fd C\}$, $FD_2=\{A\fd B,\ B\fd C,\ A\fd D\}$. Check whether they are equivalent.}
+\step{Does $FD_2$ cover $FD_1$? With $FD_2$: $A^+=ABCD$ and $B^+=BC$. So $A\fd B$, $B\fd C$ and $A\fd C$ all follow. Yes.}
+\step{Does $FD_1$ cover $FD_2$? With $FD_1$: $A^+=ABC$. $D$ is missing, so $A\fd D$ does not follow. No.}
+\answer{They are \textbf{not equivalent}. $FD_2$ covers $FD_1$, but $FD_1$ does not cover $FD_2$.}
+Compare the pair in MA-313 (Nov 2022): $F=\{A\fd C,\ AC\fd D,\ E\fd AD,\ E\fd H\}$, $G=\{A\fd CD,\ E\fd AH\}$. There $A^+=ACD$ and $E^+=ACDEH$ with both sets, so they \textbf{are} equivalent.
+\end{pyq}
+
+\begin{pyq}{Canonical cover}{NIT Hamirpur, CS-312 end-sem, Dec 2023, Q6}{5 marks}\label{q:canon}
+\question{$R(W,X,Y,Z)$ with $W\fd X,\ Y\fd X,\ Z\fd WXY,\ WY\fd Z$. Find the canonical cover.}
+\step{Split: $W\fd X,\ Y\fd X,\ Z\fd W,\ Z\fd X,\ Z\fd Y,\ WY\fd Z$.}
+\step{Left side of $WY\fd Z$: $W^+=WX$ and $Y^+=XY$. Neither contains $Z$, so both letters are needed.}
+\step{Test $Z\fd X$. Without it, $Z^+$ is $ZWY$, and then $W\fd X$ adds $X$. So $Z\fd X$ is extra. Remove it.}
+\step{Test the others. $Z\fd W$: without it $Z^+=ZYX$, so keep it. $Z\fd Y$: without it $Z^+=ZWX$, so keep it. $W\fd X$ and $Y\fd X$ are the only rules for $W$ and $Y$ alone, so keep them.}
+\answer{$F_c=\{\,W\fd X,\ \ Y\fd X,\ \ Z\fd WY,\ \ WY\fd Z\,\}$.}
+\end{pyq}
+
+\begin{pyq}{Investment firm: keys, BCNF and 3NF}{NIT Hamirpur, CS-312 end-sem, Dec 2023, Q7}{5 marks}\label{q:firm}
+\question{$B$ broker, $O$ office, $I$ investor, $S$ stock, $Q$ quantity, $D$ dividend. $R(B,O,I,S,Q,D)$ with $I\fd B,\ IS\fd Q,\ B\fd O,\ S\fd D$. (a) List all candidate keys. (b) Give a lossless-join decomposition into BCNF. (c) Give a lossless, dependency preserving decomposition into 3NF.}
+\step{(a) $I$ and $S$ are on no right side. $IS^+=IS\to ISB\to ISBQ\to ISBQO\to ISBQOD$. This is everything, so $IS$ is the \textbf{only} candidate key.}
+\step{(b) $S\fd D$ breaks BCNF ($S$ is not a super key). Split off $(S,D)$; $(B,O,I,S,Q)$ is left.}
+\step{$B\fd O$ breaks BCNF. Split off $(B,O)$; $(B,I,S,Q)$ is left.}
+\step{$I\fd B$ breaks BCNF. Split off $(I,B)$; $(I,S,Q)$ is left. Its key is $IS$. Now every table is in BCNF.}
+\step{(c) The set is already a canonical cover. One table for each left side: $(I,B)$, $(I,S,Q)$, $(B,O)$, $(S,D)$. The table $(I,S,Q)$ contains the key $IS$, so nothing is added.}
+\answer{(a) $IS$. (b) and (c) give the same four tables: $\{S,D\},\ \{B,O\},\ \{I,B\},\ \{I,S,Q\}$. Here BCNF also keeps every dependency.}
+\end{pyq}
+
+\begin{pyq}{In 3NF but not in BCNF}{NIT Hamirpur, CS-312 end-sem (set A), Nov 2022, Q2(b)}{5 marks}\label{q:abcd}
+\question{$R(A,B,C,D)$ with $AB\fd C,\ AB\fd D,\ C\fd A,\ D\fd B$. (a) Identify the candidate keys. (b) Identify the best normal form. (c) If $R$ is not in BCNF, decompose it into a set of BCNF relations that preserve the dependencies.}
+\step{(a) $AB^+=ABCD$. Because $C\fd A$, we may put $C$ in place of $A$: $BC$. Because $D\fd B$: $AD$. Both together: $CD$. The keys are $AB,\ BC,\ AD,\ CD$.}
+\step{(b) All four attributes are prime. So every dependency satisfies 3NF. But $C\fd A$ has a left side that is not a super key, so it is not BCNF. The best form is \textbf{3NF}.}
+\step{(c) Split on $C\fd A$: $(A,C)$ and $(B,C,D)$. In $(B,C,D)$ the rule $D\fd B$ breaks BCNF. Split again: $(B,D)$ and $(C,D)$.}
+\step{Check the dependencies: $C\fd A$ is kept in $(A,C)$ and $D\fd B$ in $(B,D)$. But $A$, $B$ and $C$ are no longer together, so $AB\fd C$ and $AB\fd D$ are \textbf{lost}.}
+\answer{The BCNF tables are $(A,C),\ (B,D),\ (C,D)$. The join is lossless. A BCNF decomposition that also keeps $AB\fd C$ and $AB\fd D$ \textbf{does not exist}. Say this in the exam and add that one would stay with 3NF if the dependencies must be kept.}
+\end{pyq}
+
+\begin{pyq}{Convert to BCNF}{NIT Hamirpur, CSD-313 end-sem (B.Tech.), Dec 2020, Q5(b)}{5 marks}
+\question{$R(A,B,C,D,E)$ with $CE\fd D,\ D\fd B,\ C\fd A$. Is it in BCNF? If not, convert it.}
+\step{$C$ and $E$ are on no right side. $CE^+=CEDBA$, so $CE$ is the only key.}
+\step{$D\fd B$ and $C\fd A$ have left sides that are not super keys. So $R$ is not in BCNF. ($C\fd A$ is even a partial dependency, so $R$ is only in 1NF.)}
+\step{Split off $(C,A)$, then $(D,B)$. What is left is $(C,D,E)$ with the key $CE$.}
+\answer{Not in BCNF. BCNF tables: $(A,C),\ (B,D),\ (C,D,E)$. Lossless, and every dependency is kept.}
+\end{pyq}
+
+\begin{pyq}{Sales transactions: normalise step by step}{NIT Hamirpur, CSD-313 end-sem (Dual Degree), Dec 2020, Q2}{8 marks}
+\question{(Trans\_No, Item\_No, Price, Sold\_Quantity, Seller, District\_Seller) with Trans\_No, Item\_No $\fd$ Sold\_Quantity; Item\_No $\fd$ Price; Seller $\fd$ District\_Seller; Trans\_No $\fd$ Seller. What are the candidate keys? What is the highest normal form? Transform it to its next higher form, using tables.}
+\step{Key: Trans\_No and Item\_No are on no right side, and together they determine everything. The only candidate key is \{Trans\_No, Item\_No\}.}
+\step{Price depends on Item\_No alone, and Seller on Trans\_No alone. These are partial dependencies. So the relation is only in \textbf{1NF}.}
+\step{To 2NF: move every attribute that depends on a part of the key into a table with that part.}
+\begin{center}\small\begin{tabular}[t]{@{}l@{}}\textbf{Sale}\\\toprule\ky{Trans\_No}, \ky{Item\_No}, Sold\_Quantity\\\bottomrule\end{tabular}\ \ \begin{tabular}[t]{@{}l@{}}\textbf{Item}\\\toprule\ky{Item\_No}, Price\\\bottomrule\end{tabular}\ \ \begin{tabular}[t]{@{}l@{}}\textbf{Transaction}\\\toprule\ky{Trans\_No}, Seller, District\_Seller\\\bottomrule\end{tabular}\end{center}
+\step{This is 2NF. It is not 3NF, because Trans\_No $\fd$ Seller $\fd$ District\_Seller is transitive. For 3NF, split again: \cc{Transaction(\ky{Trans\_No}, Seller)} and \cc{SellerInfo(\ky{Seller}, District\_Seller)}.}
+\answer{Key \{Trans\_No, Item\_No\}; highest form 1NF; next form 2NF with the three tables above; one more split gives 3NF (and BCNF).}
+\end{pyq}
+The paper CSD-313 of Dec 2014 (Q5a) asks the same with \cc{CAR\_SALE(\ky{Car}, \ky{Salesman}, Date\_sold, Commission, Discount)}, Date\_sold $\fd$ Discount and Salesman $\fd$ Commission. The answer has the same shape: 1NF only, because Commission depends on a part of the key. The 3NF tables are (Car, Salesman, Date\_sold), (Salesman, Commission) and (Date\_sold, Discount).
+
+\begin{pyq}{Which dependencies does the table satisfy?}{NIT Hamirpur, CSD-313 end-sem, Dec 2019, Q4(b)}{5 marks}
+\question{$R(A,B,C,D)$ has the rows $(1,1,2,3),\ (1,2,2,3),\ (1,3,2,3),\ (2,4,5,6),\ (5,6,7,8)$. Are these satisfied: (i) $A\fd B$, (ii) $A\fd CD$, (iii) $C\fd D$, (iv) $B\fd A$, (v) $AD\fd BC$?}
+\step{(i) Rows 1 and 2 have the same $A=1$ but $B=1$ and $B=2$. \textbf{No.}}
+\step{(ii) All rows with $A=1$ have $C=2$, $D=3$. The others have different $A$. \textbf{Yes.}}
+\step{(iii) $C=2$ always goes with $D=3$. \textbf{Yes.}}
+\step{(iv) All values of $B$ are different, so no two rows agree on $B$. \textbf{Yes.}}
+\step{(v) Rows 1 and 2 agree on $A=1,D=3$, but their $B$ values differ. \textbf{No.}}
+\answer{Satisfied: (ii), (iii), (iv). A table can only \emph{disprove} a dependency. That it holds always is a rule of the real world, not of five rows.}
+\end{pyq}
+
+\begin{pyq}{Third normal form with an algorithm}{NIT Hamirpur, MA-313 (Mathematics and Computing), Nov 2022, Q8; the same paper was set as MA-731 (M.Sc.)}{5 marks}
+\question{$R(A,B,C,D,E,F)$ with $A\fd B,\ C\fd DF,\ AC\fd E,\ D\fd F$. What is the primary key? What is the highest normal form? Decompose $R$ into 3NF, preserving the dependencies.}
+\step{$A$ and $C$ are on no right side; $AC^+=ABCDFE$. The key is $AC$.}
+\step{$A\fd B$ is partial, so $R$ is only in 1NF.}
+\step{Canonical cover: $C\fd F$ follows from $C\fd D$ and $D\fd F$, so drop it. Left: $A\fd B,\ C\fd D,\ D\fd F,\ AC\fd E$.}
+\answer{Key $AC$; 1NF. The 3NF tables are $(A,B),\ (C,D),\ (D,F),\ (A,C,E)$. The last one contains the key.}
+\end{pyq}

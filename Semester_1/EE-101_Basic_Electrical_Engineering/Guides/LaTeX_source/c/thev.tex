@@ -1,0 +1,39 @@
+
+\begin{ideabox}Seen from two terminals, any linear circuit, however tangled, behaves like \textbf{one voltage source
+in series with one resistor} (Thevenin) or \textbf{one current source in parallel with one resistor} (Norton).\end{ideabox}
+\begin{lifebox}A wall socket hides a whole power station behind it, but your appliance only ``sees'' a voltage and a
+small internal resistance.\end{lifebox}
+
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[V, invert, l=$V_{\mathrm{Th}}$] (0,2.4) to[R, l=$R_{\mathrm{Th}}$, -o] (3,2.4) node[right]{a} to[R, l=$R_L$] (3,0) node[ocirc]{} node[right]{b} -- (0,0);
+\node at (1.5,-0.7) {Thevenin};
+\begin{scope}[xshift=7.5cm]
+\draw (0,0) to[I, l=$I_{\mathrm{N}}$] (0,2.4) -- (2,2.4) to[short,-o] (3,2.4) node[right]{a}; \draw (2,2.4) to[R, l_=$R_{\mathrm{N}}$] (2,0); \draw (3,2.4) to[R, l=$R_L$] (3,0) node[ocirc]{} node[right]{b} -- (0,0);
+\node at (1.5,-0.7) {Norton: $I_{\mathrm N}=V_{\mathrm{Th}}/R_{\mathrm{Th}}$, $R_{\mathrm N}=R_{\mathrm{Th}}$};
+\end{scope}
+\end{circuitikz}\end{center}
+
+\textbf{Recipe.}
+\begin{enumerate}
+\item Remove the load $R_L$ and mark terminals a, b.
+\item $V_{\mathrm{Th}}$ = open-circuit voltage between a and b (use any method).
+\item $R_{\mathrm{Th}}$ = resistance seen from a--b with independent sources switched off.
+If there is a dependent source, use $R_{\mathrm{Th}}=V_{\mathrm{oc}}/I_{\mathrm{sc}}$ (or apply a 1 A test source).
+\item Load current $I_L=\dfrac{V_{\mathrm{Th}}}{R_{\mathrm{Th}}+R_L}$. Norton: $I_{\mathrm N}=I_{\mathrm{sc}}$ (short a--b), $R_{\mathrm N}=R_{\mathrm{Th}}$.
+\end{enumerate}
+
+
+\mistakes{Finding $R_{\mathrm{Th}}$ with the load still connected & $R_{\mathrm{Th}}$ belongs to the source network only\\
+Using series--parallel rules when a dependent source is present & use $V_{oc}/I_{sc}$ or a 1 A test source; $R_{\mathrm{Th}}$ can even be negative (End Jul 2021 Q1b)}
+\begin{fullmarks}{State and prove Thevenin's theorem (Mid Jan 2023 Q2b, 2.5 marks)}
+\textbf{Statement.} Any linear bilateral network with two terminals a, b can be replaced by a single voltage source
+$V_{\mathrm{Th}}$ in series with a resistance $R_{\mathrm{Th}}$, where $V_{\mathrm{Th}}$ is the open-circuit voltage
+at a--b and $R_{\mathrm{Th}}$ is the resistance seen from a--b with all independent sources replaced by their internal
+resistances.\mk{1}\\
+\textbf{Proof (by superposition).} Connect a load drawing current $I$; replace the load by a current source $I$.
+By superposition the terminal voltage is the sum of (i) all internal sources acting with $I=0$: this is $V_{\mathrm{Th}}$;
+(ii) the source $I$ acting alone with internal sources off: this gives $-IR_{\mathrm{Th}}$. So $V=V_{\mathrm{Th}}-IR_{\mathrm{Th}}$,
+which is exactly the equation of a source $V_{\mathrm{Th}}$ in series with $R_{\mathrm{Th}}$.\mk{1}\\
+Add a small numerical example (such as the one above) and the equivalent circuit drawing.\mk{0.5}
+\end{fullmarks}
+

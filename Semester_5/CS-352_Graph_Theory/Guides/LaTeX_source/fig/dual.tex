@@ -1,0 +1,12 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\node[tn,minimum size=5.5mm] (1) at (0,2.2){1};
+\node[tn,minimum size=5.5mm] (2) at (3,2.2){2};
+\node[tn,minimum size=5.5mm] (3) at (3,0){3};
+\node[tn,minimum size=5.5mm] (4) at (0,0){4};
+\draw[thick] (1) --  (2);
+\draw[thick] (2) --  (3);
+\draw[thick] (3) --  (4);
+\draw[thick] (4) --  (1);
+\draw[thick] (1) --  (3);
+\node[draw=trapred,fill=trapred!25,inner sep=2pt] (x) at (2.1,1.45){A};\node[draw=trapred,fill=trapred!25,inner sep=2pt] (y) at (.9,.75){B};\node[draw=trapred,fill=trapred!25,inner sep=2pt] (z) at (4.8,1.1){outside};\draw[trapred,dashed,thick] (x)--(y);\draw[trapred,dashed,thick] (x) .. controls (2,3.3) and (4.6,3.4) .. (z);\draw[trapred,dashed,thick] (x)--(z);\draw[trapred,dashed,thick] (y) .. controls (.9,-1.1) and (4,-1.1) .. (z);\draw[trapred,dashed,thick] (y) .. controls (-1.9,.7) and (-1.6,-2.2) .. (2.4,-1.5) .. controls (4.6,-1.1) and (4.9,0) .. (z);
+\end{tikzpicture}}{Black: a planar graph. Red: its dual, one point for each face, one edge across each edge.}

@@ -1,0 +1,64 @@
+\booktitle{Concepts, evidence and solved questions}{Semester 8, stream elective II \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus. Papers of this course: none from NIT Hamirpur, 4 from other institutes}
+
+\subsubsection*{Start here}
+Imagine a cash book that thousands of strangers keep together. Nobody is the boss. Some of them cheat. Still, all honest people should have the same book, and old pages must never change. A \textbf{blockchain} does this with three tools: hash functions, digital signatures and a rule for agreement (\textbf{consensus}).
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+How many papers exist? & \textbf{No NIT Hamirpur paper of CS-481.} Four papers of courses with the same or nearly the same name: NIT Patna (mid and end, 2022), BIT Mesra (end, 2025), IIT Patna (end, 2022).\\
+Know before starting & Information Security (CS-412): hash, RSA, signature. Computer Networks (peer to peer). Discrete mathematics (modulo). Some JavaScript or C++ helps for Solidity.\\
+Leads to & Distributed systems, applied cryptography, security audits of smart contracts.\\
+Used in & Digital money, settlement between banks, supply chains, certificates. \emph{Not} needed in most software: a normal database is simpler and faster. GATE: only the cryptography and network parts of some papers.\\
+Course books & Narayanan et al., \emph{Bitcoin and Cryptocurrency Technologies} (best to begin); Antonopoulos, \emph{Mastering Bitcoin}.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series.\\\bottomrule
+\end{tabularx}
+
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions; the label names the institute. Boxes marked \textbf{our own example} were written for this book. All numbers were checked with a program. The contracts were compiled without errors with Solidity 0.9.0; the Python program was run. No official splitting of marks is known.}
+\watch{This is a book about technology, not advice to buy anything. Prices of coins can fall to zero.}
+
+\textbf{Symbols:} $H$ = hash function, $\|$ = put together, $\oplus$ = XOR, $f$ = number of faulty nodes, $n$ = number of nodes, $q$ = attacker's part of the computing power, $p=1-q$, $\lambda$ = expected number of blocks.
+
+\toc
+
+\bookpart{1}{The evidence}
+\section{What the papers show}
+
+{\small\begin{tabularx}{\linewidth}{@{}lXrl@{}}\toprule
+ & \textbf{Paper} & \textbf{Marks} & \textbf{Course}\\\midrule
+P1 & NIT Patna, CS6475 Blockchain Technology, mid-sem, 2022 & 30 & same title\\
+P2 & NIT Patna, CS6475, end-sem, 2022 (any 7 of 8) & 70 & same title\\
+M & BIT Mesra, Ranchi (\emph{not an NIT}), IT353 Blockchain Technology, B.Tech, end-sem, Apr 2025 & 50 & same title\\
+I & IIT Patna (\emph{not an NIT}), CS578 Blockchain Technology: A Software Perspective, end-term, 2022 & 70 & related, more on programs\\\bottomrule
+\end{tabularx}}
+
+Paper I is a scan; we read it from the pictures. No paper was left out.
+
+\subsection{What was asked}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{8.6cm}rrrr@{}}\toprule
+\textbf{Topic} & \textbf{P1} & \textbf{P2} & \textbf{M} & \textbf{I}\\\midrule\endhead\bottomrule\endfoot
+Solidity: write or explain a program & 1 & 1 & 1 & 1\\
+Consensus: PoW, PoS, Byzantine agreement, DPoS, Raft & -- & 1 & 1 & 1\\
+Reentrancy and other contract attacks & -- & -- & 1 & 1\\
+Forks, double spending, 51\% attack & 1 & 1 & 1 & 1\\
+Mathematics of block times & 1 & 1 & -- & --\\
+RSA, signatures & 1 & 1 & 1 & --\\
+Hash functions: properties, SHA-512, MD5 & 1 & 1 & -- & --\\
+Public, private, permissioned chains; Fabric & -- & 1 & 1 & 1\\
+Merkle tree & -- & 1 & -- & --\\
+UTXO, wallets, transactions & -- & -- & 1 & --\\
+\end{longtable}}
+
+\subsection{What this tells you}
+\begin{itemize}
+\item \textbf{In all four papers:} Solidity programs, and what happens at forks or double spending. Consensus is in all three end-sem papers. This is a sign, not a proof: two of the papers come from the same course in the same year.
+\item \textbf{NIT Patna asked the same calculation twice} (block times with 99\% confidence).
+\item \textbf{In your syllabus, asked nowhere here:} the models of Unit 2 (Garay, consistency, liveness, fairness), elliptic curves, zero-knowledge proofs, SNARK, pairings, Zcash. That is 12 to 18 of the 36 hours. Your teacher will surely use them, so do not skip them.
+\item \textbf{Asked there, not in your syllabus:} Hyperledger Fabric, DES, SHA-512 in detail. We treat Fabric in a few lines only.
+\end{itemize}
+
+\subsection{What to learn first}
+This order is our suggestion: hours in the syllabus (5, 6, 6, 7, 6, 6) and what was asked.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\Must & hash, signature, Merkle tree; proof of work, forks, double spending with probability; proof of stake; one Solidity contract by heart; reentrancy\\
+\High & Byzantine agreement and $3f+1$; common prefix, chain quality, chain growth; elliptic curves with small numbers; idea of zero knowledge and SNARK\\
+\Medium & hybrid models, selfish mining, pairings, Zcash, wallets, Fabric\\\bottomrule\end{tabularx}\end{center}

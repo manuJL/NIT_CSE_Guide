@@ -1,0 +1,15 @@
+\begin{ideabox}In a series circuit the current is the same everywhere, but the voltages of R, L and C point in different directions. Add them as arrows, not as plain numbers.\end{ideabox}
+\begin{lifebox}Walk 3 km east and then 4 km north. You have walked 7 km, but you are only 5 km from home. $V_R$ is the east walk; $V_L$ is the north walk; $V_C$ is a walk south.\end{lifebox}
+\begin{fig}{Left: the circuit. Right: the phasor diagram when $X_L>X_C$.}\figSeriesRLC\quad\figSeriesPhasor\end{fig}
+\textbf{Numbers first.} Take $I=2$ A, $R=30$\ohm, $X_L=60$\ohm, $X_C=20$\ohm.
+\begin{center}\begin{tabular}{@{}lcccc@{}}\toprule & $V_R$ & $V_L$ & $V_C$ & Supply $V$\\\midrule Value & 60 V & 120 V & 40 V & $\sqrt{60^2+(120-40)^2}=100$ V\\\bottomrule\end{tabular}\end{center}
+The plain sum would be 220 V, which is wrong.
+\keyf{\phas Z=R+j(X_L-X_C),\quad |Z|=\sqrt{R^2+(X_L-X_C)^2},\quad \varphi=\tan^{-1}\frac{X_L-X_C}{R},\quad I=\frac{V}{|Z|}}
+\symtab{$\phas Z$ & impedance: total opposition, as a complex number & \ohm\\ $\varphi$ & angle between $V$ and $I$; positive means the current lags & degree\\ $\phas Y=1/\phas Z$ & admittance & siemens (S)}
+\input{fm/powers}
+\textbf{Complex power} puts all three in one number: $\phas S=\phas V\phas I^*=P+jQ$. The star means: change the sign of the angle of $I$.
+\input{fm/instpower}
+\begin{fig}{Instantaneous power $p$ for a lagging load. It swings at twice the supply frequency about the average $P$.}\begin{tikzpicture}\begin{axis}[width=11cm,height=4.8cm,axis lines=middle,xlabel={$\omega t$},xmin=0,xmax=400,ymin=-1.3,ymax=2.1,xtick={180,360},xticklabels={$180^\circ$,$360^\circ$},ytick=\empty,samples=120,legend style={font=\scriptsize,at={(1.02,1)},anchor=north west}]
+\addplot[main,thick,domain=0:360]{sin(x)}; \addlegendentry{$v$}\addplot[ideac,thick,dashed,domain=0:360]{0.8*sin(x-50)}; \addlegendentry{$i$}\addplot[fullc,very thick,domain=0:360]{1.6*sin(x)*sin(x-50)}; \addlegendentry{$p=vi$}\addplot[remc,dashed,domain=0:360]{0.514}; \addlegendentry{average $P$}\end{axis}\end{tikzpicture}\end{fig}
+\mistakes{Adding $V_R+V_L+V_C$ as plain numbers & they are $90^\circ$ apart; use the square root\\ Forgetting to say leading or lagging & half the meaning of a power factor is lost\\ Using $P=VI$ & that is the apparent power}
+

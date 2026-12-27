@@ -1,0 +1,11 @@
+\begin{qbox}{Nodal analysis with a floating current source}{End Jul 2021 Q1a, 5 marks}
+\asked{Find $V_{BC}$ and the current in the 5\ohm\ resistor.}
+\begin{cir}\draw (0,0) to[vs=12 V] (0,2.6) to[R,l=$4\,\Omega$] (2.6,2.6) to[R,l=$2\,\Omega$] (5.4,2.6) to[R,l=$5\,\Omega$] (8.2,2.6) to[R,l=$20\,\Omega$] (8.2,0)--(0,0); \draw (5.4,2.6) to[R,l=$100\,\Omega$] (5.4,0); \draw (2.6,2.6)--(2.6,4) to[R,l=$4\,\Omega$] (8.2,4)--(8.2,2.6); \draw (2.6,4)--(2.6,5.2) to[I,l=9 A] (8.2,5.2)--(8.2,4); \nd{2.6,2.6}{below}{A} \nd{5.4,2.6}{above}{B} \nd{8.2,2.6}{right}{C}\end{cir}
+\step{A: $\dfrac{A-12}{4}+\dfrac{A-B}{2}+\dfrac{A-C}{4}+9=0$, so $4A-2B-C=-24$.\mk{1}}
+\step{B: $\dfrac{B-A}{2}+\dfrac{B}{100}+\dfrac{B-C}{5}=0$, so $-50A+71B-20C=0$.\mk{1}}
+\step{C: $\dfrac{C-A}{4}+\dfrac{C-B}{5}+\dfrac{C}{20}=9$, so $-5A-4B+10C=180$.\mk{1}}
+\step{Solve: $A=6.353$ V, $B=11.765$ V, $C=25.882$ V.\mk{1}}
+\step{$V_{BC}=11.765-25.882=-14.12$ V. Current $=\dfrac{14.12}{5}=2.82$ A from C to B.\mk{1}}
+\ans{$V_{BC}=-14.12$ V; 2.82 A from C to B.}
+\traps{Missing the 9 A at one end & it leaves A and enters C}
+\end{qbox}

@@ -1,0 +1,588 @@
+%%% c dio1
+\idea{Join a p-type piece to an n-type piece and you get a one-way valve for current. Everything in Unit 1 (rectifiers, clippers, clampers, regulators) is this valve used in different places.}
+\subsection{The junction without any voltage}
+\begin{topic}[asked in 6 mid-semester papers]{Depletion region and built-in potential}
+\oneline{At the junction, electrons and holes meet and vanish, leaving fixed charged ions; their electric field stops any further crossing.}
+\dailylife{Two crowds stand on either side of an open gate. People near the gate walk across and pair up, so the space near the gate empties. Guards (the ions) are left there, and they push back anyone else who tries to cross.}
+\fig[The depletion region holds only fixed ions, no free carriers.]{\figPNjunction}
+\fig[Potential rises by $V_{bi}$ from the p-side to the n-side.]{\figPotential}
+\keyf{V_{bi}=V_T\ln\frac{N_AN_D}{n_i^2},\qquad V_T=\frac{kT}{q}\approx 26\text{ mV at 300 K}}
+\begin{symtab}
+$V_{bi}$ & built-in (barrier) potential: about 0.7 V for Si, 0.3 V for Ge & V\\
+$N_A,N_D$ & acceptor and donor concentrations & cm$^{-3}$\\
+$n_i$ & intrinsic concentration & cm$^{-3}$\\
+$V_T$ & thermal voltage & V\\
+\end{symtab}
+\cb{\textbf{Numbers first.} Take silicon with $N_A=N_D=10^{16}$ cm$^{-3}$ and $n_i=1.5\times10^{10}$ cm$^{-3}$. Then $N_AN_D/n_i^2=4.44\times10^{11}$. Its natural logarithm is 26.8. So $V_{bi}=0.026\times26.8=0.70$ V. This is where the famous 0.7 V comes from.}
+\end{topic}
+%%% c dio2
+\subsection{Biasing the junction: the V--I curve}
+\begin{topic}[asked in 5 papers, mid and end]{Forward and reverse bias}
+\oneline{Forward bias (p to plus) lowers the barrier and a large current flows; reverse bias raises the barrier and almost nothing flows.}
+\dailylife{A turnstile at a metro station: push the right way and it turns after a small effort, push the wrong way and it stays locked. Push the wrong way \emph{extremely} hard and it breaks. That is breakdown.}
+\fig{\figBiasFR}
+\fig[The complete V--I characteristic of a diode.]{\figDiodeIV}
+\cb{\textbf{Numbers first.} For a diode with $I_s=1$ nA, $\eta=1$, $V_T=26$ mV:
+\tab{lccccc}{$V_D$ (V) & $-1$ & 0 & 0.30 & 0.40 & 0.46\\\midrule $I_D$ & $-1$ nA & 0 & 0.10 mA & 4.8 mA & 48 mA\\}
+Every extra 60 mV multiplies the current by 10. This is what ``exponential'' means.}
+\keyf{I_D=I_s\left(e^{V_D/\eta V_T}-1\right)\qquad\text{(Shockley diode equation)}}
+\begin{symtab}
+$I_D$ & diode current & A\\
+$V_D$ & voltage across the diode, positive when forward & V\\
+$I_s$ (or $I_0$) & reverse saturation current: tiny leakage due to minority carriers & A\\
+$\eta$ (or $n$) & ideality factor: 1 for Ge, about 2 for Si at small currents & none\\
+$V_T$ & thermal voltage, $T/11600$ & V\\
+\end{symtab}
+\remember{In reverse bias the exponential is almost 0, so $I_D\approx-I_s$, a constant. In forward bias the ``$-1$'' can be dropped.}
+\begin{traps}
+Using $V_T=26$ mV at every temperature & $V_T=T/11600$ with $T$ in kelvin. At 398 K it is 34.3 mV.\\
+Taking $\eta=1$ without saying so & The answer changes by a factor of 2. If the paper is silent, state your choice.\\
+\end{traps}
+\end{topic}
+%%% c dio3
+\subsection{Resistance and models of a diode}
+\begin{topic}[Mid 2023, 2024, 2023 (New), May 2022; End 2026]{Diode resistance and equivalent circuits}
+\oneline{A diode is not a fixed resistor; its resistance depends on the operating point, so we replace it by a simple model.}
+\tabw{P{0.22\linewidth}Yl}{\textbf{Resistance} & \textbf{Meaning} & \textbf{Formula}\\\midrule
+Static (DC) & voltage divided by current at one point & $R_D=V_D/I_D$\\
+Dynamic (AC) & slope of the curve at that point: what a small change sees & $r_d=\eta V_T/I_D$\\
+Average AC & slope between two distant points & $r_{av}=\Delta V/\Delta I$\\}
+\fig[Three models. Start from the simplest one that is accurate enough.]{\figDiodeModels}
+\tabw{lYY}{\textbf{Model} & \textbf{When ON it is} & \textbf{When OFF it is}\\\midrule
+Ideal & a wire (0 V) & an open switch\\
+Constant voltage & a 0.7 V battery (Si), 0.3 V (Ge) & an open switch\\
+Piecewise linear & 0.7 V battery in series with $r_{av}$ & an open switch\\}
+\cb{\textbf{Example.} At $I_D=2$ mA, $\eta=1$: $r_d=26\text{ mV}/2\text{ mA}=13\ \Omega$. At 20 mA it is only 1.3 $\Omega$. A diode carrying more current offers less resistance to small signals.}
+\end{topic}
+\subsection{Temperature and capacitance}
+\begin{topic}[Mid 2019, May 2022, Oct 2024, 2024, 2025; End 2025]{Temperature effect and the two capacitances}
+\oneline{Heat doubles the leakage current for every 10\,$^\circ$C and lowers the forward voltage by about 2 mV per $^\circ$C; and the junction also stores charge, so it behaves like a capacitor.}
+\keyf{I_{s2}=I_{s1}\times2^{(T_2-T_1)/10}}
+\fig[A hotter diode turns on earlier and leaks more.]{\figDiodeTemp}
+\fig[Transition capacitance matters in reverse bias, diffusion capacitance in forward bias.]{\figCaps}
+\end{topic}
+\subsection{A fixed method for every diode circuit}
+\begin{topic}[a circuit of this kind in 9 of the 13 mid-semester papers]{How to solve a DC diode circuit}
+\begin{enumerate}
+\item \textbf{Remove the diode} in your mind and find the voltage across its place. If it is above 0.7 V (Si) in the forward direction, the diode is ON. Otherwise it is OFF.
+\item Replace an ON diode by a 0.7 V (Si) or 0.3 V (Ge) battery and an OFF diode by a gap.
+\item Solve with Ohm's law and Kirchhoff's laws.
+\item \textbf{Check:} an ON diode must carry a positive current. An OFF diode must have less than 0.7 V across it.
+\end{enumerate}
+\remember{Two diodes in parallel: the one with the smaller turn-on voltage conducts and keeps the other OFF.}
+\end{topic}
+%%% q D01
+\begin{tq}{D01}{Formation of the depletion region; significance of the built-in potential}{Mid Sep 2026 and 4 more}{Mid Sep 2026 Q1b (4); Mid 2023 (New) Q2a (3); Mid Jan 2021 Q5 (3); Mid 2024 Q1a (2); Mid Oct 2025 Q5b (3)}
+\qtext{Explain the formation of the depletion region in a PN junction diode. What is the significance of the built-in potential? (Also asked as: Why is an electric field developed across the junction? Why does the diffusion of majority carriers stop when there is no bias?)}
+\asked{You must describe, in order, what happens when p and n material touch, and then say what the resulting voltage does.}
+\begin{steps}
+\item \textbf{Diffusion starts.} The p-side has many holes and the n-side has many electrons. Because of this difference in concentration, holes diffuse into the n-side and electrons diffuse into the p-side. \mk{1}
+\item \textbf{Recombination leaves ions.} Near the junction they meet and recombine. Each acceptor atom there is left as a fixed \emph{negative} ion and each donor as a fixed \emph{positive} ion. This thin region has no free carriers, so it is called the \textbf{depletion region} (or space-charge region). It is about 0.5 $\mu$m wide. \fig{\figPNjunction} \mk{1}
+\item \textbf{A field appears.} The uncovered ions create an electric field from the n-side (+) to the p-side ($-$). This field pushes majority carriers back. It helps the few minority carriers to cross, and that is a drift current. \mk{0.5}
+\item \textbf{Equilibrium.} As the region widens, the field grows. When the drift current becomes equal and opposite to the diffusion current, the net current is zero and \textbf{diffusion stops}. \mk{0.5}
+\item \textbf{Built-in potential.} The voltage across the region is
+\[V_{bi}=V_T\ln\frac{N_AN_D}{n_i^2}.\]
+It is about 0.7 V for Si and 0.3 V for Ge.
+\item \textbf{Significance.} (i) It is the barrier that majority carriers must climb, so it prevents current at zero bias. (ii) An outside forward voltage must cancel it before a large current flows, so it sets the turn-on (knee) voltage. (iii) It fixes the width of the depletion region. \mk{1}
+\end{steps}
+\answer{Diffusion and recombination leave fixed ions, the ions create a field, and the field balances diffusion. The resulting voltage $V_{bi}$ ($\approx0.7$ V in Si) is the barrier that forward bias has to overcome.}
+\begin{traps}
+Drawing negative ions on the n-side & The n-side loses electrons, so its uncovered donor ions are \emph{positive}.\\
+Saying a voltmeter would read 0.7 V & The contact potentials at the metal leads cancel it, so a meter reads 0.\\
+\end{traps}
+\end{tq}
+%%% q D02
+\begin{tq}{D02}{True or false: the depletion width decreases when reverse bias increases}{Mid Sep 2026}{Mid Sep 2026 Q1a (1); End Dec 2023 Q1a (2); Mid Jan 2023 Q1e (1)}
+\asked{You must give the verdict and justify it.}
+\textbf{False.} Reverse bias connects the positive terminal to the n-side and the negative terminal to the p-side. The terminals pull the majority carriers away from the junction. More ions are uncovered, so the depletion region becomes \textbf{wider}:
+\[W\propto\sqrt{V_{bi}+V_R}\]
+Here $V_R$ is the size of the reverse voltage. The width decreases in \emph{forward} bias.
+\answer{False. The width increases with reverse bias, roughly as the square root of $(V_{bi}+V_R)$.}
+\end{tq}
+%%% q D03
+\begin{tq}{D03}{Why a heavily doped junction has a narrow depletion layer}{Mid 2024}{Mid 2024 Q1b (2)}
+\asked{You must justify the statement.}
+\begin{steps}
+\item The two sides of the depletion region must hold equal and opposite charge. A fixed voltage $V_{bi}$ needs a certain amount of uncovered charge.
+\item In heavy doping the ions are packed closely. So the needed charge is found within a very short distance.
+\item The formula says the same thing:
+\[W=\sqrt{\frac{2\varepsilon V_{bi}}{q}\left(\frac1{N_A}+\frac1{N_D}\right)}\]
+A larger $N_A$ or $N_D$ makes the bracket smaller, so $W$ becomes smaller. \mk{2}
+\end{steps}
+\answer{$W\propto1/\sqrt{N}$: more impurity ions per unit length means less length is needed. If the doping is 100 times higher, the width is about 10 times smaller. (Zener and tunnel diodes use this.)}
+\end{tq}
+%%% q D04
+\begin{tq}{D04}{Energy-band structure of an open-circuited p--n junction and its current components}{Mid Jan 2023}{Mid Jan 2023 Q3 (4)}
+\qtext{Discuss the energy-band structure of an open-circuit p--n junction and analyse quantitatively the same for its current components.}
+\asked{You must draw the bent bands with a flat Fermi level, find the size of the step, and show that the currents cancel.}
+\begin{steps}
+\item \textbf{Rule.} In equilibrium the Fermi level is the same everywhere. Before contact, $E_F$ is near $E_V$ in the p-side and near $E_C$ in the n-side. After contact the bands of the p-side must shift \emph{up}, so that $E_F$ becomes one flat line. \fig{\figBandBend} \mk{1}
+\item \textbf{Size of the step.} From the Fermi-level formulas,
+\calc{n_{n}&=N_Ce^{-(E_{Cn}-E_F)/kT}\\ n_{p}&=N_Ce^{-(E_{Cp}-E_F)/kT}}
+Here $n_n$ and $n_p$ are the electron concentrations on the n-side and the p-side. Divide the first by the second:
+\[\frac{n_n}{n_p}=e^{(E_{Cp}-E_{Cn})/kT}=e^{qV_{bi}/kT}\]
+\item \textbf{Put in the doping.} $n_n=N_D$ and $n_p=n_i^2/N_A$. So
+\[V_{bi}=\frac{kT}{q}\ln\frac{N_AN_D}{n_i^2}.\] \mk{1}
+\item \textbf{Current components.} There are four: hole diffusion (p to n), hole drift (n to p), electron diffusion and electron drift. With no outside circuit the holes and the electrons must balance separately:
+\calc{J_p&=qp\mu_pE-qD_p\frac{dp}{dx}=0\\J_n&=qn\mu_nE+qD_n\frac{dn}{dx}=0} \mk{1}
+\item So each diffusion current is exactly cancelled by a drift current, and the net current is zero. \mk{1}
+\end{steps}
+\answer{The bands bend by $qV_{bi}$ with a flat $E_F$. $V_{bi}=(kT/q)\ln(N_AN_D/n_i^2)$. Drift and diffusion cancel for holes and for electrons separately, so $I=0$.}
+\end{tq}
+%%% q D05
+\begin{tq}{D05}{PN junction in no bias, forward bias and reverse bias, with the V--I characteristic}{End 2026 and 5 more}{End 2026 Q1 (5); Mid Feb--Mar 2025 Q4 (6); Mid May 2022 Q1 (6); Mid Jan 2021 Q4 (5); End Jul 2022 QI, second half (5); Dec 2014 set B Q1c}
+\qtext{Explain the operation of a PN junction diode in forward and reverse bias and sketch its I--V characteristics.}
+\asked{You must explain what each connection does to the barrier and to the current, and draw the labelled curve.}
+\begin{steps}
+\item \textbf{No bias.} Diffusion and drift are equal and opposite. A depletion region with a barrier of about 0.7 V (Si) exists and the net current is zero. \mk{1}
+\item \textbf{Forward bias.} The positive terminal goes to p and the negative terminal to n. The outside voltage opposes the barrier. The depletion region narrows. Once $V_D$ is near 0.7 V (Si) or 0.3 V (Ge), majority carriers cross in very large numbers. The current rises exponentially and is in the mA range. \mk{1.5}
+\item \textbf{Reverse bias.} The positive terminal goes to n. The outside voltage adds to the barrier and the depletion region widens. Majority carriers cannot cross. Only heat-made minority carriers cross. They give the tiny \textbf{reverse saturation current} $I_s$, which is nA for Si and $\mu$A for Ge. \fig{\figBiasFR} \mk{1}
+\item \textbf{Breakdown.} At a large reverse voltage $V_{BR}$ the current suddenly becomes large, because of the Zener or avalanche effect.
+\item \textbf{Characteristic.} \fig{\figDiodeIV} \mk{1.5}
+\item \textbf{Equation.}
+\[I_D=I_s\left(e^{V_D/\eta V_T}-1\right)\]
+\end{steps}
+\answer{Forward: barrier falls, mA current above the knee (0.7 V Si, 0.3 V Ge). Reverse: barrier rises, only $I_s$ flows until breakdown.}
+\begin{traps}
+Same scale on both axes halves & Forward current is in mA and reverse current in nA or $\mu$A. Write the units on the graph.\\
+Drawing the reverse current rising steadily & It is flat (saturated) because the number of minority carriers is fixed by temperature.\\
+\end{traps}
+\examtip{For the 2026 version, which adds ``discuss the dynamic resistance'', finish with \qr{D06}.}
+\end{tq}
+%%% q D06
+\begin{tq}{D06}{Derive the dynamic (AC) resistance $r_d=\eta V_T/I_D$}{Mid 2023, Mid 2024, End 2026}{Mid 2023 (undated) Q5 (5); Mid 2024 Q1d (2); End 2026 Q1, last part}
+\qtext{Define the dynamic or AC resistance of a diode. Start from the diode equation and show that $r_d=nV_T/I_D$. (2024 asks for the dynamic conductance $g=1/r$.)}
+\asked{You must define $r_d$ as a slope and then differentiate the diode equation once.}
+\plain{Differentiation gives the rate of change. Here we ask: if the voltage rises by a tiny amount, by how much does the current rise? That rate is the conductance $g$. Its inverse is the resistance $r_d$.}
+\begin{steps}
+\item \textbf{Definition.} Dynamic resistance is the ratio of a small change in voltage to the small change in current it causes, at the operating point:
+\[r_d=\frac{dV_D}{dI_D}\] \mk{1}
+\item \textbf{Start from the diode equation.}
+\[I_D=I_s\left(e^{V_D/\eta V_T}-1\right)\]
+\item \textbf{Differentiate with respect to $V_D$.} The rule is that $e^{ax}$ has the slope $a\,e^{ax}$. Here $a=1/\eta V_T$. The constant $-I_s$ has zero slope:
+\[\frac{dI_D}{dV_D}=\frac{I_s}{\eta V_T}\,e^{V_D/\eta V_T}\] \mk{1.5}
+\item \textbf{Replace the exponential.} From step 2, $I_s\,e^{V_D/\eta V_T}=I_D+I_s$. So the dynamic conductance is
+\[g=\frac{dI_D}{dV_D}=\frac{I_D+I_s}{\eta V_T}\approx\frac{I_D}{\eta V_T},\]
+because in forward bias $I_D$ is far larger than $I_s$. \mk{1.5}
+\item \textbf{Invert.}
+\keyf{r_d=\frac1g=\frac{\eta V_T}{I_D}} \mk{1}
+\item \textbf{Number at 300 K.} With $\eta=1$ and $V_T=26$ mV, $r_d=26\text{ mV}/I_D$. For $I_D=10$ mA this is 2.6 $\Omega$. \mk{1}
+\end{steps}
+\answer{$g=\dfrac{I_D}{\eta V_T}$ and $r_d=\dfrac{\eta V_T}{I_D}$. The resistance falls as the DC current rises.}
+\begin{traps}
+Using $V_D/I_D$ & That is the static (DC) resistance, not the slope.\\
+\end{traps}
+\end{tq}
+%%% q D07
+\begin{tq}{D07}{Derive the forward and reverse saturation current equation}{End Jul 2022}{End Jul 2022 QI, second half (about 5 of 10)}
+\qtext{Derive the forward and reverse saturation current equations and plot the supporting characteristics.}
+\asked{You must reach $I=I_0(e^{V/\eta V_T}-1)$ starting from the extra carriers that forward bias injects.}
+\begin{steps}
+\item \textbf{Law of the junction.} In equilibrium the n-side holds $p_{n0}$ holes. A forward voltage $V$ lowers the barrier, and the hole concentration at the edge of the depletion region becomes
+\[p_n(0)=p_{n0}\,e^{V/V_T}.\] \mk{1}
+\item \textbf{Extra holes.} The excess at the edge is
+\[p_n(0)-p_{n0}=p_{n0}\left(e^{V/V_T}-1\right).\]
+\item \textbf{They diffuse and die away.} From the continuity equation (\qr{S05}), the excess falls as $e^{-x/L_p}$, where $L_p$ is the diffusion length. The slope of this curve at $x=0$ is (excess)$/L_p$. So the hole diffusion current is
+\[I_p=\frac{qAD_p}{L_p}\,p_{n0}\left(e^{V/V_T}-1\right),\]
+where $A$ is the area and $D_p$ the diffusion constant. \mk{1.5}
+\item \textbf{Electrons} injected into the p-side give, in the same way,
+\[I_n=\frac{qAD_n}{L_n}\,n_{p0}\left(e^{V/V_T}-1\right).\]
+\item \textbf{Add them.}
+\keyf{I=I_0\left(e^{V/V_T}-1\right),\qquad I_0=qA\left(\frac{D_p\,p_{n0}}{L_p}+\frac{D_n\,n_{p0}}{L_n}\right)}
+For real diodes $V_T$ is replaced by $\eta V_T$ to allow for recombination inside the depletion region. \mk{1.5}
+\item \textbf{Reverse bias.} For $V$ negative and larger than a few $V_T$, the exponential vanishes and $I=-I_0$. This constant is the \textbf{reverse saturation current}. \fig{\figDiodeIV} \mk{1}
+\end{steps}
+\answer{$I=I_0(e^{V/\eta V_T}-1)$. Forward: $I\approx I_0e^{V/\eta V_T}$. Reverse: $I\approx-I_0$.}
+\end{tq}
+%%% q D08
+\begin{tq}{D08}{Diode equivalent models; piecewise-linear against constant-voltage; voltage at 6 mA}{Mid May 2022, Mid 2023 (New)}{Mid May 2022 Q2a (3); Mid 2023 (New) Q4b (2)}
+\qtext{(a) Discuss diode equivalent resistance models. Given a diode current of 6 mA, $V_T=26$ mV, $n=1$, $I_s=1$ nA, find the voltage across the diode. (b) Explain why the piecewise-linear model is more or less accurate than the constant-voltage model.}
+\asked{You must draw and explain the three models, find one voltage from the diode equation, and compare two models.}
+\begin{steps}
+\item \textbf{Models.} \fig{\figDiodeModels} The ideal model ignores the drop. The constant-voltage model uses a fixed 0.7 V. The piecewise-linear model uses 0.7 V in series with $r_{av}$. \mk{1.5}
+\item \textbf{Voltage at 6 mA.} Rearrange the diode equation:
+\[V_D=nV_T\ln\left(\frac{I_D}{I_s}+1\right)\]
+\calc{V_D&=0.026\times\ln\left(\frac{6\times10^{-3}}{10^{-9}}+1\right)\\&=0.026\times15.61\\&=0.406\ \text{V}} \mk{1.5}
+\item \textbf{Comparison (b).} On the real curve the voltage still rises slowly as the current grows. The constant-voltage model ignores this rise. The piecewise-linear model includes it through the slope $1/r_{av}$, so it is \textbf{more accurate}, mainly at large currents and when the other resistors in the circuit are small. If the circuit resistor is large (k$\Omega$), $r_{av}$ (a few ohms) hardly matters and the simpler model is good enough. \mk{2}
+\end{steps}
+\answer{$V_D=0.406$ V. The piecewise-linear model is more accurate because it adds the forward resistance $r_{av}$.}
+\end{tq}
+%%% q D09
+\begin{tq}{D09}{Ideal diode, and how a practical diode differs}{Mid Jan 2021}{Mid Jan 2021 Q6 (3)}
+\qtext{Describe the characteristics of an ideal diode. Also discuss the differences between ideal and practical diodes.}
+\asked{You must describe a perfect switch and compare it with a real diode.}
+An \textbf{ideal diode} is a perfect one-way switch: a short circuit (0 V, any current) in forward bias and an open circuit (0 A, any voltage) in reverse bias. \mk{1}
+\tabw{lYY}{\textbf{Point} & \textbf{Ideal diode} & \textbf{Practical diode}\\\midrule
+Turn-on voltage & 0 V & 0.7 V (Si), 0.3 V (Ge)\\
+Forward resistance & zero & a few ohms\\
+Reverse current & zero & nA (Si) to $\mu$A (Ge)\\
+Reverse breakdown & never & at $V_{BR}$\\
+Power loss & none & $V_DI_D$, so it heats up\\
+Effect of temperature & none & $I_s$ doubles every 10\,$^\circ$C\\
+Switching & instant & delayed by junction capacitance\\}
+\mk{2}
+\answer{Ideal: a closed switch forward and an open switch reverse. Practical: 0.7 V drop, small resistance, leakage and breakdown.}
+\end{tq}
+%%% q D10
+\begin{tq}{D10}{Diode as a switch; can it be a household switch?}{End Jun 2023}{End Jun 2023 Q2 (5)}
+\qtext{Diode is a switch. Explain by showing the working of a pn junction under different biasing conditions. Can we use it as a household switch? Comment on it.}
+\asked{You must connect forward bias with ON and reverse bias with OFF, and then argue why it cannot replace a wall switch.}
+\begin{steps}
+\item \textbf{ON.} In forward bias above 0.7 V the depletion region is thin and the resistance is a few ohms. The diode acts as a closed switch. \mk{1.5}
+\item \textbf{OFF.} In reverse bias the depletion region is wide and the resistance is many M$\Omega$. The diode acts as an open switch. \fig{\figBiasFR} \mk{1.5}
+\item \textbf{Household use: no.} (i) A diode is switched by the \emph{polarity of the voltage across it}, not by a person. It has no separate control terminal. (ii) The mains is AC, so the diode would turn ON and OFF 50 times a second and pass only half of the wave. (iii) It gives no safe isolation, and an ordinary diode would overheat or break down at a large load. \mk{2}
+\end{steps}
+\answer{It is an electronic switch controlled by polarity: ON in forward bias, OFF in reverse bias. It is not suitable as a household switch, because it rectifies AC and cannot be operated or isolated by hand.}
+\end{tq}
+%%% q D11
+\begin{tq}{D11}{Transition and diffusion capacitance; the varactor diode}{Mid Sep 2026 and 6 more}{Mid Sep 2019 Q3 (5); Mid Oct 2024 Q2 (6); Mid 2024 Q1c (2); End Dec 2025 Q3 (2); Mid Feb--Mar 2025 Q5a (3); Mid 2023 (New) Q1d (1); Mid Sep 2026 Q3e (1)}
+\qtext{What is the transition and diffusion capacitance? Also explain the special diode which is based on the transition capacitance concept. Give the application of that diode.}
+\asked{You must explain two ways in which a junction stores charge, and then describe the varactor diode.}
+\begin{steps}
+\item \textbf{Transition capacitance $C_T$ (reverse bias).} The depletion region has no free carriers, so it acts as an insulator between two conducting regions. That is a parallel-plate capacitor:
+\[C_T=\frac{\varepsilon A}{W}\]
+Here $\varepsilon$ is the permittivity, $A$ the junction area and $W$ the depletion width. Its value is a few pF to 100 pF. \mk{1.5}
+\item \textbf{Effect of voltage.} More reverse voltage makes $W$ larger, so $C_T$ becomes smaller:
+\[C_T=\frac{C_0}{\left(1+\dfrac{V_R}{V_{bi}}\right)^{m}}\]
+$C_0$ is the capacitance at zero bias, $m=\frac12$ for a step junction and $\frac13$ for a graded junction. \mk{1}
+\item \textbf{Diffusion (storage) capacitance $C_D$ (forward bias).} In forward bias many carriers cross and stay for a short time $\tau$ (their lifetime) before recombining. This stored charge $Q=\tau I$ changes with voltage, so
+\[C_D=\frac{dQ}{dV}=\tau\,\frac{dI}{dV}=\frac{\tau I}{\eta V_T}.\]
+It is much larger than $C_T$, up to $\mu$F, and grows with the current. \fig{\figCaps} \mk{1.5}
+\item \textbf{Varactor (varicap).} It is a diode made for use in reverse bias as a \textbf{voltage-controlled capacitor}. Changing the reverse voltage changes $W$ and therefore $C_T$. \fig{\begin{circuitikz}\draw (0,0) to[VC*] (2,0); \node[font=\small] at (1,-0.7){symbol};\end{circuitikz}\qquad\figVaractor} \mk{1}
+\item \textbf{Applications.} Electronic tuning of radio and TV receivers, voltage-controlled oscillators, FM modulators, automatic frequency control and phase-locked loops. \mk{1}
+\end{steps}
+\answer{$C_T=\varepsilon A/W$ dominates in reverse bias and falls as $V_R$ rises. $C_D=\tau I/\eta V_T$ dominates in forward bias. The varactor uses $C_T$ as a variable capacitor for tuning.}
+\begin{traps}
+Saying $C_T$ rises with reverse voltage & The ``plates'' move apart, so the capacitance falls.\\
+Using a varactor in forward bias & It would conduct and lose its capacitor behaviour.\\
+\end{traps}
+\end{tq}
+%%% q D12
+\begin{sq}{D12}{Effect of temperature on a diode; new saturation current}{Mid May 2022}{Mid May 2022 Q2b (3)}
+\qtext{Discuss the effect of temperature on a semiconductor diode and also draw its V--I characteristics. The saturation current of a silicon diode is about 0.1 $\mu$A at 20\,$^\circ$C. Determine its approximate value if the temperature is increased by 40\,$^\circ$C.}
+\asked{You must state how the curve shifts, and apply the ``doubles every 10 degrees'' rule.}
+\begin{steps}
+\item Heating makes more minority carriers, so $I_s$ \textbf{doubles for every 10\,$^\circ$C rise}. The forward curve shifts left by about 2 mV per $^\circ$C. \fig{\figDiodeTemp} \mk{1.5}
+\item The rise is 40\,$^\circ$C, so the number of doublings is $40/10=4$.
+\item New current:
+\calc{I_{s2}&=I_{s1}\times2^{4}\\&=0.1\times16\\&=1.6\ \mu\text{A}} \mk{1.5}
+\end{steps}
+\answer{$I_s\approx1.6\ \mu$A at 60\,$^\circ$C.}
+\begin{traps}
+Multiplying by 4 instead of $2^4$ & Each 10\,$^\circ$C \emph{doubles} the current, so four steps give $2\times2\times2\times2=16$.\\
+Reading ``by 40'' as ``to 40'' & If the final temperature were 40\,$^\circ$C there would be only two doublings, giving 0.4 $\mu$A. The paper says ``increased 40\,$^\circ$C''.\\
+\end{traps}
+\end{sq}
+%%% q D13
+\begin{sq}{D13}{Resistors in a diode circuit, using the Shockley equation}{Mid 2026 and 2 more}{Mid Sep 2019 Q2 (5) with $V_s=3$ V; Mid Oct 2024 Q1 (6) and Mid 2026 Q2 (5) with $V_s=2$ V}
+\qtext{A source $V_s$ feeds $R_1$, which is followed by a diode in parallel with $R_2$. $I_s=1$ nA at 300 K, $\eta=2$ and the forward voltage is $v=0.7$ V. Find (a) $R_2$ when $R_1=2$ k$\Omega$ and (b) $R_1$ when $R_2=2$ k$\Omega$. Use the Shockley equation for the diode current.}
+\asked{You must find the diode current first, then use Kirchhoff's current law to find the missing resistor.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,2.4) to[R,l=$R_1$,i>^=$I_1$] (3,2.4)--(5,2.4); \Batt{0}{2.4}{0}{$V_s$} \draw (3,2.4) to[D*,l_=0.7 V,i>^=$i$,*-*] (3,0); \draw (5,2.4) to[R,l=$R_2$,i>_=$I_2$] (5,0)--(0,0);\end{circuitikz}}
+\method{The voltage across the diode and $R_2$ is 0.7 V. $R_1$ has the rest, $V_s-0.7$. At the node, $I_1=i+I_2$.}
+\begin{steps}
+\item \textbf{Diode current.} $\eta V_T=2\times0.026=0.052$ V.
+\calc{i&=10^{-9}\left(e^{0.7/0.052}-1\right)\\&=10^{-9}\times7.02\times10^{5}\\&=0.702\ \text{mA}} \mk{2}
+\item \textbf{2019 paper, $V_s=3$ V, part (a).} The current through $R_1=2$ k$\Omega$ is
+\calc{I_1&=\frac{3-0.7}{2\text{ k}\Omega}\\&=1.15\ \text{mA}}
+The rest goes through $R_2$:
+\calc{I_2&=1.15-0.702\\&=0.448\ \text{mA}\\R_2&=\frac{0.7}{0.448\text{ mA}}\\&=1.56\ \text{k}\Omega}
+\item \textbf{2019, part (b).} With $R_2=2$ k$\Omega$:
+\calc{I_2&=\frac{0.7}{2\text{ k}\Omega}=0.35\ \text{mA}\\I_1&=0.702+0.35=1.052\ \text{mA}\\R_1&=\frac{2.3}{1.052\text{ mA}}\\&=2.19\ \text{k}\Omega} \mk{1.5}
+\item \textbf{2024 and 2026 papers, $V_s=2$ V, part (b).} The current is again 1.052 mA, so
+\calc{R_1&=\frac{2-0.7}{1.052\text{ mA}}\\&=1.24\ \text{k}\Omega} \mk{1.5}
+\item \textbf{$V_s=2$ V, part (a).}
+\calc{I_1&=\frac{2-0.7}{2\text{ k}\Omega}\\&=0.65\ \text{mA}}
+This is \emph{less} than the 0.702 mA that the diode alone needs. $I_2$ would have to be $-0.052$ mA, which gives $R_2\approx-13.5$ k$\Omega$. No real resistor does this. The printed data are inconsistent.
+\end{steps}
+\answer{$V_s=3$ V: $R_2=1.56$ k$\Omega$, $R_1=2.19$ k$\Omega$. $V_s=2$ V: $R_1=1.24$ k$\Omega$; part (a) has no physical answer.}
+\begin{traps}
+Hiding the negative result & Show the working and write one line: ``$I_1<i$, so with these data the diode cannot reach 0.7 V''. This shows the examiner that you noticed.\\
+\end{traps}
+\end{sq}
+%%% q D14
+\begin{sq}{D14}{Find $\eta$ and $I_0$ from two readings}{Mid Feb 2020}{Mid Feb 2020 Q5 (5)}
+\qtext{A diode operating at 300 K has a forward voltage of 0.4 V when the current is 10 mA and 0.42 V when the current is twice as large. What values of $I_0$ and $\eta$ allow the diode to be modelled by the diode equation?}
+\asked{You must find the two constants of the diode equation from two points on its curve.}
+\method{Divide the two equations: $I_0$ cancels and leaves $\eta$. In forward bias, drop the $-1$.}
+\begin{steps}
+\item Write the two equations:
+\calc{10\text{ mA}&=I_0\,e^{0.40/\eta V_T}\\20\text{ mA}&=I_0\,e^{0.42/\eta V_T}} \mk{1}
+\item Divide the second by the first:
+\[2=e^{0.02/\eta V_T}\]
+\item Take the natural logarithm:
+\calc{\ln2&=\frac{0.02}{\eta V_T}\\\eta V_T&=\frac{0.02}{0.693}\\&=0.02885\ \text{V}} \mk{1.5}
+\item With $V_T=0.026$ V:
+\calc{\eta&=\frac{0.02885}{0.026}\\&=1.11} \mk{1}
+\item Put it back into the first equation:
+\calc{I_0&=\frac{10\text{ mA}}{e^{0.40/0.02885}}\\&=\frac{10^{-2}}{1.05\times10^{6}}\\&=9.5\times10^{-9}\ \text{A}} \mk{1.5}
+\end{steps}
+\answer{$\eta=1.11$ and $I_0\approx9.5$ nA.}
+\end{sq}
+%%% q D15
+\begin{sq}{D15}{Forward voltage for a given current}{Mid Sep 2026, Mid 2023 (New)}{Mid Sep 2026 Q2a (1); Mid 2023 (New) Q2b (3)}
+\qtext{(a) A silicon PN junction diode has a reverse saturation current of 2.5 $\mu$A at 300 K. Find the forward voltage for a forward current of 10 mA. (b) For a silicon diode in forward bias, the current is 5 mA and the thermal voltage is 26 mV. Calculate the voltage across the diode.}
+\asked{You must rearrange the diode equation to give the voltage.}
+\method{$V=\eta V_T\ln\left(\dfrac{I}{I_0}+1\right)$}
+\begin{steps}
+\item \textbf{Part (a).} The ratio is
+\calc{\frac{I}{I_0}&=\frac{10\times10^{-3}}{2.5\times10^{-6}}\\&=4000}
+\item $\ln(4001)=8.294$.
+\item For silicon take $\eta=2$:
+\calc{V&=2\times0.026\times8.294\\&=0.431\ \text{V}}
+If the examiner expects $\eta=1$, the answer is half: 0.216 V. \mk{1}
+\item \textbf{Part (b).} The paper prints no $I_0$. On our scan ``$I_0=1$ mA'' is written by hand. With that value and $\eta=1$:
+\calc{V&=0.026\times\ln\left(\frac{5}{1}+1\right)\\&=0.026\times1.792\\&=46.6\ \text{mV}} \mk{3}
+\item 1 mA is far too large for a real silicon diode. With the usual $I_0=1$ nA the same formula gives 0.401 V.
+\end{steps}
+\answer{(a) 0.431 V with $\eta=2$ (0.216 V with $\eta=1$). (b) 46.6 mV with the handwritten $I_0=1$ mA.}
+\examtip{Always write ``taking $\eta=2$ for silicon''. One line protects the mark.}
+\end{sq}
+%%% q D16
+\begin{sq}{D16}{Ratio of forward to reverse current at 0.04 V}{Mid Feb--Mar 2025}{Mid Feb--Mar 2025 Q5b (3)}
+\qtext{Calculate the ratio of the current for a forward bias voltage of 0.04 V to the current for the same magnitude of reverse bias.}
+\asked{You must put $V=+0.04$ and $V=-0.04$ into the diode equation and divide. $I_0$ cancels.}
+\begin{steps}
+\item Write the ratio:
+\[\frac{I_f}{I_r}=\frac{I_0\left(e^{0.04/\eta V_T}-1\right)}{I_0\left(e^{-0.04/\eta V_T}-1\right)}\] \mk{1}
+\item Take $\eta=1$ and $V_T=0.026$ V. The exponent is $0.04/0.026=1.538$.
+\calc{e^{1.538}&=4.657\\e^{-1.538}&=0.2147} \mk{1}
+\item Substitute:
+\calc{\frac{I_f}{I_r}&=\frac{4.657-1}{0.2147-1}\\&=\frac{3.657}{-0.785}\\&=-4.66} \mk{1}
+\end{steps}
+\answer{Ratio $=-4.66$ for $\eta=1$ (or $-2.16$ for $\eta=2$). The minus sign shows that the currents flow in opposite directions.}
+\begin{traps}
+Dropping the ``$-1$'' & The voltage is only 1.5 times $V_T$, so the 1 is not negligible here.\\
+\end{traps}
+\remember{The ratio is simply $-e^{V/\eta V_T}$. Check: $-e^{1.538}=-4.66$.}
+\end{sq}
+%%% q D17
+\begin{sq}{D17}{How many times the current grows from 27\,$^\circ$C to 125\,$^\circ$C}{Mid Jan 2021}{Mid Jan 2021 Q3 (5)}
+\qtext{A silicon diode operates at a forward voltage of 0.3 V. Calculate the factor by which the current will be multiplied if the temperature increases from 27\,$^\circ$C to 125\,$^\circ$C.}
+\asked{Two things change: $I_0$ becomes larger and $V_T$ becomes larger. You must include both.}
+\method{$\dfrac{I_2}{I_1}=\dfrac{I_{02}}{I_{01}}\times\dfrac{e^{V/\eta V_{T2}}-1}{e^{V/\eta V_{T1}}-1}$, with $\eta=2$ for Si.}
+\begin{steps}
+\item \textbf{Saturation current.} It doubles every 10\,$^\circ$C and the rise is $125-27=98\,^\circ$C:
+\calc{\frac{I_{02}}{I_{01}}&=2^{9.8}\\&=891} \mk{1.5}
+\item \textbf{Thermal voltages.} $V_T=T/11600$:
+\calc{V_{T1}&=\frac{300}{11600}=0.02586\ \text{V}\\V_{T2}&=\frac{398}{11600}=0.0343\ \text{V}} \mk{1}
+\item \textbf{Exponentials.}
+\calc{e^{0.3/(2\times0.02586)}&=330\\e^{0.3/(2\times0.0343)}&=79.2} \mk{1.5}
+\item \textbf{Combine.}
+\calc{\frac{I_2}{I_1}&=891\times\frac{79.2-1}{330-1}\\&=212} \mk{1}
+\end{steps}
+\answer{The current becomes about 212 times larger. (Without the $-1$ terms you get 214, which is equally acceptable.)}
+\begin{traps}
+Using only $2^{9.8}=891$ & $V_T$ also rises, which weakens the exponential by a factor of about 4.\\
+\end{traps}
+\end{sq}
+%%% q D18
+\begin{sq}{D18}{Reverse current at $-10$ V}{End Paper 9 (undated)}{End Paper 9 (undated) Q1b (3)}
+\qtext{Determine the diode current at 20\,$^\circ$C for a silicon diode with $I_s=0.1\ \mu$A at a reverse bias voltage of $-10$ V. If $I_s$ is increased by 50\%, what will be the diode current?}
+\asked{You must use the diode equation with a large negative voltage.}
+\begin{steps}
+\item At 20\,$^\circ$C, $T=293$ K, so $V_T=293/11600=0.0253$ V. \mk{0.5}
+\item The exponent (with $\eta=2$) is $-10/0.0505\approx-198$. So $e^{-198}$ is practically zero. \mk{1}
+\item Therefore
+\calc{I_D&=I_s(0-1)\\&=-0.1\ \mu\text{A}} \mk{0.5}
+\item With $I_s$ larger by 50\%:
+\calc{I_s'&=1.5\times0.1=0.15\ \mu\text{A}\\I_D&=-0.15\ \mu\text{A}} \mk{1}
+\end{steps}
+\answer{$-0.1\ \mu$A, and then $-0.15\ \mu$A. In reverse bias the diode current is just $-I_s$, whatever the voltage.}
+\end{sq}
+%%% q D19
+\begin{sq}{D19}{State of the diode: 2 V, 4 k$\Omega$, 1 k$\Omega$}{Mid Sep 2026, End Dec 2023, Mid 2024}{Mid Sep 2026 Q2b (4); End Dec 2023 Q2a (5); Mid 2024 Q4a (2 of 4)}
+\qtext{Determine the state of the diode for the circuit shown and find $I_D$ and $V_D$. Assume the simplified model for the diode.}
+\asked{You must decide whether the diode is ON or OFF, and give its current and voltage.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,0) to[american voltage source,invert,l=2 V] (0,2.4) to[R,l=4 k$\Omega$] (3,2.4)--(5,2.4) to[D*,l=$D$] (5,0)--(0,0); \draw (3,2.4) to[R,l=1 k$\Omega$,*-*] (3,0);\end{circuitikz}}
+\method{Take the diode out and find the voltage at its place. If it is below 0.7 V, the diode stays OFF.}
+\begin{steps}
+\item Assume that the diode is OFF, so it is an open circuit. The two resistors are then a voltage divider. \mk{1}
+\item Voltage across the 1 k$\Omega$ resistor, which is also the diode voltage:
+\calc{V_D&=2\times\frac{1}{4+1}\\&=0.4\ \text{V}} \mk{1.5}
+\item A silicon diode needs 0.7 V to conduct. Here 0.4 V is less than 0.7 V, so the assumption is right and the diode is \textbf{OFF}. \mk{1}
+\item So no current flows through it: $I_D=0$. \mk{0.5}
+\end{steps}
+\answer{Diode OFF, $I_D=0$, $V_D=0.4$ V.}
+\begin{traps}
+Writing $V_D=0.7$ V because the diode is forward biased & Forward polarity is not enough. The voltage must reach 0.7 V.\\
+\end{traps}
+\remember{Same circuit three times in four years (2023, 2024, 2026). Learn it as one of the sure marks.}
+\end{sq}
+%%% q D20
+\begin{sq}{D20}{Silicon and germanium diodes in parallel from 20 V}{Mid Sep 2026, End Dec 2023, Mid 2024}{Mid Sep 2026 Q3a (1); End Dec 2023 Q2b (5); Mid 2024 Q4b (2 of 4)}
+\qtext{Find the voltage $V_A$ in the circuit shown.}
+\asked{You must decide which of the two parallel diodes conducts and then find the node voltage.}
+\fig{\begin{circuitikz}[font=\small]\draw (1.2,3.2) node[above]{20 V}--(1.2,2.8); \draw (0,2.8)--(2.4,2.8); \draw (0,2.8) to[D*,l_=Si] (0,1.4); \draw (2.4,2.8) to[D*,l=Ge] (2.4,1.4)--(0,1.4); \draw (1.2,1.4) to[R,l=3 k$\Omega$,*-] (1.2,-0.4) node[ground]{}; \draw (1.2,1.15)--(3,1.15) node[right]{$V_A$}; \node[circ] at (1.2,1.15){};\end{circuitikz}}
+\begin{steps}
+\item Both diodes point from +20 V towards $A$. Ge needs only 0.3 V to conduct, while Si needs 0.7 V. \mk{1}
+\item As the supply is switched on, Ge conducts first and holds the voltage across the pair at 0.3 V. Si has only 0.3 V across it, so it stays \textbf{OFF}. \mk{2}
+\item Therefore
+\calc{V_A&=20-0.3\\&=19.7\ \text{V}} \mk{1.5}
+\item The current is
+\calc{I&=\frac{19.7}{3\text{ k}\Omega}\\&=6.57\ \text{mA}}
+All of it flows through the germanium diode. \mk{0.5}
+\end{steps}
+\answer{$V_A=19.7$ V. Ge is ON and Si is OFF.}
+\end{sq}
+%%% q D21
+\begin{sq}{D21}{Two-diode network: 20 V, 5.6 k$\Omega$, 3.3 k$\Omega$}{Mid Sep 2026, Mid 2023 (New)}{Mid Sep 2026 Q4a (4); Mid 2023 (New) Q4a (4)}
+\qtext{Determine the currents $I_1$, $I_2$ and $I_3$ (called $I_{D2}$ in 2023) for the network shown. Use the constant-voltage model.}
+\asked{You must find the total current, the current in the 3.3 k$\Omega$ resistor, and the current in diode $D_2$.}
+\fig{\begin{circuitikz}[font=\small]\Batt{0}{2.6}{0}{20 V} \draw (0,2.6) to[D*,l=$D_1$,i>^=$I_1$] (3,2.6) to[R,l=3.3 k$\Omega$,i>_=$I_2$] (6.4,2.6)--(6.4,0)--(3,0) to[R,l=5.6 k$\Omega$] (0,0); \draw (3,2.6) to[D*,l_=$D_2$,i>^=$I_3$,*-*] (3,0);\end{circuitikz}}
+\method{Both diodes are ON, so each is 0.7 V. $D_2$ is in parallel with the 3.3 k$\Omega$ resistor.}
+\begin{steps}
+\item The 20 V supply is large and points forward for both diodes, so assume both ON at 0.7 V each. \mk{0.5}
+\item The 3.3 k$\Omega$ resistor is across $D_2$, so it has 0.7 V:
+\calc{I_2&=\frac{0.7}{3.3\text{ k}\Omega}\\&=0.212\ \text{mA}} \mk{1}
+\item Go around the outer loop: $20-0.7-0.7-I_1(5.6\text{ k}\Omega)=0$.
+\calc{I_1&=\frac{20-1.4}{5.6\text{ k}\Omega}\\&=3.32\ \text{mA}} \mk{1.5}
+\item At the node, $I_1=I_2+I_3$:
+\calc{I_3&=3.32-0.212\\&=3.11\ \text{mA}} \mk{1}
+\item Check: $I_1$ and $I_3$ are positive, so both diodes really are ON.
+\end{steps}
+\answer{$I_1=3.32$ mA, $I_2=0.212$ mA, $I_3=I_{D2}=3.11$ mA.}
+\begin{traps}
+Putting 20 V across the resistors in series & $D_2$ fixes the voltage of the 3.3 k$\Omega$ resistor at 0.7 V.\\
+\end{traps}
+\end{sq}
+%%% q D22
+\begin{sq}{D22}{Ge and Si in parallel, then Ge reversed}{Mid Jan 2023}{Mid Jan 2023 Q4 (4)}
+\qtext{Ge and Si diodes are used in parallel from a 12 V supply to a 5 k$\Omega$ load. They conduct at 0.3 V and 0.7 V. (a) Find $V_o$. (b) If the Ge diode is reversed, how much does $V_o$ change?}
+\asked{You must find the output twice and subtract.}
+\begin{steps}
+\item \textbf{(a)} Ge turns on first and holds the pair at 0.3 V, so Si stays OFF.
+\calc{V_o&=12-0.3\\&=11.7\ \text{V}} \mk{2}
+\item \textbf{(b)} A reversed Ge diode is OFF. Now Si conducts with 0.7 V:
+\calc{V_o&=12-0.7\\&=11.3\ \text{V}} \mk{1}
+\item Change:
+\calc{11.7-11.3&=0.4\ \text{V}} \mk{1}
+\end{steps}
+\answer{(a) 11.7 V. (b) $V_o$ falls to 11.3 V, a drop of 0.4 V.}
+\end{sq}
+%%% q D23
+\begin{sq}{D23}{$V_o$ and $I_D$ for two parallel-diode networks}{Mid 2023 (undated)}{Mid 2023 (undated) Q3 (5)}
+\qtext{Determine $V_o$ and $I_D$: (a) 12 V through Si in parallel with GaAs to 4.7 k$\Omega$; (b) 20 V through Si (pointing down) in parallel with a reversed Ge diode, then 2.2 k$\Omega$ to a 4 V supply.}
+\asked{You must find the ON diode in each pair, the output voltage and the current in the silicon diode.}
+\fig{\begin{circuitikz}[font=\small]\draw (-0.6,1.2) node[left]{12 V}--(0,1.2); \draw (0,0.6)--(0,1.8) to[D*,l=Si,i>^=$I_D$] (2.4,1.8)--(2.4,0.6); \draw (0,0.6) to[D*,l_=GaAs] (2.4,0.6); \draw (2.4,1.2)--(4,1.2) node[right]{$V_o$}; \draw (3.2,1.2) to[R,l=4.7 k$\Omega$,*-] (3.2,-0.8) node[ground]{}; \node at (1.2,-1.4){(a)};
+\begin{scope}[xshift=8cm]\draw (1.2,3) node[above]{20 V}--(1.2,2.7); \draw (0,2.7)--(2.4,2.7); \draw (0,1.4) to[D*,l=Ge] (0,2.7); \draw (2.4,2.7) to[D*,l=Si,i>^=$I_D$] (2.4,1.4)--(0,1.4); \draw (1.2,1.4) to[R,l=2.2 k$\Omega$,*-] (1.2,-0.6) node[below]{4 V}; \draw (1.2,1.15)--(3,1.15) node[right]{$V_o$}; \node at (0,-1.4){(b)};\end{scope}\end{circuitikz}}
+\begin{steps}
+\item \textbf{(a)} Si needs 0.7 V and GaAs needs about 1.2 V. Si wins and GaAs stays OFF:
+\calc{V_o&=12-0.7=11.3\ \text{V}\\I_D&=\frac{11.3}{4.7\text{ k}\Omega}=2.40\ \text{mA}} \mk{2.5}
+\item \textbf{(b)} Ge points upwards, against the current, so it is OFF. Si conducts:
+\calc{V_o&=20-0.7=19.3\ \text{V}}
+The lower end of the resistor is at 4 V, not at ground:
+\calc{I_D&=\frac{19.3-4}{2.2\text{ k}\Omega}\\&=6.95\ \text{mA}} \mk{2.5}
+\end{steps}
+\answer{(a) $V_o=11.3$ V, $I_D=2.4$ mA. (b) $V_o=19.3$ V, $I_D=6.95$ mA.}
+\begin{traps}
+Dividing 19.3 V by 2.2 k$\Omega$ in (b) & The resistor ends at +4 V, so its voltage is 15.3 V.\\
+\end{traps}
+\end{sq}
+%%% q D24
+\begin{sq}{D24}{Series and parallel silicon diode circuits}{Mid Sep 2019}{Mid Sep 2019 Q5a, b (2.5 + 2.5)}
+\qtext{(a) $E_1=10$ V, $R_1=4.7$ k$\Omega$, a Si diode and $R_2=2.2$ k$\Omega$ to $E_2=-5$ V are in series. Determine $I$, $V_1$, $V_2$ and $V_o$. (b) $E=10$ V, $R=0.33$ k$\Omega$ feeds two identical parallel Si diodes. Determine $V_o$, $I_1$, $I_{D1}$ and $I_{D2}$.}
+\asked{You must solve one series loop and one parallel pair with the 0.7 V model.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,1.6) node[left]{10 V} to[R,l=4.7 k$\Omega$] (2.6,1.6) to[D*,l=Si,i>^=$I$] (4.6,1.6)--(5.6,1.6) node[right]{$V_o$}; \draw (4.6,1.6) to[R,l=2.2 k$\Omega$,*-] (4.6,-0.6) node[below]{$-5$ V};
+\begin{scope}[xshift=8.4cm]\Batt{0}{1.8}{-0.4}{10 V} \draw (0,1.8) to[R,l=0.33 k$\Omega$,i>^=$I_1$] (2.6,1.8)--(4.2,1.8); \draw (2.6,1.8) to[D*,l_=$D_1$,*-*] (2.6,-0.4); \draw (4.2,1.8) to[D*,l=$D_2$] (4.2,-0.4)--(0,-0.4);\end{scope}\end{circuitikz}}
+\begin{steps}
+\item \textbf{(a)} The total driving voltage is $10+5=15$ V. The diode takes 0.7 V:
+\calc{I&=\frac{10+5-0.7}{4.7+2.2}\ \text{mA}\\&=\frac{14.3}{6.9}\ \text{mA}\\&=2.07\ \text{mA}} \mk{1}
+\item Voltages across the resistors:
+\calc{V_1&=2.072\times4.7=9.74\ \text{V}\\V_2&=2.072\times2.2=4.56\ \text{V}} \mk{1}
+\item The lower end of $R_2$ is at $-5$ V, so
+\calc{V_o&=4.56-5\\&=-0.44\ \text{V}} \mk{0.5}
+\item \textbf{(b)} Both diodes are ON, so $V_o=0.7$ V.
+\calc{I_1&=\frac{10-0.7}{0.33\text{ k}\Omega}\\&=28.2\ \text{mA}} \mk{1.5}
+\item Identical diodes share equally:
+\calc{I_{D1}=I_{D2}&=\frac{28.2}{2}\\&=14.1\ \text{mA}} \mk{1}
+\end{steps}
+\answer{(a) $I=2.07$ mA, $V_1=9.74$ V, $V_2=4.56$ V, $V_o=-0.44$ V. (b) $V_o=0.7$ V, $I_1=28.2$ mA, each diode 14.1 mA.}
+\end{sq}
+%%% q D25
+\begin{sq}{D25}{Three ideal diodes feeding one resistor}{Mid Jan 2023}{Mid Jan 2023 Q6 (4)}
+\qtext{Inputs of $-5$ V, $+10$ V and $+5$ V are connected through three ideal diodes to one end of $R_1=1$ k$\Omega$; the other end is grounded. What is the voltage across $R_1$?}
+\asked{You must find which diode conducts.}
+\begin{steps}
+\item The three cathodes are joined at the resistor. The diode with the \textbf{highest} anode voltage conducts. That is the $+10$ V one, $D_2$. \mk{1.5}
+\item An ideal ON diode has no drop, so the common point is at $+10$ V. \mk{1}
+\item Check the others. $D_1$ has $-5-10=-15$ V across it and $D_3$ has $5-10=-5$ V. Both are reverse biased and OFF. \mk{1.5}
+\end{steps}
+\answer{$V_{R1}=10$ V (current 10 mA, all through $D_2$).}
+\remember{Common cathode: the highest input wins (OR gate). Common anode: the lowest input wins (AND gate).}
+\end{sq}
+%%% q D26
+\begin{sq}{D26}{Current in one of three diodes}{End Mar 2023}{End Mar 2023 Q2 (5)}
+\qtext{Three supplies feed one node: $+5$ V through $D_1$ and 1 k$\Omega$; $+6$ V through 1 k$\Omega$ and $D_2$; $+4$ V directly through $D_3$. The node has 1 k$\Omega$ to ground. Determine the current $I$ in $D_3$, using the constant-voltage model with $V_{on}=0.7$ V.}
+\asked{You must find the current supplied by the 4 V source.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,0) node[left]{+5 V} to[D*,l=$D_1$] (1.7,0) to[R,l=1 k$\Omega$] (3.8,0); \draw (3.8,3.4) node[above]{+6 V} to[R,l=1 k$\Omega$] (3.8,1.6) to[D*,l=$D_2$] (3.8,0) node[circ]{} to[R,l=1 k$\Omega$] (3.8,-1.8) node[ground]{}; \draw (6.4,0) node[right]{+4 V} to[D*,l=$D_3$,i>_=$I$] (3.8,0);\end{circuitikz}}
+\begin{steps}
+\item Assume that all three diodes are ON. The $D_3$ branch has no resistor, so it fixes the node:
+\calc{V_x&=4-0.7\\&=3.3\ \text{V}} \mk{1.5}
+\item Current from the 5 V branch:
+\calc{I_{D1}&=\frac{5-0.7-3.3}{1\text{ k}\Omega}\\&=1\ \text{mA}} \mk{1}
+\item Current from the 6 V branch:
+\calc{I_{D2}&=\frac{6-0.7-3.3}{1\text{ k}\Omega}\\&=2\ \text{mA}} \mk{1}
+\item Current to ground: $3.3/1\text{ k}\Omega=3.3$ mA. \mk{0.5}
+\item Kirchhoff's current law at the node:
+\calc{I&=3.3-1-2\\&=0.3\ \text{mA}} \mk{1}
+\item Check: all three currents are positive, so the assumption was right.
+\end{steps}
+\answer{$I=0.3$ mA.}
+\end{sq}
+%%% q D27
+\begin{tq}{D27}{Purpose of the diode in a car-battery and amplifier circuit}{Mid Jan 2023}{Mid Jan 2023 Q7 (4)}
+\qtext{The practical circuit of a car battery connected to an amplifier (stereo system) has a fuse in the $+$ line and a diode from ground up to the $+$ bus. What is the purpose of the diode?}
+\asked{You must say what the diode does in normal use and what it does when the battery is connected the wrong way round.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,1.8) node[left]{battery $+$} to[fuse,l=fuse] (3,1.8)--(5.4,1.8) node[right]{amplifier bus}; \draw (0,0) node[left]{battery $-$}--(5.4,0) node[right]{amplifier ground}; \draw (3.8,0) to[D*,*-*] (3.8,1.8);\end{circuitikz}}
+\begin{steps}
+\item \textbf{Normal connection.} The cathode is at $+12$ V and the anode at 0 V. The diode is reverse biased, carries no current and does not disturb the amplifier. \mk{1.5}
+\item \textbf{Battery reversed by mistake.} The bus becomes negative. The diode is now forward biased and is almost a short circuit. It holds the bus at about $-0.7$ V, so the amplifier is safe. \mk{1.5}
+\item The very large current blows the \textbf{fuse}, which disconnects the battery. \mk{1}
+\end{steps}
+\answer{It is for reverse-polarity protection: it does nothing normally; if the battery is reversed it conducts, protects the amplifier and blows the fuse.}
+\end{tq}
+%%% q D28
+\begin{sq}{D28}{Diode in parallel with a series resistor: transfer characteristic and average value}{Mid Oct 2025, End Jun 2023}{Mid Oct 2025 Q1a (3); End Jun 2023 Q8 (5)}
+\qtext{(a) Plot the input--output transfer characteristic for the circuit shown. Assume a constant-voltage model for the diode (ideal). (b) With $R_1=R_2=50\ \Omega$ and an ideal diode, the input is a square wave with values $+8$ V and $-10$ V. Find the average output voltage.}
+\asked{You must find $V_{out}$ when the diode is OFF and when it is ON, and then average two values.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,1) node[left]{$V_{in}$}--(0.6,1); \draw (0.6,0.4)--(0.6,1.6); \draw (3,1.6) to[D*,l_=$D_1$] (0.6,1.6); \draw (0.6,0.4) to[R,l_=$R_2$] (3,0.4)--(3,1.6); \draw (3,1)--(4.8,1) node[right]{$V_{out}$}; \draw (4,1) to[R,l=$R_1$,*-] (4,-1) node[ground]{};\end{circuitikz}\qquad
+\begin{tikzpicture}[font=\small,scale=0.8]\draw[-{Stealth}] (-2.6,0)--(3,0) node[right]{$V_{in}$}; \draw[-{Stealth}] (0,-2.4)--(0,1.8) node[left]{$V_{out}$}; \draw[wavestyle] (-2.3,-2.3)--(0,0)--(2.8,1.4); \node[right,font=\scriptsize] at (1.1,1.5){slope $\frac{R_1}{R_1+R_2}$}; \node[left,font=\scriptsize] at (-1.6,-1.3){slope 1};\end{tikzpicture}}
+\begin{steps}
+\item \textbf{$V_{in}>0$.} The cathode of $D_1$ is at the input and is positive, so $D_1$ is OFF. The resistors form a divider:
+\[V_{out}=V_{in}\,\frac{R_1}{R_1+R_2}\] \mk{1}
+\item \textbf{$V_{in}<0$.} $D_1$ is ON and short-circuits $R_2$, so $V_{out}=V_{in}$ (slope 1). \mk{1}
+\item \textbf{If a 0.7 V drop is used.} The diode turns on only when the voltage across $R_2$ reaches 0.7 V, which means $V_{in}<-0.7(1+R_1/R_2)$. Then $V_{out}=V_{in}+0.7$. \mk{1}
+\item \textbf{(b) Positive half, $+8$ V.} The diode is OFF:
+\calc{V_{out}&=8\times\frac{50}{100}\\&=4\ \text{V}} \mk{2}
+\item \textbf{Negative half, $-10$ V.} The diode is ON: $V_{out}=-10$ V. \mk{1.5}
+\item \textbf{Average.} Each value lasts half the period:
+\calc{V_{avg}&=\frac{4+(-10)}{2}\\&=-3\ \text{V}} \mk{1.5}
+\end{steps}
+\answer{(a) Slope $R_1/(R_1+R_2)$ for positive input and slope 1 for negative input. (b) $V_{avg}=-3$ V.}
+\end{sq}
+%%% q D29
+\begin{tq}{D29}{Design a circuit with a two-sided dead zone}{End Mar 2023}{End Mar 2023 Q6 (5)}
+\qtext{Design a circuit using diodes (assumed ideal), and any other components, which exhibits the given terminal characteristic: no current between $-V_1$ and $+V_1$, and a straight rising line beyond these values.}
+\asked{You must build a two-terminal circuit that starts conducting only when the voltage passes $+V_1$ or $-V_1$.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,2) node[ocirc]{}--(1,2); \draw (1,1.1)--(1,2.9) to[D*,l=$D_1$] (2.8,2.9) to[battery1,l=$V_1$] (4.2,2.9) to[R,l=$R$] (5.8,2.9)--(5.8,1.1); \draw (5.8,1.1) to[D*,l=$D_2$] (4,1.1) to[battery1,l=$V_1$] (2.6,1.1) to[R,l=$R$] (1,1.1); \draw (5.8,2)--(6.8,2) node[ocirc]{}; \node[font=\scriptsize] at (3.25,2.6){$+$}; \node[font=\scriptsize] at (3.6,1.4){$+$};\end{circuitikz}\qquad
+\begin{tikzpicture}[font=\small,scale=0.75]\draw[-{Stealth}] (-2.6,0)--(2.8,0) node[right]{$V$}; \draw[-{Stealth}] (0,-1.8)--(0,1.9) node[left]{$I$}; \draw[wavestyle] (-2.4,-1.6)--(-1,0)--(1,0)--(2.4,1.6); \node[below] at (1,0){$V_1$}; \node[above] at (-1,0){$-V_1$};\end{tikzpicture}}
+\begin{steps}
+\item \textbf{Positive side.} Put an ideal diode, a battery $V_1$ that opposes the current, and a resistor $R$ in series. Current flows only when $V>V_1$, and then
+\[I=\frac{V-V_1}{R}.\] \mk{2}
+\item \textbf{Negative side.} Put an identical branch in parallel but turned round. It conducts only when $V<-V_1$, and then $I=(V+V_1)/R$. \mk{2}
+\item \textbf{Between $-V_1$ and $+V_1$} both diodes are reverse biased, so $I=0$. The slope of each line is $1/R$, so choose $R$ to match the graph. \mk{1}
+\end{steps}
+\answer{Two opposite branches in parallel, each made of an ideal diode, a battery $V_1$ and a resistor $R$ in series. (Two Zener diodes back to back in series with $R$ give the same shape.)}
+\end{tq}
+%%% q D30
+\begin{tq}{D30}{One-mark definitions from Unit 1}{Mid Sep 2026, Mid 2023 (New)}{Mid Sep 2026 Q3b--e and Q4b (1 each); Mid 2023 (New) Q1a--f (1 each); Mid Jan 2023 Q1f (1)}
+\asked{Six short questions were set in 2023, and four of them came back in 2026. One clear sentence each is enough, plus a symbol where asked.}
+\tabw{P{0.34\linewidth}Y}{\textbf{Question} & \textbf{One-mark answer}\\\midrule
+Symbol of a p--n junction diode & \begin{circuitikz}\draw (0,0) node[left]{p (anode)} to[D*] (1.6,0) node[right]{n (cathode)};\end{circuitikz}\\
+Condition for forward bias & The p-side is at a higher potential than the n-side, by more than the barrier voltage (0.7 V for Si, 0.3 V for Ge).\\
+Main applications of clipper circuits & Protecting circuits from over-voltage, shaping waves (sine to nearly square), removing noise from the top of pulses, limiting amplitude in FM receivers.\\
+What is a varactor diode? & A diode used in reverse bias as a voltage-controlled capacitor. \begin{circuitikz}\draw (0,0) to[VC*] (1.6,0);\end{circuitikz}\\
+Primary function of a photodiode & To convert light into electric current. It works in reverse bias.\\
+Diffusion and drift current & Diffusion is due to a concentration difference. Drift is due to an electric field.\\
+Should the PIV of a rectifier be high or low? (Jan 2023) & The PIV \emph{rating} of the diode must be high, above the largest reverse voltage in the circuit. The PIV that the circuit puts on the diode should be low: a bridge ($V_m$) is better than a centre tap ($2V_m$).\\}
+\end{tq}

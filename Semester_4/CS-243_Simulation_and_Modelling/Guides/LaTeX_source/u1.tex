@@ -1,0 +1,83 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Fundamentals}
+\idea{A model is a simplified copy of a system. Simulation runs the model over time and measures it.}
+\textbf{Use simulation} when a formula does not exist, the real test is dangerous or expensive, or the system is not built yet. \textbf{Do not use it} when common sense or a formula is enough, when there are no data, or when it costs more than it saves.
+
+\textbf{Words:} \emph{entity} (customer), \emph{attribute} (its arrival time), \emph{activity} (service, known length), \emph{delay} (waiting, unknown length), \emph{state} (people in line, server busy or not), \emph{event} (something that changes the state).
+\begin{pyq}{Types of systems and models}{NIT Hamirpur, CSD-311, December 2014, Q6; supplementary paper, Q4}{5 marks}
+\question{How can we analyse the various types of system? Explain briefly.}
+\cfig{\resizebox{0.98\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=8mm}]
+\node[b] (s) at (0,0){ways to study a system};
+\node[b] (a) at (-5,-1.5){experiment with the\\real system};\node[b] (m) at (3,-1.5){experiment with a model};
+\node[b] (p) at (-1.2,-3.1){physical model\\(wind tunnel)};\node[b] (q) at (6,-3.1){mathematical model};
+\node[b] (f) at (3.4,-4.7){solve by formula};\node[b,fill=ansgreen!14] (z) at (8.6,-4.7){\textbf{simulation}};
+\foreach \u/\v in {s/a,s/m,m/p,m/q,q/f,q/z}\draw[->,thick] (\u)--(\v);\end{tikzpicture}}}{Ways to study a system}
+\step{\textbf{Static or dynamic:} without time (Monte Carlo), or changing with time (bank).}
+\step{\textbf{Deterministic or stochastic:} no chance (a fixed timetable), or random inputs (arrivals).}
+\step{\textbf{Discrete or continuous:} the state jumps at some moments (people in line), or changes all the time (water level).}
+\step{A bank is dynamic, stochastic and discrete.}
+\answer{Diagram, three pairs, one example for each.}
+\end{pyq}
+\subsection{Continuous systems, rates and system dynamics}
+\cmp{Point}{Time-oriented (continuous)}{Event-oriented (discrete)}{Clock & small equal steps $\Delta t$ & jumps to the next event\\ State & changes in every step & changes only at events\\ Example & cooling coffee, population & shop, network packets\\}
+In \textbf{system dynamics} we have \emph{stocks} (amounts), \emph{flows} (rates of change) and \emph{feedback}. The computer uses Euler's method:
+\keyf{x(t+\Delta t)=x(t)+\Delta t\cdot \text{rate}(x(t))}
+\begin{wex}{cooling coffee}
+The coffee has 80 degrees, the room 20. The rate is $-0.1\,(T-20)$ per minute, $\Delta t=1$ minute.\\
+Minute 1: $80-0.1\cdot60=74$. \quad Minute 2: $74-0.1\cdot54=68.6$. \quad Minute 3: $68.6-0.1\cdot48.6=63.74$.\\
+The exact value is $20+60e^{-0.3}=64.45$. A smaller $\Delta t$ comes nearer.
+\end{wex}
+\begin{pyq}{Steps of a simulation study; validation}{NIT Hamirpur, CSD-311, December 2014, Q1(B), (C); validation again in the supplementary paper, Q1(C); steps also in 2020, Q1(v)}{4 marks}
+\question{Draw the flow chart of the steps of a simulation study. What is the three-step approach to validation by Naylor and Finger?}
+\cfig{\resizebox{0.98\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=9mm,minimum width=2.5cm}]
+\node[b] (a) at (0,0){1 problem};\node[b] (b) at (3.4,0){2 aims, plan};\node[b] (c) at (6.8,0){3 model};\node[b] (d) at (10.2,0){4 collect data};\node[b] (e) at (13.6,0){5 program};
+\node[b,fill=ideaorange!15] (f) at (13.6,-1.8){6 verified?};\node[b,fill=ideaorange!15] (g) at (10.2,-1.8){7 valid?};\node[b] (h) at (6.8,-1.8){8 design runs};\node[b] (i) at (3.4,-1.8){9 run, analyse};\node[b] (j) at (0,-1.8){10 report, use};
+\foreach \u/\v in {a/b,b/c,c/d,d/e,e/f}\draw[->,thick] (\u)--(\v);\draw[->,thick] (f)--node[above]{yes}(g);\draw[->,thick] (g)--node[above]{yes}(h);\draw[->,thick] (h)--(i);\draw[->,thick] (i)--(j);
+\draw[->,thick,trapred] (f.east)-- ++(0.5,0) |- node[pos=0.25,right]{no}(e.east);\draw[->,thick,trapred] (g.north)--node[right,pos=0.35]{no}(c.south east);\end{tikzpicture}}}{Steps of a simulation study}
+\step{\textbf{Verification:} is the program right? (Does it do what the model says?) \textbf{Validation:} is the model right? (Does it behave like the real system?)}
+\step{Naylor and Finger: (1) build a model with \emph{face validity}: experts find it reasonable;}
+\step{(2) test the \emph{assumptions} of the model with data (structure and distributions);}
+\step{(3) compare the \emph{input--output} behaviour of model and real system.}
+\answer{Ten steps with two decisions; face validity, assumptions, input--output.}
+\end{pyq}
+
+\section{Unit 2: Probability and Monte Carlo}
+\subsection{Distributions}
+A \textbf{discrete} variable has separate values with probabilities. A \textbf{continuous} one has a density; an area under the curve is a probability.
+\begin{pyq}{Five distributions}{NIT Hamirpur, CSD-311, November 2019, Q1(i)}{5 marks}
+\question{Explain the uniform, exponential, binomial, normal and Poisson distributions.}
+\begin{center}\small\begin{tabularx}{0.98\linewidth}{@{}lXlll@{}}\toprule & Use & Formula & Mean & Variance\\\midrule
+Uniform & every value in $[a,b]$ equally likely & $\frac1{b-a}$ & $\frac{a+b}2$ & $\frac{(b-a)^2}{12}$\\[3pt]
+Exponential & time between two arrivals & $\lambda e^{-\lambda x}$ & $\frac1\lambda$ & $\frac1{\lambda^2}$\\[3pt]
+Normal & sum of many small effects & $\frac1{\sigma\sqrt{2\pi}}e^{-\frac{(x-\mu)^2}{2\sigma^2}}$ & $\mu$ & $\sigma^2$\\[3pt]
+Binomial & successes in $n$ trials & $\binom nx p^x(1-p)^{n-x}$ & $np$ & $np(1-p)$\\[3pt]
+Poisson & arrivals in a fixed time & $\frac{e^{-\alpha}\alpha^x}{x!}$ & $\alpha$ & $\alpha$\\\bottomrule\end{tabularx}\end{center}
+\step{The paper calls all five ``continuous''. Binomial and Poisson are \emph{discrete}: say so.}
+\step{The exponential distribution has no memory: $P(X>s+t\mid X>s)=P(X>t)$.}
+\answer{One line, one formula and one sketch for each.}
+\end{pyq}
+\textbf{Two more (asked in December 2014, Q5 and Q8(ii)).} \emph{Negative binomial:} number of trials until the $k$-th success, $P(X=x)=\binom{x-1}{k-1}p^k(1-p)^{x-k}$, mean $k/p$. In C: count trials in a loop until $k$ random numbers were smaller than $p$. \emph{Erlang:} the sum of $k$ exponential times, mean $k/\lambda$; for $k=1$ it is the exponential curve, for larger $k$ it becomes a hill.
+\begin{pyq}{Exponential random values}{NIT Hamirpur, CSD-311, December 2014, Q9(i)}{5 marks}
+\question{Generate three random variates from an exponential distribution with mean 8.}
+\step{Inverse transform: set $F(x)=1-e^{-x/8}$ equal to a uniform number $R$. Solve: $x=-8\ln(1-R)$.}
+\step{The paper gives no random numbers. We choose $R=0.1306,\ 0.0422,\ 0.6597$.}
+\step{$x_1=-8\ln0.8694=1.12$; \quad $x_2=-8\ln0.9578=0.34$; \quad $x_3=-8\ln0.3403=8.62$.}
+\answer{1.12, 0.34, 8.62 for these $R$. The method gets the marks.}
+\end{pyq}
+\textbf{Normal random numbers (Box--Muller).} From two uniform numbers $R_1,R_2$:
+\keyf{Z=\sqrt{-2\ln R_1}\,\cos(2\pi R_2),\qquad X=\mu+\sigma Z}
+\subsection{Monte Carlo}
+\idea{Use random numbers to estimate something: draw many samples, count or average.}
+\begin{wex}{the number $\pi$}
+Throw random points into a square with side 1. The quarter circle has the area $\pi/4$. If 785 of 1000 points are inside, $\pi\approx4\cdot0.785=3.14$. The error falls like $1/\sqrt n$: 100 times more points give one more digit.
+\end{wex}
+\textbf{Monte Carlo against stochastic simulation:} Monte Carlo is usually static (time plays no part); a stochastic simulation follows a system with random inputs \emph{through time}. Many books use the words loosely.
+\begin{pyq}{The dentist's clinic}{NIT Hamirpur, CSD-311, 2019, Q2 and 2020, Q2}{10 marks}
+\question{Every patient has a 30-minute appointment. Filling 45 min (0.40), crown 60 (0.15), cleaning 15 (0.15), extracting 45 (0.10), check-up 15 (0.20). Simulate four hours from 8:00 with the random numbers 40, 82, 11, 34, 25, 66, 17, 79. Find the average waiting time and the idle time of the doctor.}
+\step{Cumulative probability gives the ranges: filling 00--39, crown 40--54, cleaning 55--69, extracting 70--79, check-up 80--99.}
+\step{Start $=\max$(arrival, end of the patient before). Wait $=$ start $-$ arrival.}
+\begin{center}\small\begin{tabular}{@{}rrlrrrrr@{}}\toprule No. & Number & Work & Minutes & Arrival & Start & End & Wait\\\midrule
+1&40&crown&60&8:00&8:00&9:00&0\\2&82&check-up&15&8:30&9:00&9:15&30\\3&11&filling&45&9:00&9:15&10:00&15\\4&34&filling&45&9:30&10:00&10:45&30\\5&25&filling&45&10:00&10:45&11:30&45\\6&66&cleaning&15&10:30&11:30&11:45&60\\7&17&filling&45&11:00&11:45&12:30&45\\8&79&extracting&45&11:30&12:30&13:15&60\\\bottomrule\end{tabular}\end{center}
+\step{Total wait: $0+30+15+30+45+60+45+60=285$ minutes. Average: $285/8=35.6$ minutes.}
+\answer{Average wait 35.6 minutes; the doctor is never idle. (Mean work is 36.75 minutes, more than 30: the line must grow.)}
+\end{pyq}

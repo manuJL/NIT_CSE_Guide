@@ -1,0 +1,26 @@
+
+\begin{ideabox}\textbf{KCL:} charge does not pile up at a junction, so what flows in flows out. \textbf{KVL:}
+if you walk round any closed loop and come back to the start, you are back at the same ``height'' (potential).\end{ideabox}
+
+\begin{lifebox}KCL: at a road junction, the cars arriving per minute equal the cars leaving per minute.
+KVL: walk around a hill and return to your door; all the ups and downs add to zero.\end{lifebox}
+
+\begin{center}\begin{circuitikz}
+\draw (0,0) node[circ]{} node[below left]{node};
+\draw (-2,0) to[short, i=$5$ A] (0,0); \draw (0,2) to[short, i=$3$ A] (0,0);
+\draw (0,0) to[short, i=$6$ A] (2,0); \draw (0,0) to[short, i=$2$ A] (0,-2);
+\node[align=left] at (4.5,0) {in: $5+3=8$ A\\ out: $6+2=8$ A};
+\begin{scope}[xshift=8cm,yshift=-1.5cm]
+\draw (0,0) to[V, invert, l=$12$ V] (0,3) to[R, l=$2\,\Omega$, v=$4$ V] (3,3) to[R, l=$4\,\Omega$, v=$8$ V] (3,0) -- (0,0);
+\draw[-Stealth, thick, main] (1.0,1.0) arc[start angle=200, end angle=-120, radius=0.55];
+\node at (1.5,-0.5) {\small $+12-4-8=0$};
+\end{scope}
+\end{circuitikz}\end{center}
+
+\keyf{\text{KCL: }\sum I_{\text{in}}=\sum I_{\text{out}}\qquad\qquad \text{KVL: }\sum (\text{rises}) = \sum(\text{drops})\ \text{round any loop}}
+\textbf{Sign rule for KVL.} Walking in your chosen direction: going from $-$ to $+$ through a source is a rise
+($+V$); going through a resistor \emph{with} the current is a drop ($-IR$).
+
+\mistakes{Forgetting that a current shown with a negative answer simply flows the other way & the arrow was a guess; $-2$ A means 2 A opposite to the arrow\\
+Mixing rises and drops in KVL & fix one walking direction and one sign rule for the whole loop}
+

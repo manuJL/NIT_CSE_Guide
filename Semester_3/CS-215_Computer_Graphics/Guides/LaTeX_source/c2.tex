@@ -1,0 +1,222 @@
+\clearpage
+\section{Unit 2: Raster scan graphics}
+\idea{\textbf{Scan conversion} (rasterisation) means: choose the pixels that show a mathematical shape best.}
+\life{You want to draw a line with square floor tiles. You cannot use half a tile, so at each step you ask: which tile is nearer to the true line?}
+
+\subsection{Points and lines: the DDA algorithm}
+A point is one pixel: round $x$ and $y$ and write the colour into the frame buffer. For a line, the slope is $m=\frac{\Delta y}{\Delta x}$.
+
+\textbf{DDA (digital differential analyzer).} Take $\text{steps}=\max(|\Delta x|,|\Delta y|)$. At each step add $\frac{\Delta x}{\text{steps}}$ to $x$ and $\frac{\Delta y}{\text{steps}}$ to $y$. Then round. The longer direction moves by exactly 1 at each step, so the line has no holes.
+
+\subsection{Bresenham's line algorithm}
+\idea{DDA needs real numbers and rounding. Bresenham uses only whole numbers and only the \emph{sign} of one number $p$.}
+\cfig{\begin{tikzpicture}[scale=1.25,every node/.style={font=\footnotesize}]
+\draw[gray!50](0,0) grid(3,2);\fill[cbteal](0,0) circle(.09) node[below left]{$(x_k,y_k)$};\fill[cbblue](1,0) circle(.08) node[below right]{$(x_k+1,\,y_k)$};\fill[cbblue](1,1) circle(.08) node[above left]{$(x_k+1,\,y_k+1)$};
+\draw[trapred,thick](-.3,-.18)--(3,1.8);\draw[<->,ideaorange,thick](1.08,0)--(1.08,.6);\node[ideaorange,right] at(1.05,.25){$d_1$};\draw[<->,rempurple,thick](1.08,.6)--(1.08,1);\node[rempurple,right] at(1.05,.86){$d_2$};\end{tikzpicture}}{Which pixel is nearer? If $d_1<d_2$ take the lower one, otherwise the upper one.}
+
+\textbf{Derivation for $0<m<1$} (asked: supplementary 2014).
+\begin{enumerate}
+\item True height at the next column: $y=m(x_k+1)+c$.
+\item $d_1=y-y_k$ and $d_2=(y_k+1)-y$. So $d_1-d_2=2m(x_k+1)-2y_k+2c-1$.
+\item Multiply by $\Delta x>0$, so that no fraction is left: $p_k=\Delta x(d_1-d_2)=2\Delta y\,x_k-2\Delta x\,y_k+\text{constant}$.
+\item Next value minus this value: $p_{k+1}-p_k=2\Delta y-2\Delta x(y_{k+1}-y_k)$.
+\item At the start point $y_0=mx_0+c$, and this gives $p_0=2\Delta y-\Delta x$.
+\end{enumerate}
+\keyf{p_0=2\Delta y-\Delta x;\quad p_k<0:\ y\text{ stays},\ p_{k+1}=p_k+2\Delta y;\quad p_k\ge0:\ y{+}1,\ p_{k+1}=p_k+2\Delta y-2\Delta x}
+
+\textbf{Other slopes.} If $|\Delta y|>|\Delta x|$, exchange the roles of $x$ and $y$: $y$ moves by 1 at each step, and $p_0=2\Delta x-\Delta y$. If a coordinate becomes smaller, use steps of $-1$. In the formulas always use $|\Delta x|$ and $|\Delta y|$.
+
+\codefile[line.cpp: both algorithms for all slopes]{prog/line.cpp}
+\outfile{prog/line.out}
+The program gives the pixels of all line questions in this unit. In the case $p=0$ the two pixels are equally near. We follow the usual rule ``$p\ge0$: move both''. Some books give the other pixel; both are correct if your rule is written.
+
+\subsection{Midpoint circle algorithm}
+\idea{A circle has eight equal parts. Calculate only one eighth and mirror it.}
+\begin{center}\begin{minipage}{.46\linewidth}\centering\F{c10}\par{\small\color{gray!50!black}Radius 10. The part between the orange lines is calculated; the other seven parts are copies.}\end{minipage}\hfill\begin{minipage}{.5\linewidth}
+Let $f(x,y)=x^2+y^2-r^2$. It is negative inside the circle and positive outside.
+
+Start at $(0,r)$ and go right. The next pixel is E $(x+1,y)$ or SE $(x+1,y-1)$. Test the \textbf{midpoint} $(x+1,\,y-\frac12)$:
+
+inside ($p<0$): the circle is above the midpoint, so take E;
+
+outside ($p\ge0$): take SE.\end{minipage}\end{center}
+$p_0=f(1,r-\frac12)=\frac54-r$. All other steps are whole numbers, so we may round to $1-r$.
+\keyf{p_0=1-r;\quad p<0:\ p\leftarrow p+2x_{new}+1;\quad p\ge0:\ y\leftarrow y-1,\ p\leftarrow p+2x_{new}+1-2y_{new}}
+Stop when $x>y$. For a centre $(x_c,y_c)$ plot $(x_c\pm x,y_c\pm y)$ and $(x_c\pm y,y_c\pm x)$.
+\codefile[circle.cpp]{prog/circle.cpp}
+\outfile{prog/circle.out}
+
+\subsection{Midpoint ellipse algorithm}
+$\frac{x^2}{r_x^2}+\frac{y^2}{r_y^2}=1$, so $f(x,y)=r_y^2x^2+r_x^2y^2-r_x^2r_y^2$. An ellipse has only \textbf{four} equal parts. One quarter is divided where the slope is $-1$, that is where $2r_y^2x=2r_x^2y$.
+
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+ & \textbf{Region 1} (flat part; $x$ moves by 1) & \textbf{Region 2} (steep part; $y$ moves by $-1$)\\\midrule
+While & $2r_y^2x<2r_x^2y$ & $y>0$\\
+Start & $p=r_y^2-r_x^2r_y+\frac14r_x^2$ & $p=r_y^2(x+\frac12)^2+r_x^2(y-1)^2-r_x^2r_y^2$\\
+Case 1 & $p<0$: $p\mathrel{+}=2r_y^2x+r_y^2$ & $p>0$: $p\mathrel{+}=r_x^2-2r_x^2y$\\
+Case 2 & $p\ge0$: $y{-}1$, $p\mathrel{+}=2r_y^2x-2r_x^2y+r_y^2$ & $p\le0$: $x{+}1$, $p\mathrel{+}=2r_y^2x-2r_x^2y+r_x^2$\\\bottomrule
+\end{tabularx}
+
+In the update always use the \emph{new} $x$ and $y$.
+
+\subsection{Filling: is a point inside?}
+\textbf{Odd--even rule.} Draw a line from the point to far away, not through a corner. Count the crossings with the edges. Odd: inside. Even: outside.
+
+\textbf{Non-zero winding number rule.} Give each edge its direction. Start with 0. Add 1 for each edge that crosses from right to left, and subtract 1 for left to right. Result not 0: inside.
+\cfig{\begin{tikzpicture}[scale=1,every node/.style={font=\footnotesize},>=latex]
+\foreach\s in{0,6.2}{\begin{scope}[xshift=\s cm]\coordinate(a)at(90:1.6);\coordinate(b)at(234:1.6);\coordinate(c)at(18:1.6);\coordinate(d)at(162:1.6);\coordinate(e)at(306:1.6);\ifdim\s pt=0pt\fill[cbteal!40,even odd rule](a)--(b)--(c)--(d)--(e)--cycle;\else\fill[cbteal!40](a)--(b)--(c)--(d)--(e)--cycle;\fi\draw[thick,cbblue,->](a)--(b);\draw[thick,cbblue,->](b)--(c);\draw[thick,cbblue,->](c)--(d);\draw[thick,cbblue,->](d)--(e);\draw[thick,cbblue,->](e)--(a);\draw[trapred,->](0,0)--(2.4,.25);\end{scope}}
+\node at(0,-1.8){odd--even: 2 crossings, centre is outside};\node at(6.2,-1.8){winding number 2: centre is inside};\end{tikzpicture}}{The same five-pointed star. The two rules differ only where the shape overlaps itself.}
+
+\subsection{Scan-line polygon filling}
+For each row $y$: (1) find where the row cuts the edges, (2) sort the $x$ values, (3) take them in pairs and fill between the two of each pair.
+
+\textbf{Corners.} If a row passes through a corner, count it \emph{once} if the two edges go on in the same vertical direction, and \emph{twice} (or not at all) if the corner is a local top or bottom. Simple rule for programs: each edge is valid for $y_{min}\le y<y_{max}$, and horizontal edges are left out.
+
+\textbf{Coherence.} From one row to the next the cut moves only by $\frac1m$. So we do not calculate each cut again: $x_{new}=x+\frac1m$.
+
+\textbf{Edge table (ET):} all edges, sorted by $y_{min}$; each stores $y_{max}$, the $x$ at $y_{min}$, and $\frac1m$. \textbf{Active edge list (AEL):} the edges cut by the present row. This is called the \emph{ordered edge list} algorithm.
+\begin{algo}{scan-line fill with an active edge list}
+put all non-horizontal edges into ET at the row y_min
+AEL = empty;  y = smallest y
+while ET or AEL is not empty do
+    remove from AEL all edges with y_max = y
+    move the edges with y_min = y from ET to AEL
+    sort AEL by x
+    fill between edge 1 and 2, between edge 3 and 4, ...
+    for each edge in AEL do x = x + 1/m
+    y = y + 1
+\end{algo}
+\textbf{Edge flag algorithm} (Surat 2016): draw the outline first and mark the edge pixels. Then go along each row with a switch: at each marked pixel turn the switch, and fill while it is ``on''.
+
+\subsection{Seed filling: boundary fill and flood fill}
+\cmp{Point}{Boundary fill}{Flood fill}{Stops at & pixels of the \emph{boundary colour} & pixels that do not have the \emph{old inside colour}\\Boundary & must have one single colour & may have many colours\\Test & current $\ne$ boundary \textbf{and} current $\ne$ fill colour & current $=$ old colour\\Use & filling a closed outline & changing the colour of an area (``paint bucket'')\\}
+\begin{algo}{4-connected seed filling}
+boundaryFill(x, y, fill, boundary):
+    c = getPixel(x, y)
+    if c != boundary and c != fill then
+        setPixel(x, y, fill)
+        boundaryFill for (x+1,y), (x-1,y), (x,y+1), (x,y-1)
+
+floodFill(x, y, fill, old):          // needs fill != old
+    if getPixel(x, y) = old then
+        setPixel(x, y, fill)
+        floodFill for (x+1,y), (x-1,y), (x,y+1), (x,y-1)
+\end{algo}
+\textbf{4-connected} uses the 4 side neighbours. \textbf{8-connected} also uses the 4 corner neighbours. An 8-connected fill can escape through a diagonal outline. Recursion needs a large stack; real programs fill whole row pieces (\emph{spans}) at a time.
+
+\subsection{Characters and attributes}
+\textbf{Character generation.} \emph{Bitmap font:} each letter is a small grid of 0 and 1; fast, but each size needs its own grid, and it becomes rough when enlarged. \emph{Outline font:} each letter is stored as lines and curves (TrueType uses quadratic B\'ezier curves); every size is possible, but it must be scan converted. \emph{Stroke method:} the letter is drawn with short line pieces, as on a plotter.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Object} & \textbf{Attributes (properties that change the look)}\\\midrule
+Line & type (solid, dashed, dotted), width, colour, end caps (butt, round, projecting), joins (miter, round, bevel). A pattern such as 1111000 (\emph{pixel mask}) makes dashes\\
+Area & interior style (hollow, solid, pattern, hatch), colour, transparency\\
+Character & font, style (bold, italic), size, colour, spacing, direction (up vector), alignment\\\bottomrule
+\end{tabularx}
+
+\subsection{Aliasing and antialiasing}
+\idea{\textbf{Aliasing} is the staircase effect (``jaggies''). It comes from showing a smooth shape with too few samples. \textbf{Antialiasing} makes it less visible with in-between colours.}
+\cfig{\begin{tikzpicture}[scale=.42,every node/.style={font=\footnotesize}]
+\foreach\x in{0,...,9}{\pgfmathtruncatemacro\y{round(0.4*\x)}\fill[cbblue](\x,\y) rectangle+(1,1);}\draw[gray!50](0,0) grid(10,5);\node at(5,-.8){aliased};
+\begin{scope}[xshift=14cm]\foreach\x in{0,...,9}{\pgfmathsetmacro\t{0.4*\x}\pgfmathtruncatemacro\y{floor(\t)}\pgfmathtruncatemacro\a{round(100*(1-\t+\y))}\pgfmathtruncatemacro\b{100-\a}\fill[cbblue!\a!white](\x,\y) rectangle+(1,1);\fill[cbblue!\b!white](\x,\y+1) rectangle+(1,1);}\draw[gray!50](0,0) grid(10,5);\node at(5,-.8){antialiased};\end{scope}\end{tikzpicture}}{The strength is divided between the two pixels next to the true line.}
+\begin{itemize}
+\item \textbf{Supersampling (postfiltering):} calculate more points than pixels, for example $2\times2$ for each pixel, and take the average.
+\item \textbf{Area sampling (prefiltering):} brightness $=$ covered part of the pixel. If 30\% is covered, use 30\% strength.
+\item \textbf{Weighted mask:} samples near the pixel centre count more.
+\item \textbf{Pixel phasing:} move the beam by a part of a pixel.
+\item A higher resolution also helps, but it needs more memory.
+\end{itemize}
+
+\traps{$p_0=2\Delta y-\Delta x$ for a steep line & For $|\Delta y|>|\Delta x|$ exchange the two: $p_0=2\Delta x-\Delta y$.\\ Old $x,y$ in the circle update & First move, then use the \emph{new} $x$ and $y$.\\ Forgetting the centre & Calculate around $(0,0)$ and add the centre at the end.\\ 8-way mirror for an ellipse & An ellipse has only 4-way symmetry.\\ Flood fill with fill colour $=$ old colour & The recursion never ends. Check this first.\\}
+
+\solved{2}
+\begin{pyq}{Bresenham from (9, 18) to (14, 22)}{NIT Hamirpur, CS-314 end-sem, December 2022, Q1(a)}{half of a question of 10 marks}\label{q:b22}
+\question{Define scan conversion. Write Bresenham's line algorithm. Calculate the points between (9, 18) and (14, 22). Plot the graph.}
+\step{Scan conversion: finding the pixels that show a shape best.}
+\step{$\Delta x=5$, $\Delta y=4$, slope below 1. $2\Delta y=8$, $2\Delta y-2\Delta x=-2$, $p_0=8-5=3$.}
+\begin{center}\begin{minipage}{.5\linewidth}\centering\begin{tabular}{rrcl}\toprule$k$&$p_k$&next pixel&next $p$\\\midrule 0&3&(10, 19)&$3-2=1$\\1&1&(11, 20)&$1-2=-1$\\2&$-1$&(12, 20)&$-1+8=7$\\3&7&(13, 21)&$7-2=5$\\4&5&(14, 22)&\\\bottomrule\end{tabular}\end{minipage}\begin{minipage}{.45\linewidth}\centering\F{l22}\end{minipage}\end{center}
+\answer{(9,18), (10,19), (11,20), (12,20), (13,21), (14,22).}
+\end{pyq}
+
+\begin{pyq}{Two lines in a $10\times10$ frame buffer}{NIT Hamirpur, CSD-213 end-sem, December 2019, Q1(a)}{5 marks}\label{q:b19}
+\question{Use Bresenham's algorithm by hand for the lines (i) (1,2) to (7,6) and (ii) (5,8) to (9,5).}
+\step{(i) $\Delta x=6$, $\Delta y=4$. $p_0=8-6=2$. Add 8 if $p<0$; add $-4$ if $p\ge0$.}
+\step{$p$: $2,-2,6,2,-2,6$. Pixels: (1,2), (2,3), (3,3), (4,4), (5,5), (6,5), (7,6).}
+\step{(ii) $\Delta x=4$, $|\Delta y|=3$, $y$ goes \emph{down}. $p_0=6-4=2$. Add 6 or $-2$.}
+\step{$p$: $2,0,-2,4$. Pixels: (5,8), (6,7), (7,6), (8,6), (9,5).}
+\begin{center}\F{l19}\end{center}
+\answer{7 pixels and 5 pixels, as shown. The largest coordinate is 9, so all fit into the buffer 0 to 9.}
+\end{pyq}
+
+\begin{pyq}{Drawing from both ends}{NIT Hamirpur, CSD-213 end-sem, December 2019, Q1(b)}{5 marks}
+\question{A line is drawn from both ends at the same time with Bresenham's algorithm. Write the steps. What is the advantage?}
+\step{Calculate $\Delta x$, $\Delta y$ and $p_0$ once.}
+\step{Set $(x,y)=(x_1,y_1)$ and $(X,Y)=(x_2,y_2)$. Plot both.}
+\step{Repeat $\lfloor(\Delta x-1)/2\rfloor$ times: if $p<0$, then $x{+}1$, $X{-}1$; otherwise also $y{+}1$, $Y{-}1$. Plot both. Update $p$ once.}
+\step{If $\Delta x$ is even, one pixel in the middle is left: do one more step from the left side only.}
+\answer{Each value of $p$ gives two pixels, so the loop is about half as long. The two halves are also symmetrical, and the line looks the same when it is drawn in the other direction.}
+\end{pyq}
+
+\begin{pyq}{DDA for a flat and a steep line}{NIT Hamirpur, CS-314 end-sem, November 2023, Q2(a); CSD-314 end-sem, December 2022, Q1}{5 marks each}\label{q:dda}
+\question{(a) Draw (0,0) to (6,6) with DDA. (b) Generate the points of the line $x/2+y/10=1$ with DDA. Give the slope-intercept and the parametric equation of a line through $(a,b)$ and $(c,d)$.}
+\step{(a) steps $=6$, both increments are 1: (0,0), (1,1), (2,2), \dots, (6,6).}
+\step{(b) Equations: $y=b+\frac{d-b}{c-a}(x-a)$; \ $x=a+t(c-a)$, $y=b+t(d-b)$, $0\le t\le1$.}
+\step{The line cuts the axes at (2,0) and (0,10). $\Delta x=-2$, $\Delta y=10$, steps $=10$. Increments: $-0.2$ and 1.}
+\begin{center}\begin{minipage}{.6\linewidth}\centering{\small\begin{tabular}{r*{6}{r}}\toprule$y$&0&1&2&3&4&5\\$x$&2.0&1.8&1.6&1.4&1.2&1.0\\pixel $x$&2&2&2&1&1&1\\\midrule$y$&6&7&8&9&10&\\$x$&0.8&0.6&0.4&0.2&0.0&\\pixel $x$&1&1&0&0&0&\\\bottomrule\end{tabular}}\end{minipage}\begin{minipage}{.3\linewidth}\centering\F{dda}\end{minipage}\end{center}
+\answer{(a) The seven diagonal pixels. (b) (2,0), (2,1), (2,2), (1,3) to (1,7), (0,8), (0,9), (0,10).}
+\end{pyq}
+
+\begin{pyq}{DDA against Bresenham}{NIT Hamirpur, CS-213 supplementary 2014, Q9(a); MA-213 end-sem, November 2023, C-2 (``minimum 5 differences'')}{3 to 5 marks}\label{q:cmpdda}
+\question{Differentiate DDA and Bresenham's line algorithm.}
+\cmp{Point}{DDA}{Bresenham}{Numbers & real numbers & whole numbers only\\Operations & addition and rounding at each step & addition and a sign test; doubling is a shift\\Speed & slower & faster\\Accuracy & small errors add up on long lines & no rounding error\\Choice of the pixel & by rounding & by the decision parameter $p$\\Other shapes & lines & the same idea works for circles\\Difficulty & simple to understand and write & a little harder to derive\\}
+\answer{Write the table and one small example, such as the line in \ref{q:b22}.}
+\end{pyq}
+
+\begin{pyq}{A steep line}{NIT Rourkela, CS3304 mid-sem 2020, Q2, and again in mid-sem 2024, Q2}{7 marks}
+\question{Derive the decision parameter for a slope $1<m<\infty$ and generate the points from (0,1) to (4,8).}
+\step{Now $y$ moves by 1 at each step, and we choose $x_k$ or $x_k+1$. The true value is $x=\frac{(y_k+1)-c}m$.}
+\step{$d_1=x-x_k$, $d_2=x_k+1-x$. Multiply $d_1-d_2$ by $\Delta y$: $p_k=2\Delta x\,y_k-2\Delta y\,x_k+\text{constant}$, $p_0=2\Delta x-\Delta y$.}
+\step{$p<0$: $p\mathrel{+}=2\Delta x$. $p\ge0$: $x{+}1$ and $p\mathrel{+}=2\Delta x-2\Delta y$.}
+\step{$\Delta x=4$, $\Delta y=7$: $p_0=1$; add 8 or $-6$. $p$: $1,-5,3,-3,5,-1,7$.}
+\answer{(0,1), (1,2), (1,3), (2,4), (2,5), (3,6), (3,7), (4,8).}
+\end{pyq}
+
+\begin{pyq}{Circle with radius 10 and centre (50, 50)}{NIT Hamirpur, CSO-324 end-sem, May 2018, Q1(b); similar: radius 9, CSD-213 supplementary 2014, Q1(b); radius 10 and centre $(4,-4)$, SVNIT 2020}{5 marks}
+\question{Rasterise the circle with the midpoint algorithm.}
+\step{Work around (0,0). $p_0=1-10=-9$. Start $(0,10)$.}
+\begin{center}{\small\begin{tabular}{rrcl}\toprule$k$&$p_k$&next $(x,y)$&next $p$\\\midrule0&$-9$&(1, 10)&$-9+3=-6$\\1&$-6$&(2, 10)&$-6+5=-1$\\2&$-1$&(3, 10)&$-1+7=6$\\3&6&(4, 9)&$6+9-18=-3$\\4&$-3$&(5, 9)&$-3+11=8$\\5&8&(6, 8)&$8+13-16=5$\\6&5&(7, 7)&stop, $x=y$\\\bottomrule\end{tabular}}\end{center}
+\step{Add the centre: (50,60), (51,60), (52,60), (53,60), (54,59), (55,59), (56,58), (57,57).}
+\step{The other seven parts: use $(50\pm x,50\pm y)$ and $(50\pm y,50\pm x)$. Example: $(4,9)$ gives (54,59), (46,59), (54,41), (46,41), (59,54), (41,54), (59,46), (41,46).}
+\answer{Eight points in one octant, then mirrored. For radius 9: (0,9), (1,9), (2,9), (3,8), (4,8), (5,7), (6,7); the quarter circle is completed by exchanging $x$ and $y$.}
+\end{pyq}
+
+\begin{pyq}{Ellipse with $r_x=4$, $r_y=3$}{SVNIT Surat, CO306 mid-sem, March 2020, Q3(c). Hamirpur asks for the algorithm: MA-213 (2023) C-3, CSD-314 (2022) Q2}{4 marks}
+\question{Find the pixels in the first quadrant.}
+\step{$r_x^2=16$, $r_y^2=9$. Region 1 starts at $(0,3)$ with $p=9-48+4=-35$.}
+\step{$p=-35$: go to $(1,3)$, $p=-35+18+9=-8$. \ $p=-8$: go to $(2,3)$, $p=-8+36+9=37$.}
+\step{$p=37$: go to $(3,2)$, $p=37+54-64+9=36$. Test: $2r_y^2x=54<64=2r_x^2y$, still region 1.}
+\step{$p=36$: go to $(4,1)$. Now $72\ge32$: change to region 2.}
+\step{Region 2: $p=9\cdot4.5^2+16\cdot0-144=38.25>0$: only $y$ moves, $(4,0)$. Stop at $y=0$.}
+\begin{center}\F{e43}\end{center}
+\answer{(0,3), (1,3), (2,3), (3,2), (4,1), (4,0). Mirror them into the other three quarters.}
+\end{pyq}
+
+\begin{pyq}{Ordered edge list for a polygon}{SVNIT Surat, CO306 mid-sem, March 2016, Q2(1). Hamirpur asks for the explanation: CSD-213 (2019) Q2(b)}{6 marks}
+\question{Explain the ordered edge list algorithm for the polygon $P_1(1,1)$, $P_2(8,1)$, $P_3(8,6)$, $P_4(5,3)$, $P_5(1,7)$.}
+\step{Edge table (the horizontal edge $P_1P_2$ is left out):}
+\begin{center}{\small\begin{tabular}{lrrrr}\toprule Edge&$y_{min}$&$y_{max}$&$x$ at $y_{min}$&$1/m$\\\midrule$P_5P_1$&1&7&1&0\\$P_2P_3$&1&6&8&0\\$P_4P_5$&3&7&5&$-1$\\$P_3P_4$&3&6&5&1\\\bottomrule\end{tabular}}\end{center}
+\step{Row by row, with $y_{min}\le y<y_{max}$. The corner $P_4$ is a local bottom, so it counts twice.}
+\begin{center}\begin{minipage}{.5\linewidth}\centering{\small\begin{tabular}{rll}\toprule$y$&cuts, sorted&fill\\\midrule1, 2&1, 8&1 to 8\\3&1, 5, 5, 8&1 to 5, 5 to 8\\4&1, 4, 6, 8&1 to 4, 6 to 8\\5&1, 3, 7, 8&1 to 3, 7 to 8\\6&1, 2&1 to 2\\\bottomrule\end{tabular}}\end{minipage}\begin{minipage}{.46\linewidth}\centering\F{poly}\end{minipage}\end{center}
+\answer{The rows are filled as in the table. With the rule $y<y_{max}$ the highest corner (row 7) is not drawn; this avoids double pixels between neighbouring polygons.}
+\end{pyq}
+
+\begin{pyq}{Boundary fill against flood fill}{NIT Hamirpur, CSD-213 end-sem, December 2014, Q2(a); CS-314 end-sem, November 2023, Q3(b)}{5 marks}\label{q:fill}
+\question{Compare the two algorithms with a diagram.}
+\begin{center}\begin{tikzpicture}[scale=.5,every node/.style={font=\footnotesize}]
+\fill[cbblue](0,0) rectangle(5,4);\fill[white](1,1) rectangle(4,3);\draw[gray!60](0,0) grid(5,4);\node at(2.5,2){+};\node at(2.5,-.6){boundary fill: one outline colour};
+\begin{scope}[xshift=11cm]\fill[cbblue](0,0) rectangle(3,1);\fill[trapred](3,0) rectangle(5,2);\fill[ansgreen](0,1) rectangle(1,4);\fill[ideaorange](1,3) rectangle(5,4);\fill[rempurple](4,2) rectangle(5,3);\fill[yellow!45](1,1) rectangle(4,3);\fill[trapred](4,1) rectangle(5,2);\draw[gray!60](0,0) grid(5,4);\node at(2.5,2){+};\node at(2.5,-.6){flood fill: many outline colours};\end{scope}\end{tikzpicture}\end{center}
+\step{Both start at a seed point (+) and go to the neighbours.}
+\step{Boundary fill asks: ``Is this pixel the \emph{boundary} colour?'' Flood fill asks: ``Is this pixel the \emph{old inside} colour?''}
+\step{Give the two short algorithms and the comparison table from above. Add: both can be 4- or 8-connected; both need a stack.}
+\answer{Boundary fill needs an outline of one colour. Flood fill needs an inside of one colour.}
+\end{pyq}

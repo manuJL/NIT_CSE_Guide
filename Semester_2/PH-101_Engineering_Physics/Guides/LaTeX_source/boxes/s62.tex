@@ -1,0 +1,33 @@
+\begin{sq}{62}{Effective mass}
+\qtext{What is effective mass? Give its expression. Why is the carrier mass in a semiconductor different from the free electron mass? How can it be calculated from the band curvature? Numerical: $E=Ak^2$ with $A=10^{-39}$ J\,m$^2$: find $m^*$ and the energy of the electron.}
+\asked{You must explain what effective mass means, derive its formula from the energy band, and calculate it for one given band.}
+\method{Get the velocity from the slope of the band. Differentiate it to get the acceleration. Then compare with $a=F/m^*$.}
+\plain{Pushing a shopping trolley on a carpet feels different from pushing it on a smooth floor, although its mass is the same. An electron in a crystal feels your field \emph{and} the pull of all the ions. Instead of calculating the ions every time, we keep $F=ma$ and change the mass to a value $m^*$ that includes their effect.}
+\step{\textbf{Definition.} The effective mass $m^*$ is the mass that the electron \emph{appears} to have when it answers to an external force inside a crystal. It differs from the free mass because the periodic potential of the lattice also acts on the electron. \mk{1}}
+\step{\textbf{Velocity.} The electron moves with the speed of its wave packet, which is the slope of the $E$--$k$ curve divided by $\hbar$:
+\[v=\frac1\hbar\,\frac{dE}{dk}.\]}
+\step{\textbf{Force.} Momentum is $\hbar k$, and force is the rate of change of momentum:
+\[F=\hbar\,\frac{dk}{dt},\qquad\text{so}\qquad\frac{dk}{dt}=\frac F\hbar.\]}
+\step{\textbf{Acceleration} is the rate of change of $v$. Use the chain rule, because $E$ depends on $k$ and $k$ depends on $t$:
+\calc{a&=\frac{dv}{dt}\\&=\frac1\hbar\,\frac{d}{dk}\left(\frac{dE}{dk}\right)\times\frac{dk}{dt}\\&=\frac1\hbar\,\frac{d^2E}{dk^2}\times\frac F\hbar\\&=\frac{1}{\hbar^2}\,\frac{d^2E}{dk^2}\,F.}
+Compare with $a=F/m^*$:
+\keyf{m^*=\frac{\hbar^2}{d^2E/dk^2}} \mk{2}}
+\step{\textbf{From the curvature of the band} (figure):
+\pts{\item A sharply curved band (large $d^2E/dk^2$) means a light electron.
+\item A flat band means a heavy electron.
+\item At the bottom of a band $m^*$ is positive.
+\item Near the top $m^*$ is negative, and the missing electron there behaves like a positive hole.
+\item At the point in between, where the curvature is zero, $m^*$ becomes infinite.} \mk{2}}
+\step{\textbf{Numerical.} Differentiate $E=Ak^2$ twice:
+\calc{\frac{dE}{dk}&=2Ak\\\frac{d^2E}{dk^2}&=2A.}
+Put this into the formula:
+\calc{m^*&=\frac{\hbar^2}{2A}\\&=\frac{(1.055\times10^{-34})^2}{2\times10^{-39}}\\&=\frac{1.113\times10^{-68}}{2\times10^{-39}}\\&=5.56\times10^{-30}\ \text{kg}.}
+Compare with a free electron: $\dfrac{5.56\times10^{-30}}{9.1\times10^{-31}}=6.1$. So it is about 6.1 times heavier. \mk{2}}
+\step{\textbf{Energy.} It is $E=Ak^2=10^{-39}k^2$ joule. The paper gives no value of $k$, so leave it in this form. As an example, $k=10^{10}$ m$^{-1}$ would give
+\calc{E&=10^{-39}\times(10^{10})^2\\&=10^{-19}\ \text{J}=0.63\ \text{eV}.} \mk{1}}
+\ans{$m^*=\hbar^2/(d^2E/dk^2)$; for $E=Ak^2$, $m^*=\hbar^2/2A=5.56\times10^{-30}$ kg $\approx6.1\,m_e$, and $E=10^{-39}k^2$ J.}
+\begin{traps}
+Using $h$ instead of $\hbar$ & $\hbar=h/2\pi=1.055\times10^{-34}$ J\,s\\
+Using $dE/dk$ (slope) & slope gives velocity; the mass needs the second derivative
+\end{traps}
+\end{sq}

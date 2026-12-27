@@ -1,0 +1,94 @@
+\section{Unit 5: Aneka and parallel programs}
+\textbf{Aneka} is a PaaS for .NET: it joins desktop computers, servers and cloud VMs to one cloud and runs parallel applications on them. Every machine runs a \textbf{container}: the program that offers the services. The \emph{software development kit} is for programmers, the \emph{management studio} for administrators.
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]\node[mod,minimum width=13cm] at (0,4){\textbf{Applications}, development kit, management tools};\draw[fill=cbteal!10,draw=cbblue] (-6.6,-.1) rectangle (6.6,3.5);\node[font=\small\bfseries] at (0,3.25){Aneka container};\node[mod,minimum width=11cm] at (-.8,2.6){\textbf{Execution services}: scheduling, execution (task, thread, MapReduce)};\node[mod,minimum width=11cm] at (-.8,1.6){\textbf{Foundation services}: storage, reservation, licences, accounting and billing};\node[mod,minimum width=11cm] at (-.8,.6){\textbf{Fabric services}: hardware profile, monitoring, heartbeat, new resources};\node[mod,rotate=90,minimum width=2.6cm] at (5.7,1.6){security,\\persistence};\node[mod,minimum width=13cm] at (0,-.7){\textbf{Infrastructure}: PCs, clusters, private and public clouds};\end{tikzpicture}}{Services of Aneka.}
+\textbf{Deployment:} \emph{private cloud} (own machines), \emph{public cloud} (all containers on rented VMs), \emph{hybrid} (own machines first; the provisioning service rents more when the deadline is in danger).
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+& \textbf{Task} & \textbf{Thread} & \textbf{MapReduce}\\\midrule
+Unit of work & an independent task (\cc{ITask}, method \cc{Execute}) & a distributed thread (\cc{AnekaThread}: \cc{Start}, \cc{Join}) & map task, reduce task\\
+Order & any & like local threads, but no shared memory & all maps, then reduces\\
+Good for & bag of tasks: 1000 images, parameter studies & move an existing threaded program to many machines & very large data\\
+You write & the class of the task & the function of the thread & only \cc{map} and \cc{reduce}\\\bottomrule
+\end{tabularx}}
+
+\subsection{MapReduce}
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]\foreach \y/\t in {2/part 1,1/part 2,0/part 3}{\node[mod] (p\y) at (0,\y){\t};\node[mod,fill=cbteal!25] (m\y) at (2.8,\y){map};\draw[->] (p\y)--(m\y);}\node[mod,minimum height=2.6cm] (s) at (6.4,1){shuffle:\\sort and group\\by key};\foreach \y in {1.6,.4}{\node[mod,fill=ansgreen!25] (r) at (9.8,\y){reduce};\draw[->] (s.east|-r)--(r);\draw[->] (r)--(11.8,\y) node[right]{result};}\foreach \y in {2,1,0}{\draw[->] (m\y)--(s.west|-m\y);}\end{tikzpicture}}{You write map and reduce. The system does the rest: it cuts the data, sorts, and repeats work after a failure.}
+\keyf{\text{map}(k_1,v_1)\to\text{list}(k_2,v_2)\qquad\text{reduce}(k_2,\text{list}(v_2))\to\text{list}(v_3)}
+\begin{wex}{Word count}
+\step{Input lines: ``cloud data'', ``data data''. Map: (cloud,1), (data,1); (data,1), (data,1).}
+\step{Shuffle: cloud: [1]; data: [1,1,1]. Reduce: cloud 1, data 3.}
+\end{wex}
+\textbf{Levels of parallelism:} \emph{bit} (64-bit addition in one step instead of eight 8-bit steps), \emph{instruction} (pipeline, several instructions at once), \emph{data} (same operation on many elements), \emph{task} (different jobs at once). \textbf{Limit (Amdahl):}
+\keyf{S(n)=\frac1{(1-p)+p/n}}
+$p$ is the part that can run in parallel, $n$ the number of machines. $p=0.9$, $n=10$: $S=1/(0.1+0.09)=5.26$, and never more than 10.
+
+\textbf{Applications in the syllabus.} \emph{Mandelbrot:} each pixel $c$ is computed alone by $z\leftarrow z^2+c$; give each task some rows; rows need different time, so make more parts than machines. \emph{Image processing:} one tile or one picture per task. \emph{Data mining:} k-means: map assigns points to the nearest centre, reduce computes the new centres; repeat.
+
+\section{Unit 6: Applications}
+\textbf{Best practices:} (1) \emph{design for failure}: every part can break; copies in two zones; (2) \emph{loose coupling}: parts talk through queues; (3) \emph{elasticity}: machines set themselves up from an image; (4) \emph{think parallel}; (5) data that changes near the computers, fixed data near the users; (6) security in each layer.
+\cfig{\begin{tikzpicture}[scale=.84,transform shape]\node[mod] (u) at (-1,1.6){user: pattern};\node[mod,fill=cbteal!25] (q) at (3,1.6){queues (SQS):\\launch, monitor,\\shutdown, billing};\node[mod] (c) at (7,1.6){controller\\(on EC2)};\node[mod,fill=cbteal!25] (h) at (11,1.6){Hadoop cluster\\(EC2)};\node[mod] (d) at (5,-.4){SimpleDB:\\state of each job};\node[mod] (s) at (11,-.4){S3: documents,\\results};\draw[->,thick] (u)--(q);\draw[<->,thick] (q)--(c);\draw[->,thick] (c)--(h);\draw[<->,thick] (c)--(d);\draw[<->,thick] (h)--(s);\end{tikzpicture}}{GrepTheWeb: search millions of web documents with a regular expression.}
+\textbf{ECG analysis with Aneka:} sensor on the patient $\to$ phone $\to$ cloud (tasks analyse the signal; more VMs if more patients) $\to$ doctor and patient see the result. \textbf{Online games:} the number of players changes during the day; the game world is cut into zones; copies of busy zones; predict the load and rent in time; the delay must stay small. \textbf{Content delivery network (CDN):} copies of pictures and videos at many places; the user is sent to the nearest. \emph{MetaCDN} uses cheap storage of several providers instead of one expensive CDN. \textbf{Twitter, Facebook:} most requests are reads: keep results in memory (cache), split the users over many databases (\emph{sharding}), do slow work later through queues. \textbf{Event streaming:} endless events are stored in order and processed at once (Apache Kafka).
+\traps{Virtualization = cloud & It is one tool. A cloud also needs self service, elasticity, billing.\\
+Live migration has no pause & It has a short one (downtime).\\
+The provider protects everything & Your data and settings are your job.\\
+Reduce sees single pairs & It sees a key with the list of \emph{all} its values.\\
+More machines, always faster & Amdahl: the serial part remains.\\}
+
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\subsection{Solved questions for Units 5 to 6}
+\begin{pyq}{Aneka}{NIT Hamirpur, CS-461 end-sem, April 2023, Q3; CS-703 end-sem, May 2022, Q1}{9 marks; 5 marks}
+\question{Describe the Aneka cloud application platform with all its services.}
+\step{What it is (two sentences), then the figure. The container is the heart.}
+\step{\emph{Fabric:} knows the hardware (processor, memory, disk), watches performance, heartbeat says ``I am alive'', provisioning rents VMs.}
+\step{\emph{Foundation:} storage of files (default FTP), resource reservation, licences, reporting, accounting, billing.}
+\step{\emph{Execution:} a scheduler on the master, executors on the workers, for each programming model.}
+\step{\emph{Everywhere:} security (who are you, what may you do) and persistence (state is saved, so the cloud can restart after a crash).}
+\step{Finish with deployment: private, public, hybrid.}
+\end{pyq}
+\begin{pyq}{Three programming models}{NIT Hamirpur, CS-461 end-sem, April 2023, Q4; task and thread: CS-703 end-sem, May 2022, Q2}{9 marks; 5 marks}
+\question{Describe the task, thread and MapReduce models.}
+\step{Table in Unit 5. For each: idea, class names, example, a small sketch.}
+\begin{algo}{The same job, 100 pictures, in the three models (pseudocode)}
+Task:       for each picture: create ImageTask(picture); submit it; collect results on "finished"
+Thread:     for i in 1..10: t[i] = AnekaThread(work on pictures of group i); t[i].Start()
+            for i in 1..10: t[i].Join()
+MapReduce:  map(name, picture) -> (main colour, name);   reduce(colour, names) -> number of names
+\end{algo}
+\end{pyq}
+\begin{pyq}{Best practices and GrepTheWeb}{NIT Hamirpur, CS-461 end-sem, April 2023, Q5; CS-703 end-sem, May 2022, Q3}{9 marks; 5 marks}
+\question{Give the best practices to build a cloud application and explain them with GrepTheWeb.}
+\step{Name the practices, draw the figure, then connect them:}
+\begin{center}\small\begin{tabularx}{.96\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule\textbf{Practice}&\textbf{In GrepTheWeb}\\\midrule Design for failure&state is in SimpleDB, messages stay in the queue: a new controller can continue\\Loose coupling&the four phases launch, monitor, shutdown, clean-up are joined only by queues\\Elasticity&the cluster is started for one job and switched off afterwards\\Think parallel&Hadoop: map runs the pattern on each part of the documents\\Data near computers&documents and results are in S3, near EC2\\\bottomrule\end{tabularx}\end{center}
+\end{pyq}
+\begin{pyq}{Common friends; inverted index}{NIT Hamirpur, CS-461 end-sem, April 2023, Q6; CS-703 end-sem, May 2022, Q10}{5 marks; 5 marks}
+\question{(a) Common friends for A: BCD, B: ACDE, C: ABDE, D: ABCE, E: BCD. (b) Inverted index of six tweets by their hashtags. Write MapReduce functions and the results.}
+\step{(a) \emph{Trick:} the key is the \emph{pair} of persons in alphabetical order. Map for A gives (AB, BCD), (AC, BCD), (AD, BCD).}
+\step{Shuffle: AB gets two lists: BCD from A and ACDE from B. Reduce: intersection $=\{C,D\}$.}
+\step{(b) Map gives (hashtag, number of the tweet). Reduce collects the numbers.}
+\pyfile[mapred.py]{prog/mapred.py}
+\outfile{prog/mapred.out}
+\step{A and E are not friends of each other, so this map makes no pair (A, E). By hand: their common friends are B, C, D.}
+\end{pyq}
+\begin{pyq}{Percentage of users}{NIT Hamirpur, CSE-703 end-sem, May 2018, Q5}{10 marks}
+\question{Explain MapReduce. Find what percentage of users talk about games on social websites.}
+\step{Theory: figure and types of map and reduce.}
+\step{Job 1. Map(post): give (user, 1) if the post contains a word from the list of games, else (user, 0). Reduce(user, list): give (user, maximum of the list). Now each user is counted only once.}
+\step{Job 2. Map(user, $x$): give (``all'', ($x$, 1)). Reduce: sum both: $g$ users with games, $n$ users: $100\,g/n$.}
+\step{Own example: users P [0,1,1], Q [0], R [1], S [0,0] $\to$ 1, 0, 1, 0 $\to$ $2/4=50\%$.}
+\step{Improvement: a \emph{combiner} adds on each machine first, so less data travels.}
+\end{pyq}
+\begin{pyq}{Games, CDN, event streaming}{NIT Hamirpur, CS-703 end-sem, May 2022, Q8, Q9}{5 marks; 5 marks}
+\question{How does a cloud help online games and content delivery? What is event streaming, and which platform would you use?}
+\step{Games and CDN: Unit 6, each with problem, solution, advantage.}
+\step{Event streaming: work on endless events (payments, clicks, sensors) when they happen. We choose Apache Kafka.}
+\cfig{\begin{tikzpicture}[scale=.84,transform shape]\node[mod] (p) at (0,.5){producers};\draw[fill=cbteal!10,draw=cbblue] (2.4,-.7) rectangle (8.8,1.7);\node[font=\small] at (5.6,1.4){topic ``payments'' on brokers};\foreach \y/\t in {.8/partition 0,0/partition 1}{\node[left,font=\scriptsize] at (4.3,\y){\t};\foreach \i in {0,...,5}{\draw (4.5+.65*\i,\y-.25) rectangle +(.65,.5);\node[font=\scriptsize] at (4.82+.65*\i,\y){\i};}}\node[mod] (c) at (11.4,.5){consumer\\group};\draw[->,thick] (p)--(2.4,.5);\draw[->,thick] (8.8,.5)--(c);\end{tikzpicture}}{Kafka: events are only added at the end. Each consumer remembers its position (offset).}
+\step{Order is kept inside a partition; copies on several brokers protect against failure; partitions give parallel work; old events can be read again.}
+\end{pyq}
+\begin{pyq}{Suspicious activity}{NIT Hamirpur, CSE-703 end-sem, May 2018, Q7}{10 marks}
+\question{Describe data analysis on the cloud and one method to find suspicious activity on Facebook.}
+\step{Steps: collect events $\to$ store (S3, HDFS) $\to$ clean $\to$ analyse in parallel (MapReduce, Spark) $\to$ show. Kinds: descriptive, diagnostic, predictive.}
+\step{Method: find unusual numbers. For each user compute mean $m$ and standard deviation $s$ of the messages per hour. Suspicious if $z=(x-m)/s>3$.}
+\step{Own example: $m=6$, $s=2$, now $x=40$: $z=17$: block for the moment and ask for a second login step.}
+\step{As MapReduce: map gives (user, count of an hour); reduce computes $m$, $s$, $z$. Mention privacy: only with legal permission, use as little data as possible.}
+\end{pyq}

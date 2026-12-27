@@ -1,0 +1,233 @@
+\section{Unit 3: Classes and inheritance}
+\subsection{Class, object, access}
+\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Specifier} & \textbf{Same class} & \textbf{Derived class} & \textbf{Outside}\\\midrule
+\cc{private} (default in a class) & yes & no & no\\
+\cc{protected} & yes & yes & no\\
+\cc{public} & yes & yes & yes\\\bottomrule
+\end{tabular}
+
+In a \cc{struct} the default is \cc{public}. This is the only real difference between \cc{struct} and \cc{class} in C++.
+
+\textbf{Memory.} Each object has its own data members. The code of the member functions exists only once for all objects. When you call \cc{a.show()}, the function secretly receives the address of \cc{a}. This hidden pointer is called \cc{this}.
+
+\cfig{\begin{tikzpicture}[c/.style={cell,minimum width=22mm}]
+\foreach \i/\x/\v in {1/0/{roll = 1},2/2.8/{roll = 2},3/5.6/{roll = 3}}{\node[c](o\i) at (\x,0){\v};\node[idx,above=1pt of o\i]{object s[\the\numexpr\i-1]};}
+\node[bx](f) at (1.4,-1.7){code of show(), howMany()\\one copy for all};\node[c,fill=ideaorange!15](st) at (5.6,-1.7){count = 3};\node[idx,below=9pt of st]{static member: one copy for the class};
+\foreach \i in {1,2,3}{\draw[->,thick,gray](o\i.south)--(f.north);}\end{tikzpicture}}{Where the parts of a class live.}
+
+\textbf{Making some member functions private.} Helper steps that only other member functions need, for example \cc{checkPin()} inside \cc{withdraw()}, are made private. Then no outsider can call them in the wrong order.
+
+\subsection{Constructors and destructors}
+\idea{A \textbf{constructor} runs automatically when an object is created. A \textbf{destructor} runs automatically when the object dies.}
+\life{Checking in to a hotel room: the bed is made before you enter (constructor). After you leave, the room is cleaned (destructor).}
+
+\cmp{Point}{Constructor}{Destructor}{
+Name & same as the class & same as the class with \cc{\textasciitilde} in front\\
+Return type & none, not even \cc{void} & none\\
+Parameters & allowed & never\\
+Overloading & yes, many constructors & no, exactly one, because it has no parameters\\
+Order & base class first, then members, then derived & exactly the reverse\\
+\cc{virtual} & not possible & possible, and needed in a base class with virtual functions\\}
+
+\textbf{Kinds of constructors:} \emph{default} (no arguments), \emph{parameterised}, \emph{copy} (\cc{Text(const Text\& o)}), \emph{dynamic} (gets memory with \cc{new}). If you write no constructor, the compiler gives a default one. If you write any constructor, it does not.
+
+\codefile[ctor.cpp: which constructor runs when]{prog/ctor.cpp}
+\outfile{prog/ctor.out}
+
+\textbf{The copy constructor is called} (1) when an object is initialised from another one, (2) when an object is passed by value, (3) when an object is returned by value (the compiler often removes this copy). \textbf{Shallow copy} copies only the pointer, so two objects share one memory block and both delete it: a crash. \textbf{Deep copy}, as above, makes a new block.
+
+\subsection{Static members, storage classes, scope}
+A \textbf{static data member} exists once for the whole class. A \textbf{static member function} has no \cc{this} pointer, so it can use only static members. It is called with the class name.
+\codefile[stat.cpp: also an array of objects]{prog/stat.cpp}
+\outfile{prog/stat.out}
+
+\begin{tabular}{@{}lllll@{}}\toprule
+\textbf{Storage class} & \textbf{Where visible} & \textbf{Lives} & \textbf{Starts as} & \textbf{Use}\\\midrule
+automatic (local) & its block & until the block ends & garbage & normal variables\\
+\cc{static} (local) & its block & whole program & 0 & remembers between calls\\
+\cc{extern} (global) & all files & whole program & 0 & shared between files\\
+\cc{register} & its block & until the block ends & garbage & old hint; removed in C++17\\\bottomrule
+\end{tabular}
+
+The \textbf{scope operator} \cc{::} says to which scope a name belongs: \cc{Student::count}, or \cc{::x} for the global \cc{x} when a local \cc{x} hides it.
+
+\subsection{Dynamic memory}
+\cc{int* p = new int;} gives one integer on the heap; \cc{delete p;} gives it back. For arrays: \cc{new int[n]} and \cc{delete[] p}. A \textbf{memory leak} happens when you lose the address before \cc{delete}. Rule: every \cc{new} needs exactly one \cc{delete}. Compared with \cc{malloc}, \cc{new} also calls the constructor, knows the type, and throws \cc{bad\_alloc} if there is no memory.
+
+\subsection{Friend functions}
+A \textbf{friend} is not a member, but it may use the private members of the class. It is declared inside the class with \cc{friend}. It is called without an object (\cc{peek(b)}), it has no \cc{this} pointer, and friendship is neither inherited nor mutual. Use it for \cc{operator<<}, or when a function needs the private data of two classes.
+
+\subsection{Operator overloading}
+\idea{Give \cc{+}, \cc{==}, \cc{<<} a meaning for your own class. \cc{a + b} is then only a short form of \cc{a.operator+(b)}.}
+
+\textbf{Rules.}
+\begin{enumerate}
+\item Only existing operators can be overloaded; you cannot invent \cc{**}.
+\item At least one operand must be of a user-defined type. You cannot change \cc{2 + 3}.
+\item The number of operands, the precedence and the associativity do not change.
+\item These cannot be overloaded: \cc{.} \cc{.*} \cc{::} \cc{?:} \cc{sizeof}.
+\item \cc{=} \cc{()} \cc{[]} \cc{->} must be member functions.
+\item A member function for a binary operator has one parameter; a friend has two. For a unary operator: none and one.
+\end{enumerate}
+\codefile[complexop.cpp: binary, unary, both forms of ++, stream input and output]{prog/complexop.cpp}
+\outfile{prog/complexop.out}
+\cc{<<} must be a friend, because its left operand is \cc{cout} and not an object of our class. It returns the stream, so that \cc{cout << a << b} works.
+
+\subsection{Type conversion}
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{From -- to} & \textbf{Tool} & \textbf{Where}\\\midrule
+basic type to class & constructor with one argument & in the class\\
+class to basic type & \cc{operator double()}: no return type, no parameters & in the source class\\
+class to class & constructor in the target, or \cc{operator Target()} in the source & only one of the two\\\bottomrule
+\end{tabular}
+
+\subsection{Inheritance}
+\idea{A \textbf{derived} class receives the members of a \textbf{base} class and adds its own. It says ``is a''.}
+
+\cfig{\begin{tikzpicture}[n/.style={bx,minimum width=8mm,inner sep=3pt},y=.95cm]
+\node[n](a) at (0,1){A};\node[n](b) at (0,0){B};\draw[->,thick](b)--(a);\node at (0,-1.7){single};
+\node[n](a) at (2,1){A};\node[n](b) at (3.2,1){B};\node[n](c) at (2.6,0){C};\draw[->,thick](c)--(a);\draw[->,thick](c)--(b);\node at (2.6,-1.7){multiple};
+\node[n](a) at (5.2,1){A};\node[n](b) at (5.2,0){B};\node[n](c) at (5.2,-1){C};\draw[->,thick](c)--(b);\draw[->,thick](b)--(a);\node at (5.2,-1.7){multilevel};
+\node[n](a) at (8,1){A};\node[n](b) at (7.3,0){B};\node[n](c) at (8.7,0){C};\draw[->,thick](c)--(a);\draw[->,thick](b)--(a);\node at (8,-1.7){hierarchical};
+\node[n](a) at (11.4,1){A};\node[n](b) at (10.7,0){B};\node[n](c) at (12.1,0){C};\node[n](d) at (11.4,-1){D};\draw[->,thick](c)--(a);\draw[->,thick](b)--(a);\draw[->,thick](d)--(b);\draw[->,thick](d)--(c);\node at (11.4,-1.7){hybrid (multipath)};\end{tikzpicture}}{The arrow points from the derived class to its base.}
+
+\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Member of the base} & \textbf{public inheritance} & \textbf{protected} & \textbf{private}\\\midrule
+public & public & protected & private\\
+protected & protected & protected & private\\
+private & not accessible & not accessible & not accessible\\\bottomrule
+\end{tabular}
+
+\textbf{Hybrid} means a mixture of two or more kinds. \textbf{Multipath} is the special hybrid in which one base is reached by two paths (the diamond). Then the object contains \emph{two} copies of A, and \cc{d.x} is ambiguous.
+
+\subsection{Virtual functions and polymorphism}
+\cfig{\begin{tikzpicture}[level distance=11mm,level 1/.style={sibling distance=66mm},level 2/.style={sibling distance=32mm},every node/.style={bx,inner sep=4pt},edge from parent/.style={ge}]
+\node{Polymorphism} child{node{Compile time\\(early binding)} child{node{Function\\overloading}} child{node{Operator\\overloading}}} child{node{Run time\\(late binding)} child{node{Virtual functions}}};\end{tikzpicture}}{The picture to draw when ``polymorphism'' is asked.}
+
+\codefile[bind.cpp: with and without \texttt{virtual}]{prog/bind.cpp}
+\outfile{prog/bind.out}
+\textbf{How it works inside:} each class with virtual functions has a table of function addresses (the \emph{vtable}). Each object carries a hidden pointer to the table of its real class.
+
+\traps{Private base members in the derived class & They exist in the object but cannot be used directly. Use \cc{protected} or a public function.\\
+Forgetting \cc{virtual} in the base class & Then \cc{p->f()} calls the base version.\\
+No virtual destructor in the base & \cc{delete p} runs only the base destructor.\\
+Same name in the derived class with other parameters & This hides the base function; it does not override it. Write \cc{override} so that the compiler checks it.\\
+\cc{A a[2];} when A has only \cc{A(int)} & Error: an array needs a default constructor.\\}
+
+\solved{3}
+\begin{pyq}{Add two distances; rules of overloading}{NIT Hamirpur, CS-211 end-sem, Dec 2022, Q5; the first part again in Nov 2023, Q1(a)}{3 + 5 marks}\label{q:dist}
+\question{(a) Why is it necessary to overload an operator? List at least four rules. (b) Write a program to add two distances in feet and inches with operator overloading.}
+\textbf{(a)} The built-in operators work only on built-in types. For our own class the compiler does not know what \cc{a + b} means. Overloading gives it a meaning, so programs with new types stay as short and natural as with numbers. For the rules, write the list of this unit.
+
+\textbf{(b)}
+\codefile[distance.cpp]{prog/distance.cpp}
+\outfile{prog/distance.out}
+\answer{$5'8''+6'7.5''=11'15.5''=12'3.5''$. Do not forget to carry 12 inches into feet.}
+\end{pyq}
+
+\begin{pyq}{Convert between two classes}{NIT Hamirpur, CSD-212 supplementary, Dec 2014, Q3; type conversion also in Dec 2014, Q9(i), and Dec 2019, Q1}{5 marks}
+\question{Design two classes for a length, one in metres and centimetres and one in feet and inches. Write conversion routines in both directions.}
+\step{1 inch is 2.54 cm. Change everything to one small unit first.}
+\codefile[conv.cpp: shows all three kinds of conversion]{prog/conv.cpp}
+\outfile{prog/conv.out}
+\end{pyq}
+
+\begin{pyq}{Overloading and overriding}{NIT Hamirpur: CS-211 (Mathematics and Computing), Nov 2022, Q2; both CS-211 papers of Nov 2023 (Q1(c) and Q4)}{3 to 5 marks}\label{q:over}
+\question{Differentiate between function overloading and function overriding with examples.}
+\cmp{Point}{Overloading}{Overriding}{
+Where & same class or same scope & base class and derived class\\
+Parameters & must be different & must be the same\\
+Inheritance & not needed & needed\\
+Chosen & by the compiler (early binding) & at run time, if the function is virtual (late binding)\\
+Purpose & same task for different data & a special version of the task for the derived class\\}
+Example of overloading: \cc{maxOf3(int,int,int)} and \cc{maxOf3(double,double,double)} in Unit 2. Example of overriding: \cc{area()} in \cc{Shape} and \cc{Circle}, question \ref{q:poly}.
+\answer{The table and two small code pieces.}
+\end{pyq}
+
+\begin{pyq}{How is polymorphism achieved in C++?}{NIT Hamirpur: CSD-212 end-sem, Dec 2019, Section C, Q2; CS-211 end-sem, Dec 2022, Q8(b), and Nov 2023, Q1(b)}{3 to 10 marks}\label{q:poly}
+\question{What are the types of polymorphism? How is it accomplished in C++? Give an example.}
+Polymorphism means that one name has many forms. \textbf{Compile time}: function and operator overloading. \textbf{Run time}: virtual functions called through a base class pointer or reference. Three things are needed for the second kind: inheritance, a virtual function which is overridden, and a base pointer or reference.
+\codefile[poly.cpp]{prog/poly.cpp}
+\outfile{prog/poly.out}
+\answer{The same call \cc{p->area()} gives two different results, because the real object decides.}
+\end{pyq}
+
+\begin{pyq}{Pure virtual functions}{NIT Hamirpur, CS-211 end-sem, Dec 2022, Q6(b); CSD-212 end-sem, Dec 2014, Q4}{4 and 5 marks}\label{q:pure}
+\question{When do we make a virtual function ``pure''? What are the implications? How does it differ from a virtual function?}
+We make it pure (\cc{virtual double area() const = 0;}) when the base class cannot give a sensible body. What is the area of ``a shape''?
+
+\textbf{Implications:} (1) The class becomes \emph{abstract}: no object of it can be created. (2) Pointers and references to it are allowed. (3) A derived class must override \emph{all} pure virtual functions, otherwise it is abstract too. (4) It works as a contract: every shape must have \cc{area()}.
+
+\cmp{Point}{Virtual function}{Pure virtual function}{
+Body in the base class & yes & not needed, \cc{= 0}\\
+Class & normal & abstract\\
+Overriding & may be done & must be done in a class that is to be used\\}
+\answer{Use the program of question \ref{q:poly}: \cc{Shape} is abstract, and \cc{Shape x;} is an error.}
+\end{pyq}
+
+\begin{pyq}{Hybrid inheritance and the ambiguity}{NIT Hamirpur, CS-211: Dec 2022, Q7(a); Nov 2023, Q4(a) in one paper, Q2(a) and Q3 in the other; virtual base class also in CSD-212 supplementary, Dec 2014}{4 to 6 marks}\label{q:hyb}
+\question{Demonstrate hybrid inheritance. Which type results in ambiguity? How is it resolved? Why do we make a base class virtual?}
+\step{Hybrid inheritance mixes two or more kinds. Here: \cc{Student} is the base of \cc{Test} and \cc{Sport} (hierarchical), and \cc{Result} comes from both (multiple).}
+\step{This multipath form gives the ambiguity: \cc{Result} would get \cc{roll} twice, once by \cc{Test} and once by \cc{Sport}. The compiler refuses \cc{roll}.}
+\step{Solution 1: \cc{Test::roll} says which copy we mean, but two copies remain. Solution 2: \cc{virtual public Student}. Then there is only \emph{one} shared copy.}
+\codefile[diamond.cpp]{prog/diamond.cpp}
+\outfile{prog/diamond.out}
+\answer{With virtual inheritance ``Student'' is printed only once: there is one copy. The last class, \cc{Result}, must call the constructor of the virtual base itself. In simple multiple inheritance, two bases with a function of the same name also give an ambiguity: call \cc{obj.Base1::show()}.}
+\end{pyq}
+
+\begin{pyq}{Order of constructors}{NIT Hamirpur, CS-211 end-sem, Dec 2022, Q1(a)}{1 mark}\label{q:order}
+\question{What is the output? State the logic.}
+\codefile[inh1.cpp: also contains parts (b), (c) and (e) of the question]{prog/inh1.cpp}
+\outfile{prog/inh1.out}
+\answer{Hello, World, Hello World, each on a new line. The base constructors run first, in the order of the class line (\cc{Base1}, \cc{Base2}), and then the derived one.}
+\end{pyq}
+
+\begin{pyq}{Two short outputs}{NIT Hamirpur, CS-211 end-sem, Nov 2023, Q8}{2 + 2 marks}
+\question{(a) Class A has \cc{int id;} and only the constructor \cc{A(int i) \{ id = i; \}}. In main: \cc{A a[2]; a[0].print(); a[1].print();} (b) Class B has the member \cc{static A a;} and outside the class stands \cc{A B::a(10);}. In main: \cc{B b(10); b.a.print();} where \cc{print()} writes ``A::aid = '' and the value.}
+\step{(a) \cc{A a[2];} needs a constructor without arguments. The class has one constructor with an argument, so the compiler gives no default one. \textbf{Compile error.} Repair: write \cc{A(int i = 0)}.}
+\step{(b) The static member is created once, before main, with the value 10. The \cc{bid} of \cc{b} plays no role. Output: \textbf{A::aid = 10}.}
+\answer{(a) error, (b) A::aid = 10.}
+\end{pyq}
+
+\begin{pyq}{Mobile phone users}{NIT Hamirpur, CSD-212 supplementary, Dec 2014, Q9}{10 marks}
+\question{What is the use of inheritance? Discuss its forms. Post-paid users have a fixed free talk time, and the rest costs Rs 1.90 per pulse. Prepaid cards have a fixed talk time. Define a base class Celluser, derive the classes, and override functions to find the talk time left and to print the bill.}
+Inheritance reuses tested code, expresses ``is a'', and makes run-time polymorphism possible. Forms: the five pictures of this unit.
+\codefile[cell.cpp]{prog/cell.cpp}
+\outfile{prog/cell.out}
+\answer{Asha used 250 pulses, 100 are free: $150\times1.90=285$. The free pulses in \cc{main} are our own numbers, because the question gives none.}
+\end{pyq}
+
+\begin{pyq}{Marks of a class}{NIT Hamirpur, CS-211 end-sem, Nov 2023, Q2(b)}{5 marks}
+\question{Calculate the total marks of each student in Physics, Chemistry and Mathematics and the average of the class. The number of students is entered by the user. Create a class Marks with roll number, name and marks, and three classes that inherit it. Roll numbers are generated automatically.}
+\codefile[marks.cpp]{prog/marks.cpp}
+Input: \cc{2}, then \cc{Asha 70 80 90}, then \cc{Ravi 60 50 70}.
+\outfile{prog/marks.out}
+\answer{The average here is the average of the totals: $(240+180)/2=210$. The word \cc{using} takes over the constructor of Marks; you may also write \cc{Physics(int r, string n, double m) : Marks(r, n, m) \{\}}.}
+\end{pyq}
+
+\begin{pyq}{Patient records with two base classes}{NIT Hamirpur, CSD-212 end-sem, Dec 2014, Q3}{5 marks}
+\question{Create a database of patients. One base class has name, sex and age; another has bed number and nature of the illness (and here the ward number). The derived class has the date of admission. Methods: (i) add a new entry, (ii) list the complete record.}
+\step{This is multiple inheritance: \cc{Patient} comes from \cc{Person} and \cc{Illness}.}
+\step{Both bases have \cc{read()} and \cc{show()}. Inside \cc{Patient} we must say which one: \cc{Person::read()}.}
+\codefile[patient.cpp]{prog/patient.cpp}
+Input: 1, a patient; 1, a patient; 2; 3.
+\outfile{prog/patient.out}
+\end{pyq}
+
+\begin{pyq}{Questions about constructors and destructors}{NIT Hamirpur: CS-211 end-sem, Dec 2022, Q6(a); Nov 2023, Q6; Nov 2022 (Mathematics and Computing), Q3; CSD-212 Dec 2019, Section A(d)}{2 to 5 marks each}
+\question{(a) How is a constructor invoked? Can a class have more than one? Why? (b) What is a destructor? State its rules. Can it be overloaded? (c) Can a constructor be virtual?}
+\textbf{(a)} It is invoked automatically whenever an object is created: by a definition \cc{A x;}, by \cc{A x(5);}, by \cc{new A}, or for a temporary object \cc{A(5)}. A class may have several constructors with different parameters (\emph{constructor overloading}). We need this because objects begin with different information: nothing, some values, or another object.
+
+\textbf{(b)} A destructor cleans up when the object dies: at the end of its block, at the end of the program, or at \cc{delete}. Rules: the name is \cc{\textasciitilde} plus the class name; no return type; no parameters; only one for each class; it is not called by hand in normal programs; local objects are destroyed in the reverse order of their creation. It \textbf{cannot be overloaded}, because overloading needs different parameters and a destructor has none.
+
+\textbf{(c)} \textbf{No.} A virtual call uses the hidden table pointer of the object, and this pointer is set only \emph{by} the constructor. Also, to create an object the exact type must be known. A destructor \emph{can} be virtual and should be, if objects are deleted through a base pointer.
+\answer{Use \cc{ctor.cpp} of this unit as the program: it shows three kinds of constructors and the reverse order of the destructors.}
+\end{pyq}
+
+\begin{pyq}{Polar to rectangular coordinates}{NIT Hamirpur, CSD-212 end-sem, Dec 2014, Q7}{5 marks}
+\question{Write a program to convert polar coordinates into rectangular coordinates.}
+\codefile[polar.cpp: a class-to-class conversion]{prog/polar.cpp}
+\outfile{prog/polar.out}
+\answer{$x=10\cos30^\circ=8.66$ and $y=10\sin30^\circ=5$. The function \cc{cos} needs radians, so degrees are multiplied by $\pi/180$.}
+\end{pyq}

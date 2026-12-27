@@ -1,0 +1,14 @@
+\begin{qbox}{Coil in parallel with an R--C branch}{Mid Feb 2022 (set A) Q2a, 7 marks}
+\asked{A coil (9\ohm, 0.02 H) is in parallel with 4\ohm\ in series with 350 $\mu$F, on 110 V, 50 Hz. Find the branch currents, the total current, the power factor, and draw the phasor diagram.}
+\begin{cir}\draw (0,0) to[sV,l={110 V}] (0,2.8)--(6,2.8); \draw (3,2.8) to[R,l=$9\,\Omega$,i>_=$I_1$] (3,1.4) to[L,l=0.02 H] (3,0); \draw (6,2.8) to[R,l=$4\,\Omega$,i>_=$I_2$] (6,1.4) to[C,l=$350\,\mu$F] (6,0)--(0,0);\end{cir}
+\step{$X_L=314.16\times0.02=6.283$\ohm\ and $X_C=\dfrac{1}{314.16\times350\times10^{-6}}=9.095$\ohm.\mk{1}}
+\step{$\phas Z_1=9+j6.283=10.98\angle34.92^\circ$\ohm.\mk{0.5}}
+\step{$\phas Z_2=4-j9.095=9.935\angle-66.26^\circ$\ohm.\mk{0.5}}
+\step{$\phas I_1=\dfrac{110}{\phas Z_1}=10.02\angle-34.92^\circ$ A.\mk{1}}
+\step{$\phas I_2=\dfrac{110}{\phas Z_2}=11.07\angle66.26^\circ$ A.\mk{1}}
+\step{$\phas I=\phas I_1+\phas I_2=12.67+j4.40=13.42\angle19.14^\circ$ A.\mk{1}}
+\step{Power factor $=\cos19.14^\circ=0.945$ leading. $P=110\times13.42\times0.945=1394$ W.\mk{1}}
+\begin{fig}{Phasor diagram (1 mark)}\begin{tikzpicture}[scale=0.28]\draw[ph] (0,0)--(16,0) node[right]{$V$}; \draw[ph,main] (0,0)--(8.215,-5.736) node[below right]{$I_1$}; \draw[ph,ideac] (0,0)--(4.456,10.13) node[above]{$I_2$}; \draw[ph,fullc] (0,0)--(12.67,4.40) node[right]{$I$}; \draw[dashed,gray] (8.215,-5.736)--(12.67,4.40)--(4.456,10.13);\end{tikzpicture}\end{fig}
+\ans{10.02 A, 11.07 A; total $13.42\angle19.14^\circ$ A; power factor 0.945 leading; 1394 W.}
+\traps{Writing ``lagging'' because there is a coil & the total current leads, since its $j$ part is positive}
+\end{qbox}

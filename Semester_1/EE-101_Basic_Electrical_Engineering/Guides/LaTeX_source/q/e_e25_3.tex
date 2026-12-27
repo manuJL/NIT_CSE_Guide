@@ -1,0 +1,10 @@
+\begin{qbox}{Thevenin equivalent with three sources}{End 2025 Q3, 5 marks}
+\asked{Find the Thevenin equivalent between P and Q.}
+\begin{cir}\draw (0,0) to[vs=16 V] (0,2.5) to[R,l=$2\,\Omega$] (2.6,2.5) to[R,l=$4\,\Omega$] (5.6,2.5)--(7.4,2.5) to[R,l=$4\,\Omega$] (9.6,2.5) to[short,-o] (10,2.5) node[right]{P}; \draw (2.6,2.5)--(2.6,3.9) to[I,l=8 A] (5.6,3.9)--(5.6,2.5); \draw (5.6,2.5) to[R,l=$6\,\Omega$] (5.6,0); \draw (7.4,0) to[isr=6 A] (7.4,2.5); \draw (0,0) to[short,-o] (10,0) node[right]{Q}; \nd{5.6,2.5}{below right}{N}\end{cir}
+\step{Sources off: $R_{Th}=\big[(2+4)\parallel6\big]+4=7$\ohm.\mk{1.5}}
+\step{8 A beside 4\ohm\ is 32 V in series with 4\ohm, helping the 16 V: 48 V behind 6\ohm.\mk{1}}
+\step{KCL at N: $\dfrac{V_N-48}{6}+\dfrac{V_N}{6}=6$.\mk{1}}
+\step{$2V_N=84$, so $V_N=42$ V. No current flows in the output 4\ohm, so $V_{Th}=42$ V.\mk{1.5}}
+\ans{$V_{Th}=42$ V, $R_{Th}=7$\ohm.}
+\traps{Including the output 4\ohm\ in $V_{Th}$ & no current flows in it, but it does count in $R_{Th}$}
+\end{qbox}

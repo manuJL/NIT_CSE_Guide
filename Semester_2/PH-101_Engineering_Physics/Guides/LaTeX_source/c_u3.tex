@@ -1,0 +1,287 @@
+% Concepts Book, Unit 3
+\section{Unit 3: Fibre optics and photonics}
+
+\needspace{11\baselineskip}\subsection{Refraction, critical angle, total internal reflection}
+\oneline{Light trying to leave a denser material at a shallow angle cannot get out; all of it is reflected.}
+\daily{Look up from under water in a swimming pool. Straight above you see the sky. Further to the side the surface suddenly looks like a mirror.}
+\begin{center}\figTIRthree\end{center}
+\numfirst Light goes from glass ($n_1=1.50$) to air ($n_2=1.00$). Snell's law gives $\sin\theta_2=1.5\sin\theta_1$:
+\begin{center}\small\begin{tabular}{@{}cccl@{}}\toprule
+$\theta_1$ in glass & $1.5\sin\theta_1$ & $\theta_2$ in air & what happens\\\midrule
+$20^\circ$ & 0.513 & $30.9^\circ$ & goes out, bent away\\
+$40^\circ$ & 0.964 & $74.6^\circ$ & goes out, almost along the surface\\
+$41.8^\circ$ & 1.000 & $90^\circ$ & critical angle\\
+$50^\circ$ & 1.149 & impossible & total internal reflection\\\bottomrule\end{tabular}\end{center}
+A sine cannot be larger than 1. That is why the light has no way out in the last row.
+\formulahead\keyf{n_1\sin\theta_1=n_2\sin\theta_2,\qquad \sin\theta_c=\frac{n_2}{n_1}\quad(n_1>n_2)}
+\begin{symtab}
+$n=c/v$ & refractive index: how many times slower light is in the material & none\\
+$\theta_1,\theta_2$ & angles measured from the \emph{normal} (the line at right angles to the surface) & degrees\\
+$\theta_c$ & critical angle & degrees
+\end{symtab}
+\textbf{Derivation in words.} At the critical angle the outgoing ray just grazes the surface, so $\theta_2=90^\circ$ and $\sin\theta_2=1$. Put this into Snell's law: $n_1\sin\theta_c=n_2$. Done.
+\begin{traps}
+TIR from air into glass & light must be in the \emph{denser} material\\
+Measuring the angle from the surface & always from the normal
+\end{traps}
+\howasked{``Explain TIR; critical angle for glass--water'' (Mid May 2023 set B); principle of fibres (four papers). See S47, S70.}
+\begin{fullmarks}{3 marks: ``Explain total internal reflection''}
+\pts{\item Figure with three rays: below, at and above $\theta_c$ (1).
+\item Two conditions: light travels from denser to rarer medium, and the angle of incidence exceeds $\theta_c$ (1).
+\item $\sin\theta_c=n_2/n_1$ from Snell's law with $\theta_2=90^\circ$ (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Physical structure of an optical fibre}
+\oneline{A hair-thin glass core carries the light, a cladding of slightly lower index keeps it in, and a plastic coat protects both.}
+\daily{A water pipe. The inside carries the water, the wall keeps it in, and the paint outside protects the pipe.}
+\begin{center}\figFibreStructure\end{center}
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule
+Part & Made of & Typical size & Job\\\midrule
+Core & silica glass with a little germanium & 8--62.5 $\mu$m across & carries the light\\
+Cladding & pure silica, lower index & 125 $\mu$m across & makes TIR possible\\
+Buffer coat & soft plastic & 250 $\mu$m across & protects from scratches and water\\
+Jacket & strong plastic with fibres of Kevlar & a few mm & strength\\\bottomrule\end{tabular}\end{center}
+\textbf{Why a cladding at all?} Bare glass in air would also guide light. But dirt, scratches or another touching fibre would let the light leak out. The cladding gives a clean, untouched boundary.
+
+\textbf{Why are fibres better than copper wires?} Very large data rate, low loss (0.2 dB per km), no electrical interference, no sparks, light weight, hard to tap secretly.
+\begin{traps}
+``The cladding index is higher'' & it must be \emph{lower} than the core index\\
+``Light travels in the cladding'' & it travels in the core
+\end{traps}
+\howasked{Structure and index profiles (Mid May 2023 set B, 3 marks). See S70.}
+\begin{fullmarks}{3 marks}
+\pts{\item Labelled diagram with core, cladding, jacket (1).
+\item $n_1>n_2$ and the job of each part (1).
+\item Principle: total internal reflection at the core--cladding wall (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Acceptance angle and numerical aperture}
+\oneline{Only light that enters within a certain cone is trapped; the sine of the half-angle of the cone is the numerical aperture.}
+\daily{Throwing a ball into a long narrow pipe. If you throw almost straight it goes through; if you throw at a steep angle it does not.}
+\begin{center}\figAcceptCone\end{center}
+\numfirst Three pairs of indices:
+\begin{center}\small\begin{tabular}{@{}ccccc@{}}\toprule
+$n_1$ & $n_2$ & NA $=\sqrt{n_1^2-n_2^2}$ & $\theta_a$ & remark\\\midrule
+1.450 & 1.446 & 0.108 & $6.2^\circ$ & single-mode: narrow cone\\
+1.48 & 1.46 & 0.242 & $14.0^\circ$ & ordinary multimode\\
+1.49 & 1.40 & 0.510 & $30.7^\circ$ & plastic fibre: wide cone\\\bottomrule\end{tabular}\end{center}
+A larger difference of the two indices gives a wider cone.
+\formulahead\keyf{\text{NA}=n_0\sin\theta_a=\sqrt{n_1^2-n_2^2}\approx n_1\sqrt{2\Delta},\qquad\Delta=\frac{n_1-n_2}{n_1}}
+\begin{symtab}
+$n_0,n_1,n_2$ & index of the outside, core, cladding & none\\
+$\theta_a$ & acceptance angle, measured from the axis & degrees\\
+$\Delta$ & fractional index difference & none
+\end{symtab}
+\input{boxes/s37}
+\begin{traps}
+Calling $2\theta_a$ the acceptance angle & $\theta_a$ is the half-angle; the full cone is $2\theta_a$\\
+``A thicker core has a larger NA'' & NA depends only on the indices
+\end{traps}
+\howasked{In 17 of the 33 papers, as a derivation, a numerical, or both. See S37 to S42.}
+\begin{fullmarks}{6 marks [3+1+2]}
+\pts{\item Diagram with angles (1).
+\item Snell's law at the entrance face (1).
+\item Critical condition at the wall and result $\sin\theta_a=\sqrt{n_1^2-n_2^2}/n_0$ (1).
+\item Definition of $\Delta$ (1).
+\item $n_1^2-n_2^2\approx2n_1^2\Delta$, so NA $=n_1\sqrt{2\Delta}$ (2).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Modes, V-number, single-mode and multimode fibres}
+\oneline{Light can travel in a fibre only along certain allowed paths, called modes; a very thin core allows only one.}
+\daily{A guitar string can vibrate only in certain patterns. A fibre is the same for light: only patterns that fit across the core survive.}
+\numfirst With NA $=0.12$ and light of 1.31 $\mu$m, change the core radius:
+\begin{center}\small\begin{tabular}{@{}cccc@{}}\toprule
+core radius $a$ & $V$ & $V^2/2$ & kind\\\midrule
+4 $\mu$m & 2.30 & not used ($V<2.405$) & single-mode\\
+10 $\mu$m & 5.76 & about 17 & multimode\\
+25 $\mu$m & 14.4 & about 104 & multimode\\\bottomrule\end{tabular}\end{center}
+\formulahead\keyf{V=\frac{2\pi a}{\lambda}\,\text{NA},\qquad M\approx\frac{V^2}2\ (\text{step}),\quad M\approx\frac{V^2}4\ (\text{graded}),\qquad\text{one mode if }V<2.405}
+\begin{symtab}
+$a$ & core \emph{radius} & m\\
+$\lambda$ & wavelength in vacuum & m\\
+$V$ & V-number (normalised frequency) & none\\
+$M$ & number of modes & none
+\end{symtab}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+ & Single-mode & Multimode\\\midrule
+Core diameter & 8--10 $\mu$m & 50--62.5 $\mu$m (or more)\\
+Light source & laser diode & LED or laser\\
+Intermodal dispersion & none & present\\
+Used for & long distance & short distance, inside buildings\\\bottomrule\end{tabular}\end{center}
+\begin{traps}
+Using the diameter for $a$ & halve it first\\
+$V^2/2$ when $V$ is small & the formula is good only for many modes
+\end{traps}
+\howasked{Number of modes (End May 2026, Mid Jan 2023, Mid May 2023 set A). See S43.}
+\begin{fullmarks}{3 marks: ``What is the V-number?''}
+\pts{\item Formula with symbols (1).
+\item It fixes the number of modes: $M\approx V^2/2$ (1).
+\item Single-mode for $V<2.405$ (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Step-index and graded-index fibres; dispersion}
+\oneline{In a step-index fibre the long paths arrive late and smear the pulse; a graded core makes the outer paths faster, so all arrive together.}
+\daily{Runners on a stadium track. If everyone runs equally fast, those on longer paths come late. If the outer lanes are faster, all finish together.}
+\begin{center}\figIndexProfiles\end{center}\begin{center}\figPulseSpread\end{center}
+\numfirst A 1 km fibre with $n_1=1.48$ and $\Delta=0.01$:
+\begin{center}\small\begin{tabular}{@{}lcc@{}}\toprule
+ & Step index & Graded index\\\midrule
+Pulse spread & 49 ns & 0.062 ns\\
+Highest bit rate, $1/(2\Delta t)$ & 10 million bits/s & 8100 million bits/s\\\bottomrule\end{tabular}\end{center}
+\formulahead\keyf{\Delta t_{\rm step}=\frac{Ln_1\Delta}{c},\qquad\Delta t_{\rm graded}\approx\frac{Ln_1\Delta^2}{8c},\qquad n(r)=n_1\sqrt{1-2\Delta(r/a)^2}}
+\begin{symtab}
+$L$ & length of the fibre & m\\
+$\Delta t$ & how much later the slowest path arrives & s\\
+$r$ & distance from the axis (inside the core, $r\le a$) & m
+\end{symtab}
+\textbf{Derivation for the step fibre in words.} The shortest path is straight, with length $L$. Light in the core has the speed $c/n_1$, so the time is
+\[t_{\rm short}=\frac{Ln_1}{c}.\]
+The longest zig-zag just touches the wall at the critical angle. Each piece of this path is longer by the factor $1/\sin\theta_c=n_1/n_2$:
+\[t_{\rm long}=\frac{Ln_1}{c}\times\frac{n_1}{n_2}.\]
+Subtract the two times:
+\calc{\Delta t&=\frac{Ln_1}{c}\left(\frac{n_1}{n_2}-1\right)\\&=\frac{Ln_1}{c}\times\frac{n_1-n_2}{n_2}\\&\approx\frac{Ln_1\Delta}{c}\w{because $n_2\approx n_1$}.}
+
+\textbf{Three kinds of dispersion.} \textbf{Intermodal:} different paths (only in multimode fibres). \textbf{Material:} the glass index depends on the wavelength, and no source has one exact wavelength. \textbf{Waveguide:} the share of light in the cladding depends on the wavelength. The last two together are called chromatic dispersion; in silica it is zero near 1.31 $\mu$m.
+\begin{traps}
+``Graded fibres have less attenuation'' & they have less \emph{dispersion}\\
+Confusing dispersion and attenuation & dispersion spreads the pulse; attenuation weakens it\\
+A different formula in your book & some books use $Ln_1\Delta^2/2c$ for graded fibres; state which formula you use
+\end{traps}
+\howasked{In 12 papers: ``Why is graded index needed when step index is available?'' (End Mar 2021, Jul 2022, Jun 2023, May 2026). See S46, S44.}
+\begin{fullmarks}{5 marks: ``Necessity of the graded-index fibre''}
+\pts{\item Two profiles with ray paths (2).
+\item Step index: same speed, different lengths, so pulses spread: intermodal dispersion (1).
+\item Graded: index falls outward, $v=c/n$ is higher there, long paths are faster (1).
+\item Result: small $\Delta t$ and high bit rate (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Losses (attenuation)}
+\oneline{Glass absorbs and scatters a little light and bends leak some, so the power falls by a fixed percentage every kilometre.}
+\daily{Money that loses 5\% of its value every year. It never falls by the same amount, but always by the same fraction.}
+\begin{center}\figAttenuation\end{center}
+\numfirst Decibels turn a fraction into a simple sum:
+\begin{center}\small\begin{tabular}{@{}cccccc@{}}\toprule
+total loss & 0 dB & 3 dB & 10 dB & 20 dB & 30 dB\\\midrule
+power left & 100\% & 50\% & 10\% & 1\% & 0.1\%\\\bottomrule\end{tabular}\end{center}
+At 0.2 dB/km, half of the light is still there after 15 km.
+\formulahead\keyf{\alpha=\frac{10}{L}\log_{10}\frac{P_{\rm in}}{P_{\rm out}}\ \text{dB/km},\qquad P_{\rm out}=P_{\rm in}\,10^{-\alpha L/10}}
+\begin{symtab}
+$\alpha$ & attenuation & dB/km\\
+$P_{\rm in},P_{\rm out}$ & power going in, coming out & W (same unit for both)
+\end{symtab}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Loss & Cause & How to reduce it\\\midrule
+Absorption & water (OH$^-$) and metal impurities; the glass itself & purer, drier glass\\
+Rayleigh scattering & tiny density differences; $\propto1/\lambda^4$ & use a longer wavelength\\
+Bending & a sharp bend brings the ray below $\theta_c$ & no sharp bends\\
+Joints & cores not lined up & careful splicing\\\bottomrule\end{tabular}\end{center}
+\begin{center}\figBendLoss\end{center}
+\textbf{Transparent windows} are the wavelengths with low loss: 0.85, 1.31 and 1.55 $\mu$m. The loss is lowest at 1.55 $\mu$m, about 0.2 dB/km.
+\begin{traps}
+Subtracting dB from mW & dB is a ratio: use $10^{-\alpha L/10}$\\
+$\log$ to base $e$ & use base 10
+\end{traps}
+\howasked{Types of loss (Mid Oct 2025 set 2, Mid Jan 2023, Supp Jul 2023); definition (End Feb 2023). See S45.}
+\begin{fullmarks}{5 marks}
+\pts{\item Definition with the dB formula (1).
+\item Absorption (1).
+\item Rayleigh scattering $\propto1/\lambda^4$ (1).
+\item Bending, with a sketch (1).
+\item Loss against wavelength with the three windows (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Sources and detectors for optical fibres}
+\oneline{A fibre link needs a fast tiny lamp at one end (LED or laser diode) and a fast light meter at the other end (photodiode).}
+\daily{Sending messages with a torch: a hand switches the torch, an eye at the other end reads the flashes.}
+\textbf{What a good source must do:} emit at 0.85, 1.31 or 1.55 $\mu$m; be small enough to match the core; switch on and off fast; have a narrow spread of wavelengths; last for years.
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+ & LED & Laser diode\\\midrule
+Light made by & spontaneous emission & stimulated emission\\
+Width of the spectrum & 30--100 nm & below about 3 nm\\
+Beam & wide & narrow\\
+Speed & up to about 200 Mbit/s & several Gbit/s and more\\
+Power into the fibre & small & larger (mW)\\
+Cost, driving circuit & cheap, simple & costly, needs temperature control\\
+Used with & multimode, short links & single-mode, long links\\\bottomrule\end{tabular}\end{center}
+\numfirst Which band gap gives which colour? Use $E_g=1.24/\lambda$, with $E_g$ in eV and $\lambda$ in $\mu$m:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule Wavelength & Band gap needed & Material\\\midrule
+0.85 $\mu$m & $1.24/0.85=1.46$ eV & GaAlAs\\1.31 $\mu$m & $1.24/1.31=0.95$ eV & InGaAsP\\1.55 $\mu$m & $1.24/1.55=0.80$ eV & InGaAsP\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Detectors.} A photodiode is a reverse-biased junction. An incoming photon with energy above the band gap makes an electron--hole pair, and the field sweeps it out as a current.
+\begin{itemize}
+\item \textbf{PIN photodiode:} has an undoped (intrinsic) layer in the middle, where most photons are absorbed. Simple, fast, low voltage.
+\item \textbf{Avalanche photodiode (APD):} a high reverse voltage makes each electron knock out more electrons. More sensitive, but noisier.
+\end{itemize}
+\formulahead\keyf{I_p=R\,P,\qquad R=\frac{\eta e\lambda}{hc}=\frac{\eta\,\lambda(\mu\text{m})}{1.24}\ \text{A/W}}
+\begin{symtab}
+$I_p$ & current of the photodiode & A\\
+$P$ & light power falling on it & W\\
+$R$ & responsivity: amperes per watt of light & A/W\\
+$\eta$ & quantum efficiency: electrons per photon (0 to 1) & none
+\end{symtab}
+\textbf{Example.} For $\eta=0.8$ at 1.55 $\mu$m:
+\calc{R&=\frac{0.8\times1.55}{1.24}\\&=1.0\ \text{A/W}.}
+So 1 $\mu$W of light gives a current of 1 $\mu$A.
+\begin{traps}
+Silicon detector at 1.55 $\mu$m & the photon (0.80 eV) is smaller than silicon's gap (1.12 eV); InGaAs is used\\
+``An LED is a laser without a lens'' & LED light is spontaneous and incoherent
+\end{traps}
+\howasked{Named in the syllabus, not yet asked in any paper we have. It is a likely ``new'' question, so learn the table.}
+\begin{fullmarks}{5 marks: ``Sources used in fibre communication; compare LED and laser diode''}
+\pts{\item Requirements of a source (1).
+\item Principle of each: spontaneous against stimulated emission (1).
+\item Four differences (2).
+\item Which one for which fibre (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Optical fibre sensors}
+\oneline{Anything that changes the light in a fibre (pressure, heat, a bend) can be measured by watching the light at the other end.}
+\daily{Pinching a garden hose. You see the flow drop and know that someone is pinching it.}
+\begin{center}\figFibreSensor\end{center}
+\textbf{Two families.} In an \textbf{intrinsic} sensor the fibre itself is the sensing part: pressing or heating it changes the light inside. In an \textbf{extrinsic} sensor the fibre only carries light to and from a separate sensing element.
+\begin{center}\small\begin{tabular}{@{}p{0.2\linewidth}p{0.37\linewidth}p{0.35\linewidth}@{}}\toprule
+What changes & How & Measures\\\midrule
+Intensity & bending or a moving mirror lets less light through & pressure, displacement, liquid level\\
+Phase & a stretched or heated fibre is longer, so its wave comes late; two fibres are compared by interference & strain, temperature, rotation (gyroscope)\\
+Wavelength & a grating inside the fibre reflects one colour; stretching shifts it & strain in bridges and aircraft\\
+Polarisation & a magnetic field turns the direction of polarisation & electric current\\\bottomrule\end{tabular}\end{center}
+\numfirst Phase sensors are very sensitive. The phase of the light at the end of a fibre is $\phi=2\pi n_1L/\lambda$. Stretch a fibre ($n_1=1.46$, $\lambda=1.55\ \mu$m) by only $\Delta L=1\ \mu$m. The phase changes by
+\calc{\Delta\phi&=\frac{2\pi n_1\,\Delta L}{\lambda}\\&=\frac{2\pi\times1.46\times1}{1.55}\\&=5.9\ \text{radian}.}
+This is almost a full wave ($2\pi=6.3$ radian). (The small change of the index is ignored here.)
+
+\textbf{Advantages:} no electricity at the sensing point (safe near fuel and high voltage), no interference, small, works far away.
+\begin{traps}
+``Extrinsic means the fibre is outside'' & it means that the sensing happens outside the fibre
+\end{traps}
+\howasked{Named in the syllabus, not yet asked in any paper we have.}
+\begin{fullmarks}{5 marks: ``Explain fibre-optic sensors''}
+\pts{\item Principle: the quantity to be measured changes intensity, phase, wavelength or polarisation (1).
+\item Intrinsic and extrinsic (1).
+\item One sensor with a diagram, for example the microbend pressure sensor (2).
+\item Advantages (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Applications in communication}
+\oneline{A message becomes flashes of light, travels through the fibre, and becomes electricity again at the other end.}
+\daily{A chain of people passing notes: write, pass on, copy again when the ink fades, read.}
+\begin{center}\figFibreLink\end{center}
+\textbf{What each block does.} (1) The \textbf{encoder} turns speech or data into 0 and 1. (2) The \textbf{source} flashes for each 1. (3) The \textbf{fibre} carries the flashes. (4) A \textbf{repeater} or an optical amplifier restores the weak pulses. (5) The \textbf{detector} turns light into current. (6) The \textbf{decoder} rebuilds the message.
+\numfirst A \textbf{power budget}: how far can a link go? 
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule Step & Working & Result\\\midrule
+Power sent and power needed & 1 mW sent, 1 $\mu$W needed & ratio 1000\\
+Change to decibel & $10\log_{10}1000$ & 30 dB may be lost\\
+Keep a reserve for joints and ageing & $30-6$ & 24 dB left for the fibre\\
+Divide by the loss of 0.2 dB/km & $24/0.2$ & 120 km\\\bottomrule\end{tabular}\end{center}
+So the link can be 120 km long without a repeater.
+
+\textbf{Other uses:} cable TV and home internet, undersea cables, endoscopes in medicine, lighting, local networks. Several wavelengths can share one fibre (\textbf{wavelength division multiplexing}), which multiplies the capacity.
+\begin{traps}
+Forgetting the joints in a power budget & each joint costs about 0.1 to 0.5 dB
+\end{traps}
+\howasked{Where graded fibres are preferred (S46); the block diagram is not yet asked, but is in the syllabus.}
+\begin{fullmarks}{5 marks: ``Fibre-optic communication system''}
+\pts{\item Block diagram (2).
+\item One line for each block (2).
+\item Two advantages over copper: bandwidth, low loss, no interference (1).}
+\end{fullmarks}
+\mem{Unit 3 in one breath: $n_1>n_2$, TIR; NA $=\sqrt{n_1^2-n_2^2}$; $V<2.405$ means one mode; graded index cures \emph{dispersion}; loss is lowest at 1.55 $\mu$m; laser diode for long links, LED for short ones.}

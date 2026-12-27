@@ -1,0 +1,37 @@
+\begin{pyq}{K01}{Classification of second-order PDEs (with regions)}{End 2026 Q10, 5 marks $\cdot$ End 2024 Q9, 3 marks}
+\question{(End 2024) Explain the classification of second-order partial differential equations in two variables. \ (End 2026) State the conditions for the classification of a second-order PDE. Hence classify $(1-x^2)r+2xys+(1-y^2)t+xp-yq+z=0$ and determine the regions in which it is elliptic, parabolic or hyperbolic.}
+
+\what{the rule, and the sign of $B^2-AC$ as a function of $x,y$.}
+
+\method{Write the PDE as $Ar+2Bs+Ct+f(x,y,z,p,q)=0$ $\to$ discriminant $B^2-AC$ $\to$ sign decides the type, point by point.}
+
+\step{\textbf{Rule.} For $A\,u_{xx}+2B\,u_{xy}+C\,u_{yy}+f(x,y,u,u_x,u_y)=0$ at a point:
+\begin{center}\small\begin{tabular}{lll}\toprule $B^2-AC$ & Type & Example\\\midrule
+$>0$ & hyperbolic & wave $u_{tt}=c^2u_{xx}$\\ $=0$ & parabolic & heat $u_t=ku_{xx}$\\ $<0$ & elliptic & Laplace $u_{xx}+u_{yy}=0$\\\bottomrule\end{tabular}\end{center}
+(If the middle coefficient is written as $B$ instead of $2B$, use $B^2-4AC$.) Only the second-order terms matter. \mk{2 marks}}
+
+\step{Here $A=1-x^2$, $2B=2xy$ so $B=xy$, $C=1-y^2$. \mk{0.5 mark}}
+
+\step{$B^2-AC=x^2y^2-(1-x^2)(1-y^2)=x^2y^2-1+x^2+y^2-x^2y^2=x^2+y^2-1$. \mk{1 mark}}
+
+\step{Regions: hyperbolic where $x^2+y^2>1$ (outside the unit circle), parabolic on $x^2+y^2=1$, elliptic where $x^2+y^2<1$ (inside). \mk{1.5 marks}}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=5.5cm,height=5.5cm,axis equal image,xmin=-1.8,xmax=1.8,ymin=-1.8,ymax=1.8,xlabel=$x$,ylabel=$y$,xtick={-1,1},ytick={-1,1}]
+\addplot[fill=main!15,draw=main,very thick,domain=0:360,samples=80]({cos(x)},{sin(x)});
+\node at (axis cs:0,0.25) {\small elliptic};
+\node at (axis cs:1.25,1.45) {\small hyperbolic};
+\node[main] at (axis cs:0.55,-1.25) {\small parabolic on circle};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\ans{Elliptic inside the unit circle $x^2+y^2<1$, parabolic on $x^2+y^2=1$, hyperbolic outside $x^2+y^2>1$.}
+\verify{at the origin $B^2-AC=-1<0$ (elliptic), at $(2,0)$ it is $3>0$ (hyperbolic). SymPy gives $x^2+y^2-1$.}
+\traps{
+Taking $B=2xy$ & With the form $Ar+2Bs+Ct$, $B$ is half the coefficient of $s$.\\
+Using the first-order terms & $xp-yq+z$ do not affect the type.\\
+}
+\tip{always draw the dividing curve; the examiner asked for ``regions''.}
+\end{pyq}

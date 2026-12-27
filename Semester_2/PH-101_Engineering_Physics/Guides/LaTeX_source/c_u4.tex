@@ -1,0 +1,229 @@
+% Concepts Book, Unit 4
+\section{Unit 4: Quantum mechanics}
+
+\needspace{11\baselineskip}\subsection{Why quantum mechanics is needed}
+\oneline{At the size of atoms, light behaves like particles and electrons behave like waves; Newton's laws cannot describe this.}
+\daily{A sand heap looks smooth from far away, but close up it is made of grains. Energy also looks smooth in daily life but comes in grains (quanta) at the size of atoms.}
+\begin{center}\small\begin{tabular}{@{}p{0.29\linewidth}p{0.31\linewidth}p{0.32\linewidth}@{}}\toprule
+Experiment & Classical physics says & What is seen; the new idea\\\midrule
+Black-body radiation & infinite energy at short wavelengths & a finite curve; energy comes in packets $h\nu$ (Planck, 1900)\\
+Photoelectric effect & bright light of any colour frees electrons & only above a certain frequency; light is made of photons (Einstein, 1905)\\
+Atoms and their spectra & atoms should collapse and give all colours & sharp lines; allowed levels (Bohr, 1913)\\
+Compton effect & scattered X-rays keep their wavelength & the wavelength grows; photons have momentum (Compton, 1923)\\
+Electron diffraction & electrons are particles & they make wave patterns (Davisson and Germer, 1927)\\\bottomrule\end{tabular}\end{center}
+\numfirst \textbf{When does the wave of a particle matter?} When its wavelength $\lambda=h/p$ is about as large as the space it moves in:
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule
+object & $\lambda=h/mv$ & size of its surroundings & use\\\midrule
+cricket ball, 0.16 kg, 30 m/s & $1.4\times10^{-34}$ m & metres & Newton\\
+electron after 100 V & 1.2 \AA & atom, about 1 \AA & quantum mechanics\\\bottomrule\end{tabular}\end{center}
+\formulahead\keyf{E=h\nu,\qquad p=\frac h\lambda=\hbar k,\qquad\Delta x\,\Delta p\ge\frac\hbar2}
+\begin{symtab}
+$p$ & momentum & kg\,m/s\\
+$\hbar=h/2\pi$ & reduced Planck constant, $1.055\times10^{-34}$ & J\,s\\
+$k=2\pi/\lambda$ & wave number & m$^{-1}$\\
+$\Delta x,\Delta p$ & spread (uncertainty) of position and of momentum & m, kg\,m/s
+\end{symtab}
+\textbf{The third formula is Heisenberg's uncertainty principle.} A wave that is squeezed into a small space must be built from many wavelengths, and different wavelengths mean different momenta. So a well-known position means a poorly known momentum. It is not a fault of the instruments.
+\begin{traps}
+``Uncertainty comes from bad instruments'' & it is a property of waves\\
+``Large bodies have no wavelength'' & they have one, but it is far too small to notice
+\end{traps}
+\howasked{Where quantum mechanics is applicable (End Jul 2022, 5 marks); de Broglie numericals (End 2023 set B, End Jun 2023); Davisson--Germer and uncertainty (Mid Oct 2024 set 4). See S71, S49.}
+\begin{fullmarks}{5 marks: ``Need of quantum mechanics''}
+\pts{\item Name three experiments that classical physics cannot explain, each with the failure and the new idea (3).
+\item State de Broglie's $\lambda=h/p$ (1).
+\item Applicable when $\lambda$ is comparable with the size of the system: atoms, electrons, photons (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Compton effect}
+\oneline{An X-ray photon hits an electron like a billiard ball, loses some energy, and leaves with a longer wavelength.}
+\daily{A moving ball hits a resting ball. It bounces off slower, and the other ball rolls away with the missing energy.}
+\begin{center}\figCompton\end{center}
+\numfirst The change of wavelength depends only on the angle:
+\begin{center}\small\begin{tabular}{@{}cccccc@{}}\toprule
+angle $\phi$ & $0^\circ$ & $45^\circ$ & $90^\circ$ & $135^\circ$ & $180^\circ$\\\midrule
+$\Delta\lambda$ (\AA) & 0 & 0.0071 & 0.0243 & 0.0415 & 0.0485\\\bottomrule\end{tabular}\end{center}
+For X-rays of 1 \AA\ the largest change is about 5\%, easy to measure. For visible light of 5000 \AA\ it is 0.001\%, which nobody notices.
+\formulahead\keyf{\Delta\lambda=\lambda'-\lambda=\frac{h}{m_0c}(1-\cos\phi),\qquad\frac{h}{m_0c}=0.0243\ \text{\AA}}
+\begin{symtab}
+$\lambda,\lambda'$ & wavelength before and after & m\\
+$\phi$ & angle by which the photon is turned & degrees\\
+$m_0$ & rest mass of the electron & kg
+\end{symtab}
+\input{boxes/s48}
+\textbf{Why is there also an unshifted line?} Some photons hit an electron that is tightly bound. Then the whole atom takes the push. Its mass is thousands of times larger, so $h/Mc$ is far too small to see.
+\begin{traps}
+``The shift depends on the wavelength used'' & it depends only on the angle\\
+``The speed of the photon drops'' & the speed stays $c$; energy and frequency drop
+\end{traps}
+\howasked{End Dec 2024, End Dec 2025, Mid Sep 2026: exactly [1+1+3+1]; Mid Oct 2025 set 1 with a numerical. See S48.}
+\begin{fullmarks}{6 marks [1+1+3+1]}
+\pts{\item Statement (1).
+\item Classical wave theory predicts no change of wavelength (1).
+\item Energy and momentum conservation, elimination of the electron, result (3).
+\item Conclusion: light carries momentum $h/\lambda$ and behaves as particles (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Wave function and Born's rule}
+\oneline{Everything we can know about a particle is stored in its wave function; the square of its size tells where the particle is likely to be found.}
+\daily{A map of where a cat is usually found at home: dark on the sofa, light in the kitchen. The map does not say where the cat is now, only the chances.}
+\begin{center}\figGaussianDensity\end{center}
+\numfirst A particle can be in one of four boxes, and $\psi$ has a value for each:
+\begin{center}\small\begin{tabular}{@{}lccccc@{}}\toprule & box 1 & box 2 & box 3 & box 4 & sum\\\midrule
+$\psi$ & 0.1 & 0.5 & 0.7 & $-0.5$ & not needed\\$\psi^2$ (the chance) & 0.01 & 0.25 & 0.49 & 0.25 & 1.00\\\bottomrule\end{tabular}\end{center}
+The sum of the chances is $1.00$, so the particle is certainly in one of them. The minus sign disappears in the square. The third box is the most likely one, with a chance of 49\%.
+\formulahead\keyf{\text{probability between $x$ and $x+dx$}=|\psi(x)|^2dx,\qquad\int_{-\infty}^{\infty}|\psi|^2dx=1}
+\begin{symtab}
+$\psi$ or $\Psi$ & wave function (can be complex) & m$^{-1/2}$ in one dimension\\
+$|\psi|^2=\psi^*\psi$ & probability density: chance per metre & m$^{-1}$\\
+$\psi^*$ & complex conjugate: replace $i$ by $-i$ & same as $\psi$
+\end{symtab}
+\textbf{Conditions for an acceptable wave function.} Each one follows from ``it must give a sensible probability''.
+\begin{itemize}
+\item \textbf{Single-valued:} at one place there is only one probability.
+\item \textbf{Finite:} no probability is infinite.
+\item \textbf{Continuous,} with a continuous slope where the potential is finite: no sudden jumps.
+\item \textbf{Normalisable:} it falls to zero far away, so the total probability can be 1.
+\end{itemize}
+\textbf{How to normalise, step by step.} Take $\psi=Ax$ between 0 and 1 m, and zero elsewhere.
+\calc{|\psi|^2&=A^2x^2\w{square it}\\\int_0^1A^2x^2\,dx&=\frac{A^2}3\w{integrate}\\\frac{A^2}3&=1\w{total probability is 1}\\A&=\sqrt3.}
+\begin{traps}
+``$\psi$ is the probability'' & $|\psi|^2dx$ is\\
+$|e^{ikx}|^2=e^{2ikx}$ & multiply by the conjugate: $e^{ikx}e^{-ikx}=1$
+\end{traps}
+\howasked{Significance and conditions (End May 2026, End Jul 2022, End Dec 2023); normalise a given function (six questions). See S71, S52 to S54.}
+\begin{fullmarks}{3 marks}
+\pts{\item $\psi$ contains all information about the state but cannot be measured directly (1).
+\item Born: $|\psi|^2dx$ is the probability of finding the particle in $dx$; total 1 (1).
+\item Four conditions (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Operators, eigenfunctions and eigenvalues}
+\oneline{In quantum mechanics each measurable quantity is an instruction (an operator); if carrying it out only multiplies the function by a number, that number is the measured value.}
+\daily{A photocopier set to 200\%. A picture goes in, the same picture comes out, twice as big. The picture is the eigenfunction and 2 is the eigenvalue. If the picture came out changed, it would not be an eigenfunction.}
+\numfirst Apply ``differentiate'' to three functions:
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule
+function & after $\dfrac{d}{dx}$ & same function? & eigenvalue\\\midrule
+$e^{3x}$ & $3e^{3x}$ & yes & 3\\
+$x^2$ & $2x$ & no & none\\
+$\sin 2x$ & $2\cos2x$ & no & none\\\bottomrule\end{tabular}\end{center}
+But apply it \emph{twice} to $\sin2x$: the result is $-4\sin2x$. So $\sin2x$ is an eigenfunction of $d^2/dx^2$ with eigenvalue $-4$.
+\formulahead\keyf{\hat A\,\psi=a\,\psi}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Quantity & Operator & In words\\\midrule
+position & $\hat x=x$ & multiply by $x$\\
+momentum & $\hat p=-i\hbar\,\pd{}{x}$ & differentiate, multiply by $-i\hbar$\\
+kinetic energy & $-\dfrac{\hbar^2}{2m}\pd{^2}{x^2}$ & this is $\hat p^2/2m$\\
+total energy (Hamiltonian) & $\hat H=-\dfrac{\hbar^2}{2m}\pd{^2}{x^2}+V$ & kinetic plus potential\\
+energy (from time) & $i\hbar\,\pd{}{t}$ & differentiate with respect to time\\\bottomrule\end{tabular}\end{center}
+\textbf{Where does the momentum operator come from?} A free particle is the wave $e^{ikx}$, and its momentum is $\hbar k$. Differentiate the wave, then multiply by $-i\hbar$:
+\calc{\frac{d}{dx}e^{ikx}&=ik\,e^{ikx}\\-i\hbar\times ik\,e^{ikx}&=\hbar k\,e^{ikx}\w{because $-i\times i=1$}.}
+The factor in front is the momentum. So this instruction reads out the momentum.
+
+\textbf{Hermitian operators} have only real eigenvalues, and a measurement must give a real number. So every measurable quantity has a Hermitian operator. Position, momentum and energy are examples. The plain $d/dx$ is not Hermitian, but $-i\hbar\,d/dx$ is.
+\begin{traps}
+``Every function is an eigenfunction'' & only if the same function comes back\\
+Forgetting that $\frac1i=-i$ & so $-i\hbar\,\partial_x=\frac\hbar i\,\partial_x$
+\end{traps}
+\howasked{Eigenvalues of momentum, velocity, energy for $e^{ikx}$ (Mid Sep 2026); Hermitian operators (Mid Oct 2023 set C). See S55.}
+\begin{fullmarks}{5 marks: ``Hermitian operators''}
+\pts{\item Eigenvalue equation $\hat A\psi=a\psi$ (1).
+\item Hermitian: real eigenvalues, so they represent measurable quantities (1).
+\item Three examples: $\hat x,\hat p,\hat H$ (1).
+\item Test the given operator on the given function, showing the derivative (2).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Expectation values}
+\oneline{The expectation value is the average of many measurements on particles prepared in the same way.}
+\daily{Average marks of a class: each mark times the fraction of students who got it, added up.}
+\numfirst Make 10 measurements of $x$:
+\begin{center}\small\begin{tabular}{@{}ccccc@{}}\toprule value $x$ & how often & probability & $x\times$ probability & $x^2\times$ probability\\\midrule
+1 & 2 times & 0.2 & 0.2 & 0.2\\2 & 5 times & 0.5 & 1.0 & 2.0\\3 & 3 times & 0.3 & 0.9 & 2.7\\\midrule
+ & & sum 1.0 & $\avg x=2.1$ & $\avg{x^2}=4.9$\\\bottomrule\end{tabular}\end{center}
+Note that $\avg{x^2}=4.9$ is not the same as $\avg x^2=2.1^2=4.41$. The difference measures the spread:
+\calc{\Delta x&=\sqrt{4.9-4.41}\\&=\sqrt{0.49}\\&=0.7.}
+\formulahead\keyf{\avg A=\int\psi^*\hat A\,\psi\,dx,\qquad\avg x=\int x|\psi|^2dx,\qquad\Delta x=\sqrt{\avg{x^2}-\avg x^2}}
+\begin{symtab}
+$\avg A$ & expectation value (average) of the quantity $A$ & unit of $A$\\
+$\Delta x$ & standard deviation: typical distance from the average & m
+\end{symtab}
+\textbf{Two shortcuts that save time.} (1) If $|\psi|^2$ is symmetric about a point, $\avg x$ is that point. (2) If $\psi$ is real, $\avg p=0$, because the particle moves left and right equally often.
+\input{boxes/s51}
+\begin{traps}
+$\avg{x^2}=\avg x^2$ & the difference is exactly the spread\\
+Putting $\hat p$ outside the integral & it must act on $\psi$, between $\psi^*$ and $\psi$
+\end{traps}
+\howasked{Gaussian, triangle and box functions, 7 to 12 marks (Mid Sep 2026, End May 2024, Dec 2024, May 2025, Dec 2025). See S51 to S54.}
+\begin{fullmarks}{8 marks: typical Gaussian question}
+\pts{\item Normalise (2).
+\item Set up $\avg x$ and say ``odd function, so 0'' (1).
+\item $\avg{x^2}$ with the Gaussian integral (2).
+\item $\avg p=0$ (1).
+\item $\avg{p^2}$ by differentiating twice (2).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{The Schrödinger equation: time dependent and time independent}
+\oneline{It is Newton's law for waves: give it the potential energy, and it tells how the wave function looks and how it changes.}
+\daily{A weather model: put in the present map and the rules, and get tomorrow's map.}
+\numfirst Check one solution by hand. For a free particle take $\psi=\sin kx$ with $k=10^{10}$ m$^{-1}$. Differentiate twice:
+\calc{\frac{d\psi}{dx}&=k\cos kx\\\frac{d^2\psi}{dx^2}&=-k^2\sin kx=-k^2\psi.}
+Put this into the left side of the time independent equation, with $V=0$:
+\[-\frac{\hbar^2}{2m}\times(-k^2\psi)=\frac{\hbar^2k^2}{2m}\,\psi.\]
+It is a number times $\psi$, so $\psi$ is a solution, and the number is the energy:
+\calc{E&=\frac{\hbar^2k^2}{2m}\\&=\frac{(1.055\times10^{-34})^2\times(10^{10})^2}{2\times9.1\times10^{-31}}\\&=6.1\times10^{-19}\ \text{J}=3.8\ \text{eV}.}
+\formulahead\keyf{i\hbar\pd\Psi t=-\frac{\hbar^2}{2m}\pd{^2\Psi}{x^2}+V\Psi,\qquad-\frac{\hbar^2}{2m}\frac{d^2\psi}{dx^2}+V\psi=E\psi}
+\begin{symtab}
+$\Psi(x,t)$ & full wave function & m$^{-1/2}$\\
+$\psi(x)$ & part that depends only on position & m$^{-1/2}$\\
+$V$ & potential energy (not voltage) & J\\
+$E$ & total energy & J
+\end{symtab}
+\textbf{When to use which?} If $V$ does not change with time, use the second (time independent) equation. It gives the allowed energies. The full solution is then $\Psi=\psi(x)e^{-iEt/\hbar}$. Such a state is called \textbf{stationary}, because $|\Psi|^2$ does not change with time.
+\input{boxes/s56}
+\begin{traps}
+$V$ as a voltage & here it is potential energy, in joules\\
+Leaving out the $i$ & without $i$ the equation has no travelling wave solutions
+\end{traps}
+\howasked{Derivation (End May 2026, End Jul 2022, End 2023 set B). See S56.}
+\begin{fullmarks}{5 marks}
+\pts{\item Free wave with $k=p/\hbar$, $\omega=E/\hbar$ (1).
+\item Second derivative gives $p^2\Psi$ (1).
+\item Time derivative gives $E\Psi$ (1).
+\item Put into $E=p^2/2m+V$: time dependent equation (1).
+\item $\Psi=\psi e^{-iEt/\hbar}$: time independent equation (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Particle in a one-dimensional box}
+\oneline{A particle between two hard walls can have only certain energies, because its wave must fit exactly between the walls.}
+\daily{A guitar string is fixed at both ends. Only whole numbers of half-waves fit, so only certain notes sound.}
+\begin{center}\figBoxLevels\end{center}\begin{center}\figBoxWF\end{center}
+\numfirst An electron in boxes of different width, $E_1=37.7\,/L^2$ eV with $L$ in \AA:
+\begin{center}\small\begin{tabular}{@{}lcccc@{}}\toprule
+width $L$ & $E_1$ & $E_2=4E_1$ & $E_3=9E_1$ & wavelength for $2\to1$\\\midrule
+1 \AA & 37.7 eV & 151 eV & 339 eV & 110 \AA\\
+5 \AA & 1.51 eV & 6.0 eV & 13.6 eV & 2750 \AA\\
+10 \AA & 0.38 eV & 1.5 eV & 3.4 eV & 11\,000 \AA\\\bottomrule\end{tabular}\end{center}
+A narrower box has much higher energies and larger steps.
+\formulahead\keyf{E_n=\frac{n^2h^2}{8mL^2},\qquad\psi_n=\sqrt{\frac2L}\sin\frac{n\pi x}{L},\qquad n=1,2,3,\dots}
+\begin{symtab}
+$L$ & width of the box & m\\
+$n$ & quantum number: number of half-waves in the box & none\\
+$E_1$ & zero-point energy, the lowest allowed & J
+\end{symtab}
+\textbf{The quick way to the energy, without calculus.} Exactly $n$ half-waves fit into the box, and the energy is all kinetic:
+\calc{L&=\frac{n\lambda}2,\ \text{ so }\ \lambda=\frac{2L}n\\p&=\frac h\lambda=\frac{nh}{2L}\\E&=\frac{p^2}{2m}=\frac{n^2h^2}{8mL^2}.}
+Use this to check the full derivation below.
+\input{boxes/s50}
+\begin{traps}
+Allowing $n=0$ & then $\psi=0$ everywhere: no particle\\
+Equal steps between the levels & $E_n\propto n^2$, so the steps grow: $3E_1$, $5E_1$, $7E_1$
+\end{traps}
+\howasked{In 9 papers: derivation, energies of an electron in 5 or 10 \AA, probabilities. See S50, S51.}
+\begin{fullmarks}{5 marks}
+\pts{\item Potential and boundary conditions (1).
+\item Equation $\psi''+k^2\psi=0$ and solution $A\sin kx+B\cos kx$ (1).
+\item Walls: $B=0$, $kL=n\pi$ (1).
+\item $E_n=n^2h^2/8mL^2$ (1).
+\item Normalise: $A=\sqrt{2/L}$; sketch (1).}
+\end{fullmarks}
+\mem{Unit 4 in one breath: $\lambda=h/p$; $|\psi|^2$ is the chance; $\hat p=-i\hbar\,\partial_x$; average $=\int\psi^*\hat A\psi$; $\hat H\psi=E\psi$; box $E_n=n^2h^2/8mL^2$.}

@@ -1,0 +1,58 @@
+\section{Unit 2: Regression, evaluation}
+\subsection{Linear regression}
+\idea{Put a straight line through the points so that the sum of the squared vertical errors (\textbf{SSE}) is as small as possible.}
+\begin{wex}[data from NIT Kurukshetra, Nov 2021]{regression line for $X=(3,9,11,5,2)$, $Y=(1,8,11,4,3)$}
+\step{Means: $\bar x=6$, $\bar y=5.4$.}
+\step{$\sum(x-\bar x)(y-\bar y)=13.2+7.8+28+1.4+9.6=60$ and $\sum(x-\bar x)^2=9+9+25+1+16=60$.}
+\step{Slope $w_1=60/60=1$; $w_0=5.4-1\cdot6=-0.6$.}
+\answer{$\hat y=-0.6+x$.}
+\end{wex}
+\keyf{w_1=\frac{\sum(x-\bar x)(y-\bar y)}{\sum(x-\bar x)^2},\quad w_0=\bar y-w_1\bar x;\qquad\text{many features: }\mathbf w=(X^TX)^{-1}X^T\mathbf y}
+The matrix form is the \textbf{normal equation} (closed form). $X$ has one row for each example and a first column of ones.
+
+\textbf{Gradient descent} walks downhill on the error surface in small steps:
+\keyf{\mathbf w\leftarrow\mathbf w-\eta\,\nabla J(\mathbf w),\qquad J=\frac1n\sum(\mathbf w^T\mathbf x_i-y_i)^2}
+\emph{Batch:} all examples for one step. \emph{Stochastic (online):} one example for one step; quick and restless. \emph{Mini-batch:} for example 64. A too large $\eta$ jumps over the valley; a too small one needs very long.
+
+\subsection{Logistic regression}
+For a class we want a probability between 0 and 1, so we send the line through the sigmoid:
+\keyf{P(y=1|\mathbf x)=\sigma(\mathbf w^T\mathbf x)=\frac{1}{1+e^{-\mathbf w^T\mathbf x}}}
+\cfig{\begin{tikzpicture}[scale=.95]\draw[->] (-4,0)--(4.2,0)node[right,font=\footnotesize]{$z=\mathbf w^T\mathbf x$};\draw[->] (0,0)--(0,2.5);\draw[very thick,cbblue] plot[domain=-4:4,samples=50] (\x,{2/(1+exp(-1.6*\x))});\draw[dashed] (-4,2)--(4,2) (-4,1)--(4,1);\node[font=\scriptsize,anchor=east] at (-4,2){1};\node[font=\scriptsize,anchor=east] at (-4,1){0.5};\node[font=\scriptsize,text=trapred] at (-2,-.3){class 0};\node[font=\scriptsize,text=ansgreen] at (2,-.3){class 1};\end{tikzpicture}}{Sigmoid. The border between the classes is $z=0$: a straight line in the feature space.}
+We maximize the log-likelihood $\ell(\mathbf w)=\sum_i\bigl[y_i\ln p_i+(1-y_i)\ln(1-p_i)\bigr]$. Its gradient is $\sum_i(y_i-p_i)\mathbf x_i$. For more than two classes: \textbf{softmax}, $P(c)=e^{z_c}/\sum_je^{z_j}$.
+
+\subsection{Overfitting, bias and variance}
+\cfig{\begin{tikzpicture}[scale=.9]\foreach \s/\t in {0/{underfitting: high bias},5/{good},10/{overfitting: high variance}}{\begin{scope}[xshift=\s cm]\draw[->] (0,0)--(3.9,0);\draw[->] (0,0)--(0,2.6);\foreach \x/\y in {.4/.6,.9/1.35,1.5/1.75,2.1/2.2,2.7/1.9,3.4/2.1}{\fill[trapred] (\x,\y) circle(2pt);}\node[font=\scriptsize] at (1.9,-.35){\t};\end{scope}}\draw[thick,cbblue] (.1,1.2)--(3.7,2.05);\draw[thick,cbblue] (5.1,.1) .. controls (6.2,1.9) and (7,2.1) .. (8.7,2.08);\draw[thick,cbblue] plot[smooth] coordinates {(10.2,.05)(10.4,.6)(10.65,1.45)(10.9,1.35)(11.2,1.2)(11.5,1.75)(11.8,2.45)(12.1,2.2)(12.4,1.5)(12.7,1.9)(13.05,2.5)(13.4,2.1)};\end{tikzpicture}}{The same points with three models.}
+\textbf{Bias}: error because the model is too simple. \textbf{Variance}: error because the model follows the special training data. More complexity lowers the bias and raises the variance; the test error has its lowest point in between. \textbf{Remedies for overfitting:} more data, fewer features, \textbf{regularization}, early stopping, dropout, ensembles.
+\[\text{ridge: }J+\lambda\sum w_j^2\ \text{(all weights smaller)};\qquad\text{lasso: }J+\lambda\sum|w_j|\ \text{(some weights exactly 0)}\]
+\textbf{Three parts of the data:} \emph{training} (learn the weights), \emph{validation} (choose $k$, $\lambda$, depth), \emph{test} (one final check). With little data use \textbf{k-fold cross-validation}.
+
+\subsection{Measuring a classifier}
+\cfig{\begin{tikzpicture}[scale=.95]\foreach \x/\y/\t/\c in {0/0/{TP}/ansgreen,2/0/{FN}/trapred,0/-1/{FP}/trapred,2/-1/{TN}/ansgreen}{\node[draw,minimum width=19mm,minimum height=9.5mm,fill=\c!14] at (\x,\y){\t};}\node[font=\scriptsize] at (0,.75){predicted $+$};\node[font=\scriptsize] at (2,.75){predicted $-$};\node[font=\scriptsize,anchor=east] at (-1.1,0){really $+$};\node[font=\scriptsize,anchor=east] at (-1.1,-1){really $-$};\node[anchor=west,align=left,font=\small] at (4,-.45){accuracy $=\frac{TP+TN}{\text{all}}$,\quad precision $=\frac{TP}{TP+FP}$\\[4pt]recall $=\frac{TP}{TP+FN}$,\quad $F_1=\frac{2\cdot\text{prec}\cdot\text{rec}}{\text{prec}+\text{rec}}$};\end{tikzpicture}}{Confusion matrix.}
+Accuracy lies when one class is rare: if 1 of 100 is ill, ``always healthy'' has 99\% accuracy and recall 0. \emph{Recall} matters when a miss is dangerous (illness); \emph{precision} matters when a false alarm is expensive (a good e-mail in the spam folder).
+
+\solved{2}
+\begin{pyq}{Normal equation or gradient descent? Newton's method}{NIT Hamirpur, CS-652 end-sem, Dec 2022, Q4(b)}{5 marks}
+\question{Explain the Newton method for solving the likelihood of logistic regression. Why is gradient descent almost always preferred to the normal equation in practice?}
+\step{\textbf{Why Newton?} Setting the gradient $\sum(y_i-p_i)\mathbf x_i$ to zero gives no closed formula, because $p_i$ contains the sigmoid. So we need steps.}
+\step{Newton uses also the second derivative (the Hessian $H$), which knows how the slope bends:}
+\[\mathbf w\leftarrow\mathbf w-H^{-1}\nabla\ell,\qquad\nabla\ell=X^T(\mathbf y-\mathbf p),\qquad H=-X^TRX,\quad R=\text{diag}\bigl(p_i(1-p_i)\bigr)\]
+\step{It needs only a few steps, but each step solves a $d\times d$ system ($d$ features).}
+\step{\textbf{Normal equation:} building $X^TX$ costs $O(nd^2)$ and solving it $O(d^3)$. With $d=100{,}000$ this is impossible. $X^TX$ can also be singular (two equal features), and all data must be in memory.}
+\step{\textbf{Gradient descent:} $O(nd)$ per pass, works in small batches and on new data, and works for models without a closed form. The price: choose $\eta$, scale the features.}
+\answer{Few features (up to some thousands): normal equation. Many features or data: gradient descent.}
+\end{pyq}
+\begin{pyq}{Precision, recall, F1}{NIT Patna, CS-54118 mid-sem, Oct 2023, Q3(a)}{4 marks}
+\question{130 test samples, 70 are positive. The algorithm predicts 80 as positive, and 50 of these predictions are correct. Draw the confusion matrix and compute precision, recall and F1.}
+\step{TP $=50$. FP $=80-50=30$. FN $=70-50=20$. TN $=130-50-30-20=30$.}
+\step{Precision $=50/80=0.625$. Recall $=50/70=0.714$.}
+\step{$F_1=\dfrac{2\cdot0.625\cdot0.714}{0.625+0.714}=0.667$. (Short way: $2TP/(2TP+FP+FN)=100/150$.)}
+\end{pyq}
+\begin{pyq}{Gradient descent by hand}{NIT Kurukshetra, ITPC-41 end-sem, Nov 2021, Q2(c)}{4 marks}
+\question{Calculate the weight of $Y=W\cdot X$ with gradient descent for (1, 2), (2, 4), (3, 6), (4, 8).}
+\step{Choose $W=0$ and $\eta=0.05$ (our choice; the paper gives none).}
+\step{Gradient of the mean squared error: $\frac24\sum(Wx-y)x=\frac24(-2-8-18-32)=-30$.}
+\step{$W=0-0.05\cdot(-30)=1.5$. Next: the gradient is $-7.5$, so $W=1.875$; then $1.969$, $1.992$, \dots}
+\answer{$W\to2$. The program shows the same numbers.}
+\pyfile[ml.py: k-means and gradient descent]{prog/ml.py}
+\outfile{prog/ml.out}
+\end{pyq}

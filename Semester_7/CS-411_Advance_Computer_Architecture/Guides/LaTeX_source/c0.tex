@@ -1,0 +1,90 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 7 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 16 question papers}
+
+\subsubsection*{Start here}
+Computer Organisation (semester 4) shows how a processor works. This course asks: \textbf{how do we make it fast, and how do we measure that?} The answers are pipelines, caches, several instructions at once, vectors, and many processors that share memory or send messages. In each chapter there is a gain and a price.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & CS-223 Computer Organization and Architecture: instruction formats, simple pipeline, cache mapping, virtual memory. A little assembly language. Powers of two.\\
+Leads to & CS-483 Parallel Computing, compilers, operating systems, GPU programming, chip design.\\
+Used in & Fast software (games, databases, AI on GPUs), embedded boards and robots (choosing a processor), security (attacks through the cache). GATE: pipelining, cache and memory are in the CSE paper every year; Units 1 to 3 are direct GATE preparation.\\
+Course books & \textbf{Hennessy and Patterson}, \emph{Computer Architecture: A Quantitative Approach} (many past questions are its exercises); Patterson and Hennessy, \emph{Computer Organization and Design}; Kai Hwang for Units 5 and 6.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 to see what is really asked.
+\item Study one unit of Part 2 at a time. For every calculation write the formula first, then the numbers.
+\item Do the solved questions with the answer covered.
+\item In the last two weeks use Part 3: practice list, formula sheet, summary.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. Every number was checked with a program. The marks are the ones printed in the papers. No official marking scheme is known, so we do not split them.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+
+{\small\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+\textbf{NIT Hamirpur, B.Tech CSE}: CSD-411 (end-sem Dec 2014, supplementary Dec 2014, end-sem 2019), CSE-471 (supplementary Dec 2014) & 4 & 1 & 3\\
+\textbf{NIT Hamirpur, M.Tech}: CS-613 Architecture of Large Systems (2019, 2022, 2023) & 3 & 3 & 0\\
+NIT Trichy, CSPC51 Computer Architecture (2024, and one retest without a year) & 4 & 4 & 0\\
+IIT Patna, CS321 Computer Architecture (2017 to 2020); a basic course & 5 & 1 & 4\\\midrule
+\textbf{Total} & \textbf{16} & \textbf{9} & \textbf{7}\\\bottomrule
+\end{tabularx}}
+
+All Hamirpur papers and all Trichy papers were read by eye. The IIT Patna scans were read with text recognition; two of them (mid-sem 2018 and 2019) are mostly about the 8085 and 8086, which is not part of this course.
+
+\watch{\textbf{The evidence is thin:} four CSE papers, three of them from December 2014. The two CSD-411 papers of 2014 are nearly the same paper with other numbers. The CSE paper of 2019 shares five questions with the M.Tech paper of the same month. The newest M.Tech papers show the present taste of the department, so we solve many of their questions too.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. We set it by hand. ``Ham.*'' means the M.Tech papers of Hamirpur.
+
+\F{topics}
+
+\subsection{What this tells you}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & CPI, MIPS and execution time; Amdahl's law; hazards; cache mapping and cache performance (8 of 16 papers each, mapping 6)\\
+Asked mainly at NIT Hamirpur & VLIW schedules of an unrolled loop, ``was this really an optimisation?'', MIPS data path and the jump instruction, hypercube, diameter and bisection, interleaved memory\\
+Asked elsewhere, seldom at Hamirpur & energy, write buffers and critical word first, GPU against vector processor (Trichy)\\
+In your syllabus, but rarely or never asked & exception handling, arithmetic pipelines, page replacement, synchronisation, cluster computers, data flow, reduction and systolic architectures\\\bottomrule
+\end{tabularx}}
+
+\clearpage
+\subsection{Questions that come back}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{5.8cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Loop \cc{x[i] = x[i] + s}: unroll, reschedule, VLIW (4, 5 and 8 times) & \textbf{All three Hamirpur CSE papers of Dec 2014} & \ref{q:unroll}\\
+Vector hardware 10 times faster: percentage of vectorisation & Hamirpur, both CSD-411 papers of 2014; Trichy Nov 2024 & \ref{q:vec}\\
+CPI goes up and MIPS goes down: was this an ``optimisation''? & \textbf{Hamirpur CSD-411 2019, CS-613 2019, CS-613 2022} & \ref{q:opt}\\
+Branch target buffer against a fixed penalty of 2 cycles & Hamirpur, both papers of 2014; a similar one in Trichy 2024 & \ref{q:btb}\\
+Tomasulo with LD, LD, MULTD, SUBD, DIVD, ADDD & Hamirpur, both papers of 2014 (another Tomasulo question: Trichy Test 2 2024) & \ref{q:tom}\\
+Superscalar loop with latencies ``beyond single cycle'' & Hamirpur, both papers of 2014; Trichy Nov 2024 & \ref{q:two}\\
+True or false sharing miss & Hamirpur, both papers of 2014 & \ref{q:share}\\
+Instruction scheduling in superscalar and multithreaded processors & Hamirpur, both papers of 2014 & \ref{q:mt}\\
+Bisection bandwidth and network diameter & Hamirpur CSD-411 2019, CS-613 2019, 2022 & \ref{q:bis}\\
+MIPS data path; the jump instruction & Hamirpur CSD-411 2019, CS-613 2019, 2023 & \ref{q:jump}\\
+Pipeline hazards and their remedies & Hamirpur CSD-411 2019, CS-613 2019, 2023 & \ref{q:haz}\\
+Exploiting ILP: architectures and approaches & Hamirpur CSD-411 2019, CS-613 2019 & \ref{q:ilp}\\
+Four-way high-order interleaved memory & Hamirpur CS-613 2019, 2023 & \ref{q:inter}\\
+\end{longtable}}
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item \textbf{Style A (2014):} 60 or 80 marks, 6 or 8 long questions of 10 marks from the exercises of Hennessy and Patterson, and two ``extra credit'' questions.
+\item \textbf{Style B (2019 to 2023):} 50 marks, 3 hours, ten questions of 5 marks, all compulsory: half short theory, half small calculations.
+\item A calculator (not programmable) is allowed. ``Assume necessary data if something is missing'': so \emph{write down} what you assume.
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+\Must: 3 of the 4 CSE papers of Hamirpur, or 2 of them and at least 5 of all 16. \High: 2 of 4, or 3 papers with the M.Tech ones. \Medium: the rest that was seen. Topics that were never asked still belong to the syllabus.
+
+{\small\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.2cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 4)} & \textbf{All (of 16)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}}

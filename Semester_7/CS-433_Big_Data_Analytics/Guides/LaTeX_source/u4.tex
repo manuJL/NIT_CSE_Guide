@@ -1,0 +1,94 @@
+\section{Unit 4: MapReduce and Pig}
+\subsection{The model}
+\idea{Count the votes of a country: each village counts its own boxes (map), all slips for one candidate go to one table (shuffle), each table adds up (reduce).}
+\keyf{\text{map}:(k_1,v_1)\to\text{list}(k_2,v_2)\qquad\text{reduce}:(k_2,\text{list}(v_2))\to\text{list}(k_3,v_3)}
+\cfig{\begin{tikzpicture}[font=\scriptsize,b/.style={draw,thick,fill=cblight,align=center,minimum width=20mm,minimum height=8mm},r/.style={b,fill=ideaorange!20}]
+\foreach\i/\t in{0/split 1,1/split 2,2/split 3}{\node(s\i)at(0,-1.2*\i){\t};\node[b](m\i)at(2.2,-1.2*\i){map};\node[b,minimum width=26mm](p\i)at(5.3,-1.2*\i){partition, sort,\\combine, spill};\draw[->](s\i)--(m\i);\draw[->](m\i)--(p\i);}
+\foreach\i/\y in{0/-0.5,1/-1.9}{\node[r](q\i)at(8.8,\y){merge, group};\node[r](e\i)at(11.3,\y){reduce};\node(o\i)at(13.4,\y){part-r-0000\i};\draw[->](q\i)--(e\i);\draw[->](e\i)--(o\i);\foreach\j in{0,1,2}\draw[->,gray](p\j.east)--(q\i.west);}
+\end{tikzpicture}}{Data flow with three maps and two reduces. The grey arrows are the shuffle}
+\subsection{Shuffle and sort}
+\textbf{Map side:} output goes to a round buffer in memory (100 MB). At 80\% a thread \textbf{spills}: divides by partition (\texttt{hash(key) mod reducers}), sorts, runs the combiner, writes to the \emph{local} disk. At the end all spills are merged. \textbf{Reduce side:} copy the own partition from every map, merge, group, call \texttt{reduce} once per key. \textbf{Combiner} = small reduce at the map; allowed for sum and max, not for the mean (send sum and count). \textbf{Distributed cache:} small read-only files that are copied to every machine.
+\subsection{Anatomy of a job run (YARN)}
+\begin{enumerate}
+\item Client asks the \emph{resource manager} for a job number, copies JAR and splits to HDFS, submits.
+\item Resource manager starts an \emph{application master} in a container on some \emph{node manager}.
+\item It reads the splits, makes one map task per split, and asks for containers near the data.
+\item Node managers start the tasks (\emph{YarnChild}); tasks report progress to the application master.
+\item When all are finished, the output is committed and the client informed.
+\end{enumerate}
+\textbf{Classic (Hadoop 1):} one jobtracker did everything, with tasktrackers in fixed slots: a bottleneck and a single point of failure.\par
+\textbf{Schedulers:} \emph{FIFO}: one after the other. \emph{Capacity}: queues with a guaranteed share for each department; idle share can be lent. \emph{Fair}: all running jobs get equal shares over time; small jobs finish quickly.
+\subsection{Types, formats, features}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}X@{}}\toprule
+\texttt{TextInputFormat} (default) & key = byte position of the line, value = the line\\
+\texttt{KeyValueTextInputFormat} & key and value divided by a tab\\
+\texttt{NLineInputFormat} & exactly $N$ lines for each mapper\\
+\texttt{SequenceFileInputFormat} & binary pairs\\
+\texttt{MultipleInputs} & another format and mapper for each path\\\bottomrule\end{tabularx}}
+
+Features: \textbf{counters} (built in and own), \textbf{total sort} (range partitioner), \textbf{joins} (map side if one table is small; otherwise reduce side), side data.\par
+\textbf{Speculative execution:} if a task is much slower than the others, a second copy starts; the first to finish wins, the other is killed.
+\subsection{Pig}
+\idea{Pig Latin describes a data flow step by step; Pig turns it into MapReduce jobs. Ten lines instead of two hundred.}
+\begin{center}\small\begin{tabular}{l}
+\texttt{r = LOAD 'temp.txt' USING PigStorage(',') AS (city:chararray, t:int);}\\
+\texttt{g = FILTER r BY t IS NOT NULL;}\\
+\texttt{k = GROUP g BY city;}\\
+\texttt{m = FOREACH k GENERATE group, MAX(g.t);}\\
+\texttt{DUMP m;}\end{tabular}\end{center}
+\textbf{Modes:} local (\texttt{pig -x local}) and MapReduce. \textbf{Ways:} script, \emph{Grunt} shell, inside Java. \textbf{Operators:} LOAD, STORE, FILTER, FOREACH, GROUP, JOIN, ORDER, DISTINCT, UNION, SPLIT, LIMIT; for checking DESCRIBE, EXPLAIN, ILLUSTRATE. \textbf{UDF:} own function in Java (extends \texttt{EvalFunc}) or Python, made known with REGISTER.
+\cmp{Point}{Pig}{Database (SQL)}{
+Language & data flow, step after step & says what, not how\\
+Schema & optional, when reading & needed before loading\\
+Data & nested: bags, tuples, maps & flat tables\\
+Changes, transactions, index & no & yes\\}
+\traps{Reducers start with the first finished map & only \emph{copying} starts then; \texttt{reduce()} waits for the last map\\
+Map output is in HDFS & on the local disk, it is thrown away afterwards\\
+Number of maps is chosen freely & it follows the number of splits; reducers are chosen\\}
+
+\solved{4}
+\begin{pyq}{Word count in all steps}{NIT Trichy, Cloud Computing Test 2 2022 and Test 1 2023; the same type End 2023}{3 marks}\label{q:wc}
+\question{Show MapReduce for: ``Ali and the Magic Carpet'', ``George and the Dragon'', ``The Princess and the Dragon''.}
+\step{\textbf{Split:} three lines, three map calls. \textbf{Map:} (ali,1) (and,1) (the,1) (magic,1) (carpet,1) $|$ (george,1) (and,1) (the,1) (dragon,1) $|$ (the,1) (princess,1) (and,1) (the,1) (dragon,1).}
+\step{\textbf{Shuffle and sort:} ali [1], and [1,1,1], carpet [1], dragon [1,1], george [1], magic [1], princess [1], the [1,1,1,1].}
+\answer{\textbf{Reduce:} ali 1, and 3, carpet 1, dragon 2, george 1, magic 1, princess 1, the 4. (14 pairs in, 8 out; ``The'' = ``the'' after lower case. Same as the program in Unit 2.)}
+\end{pyq}
+
+\begin{pyq}{Common friends}{NIT Hamirpur, CS-461 May 2023, Q6}{5 marks}
+\question{A: BCD, B: ACDE, C: ABDE, D: ABCE, E: BCD. Write the MapReduce functions that find the common friends of two persons.}
+\pyfile[Map, shuffle and reduce in one file]{prog/friends.py}
+\outfile{prog/friends.txt}
+\step{Map of A sends (AB, BCD), (AC, BCD), (AD, BCD); map of B sends (AB, ACDE) \dots}
+\step{Reduce for AB: $\{B,C,D\}\cap\{A,C,D,E\}=\{C,D\}$.}
+\end{pyq}
+
+\begin{pyq}{Number of files and pairs}{IIT Patna, CS555 Mid 2021, Q22 and End 2021, Q13}{5 and 3 marks}\label{q:files}
+\question{Word count with $a$ mappers, $b$ reducers and $c$ different words. How many output files and pairs?}
+\step{Each reducer writes one file: $b$ files (part-r-00000 \dots), even if some are empty.}
+\step{Final pairs: one for each different word: $c$. Between map and reduce: one for each word in the text, or with a combiner at most $a\cdot c$.}
+\answer{Example: the word count above with $a=3$, $b=2$: 2 files, 8 pairs together, 14 pairs in between.}
+\end{pyq}
+
+\begin{pyq}{Failures and speculative execution}{NIT Hamirpur, CS-662 May 2022, Q1; BIT Mesra, CS634 End 2023, Q4(a)}{10 and 5 marks}\label{q:fail}
+\question{(a) Which failures can occur in a MapReduce job? (b) Side-effect files? What is speculative execution, what triggers it, why is it not always used?}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule\textbf{What fails}&\textbf{How it is seen}&\textbf{What happens}\\\midrule
+Task & exception, JVM ends, or no progress for 10 minutes & tried again on another machine, up to 4 times; then the job fails\\
+Application master & no heartbeat to the resource manager & started again (2 attempts); finished tasks are kept\\
+Node manager & no heartbeat for 10 minutes & its tasks run elsewhere, also \emph{finished} maps, because their output was on its disk\\
+Resource manager & everything stops & standby one takes over\\
+\emph{Classic:} jobtracker & single point of failure & all running jobs are lost\\\bottomrule\end{tabularx}\end{center}
+\step{(b) \textbf{Side-effect files} are files that a task writes itself, beside its normal output. They belong in the work folder of the task attempt; the committer moves them only for the \emph{successful} attempt, so two attempts never destroy each other's files.}
+\step{\textbf{Trigger:} the task has run for some time and is clearly slower than the average of the others. \textbf{Reasons against it:} costs machines on a busy cluster; useless for a programming error; doubles the traffic of reducers; dangerous if a task changes something outside.}
+\answer{Note: the question says ``not switched on by default''. In the default settings of Hadoop 3 it \emph{is} on for map and reduce; administrators often turn it off, for these reasons.}
+\end{pyq}
+
+\begin{pyq}{Input types and counters}{NIT Hamirpur, CS-662 May 2022, Q2 and Q3}{10 + 10 marks}
+\question{Default input type and two others; several inputs; why a mapper in Streaming? Counters: use, three examples, own counters, reading them.}
+\step{Default \texttt{TextInputFormat}: line ``hello'' at byte 0 gives (0, hello). Others: table above.}
+\begin{center}\small\begin{tabular}{l}\texttt{MultipleInputs.addInputPath(job, pathA, TextInputFormat.class, MapA.class);}\\\texttt{MultipleInputs.addInputPath(job, pathB, SequenceFileInputFormat.class, MapB.class);}\end{tabular}\end{center}
+\step{Streaming: Hadoop cannot guess which program reads the lines. For ``no change'' one gives the identity, for example \texttt{-mapper cat}. (Newer versions use the identity mapper if none is given.)}
+\step{Counters add up over all tasks; good for quality control. Examples: \emph{Map input records}, \emph{Spilled records}, \emph{Reduce output records}.}
+\begin{center}\small\begin{tabular}{l}\texttt{enum Quality \{ MISSING, BAD \}}\\\texttt{context.getCounter(Quality.MISSING).increment(1);}\\\texttt{mapred job -counter JOB\_ID GROUP COUNTER}\end{tabular}\end{center}
+\answer{Say what each line does; correct words count more than perfect Java.}
+\end{pyq}

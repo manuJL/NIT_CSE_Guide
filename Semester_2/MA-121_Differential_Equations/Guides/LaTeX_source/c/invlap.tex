@@ -1,0 +1,53 @@
+\subsection{Inverse Laplace transforms, partial fractions, convolution}\label{t:invlap}
+\begin{topic}[every mid (5 marks); End 2024; End 2022 (old)]{Going back from $F(s)$ to $f(t)$: from zero}
+\begin{idea}To invert, break $F(s)$ into pieces that appear in the table (partial fractions, completing the square), then read each piece backwards. When $F$ is a product of two known transforms, the convolution theorem gives the answer as an integral.\end{idea}
+
+\begin{life}Like splitting a bill: the total $F(s)$ is hard to read, but each item on it (each partial fraction) has a known price (a table entry).\end{life}
+
+\textbf{Numbers first.} Check a split numerically: is $\frac{1}{s(s^2+9)}=\frac1{9s}-\frac{s}{9(s^2+9)}$?
+\begin{center}\small\begin{tabular}{ccc}\toprule $s$ & left & right\\\midrule $1$ & $0.1$ & $0.1111-0.0111=0.1$\\ $3$ & $0.01852$ & $0.03704-0.01852=0.01852$\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Partial-fraction shapes.}
+\begin{center}\small\begin{tabular}{ll}\toprule Factor below & Terms to write\\\midrule
+$(s-a)$ & $\frac{A}{s-a}$\\ $(s-a)^2$ & $\frac{A}{s-a}+\frac{B}{(s-a)^2}$\\ $s^2+bs+c$ (no real roots) & $\frac{As+B}{s^2+bs+c}$\\ only $s^2$-type factors & substitute $u=s^2$ (L17)\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Reading backwards (with shifts).} $\frac{1}{(s-a)^{n+1}}\to\frac{t^ne^{at}}{n!}$; $\frac{s-a}{(s-a)^2+b^2}\to e^{at}\cos bt$; $\frac{b}{(s-a)^2+b^2}\to e^{at}\sin bt$; $\frac{F(s)}s\to\int_0^tf$; $-F'(s)\to tf(t)$.
+
+\keyf{\text{Convolution: }\Linv\{F(s)G(s)\}=\int_0^tf(u)\,g(t-u)\dd u}
+
+\recognise{
+denominator factors into linear pieces & cover-up rule (put $s=$ root) (L11, L14)\\
+irreducible quadratic & complete the square, rewrite top in the shifted variable (L04, L09)\\
+$\frac{s}{(s^2\pm a^2)^2}$ & ``multiplication by $t$'' backwards (L12) or convolution (L24)\\
+``use the convolution theorem'' & split into two table transforms and integrate (L24)\\}
+
+\begin{recipe}
+\item Factor the denominator completely.
+\item Write the partial-fraction form; find constants by cover-up, then by comparing coefficients.
+\item Complete squares; rewrite numerators in shifted variables.
+\item Read each piece from the table.
+\item Check: $f(0)=\lim_{s\to\infty}sF(s)$.
+\end{recipe}
+
+\begin{remember}the top over a quadratic is always $As+B$; after completing the square, write $s$ as (shifted $s$) $+$ number.\end{remember}
+
+\asked{in every mid: $\frac{5s+3}{(s-1)(s^2+2s+5)}$, $\frac{s}{(s+1)^2(s^2+1)}$, $\frac{s+2}{s^2-4s+13}$, $\frac{1+2s}{(s+2)^2(s-1)^2}$, $\frac{s}{(s^2-1)^2}$, $\frac1{s^3+9s}$; End 2024 three quadratics; End 2022 convolution.}
+
+\begin{fullmarks}[2.5 marks]Partial-fraction form (0.5); constants (1); inverse of each piece named from the table (1).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{a linear and a quadratic factor}
+\question{Find $\Linv\Big\{\dfrac{3s+1}{(s-1)(s^2+1)}\Big\}$.}
+\step{$\frac{3s+1}{(s-1)(s^2+1)}=\frac{A}{s-1}+\frac{Bs+C}{s^2+1}$; $s=1$: $4=2A$, $A=2$.}
+\step{Compare $s^2$: $0=A+B$, $B=-2$; constants: $1=A-C$, $C=1$.}
+\step{$\frac{2}{s-1}-\frac{2s}{s^2+1}+\frac{1}{s^2+1}$.}
+\ans{$2e^t-2\cos t+\sin t$.}
+\end{example}
+\begin{example}{convolution}
+\question{Use convolution to find $\Linv\Big\{\dfrac1{(s^2+1)^2}\Big\}$.}
+\step{$\frac1{s^2+1}\cdot\frac1{s^2+1}$: $f=g=\sin t$. So $f*g=\int_0^t\sin u\sin(t-u)\dd u$.}
+\step{$\sin u\sin(t-u)=\frac12[\cos(2u-t)-\cos t]$; integrate: $\frac12\big[\frac{\sin(2u-t)}2\big]_0^t-\frac t2\cos t=\frac{\sin t}2-\frac t2\cos t$.}
+\ans{$\dfrac{\sin t-t\cos t}{2}$.}
+\end{example}
+\fi

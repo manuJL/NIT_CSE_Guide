@@ -1,0 +1,222 @@
+% Corrected versions of figures whose boxes overlapped in the first test, and new figures
+\renewcommand{\figTypesTree}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\node[bx,font=\small\bfseries\sffamily] (r) at (0,0) {Types of entrepreneurs};
+\draw[thick,gray] (r.south) -- (0,-0.75); \draw[thick,gray] (-7.35,-0.75) -- (7.35,-0.75);
+\foreach \x/\t in {-7.35/{\textbf{Willingness to innovate}\\(Danhof)\\[2pt]Innovative\\Imitative\\Fabian\\Drone},
+ -4.9/{\textbf{Type of business}\\[2pt]Trading\\Industrial\\Agricultural\\Service\\Corporate},
+ -2.45/{\textbf{Use of technology}\\[2pt]Technical\\Non-technical\\Professional},
+ 0/{\textbf{Motivation}\\[2pt]Pure\\Induced\\Motivated\\Spontaneous},
+ 2.45/{\textbf{Ownership and group}\\[2pt]Private, state\\Joint, co-operative\\Women, rural},
+ 4.9/{\textbf{Class notes}\\(Carsrud and Br\"annback)\\[2pt]Achievement\\Salesman\\Technology\\Manager},
+ 7.35/{\textbf{Modern}\\[2pt]Social\\Serial\\Scalable start-up\\Intrapreneur}}{
+ \draw[arr] (\x,-0.75) -- (\x,-1.2); \node[bxn,text width=2.05cm,anchor=north,minimum height=3cm] at (\x,-1.2) {\t};}
+\end{tikzpicture}}
+\renewcommand{\figFunctions}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\node[bx,font=\small\bfseries\sffamily] (r) at (0,0) {Functions of an entrepreneur};
+\draw[thick,gray] (r.south) -- (0,-0.7); \draw[thick,gray] (-6,-0.7) -- (6,-0.7);
+\foreach \x/\s/\t in {-6/bxn/{\textbf{1. Entrepreneurial}\\[2pt]Innovation\\Risk-taking\\Organisation building},
+ -2/bxo/{\textbf{2. Promotional}\\[2pt]Investigation of ideas\\Detailed investigation\\Assembling requirements\\Financing the proposition},
+ 2/bxg/{\textbf{3. Managerial}\\[2pt]Planning, organising\\Staffing, directing\\Motivation, supervision\\Co-ordination, controlling},
+ 6/bxr/{\textbf{4. Commercial}\\[2pt]Production\\Finance\\Marketing\\Personnel, accounting}}{
+ \draw[arr] (\x,-0.7) -- (\x,-1.15); \node[\s,text width=3.4cm,anchor=north,minimum height=2.3cm] at (\x,-1.15) {\t};}
+\end{tikzpicture}}
+\renewcommand{\figSegBases}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\node[bx,font=\small\bfseries\sffamily] (r) at (0,0) {Bases for segmenting consumer markets};
+\draw[thick,gray] (r.south) -- (0,-0.7); \draw[thick,gray] (-6,-0.7) -- (6,-0.7);
+\foreach \x/\s/\t in {-6/bxn/{\textbf{Geographic}\\\emph{Where?}\\[2pt]country, state, city size, climate, urban or rural},
+ -2/bxo/{\textbf{Demographic}\\\emph{Who?}\\[2pt]age, life stage, gender, income, generation, social class},
+ 2/bxg/{\textbf{Psychographic}\\\emph{What kind of person?}\\[2pt]lifestyle, personality, values (VALS)},
+ 6/bxr/{\textbf{Behavioural}\\\emph{How do they buy?}\\[2pt]occasions, benefits, user status, usage rate, loyalty}}{
+ \draw[arr] (\x,-0.7) -- (\x,-1.15); \node[\s,text width=3.4cm,anchor=north,minimum height=2.3cm] at (\x,-1.15) {\t};}
+\end{tikzpicture}}
+\renewcommand{\figProductClass}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\node[bx,font=\small\bfseries\sffamily] (r) at (0,0) {Products};
+\node[bxn] (a) at (-4.4,-1.2) {\textbf{Consumer products}\\for personal use};
+\node[bxo] (b) at (5,-1.2) {\textbf{Industrial products}\\to make other goods};
+\draw[arr] (r) -- (a); \draw[arr] (r) -- (b);
+\foreach \x/\t in {-7.7/{\textbf{Convenience}\\soap, chips, umbrella},-5.5/{\textbf{Shopping}\\clothes, furniture},-3.3/{\textbf{Speciality}\\luxury watch},-1.1/{\textbf{Unsought}\\insurance, smoke detector}}{
+ \draw[arr] (a.south) -- (\x,-2.5); \node[bxn,text width=1.95cm,inner sep=2pt,anchor=north,minimum height=1.4cm] at (\x,-2.5) {\t};}
+\foreach \x/\t in {2.4/{\textbf{Materials and parts}\\iron ore, car tyres},5/{\textbf{Capital items}\\buildings, machines},7.6/{\textbf{Supplies and services}\\lubricants, repair}}{
+ \draw[arr] (b.south) -- (\x,-2.5); \node[bxo,text width=2.1cm,anchor=north,minimum height=1.4cm] at (\x,-2.5) {\t};}
+\end{tikzpicture}}
+\renewcommand{\figSellVsMarket}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\foreach \y/\s/\h/\a/\b/\c/\d in {0/bxr/{Selling\\concept}/factory/{existing\\products}/{selling and\\promotion}/{profit through\\sales volume},
+ -1.9/bxg/{Marketing\\concept}/{the market}/{customer\\needs}/{integrated\\marketing}/{profit through\\customer satisfaction}}{
+ \node[font=\small\bfseries\sffamily] at (-1.9,\y) {\h};
+ \foreach \x/\t in {0.6/{\a},3.9/{\b},7.2/{\c},10.5/{\d}}{\node[\s,text width=2.5cm,minimum height=1.1cm] at (\x,\y) {\textbf{\t}};}
+ \foreach \x in {1.95,5.25,8.55}{\draw[arr] (\x,\y) -- (\x+0.6,\y);}}
+\foreach \x/\t in {0.6/Starting point,3.9/Focus,7.2/Means,10.5/End}{\node[font=\scriptsize\itshape\sffamily] at (\x,0.9) {\t};}
+\end{tikzpicture}}
+\renewcommand{\figBCG}[1][]{%
+\begin{tikzpicture}[every node/.style={align=center,font=\sffamily}]
+\fill[orange!10] (0,3) rectangle (4.6,6); \fill[yellow!12] (4.6,3) rectangle (9.2,6);
+\fill[green!10] (0,0) rectangle (4.6,3); \fill[red!8] (4.6,0) rectangle (9.2,3);
+\draw[thick] (0,0) rectangle (9.2,6); \draw[thick] (4.6,0)--(4.6,6); \draw[thick] (0,3)--(9.2,3);
+\node[text width=4.2cm] at (2.3,4.6) {\textbf{Stars}\\\footnotesize high share, high growth\\earn a lot, need a lot\\\textbf{Build or hold}};
+\node[text width=4.2cm] at (6.9,4.6) {\textbf{Question marks}\\\footnotesize low share, high growth\\need cash, future unclear\\\textbf{Build or divest}};
+\node[text width=4.2cm] at (2.3,1.4) {\textbf{Cash cows}\\\footnotesize high share, low growth\\give surplus cash\\\textbf{Hold (or harvest)}};
+\node[text width=4.2cm] at (6.9,1.4) {\textbf{Dogs}\\\footnotesize low share, low growth\\little profit\\\textbf{Harvest or divest}};
+\draw[arr] (-0.7,0) -- (-0.7,6); \node[rotate=90,font=\small\sffamily] at (-1.1,3) {\textbf{Market growth rate} (low to high)};
+\draw[arr] (9.2,-0.6) -- (0,-0.6); \node[font=\small\sffamily] at (4.6,-1.0) {\textbf{Relative market share} (low on the right, high on the left)};
+\node[font=\scriptsize\sffamily,right] at (9.2,3) {10\%}; \node[font=\scriptsize\sffamily] at (4.6,-0.25) {1.0};
+#1
+\end{tikzpicture}}
+\newcommand{\figBCGcash}{\figBCG[{\draw[-{Stealth},line width=1.4pt,ansg] (0.35,2.2) -- node[pos=0.25,right,font=\scriptsize\bfseries\sffamily]{cash} (0.35,3.6);
+\draw[-{Stealth},line width=1.4pt,ansg] (3.9,2.35) -- node[pos=0.2,above left,font=\scriptsize\bfseries\sffamily]{cash} (5.5,3.5);
+\draw[-{Stealth},line width=1.4pt,navy,dashed] (6.9,6.05) to[bend right=22] node[above,font=\scriptsize\sffamily]{wanted path: question mark, star, cash cow} (2.3,6.05);}]}
+\newcommand{\bcgcase}[4]{%
+\begin{tikzpicture}[every node/.style={align=center,font=\small\sffamily}]
+\fill[orange!10] (0,2.4) rectangle (5,4.8); \fill[yellow!12] (5,2.4) rectangle (10,4.8);
+\fill[green!10] (0,0) rectangle (5,2.4); \fill[red!8] (5,0) rectangle (10,2.4);
+\draw[thick] (0,0) rectangle (10,4.8); \draw[thick] (5,0)--(5,4.8); \draw[thick] (0,2.4)--(10,2.4);
+\node[text width=4.6cm] at (2.5,3.6) {\textbf{Star}\\\footnotesize #1}; \node[text width=4.6cm] at (7.5,3.6) {\textbf{Question mark}\\\footnotesize #2};
+\node[text width=4.6cm] at (2.5,1.2) {\textbf{Cash cow}\\\footnotesize #3}; \node[text width=4.6cm] at (7.5,1.2) {\textbf{Dog}\\\footnotesize #4};
+\draw[arr] (-0.4,0) -- (-0.4,4.8); \node[rotate=90,font=\footnotesize\sffamily] at (-0.8,2.4) {market growth};
+\draw[arr] (10,-0.4) -- (0,-0.4); \node[font=\footnotesize\sffamily] at (5,-0.75) {relative market share (high on the left)};
+\end{tikzpicture}}
+\newcommand{\figBCGfresh}{\bcgcase{Organic Lemon drink\\invest and stay ahead}{Coconut Water Variant\\invest to raise share, then judge}{Classic Herbal Tea Drink\\protect it; it pays for the others}{Mint Sparkle Drink\\phase out}}
+\newcommand{\figBCGapple}{\bcgcase{Services (App Store, iCloud, Pay)\\sales up 13\,\% in fiscal 2026}{Vision Pro headset\\new market, very low sales}{iPhone\\about 53\,\% of sales; mature market}{iPod\\ended in May 2022}}
+\renewcommand{\figAnsoff}{%
+\begin{tikzpicture}[every node/.style={align=center,font=\sffamily}]
+\fill[green!12] (0,2.6) rectangle (5,5.2); \fill[yellow!15] (5,2.6) rectangle (10,5.2);
+\fill[yellow!15] (0,0) rectangle (5,2.6); \fill[red!12] (5,0) rectangle (10,2.6);
+\draw[thick] (0,0) rectangle (10,5.2); \draw[thick] (5,0)--(5,5.2); \draw[thick] (0,2.6)--(10,2.6);
+\node[text width=4.6cm] at (2.5,3.9) {\textbf{Market penetration}\\\footnotesize sell more of the same\\to the same market\\\textbf{Risk: low}};
+\node[text width=4.6cm] at (7.5,3.9) {\textbf{Product development}\\\footnotesize new products for\\the present market\\\textbf{Risk: medium}};
+\node[text width=4.6cm] at (2.5,1.3) {\textbf{Market development}\\\footnotesize present products in\\new markets\\\textbf{Risk: medium}};
+\node[text width=4.6cm] at (7.5,1.3) {\textbf{Diversification}\\\footnotesize new products in\\new markets\\\textbf{Risk: highest}};
+\node[font=\small\bfseries\sffamily] at (2.5,5.5) {Existing products}; \node[font=\small\bfseries\sffamily] at (7.5,5.5) {New products};
+\node[font=\small\bfseries\sffamily,rotate=90] at (-0.35,3.9) {Existing markets}; \node[font=\small\bfseries\sffamily,rotate=90] at (-0.35,1.3) {New markets};
+\draw[-{Stealth[length=3mm]},line width=1.6pt,red!60!black] (0,-0.4) -- node[below,font=\scriptsize\bfseries\sffamily]{risk increases from penetration (top left) to diversification (bottom right)} (10,-0.4);
+\end{tikzpicture}}
+\renewcommand{\figSTP}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\foreach \x/\s/\h/\a/\b in {0/bxn/Segmentation/{1. Choose the bases and divide the market}/{2. Write a profile of each segment},
+ 5.4/bxo/Targeting/{3. Measure how attractive each segment is}/{4. Select the target segment or segments},
+ 10.8/bxg/Positioning/{5. Choose a position (what is the same, what is different)}/{6. Build the marketing mix that delivers it}}{
+ \node[font=\small\bfseries\sffamily] at (\x,1.0) {\h};
+ \node[\s,text width=3.7cm,minimum height=1cm] at (\x,0) {\a}; \node[\s,text width=3.7cm,minimum height=1.15cm] at (\x,-1.85) {\b};
+ \draw[arr] (\x,-0.62) -- (\x,-1.22);}
+\draw[arr] (2.1,-0.92) -- (3.3,-0.92); \draw[arr] (7.5,-0.92) -- (8.7,-0.92);
+\end{tikzpicture}}
+\renewcommand{\figTargetPatterns}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\foreach \o/\l/\t in {0/{2/2}/{Single-segment\\concentration},3.2/{1/1,2/3,3/2}/{Selective\\specialisation},6.4/{1/2,2/2,3/2}/{Product\\specialisation},9.6/{3/1,3/2,3/3}/{Market\\specialisation},12.8/{1/1,1/2,1/3,2/1,2/2,2/3,3/1,3/2,3/3}/{Full market\\coverage}}{
+ \begin{scope}[shift={(\o,0)},scale=0.6]
+ \foreach \c/\r in \l {\fill[teal!55] (\c-1,3-\r) rectangle (\c,4-\r);}
+ \draw[gray] (0,0) grid (3,3);
+ \foreach \i in {1,2,3}{\node at (\i-0.5,3.4) {M\i}; \node at (-0.45,3.5-\i) {P\i};}
+ \node[anchor=north] at (1.5,-0.15) {\t};\end{scope}}
+\end{tikzpicture}}
+\renewcommand{\figIntra}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\node[bxo,text width=5cm,minimum height=2.6cm] at (0,0) {\textbf{Entrepreneur}\\[3pt]own idea, own or investors' money\\[2pt]starts a \textbf{new firm}\\[2pt]bears the risk, keeps the profit};
+\draw[thick,navy,rounded corners] (4.2,-1.6) rectangle (10.8,1.7);
+\node[font=\scriptsize\bfseries\sffamily,navy] at (7.5,1.4) {An existing company};
+\node[bxg,text width=5cm,minimum height=2.1cm] at (7.5,-0.2) {\textbf{Intrapreneur}\\[3pt]own idea, company's money\\[2pt]builds a new product \textbf{inside the firm}\\[2pt]company bears the risk};
+\end{tikzpicture}}
+\renewcommand{\figNPD}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\foreach \t/\s [count=\i] in {Idea generation/collect many ideas,Idea screening/drop poor ideas,Concept development and testing/describe it and ask buyers,Marketing strategy development/{target, price, plan},Business analysis/{sales, cost, profit},Product development/{prototype, alpha and beta tests},Market testing/a few cities,Commercialisation/full launch}{
+  \pgfmathsetmacro{\w}{7.6-0.42*\i} \pgfmathsetmacro{\y}{-0.8*\i}
+  \pgfmathtruncatemacro{\cc}{8+\i*4}
+  \fill[teal!\cc,draw=teal] (-\w,\y+0.33) rectangle (\w,\y-0.33);
+  \node at (0,\y) {\textbf{\i.\ \t}: \s};}
+\end{tikzpicture}}
+\renewcommand{\figMindMap}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\node[circle,fill=teal,text=white,font=\small\bfseries\sffamily,minimum size=2.2cm] (c) {Healthy\\snacks for\\hostel\\students};
+\foreach \p/\t/\col/\q/\s in {{(-4,1.8)}/Customers/c1/{(-7.2,1.8)}/{late-night study\\gym-goers\\budget Rs 30 to 60},
+ {(4,1.8)}/Products/c2/{(7.2,1.8)}/{roasted makhana\\protein bars\\fruit cups},{(4,-1.8)}/Channels/c3/{(7.2,-1.8)}/{vending machine\\canteen shelf\\delivery app},
+ {(-4,-1.8)}/Pricing/c4/{(-7.2,-1.8)}/{small packs\\monthly pass},{(0,-2.9)}/Problems/navy/{(0,-4.2)}/{canteen closes at 10 pm; only junk food}}{
+ \node[draw=\col,thick,rounded corners,fill=white,font=\small\bfseries\sffamily] (n) at \p {\t}; \node[text=\col!80!black] (m) at \q {\s};
+ \draw[line width=2pt,\col] (c) -- (n); \draw[\col] (n) -- (m);}
+\end{tikzpicture}}
+\newcommand{\figCreaInno}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize\sffamily,align=center}]
+\node[bxn,text width=3.8cm] (a) at (0,0) {\textbf{Creativity}\\thinking of something new\\\emph{``Milk from many small farmers can feed cities''}};
+\node[bxo,text width=3.8cm] (b) at (5.6,0) {\textbf{Innovation}\\turning the idea into a useful product or process\\\emph{milk powder from buffalo milk}};
+\node[bxg,text width=3.8cm] (c) at (11.2,0) {\textbf{Entrepreneurship}\\building a venture around it and taking the risk\\\emph{the Amul co-operative}};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\end{tikzpicture}}
+\newcommand{\figForms}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\node[bxo,text width=3.4cm] (p) at (0,0) {\textbf{Sole proprietorship}\\one owner = the business};
+\node[bxn,text width=3.4cm] (f) at (5,0) {\textbf{Partnership firm}\\partners = the firm};
+\node[bxg,text width=3.4cm] (c) at (10.6,0) {\textbf{Company}\\a separate legal person};
+\foreach \n/\x in {l1/0,l2/5,l3/10.6}{\node[bxr,text width=2.6cm] (\n) at (\x,-3.1) {Creditor claims Rs 10 lakh};}
+\draw[arr] (l1) -- node[right]{business assets\\\textbf{and} owner's house} (p);
+\draw[arr] (l2) -- node[right]{firm's assets\\\textbf{and} partners' houses} (f);
+\draw[arr] (l3) -- node[right]{only the\\company's assets} (c);
+\node[bxn,text width=2.5cm] (s) at (10.6,2.1) {Shareholders\\lose at most what they put in};
+\draw[line width=2.5pt,c4] (8.6,1.05) -- (12.6,1.05); \node[c4,right] at (12.6,1.05) {shield};
+\end{tikzpicture}}
+\newcommand{\figCompanyForm}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\foreach \x/\t in {0/{\textbf{1. Promotion}\\promoters get the idea},3.4/{\textbf{2. Name}\\Registrar approves it},6.8/{\textbf{3. Filing}\\memorandum, articles, directors' consent},10.2/{\textbf{4. Incorporation}\\certificate; a new legal person is born},13.6/{\textbf{5. Start}\\declaration that share money is paid}}{
+ \node[bxn,text width=2.6cm,minimum height=1.5cm] at (\x,0) {\t};}
+\foreach \x in {1.45,4.85,8.25,11.65}{\draw[arr] (\x,0) -- (\x+0.5,0);}
+\end{tikzpicture}}
+\newcommand{\figHUL}{%
+\begin{tikzpicture}[every node/.style={font=\scriptsize\sffamily,align=center}]
+\foreach \x/\s/\h/\t in {0/bxn/Home Care/{Surf Excel\\Rin\\Wheel\\Vim\\Domex\\Comfort},3.4/bxo/{Beauty and Wellbeing}/{Dove\\Lakm\'e\\Pond's\\Glow and Lovely\\Sunsilk\\Clinic Plus\\Vaseline\\TRESemm\'e},
+ 6.8/bxg/Personal Care/{Lux\\Lifebuoy\\Pears\\Hamam\\Closeup\\Pepsodent},10.2/bxr/Foods/{Red Label\\Taj Mahal\\Lipton\\Bru\\Horlicks\\Boost\\Kissan\\Knorr}}{
+ \node[\s,text width=2.8cm,font=\footnotesize\bfseries\sffamily,minimum height=0.95cm] at (\x,0) {\h}; \node[\s,text width=2.8cm,anchor=north,minimum height=3.4cm] at (\x,-0.6) {\t};}
+\draw[{Stealth}-{Stealth},thick] (-1.6,0.85) -- node[above]{\textbf{width}: number of lines = 4} (11.8,0.85);
+\draw[{Stealth}-{Stealth},thick] (12.1,-0.6) -- node[right]{\textbf{length}: all\\brands\\$6+8+6+8=28$} (12.1,-4);
+\node[bx,text width=11cm] (d) at (5.1,-5.0) {\textbf{depth}: versions of one brand, e.g.\ Surf Excel Easy Wash, Matic front load, Matic top load, liquid; each in several sizes};
+\draw[arr] (0,-4.05) -- (0.9,-4.6);
+\end{tikzpicture}}
+\newcommand{\figPriceRange}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize\sffamily,align=center}]
+\shade[left color=red!15,right color=green!20] (0,0) rectangle (12,0.7); \draw (0,0) rectangle (12,0.7);
+\node[bxr,text width=3.2cm] (a) at (0.4,-1.5) {\textbf{Floor: cost}\\below this you lose money};
+\node[bxn,text width=3.4cm] (b) at (6,-1.5) {\textbf{Middle: competitors}\\prices of rivals and substitutes};
+\node[bxg,text width=3.2cm] (c) at (11.6,-1.5) {\textbf{Ceiling: value}\\above this nobody buys};
+\draw[arr] (a) -- (0.4,0); \draw[arr] (b) -- (6,0); \draw[arr] (c) -- (11.6,0); \node at (6,0.35) {low price \hspace{3cm} possible prices \hspace{3cm} high price};
+\end{tikzpicture}}
+\newcommand{\figFad}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize\sffamily,align=center}]
+\foreach \o/\t in {0/Style,5/Fashion,10/Fad}{\begin{scope}[shift={(\o,0)}]\draw[arr] (0,0)--(4,0) node[below left]{time}; \draw[arr] (0,0)--(0,2.4) node[right]{sales}; \node at (2,-0.75) {\textbf{\t}};\end{scope}}
+\draw[very thick,teal] plot[smooth] coordinates {(0,0.1)(0.7,1.6)(1.4,0.7)(2.2,1.8)(2.9,0.8)(3.7,1.6)};
+\draw[very thick,teal] plot[smooth] coordinates {(5,0.1)(5.8,0.6)(6.6,1.6)(7.4,1.7)(8.2,0.8)(8.8,0.2)};
+\draw[very thick,teal] plot[smooth] coordinates {(10,0.1)(10.5,0.3)(10.9,2.0)(11.3,0.3)(12,0.1)(13.6,0.05)};
+\end{tikzpicture}}
+\newcommand{\figFive}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize\sffamily,align=center}]
+\node[bxo,text width=3cm,minimum height=1.1cm] (r) at (0,0) {\textbf{Rivalry} in the segment};
+\node[bxn,text width=3cm] (n) at (0,1.8) {Threat of \textbf{new entrants}}; \node[bxn,text width=3cm] (s) at (0,-1.8) {Threat of \textbf{substitutes}};
+\node[bxn,text width=3cm] (a) at (-4.8,0) {Power of \textbf{suppliers}}; \node[bxn,text width=3cm] (b) at (4.8,0) {Power of \textbf{buyers}};
+\foreach \x in {n,s,a,b}{\draw[arr] (\x)--(r);}
+\end{tikzpicture}}
+\newcommand{\figRoles}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize\sffamily,align=center}]
+\foreach \x/\s/\t in {0/bxn/{New\\ventures},2.9/bxn/{Jobs and\\incomes},5.8/bxn/{People\\buy more},8.7/bxn/{More\\production},11.6/bxg/{Growth of\\the region}}{\node[\s,text width=2cm,minimum height=1.1cm] at (\x,0) {\textbf{\t}};}
+\foreach \x in {1.15,4.05,6.95,9.85}{\draw[arr] (\x,0)--(\x+0.6,0);}
+\draw[arr] (11.6,-0.6) .. controls (11.6,-1.6) and (0,-1.6) .. node[below]{profit is reinvested; other people copy the example} (0,-0.6);
+\end{tikzpicture}}
+\newcommand{\figSwotTiffin}{\figSWOT{near the hostels\\home-style taste\\low rent}{no brand name yet\\only two cooks}{students want healthy food\\delivery apps bring orders}{canteen may copy the menu\\vegetable prices change}}
+
+\renewcommand{\figSWOT}[4]{%
+\begin{tikzpicture}[every node/.style={align=left,font=\footnotesize\sffamily,text width=6.6cm,anchor=north west}]
+\fill[green!10] (0,2.1) rectangle (7,4.2); \fill[red!7] (7,2.1) rectangle (14,4.2);
+\fill[teal!10] (0,0) rectangle (7,2.1); \fill[orange!10] (7,0) rectangle (14,2.1);
+\draw[thick] (0,0) rectangle (14,4.2); \draw[thick] (7,0)--(7,4.2); \draw[thick] (0,2.1)--(14,2.1);
+\node at (0.1,4.15) {\textbf{Strengths} (inside, helpful)\\#1}; \node at (7.1,4.15) {\textbf{Weaknesses} (inside, harmful)\\#2};
+\node at (0.1,2.05) {\textbf{Opportunities} (outside, helpful)\\#3}; \node at (7.1,2.05) {\textbf{Threats} (outside, harmful)\\#4};
+\end{tikzpicture}}
+\renewcommand{\figAdopters}{%
+\begin{tikzpicture}
+\begin{axis}[width=14cm,height=5cm,axis lines=none,xmin=-3.2,xmax=3.2,ymin=-0.16,ymax=0.42,clip=false]
+\addplot[fill=teal!15,draw=teal,thick,domain=-3.2:3.2,samples=100] {exp(-x^2/2)/sqrt(2*pi)} \closedcycle;
+\draw[teal,dashed] (axis cs:-2,0)--(axis cs:-2,0.054) (axis cs:-1,0)--(axis cs:-1,0.242) (axis cs:0,0)--(axis cs:0,0.399) (axis cs:1,0)--(axis cs:1,0.242);
+\node[font=\scriptsize\sffamily,align=center] at (axis cs:-2.6,-0.07) {Innovators\\2.5\%}; \node[font=\scriptsize\sffamily,align=center] at (axis cs:-1.5,-0.07) {Early adopters\\13.5\%};
+\node[font=\scriptsize\sffamily,align=center] at (axis cs:-0.5,-0.07) {Early majority\\34\%}; \node[font=\scriptsize\sffamily,align=center] at (axis cs:0.5,-0.07) {Late majority\\34\%};
+\node[font=\scriptsize\sffamily,align=center] at (axis cs:1.9,-0.07) {Laggards\\16\%};
+\end{axis}
+\end{tikzpicture}}

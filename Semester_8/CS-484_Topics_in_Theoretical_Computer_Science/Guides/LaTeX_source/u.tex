@@ -1,0 +1,253 @@
+\bookpart{2}{The concepts, unit by unit}
+\tikzset{vv/.style={circle,draw,thick,fill=cblight,minimum size=6mm,inner sep=1pt,font=\small},vo/.style={vv,fill=ideaorange!30}}
+\section{Unit 1: Spectral graph theory}
+\subsection{The Laplacian}
+\idea{Give each vertex a number (a height). The Laplacian measures how much the heights differ along the edges. Few differences possible = the graph has a weak place.}
+\keyf{L=D-A\qquad x^TLx=\sum_{(u,v)\in E}(x_u-x_v)^2\ \ge0}
+$L$ has the degrees on the diagonal and $-1$ for each edge. Its eigenvalues: $0=\lambda_1\le\lambda_2\le\dots\le\lambda_n$. \textbf{Facts:} the constant vector has eigenvalue 0; the number of zeros = number of connected parts; $\lambda_2>0\iff$ connected; the vector of $\lambda_2$ is the \textbf{Fiedler vector}.
+\begin{wex}{path a--b--c}
+$L=\begin{pmatrix}1&-1&0\\-1&2&-1\\0&-1&1\end{pmatrix}$. Test: $(1,1,1)\to0$. $(1,0,-1)\to(1,0,-1)$: eigenvalue 1. $(1,-2,1)\to(3,-6,3)$: eigenvalue 3. Sum $0+1+3=4$ = sum of the degrees.
+\end{wex}
+
+\subsection{Cutting and clustering: Cheeger}
+\textbf{Conductance:} $\phi(S)$ = edges leaving $S$ / sum of the degrees in $S$ (smaller side). $\phi(G)$ = the smallest one; small = bottleneck. Finding it exactly is NP-hard. With the \emph{normalized} Laplacian $D^{-1/2}LD^{-1/2}$:
+\keyf{\frac{\lambda_2}2\ \le\ \phi(G)\ \le\ \sqrt{2\lambda_2}}
+\cfig{\begin{tikzpicture}\node[vv](1) at (0,1.5){1};\node[vv](2) at (0,0){2};\node[vv](3) at (1.6,0.75){3};\node[vo](4) at (3.8,0.75){4};\node[vo](5) at (5.4,1.5){5};\node[vo](6) at (5.4,0){6};\draw[thick](1)--(2)--(3)--(1)(4)--(5)--(6)--(4)(3)--(4);\draw[dashed,trapred,thick](2.7,1.7)--(2.7,-0.2);
+\node[font=\small,left] at (-0.4,1.5){$-0.465$};\node[font=\small,left] at (-0.4,0){$-0.465$};\node[font=\small] at (1.6,1.35){$-0.261$};\node[font=\small] at (3.8,1.35){$0.261$};\node[font=\small,right] at (5.8,1.5){$0.465$};\node[font=\small,right] at (5.8,0){$0.465$};\end{tikzpicture}}{Two triangles. The numbers are the Fiedler vector of $L$ ($\lambda_2=0.438$). Its \emph{sign} finds the two groups.}
+\begin{wex}{Cheeger on this graph}
+$S=\{1,2,3\}$: one edge leaves, degrees $2+2+3=7$: $\phi=\frac17=0.143$.\par
+Normalized $\lambda_2=0.205$: $\ 0.102\le0.143\le0.640$. True.
+\end{wex}
+\textbf{Spectral clustering:} (1) calculate the vectors of $\lambda_2,\dots,\lambda_k$; (2) each vertex becomes a point with these coordinates; (3) $k$-means. For two groups: sort by the Fiedler vector and take the best cut (\emph{sweep cut}); this is how the upper bound in Cheeger is proved. The lower bound: the vector that says ``in $S$ or not'' is one of the candidates for $\lambda_2$.\par
+\textbf{Graph drawing:} use the vectors of $\lambda_2,\lambda_3$ as $x$ and $y$. Neighbours come near each other, because $x^TLx$ is small. The cycle of 4 becomes a square.
+
+\subsection{Random walk and mixing}
+Go from each vertex to a random neighbour: matrix $P=D^{-1}A$. After long time you are at $v$ with chance $\pi_v=\deg(v)/2m$ (if the graph is connected and not bipartite; else stay with chance $\frac12$: \emph{lazy} walk). \textbf{Mixing time} $\approx\ln n/(\text{spectral gap})$. Bottleneck = small gap = slow.\par
+\textbf{Approximate counting:} to count difficult things (matchings, colourings): walk at random in the space of solutions; fast mixing gives almost uniform samples; from samples one gets the number (Jerrum, Sinclair). \textbf{Exact counting of trees:} $\frac1n\lambda_2\lambda_3\cdots\lambda_n$. Two triangles: $3\cdot3=9$ trees.
+
+\subsection{Expanders and random graphs}
+\textbf{Expander:} few edges (constant degree) but no bottleneck ($\phi\ge$ constant). Diameter $O(\log n)$, walks mix in $O(\log n)$ steps. \textbf{Mixing lemma} ($d$-regular, $\lambda$ = second largest absolute value of an eigenvalue of $A$): $\left|e(S,T)-\frac dn|S||T|\right|\le\lambda\sqrt{|S||T|}$: edges are spread nearly like in a random graph.\par
+\textbf{Random graph $G(n,p)$:} connected with high chance if $p>\frac{\ln n}n$, not if clearly below; a giant part appears at $p=\frac1n$. Random $d$-regular graphs ($d\ge3$) are expanders with high chance.\par
+\textbf{Use:} error-correcting codes, saving random bits, \textbf{routing and disjoint paths}: in a good expander many pairs can be joined at the same time by edge-disjoint short paths. For any graph: route over few expanders into which it is cut.
+
+\solved{1}
+\begin{pyq}{A Markov chain}{NIT Hamirpur, MA-212 Stochastic Processes, end-sem, Nov 2023, Q4(a) (related course)}{5 marks}
+\question{States 0, 1, 2; start distribution (0.5, 0.3, 0.2). Find P(X3=2, X2=1, X1=0, X0=2); P(X3=2, X1=0, X0=2); P(X3=2, X1=0); P(X2=1).}
+\step{In our scan three entries of the matrix are empty. Each row must sum to 1, so they are fixed: $A=\begin{pmatrix}0.2&0.3&\mathbf{0.5}\\\mathbf{0.1}&0.6&0.3\\0.4&\mathbf{0.3}&0.3\end{pmatrix}$.}
+\step{(i) $0.2\cdot a_{20}a_{01}a_{12}=0.2\cdot0.4\cdot0.3\cdot0.3=0.0072$.}
+\step{(ii) Two steps from 0 to 2: $0.2\cdot0.5+0.3\cdot0.3+0.5\cdot0.3=0.34$. So $0.2\cdot0.4\cdot0.34=0.0272$.}
+\step{(iii) $P(X_1=0)=0.5\cdot0.2+0.3\cdot0.1+0.2\cdot0.4=0.21$. Times 0.34: $0.0714$.}
+\step{(iv) $P(X_1)=(0.21,\,0.39,\,0.40)$; $P(X_2=1)=0.21\cdot0.3+0.39\cdot0.6+0.40\cdot0.3=0.417$.}
+\answer{0.0072; 0.0272; 0.0714; 0.417. \textbf{For this course (our addition):} the long-time distribution is $\pi=(0.226,\,0.429,\,0.345)$; already after three steps the chain is at $(0.241,\,0.417,\,0.342)$: it mixes fast.}
+\end{pyq}
+
+\section{Unit 2: Convex geometry}
+\subsection{Strange things in high dimensions}
+\textbf{Convex:} with two points the whole segment belongs to the body.
+
+{\small\begin{tabularx}{\linewidth}{@{}lrrrrrX@{}}\toprule
+Dimension $n$ & 2 & 3 & 5 & 10 & 20 & \\\midrule
+Volume of the ball with radius 1 & 3.14 & 4.19 & 5.26 & 2.55 & 0.026 & largest at 5, then goes to 0\\
+Part of the cube $[-1,1]^n$ & 79\% & 52\% & 16\% & 0.25\% & $2\cdot10^{-8}$ & almost all of the cube is in its corners\\\bottomrule\end{tabularx}}
+
+\textbf{The volume sits at the edge:} the ball of radius 0.99 has only $0.99^n$ of the volume. For $n=500$: 99.3\% lies in the outermost 1\%.
+
+\subsection{John's theorem and isotropy}
+\textbf{Fritz John (1948):} each convex body $K$ has exactly one \emph{largest ellipsoid} $E$ inside. With its centre as origin $E\subseteq K\subseteq nE$; if $K$ is symmetric about its centre: $K\subseteq\sqrt n\,E$. \emph{Every body looks like an ellipsoid, up to a factor.}
+\cfig{\begin{tikzpicture}[scale=0.85]\draw[very thick] (-1,-1) rectangle (1,1);\draw[thick,cbteal,fill=cblight] (0,0) circle (1);\draw[thick,dashed,ideaorange] (0,0) circle (1.414);\node[font=\small,right,align=left] at (2,0){Square: symmetric, $n=2$.\\Inner circle $E$, radius 1.\\$\sqrt2\,E$ goes through the corners: the bound is exact.};\end{tikzpicture}}{John's theorem for the square.}
+\textbf{Isotropic position:} move and stretch the body so that a random point has mean 0 and covariance $I$: equally wide in all directions. Example: the cube $[-\sqrt3,\sqrt3]^n$. Algorithms do this first (\emph{rounding}): random walks get stuck in long thin bodies.
+
+\subsection{Brunn--Minkowski and isoperimetry}
+$A+B=\{a+b\}$ (put a copy of $B$ on each point of $A$).
+\keyf{|A+B|^{1/n}\ \ge\ |A|^{1/n}+|B|^{1/n}}
+\begin{wex}{rectangles}
+$A$: $1\times4$, $B$: $4\times1$. $A+B$: $5\times5$. $\sqrt{25}=5\ge\sqrt4+\sqrt4=4$. True. Squares with sides 1 and 2: $\sqrt9=1+2$: equality for similar bodies.
+\end{wex}
+\textbf{Isoperimetric inequality:} of all bodies with the same volume the \emph{ball} has the smallest surface. \textbf{Proof} from the formula: let $B$ be the unit ball and $|A|=|B|$. $|A+\varepsilon B|\ge(|A|^{1/n}+\varepsilon|B|^{1/n})^n=(1+\varepsilon)^n|B|$. So growing by $\varepsilon$ adds at least as much as for the ball: surface$(A)\ge n|B|=$ surface$(B)$. $\square$
+
+\subsection{Concentration of measure}
+\idea{A smooth quantity that depends on many independent things is almost constant.}
+\textbf{On the sphere} in dimension $n$: nearly all points lie near \emph{every} equator: the part farther than $t$ is at most $2e^{-nt^2/2}$ (up to constants). \textbf{Probability twin, Hoeffding:} $P(|\bar X-\mu|\ge t)\le2e^{-2nt^2}$.
+\begin{wex}{1000 coins}
+Chance that heads are below 45\% or above 55\%: at most $2e^{-2\cdot1000\cdot0.0025}=2e^{-5}=1.3\%$.
+\end{wex}
+\textbf{Johnson--Lindenstrauss:} $N$ points can be projected at random into $O(\ln N/\varepsilon^2)$ dimensions; all distances change by at most $1\pm\varepsilon$. This is concentration at work.
+
+\subsection{Volume and convex programming}
+\textbf{Naive volume:} throw points into a box and count. In dimension 20 only 2 of 100 million hit the ball: useless. No \emph{deterministic} polynomial method that only asks ``is this point inside?'' can be good (B\'ar\'any, F\"uredi). \textbf{Randomized} it works (Dyer, Frieze, Kannan 1991):
+\begin{enumerate}
+\item Round the body. Take a chain $K_0\subset K_1\subset\dots\subset K_m=K$ from a small ball to $K$, each at most twice as large.
+\item $|K|=|K_0|\cdot\prod|K_i|/|K_{i-1}|$. Each factor is at most 2, so easy to estimate from samples.
+\item Get samples by a random walk in $K$ (\emph{ball walk}, \emph{hit and run}). Lov\'asz and Simonovits: a convex body in good position has no bottleneck (isoperimetry!), so the walk mixes fast.
+\end{enumerate}
+\textbf{Convex programming:} minimize a convex function on a convex body: each local minimum is global. \textbf{Ellipsoid method:} keep an ellipsoid that contains the solution; ask for a cutting plane through the centre; take the smallest ellipsoid around the half; the volume falls by a fixed factor each time. So: a \emph{separation oracle} is enough for polynomial time, even with exponentially many conditions. \textbf{In practice:} interior point methods.
+
+\section{Unit 3: Multiplicative weights}
+\subsection{The method}
+\life{Each morning $N$ friends tell you ``rain'' or ``no rain''. You do not know who is good. Trust everybody equally at first; whoever is wrong loses part of his weight.}
+\textbf{Simplest case:} one friend is \emph{never} wrong. Go with the majority, throw out all who were wrong. Each mistake removes at least half: at most $\log_2N$ mistakes.\par
+\textbf{General:} losses $\ell_i\in[0,1]$. Choose friend $i$ with chance $p_i=w_i/\sum w$. Then $w_i\leftarrow w_i(1-\eta\ell_i)$, $0<\eta\le\frac12$.
+\keyf{\text{our expected loss}\ \le\ \text{loss of the best}+\eta T+\frac{\ln N}\eta}
+\textbf{Proof} ($W_t$ = sum of weights, $W_1=N$): (1) $W_{t+1}=W_t(1-\eta\,p_t\!\cdot\!\ell_t)\le W_te^{-\eta p_t\cdot\ell_t}$, so $W_{T+1}\le Ne^{-\eta\,\text{our loss}}$. (2) The best $i$ alone: $W_{T+1}\ge\prod_t(1-\eta\ell_i)\ge e^{-\eta\ell_i^{\text{sum}}-\eta^2T}$. (3) Compare the exponents. $\square$\par
+With $\eta=\sqrt{\ln N/T}$: extra loss $2\sqrt{T\ln N}$: \emph{per day it goes to 0}, and $N$ enters only as a logarithm. \textbf{Geometric meaning:} $p$ is a point in a simplex; the step is a gradient step measured with entropy instead of ordinary distance (\emph{mirror descent}).
+\begin{wex}{two rounds with three friends, $\eta=0.5$}
+Weights 1, 1, 1. Day 1: friends 1 and 2 wrong: $\frac12,\frac12,1$. Chances: $\frac14,\frac14,\frac12$. Day 2: friend 1 wrong: $\frac14,\frac12,1$. Chances $\frac17,\frac27,\frac47$.
+\end{wex}
+
+\subsection{Where it appears}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3.4cm}>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Field} & \textbf{``Friends''} & \textbf{What happens}\\\midrule
+Zero-sum games & pure strategies & both sides come near the value: proves the min--max theorem\\
+Boosting & training examples & wrongly classified ones get \emph{more} weight\\
+Linear programs & the constraints & violated constraints get more weight; a simple oracle solves the average constraint\\
+Fast graph algorithms & edges & flow in many small portions over shortest ways; used edges become more expensive (Garg, K\"onemann)\\
+Online & experts, prices & regret $O(\sqrt{T\ln N})$\\
+Complexity & inputs & hard-core sets: a function that is a little hard everywhere is very hard on some inputs\\\bottomrule\end{tabularx}}
+
+\traps{Take the best friend of yesterday & can be wrong \emph{every} day; the weights must change slowly\\
+Large $\eta$ learns faster, so better & the term $\eta T$ grows\\
+In boosting the wrong ones lose weight & there the examples are the ``friends'': the difficult ones gain\\}
+
+\solved{3}
+\begin{pyq}{A coin game}{NIT Hamirpur, MA-614 Operations Research, end-sem, Dec 2019, Q4 (related course)}{equal marks for all questions}
+\question{A and B each choose a coin of 20p, 25p or 50p. If the sum is even, A wins B's coin; if odd, B wins A's coin. Payoff matrix for A, optimal strategies, value?}
+\step{Matrix (rows A, columns B; order 20, 25, 50): $G=\begin{pmatrix}20&-20&50\\-25&25&-25\\20&-50&50\end{pmatrix}$.}
+\step{For B, column 50 is never better than column 20 ($50\ge20$, $-25=-25$, $50\ge20$): delete it. Then row 50 $(20,-50)$ is never better than row 20 $(20,-20)$: delete it.}
+\step{Left: $\begin{pmatrix}20&-20\\-25&25\end{pmatrix}$, no saddle point. A plays 20p with chance $p$: $20p-25(1-p)=-20p+25(1-p)$, so $p=\frac{50}{90}=\frac59$. B plays 20p with $q$: $20q-20(1-q)=-25q+25(1-q)$, $q=\frac{45}{90}=\frac12$.}
+\step{Value: $20\cdot\frac59-25\cdot\frac49=0$.}
+\answer{A: $\left(\frac59,\frac49,0\right)$; B: $\left(\frac12,\frac12,0\right)$; value \textbf{0}: a fair game.}
+\end{pyq}
+The same game, solved by multiplicative weights (our program):
+\pyfile[mw.py]{prog/mw.py}\outfile{prog/mw.out}
+It needs no LP and no idea of dominance, and comes near $\frac59=0.556$, $\frac49=0.444$. The two bounds enclose the value.
+\begin{pyq}{Boosting against bagging}{NIT Hamirpur, CS-652 (Machine Learning), end-sem, Dec 2022, Q3(b) (related course)}{5 marks}
+\question{How does boosting differ from bagging? What is cascading in ensembling? Two use cases where cascading is useful.}
+\step{\textbf{Bagging:} many models \emph{at the same time}, each on a random sample (drawn with replacement); equal votes. Lowers the \emph{variance}. Example: random forest.}
+\step{\textbf{Boosting:} models \emph{one after the other}; each looks more at the examples that were wrong before; weighted votes. Lowers mainly the \emph{bias}; sensitive to wrong labels.}
+\step{\textbf{AdaBoost = multiplicative weights:} error $\varepsilon_t$, vote $\alpha_t=\frac12\ln\frac{1-\varepsilon_t}{\varepsilon_t}$; weights times $e^{-\alpha_t}$ if right, $e^{+\alpha_t}$ if wrong. Ten examples, three wrong: $\varepsilon=0.3$, $\alpha=0.42$. After normalizing, the right ones have 0.071 each, the wrong ones 0.167: together exactly half.}
+\step{\textbf{Cascading:} a chain from cheap to expensive models. Only the unsure cases go on to the next.}
+\answer{As above. \textbf{Uses:} (1) finding faces in a camera picture: most windows are thrown out by the first simple test; (2) card fraud: a fast rule for all payments, a large model or a person for the few suspicious ones.}
+\end{pyq}
+
+\section{Unit 4: Iterative methods for linear algebra}
+\subsection{Why not elimination?}
+Elimination costs $O(n^3)$ and fills sparse matrices. An iterative method only needs $x\mapsto Ax$, which costs the number of non-zeros. For a million unknowns with five non-zeros per row: $10^{18}$ steps against a few thousand times $5\cdot10^6$.\par
+Let $A$ be symmetric and positive definite (all eigenvalues $>0$). Then
+$Ax=b\iff x$ is the lowest point of $f(x)=\frac12x^TAx-b^Tx$. \textbf{Condition number:} $\kappa=\lambda_{\max}/\lambda_{\min}$: how long and thin the valley is.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3cm}X>{\raggedright\arraybackslash}p{4.3cm}@{}}\toprule
+\textbf{Method} & \textbf{Step} & \textbf{Steps needed}\\\midrule
+Jacobi & solve each equation for its own unknown with the \emph{old} values & converges $\iff$ spectral radius of $I-D^{-1}A<1$\\
+Gauss--Seidel & the same with the \emph{newest} values & often about half of Jacobi\\
+Steepest descent & go along $r=b-Ax$, length $\frac{r^Tr}{r^TAr}$ & $\sim\kappa\ln\frac1\varepsilon$\\
+\textbf{Conjugate gradient} & new direction does not spoil the old ones & $\sim\sqrt\kappa\ln\frac1\varepsilon$, at most $n$ (exact arithmetic)\\\bottomrule\end{tabularx}}
+
+\subsection{Conjugate gradients}
+\idea{Steepest descent runs in zigzag, because each step spoils the last. CG chooses directions with $p_i^TAp_j=0$ (\emph{conjugate}). So each direction is finished for ever.}
+\begin{wex}{CG by hand}
+$A=\begin{pmatrix}4&1\\1&3\end{pmatrix}$, $b=(1,2)$, $x_0=(0,0)$, $r_0=p_0=(1,2)$.\par
+\textbf{Step 1:} $Ap_0=(6,7)$. $\alpha=\frac{r^Tr}{p^TAp}=\frac5{20}=0.25$. $x_1=(0.25,0.5)$. $r_1=(1,2)-0.25(6,7)=(-0.5,0.25)$.\par
+$\beta=\frac{0.3125}5=0.0625$. $p_1=r_1+\beta p_0=(-0.4375,\ 0.375)$.\par
+\textbf{Step 2:} $Ap_1=(-1.375,\ 0.6875)$. $\alpha=\frac{0.3125}{0.859375}=0.3636$. $x_2=(0.0909,\ 0.6364)=\left(\frac1{11},\frac7{11}\right)$: \textbf{exact after 2 steps}.
+\end{wex}
+\pyfile[solvers.py: heat equation on a grid]{prog/solvers.py}\outfile{prog/solvers.out}
+Four times more unknowns: $\kappa$ and steepest descent grow about 4 times, CG only about 2 times ($\sqrt\kappa$).
+
+\subsection{Eigenvalues: power method and Lanczos}
+\textbf{Power method:} multiply any vector by $A$ again and again: the largest eigenvalue wins, error $\sim(\lambda_2/\lambda_1)^k$. (Page ranking.) \textbf{Lanczos:} do not throw away $b,Ab,A^2b,\dots$ (the \emph{Krylov space}); keep an orthonormal basis of it. In this basis a symmetric $A$ becomes a small \emph{tridiagonal} matrix; its eigenvalues are very good values for the largest and smallest of $A$. CG is Lanczos in another dress. In practice rounding errors destroy the orthogonality: repair it sometimes.
+
+\subsection{Preconditioning with graphs}
+Solve $M^{-1}Ax=M^{-1}b$. $M$ should be \emph{similar} to $A$ (then $\kappa(M^{-1}A)$ is small) and \emph{easy} to solve. Examples: the diagonal; incomplete Cholesky; multigrid.\par
+\textbf{Spectral graph theory helps:} let $A$ be a Laplacian. Take a \emph{subgraph}: a spanning tree is solved in $O(n)$ (leaves first, no fill). A tree with small detours (\emph{low stretch}) plus a few extra edges gives a good $M$. Spielman and Teng (2004): Laplacian systems in almost linear time. \textbf{Sparsifier:} each graph has a weighted subgraph with $O(n/\varepsilon^2)$ edges and $x^TL'x=(1\pm\varepsilon)x^TLx$ for all $x$.
+
+\solved{4}
+\begin{pyq}{Two steps of Jacobi, with a trap}{NIT Hamirpur, MA-203 Engineering Mathematics III, end-term, 2020--21, Q2(i) (related course)}{4 marks}
+\question{Two iterations of Gauss--Jacobi for the system with rows (1, 4, 3 | -4), (6, 1, 2 | 6), (2, 1, 8 | 8), start (1.3, -1.9, 0.8).}
+\step{\textbf{As printed:} $x_1=-4-4x_2-3x_3$, $x_2=6-6x_1-2x_3$, $x_3=(8-2x_1-x_2)/8$.}
+\step{Iteration 1: $(1.2,\ -3.4,\ 0.9125)$. Iteration 2: $(6.8625,\ -3.025,\ 1.125)$. It runs away: the exact solution is $(1,-2,1)$.}
+\step{\textbf{Reason:} the diagonal 1, 1, 8 is too small. \textbf{Exchange the first two equations:} the diagonal is 6, 4, 8 and dominant ($6>1+2$, $4=1+3$, $8>2+1$).}
+\step{$x_1=(6-x_2-2x_3)/6$, $x_2=(-4-x_1-3x_3)/4$. Iteration 1: $(1.05,\ -1.925,\ 0.9125)$. Iteration 2: $(1.0167,\ -1.9469,\ 0.9781)$.}
+\answer{After the exchange: $(1.0167,\ -1.9469,\ 0.9781)$, near $(1,-2,1)$. Spectral radius of the iteration: 5.08 as printed (diverges), 0.54 after the exchange (converges).}
+\end{pyq}
+\begin{pyq}{Steepest descent (Cauchy's method)}{NIT Hamirpur, CS-725 Combinatorial Optimization (M.Tech./Ph.D.), end-sem, Dec 2019, Q5 (related course)}{5 marks}
+\question{Four iterations of Cauchy's method to minimize f = x1 - x2 + 2 x1 x2 + x2\textsuperscript{2} from (0, 0).}
+\step{\textbf{First check:} as printed, $f(-t,t)=-2t-t^2\to-\infty$: \emph{there is no minimum}. The well-known textbook problem has also the term $2x_1^2$; it was probably lost. Write this down in the exam, then calculate with $f=x_1-x_2+2x_1^2+2x_1x_2+x_2^2$.}
+\step{Gradient $g=(1+4x_1+2x_2,\ -1+2x_1+2x_2)$; matrix $A=\begin{pmatrix}4&2\\2&2\end{pmatrix}$; step $t=\frac{g^Tg}{g^TAg}$.}
+\step{\begin{tabular}[t]{@{}clcll@{}}$k$ & $g$ & $t$ & new point & $f$\\1 & $(1,-1)$ & 1 & $(-1,\ 1)$ & $-1$\\2 & $(-1,-1)$ & 0.2 & $(-0.8,\ 1.2)$ & $-1.2$\\3 & $(0.2,-0.2)$ & 1 & $(-1,\ 1.4)$ & $-1.24$\\4 & $(-0.2,-0.2)$ & 0.2 & $(-0.96,\ 1.44)$ & $-1.248$\end{tabular}}
+\answer{After four steps $(-0.96,\ 1.44)$. Exact: $(-1,\ 1.5)$, $f=-1.25$. The directions repeat in zigzag; CG would be exact after 2 steps.}
+\end{pyq}
+
+\section{Unit 5: Lattices and basis reduction}
+\subsection{Lattice, determinant, Minkowski}
+\textbf{Lattice:} all \emph{whole-number} combinations of a basis $b_1,\dots,b_n$. The same lattice has infinitely many bases; good ones are short and nearly at right angles. $\det\Lambda=|\det(b_1,\dots,b_n)|$ is the same for all.
+\cfig{\begin{tikzpicture}[scale=0.55]\clip (-2.6,-1.6) rectangle (13.4,6.4);\foreach \i in {-12,...,12}\foreach \j in {-8,...,8}\fill[gray!70] ({\i+\j},{-\i+2*\j}) circle (2pt);\draw[->,very thick,trapred](0,0)--(4,5);\draw[->,very thick,trapred](0,0)--(10,2.5);\draw[->,very thick,ansgreen](0,0)--(1,-1);\draw[->,very thick,ansgreen](0,0)--(1,2);\node[trapred,fill=white,inner sep=1pt,font=\small] at (2.6,5.2){long basis};\node[ansgreen,fill=white,inner sep=1pt,font=\small] at (-0.8,2.6){short basis};\end{tikzpicture}}{One lattice with two bases.}
+\textbf{Minkowski:} a convex body, symmetric about 0, with volume $>2^n\det\Lambda$ contains a lattice point besides 0. \emph{Consequence:} the shortest vector has $\lambda_1\le\sqrt n\,(\det\Lambda)^{1/n}$. \textbf{Proof idea:} shrink the body to one half; its volume is $>\det\Lambda$, so two shifted copies overlap; the difference of the two points is in the body and in the lattice.\par
+\textbf{Difficult problems:} SVP (shortest vector) and CVP (nearest lattice point): NP-hard (SVP under randomized reductions).
+
+\subsection{Reduction in two dimensions, and LLL}
+\begin{wex}{Gauss' method: like Euclid's algorithm}
+$b_1=(4,5)$, $b_2=(9,12)$, $\det=48-45=3$.\par
+$\mu=\frac{b_2\cdot b_1}{b_1\cdot b_1}=\frac{96}{41}=2.34\to2$: $b_2-2b_1=(1,2)$. Shorter than $b_1$: exchange.\par
+$\mu=\frac{(4,5)\cdot(1,2)}{5}=2.8\to3$: $(4,5)-3(1,2)=(1,-1)$. Shorter: exchange.\par
+$\mu=\frac{(1,2)\cdot(1,-1)}2=-\frac12$: finished. \textbf{Basis $(1,-1),(1,2)$}, $\det=3$. Shortest vector $\sqrt2=1.41\le\sqrt2\sqrt3=2.45$ (Minkowski).
+\end{wex}
+\textbf{LLL} (Lenstra, Lenstra, Lov\'asz 1982) does this in $n$ dimensions. With Gram--Schmidt vectors $b_i^*$ (not in the lattice, only a measure):
+\begin{enumerate}
+\item \emph{Shorten:} subtract whole multiples so that $|\mu_{kj}|\le\frac12$.
+\item \emph{Lov\'asz condition:} $\|b_k^*\|^2\ge\left(\frac34-\mu_{k,k-1}^2\right)\|b_{k-1}^*\|^2$. True: $k+1$. False: exchange $b_k$ and $b_{k-1}$, go back.
+\end{enumerate}
+\textbf{Why does it end?} Each exchange makes a product of determinants smaller by the factor $\frac34$; it is a positive whole number (for whole-number bases). So polynomial. \textbf{Guarantee:} $\|b_1\|\le2^{(n-1)/2}\lambda_1$; in practice far better.
+
+\subsection{Applications}
+\textbf{Integer programs in few variables (H.\,W.\ Lenstra 1983):} is there a whole-number point in a polytope? Make the body round, reduce the lattice; then either a point is found at once, or the body is thin in one direction and only a few parallel planes must be tested. Polynomial for a \emph{fixed} number of variables; NP-hard in general.\par
+\needspace{9\baselineskip}
+\textbf{Breaking weak cryptosystems:} the trick: build a lattice in which the secret is an unusually short vector.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{4.2cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{System} & \textbf{Result}\\\midrule
+Knapsack ciphers (Merkle--Hellman 1978) & broken in the 1980s; no longer used\\
+RSA with a careless choice (tiny exponent with known text parts) & Coppersmith 1996: small roots of polynomials by LLL. Protection: random padding, normal exponents\\
+Lattice ciphers with large dimension (ML-KEM) & \emph{safe} so far: LLL finds only vectors that are too long. They are the new standard against quantum computers\\\bottomrule\end{tabularx}}
+
+\begin{wex}{subset sum as a short vector}
+Which of the numbers 4182, 7015, 2953, 9641, 5327, 8110 sum to 12462? Rows: unit vector of each number with 100 times the number at the end; one more row with $-100\cdot12462$. The solution (0 and 1 only, last entry 0) is very short, so LLL finds it.
+\end{wex}
+\pyfile[lll.py]{prog/lll.py}\outfile{prog/lll.out}
+
+\section{Unit 6: LP and SDP relaxations}
+\subsection{The recipe}
+\begin{enumerate}
+\item Write the hard problem with whole-number variables. \item \emph{Relax:} allow fractions (LP) or vectors (SDP). Now it is easy, and its value is a \emph{bound} for OPT. \item \emph{Round} back to a real solution. \item Compare it with the bound.
+\end{enumerate}
+\textbf{Integrality gap} = worst quotient between OPT and the relaxed value. No proof with this relaxation can be better than the gap.
+\begin{wex}{vertex cover by LP rounding}
+$\min\sum w_vx_v$ with $x_u+x_v\ge1$ for each edge, $0\le x\le1$. Solve; take all $v$ with $x_v\ge\frac12$.\par
+\textbf{Cover?} In each edge one of the two is at least $\frac12$. \textbf{Cost?} Each taken $x_v$ grows at most from $\frac12$ to 1: cost $\le2\,$LP $\le2\,$OPT. $\square$\par
+Triangle: LP $\frac12,\frac12,\frac12$ = 1.5; rounded 3; OPT 2. For a complete graph the gap goes to 2.
+\end{wex}
+\textbf{Randomized rounding:} take $x$ as a chance. \emph{Set cover:} repeat $O(\ln n)$ times: factor $O(\ln n)$. \emph{MAX-SAT:} the better one of ``coin'' and ``LP rounding'': $\frac34$.
+
+\subsection{Primal--dual}
+Dual of vertex cover: each edge pays $y_e\ge0$; at each vertex the sum of payments is at most $w_v$.\par
+\textbf{Method:} raise $y_e$ of an uncovered edge until one end is fully paid (\emph{tight}); take this vertex; repeat.
+\begin{wex}{path a--b--c, weights 3, 4, 2}
+Edge ab: raise to 3: a is tight. Take a. Edge bc: b has 1 left, c has 2: raise to 1: b is tight. Take b.\par
+Cover $\{a,b\}$: cost 7. Payments $3+1=4\le$ OPT. (OPT = 4: only b.) $7\le2\cdot4$. A final clean-up removes a, which is not needed: cost 4.
+\end{wex}
+\textbf{Factor 2:} each payment is counted at most at its two ends. No LP solver needed: very fast.
+
+\subsection{Semidefinite programming and Max-Cut}
+\textbf{Max-Cut:} split the vertices so that many edges go across. NP-hard. \emph{Coin tossing:} each edge is cut with chance $\frac12$: factor $\frac12$.\par
+\textbf{Goemans and Williamson (1995):} exact: $\max\sum\frac{1-x_ux_v}2$, $x_v=\pm1$. Relax: numbers $\pm1\to$ \emph{unit vectors} $v_u$: $\max\sum\frac{1-v_u\cdot v_v}2$. This is a \textbf{semidefinite program}: linear in the matrix $X_{uv}=v_u\cdot v_v$ with $X\succeq0$ (no negative eigenvalues); solvable in polynomial time. \textbf{Round:} a random plane through 0; one side = $S$.
+\keyf{P(\text{edge cut})=\frac\theta\pi\ \ge\ 0.878\cdot\frac{1-\cos\theta}2\qquad\Rightarrow\quad E[\text{cut}]\ge0.878\,\mathrm{OPT}}
+\cfig{\begin{tikzpicture}[scale=0.95]\begin{scope}\foreach \i in {0,...,4}\node[vv](n\i) at ({90+72*\i}:1.35){\i};\foreach \i/\j in {0/1,1/2,2/3,3/4,4/0}\draw[thick](n\i)--(n\j);\node[font=\small] at (0,-1.9){cycle of 5: OPT = 4};\end{scope}\begin{scope}[xshift=6cm]\draw[gray] (0,0) circle (1.35);\foreach \i in {0,...,4}{\draw[->,thick,cbteal](0,0)--({90+144*\i}:1.35);\node[font=\small] at ({90+144*\i}:1.65){\i};}\draw[dashed,trapred,very thick](-1.75,0.12)--(1.75,-0.12);\node[font=\small] at (0,-2.1){vectors: neighbours at $144^\circ$};\end{scope}\end{tikzpicture}}{The relaxed solution puts neighbours nearly opposite. The dashed line is a random cut.}
+\begin{wex}{the cycle of five}
+SDP value: $5\cdot\frac{1-\cos144^\circ}2=4.52$. OPT $=4$. Each edge is cut with chance $\frac{144}{180}=0.8$: on average $5\cdot0.8=4$ edges: here always the optimum.
+\end{wex}
+\textbf{Limits:} better than $\frac{16}{17}=0.941$ is NP-hard (H\aa stad). If the \emph{Unique Games Conjecture} is true, 0.878 is the best possible. \textbf{Other uses of SDP:} colouring 3-colourable graphs with few colours, sparsest cut with $O(\sqrt{\ln n})$ (Arora, Rao, Vazirani), here geometry of high dimensions comes back.
+\traps{The LP value is a solution & it is only a bound; often fractions\\
+$\lambda_2$ of $L$ in Cheeger & use the \emph{normalized} Laplacian\\
+Jacobi always converges & only if the spectral radius is below 1\\
+CG for every matrix & only symmetric positive definite\\
+LLL finds the shortest vector & only a fairly short one\\}

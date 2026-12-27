@@ -1,0 +1,78 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: What an optimization problem is}
+\idea{Three parts: what you may choose (design vector), what you want (objective function), what is forbidden (constraints).}
+\keyf{\text{find } X=(x_1,\dots,x_n)\ \text{ that minimizes } f(X)\quad\text{subject to } g_j(X)\le0,\ \ l_k(X)=0}
+To maximize $f$, minimize $-f$. A \textbf{constraint surface} is the set of points with $g_j(X)=0$. It divides the space into allowed (feasible) and forbidden points. A constraint is \textbf{active} at a point that lies on its surface.
+\cfig{\begin{tikzpicture}\begin{axis}[width=9cm,height=6cm,xmin=0,xmax=4,ymin=0,ymax=4,axis lines=left,xlabel=$x_1$,ylabel=$x_2$,every axis label/.append style={font=\small},ticks=none]
+\addplot[fill=ansgreen!15,draw=none] coordinates{(0,0)(2.8,0)(2.8,1.4)(2,2.6)(0,3.2)}\closedcycle;
+\addplot[thick,cbblue] coordinates{(2.8,0)(2.8,1.4)(2,2.6)(0,3.2)};
+\foreach \r in {0.55,1.05,1.55}\addplot[domain=0:360,samples=60,dashed,trapred] ({3.2+\r*cos(x)},{3.2+\r*sin(x)});
+\node[font=\small] at (axis cs:1.2,1.2){feasible};\node[font=\small] at (axis cs:0.75,3.25){$g_1=0$};\node[font=\small,trapred] at (axis cs:3.2,3.2){$f$ low};\addplot[only marks,mark=*] coordinates{(2.29,2.17)};\node[font=\small,anchor=north east] at (axis cs:2.3,2.2){best point};
+\end{axis}\end{tikzpicture}}{Feasible region and lines of equal $f$. The best point is where the lowest line just touches the region.}
+\textbf{Classification:} with or without constraints; linear, quadratic or general non-linear; continuous or integer; one or several objectives; static or dynamic; deterministic or stochastic.
+
+\textbf{History in one line:} Newton, Leibniz, Lagrange (calculus) $\to$ Cauchy 1847 (steepest descent) $\to$ Kantorovich and Dantzig 1939--1947 (linear programming, simplex) $\to$ Karush 1939, Kuhn and Tucker 1951 $\to$ Holland (genetic algorithms, 1970s) $\to$ Kirkpatrick 1983 (simulated annealing) $\to$ Kennedy and Eberhart 1995 (particle swarm).
+
+\begin{pyq}{Producing bulbs in two months}{NIT Hamirpur, CS-725 (M.Tech), December 2019, Q1}{5 marks}
+\question{A firm must supply 25 bulbs at the end of month 1 and 45 at the end of month 2. Making $X$ bulbs in a month costs $X^2+2X+3$ rupees. Bulbs may be kept for the next month at Rs.\ 2 each. No stock at the start. Formulate the problem and find the numbers with the lowest total cost.}
+\step{Choice: $x_1,x_2$ bulbs in month 1 and 2. We read the formula as the total cost of a month.}
+\step{Carried forward: $x_1-25$ bulbs, cost $2(x_1-25)$.}
+\step{Minimize $f=x_1^2+2x_1+3+x_2^2+2x_2+3+2(x_1-25)$ subject to $x_1\ge25$, $x_1+x_2=70$ (making more is useless).}
+\step{Put $x_2=70-x_1$. Derivative: $2x_1+2-2(70-x_1)-2+2=4x_1-138=0$, so $x_1=34.5$.}
+\step{Bulbs are whole: $f(34)=f(35)=2616$. (At 34.5 it would be 2615.5. With $x_1=25$: 2796.)}
+\step{Graph: draw the line $x_1+x_2=70$ and circles around $(-2,-1)$, the centre of $f$; the smallest circle touches the line at $(34.5,\,35.5)$.}
+\answer{35 and 35 bulbs (or 34 and 36). Lowest cost Rs.\ 2616.}
+\end{pyq}
+\section{Unit 2: Classical methods}
+\subsection{Without constraints}
+\textbf{One variable:} $f'(x)=0$ gives candidates. $f''>0$: minimum. $f''<0$: maximum. $f''=0$: look at the next derivatives; if the first non-zero one has even order it decides, if odd there is no extreme point.
+
+\textbf{Many variables:} all partial derivatives are 0. Then test the matrix of second derivatives (Hessian) $H$: positive definite: minimum; negative definite: maximum; both signs: saddle point. For two variables: $D_1=f_{11}$ and $D_2=f_{11}f_{22}-f_{12}^2$. Minimum if $D_1>0$, $D_2>0$. Maximum if $D_1<0$, $D_2>0$. Saddle if $D_2<0$.
+\begin{pyq}{Extreme points of a function}{NIT Hamirpur, CS-725 (M.Tech), December 2019, Q2}{5 marks}
+\question{Find the extreme points of $f=x_1^3+x_2^3+2x_1^2+4x_2^2+6$ and evaluate the function.}
+\step{$3x_1^2+4x_1=0$ gives $x_1=0$ or $-\frac43$. $3x_2^2+8x_2=0$ gives $x_2=0$ or $-\frac83$.}
+\step{$H$ is diagonal: $f_{11}=6x_1+4$, $f_{22}=6x_2+8$.}
+\begin{center}\small\begin{tabular}{@{}cccll@{}}\toprule Point & $f_{11}$ & $f_{22}$ & Type & $f$\\\midrule $(0,0)$ & 4 & 8 & minimum & 6\\ $(0,-\frac83)$ & 4 & $-8$ & saddle & $\frac{418}{27}=15.48$\\ $(-\frac43,0)$ & $-4$ & 8 & saddle & $\frac{194}{27}=7.19$\\ $(-\frac43,-\frac83)$ & $-4$ & $-8$ & maximum & $\frac{50}{3}=16.67$\\\bottomrule\end{tabular}\end{center}
+\answer{Relative minimum 6 at $(0,0)$; relative maximum $50/3$ at $(-4/3,-8/3)$; two saddle points.}
+\end{pyq}
+\subsection{Equality constraints: substitution and Lagrange}
+\textbf{Direct substitution:} solve the constraint for one variable and put it into $f$. Good for simple constraints (see the bulbs).
+
+\textbf{Lagrange:} build one function and set all its derivatives to 0.
+\keyf{L(X,\lambda)=f(X)+\sum_k\lambda_k\,l_k(X)}
+\life{Walk on a path in the hills. At the highest point of the path, the path runs along a height line. So the slope of the hill and the ``slope'' of the path rule point in the same direction.}
+\textbf{Meaning of $\lambda$:} how fast the best value changes if the right side of the constraint changes by one unit.
+\begin{pyq}{Lagrange multipliers with three variables}{NIT Hamirpur, CS-725 (M.Tech), December 2019, Q9}{6 marks}
+\question{Minimize $f=9-8x_1-6x_2-4x_3+2x_1^2+2x_2^2+x_3^2+2x_1x_2+x_1x_3$ subject to $x_1+x_2+2x_3=3$.}
+\step{$L=f+\lambda(x_1+x_2+2x_3-3)$.}
+\begin{align*}4x_1+2x_2+x_3+\lambda&=8 & 2x_1+4x_2+\lambda&=6\\ x_1+2x_3+2\lambda&=4 & x_1+x_2+2x_3&=3\end{align*}
+\step{Third minus fourth equation: $-x_2+2\lambda=1$, so $x_2=2\lambda-1$.}
+\step{Second: $2x_1=6-4(2\lambda-1)-\lambda=10-9\lambda$, so $x_1=5-4.5\lambda$.}
+\step{Fourth: $2x_3=3-x_1-x_2=2.5\lambda-1$, so $x_3=1.25\lambda-0.5$.}
+\step{First: $20-18\lambda+4\lambda-2+1.25\lambda-0.5+\lambda=8$, so $11.75\lambda=9.5$ and $\lambda=\frac{38}{47}$.}
+\step{$x_1=\frac{64}{47}$, $x_2=\frac{29}{47}$, $x_3=\frac{24}{47}$. $H$ has $D_1=4$, $D_2=12$, $D_3=20$, all positive: a minimum.}
+\answer{$X=(1.362,\,0.617,\,0.511)$, $f=-\frac{25}{47}=-0.532$, $\lambda=0.809$. (In textbooks the last term is $2x_1x_3$; then the answer is $(\frac43,\frac79,\frac49)$, $f=\frac19$. The paper prints $x_1x_3$.)}
+\end{pyq}
+\subsection{Inequality constraints: KKT conditions}
+\idea{At the best point each constraint is either active, or it does not matter ($\lambda=0$).}
+\keyf{\nabla f+\sum_j\lambda_j\nabla g_j=0,\qquad \lambda_j\,g_j=0,\qquad g_j\le0,\qquad \lambda_j\ge0\qquad(\text{minimize }f)}
+\textbf{How to solve:} try the cases. For each constraint assume active or $\lambda_j=0$, solve, and throw away cases that break $g_j\le0$ or $\lambda_j\ge0$. If $f$ and all $g_j$ are convex, a KKT point is surely the global minimum.
+\begin{pyq}{Kuhn--Tucker conditions}{NIT Hamirpur, CS-725 (M.Tech), December 2019, Q3}{9 marks}
+\question{Maximize $8x_1^2+2x_2^2$ subject to $x_1^2+x_2^2\le9$, $x_1\le2$, $x_1,x_2\ge0$. Also find the Lagrange multipliers at the optimum.}
+\step{Write it as a minimum: $-8x_1^2-2x_2^2$. With $g_1=x_1^2+x_2^2-9$, $g_2=x_1-2$ and $x_1,x_2>0$:}
+\[-16x_1+2\lambda_1x_1+\lambda_2=0,\qquad -4x_2+2\lambda_1x_2=0,\qquad \lambda_1g_1=0,\quad\lambda_2g_2=0\]
+\step{If $x_2>0$, the second equation gives $\lambda_1=2$. So $g_1$ is active: $x_1^2+x_2^2=9$.}
+\step{Case $\lambda_2=0$: $-16x_1+4x_1=0$ gives $x_1=0$, $x_2=3$, $f=18$.}
+\step{Case $g_2$ active: $x_1=2$, $x_2=\sqrt5$, $\lambda_2=16\cdot2-2\cdot2\cdot2=24\ge0$. $f=32+10=42$.}
+\step{Case $x_2=0$: then $x_1\le2$ and $f\le32$.}
+\answer{$x_1=2$, $x_2=\sqrt5=2.236$, $f_{max}=42$, $\lambda_1=2$, $\lambda_2=24$.}
+\end{pyq}
+\begin{pyq}{Is the given point the minimum?}{NIT Rourkela, MA4304 end-sem (M.Sc.), 2025, Q6}{10 marks}
+\question{Minimize $(x_1-3)^2+(x_2-2)^2$ subject to $x_1^2+x_2^2\le5$, $x_1+x_2\le3$, $x_1,x_2\ge0$. Is $(\frac95,\frac65)$ a local minimum? If not, find the optimum. Is it unique?}
+\step{At $(1.8,1.2)$: $1.8+1.2=3$, so $g_2$ is active. $1.8^2+1.2^2=4.68<5$, so $\lambda_1=0$.}
+\step{$\nabla f=(2(1.8-3),\,2(1.2-2))=(-2.4,-1.6)$. We need $\lambda_2(1,1)=(2.4,1.6)$: impossible. Not a KKT point, so no minimum.}
+\step{Take $g_2$ active, $\lambda_1=0$: $2(x_1-3)=2(x_2-2)=-\lambda_2$ and $x_1+x_2=3$ give $x_1=2$, $x_2=1$, $\lambda_2=2$.}
+\step{Test: $2^2+1^2=5\le5$ is allowed. All conditions hold.}
+\step{$f$ is strictly convex and the region is convex, so the minimum is global and unique.}
+\answer{No. The minimum is at $(2,1)$ with $f=2$.}
+\end{pyq}

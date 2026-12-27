@@ -1,0 +1,493 @@
+% figs.tex -- shared TikZ diagrams for the HS-101 books.  Each diagram is a macro: \figXxx
+% All use the colours of hs101style.sty.
+\tikzset{
+  hsbox/.style={draw=hsteal,fill=hsteallight,rounded corners=3pt,thick,align=center,font=\sffamily\small,inner sep=4pt},
+  hsdark/.style={draw=hsteal!80!black,fill=hsteal,text=white,rounded corners=3pt,thick,align=center,font=\sffamily\small\bfseries,inner sep=4pt},
+  hsnote/.style={align=center,font=\sffamily\scriptsize,text=hsgrey},
+  hsbar/.style={draw=hsred!80!black,fill=hsredlight,rounded corners=2pt,align=center,font=\sffamily\scriptsize,inner sep=3pt,text width=2.0cm},
+  hsarrow/.style={-{Stealth[length=2.6mm]},thick,draw=hsteal!80!black},
+  hsgarrow/.style={-{Stealth[length=2.6mm]},thick,draw=hsgreen},
+}
+
+% ------------------------------------------------------------------
+% 1. Process of communication (Shannon-Weaver style, with feedback, noise and context)
+\newcommand{\figCommProcess}{%
+\begin{tikzpicture}[node distance=0.55cm and 0.55cm]
+  \node[hsdark,text width=1.9cm] (s) {Sender\\[-1pt]{\footnotesize\mdseries(has an idea)}};
+  \node[hsbox,right=of s,text width=1.6cm] (e) {Encoding\\[-1pt]{\scriptsize idea $\rightarrow$ words, signs}};
+  \node[hsbox,right=of e,text width=1.7cm] (m) {Message\\[-1pt]{\scriptsize through a}\\[-1pt]\textbf{Channel}};
+  \node[hsbox,right=of m,text width=1.6cm] (d) {Decoding\\[-1pt]{\scriptsize words $\rightarrow$ meaning}};
+  \node[hsdark,right=of d,text width=1.9cm] (r) {Receiver\\[-1pt]{\footnotesize\mdseries(understands)}};
+  \draw[hsarrow] (s)--(e); \draw[hsarrow] (e)--(m); \draw[hsarrow] (m)--(d); \draw[hsarrow] (d)--(r);
+  \draw[hsgarrow] (r.south) -- ++(0,-0.75) -| (s.south);
+  \node[font=\sffamily\small,text=hsgreen,fill=white,inner sep=2pt] at ($(m.south)+(0,-0.95)$) {\textbf{Feedback} (reply, nod, question) makes it two-way};
+  \node[draw=hsred,fill=hsredlight,cloud,cloud puffs=11,aspect=2.4,font=\sffamily\small,text=hsred,inner sep=1pt] (n) at ($(m.north)+(0,1.05)$) {\textbf{Noise}};
+  \draw[-{Stealth},thick,hsred,decorate,decoration={snake,amplitude=1pt,segment length=5pt}] (n.south west) -- ($(e.north east)+(0.1,0.05)$);
+  \draw[-{Stealth},thick,hsred,decorate,decoration={snake,amplitude=1pt,segment length=5pt}] (n.south) -- (m.north);
+  \draw[-{Stealth},thick,hsred,decorate,decoration={snake,amplitude=1pt,segment length=5pt}] (n.south east) -- ($(d.north west)+(-0.1,0.05)$);
+  \node[hsnote,right=0.1cm of n,text width=3.6cm,align=left] {anything that disturbs the message: a loud fan, a bad network, jargon, worry};
+  \draw[hsgrey,dashed,rounded corners=6pt] ($(s.west|-n.north)+(-0.3,0.35)$) rectangle ($(r.east|-m.south)+(0.3,-1.35)$);
+  \node[hsnote,anchor=north west,align=left] at ($(s.west|-n.north)+(-0.25,0.3)$) {\textbf{Context}: the setting\\ (classroom, interview, culture)};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 2. Barriers at each stage of the process
+\newcommand{\figBarrierStages}{%
+\begin{tikzpicture}[node distance=0.3cm and 0.42cm]
+  \node[hsdark,text width=1.75cm] (s) {Sender};
+  \node[hsbox,right=of s,text width=1.75cm] (e) {Encoding};
+  \node[hsbox,right=of e,text width=1.75cm] (c) {Channel};
+  \node[hsbox,right=of c,text width=1.75cm] (d) {Decoding};
+  \node[hsdark,right=of d,text width=1.75cm] (r) {Receiver};
+  \node[hsbox,right=of r,text width=1.75cm,draw=hsgreen,fill=hsgreenlight] (f) {Feedback};
+  \foreach \a/\b in {s/e,e/c,c/d,d/r,r/f} \draw[hsarrow] (\a)--(\b);
+  \node[hsbar,below=0.45cm of s] (bs) {unclear idea, little knowledge, low confidence};
+  \node[hsbar,below=0.45cm of e] (be) {jargon, wrong words, poor grammar, mixed body language};
+  \node[hsbar,below=0.45cm of c] (bc) {noise, bad network, wrong medium, overload};
+  \node[hsbar,below=0.45cm of d] (bd) {different meaning, prejudice, culture, language level};
+  \node[hsbar,below=0.45cm of r] (br) {inattention, emotion, closed mind, poor listening};
+  \node[hsbar,below=0.45cm of f] (bf) {no reply, late reply, fear of asking};
+  \foreach \x in {s,e,c,d,r,f} \draw[thick,hsred,dashed] (\x.south)--(b\x.north);
+  \node[font=\sffamily\scriptsize\bfseries,text=hsred,anchor=east] at ($(bs.west)+(-0.05,0)$) {Barrier\,$\rightarrow$};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 3. Barriers chart (classification with examples)
+\newcommand{\figBarriersChart}{%
+\begin{tikzpicture}[
+   cat/.style={hsdark,fill=hsred!85!black,draw=hsred!85!black,text width=3.0cm,minimum height=0.75cm,font=\sffamily\footnotesize\bfseries,anchor=north},
+   ex/.style={draw=hsred!60,fill=hsredlight,rounded corners=2pt,text width=3.0cm,minimum height=1.45cm,font=\sffamily\scriptsize,align=left,anchor=north,inner sep=4pt}]
+  \node[draw=hsred,fill=hsred,text=white,rounded corners=4pt,font=\sffamily\bfseries,inner sep=6pt,minimum width=14.6cm] (top) at (0,0.3) {Barriers to effective communication: eight families (with examples)};
+  \foreach \i/\name/\txt in {
+    0/Physical/{noise, distance, poor lighting, bad network, heat},
+    1/Linguistic (semantic)/{jargon, accent, double meanings, poor grammar, bad translation},
+    2/Psychological/{fear, anxiety, ego, poor attention, closed mind},
+    3/Emotional/{anger, sadness, over-excitement, nervousness, mistrust},
+    4/Socio-psychological/{prejudice, stereotypes, premature judgement, status gap, lack of trust},
+    5/Cultural/{gestures, sense of time, values, dress and greetings differ},
+    6/Organisational/{long hierarchy, rigid rules, too many layers, no feedback system},
+    7/Physiological and technological/{hearing or speech problem, tiredness; device or app failure}}{
+    \pgfmathsetmacro{\col}{mod(\i,4)}\pgfmathsetmacro{\row}{int(\i/4)}
+    \node[cat] (c\i) at ({\col*3.75-5.625},{-0.45-\row*2.75}) {\name};
+    \node[ex] at ($(c\i.south)+(0,-0.06)$) {\txt};
+  }
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 4. Types and modes of communication (tree)
+\newcommand{\figTypesModes}{%
+\begin{tikzpicture}[level distance=1.25cm,
+   every node/.style={font=\sffamily\small},
+   level 1/.style={sibling distance=7.9cm},
+   level 2/.style={sibling distance=2.6cm,level distance=1.45cm,every node/.style={anchor=north,font=\sffamily\small}},
+   edge from parent/.style={draw=hsteal,thick}]
+  \node[hsdark] {Communication}
+    child {node[hsbox] {\textbf{Types} (how formal?)}
+      child {node[hsbox,text width=2.1cm] {Formal\\{\scriptsize email to the Dean, notice}}}
+      child {node[hsbox,text width=2.1cm] {Semi-formal\\{\scriptsize club meeting with seniors}}}
+      child {node[hsbox,text width=2.1cm] {Informal\\{\scriptsize hostel chat, grapevine}}}}
+    child {node[hsbox] {\textbf{Modes} (words or not?)}
+      child {node[hsbox,text width=2.1cm] {Oral\\{\scriptsize lecture, call, interview}}}
+      child {node[hsbox,text width=2.1cm] {Written\\{\scriptsize letter, report, email}}}
+      child {node[hsbox,text width=2.1cm] {Non-verbal\\{\scriptsize body, eyes, space, time, voice}}}};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 5. Levels of communication (who talks with whom)
+\newcommand{\figLevels}{%
+\begin{tikzpicture}
+  \fill[hsteal!8] (0,0) circle (3.0);  \draw[hsteal,thick] (0,0) circle (3.0);
+  \fill[hsteal!16] (0,0) circle (2.25); \draw[hsteal,thick] (0,0) circle (2.25);
+  \fill[hsteal!28] (0,0) circle (1.5);  \draw[hsteal,thick] (0,0) circle (1.5);
+  \fill[hsteal!55] (0,0) circle (0.75); \draw[hsteal,thick] (0,0) circle (0.75);
+  \node[font=\sffamily\scriptsize\bfseries,text=white,align=center] at (0,0) {Intra-\\personal};
+  \node[font=\sffamily\scriptsize\bfseries,align=center] at (0,1.12) {Interpersonal};
+  \node[font=\sffamily\scriptsize\bfseries,align=center] at (0,1.88) {Organisational};
+  \node[font=\sffamily\scriptsize\bfseries,align=center] at (0,2.62) {Mass};
+  \node[hsnote,align=left,anchor=west,text=black] at (3.3,1.9) {\textbf{Mass:} one source to millions (TV news, a viral post)};
+  \node[hsnote,align=left,anchor=west,text=black] at (3.3,1.1) {\textbf{Organisational:} within a company or institute\\(notices, meetings, reports)};
+  \node[hsnote,align=left,anchor=west,text=black] at (3.3,0.25) {\textbf{Interpersonal:} two or a few people (a chat, an interview)};
+  \node[hsnote,align=left,anchor=west,text=black] at (3.3,-0.55) {\textbf{Intrapersonal:} inside one person (self-talk, planning)};
+  \node[hsbox,draw=hsorange,fill=hsbeige,text width=3.6cm,font=\sffamily\scriptsize] (ex) at (5.3,-2.0) {\textbf{Extrapersonal:} a human with a non-human: talking to a pet, a robot, ``Hey Google''};
+  \draw[-{Stealth},thick,hsorange,dashed] (ex.west) -- (2.6,-1.6);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 6. Channels in an organisation
+\newcommand{\figChannels}{%
+\begin{tikzpicture}[o/.style={hsbox,minimum width=2.1cm,minimum height=0.7cm}]
+  \node[hsdark,minimum width=2.1cm] (dir) at (0,0) {Director};
+  \node[o] (h1) at (-2.6,-1.7) {Head, CSE};
+  \node[o] (h2) at (2.6,-1.7) {Head, ECE};
+  \node[o] (f1) at (-2.6,-3.4) {Faculty, CSE};
+  \node[o] (f2) at (2.6,-3.4) {Faculty, ECE};
+  \draw[hsarrow] ($(dir.south west)+(0.25,0)$) -- node[left,font=\sffamily\scriptsize]{downward} ($(h1.north)+(0.2,0)$);
+  \draw[hsgarrow] ($(h2.north)+(-0.2,0)$) -- node[right,font=\sffamily\scriptsize,text=hsgreen]{upward} ($(dir.south east)+(-0.25,0)$);
+  \draw[{Stealth}-{Stealth},thick,hsorange] (h1) -- node[above,font=\sffamily\scriptsize]{horizontal (lateral)} (h2);
+  \draw[-{Stealth},thick,hspurple,dashed] (f1.north east) -- node[pos=0.3,above,sloped,font=\sffamily\scriptsize]{diagonal (cross-wise)} (h2.south west);
+  \draw[hsarrow] (h1)--(f1); \draw[hsgarrow] (f2)--(h2);
+  \draw[thick,hsred,decorate,decoration={snake,amplitude=1.5pt,segment length=6pt}] (f1.south) .. controls +(0,-0.8) and +(0,-0.8) .. node[below,font=\sffamily\scriptsize,text=hsred]{grapevine (informal, rumour)} (f2.south);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 7. KOPPACT wheel of non-verbal communication
+\newcommand{\figKOPPACT}{%
+\begin{tikzpicture}
+  \node[circle,draw=hsteal,fill=hsteal,text=white,font=\sffamily\bfseries,minimum size=2.4cm,align=center] (c) at (0,0) {Non-verbal\\[-1pt]KOPPACT};
+  \foreach \ang/\L/\name/\what in {
+     90/K/Kinesics/{gestures, posture, face},
+     38.6/O/Oculesics/{eye contact, gaze},
+    -12.9/P/Proxemics/{use of space, distance},
+    -64.3/P/Paralanguage/{tone, pitch, pace, pause},
+   -115.7/A/Artifactics/{dress, grooming, objects},
+   -167.1/C/Chronemics/{use of time, punctuality},
+    141.4/T/Tactilics (haptics)/{touch: handshake, pat}}{
+    \node[draw=hsteal,fill=hsteallight,rounded corners=3pt,thick,font=\sffamily\scriptsize,align=center,text width=2.35cm] (kk) at (\ang:3.1) {{\color{hsteal}\large\bfseries\L}\ \textbf{\name}\\ \what};
+    \draw[thick,hsteal] (c) -- (kk);
+  }
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 8. Proxemics zones (Edward T. Hall)
+\newcommand{\figProxemics}{%
+\begin{tikzpicture}
+  \foreach \r/\c in {3.2/8,2.3/16,1.4/28,0.6/50} {\fill[hsteal!\c] (0,0) circle (\r); \draw[hsteal] (0,0) circle (\r);}
+  \node[font=\sffamily\scriptsize\bfseries,text=white] at (0,0) {You};
+  \node[font=\sffamily\scriptsize,align=center] at (0,1.0) {\textbf{Intimate}\\0--45 cm};
+  \node[font=\sffamily\scriptsize,align=center] at (0,1.85) {\textbf{Personal}\\45 cm--1.2 m};
+  \node[font=\sffamily\scriptsize,align=center] at (0,2.75) {\textbf{Social}\\1.2--3.6 m};
+  \node[font=\sffamily\scriptsize,align=center,anchor=west] at (3.3,0.4) {\textbf{Public}: beyond 3.6 m};
+  \node[hsnote,align=left,anchor=west,text=black] at (3.3,-0.5) {Intimate: family, close friends};
+  \node[hsnote,align=left,anchor=west,text=black] at (3.3,-1.0) {Personal: friends, classmates};
+  \node[hsnote,align=left,anchor=west,text=black] at (3.3,-1.5) {Social: interview, office talk};
+  \node[hsnote,align=left,anchor=west,text=black] at (3.3,-2.0) {Public: speech, lecture hall};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 9. Listening process: five stages (syllabus names)
+\newcommand{\figListeningProcess}{%
+\begin{tikzpicture}[node distance=0.42cm]
+  \node[hsdark,text width=1.95cm] (a) {1 Hearing\\{\scriptsize\mdseries sound reaches the ear}};
+  \node[hsbox,right=of a,text width=1.95cm] (b) {2 Understanding\\{\scriptsize brain gives meaning}};
+  \node[hsbox,right=of b,text width=1.95cm] (c) {3 Remembering\\{\scriptsize stores it (notes help)}};
+  \node[hsbox,right=of c,text width=1.95cm] (d) {4 Evaluating\\{\scriptsize judges: true? useful?}};
+  \node[hsdark,right=of d,text width=1.95cm,fill=hsgreen,draw=hsgreen] (e) {5 Responding\\{\scriptsize\mdseries nod, question, reply}};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[hsarrow] (\x)--(\y);
+  \draw[hsgarrow,dashed] (e.south) -- ++(0,-0.6) -| node[pos=0.25,below,font=\sffamily\scriptsize,text=hsgreen]{the response is feedback to the speaker, and a new round begins} (a.south);
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},thick,hsgrey] ($(a.north east)+(0.05,0.15)$) -- ($(a.north west)+(-0.05,0.15)$) node[midway,above=5pt,hsnote]{physical (hearing)};
+  \draw[decorate,decoration={brace,amplitude=5pt},thick,hsteal] ($(b.north west)+(0,0.15)$) -- ($(e.north east)+(0,0.15)$) node[midway,above=5pt,font=\sffamily\scriptsize,text=hsteal]{mental, needs attention and effort (listening)};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 10. Five types of listening (syllabus list), arranged by depth of attention
+\newcommand{\figListeningTypes}{%
+\begin{tikzpicture}
+  \draw[-{Stealth[length=3mm]},line width=1.2pt,hsteal] (-0.2,0) -- (15.6,0) node[above left,font=\sffamily\scriptsize,yshift=1.25cm]{};
+  \node[font=\sffamily\scriptsize\bfseries,text=hsteal,anchor=west] at (-0.2,-1.25) {$\longrightarrow$ more attention and effort from left to right};
+  \foreach \x/\n/\p/\e in {
+     1.4/Superficial/{surface only, half attention}/{TV on while texting},
+     4.5/Appreciative/{for enjoyment}/{music, a poem at Hill Fair},
+     7.6/Comprehensive/{to learn and understand}/{a lecture on arrays},
+    10.7/Critical/{to judge and evaluate}/{a debate, an advert},
+    13.8/Empathetic/{to feel with the speaker}/{a friend who failed a test}} {
+    \node[hsbox,text width=2.65cm,anchor=south] (t) at (\x,0.25) {\textbf{\n}\\[1pt]{\scriptsize purpose: \p}};
+    \node[hsnote,text width=2.75cm,anchor=north,text=black] at (\x,-0.2) {e.g.\ \e};
+    \fill[hsteal] (\x,0) circle (2.2pt);}
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 11. Generic SWOT grid.  \swotgrid{S items}{W items}{O items}{T items}
+\newcommand{\swotgrid}[4]{%
+\begin{tikzpicture}
+  \def\w{7.2}\def\h{3.5}
+  \node[draw=hsgreen,fill=hsgreenlight,thick,minimum width=\w cm,minimum height=\h cm,anchor=north west,text width=\w cm-0.4cm,align=left,font=\small] at (0,0) {};
+  \node[draw=hsred,fill=hsredlight,thick,minimum width=\w cm,minimum height=\h cm,anchor=north west] at (\w,0) {};
+  \node[draw=hsteal,fill=hsteallight,thick,minimum width=\w cm,minimum height=\h cm,anchor=north west] at (0,-\h) {};
+  \node[draw=hsorange,fill=hsbeige,thick,minimum width=\w cm,minimum height=\h cm,anchor=north west] at (\w,-\h) {};
+  \node[anchor=north west,text width=\w cm-0.4cm,font=\small,align=left] at (0.15,-0.1) {{\sffamily\bfseries\color{hsgreen}S: Strengths}\ {\scriptsize(internal, helpful)}\\[2pt] #1};
+  \node[anchor=north west,text width=\w cm-0.4cm,font=\small,align=left] at (\w+0.15,-0.1) {{\sffamily\bfseries\color{hsred}W: Weaknesses}\ {\scriptsize(internal, harmful)}\\[2pt] #2};
+  \node[anchor=north west,text width=\w cm-0.4cm,font=\small,align=left] at (0.15,-\h-0.1) {{\sffamily\bfseries\color{hsteal}O: Opportunities}\ {\scriptsize(external, helpful)}\\[2pt] #3};
+  \node[anchor=north west,text width=\w cm-0.4cm,font=\small,align=left] at (\w+0.15,-\h-0.1) {{\sffamily\bfseries\color{hsorange}T: Threats}\ {\scriptsize(external, harmful)}\\[2pt] #4};
+  \node[font=\sffamily\scriptsize\bfseries,rotate=90,text=hsgrey] at (-0.3,-\h/2) {INSIDE you};
+  \node[font=\sffamily\scriptsize\bfseries,rotate=90,text=hsgrey] at (-0.3,-1.5*\h) {OUTSIDE you};
+  \node[font=\sffamily\scriptsize\bfseries,text=hsgrey] at (\w/2,0.25) {HELPS};
+  \node[font=\sffamily\scriptsize\bfseries,text=hsgrey] at (1.5*\w,0.25) {HURTS};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 12. STAR method
+\newcommand{\figSTAR}{%
+\begin{tikzpicture}[ch/.style={signal,signal to=east,signal from=west,draw=white,thick,minimum height=1.25cm,text width=2.9cm,align=center,font=\sffamily\scriptsize,text=white}]
+  \node[ch,fill=hsteal] (s) at (0,0) {\textbf{\large S}ituation\\ where and when? \\(1--2 lines)};
+  \node[ch,fill=hsteal!80!black,right=-0.05cm of s] (t) {\textbf{\large T}ask\\ what was your job or the problem?};
+  \node[ch,fill=hsorange,right=-0.05cm of t] (a) {\textbf{\large A}ction\\ what did \textbf{you} do? (the longest part)};
+  \node[ch,fill=hsgreen,right=-0.05cm of a] (r) {\textbf{\large R}esult\\ what happened? numbers + lesson};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 13. Interview stages (before, during, after)
+\newcommand{\figInterviewStages}{%
+\begin{tikzpicture}[st/.style={hsbox,text width=4.4cm,align=left,anchor=north,font=\sffamily\scriptsize}]
+  \draw[line width=3pt,hsteal!40] (0,0) -- (14.6,0);
+  \foreach \x/\c/\t in {2.3/hsteal/Before (pre-interview planning),7.3/hsorange/During the interview,12.3/hsgreen/After} {
+    \fill[\c] (\x,0) circle (7pt); \node[font=\sffamily\small\bfseries,text=\c,above=7pt] at (\x,0) {\t};}
+  \node[st] at (2.3,-0.4) {\textbullet\ research the company and role\\ \textbullet\ match your resume to the job\\ \textbullet\ do your SWOT; prepare STAR stories\\ \textbullet\ practise common questions aloud\\ \textbullet\ online: test camera, mic, light, net\\ \textbullet\ dress, documents, reach 15 min early};
+  \node[st] at (7.3,-0.4) {\textbullet\ greet, firm handshake, eye contact\\ \textbullet\ listen to the full question\\ \textbullet\ answer clearly; STAR for behaviour\\ \textbullet\ honest weakness + what you do about it\\ \textbullet\ calm voice, open posture\\ \textbullet\ ask 1--2 smart questions at the end};
+  \node[st] at (12.3,-0.4) {\textbullet\ thank-you email within 24 hours\\ \textbullet\ note what went well and badly\\ \textbullet\ follow up politely if no reply\\ \textbullet\ improve weak answers for next time};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 14. Speech skeleton (public speech script)
+\newcommand{\figSpeechSkeleton}{%
+\begin{tikzpicture}[b/.style={draw,thick,rounded corners=3pt,text width=11.6cm,align=left,font=\small,inner sep=5pt}]
+  \node[b,draw=hsteal,fill=hsteallight] (o) at (0,0) {\textbf{\color{hsteal}OPENING (about 50 words)}\quad Salutation (``Respected Director, teachers and dear friends'') $\rightarrow$ who you are $\rightarrow$ \textbf{hook}: a question, a fact or a short story $\rightarrow$ state the topic and your stand.};
+  \node[b,draw=hsorange,fill=hsbeige,below=0.25cm of o] (b) {\textbf{\color{hsorange}BODY (about 200 words)}\quad Point 1 + Indian or campus example \quad$\rightarrow$\quad Point 2 + example or number \quad$\rightarrow$\quad Point 3 (often ``what we can do'') + example. Use linking words: \emph{firstly, moreover, however, therefore}.};
+  \node[b,draw=hsgreen,fill=hsgreenlight,below=0.25cm of b] (c) {\textbf{\color{hsgreen}CLOSING (about 50 words)}\quad Sum up in one line $\rightarrow$ \textbf{call to action} (``Let us \dots'') $\rightarrow$ a quote or slogan $\rightarrow$ ``Thank you.''};
+  \draw[hsarrow] (o.east) -- ++(0.4,0) |- (b.east); \draw[hsarrow] (b.east) -- ++(0.4,0) |- (c.east);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 15. Labelled paragraph structure (hamburger)
+\newcommand{\figParagraph}{%
+\begin{tikzpicture}[l/.style={rounded corners=10pt,thick,minimum width=9.4cm,minimum height=0.85cm,font=\sffamily\small,align=center}]
+  \node[l,draw=hsorange,fill=hsbeige] (i) at (0,0) {\textbf{Introduction}: 1--2 lines that open the subject (context, a fact)};
+  \node[l,draw=hsteal,fill=hsteal!25,below=0.12cm of i] (t) {\textbf{Topic Sentence}: ONE sentence with your main point / stand};
+  \node[l,draw=hsgreen,fill=hsgreenlight,below=0.12cm of t,minimum height=1.6cm] (s) {\textbf{Supporting Details}: 3--4 sentences\\ reasons, examples, facts, numbers that prove the topic sentence};
+  \node[l,draw=hsorange,fill=hsbeige,below=0.12cm of s] (c) {\textbf{Conclusion}: restate the point in new words + a final thought};
+  \node[hsnote,anchor=west,text width=3.6cm,align=left] at ($(i.east)+(0.3,0)$) {top bun};
+  \node[hsnote,anchor=west,text width=3.6cm,align=left] at ($(s.east)+(0.3,0)$) {the filling: most of the words go here};
+  \node[hsnote,anchor=west,text width=3.6cm,align=left] at ($(c.east)+(0.3,0)$) {bottom bun};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 16. Stages of writing (cycle)
+\newcommand{\figWritingStages}{%
+\begin{tikzpicture}
+  \foreach \i/\n/\d in {0/Brainstorming/{collect ideas},1/Drafting/{first full version},2/Revising/{improve content, order},3/Editing/{fix sentences, words},4/Proofreading/{spelling, punctuation},5/Formatting/{layout, headings, font}} {
+    \node[hsbox,text width=2.2cm] (w\i) at ({90-\i*60}:3.0) {\textbf{\n}\\{\scriptsize \d}};}
+  \foreach \i in {0,...,4} {\pgfmathtruncatemacro{\j}{\i+1}\draw[hsarrow] (w\i) to[bend left=18] (w\j);}
+  \node[font=\sffamily\small\bfseries,text=hsteal,align=center] at (0,0) {Stages of\\writing\\[2pt]{\scriptsize\mdseries\color{hsgrey}(go back a step}\\[-2pt]{\scriptsize\mdseries\color{hsgrey}whenever needed)}};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 17. Letter formats: four page sketches
+\newcommand{\letterpage}[5]{% #1 x-shift, #2 title, #3 heading side (l/r), #4 closing side (l/r), #5 indent paras (0/1)
+  \begin{scope}[xshift=#1cm]
+    \draw[thick,hsteal,fill=white] (0,0) rectangle (3.3,4.4);
+    \node[font=\sffamily\scriptsize\bfseries,text=hsteal,align=center,text width=3.4cm] at (1.65,4.75) {#2};
+    \ifx l#3 \fill[hsteal!55] (0.25,4.05) rectangle (1.35,3.95); \fill[hsteal!55] (0.25,3.85) rectangle (1.15,3.75); \fill[hsorange] (0.25,3.6) rectangle (0.95,3.5);
+    \else \fill[hsteal!55] (1.95,4.05) rectangle (3.05,3.95); \fill[hsteal!55] (1.95,3.85) rectangle (2.85,3.75); \fill[hsorange] (1.95,3.6) rectangle (2.65,3.5); \fi
+    \fill[hsteal!35] (0.25,3.25) rectangle (1.4,3.15); \fill[hsteal!35] (0.25,3.05) rectangle (1.2,2.95);
+    \fill[hspurple!60] (0.25,2.78) rectangle (1.05,2.68);
+    \ifnum#5=1 \def\ind{0.5}\else\def\ind{0.25}\fi
+    \foreach \y in {2.45,1.85,1.25} {\fill[black!45] (\ind,\y) rectangle (3.05,\y-0.07); \fill[black!45] (0.25,\y-0.17) rectangle (3.05,\y-0.24); \fill[black!45] (0.25,\y-0.34) rectangle (2.4,\y-0.41);}
+    \ifx l#4 \fill[hsgreen] (0.25,0.62) rectangle (1.1,0.52); \fill[hsgreen] (0.25,0.38) rectangle (1.3,0.28);
+    \else \fill[hsgreen] (1.95,0.62) rectangle (2.8,0.52); \fill[hsgreen] (1.95,0.38) rectangle (3.0,0.28); \fi
+  \end{scope}}
+\newcommand{\figLetterFormats}{%
+\begin{tikzpicture}
+  \letterpage{0}{Full block}{l}{l}{0}
+  \letterpage{3.9}{Semi-block}{l}{l}{1}
+  \letterpage{7.8}{Modified block}{r}{r}{0}
+  \letterpage{11.7}{Modified semi-block}{r}{r}{1}
+  \begin{scope}[yshift=-0.55cm,font=\sffamily\scriptsize]
+   \fill[hsteal!55] (0,0) rectangle (0.4,0.12); \node[anchor=west] at (0.45,0.06) {sender's address};
+   \fill[hsorange] (3.1,0) rectangle (3.5,0.12); \node[anchor=west] at (3.55,0.06) {date};
+   \fill[hsteal!35] (5.0,0) rectangle (5.4,0.12); \node[anchor=west] at (5.45,0.06) {receiver's address};
+   \fill[hspurple!60] (8.2,0) rectangle (8.6,0.12); \node[anchor=west] at (8.65,0.06) {subject / salutation};
+   \fill[black!45] (11.7,0) rectangle (12.1,0.12); \node[anchor=west] at (12.15,0.06) {body};
+   \fill[hsgreen] (13.2,0) rectangle (13.6,0.12); \node[anchor=west] at (13.65,0.06) {closing, signature};
+  \end{scope}
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 18. Cornell note layout
+\newcommand{\figCornell}{%
+\begin{tikzpicture}
+  \draw[thick,hsteal,fill=white] (0,0) rectangle (7,8);
+  \draw[thick,hsteal] (0,6.9) -- (7,6.9); \draw[thick,hsteal] (2.2,1.8) -- (2.2,6.9); \draw[thick,hsteal] (0,1.8) -- (7,1.8);
+  \node[font=\sffamily\small,align=center] at (3.5,7.45) {\textbf{Title, date, subject}};
+  \node[font=\sffamily\scriptsize,align=center,text width=1.9cm] at (1.1,4.35) {\textbf{Cue column}\\(about one-third)\\ keywords, questions you write \emph{after} class};
+  \node[font=\sffamily\scriptsize,align=center,text width=4.3cm] at (4.6,4.35) {\textbf{Note-taking column}\\ main ideas in short phrases, abbreviations, bullet points, diagrams written \emph{during} the lecture};
+  \node[font=\sffamily\scriptsize,align=center,text width=6.4cm] at (3.5,0.9) {\textbf{Summary} (bottom): 2--4 sentences in your own words, written after class};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 19. Note-making methods overview
+\newcommand{\figNoteMethods}{%
+\begin{tikzpicture}[m/.style={hsbox,text width=2.45cm,minimum height=2.5cm,align=left,anchor=north,font=\sffamily\scriptsize}]
+  \node[m] at (0,0) {\textbf{Sentence}\\[2pt] each idea written as a short numbered sentence\\[2pt] \emph{simple, but long}};
+  \node[m] at (2.85,0) {\textbf{Outline}\\[2pt] 1. Main heading\\ \ \ 1.1 sub-point\\ \ \ \ \ (a) detail\\[2pt] \emph{shows levels}};
+  \node[m] at (5.7,0) {\textbf{Mind-map}\\[2pt] title in the centre, branches for main ideas, twigs for details\\[2pt] \emph{visual, quick}};
+  \node[m] at (8.55,0) {\textbf{Tabular / charting}\\[2pt] columns for categories (cause | effect | solution)\\[2pt] \emph{good for comparisons}};
+  \node[m] at (11.4,0) {\textbf{Cornell}\\[2pt] cue column + notes + summary\\[2pt] \emph{good for revision}};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 20. Generic mind-map node helper: \mindmap{centre}{b1}{b2}{b3}{b4}{b5}{b6}
+\newcommand{\mindmapsix}[7]{%
+\begin{tikzpicture}
+  \node[circle,draw=hsteal,fill=hsteal,text=white,font=\sffamily\footnotesize\bfseries,text width=2.1cm,align=center,inner sep=2pt] (c) at (0,0) {#1};
+  \foreach \ang/\t in {90/{#2},30/{#3},-30/{#4},-90/{#5},-150/{#6},150/{#7}} {
+    \node[hsbox,text width=3.5cm,font=\sffamily\scriptsize,align=left] (b) at (\ang:3.6) {\t};
+    \draw[thick,hsteal] (c) -- (b);}
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 21. Technical report outline
+\newcommand{\figReportOutline}{%
+\begin{tikzpicture}[r/.style={draw=hsteal,fill=hsteallight,thick,minimum width=5.4cm,minimum height=0.55cm,font=\sffamily\scriptsize,anchor=north west,align=left,text width=5.2cm},
+                    rd/.style={r,fill=hsteal!25}]
+  \foreach \i/\t/\d/\s in {0/Title page/{title, author, date, institute}/rd,1/Abstract/{100--200 words: aim, method, result}/r,2/Table of contents/{headings with page numbers}/r,
+     3/1 Introduction/{background, aim, scope}/rd,4/2 Method or Procedure/{how the data were collected}/rd,5/3 Results/{findings, charts, tables}/rd,6/4 Discussion/{what the results mean}/rd,
+     7/5 Conclusion and Recommendations/{answer to the aim; what to do next}/rd,8/References/{sources in a fixed style}/r,9/Appendices/{raw data, extra tables}/r}{
+    \node[\s] at (0,{-\i*0.66}) {\textbf{\t}};
+    \node[hsnote,anchor=west,text=black] at (5.7,{-\i*0.66-0.28}) {\d};}
+  \draw[decorate,decoration={brace,amplitude=6pt,mirror},thick,hsorange] (-0.15,-0.05) -- (-0.15,-1.95) node[midway,left=7pt,font=\sffamily\scriptsize,text=hsorange,align=right]{front\\matter};
+  \draw[decorate,decoration={brace,amplitude=6pt,mirror},thick,hsteal] (-0.15,-2.0) -- (-0.15,-5.25) node[midway,left=7pt,font=\sffamily\scriptsize,text=hsteal,align=right]{main\\body};
+  \draw[decorate,decoration={brace,amplitude=6pt,mirror},thick,hsgreen] (-0.15,-5.3) -- (-0.15,-6.6) node[midway,left=7pt,font=\sffamily\scriptsize,text=hsgreen,align=right]{back\\matter};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 22. Reading skills: four types by speed and depth
+\newcommand{\figReadingTypes}{%
+\begin{tikzpicture}
+  \draw[-{Stealth},thick] (0,0) -- (8.6,0) node[below left,font=\sffamily\scriptsize]{depth of reading (how carefully)};
+  \draw[-{Stealth},thick] (0,0) -- (0,5.0) node[above,font=\sffamily\scriptsize,align=center]{speed};
+  \node[hsbox,text width=3.2cm,font=\sffamily\scriptsize] at (2.0,3.9) {\textbf{Scanning}: hunt for one fact (a date, a name, your roll number in a result list)};
+  \node[hsbox,text width=3.2cm,font=\sffamily\scriptsize] at (6.2,3.9) {\textbf{Skimming}: fast look for the gist (headlines, first lines of paragraphs)};
+  \node[hsbox,text width=3.2cm,font=\sffamily\scriptsize] at (2.0,1.2) {\textbf{Extensive}: long texts for pleasure or general knowledge (novels, newspapers)};
+  \node[hsbox,text width=3.2cm,font=\sffamily\scriptsize,draw=hsorange,fill=hsbeige] at (6.2,1.2) {\textbf{Intensive}: slow, detailed reading for full understanding (a textbook chapter, a contract)};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 23. LSRW: breathing in, breathing out
+\newcommand{\figLSRW}{%
+\begin{tikzpicture}
+  \node[circle,draw=hsteal,fill=hsteal,text=white,minimum size=2.2cm,font=\sffamily\small\bfseries,align=center] (m) at (0,0) {Mind\\[-1pt]{\scriptsize\mdseries ideas, words,}\\[-3pt]{\scriptsize\mdseries grammar}};
+  \node[hsbox,text width=2.3cm] (l) at (-4.4,1.7) {\textbf{Listening}\\{\scriptsize receptive, oral}};
+  \node[hsbox,text width=2.3cm] (r) at (-4.4,-1.7) {\textbf{Reading}\\{\scriptsize receptive, written}};
+  \node[hsbox,text width=2.3cm,draw=hsgreen,fill=hsgreenlight] (s) at (4.4,1.7) {\textbf{Speaking}\\{\scriptsize productive, oral}};
+  \node[hsbox,text width=2.3cm,draw=hsgreen,fill=hsgreenlight] (w) at (4.4,-1.7) {\textbf{Writing}\\{\scriptsize productive, written}};
+  \draw[hsarrow] (l) -- (m); \draw[hsarrow] (r) -- (m);
+  \draw[hsgarrow] (m) -- (s); \draw[hsgarrow] (m) -- (w);
+  \node[font=\sffamily\small\bfseries,text=hsteal] at (-4.4,2.75) {Breathing IN (input)};
+  \node[font=\sffamily\small\bfseries,text=hsgreen] at (4.4,2.75) {Breathing OUT (output)};
+  \draw[{Stealth}-{Stealth},thick,hsorange,dashed] (l) -- node[above,midway,font=\sffamily\scriptsize,text=hsorange]{oral pair} (s.west|-l) ;
+  \draw[{Stealth}-{Stealth},thick,hsorange,dashed] (r) -- node[below,midway,font=\sffamily\scriptsize,text=hsorange]{written pair} (w.west|-r);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 24. Passive / assertive / aggressive spectrum
+\newcommand{\figAssertive}{%
+\begin{tikzpicture}
+  \shade[left color=hsteal!30,right color=hsred!60] (0,0) rectangle (14,0.5);
+  \fill[hsgreen] (6.2,0) rectangle (7.8,0.5);
+  \node[font=\sffamily\small\bfseries] at (1.3,0.25) {Passive};
+  \node[font=\sffamily\small\bfseries,text=white] at (7,0.25) {Assertive};
+  \node[font=\sffamily\small\bfseries,text=white] at (12.7,0.25) {Aggressive};
+  \node[hsnote,text=black,text width=4.2cm,align=center] at (1.9,-0.75) {``It's okay, whatever you say.''\\ my needs do not count};
+  \node[hsnote,text=black,text width=4.2cm,align=center] at (7,-0.75) {``I see your point. I think we should test first, because \dots''\\ my needs AND yours count};
+  \node[hsnote,text=black,text width=4.2cm,align=center] at (12.1,-0.75) {``That's a stupid idea. Do it my way.''\\ only my needs count};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 25. Reading-comprehension method (end-sem Part A)
+\newcommand{\figPassageMethod}{%
+\begin{tikzpicture}[node distance=0.35cm,p/.style={hsbox,text width=2.35cm,font=\sffamily\scriptsize,minimum height=1.35cm}]
+  \node[p,fill=hsteal,text=white] (a) {\textbf{1 Read the questions first} (2 min)};
+  \node[p,right=of a] (b) {\textbf{2 Skim} the passage for the gist (3 min)};
+  \node[p,right=of b] (c) {\textbf{3 Read closely}; underline the topic sentence of each paragraph};
+  \node[p,right=of c] (d) {\textbf{4 Notes} in a mind-map or outline from the underlined lines};
+  \node[p,right=of d,draw=hsgreen,fill=hsgreenlight] (e) {\textbf{5 Summary} 100--120 words from the notes + a title};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[hsarrow] (\x)--(\y);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 26. Johari window (self-awareness, supports personal SWOT)
+\newcommand{\figJohari}{%
+\begin{tikzpicture}
+  \def\s{3.2}
+  \fill[hsgreenlight] (0,0) rectangle (\s,\s); \fill[hsbeige] (\s,0) rectangle (2*\s,\s);
+  \fill[hsteallight] (0,-\s) rectangle (\s,0); \fill[black!6] (\s,-\s) rectangle (2*\s,0);
+  \draw[thick,hsteal] (0,-\s) rectangle (2*\s,\s); \draw[thick,hsteal] (\s,-\s)--(\s,\s); \draw[thick,hsteal] (0,0)--(2*\s,0);
+  \node[align=center,font=\sffamily\scriptsize,text width=2.8cm] at (0.5*\s,0.5*\s) {\textbf{Open}\\ known to me and to others};
+  \node[align=center,font=\sffamily\scriptsize,text width=2.8cm] at (1.5*\s,0.5*\s) {\textbf{Blind}\\ others see it, I do not\\(ask for feedback)};
+  \node[align=center,font=\sffamily\scriptsize,text width=2.8cm] at (0.5*\s,-0.5*\s) {\textbf{Hidden}\\ I know it, others do not\\(share more)};
+  \node[align=center,font=\sffamily\scriptsize,text width=2.8cm] at (1.5*\s,-0.5*\s) {\textbf{Unknown}\\ nobody knows yet\\(try new things)};
+  \node[font=\sffamily\scriptsize\bfseries,text=hsgrey] at (0.5*\s,\s+0.25) {known to self};
+  \node[font=\sffamily\scriptsize\bfseries,text=hsgrey] at (1.5*\s,\s+0.25) {not known to self};
+  \node[font=\sffamily\scriptsize\bfseries,text=hsgrey,rotate=90] at (-0.25,0.5*\s) {known to others};
+  \node[font=\sffamily\scriptsize\bfseries,text=hsgrey,rotate=90] at (-0.25,-0.5*\s) {not known to others};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 27. Group discussion: what the evaluator watches
+\newcommand{\figGD}{%
+\begin{tikzpicture}
+  \draw[thick,hsteal,fill=hsteallight] (0,0) ellipse (2.0 and 1.1);
+  \node[font=\sffamily\scriptsize\bfseries,text=hsteal,align=center] at (0,0) {GD table\\ 8--10 people\\ 15--20 min};
+  \foreach \a in {0,45,...,315} \fill[hsteal] (\a:2.0 and 1.1) ++(\a:0.35) circle (0.16);
+  \foreach \a/\t in {90/{\textbf{Communication}: clear, short, relevant points},
+                     20/{\textbf{Listening}: build on others, ``Adding to what Riya said\dots''},
+                     -40/{\textbf{Leadership}: open, give structure, summarise},
+                     -140/{\textbf{Teamwork}: bring silent members in, no attacks},
+                     160/{\textbf{Knowledge}: facts, examples, numbers},
+                     -90/{\textbf{Body language}: eye contact with all, calm tone}} {
+     \node[hsbox,text width=3.3cm,font=\sffamily\scriptsize,align=left] at (\a:4.6 and 2.4) {\t};}
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 28. Hearing vs listening picture (ear vs ear+brain)
+\newcommand{\figHearListen}{%
+\begin{tikzpicture}
+  \node[hsbox,text width=4.6cm,align=left] (h) at (0,0) {\textbf{Hearing}\\ sound $\rightarrow$ ear\\ physical, automatic, passive, no effort};
+  \node[hsbox,text width=5.0cm,align=left,draw=hsgreen,fill=hsgreenlight] (l) at (8.6,0) {\textbf{Listening}\\ sound $\rightarrow$ ear $\rightarrow$ \textbf{attention} $\rightarrow$ meaning $\rightarrow$ response\\ mental, deliberate, active, needs effort};
+  \draw[hsarrow] (h) -- node[above,font=\sffamily\scriptsize]{+ attention} node[below,font=\sffamily\scriptsize]{+ understanding} (l);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 29. Resume types
+\newcommand{\figResumeTypes}{%
+\begin{tikzpicture}[pg/.style={draw=hsteal,thick,fill=white,minimum width=5.6cm,minimum height=6.2cm,anchor=north}]
+  \node[pg] (a) at (0,0) {}; \node[pg] (b) at (7,0) {};
+  \node[font=\sffamily\small\bfseries,text=hsteal] at (0,0.3) {Chronological resume};
+  \node[font=\sffamily\small\bfseries,text=hsteal] at (7,0.3) {Functional (skills-based) resume};
+  \node[anchor=north,text width=5.1cm,font=\sffamily\scriptsize,align=left] at (0,-0.15) {\textbf{Name, contact, links}\\[3pt] \textbf{Objective} (1--2 lines)\\[3pt] \textbf{Education}: newest first\\[3pt] \textbf{Experience / internships}:\\ newest first, with dates\\[3pt] \textbf{Projects}\\[3pt] \textbf{Skills}\\[3pt] \textbf{Achievements, activities}\\[6pt] \emph{Best when your record is steady and shows growth over time.}};
+  \node[anchor=north,text width=5.1cm,font=\sffamily\scriptsize,align=left] at (7,-0.15) {\textbf{Name, contact, links}\\[3pt] \textbf{Profile summary}\\[3pt] \textbf{Skill area 1} (e.g.\ Programming) with proof\\[3pt] \textbf{Skill area 2} (e.g.\ Leadership) with proof\\[3pt] \textbf{Skill area 3} (e.g.\ Communication)\\[3pt] \textbf{Short work history} (no detail)\\[3pt] \textbf{Education}\\[6pt] \emph{Best for freshers, career changers, or a gap in the record.}};
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 30. Types of speech
+\newcommand{\figSpeechTypes}{%
+\begin{tikzpicture}[t/.style={hsbox,text width=3.1cm,minimum height=1.9cm,font=\sffamily\scriptsize,align=left,anchor=north}]
+  \node[hsdark] (top) at (5.1,0.9) {Types of speech (by purpose)};
+  \node[t] (a) at (0,0) {\textbf{Informative}\\ to teach or explain\\ e.g.\ ``How UPI works''};
+  \node[t] (b) at (3.4,0) {\textbf{Persuasive}\\ to change belief or action\\ e.g.\ ``Vote in every election''};
+  \node[t] (c) at (6.8,0) {\textbf{Demonstrative}\\ to show how to do something, step by step\\ e.g.\ ``How to do CPR''};
+  \node[t] (d) at (10.2,0) {\textbf{Special occasion}\\ to mark an event\\ e.g.\ welcome, farewell, vote of thanks, toast};
+  \foreach \x in {a,b,c,d} \draw[thick,hsteal] (top.south) -- (\x.north);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 31. Chart report recipe (end-sem Q8B)
+\newcommand{\figChartReport}{%
+\begin{tikzpicture}[node distance=0.3cm,p/.style={hsbox,text width=2.75cm,font=\sffamily\scriptsize,minimum height=1.55cm,align=left}]
+  \node[p,fill=hsteal,text=white] (a) {\textbf{Title}\\ short and factual};
+  \node[p,right=of a] (b) {\textbf{Context}\\ what, who made it, when, source};
+  \node[p,right=of b] (c) {\textbf{Findings}\\ 3--4 biggest numbers, quoted exactly};
+  \node[p,right=of c] (d) {\textbf{Patterns}\\ compare, rise or fall, highest vs lowest};
+  \node[p,right=of d,draw=hsgreen,fill=hsgreenlight] (e) {\textbf{Conclusion}\\ what it means + one suggestion};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[hsarrow] (\x)--(\y);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------
+% 32. Email anatomy (quick picture; the full sample is a formatsample box)
+\newcommand{\figEmailAnatomy}{%
+\begin{tikzpicture}[f/.style={draw=hsteal,fill=white,thick,minimum width=8.4cm,minimum height=0.5cm,anchor=north west,font=\sffamily\scriptsize,align=left,text width=8.2cm}]
+  \draw[thick,hsteal,fill=hsteallight,rounded corners=3pt] (-0.2,0.35) rectangle (8.6,-7.35);
+  \foreach \i/\t/\n in {0/{To: placement@nith.ac.in}/{receiver's address},1/{Cc / Bcc: (only if needed)}/{copies},2/{Subject: Help needed: placement portal registration}/{short, specific},
+     3/{Dear Sir / Madam,}/{salutation},4/{Para 1: purpose in the first line}/{why you write},5/{Para 2: facts (dates, numbers, what you tried)}/{details},6/{Para 3: request + deadline, polite}/{action wanted},7/{Regards / Yours sincerely,}/{complimentary close},8/{Name, Roll no., Branch, Phone}/{signature block},9/{Attachment: screenshot.png}/{if any}} {
+     \node[f] at (0,{-\i*0.72}) {\t};
+     \node[hsnote,anchor=west,text=hsteal] at (8.8,{-\i*0.72-0.25}) {$\blacktriangleleft$ \n};}
+\end{tikzpicture}}

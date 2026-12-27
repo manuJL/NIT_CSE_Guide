@@ -1,0 +1,54 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+Real questions that are not solved above, or solved only in part. The codes are file names in the collection of papers. \fp{CS-} and \fp{CSD-} files are from NIT Hamirpur, \fp{NITP} is NIT Patna, \fp{NITT} NIT Trichy, \fp{NITD} NIT Delhi.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.4cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{Paper}\\\midrule\endhead\bottomrule\endfoot
+1 & Linear and logistic regression with an example & \fp{CS-432_End_Dec_2023_no109}, Q4\\
+2 & Naive Bayes: stolen cars & \fp{NITP_CS6403_End_2022}, Q3\\
+3 & FP-tree with items f, a, c, m, p; minimum support 3 & \fp{NITP_CS6403_End_2022}, Q1\\
+4 & Gini tree: deadline, party, lazy; four activities & \fp{NITP_CS6403_End_2021}, Q1\\
+5 & k-means with 7 points, seeds 2 and 5 & \fp{NITP_CS6403_End_2021}, Q3\\
+6 & Missing values; techniques of data transformation & \fp{NITP_CS6403_Mid_2022}, Q1, Q2\\
+7 & Apriori with ten transactions of a computer shop, 30\% & \fp{NITT_DWDM_End_2021_even}, Q4\\
+8 & Galaxy schema and DMQL for moving vehicles & \fp{NITT_DWDM_End_2021_odd}, Q1\\
+9 & Naive Bayes: mammals (gives birth, flies, water, legs) & \fp{NITT_DWDM_End_2021_odd}, Q3\\
+10 & Hierarchical clustering of 1, 4, 9, \dots, 81 with centroids & \fp{NITD_Combined_Sem6_Mid_2023}, Q4\\
+11 & Problems of PageRank (dead ends, spider traps) and cures & \fp{NITD_Combined_Sem6_End_2023}, Q3\\
+12 & Euclid and Manhattan distance, Jaccard distance, cosine of given points and sets & \fp{NITD_Combined_Sem6_Mid_2023}, Q3\\
+\end{longtable}}
+\tip{Answers. (3) Largest set: \{a, c, f, m\} 3; also \{c, p\} 3. (4) Root = party (Gini 0.28), then deadline; ``no deadline, no party, lazy'' $\to$ pub. (5) \{2, 6, 7\} and \{1, 3, 4, 5\}, centres (3.67, 2) and (4.75, 8.75). (7) Triples: Headset, Laptop, Tablet 4; Headset, Printer, Tablet 4. (10) Last join: \{1, 4, 9, 16, 25\} with \{36, 49, 64, 81\}.}
+
+\clearpage
+\section{Formula sheet}
+\begin{multicols}{2}\small
+\textbf{Cube}\par $2^n$ cuboids; with levels $\prod(L_i+1)$\par dense cells $\prod(|D_i|+1)$\par chunk order: smallest dimension first\medskip
+
+\textbf{Preprocessing}\par min-max $\frac{v-min}{max-min}$;\ \ $z=\frac{v-\mu}\sigma$\par $r=\frac{\sum(x-\bar x)(y-\bar y)}{\sqrt{\sum(x-\bar x)^2\sum(y-\bar y)^2}}$\par $\chi^2=\sum(o-e)^2/e$,\ \ $e=\frac{row\cdot column}n$\par outlier: outside $Q_1-1.5IQR$, $Q_3+1.5IQR$\medskip
+
+\textbf{Association}\par support $\#(A\cup B)/N$\par confidence $\#(A\cup B)/\#A$\par lift = confidence$/P(B)$\par rules from $d$ items $3^d-2^{d+1}+1$\par closed: no superset with the same support\par maximal: no frequent superset
+
+\columnbreak
+\textbf{Trees}\par $Info=-\sum p\log_2p$\par $Gain=Info-Info_A$\par ratio $=Gain/SplitInfo$\par $Gini=1-\sum p^2$\medskip
+
+\textbf{Bayes} $P(C)\prod P(x_i|C)$\par Laplace: count $+1$\medskip
+
+\textbf{Quality}\par $P=\frac{TP}{TP+FP}$, $R=\frac{TP}{TP+FN}$, $F_1=\frac{2PR}{P+R}$\medskip
+
+\textbf{Networks, SVM}\par $Err=o(1-o)(t-o)$,\ \ $\Delta w=l\,Err\,o_i$\par margin $2/\lVert w\rVert$\par $b=\frac{\sum(x-\bar x)(y-\bar y)}{\sum(x-\bar x)^2}$, $a=\bar y-b\bar x$\medskip
+
+\textbf{Clusters}\par $E=\sum\sum\lVert x-m_i\rVert^2$\par $F(i,j)=\frac{2n_{ij}}{n_i+n_j}$, total $\sum\frac{n_i}n\max_jF$\par $PR=(1-d)+d\sum PR(q)/L(q)$
+\end{multicols}
+
+\section{One-page summary}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}X@{}}\toprule
+\textbf{Unit} & \textbf{What you must be able to say or do}\\\midrule
+1 Models & Four words of Inmon. OLTP and OLAP table. Draw star, snowflake and constellation for any business.\\
+2 Architecture & Three tiers. Three managers. Five OLAP operations with one small cube. ROLAP, MOLAP, HOLAP.\\
+3 Implementation & Number of cuboids, size of the cube, chunk order. CUBE and ROLLUP. Bitmap index. ETL with an example.\\
+4 Basics & KDD steps, functionalities, primitives, coupling. Missing values, binning, normalisation, $r$, $\chi^2$, box plot.\\
+5 Rules, classes & Apriori and FP-tree by hand. Closed, maximal. A tree with gain and with Gini. Naive Bayes. Precision and recall. SVM, back propagation, k-NN in words.\\
+6 Clusters & k-means to the end. Single-link dendrogram. Table of the five families. DBSCAN. F-measure, PageRank. Rough, fuzzy, genetic: one example each.\\\bottomrule
+\end{tabularx}}
+
+\remember{In every calculation write the minimum \emph{count} first, keep three decimals, and draw the final tree. Check: do the class counts of the branches add up to the parent?}

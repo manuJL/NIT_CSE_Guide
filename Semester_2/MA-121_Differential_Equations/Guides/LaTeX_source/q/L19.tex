@@ -1,0 +1,22 @@
+\begin{pyq}{L19}{Initial value problem by Laplace with a resonant right side}{End 2025 Q3(b), 5 marks}
+\question{Solve using the Laplace transform: $y''+4y'+3y=e^{-t}$, $y(0)=y'(0)=1$.}
+
+\what{$y(t)$.}
+
+\method{Transform $\to$ $Y(s)$ with the factor $(s+1)^2$ $\to$ partial fractions $\to$ invert.}
+
+\step{$(s^2Y-s-1)+4(sY-1)+3Y=\frac1{s+1}$, so $(s+1)(s+3)Y=s+5+\frac1{s+1}$. \mk{1 mark}}
+
+\step{$Y=\dfrac{s+5}{(s+1)(s+3)}+\dfrac{1}{(s+1)^2(s+3)}$. \mk{1 mark}}
+
+\step{First part: $\frac{2}{s+1}-\frac{1}{s+3}$ (cover-up: $\frac{4}{2}$ and $\frac{2}{-2}$). Second part: $\frac{1/2}{(s+1)^2}-\frac{1/4}{s+1}+\frac{1/4}{s+3}$. \mk{1.5 marks}}
+
+\step{Add: $\dfrac{7/4}{s+1}+\dfrac{1/2}{(s+1)^2}-\dfrac{3/4}{s+3}$, then invert. \mk{1.5 marks}}
+
+\ans{$y=\dfrac74e^{-t}+\dfrac t2e^{-t}-\dfrac34e^{-3t}$.}
+\verify{$y(0)=\frac74-\frac34=1$; $y'(0)=-\frac74+\frac12+\frac94=1$. SymPy confirms.}
+\traps{
+$\Lap\{y'\}=sY$ & With $y(0)=1$ it is $sY-1$.\\
+}
+\tip{the $te^{-t}$ term appears because $e^{-t}$ also solves the homogeneous equation (resonance); Laplace handles it automatically.}
+\end{pyq}

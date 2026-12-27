@@ -1,0 +1,113 @@
+\section{Unit 4: Random processes and Markov chains}
+\subsection{Random processes}
+\idea{A \textbf{random process} is a random variable for every moment: $X(t)$. One result of the experiment gives one whole curve.}
+\life{The temperature at noon in Hamirpur is a random variable. The temperature curve of a whole year is a random process.}
+
+\begin{tabular}{@{}lll@{}}\toprule
+ & \textbf{Discrete time} & \textbf{Continuous time}\\\midrule
+\textbf{Discrete state} & Markov chain: weather each day & Poisson process: calls until $t$; queue length\\
+\textbf{Continuous state} & sum of measurements after $n$ steps & noise voltage, temperature\\\bottomrule
+\end{tabular}
+
+\textbf{Mean} $\mu(t)=\E[X(t)]$; \textbf{autocorrelation} $R(t_1,t_2)=\E[X(t_1)X(t_2)]$.
+
+\textbf{Strictly stationary:} no joint distribution changes if the time is shifted. \textbf{Wide-sense stationary (WSS):} two weaker conditions, and these are what you test:
+\keyf{\text{(1) }\E[X(t)]\text{ is constant};\qquad\text{(2) }\E[X(t)X(t+\tau)]\text{ depends only on }\tau}
+Two processes are \textbf{jointly WSS} if each is WSS and $\E[X(t)Y(t+\tau)]$ depends only on $\tau$. Helpful: if $\theta$ is uniform on $(0,2\pi)$, the mean of $\cos(\dots+\theta)$, $\cos(\dots+2\theta)$ and of the sines is 0.
+
+\subsection{Markov chains}
+\idea{\textbf{Markov property:} the future depends only on the present state and not on the way to it.}
+\life{In a board game with a die your next position depends on where you stand now. How you came there does not matter.}
+
+The \textbf{transition probability matrix (TPM)} $P$ has the entry $p_{ij}=P(X_{n+1}=j\mid X_n=i)$. Rows are ``from'', columns are ``to''. \textbf{Every row has the sum 1.}
+\keyf{P^{(n)}=P^n\ \text{(Chapman--Kolmogorov)},\qquad p^{(n)}=p^{(0)}P^n,\qquad \pi=\pi P,\ \sum\pi_i=1}
+$p^{(n)}$ is the row vector of the state probabilities after $n$ steps. $\pi$ is the \textbf{steady state} or limiting distribution.
+
+\begin{wex}[NIT Hamirpur, CSS-210 end-sem, Dec 2014, Q8(a)]{A traffic light}
+A working light fails the next day with probability 0.07. A broken light works the next day with probability 0.88. $X_n=1$: works; $X_n=0$: does not work. It is a Markov chain, because tomorrow depends only on today.
+\begin{center}\begin{tikzpicture}[st/.style={circle,draw=cbblue,thick,fill=cblight,minimum size=10mm},>=Stealth]\node[st](a) at (0,0){0};\node[st](b) at (4,0){1};\draw[->](a)edge[bend left]node[above]{0.88}(b)(b)edge[bend left]node[below]{0.07}(a)(a)edge[loop left]node{0.12}(a)(b)edge[loop right]node{0.93}(b);\node at (8.6,0){$P=\begin{pmatrix}0.12&0.88\\0.07&0.93\end{pmatrix}$};\end{tikzpicture}\end{center}
+Our addition: steady state $\pi_0\cdot0.88=\pi_1\cdot0.07$ and $\pi_0+\pi_1=1$ give $\pi_1=0.88/0.95=0.926$.
+\end{wex}
+
+\textbf{Words for states.}
+\begin{itemize}
+\item \emph{Irreducible chain:} every state can be reached from every other one.
+\item \emph{Absorbing state:} $p_{ii}=1$; one never leaves it.
+\item \emph{Persistent (recurrent):} the chain surely comes back. \emph{Transient:} it may never come back. \emph{Non-null} persistent: the mean time of return is finite. In a finite irreducible chain all states are non-null persistent.
+\item \emph{Period:} the greatest common divisor of all possible return times. Period 1 = \emph{aperiodic}. \emph{Ergodic} = non-null persistent and aperiodic.
+\item For a finite irreducible aperiodic chain $P^n$ tends to a matrix with equal rows $\pi$, whatever the start was. The mean time of return to $i$ is $1/\pi_i$.
+\end{itemize}
+
+\subsection{The Poisson process}
+Events come one by one with rate $\lambda$. \textbf{Conditions:} $N(0)=0$; the numbers in separate time intervals are independent; in a very short time $h$ there is one event with probability $\lambda h+o(h)$ and more than one with probability $o(h)$.
+\keyf{P(N(t)=n)=\frac{e^{-\lambda t}(\lambda t)^n}{n!},\qquad\text{mean}=\text{variance}=\lambda t}
+\textbf{Facts:} the times between events are independent and exponential with mean $1/\lambda$. The sum of two independent Poisson processes is Poisson with rate $\lambda_1+\lambda_2$. If each event is kept with probability $p$, the kept events are Poisson with rate $\lambda p$. The Poisson process is not WSS, because its mean grows.
+
+\subsection{Birth--death process}
+\idea{A population can only go up by one (birth, rate $\lambda_n$) or down by one (death, rate $\mu_n$).}
+\cfig{\begin{tikzpicture}[st/.style={circle,draw=cbblue,thick,fill=cblight,minimum size=9mm},>=Stealth]\foreach \i in {0,1,2,3}\node[st](n\i) at (2.4*\i,0){\i};\node(n4) at (9.6,0){$\cdots$};\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[->](n\i)to[bend left=35]node[above]{$\lambda_\i$}(n\j);\draw[->](n\j)to[bend left=35]node[below]{$\mu_\j$}(n\i);}\end{tikzpicture}}{In the steady state the flow over each gap is the same in both directions.}
+\keyf{\lambda_{n-1}p_{n-1}=\mu_np_n\ \Rightarrow\ p_n=\frac{\lambda_0\lambda_1\cdots\lambda_{n-1}}{\mu_1\mu_2\cdots\mu_n}\,p_0,\qquad \sum p_n=1}
+All simple queues in Unit 5 come from this one formula.
+
+\traps{Columns with the sum 1 & The \emph{rows} have the sum 1.\\
+$P\,p^{(0)}$ & Row vector on the left: $p^{(0)}P$.\\
+Steady state with all equations of $\pi=\pi P$ & One of them is superfluous. Use $\sum\pi_i=1$ in its place.\\
+WSS: only the mean tested & Test the autocorrelation too.\\}
+
+\solved{4}
+\begin{pyq}{Three brands of phones}{NIT Hamirpur, MA-212 end-sem, Dec 2022, Q9}{8 marks}\label{q:brand}
+\question{Owners of A stay with A with 70\%, go to B 20\%, C 10\%. Owners of B go to A 50\%, C 10\%. Owners of C go to A 60\%, B 20\%. Present shares: 60\%, 30\%, 10\%. (a) Probability that an owner of A buys C after two periods. (b) Shares after three periods. (c) Steady state.}
+\step{Complete the rows to 1: $P=\begin{pmatrix}0.7&0.2&0.1\\0.5&0.4&0.1\\0.6&0.2&0.2\end{pmatrix}$, \ $p^{(0)}=(0.6,\ 0.3,\ 0.1)$.}
+\step{(a) Row A times column C: $0.7\cdot0.1+0.2\cdot0.1+0.1\cdot0.2=0.11$.}
+\step{(b) $p^{(1)}=(0.63,\ 0.26,\ 0.11)$, \ $p^{(2)}=(0.637,\ 0.252,\ 0.111)$, \ $p^{(3)}=(0.6385,\ 0.2504,\ 0.1111)$.}
+\step{(c) $c=0.1a+0.1b+0.2c$. With $a+b=1-c$: $c=0.1+0.1c$, so $c=\frac19$.}
+\step{$b=0.2a+0.4b+0.2c=0.2(1-b)+0.4b$, so $b=\frac14$. Then $a=1-\frac14-\frac19=\frac{23}{36}$.}
+\answer{(a) 0.11. (b) 63.85\%, 25.04\%, 11.11\%. (c) 63.9\%, 25\%, 11.1\%.}
+\end{pyq}
+
+\begin{pyq}{Probabilities of paths}{NIT Hamirpur, MA-212 end-sem, Nov 2023, Q4(a). Some matrix entries are too faint in our scan; we filled them so that each row has the sum 1}{5 marks}\label{q:mc23}
+\question{States $\{0,1,2\}$, $A=\begin{pmatrix}0.2&0.3&0.5\\0.1&0.6&0.3\\0.4&0.3&0.3\end{pmatrix}$, start $(0.5,0.3,0.2)$. Find (i) $P(X_3{=}2,X_2{=}1,X_1{=}0,X_0{=}2)$, (ii) $P(X_3{=}2,X_1{=}0,X_0{=}2)$, (iii) $P(X_3{=}2,X_1{=}0)$, (iv) $P(X_2{=}1)$.}
+\step{(i) Start in 2, then $2\to0\to1\to2$: $0.2\cdot0.4\cdot0.3\cdot0.3=0.0072$.}
+\step{(ii) $X_2$ is free, so use two steps from 0 to 2: $a^{(2)}_{02}=0.2\cdot0.5+0.3\cdot0.3+0.5\cdot0.3=0.34$. Then $0.2\cdot0.4\cdot0.34=0.0272$.}
+\step{(iii) $P(X_1=0)=0.5\cdot0.2+0.3\cdot0.1+0.2\cdot0.4=0.21$. Then $0.21\cdot0.34=0.0714$.}
+\step{(iv) $p^{(1)}=(0.21,\ 0.39,\ 0.40)$. $P(X_2=1)=0.21\cdot0.3+0.39\cdot0.6+0.40\cdot0.3=0.417$.}
+\answer{0.0072; 0.0272; 0.0714; 0.417.}
+\end{pyq}
+
+\begin{pyq}{Next message, steady state, and a proof}{NIT Hamirpur: CSS-210 end-sem, Dec 2019, Q8 and Q9; CSS-210 supplementary, Dec 2014, Q8}{5; 5; 6 marks}
+\question{(a) $P=\begin{pmatrix}0.2&0.3&0.5\\0.1&0.2&0.7\\0.6&0.3&0.1\end{pmatrix}$, $p^{(0)}=(0.4,0.3,0.3)$. Find the probabilities of the next message. (b) Show: if $P$ is a Markov matrix, then $P^n$ is one too. (c) Steady state for $\begin{pmatrix}1/2&1/2\\2/3&1/3\end{pmatrix}$.}
+\step{(a) First: $0.4\cdot0.2+0.3\cdot0.1+0.3\cdot0.6=0.29$. Second: $0.12+0.06+0.09=0.27$. Third: $0.20+0.21+0.03=0.44$.}
+\step{(b) Markov matrix: no negative entries and $P\mathbf1=\mathbf1$, where $\mathbf1$ is the column of ones. Products and sums of non-negative numbers are not negative. If $P^k\mathbf1=\mathbf1$, then $P^{k+1}\mathbf1=P^k(P\mathbf1)=P^k\mathbf1=\mathbf1$. By induction it is true for all $n$.}
+\step{(c) $\pi_1=\frac12\pi_1+\frac23\pi_2$ gives $\pi_1=\frac43\pi_2$. With $\pi_1+\pi_2=1$: $\pi_2=\frac37$.}
+\answer{(a) $(0.29,\ 0.27,\ 0.44)$; (c) $\left(\frac47,\ \frac37\right)$.}
+\end{pyq}
+
+\begin{pyq}{The gambler and the three girls}{NIT Hamirpur, MA-215 supplementary, Dec 2014, Q4(A), (B)}{4 + 4 marks}
+\question{(a) A gambler has Rs 2. He bets Rs 1 at a time and wins with probability $\frac12$. He stops if he has lost everything or has won Rs 4 more. Give the TPM and the expected amount after the 5th play. (b) $G_1$ always throws the disc to $G_2$, $G_2$ always to $G_3$, and $G_3$ is equally likely to throw to $G_2$ or $G_1$. Find the TPM and show that all states are non-null persistent and aperiodic.}
+\step{(a) States 0 to 6 rupees. 0 and 6 are absorbing.}
+\[P=\begin{pmatrix}1&0&0&0&0&0&0\\.5&0&.5&0&0&0&0\\0&.5&0&.5&0&0&0\\0&0&.5&0&.5&0&0\\0&0&0&.5&0&.5&0\\0&0&0&0&.5&0&.5\\0&0&0&0&0&0&1\end{pmatrix}\]
+\step{Each play is fair, so the expected amount does not change: after 5 plays it is still Rs 2.}
+\step{(b) $P=\begin{pmatrix}0&1&0\\0&0&1\\.5&.5&0\end{pmatrix}$. All states can reach each other ($1\to2\to3\to1$): irreducible. It has finitely many states, so all are non-null persistent.}
+\step{Return to $G_2$: in 2 steps ($2\to3\to2$) or in 3 steps ($2\to3\to1\to2$). $\gcd(2,3)=1$: aperiodic. In an irreducible chain all states have the same period.}
+\answer{(a) Rs 2. (b) Ergodic chain; steady state $(0.2,\ 0.4,\ 0.4)$.}
+\end{pyq}
+
+\begin{pyq}{Wide-sense stationary?}{NIT Hamirpur: CSS-210 end-sem, Dec 2014, Q7(b); MA-215 supplementary, Dec 2014, Q4(C)}{4 marks each}\label{q:wss}
+\question{(a) $X(t)=Y\cos\omega t+Z\sin\omega t$ with $\E Y=\E Z=0$, $\E Y^2=\E Z^2$, $\E YZ=0$. Show that $X$ is WSS. (b) $X(t)=5\cos(10t+\theta)$, $Y(t)=20\sin(10t+\theta)$, $\theta$ uniform on $(0,2\pi)$. Show that they are jointly WSS.}
+\step{(a) $\E X(t)=0$, constant. Let $\E Y^2=\E Z^2=\sigma^2$.}
+\step{$\E[X(t)X(t+\tau)]=\sigma^2[\cos\omega t\cos\omega(t+\tau)+\sin\omega t\sin\omega(t+\tau)]=\sigma^2\cos\omega\tau$. Only $\tau$ remains.}
+\step{(b) Means: $\E X=\E Y=0$, because the mean of a cosine or sine over a full circle is 0.}
+\step{$R_{XX}=25\,\E[\cos(10t+\theta)\cos(10t+10\tau+\theta)]=\frac{25}2\cos10\tau$. In the same way $R_{YY}=200\cos10\tau$.}
+\step{$R_{XY}=100\,\E[\cos(10t+\theta)\sin(10t+10\tau+\theta)]=50\,\E[\sin(20t+10\tau+2\theta)+\sin10\tau]=50\sin10\tau$.}
+\answer{All three depend only on $\tau$: jointly WSS.}
+\end{pyq}
+
+\begin{pyq}{Derive the Poisson distribution of the Poisson process}{NIT Hamirpur, MA-212 end-sem, Nov 2023, Q4(b)}{5 marks}
+\question{Prove that the number of events in a time $t$ of a Poisson process with rate $\lambda$ has a Poisson distribution with parameter $\lambda t$.}
+\step{Let $p_n(t)=P(N(t)=n)$. For no event until $t+h$: $p_0(t+h)=p_0(t)(1-\lambda h)+o(h)$.}
+\step{Divide by $h$, $h\to0$: $p_0'=-\lambda p_0$, $p_0(0)=1$, so $p_0=e^{-\lambda t}$.}
+\step{For $n\ge1$: $p_n(t+h)=p_n(t)(1-\lambda h)+p_{n-1}(t)\lambda h+o(h)$, so $p_n'=-\lambda p_n+\lambda p_{n-1}$.}
+\step{Multiply by $e^{\lambda t}$: $\frac{d}{dt}\left(e^{\lambda t}p_n\right)=\lambda e^{\lambda t}p_{n-1}$.}
+\step{$n=1$: right side $\lambda$, so $p_1=\lambda te^{-\lambda t}$. If $p_{n-1}=e^{-\lambda t}\frac{(\lambda t)^{n-1}}{(n-1)!}$, integrate: $e^{\lambda t}p_n=\frac{(\lambda t)^n}{n!}$.}
+\answer{By induction $p_n(t)=e^{-\lambda t}\frac{(\lambda t)^n}{n!}$. The same holds for any interval of length $t$, because the increments are stationary.}
+\end{pyq}

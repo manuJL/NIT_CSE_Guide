@@ -1,0 +1,38 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+Real questions not solved above. The codes are the file names in the collection of papers.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.4cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{Paper}\\\midrule\endhead\bottomrule\endfoot
+1 & Data analytics life cycle with a figure & \fp{BITM_CS634_End_2023}, Q1(a)\\
+2 & Replication and sharding compared & \fp{BITM_CS634_End_2023}, Q2(b)\\
+3 & How MapReduce jobs run on YARN & \fp{BITM_CS634_End_2023}, Q3(b)\\
+4 & Fair and Capacity Scheduler & \fp{BITM_CS634_End_2023}, Q4(b)\\
+5 & How a 100 GB file is stored; will 1 TB fit into 50 machines of 100 GB? & \fp{IITP_CS555_Mid_2021}, Q5, Q10\\
+6 & Mapper and reducer objects and calls for one line of text & \fp{IITP_CS555_Mid_2021}, Q11(a)\\
+7 & Rack awareness and its advantages & \fp{IITP_CS555_Mid_2021}, Q15\\
+8 & Questions with at least 10 answers; date of the first answer & \fp{IITP_CS555_Mid_2021}, Q20\\
+9 & Average price for each supplier & \fp{IITP_CS555_Mid_2021}, Q23\\
+10 & CAP theorem & \fp{IITP_CS555_End_2021}, Q20\\
+11 & Spilling, distributed cache; HDFS and fault tolerance & \fp{NITD_Combined_Sem6_End_2023}, Cloud, Q5\\
+12 & Types of NoSQL databases; CAP and relational databases & \fp{CS-606_End_May_2018_no170}, Q1, Q2\\
+\end{longtable}}
+\tip{Answers. (5) (d): fixed blocks, three copies each. $1\cdot3=3$ TB of $50\cdot0.1=5$ TB: it fits and the job runs. (6) One mapper and (default) one reducer; \texttt{map()} once, because there is one line; \texttt{reduce()} 7 times, because ``exam'' comes twice in 8 words. (8) Map: for an answer send (question ID, 1); reduce: add, print if $\ge10$. Date: map sends (1, date) for answers, combiner and reducer take the minimum; compare as year-month-day. (9) Map: (supplier, (price, 1)); combiner adds both; reduce divides.}
+\clearpage
+\section{Fact sheet and summary}
+\begin{multicols}{2}\small
+Block 128 MB, 3 copies, heartbeat 3 s\par storage = size $\times$ copies / datanodes\par blocks = $\lceil$size / block size$\rceil$, for each file\par maps = splits; output files = reducers
+
+\columnbreak
+partition = hash(key) mod reducers\par task: 4 attempts, 10 minutes without progress\par combiner: sum, max yes; mean no\par buffer 100 MB, spill at 80\%
+\end{multicols}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}X@{}}\toprule
+\textbf{Unit} & \textbf{What you must be able to do}\\\midrule
+1 Introduction & Types of data, V's with cases, RDBMS against Hadoop, cleaning steps.\\
+2 Hadoop & History in five lines. Unix pipe. Streaming command. IBM products in one line each.\\
+3 HDFS & Figure with namenode and copies. Read and write. Sequence file, Avro, compression. Flume against Sqoop.\\
+4 MapReduce, Pig & Write map and reduce for: word count, maximum, mean, common friends. Job run in 5 steps. Failures. Pig Latin.\\
+5 Hive, HBase & Metastore, managed and external, partition. Region, MemStore, HFile. Two comparison tables.\\
+6 Advanced & Item-item filtering with numbers. $k$-means as MapReduce. Big SQL, Big R in words.\\\bottomrule
+\end{tabularx}}
+

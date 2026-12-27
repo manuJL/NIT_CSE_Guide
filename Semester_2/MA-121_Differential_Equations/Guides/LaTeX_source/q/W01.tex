@@ -1,0 +1,43 @@
+\begin{pyq}{W01}{Heat equation by separation of variables}{End 2024 Q10, 7 marks $\cdot$ Mid 2020 (old) Q6(b), 3 marks}
+\question{(End 2024) Obtain the solution of the heat equation using the method of separation of variables. \ (Mid 2020) Solve $\dfrac{\partial T}{\partial t}=k\dfrac{\partial^2T}{\partial x^2}$ under (i) $T$ is bounded, (ii) $\dfrac{\partial T}{\partial x}=0$ at $x=0,L$, (iii) $T(x,0)=Lx-x^2$.}
+
+\what{(a) the general derivation with the three cases of the separation constant; (b) the insulated-rod problem.}
+
+\method{$u=X(x)T(t)$ $\to$ separate $\to$ three cases of the constant $\to$ keep the physically sensible one (bounded, decaying) $\to$ boundary conditions give the allowed $\lambda$ $\to$ superpose $\to$ Fourier coefficients from the initial temperature.}
+
+\step{\textbf{Separation.} In $u_t=c^2u_{xx}$ (rod along $x$, $u$ = temperature) put $u=X(x)T(t)$: $XT'=c^2X''T$. Divide by $c^2XT$:
+\[\frac{T'}{c^2T}=\frac{X''}{X}=\mu \quad(\text{a constant, since the sides depend on different variables}). \]\mk{1 mark}}
+
+\step{\textbf{Three cases.} (1) $\mu=\lambda^2>0$: $X=Ae^{\lambda x}+Be^{-\lambda x}$, $T=Ce^{c^2\lambda^2t}$, which grows without bound in time: rejected. (2) $\mu=0$: $X=Ax+B$, $T=C$: a steady (time-independent) state. (3) $\mu=-\lambda^2<0$: $X=A\cos\lambda x+B\sin\lambda x$, $T=Ce^{-c^2\lambda^2t}$, which dies away: the physically sensible case. \mk{2 marks}}
+
+\step{\textbf{General solution.} $u(x,t)=(A\cos\lambda x+B\sin\lambda x)e^{-c^2\lambda^2t}$; with ends kept at $0$ ($u(0,t)=u(l,t)=0$) this gives $A=0$, $\lambda=\frac{n\pi}l$ and
+\[u(x,t)=\sum_{n=1}^\infty b_n\sin\frac{n\pi x}{l}\,e^{-c^2n^2\pi^2t/l^2},\qquad b_n=\frac2l\int_0^lf(x)\sin\frac{n\pi x}l\dd x, \]
+where $f(x)=u(x,0)$. \mk{2 marks (End 2024 total 7 with the case discussion)}}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=7cm,height=4.2cm,xmin=0,xmax=1,ymin=0,ymax=0.3,xlabel=$x/L$,ylabel=$T/L^2$,xtick={0,0.5,1},ytick={0,0.25}]
+\addplot[main,very thick,domain=0:1,samples=60]{x-x^2};
+\addplot[methc,thick,domain=0:1,samples=60]{1/6-(1/pi^2)*(cos(deg(2*pi*x))*exp(-4*pi^2*0.01)+cos(deg(4*pi*x))*exp(-16*pi^2*0.01)/4)};
+\addplot[gray,thick,dashed,domain=0:1]{1/6};
+\end{axis}
+\end{tikzpicture}
+
+{\small Insulated rod: teal $t=0$ ($Lx-x^2$), orange a little later, dashed the final uniform temperature $L^2/6$.}
+\end{center}
+
+\step{\textbf{(b) Insulated ends.} Now $X'(0)=X'(L)=0$. In case (3): $X'=-A\lambda\sin\lambda x+B\lambda\cos\lambda x$; $X'(0)=0$ gives $B=0$; $X'(L)=0$ gives $\sin\lambda L=0$, $\lambda=\frac{n\pi}L$. Case (2) with $X'=0$ allows a constant. ``Bounded'' rules out case (1). So
+\[T(x,t)=a_0+\sum_{n\ge1}a_n\cos\frac{n\pi x}L\,e^{-kn^2\pi^2t/L^2}. \]\mk{1 mark}}
+
+\step{At $t=0$: $Lx-x^2=a_0+\sum a_n\cos\frac{n\pi x}L$ (a cosine series). $a_0=\frac1L\int_0^L(Lx-x^2)\dd x=\frac1L\big(\frac{L^3}2-\frac{L^3}3\big)=\frac{L^2}6$.}
+
+\step{$a_n=\frac2L\int_0^L(Lx-x^2)\cos\frac{n\pi x}L\dd x=-\frac{2L^2\big(1+(-1)^n\big)}{n^2\pi^2}$: zero for odd $n$, and $-\frac{L^2}{m^2\pi^2}$ for $n=2m$. \mk{1 mark}}
+
+\ans{(a) $u=\sum b_n\sin\frac{n\pi x}{l}e^{-c^2n^2\pi^2t/l^2}$ (ends at zero). \ (b) $T(x,t)=\dfrac{L^2}6-\dfrac{L^2}{\pi^2}\displaystyle\sum_{m=1}^\infty\frac1{m^2}\cos\frac{2m\pi x}L\,e^{-4m^2\pi^2kt/L^2}$.}
+\verify{SymPy computes $a_0=L^2/6$ and $a_n=\frac{2L^2((-1)^{n+1}-1)}{\pi^2n^2}$; the partial sum at $t=0$, $x=0.3L$ matches $Lx-x^2$.}
+\traps{
+Keeping the $\mu>0$ case & It makes the temperature blow up; a rod left alone cannot heat up forever.\\
+Dropping $a_0$ in (b) & With insulated ends, $\mu=0$ gives the constant mean temperature $L^2/6$.\\
+}
+\tip{for 7 marks, the three-case discussion with reasons is where most marks are.}
+\end{pyq}

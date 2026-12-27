@@ -1,0 +1,243 @@
+\section{Unit 3: Secret-key ciphers}
+\subsection{Block and stream ciphers, perfect security}
+\cmp{Point}{Block cipher}{Stream cipher}{
+Works on & a whole block (64 or 128 bits) & one bit or byte at a time\\
+How & the same key transforms each block & a key makes a long key stream; XOR with the text\\
+Error in one bit & spoils a block & spoils one bit\\
+Danger & equal blocks give equal ciphertext (needs a mode) & never use the same key stream twice\\
+Examples & DES, AES, Blowfish, IDEA & RC4, ChaCha20\\}
+\textbf{Perfect security} (Shannon): the ciphertext tells nothing about the plaintext, $P(M\,|\,C)=P(M)$. It needs a key as long as the message, used once. Real ciphers are only computationally secure.
+
+\subsection{The Feistel structure}
+\idea{Cut the block into two halves. In each round change \emph{one} half with the help of the other half and a round key. Then swap. This can always be undone, even if the round function $F$ cannot.}
+\cfig{\begin{tikzpicture}[font=\small]
+\node[bx,minimum width=22mm](l)at(0,0){$L_{i-1}$};\node[bx,minimum width=22mm](r)at(5,0){$R_{i-1}$};
+\node[bx,minimum width=22mm](l2)at(0,-3.2){$L_i$};\node[bx,minimum width=22mm](r2)at(5,-3.2){$R_i$};
+\node[draw,circle,inner sep=2pt,thick](x)at(0,-1.3){$+$};\node[bx](f)at(2.4,-1.3){$F$};\node(k)at(2.4,-0.25){$K_i$};
+\draw[->,thick](l)--(x);\draw[->,thick](k)--(f);\draw[->,thick](f)--(x);\draw[->,thick](5,-1.3)--(f);\draw[thick](r)--(5,-1.9);\draw[->,thick](5,-1.9)--(l2.north east);\draw[->,thick](x)--(0,-1.9)--(r2.north west);
+\end{tikzpicture}}{One round of a Feistel cipher}
+\keyf{L_i=R_{i-1}\qquad R_i=L_{i-1}\oplus F(R_{i-1},K_i)}
+\textbf{Decryption} uses the same machine with the round keys in \emph{reverse order}.\par
+\textbf{Design choices:} block size, key size, number of rounds, making of the round keys, round function $F$; also speed in software and ease of analysis. Larger values are safer but slower. \textbf{Critical points:} $F$ must be non-linear, and one changed input bit must change about half of the output bits.
+
+\subsection{DES}
+DES has a block of 64 bits, a key of \textbf{56 bits} (64 with parity bits) and \textbf{16 Feistel rounds}.
+\cfig{\begin{tikzpicture}[node distance=5mm,font=\small]
+\node[bx](a){64-bit\\plaintext};\node[bx,right=of a](b){Initial\\permutation};\node[bx,right=of b](c){16 rounds\\$K_1\dots K_{16}$};\node[bx,right=of c](d){Swap\\32 bits};\node[bx,right=of d](e){Inverse\\permutation};\node[bx,right=of e](f){64-bit\\ciphertext};
+\foreach\x/\y in{a/b,b/c,c/d,d/e,e/f}\draw[->,thick](\x)--(\y);
+\node[bx,below=8mm of c](k){56-bit key: permute, shift left by 1 or 2, choose 48 bits};\draw[->,thick](k)--(c);
+\end{tikzpicture}}{DES as a whole}
+\cfig{\begin{tikzpicture}[node distance=5mm,font=\small]
+\node[bx](a){$R$\\32 bits};\node[bx,right=of a](b){Expansion $E$\\32 $\to$ 48};\node[draw,thick,circle,inner sep=2pt,right=of b](x){$+$};\node[bx,right=of x](s){8 S-boxes\\each 6 $\to$ 4};\node[bx,right=of s](p){Permutation $P$\\32 bits};\node[bx,right=of p](o){output of $F$};
+\foreach\x/\y in{a/b,b/x,x/s,s/p,p/o}\draw[->,thick](\x)--(\y);\node[above=5mm of x](k){$K_i$ (48 bits)};\draw[->,thick](k)--(x);
+\end{tikzpicture}}{The round function $F$ of DES}
+\textbf{Reading an S-box:} six bits $b_1\dots b_6$. Row = $b_1b_6$, column = $b_2b_3b_4b_5$. The S-boxes are the only non-linear part, so all the strength is there.\par
+\textbf{Round keys:} PC-1 drops the 8 parity bits and gives two halves of 28 bits. Each round shifts both halves left (by 1 in rounds 1, 2, 9, 16; else by 2). PC-2 chooses 48 bits.\par
+\textbf{Avalanche effect:} a change of one bit in the text or in the key changes about half of the ciphertext bits (about 32 of 64). After a few rounds this is reached.
+
+\subsection{Cryptanalysis of DES; double and triple DES}
+\cmp{Point}{Differential}{Linear}{
+Looks at & how a \emph{difference} of two plaintexts moves through the rounds & a linear equation (XOR of some bits) that is true a little more often than half\\
+Needs & chosen plaintexts, about $2^{47}$ for DES & known plaintexts, about $2^{43}$ for DES\\
+Found & Biham and Shamir, about 1990 & Matsui, 1993\\
+Against S-boxes & DES boxes were designed to resist it & boxes were not specially prepared\\
+In practice & both need too much data, so \emph{brute force} on 56 bits is the real danger & same\\}
+$2^{56}\approx7.2\cdot10^{16}$ keys. A machine that tests $10^{12}$ keys per second needs on average about 10 hours.\par
+\textbf{Double DES} has 112 key bits, but the \textbf{meet-in-the-middle} attack breaks it: encrypt a known plaintext with all $2^{56}$ first keys, decrypt its ciphertext with all $2^{56}$ second keys, and look for equal middle values. Work about $2^{57}$, not $2^{112}$.\par
+\textbf{Triple DES:} $C=E(K_1,D(K_2,E(K_1,P)))$ with two keys (112 bits), or three keys (168 bits). With $K_1=K_2$ it is plain DES, so old systems could still be reached. It is slow and no longer allowed for new systems.
+
+\subsection{Modes of operation}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.3cm}X@{}}\toprule
+\textbf{Mode} & \textbf{Encrypt} & \textbf{One wrong bit in $C_i$ spoils} & \textbf{Notes}\\\midrule
+ECB & $C_i=E(P_i)$ & block $i$ & equal blocks stay equal: patterns are seen; only for very short data\\
+CBC & $C_i=E(P_i\oplus C_{i-1})$, $C_0=IV$ & block $i$ and one bit of block $i+1$ & decryption can be parallel, encryption not\\
+CFB & $C_i=P_i\oplus E(\text{last cipher bits})$ & one bit, then the next blocks until it leaves the register & turns a block cipher into a stream cipher\\
+OFB & $C_i=P_i\oplus O_i$, $O_i=E(O_{i-1})$ & only that bit & key stream does not depend on the text; good for noisy lines\\
+CTR & $C_i=P_i\oplus E(\text{counter}+i)$ & only that bit & all blocks parallel, any block alone; never repeat a counter\\\bottomrule
+\end{tabularx}}
+
+\needspace{9\baselineskip}
+\textbf{Block modes:} ECB, CBC. \textbf{Stream modes:} CFB, OFB, CTR.
+\cfig{\begin{tikzpicture}[font=\small]
+\foreach\i in{1,2,3}{\node[bx](p\i)at(\i*3.4,0){$P_\i$};\node[draw,thick,circle,inner sep=2pt](x\i)at(\i*3.4,-1){$+$};\node[bx](e\i)at(\i*3.4,-2){$E_K$};\node[bx](c\i)at(\i*3.4,-3.2){$C_\i$};\draw[->,thick](p\i)--(x\i);\draw[->,thick](x\i)--(e\i);\draw[->,thick](e\i)--(c\i);}
+\node(iv)at(1.6,-1){$IV$};\draw[->,thick](iv)--(x1);\draw[->,thick](c1.east)-|(5.1,-1)--(x2);\draw[->,thick](c2.east)-|(8.5,-1)--(x3);
+\end{tikzpicture}}{CBC encryption: each block needs the ciphertext before it}
+
+\subsection{AES}
+AES has a block of 128 bits, written as a $4\times4$ square of bytes, the \textbf{State} (filled column by column). It is \emph{not} a Feistel cipher: every round changes the whole block.
+\begin{center}\small\begin{tabular}{lccc}\toprule&AES-128&AES-192&AES-256\\\midrule Key (bits)&128&192&256\\Rounds&10&12&14\\Round keys&11&13&15\\\bottomrule\end{tabular}\end{center}
+\cfig{\begin{tikzpicture}[node distance=4mm,font=\small]
+\node[bx](a){AddRoundKey\\(key 0)};\node[bx,right=of a](s){SubBytes};\node[bx,right=of s](h){ShiftRows};\node[bx,right=of h](m){MixColumns};\node[bx,right=of m](k){AddRoundKey};\node[bx,right=of k](l){Last round:\\no MixColumns};
+\foreach\x/\y in{a/s,s/h,h/m,m/k,k/l}\draw[->,thick](\x)--(\y);\draw[->,thick](k.south)--++(0,-0.5)-|node[pos=0.25,below,font=\scriptsize]{9, 11 or 13 times}(s.south);
+\end{tikzpicture}}{The rounds of AES}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}X>{\raggedright\arraybackslash}p{4.6cm}@{}}\toprule
+\textbf{Step} & \textbf{What it does} & \textbf{Why}\\\midrule
+SubBytes & replaces each byte: inverse in GF($2^8$), then a fixed bit formula & confusion, non-linear\\
+ShiftRows & row 0 stays, rows 1, 2, 3 turn left by 1, 2, 3 bytes & spreads the bytes of a column\\
+MixColumns & multiplies each column by a fixed matrix in GF($2^8$) & diffusion inside a column\\
+AddRoundKey & XOR with the round key & the only step with a secret\\\bottomrule
+\end{tabularx}}
+
+\textbf{Key expansion (AES-128):} 4 words of key give 44 words. $w_i=w_{i-4}\oplus w_{i-1}$. If $i$ is a multiple of 4, then $w_i=w_{i-4}\oplus g(w_{i-1})$, where $g$ turns the word left by one byte, applies the S-box and adds a round constant.
+\begin{wex}[key from NIT Delhi, Mid-sem Mar 2023, Q4]{first round key word of AES-128}
+$w_0=$ 64 46 5A 65 and $w_3=$ 9A 12 35 57 (hex).\par
+Turn left: 12 35 57 9A.\par
+S-box: C9 96 5B B8.\par
+Add the constant 01 to the first byte: $g(w_3)=$ C8 96 5B B8.\par
+$w_4=w_0\oplus g(w_3)=$ AC D0 01 DD.
+\end{wex}
+\cmp{Point}{DES}{AES}{
+Structure & Feistel, half a block per round & substitution and permutation, whole block\\
+Block and key & 64 and 56 bits & 128 and 128, 192 or 256 bits\\
+Rounds & 16 & 10, 12, 14\\
+Decryption & same algorithm, keys reversed & inverse steps are needed\\
+Status & broken by brute force & no practical attack; the standard today\\}
+
+\subsection{IDEA and Blowfish}
+\cmp{Point}{IDEA}{Blowfish}{
+Block and key & 64 and 128 bits & 64 and 32 to 448 bits\\
+Rounds & 8 and a half & 16, Feistel\\
+Idea & mixes three operations on 16-bit words: XOR, addition modulo $2^{16}$, multiplication modulo $2^{16}+1$; no S-box & four S-boxes (8 to 32 bits) that depend on the key; $F=((S_1+S_2)\oplus S_3)+S_4$\\
+Round keys & 52 keys of 16 bits & 18 keys of 32 bits (P-array)\\
+Remember & strong because the three operations do not fit together algebraically & slow to change keys (521 encryptions), then fast; 64-bit block is too small for much data\\}
+
+\subsection{RC4 and random numbers}
+\textbf{RC4} is a stream cipher on bytes. State $S$ holds the numbers 0 to 255 in some order.
+\begin{algo}{RC4}
+KSA:   S[i] = i for i = 0..255;  j = 0
+       for i = 0 to 255:  j = (j + S[i] + K[i mod keylen]) mod 256;  swap S[i], S[j]
+PRGA:  i = j = 0
+       for each byte of the message:
+           i = (i+1) mod 256;  j = (j + S[i]) mod 256;  swap S[i], S[j]
+           t = (S[i] + S[j]) mod 256;   cipher byte = message byte XOR S[t]
+\end{algo}
+\begin{wex}{RC4 with 8 cells instead of 256}
+Key $(1,2,3,6)$, message $(1,2,2,2)$. All sums modulo 8.\par
+After KSA: $S=(2,3,7,4,6,0,1,5)$.\par
+First step: $i=1$, $j=S[1]=3$, swap: $S=(2,4,7,3,6,0,1,5)$. $t=4+3=7$, $S[7]=5$. Cipher: $1\oplus5=4$.\par
+The next key stream numbers are 1, 0, 1. The cipher is $(4,3,2,3)$.
+\end{wex}
+RC4 is now forbidden in TLS, because the first bytes of the key stream are not random enough. WEP was broken in this way.\par
+\textbf{True random numbers (TRNG)} come from physical noise. \textbf{Pseudo-random numbers (PRNG)} come from a formula and a \emph{seed}. A cryptographic generator must pass the \textbf{next-bit test}: from the first $k$ bits nobody can guess the next one better than half.
+\keyf{\text{Blum Blum Shub:}\quad n=pq,\ p\equiv q\equiv3\ (\mathrm{mod}\ 4),\quad x_{i+1}=x_i^2\bmod n,\quad\text{output the last bit of }x_i}
+\begin{wex}{Blum Blum Shub with $n=11\cdot19=209$, seed 3}
+$x$: 9, 81, 82, 36, 42, 92, 104. Last bits: 1 1 0 0 0 0 0. Guessing the bits is as hard as factoring $n$. The method is safe but slow. (For real use $n$ is very large.)
+\end{wex}
+\traps{S-box row from the first two bits & the row is made of the \emph{first and last} bit\\
+``Triple DES has 168 bits of strength'' & meet-in-the-middle lowers it to about 112\\
+Saying AES is a Feistel cipher & it is not; the whole State changes each round\\
+Filling the AES State row by row & it is filled column by column\\}
+
+\solved{3}
+\begin{pyq}{DES decryption is the inverse of encryption}{NIT Hamirpur, CSD-410 End-sem Dec 2014, Q1; Feistel structure also in supplementary Dec 2014, Q3(a)}{5 marks in the supplementary}
+\question{Show that DES decryption is, in fact, the inverse of DES encryption.}
+\step{Encryption ends with a swap. So the pre-output is $(R_{16},L_{16})$, and the ciphertext is $C=IP^{-1}(R_{16},L_{16})$.}
+\step{Decryption begins with $IP$. $IP(C)=(R_{16},L_{16})$. So its first halves are $L'_0=R_{16}$ and $R'_0=L_{16}$.}
+\step{The first decryption round uses $K_{16}$: $L'_1=R'_0=L_{16}=R_{15}$.}
+\step{$R'_1=L'_0\oplus F(R'_0,K_{16})=R_{16}\oplus F(L_{16},K_{16})$.}
+In encryption $R_{16}=L_{15}\oplus F(R_{15},K_{16})$ and $L_{16}=R_{15}$. Put this in:\par
+$R'_1=L_{15}\oplus F(R_{15},K_{16})\oplus F(R_{15},K_{16})=L_{15}$, because $a\oplus a=0$.
+\step{So one round takes us from round 16 back to round 15 (halves swapped). Repeat: after 16 rounds we have $(R_0,L_0)$. The last swap gives $(L_0,R_0)$, and $IP^{-1}$ gives the plaintext.}
+\answer{Proved. We never used the inverse of $F$. That is why the Feistel structure suits DES: $F$ can be as complicated as we like, and the same hardware encrypts and decrypts.}
+\end{pyq}
+
+\begin{pyq}{Parallel work in CBC}{NIT Hamirpur, CSD-410 End-sem Dec 2014, Q2}{60-mark paper, marks not printed}
+\question{Is it possible to encrypt several blocks of plaintext in parallel in CBC mode? How about decryption?}
+\step{Encryption: $C_i=E(P_i\oplus C_{i-1})$. $C_i$ needs $C_{i-1}$, which must be ready first. So \textbf{no}.}
+\step{Decryption: $P_i=D(C_i)\oplus C_{i-1}$. All ciphertext blocks are already there. So \textbf{yes}: every block can be decrypted at the same time.}
+\end{pyq}
+
+\begin{pyq}{Four rounds of a toy Feistel cipher}{NIT Patna, CS54119 Mid-sem Sept 2025, Q5(b)}{4 marks}
+\question{Blocks of 8 bits. $F(R,K)=(\text{rotate }R\text{ left by 1})\oplus K$. $L_0R_0=1011\,0010$. Round keys 1100, 0110, 1010, 0101. Compute $L_4R_4$.}
+\begin{center}\small\begin{tabular}{ccccccc}\toprule Round&$R$ rotated&$K$&$F$&new $L$ = old $R$&new $R$ = old $L\oplus F$\\\midrule1&0100&1100&1000&0010&$1011\oplus1000=0011$\\2&0110&0110&0000&0011&$0010\oplus0000=0010$\\3&0100&1010&1110&0010&$0011\oplus1110=1101$\\4&1011&0101&1110&1101&$0010\oplus1110=1100$\\\bottomrule\end{tabular}\end{center}
+\answer{$L_4R_4=1101\,1100$. Decrypt with the keys in reverse order to check.}
+\end{pyq}
+
+\begin{pyq}{Simplified DES}{NIT Silchar, CS-434 End-sem Nov 2023, Q5, and supplementary July 2024, Q5}{10 marks}
+\question{Decrypt 00110000, encrypted by S-DES with key 1010000010. IP: 2 6 3 1 4 8 5 7. Final permutation: 4 1 3 5 7 2 8 6. Expansion: 4 1 2 3 2 3 4 1. P4: 2 4 3 1. P10: 3 5 2 7 4 10 1 9 8 6. P8: 6 3 7 4 8 5 10 9.\par
+S-box 1 rows: 1 0 3 2 / 3 2 1 0 / 0 2 1 3 / 3 1 3 2. S-box 2 rows: 0 1 2 3 / 2 0 1 3 / 3 0 1 0 / 2 1 0 3.}
+\step{Keys. P10 gives 10000 01100. Shift both halves left by 1: 00001 11000. P8 gives $K_1=10100100$.}
+Shift by 2 more: 00100 00011. P8 gives $K_2=01000011$.
+\step{IP of the ciphertext: 0010 1000.}
+\step{Decryption uses $K_2$ first. Expand the right half 1000: 01000001. XOR $K_2$: 00000010.}
+S1(0000): row 0, column 0: 1 = 01. S2(0010): row 0, column 1: 1 = 01. Together 0101. P4: 1100.\par
+Left half: $0010\oplus1100=1110$.
+\step{Swap: left 1000, right 1110.}
+\step{Second round with $K_1$. Expand 1110: 01111101. XOR $K_1$: 11011001.}
+S1(1101): row 3, column 2: 3 = 11. S2(1001): row 3, column 0: 2 = 10. Together 1110. P4: 1011.\par
+Left half: $1000\oplus1011=0011$. We have 0011 1110.
+\step{Final permutation of 00111110: bits 4 1 3 5 7 2 8 6 $\to$ 1 0 1 1 1 0 0 1.}
+\answer{Plaintext 10111001.}
+\end{pyq}
+
+\begin{pyq}{Value of an S-box}{NIT Patna, CS6404 End-sem 2022, Q5}{10 marks}
+\question{What is the purpose of the S-box in DES? Select the substitution value from S-box 1 for the block value 33 (decimal).}
+\step{Purpose: 6 bits go in, 4 bits come out. It is the non-linear step, so it gives confusion. Without it DES would be a set of linear equations.}
+\step{$33=100001$ in six bits.}
+\step{Row = first and last bit = 11 = 3. Column = middle bits 0000 = 0.}
+\step{S-box 1, row 3: 15 12 8 2 4 9 1 7 5 11 3 14 10 0 6 13. Column 0 gives 15.}
+\answer{15 = 1111.}
+\end{pyq}
+
+\begin{pyq}{The effect of five elements on AES}{NIT Hamirpur, CS-422 End-sem May 2023, Q4(c)}{3 marks}
+\question{How do these elements affect speed and safety of AES: rounds, block size, key size, subkey generation, size of plaintext?}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}XX@{}}\toprule
+\textbf{Element, if larger} & \textbf{Safety} & \textbf{Speed}\\\midrule
+Rounds & better confusion and diffusion & slower, in proportion\\
+Block size & more diffusion; equal blocks appear less often & more work per block; AES fixes it at 128 bits\\
+Key size & brute force harder & 128, 192, 256 bits need 10, 12, 14 rounds: 256 is about 40\% slower than 128\\
+More complex subkey generation & harder to go back from one round key & slower start; stored once, then no cost\\
+Size of plaintext & no change for one block; use a good mode (not ECB) and change keys in time & time grows in proportion to the number of blocks\\\bottomrule
+\end{tabularx}}
+\end{pyq}
+
+\begin{pyq}{Drawbacks of DES and AES}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q2(d)}{3 marks}
+\question{What are the drawbacks of the DES and AES encryption techniques?}
+\step{DES: the key of 56 bits is too short (brute force); the block of 64 bits is small; it is slow in software; there are 4 weak keys; design reasons of the S-boxes were first kept secret.}
+\step{AES: decryption needs different steps and tables than encryption; simple software tables can leak the key through timing (side channel); its algebraic structure is simple, which some experts do not like.}
+\step{Both: they are symmetric, so the key must be brought secretly to both sides; $n$ people need $n(n-1)/2$ keys; they give no non-repudiation; ECB mode shows patterns.}
+\end{pyq}
+
+\begin{pyq}{First steps of AES}{NIT Trichy, CSPC35 End-sem May 2021, Q3(c)}{2.5 marks}
+\question{Plaintext 00 01 02 \dots\ 0F, key 01 01 \dots\ 01 (hex). Give the State at the start, after AddRoundKey, SubBytes, ShiftRows and MixColumns.}
+\begin{center}\small\ttfamily\begin{tabular}{|cccc|}\hline00&04&08&0C\\01&05&09&0D\\02&06&0A&0E\\03&07&0B&0F\\\hline\end{tabular}$\to$\begin{tabular}{|cccc|}\hline01&05&09&0D\\00&04&08&0C\\03&07&0B&0F\\02&06&0A&0E\\\hline\end{tabular}$\to$\begin{tabular}{|cccc|}\hline7C&6B&01&D7\\63&F2&30&FE\\7B&C5&2B&76\\77&6F&67&AB\\\hline\end{tabular}\end{center}
+\begin{center}\small\ttfamily$\to$\begin{tabular}{|cccc|}\hline7C&6B&01&D7\\F2&30&FE&63\\2B&76&7B&C5\\AB&77&6F&67\\\hline\end{tabular}$\to$\begin{tabular}{|cccc|}\hline75&87&0F&B2\\55&E6&04&22\\3E&2E&B8&8C\\10&15&58&0A\\\hline\end{tabular}\end{center}
+The five squares are in the order of the question. The S-box table is needed for the third one.
+\end{pyq}
+
+\begin{pyq}{One byte of MixColumns}{NIT Silchar, CS-434 supplementary July 2024, Q8}{10 marks}
+\question{Find the output at location (2,1) after MixColumns. First two columns of the State: 63 F2 7D D4 and C9 63 D4 FA (hex).}
+The question does not say if counting starts at 0 or 1. We show both.
+\step{Counting from 1: row 2, column 1. Row 2 of the matrix is 01 02 03 01.}
+$01\cdot63\oplus02\cdot F2\oplus03\cdot7D\oplus01\cdot D4$.\par
+$02\cdot F2$: shift left gives 1E4; XOR 11B gives FF.\par
+$03\cdot7D=(02\cdot7D)\oplus7D=FA\oplus7D=87$.\par
+$63\oplus FF\oplus87\oplus D4=CF$.
+\step{Counting from 0: row 2 of the matrix is 01 01 02 03, second column C9 63 D4 FA.}
+$02\cdot D4=1A8\oplus11B=B3$.\par
+$03\cdot FA=(1F4\oplus11B)\oplus FA=EF\oplus FA=15$.\par
+$C9\oplus63\oplus B3\oplus15=0C$.
+\answer{CF (counting from 1) or 0C (counting from 0).}
+\end{pyq}
+
+\begin{pyq}{A block cipher as a stream cipher: CFB}{NIT Hamirpur, CS-741 (M.Tech) End-sem May 2022, Q1(b)}{5 marks}
+\question{How do you convert a block cipher into a stream cipher with the Cipher Feedback (CFB) mode?}
+\step{Take a shift register of the block size (say 64 bits) and fill it with the IV.}
+\step{Encrypt the register. Take only the first $s$ bits (for example 8) of the result.}
+\step{XOR them with the next $s$ bits of plaintext. This gives $s$ bits of ciphertext, which are sent.}
+\step{Shift the register left by $s$ bits and put the ciphertext bits in at the right. Repeat.}
+\step{Decryption uses the \emph{encryption} function too: the same register gives the same key bits, and XOR gives the text back.}
+\answer{No padding is needed and each character can be sent at once. NIT Delhi (Mid-sem Mar 2023, Q5) asked about an error in $C_4$ with 16-bit CFB for DES: block 4 gets one wrong bit; then the wrong bits stay in the register for $64/16=4$ more blocks. So 5 plaintext blocks are affected.}
+\end{pyq}
+
+\begin{pyq}{Random number generators}{NIT Hamirpur, CSD-410 supplementary Dec 2014, Q2(b)}{5 marks}
+\question{Describe the relevance of a random number generator for encryption algorithms. Explain the RNG mechanisms in the Intel DRNG, Linux, Windows and iOS 7.}
+\step{Relevance: keys, IVs, nonces, salts, primes for RSA and the $k$ of ElGamal must be unguessable. A weak generator breaks a strong cipher.}
+\step{Intel DRNG (instruction RDRAND): thermal noise in a circuit $\to$ conditioner (AES-CBC-MAC) $\to$ a deterministic generator (AES in counter mode) that is given new seeds very often.}
+\step{Linux: the kernel collects events (interrupt times, keyboard, disk) in an entropy pool. \cc{/dev/random} and \cc{/dev/urandom} give the bytes. The kernel of 2014 used SHA-1 for mixing; new kernels use BLAKE2s and ChaCha20.}
+\step{Windows: \cc{CryptGenRandom}, now \cc{BCryptGenRandom}: system entropy feeds an AES counter-mode generator (NIST SP 800-90A).}
+\step{iOS 7: programs call \cc{SecRandomCopyBytes}; the kernel generator then was Yarrow, seeded by the secure hardware and interrupt times.}
+\end{pyq}

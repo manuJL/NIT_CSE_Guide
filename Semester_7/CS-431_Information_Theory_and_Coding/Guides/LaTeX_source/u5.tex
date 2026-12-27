@@ -1,0 +1,48 @@
+\section{Unit 5: Convolutional and turbo codes}
+\subsection{Encoder}
+\idea{The output depends on the present bit \emph{and} the last bits. So neighbours help each other against noise.}
+Code $(n_0,k_0,m)$: $k_0$ bits in, $n_0$ bits out, $m$ memory cells. Rate $k_0/n_0$; constraint length $K=m+1$. (Bose calls $m\,k_0$ the constraint length: write your definition.)
+\cfig{\begin{tikzpicture}[font=\footnotesize,r/.style={draw,thick,fill=cblight,minimum size=8mm},p/.style={circle,draw,thick,inner sep=0.5pt}]
+\node(i)at(-1,0){$u$};\node[r](a)at(1.4,0){$s_1$};\node[r](b)at(3.4,0){$s_2$};\draw[->,thick](i)--(a);\draw[->,thick](a)--(b);\node[p](x)at(3.4,1.3){$+$};\node[p](y)at(3.4,-1.3){$+$};\draw[->,thick](0.1,0)|-(x);\draw[->,thick](0.1,0)|-(y);\draw[->,thick](2.4,0)|-(3.2,1.15);\draw[->,thick](b)--(x);\draw[->,thick](b)--(y);\draw[->,thick](x)--(5.2,1.3)node[right]{$v_1=u+s_1+s_2$};\draw[->,thick](y)--(5.2,-1.3)node[right]{$v_2=u+s_2$};
+\end{tikzpicture}}{The standard example: $g_1=111$, $g_2=101$ (octal 7, 5), rate $\frac12$, $K=3$}
+\subsection{State diagram, tree, trellis}
+{\small\begin{center}\begin{tabular}{cccc}\toprule State $s_1s_2$&Input&Output $v_1v_2$&Next state\\\midrule00&0 / 1&00 / 11&00 / 10\\10&0 / 1&10 / 01&01 / 11\\01&0 / 1&11 / 00&00 / 10\\11&0 / 1&01 / 10&01 / 11\\\bottomrule\end{tabular}\end{center}}
+\emph{Tree:} each bit doubles the branches. \emph{Trellis:} the tree with equal states joined: the tool for decoding.
+\cfig{\begin{tikzpicture}[font=\scriptsize,x=1.9cm,y=0.85cm]
+\foreach\s/\y in{00/3,10/2,01/1,11/0}{\node at(-0.4,\y){\s};\foreach\t in{0,...,6}\fill(\t,\y)circle(1.6pt);}
+\foreach\t in{0,...,5}{\draw[gray!55](\t,3)--(\t+1,3)(\t,3)--(\t+1,2)(\t,2)--(\t+1,1)(\t,2)--(\t+1,0)(\t,1)--(\t+1,3)(\t,1)--(\t+1,2)(\t,0)--(\t+1,1)(\t,0)--(\t+1,0);}
+\draw[very thick,cbblue](0,3)--node[above right,inner sep=1pt]{11}(1,2)--node[above right,inner sep=1pt]{10}(2,1)--node[below right,inner sep=1pt]{00}(3,2)--node[above right,inner sep=1pt]{01}(4,0)--node[below right,inner sep=1pt]{01}(5,1)--node[below right,inner sep=1pt]{11}(6,3);
+\end{tikzpicture}}{Trellis with the path of the message 1011 and two zeros at the end: output 11 10 00 01 01 11}
+\subsection{Viterbi decoding}
+\begin{wex}[steps]{the Viterbi algorithm}
+(1) Start in state 00 with cost 0. (2) For each received pair and each state: cost = old cost + number of different bits. (3) If two paths meet, keep the cheaper one (the \emph{survivor}). (4) At the end go back along the cheapest path.
+\end{wex}
+\begin{wex}{one error repaired}
+Sent 11 10 00 01 01 11, received 11 \textbf{0}0 00 01 01 11. Costs after each pair:
+\begin{center}\small\begin{tabular}{c|cccccc}State&11&00&00&01&01&11\\\midrule00&2&2&2&3&3&\textbf{1}\\10&\textbf{0}&4&\textbf{1}&3&3&3\\01&&\textbf{1}&2&2&\textbf{1}&4\\11&&1&2&\textbf{1}&3&4\end{tabular}\end{center}
+Final cost 1 in state 00. Path back: 101100: message 1011.
+\end{wex}
+\textbf{Free distance} $d_{free}$ = smallest weight of a path that leaves 00 and comes back. Here 5: input 100 gives 11 10 11. Corrects $\lfloor(d_{free}-1)/2\rfloor=2$ errors that are near together. \textbf{Properties:} systematic if the input is one of the outputs; \emph{catastrophic} if few channel errors can cause endless decoding errors (both generators have a common factor). \textbf{Construction:} good generators are found by computer search. \textbf{Modification:} \emph{puncturing}: leave out some output bits to get rate $\frac23$ or $\frac34$. \textbf{Implementation:} shift register and XOR; the decoder needs $2^{m}$ states.
+\subsection{Interleaving and turbo codes}
+\textbf{Interleaver:} write by rows, read by columns: 1 to 12 in 3 rows of 4 becomes 1 5 9 2 6 10 3 7 11 4 8 12. A burst that destroys 3 neighbours hits three different words with one error each.\par
+\textbf{Turbo code (1993):} message + checks of encoder 1 + checks of encoder 2, which sees the message in another order (interleaver). Rate $\frac13$. \textbf{Decoding:} two decoders tell each other in turn how sure they are of each bit (\emph{extrinsic information}); after about 6 to 10 rounds near the Shannon limit. Used in 3G and 4G; 5G uses LDPC (data) and polar codes (control).
+\traps{State before or after the shift & the state is what stands in memory \emph{before} the new bit\\
+Forgetting zeros at the end & $m$ zeros bring the encoder back to 00\\
+Viterbi repairs any 2 errors in the whole message & only if they are well separated or not more than $t$ per region\\}
+
+\solved{5}
+\begin{pyq}{Encoder with three cells}{NIT Hamirpur, CS-722 Dec 2023, Q2}{10 marks}
+\question{The figure shows: upper output = input + cell 1 + cell 2; lower output = input + cell 2 + cell 3. Message 11011110001. Find the encoded data, constraint length and block length.}
+\step{Generators: $g_1=1110$, $g_2=1011$. We take the left bit as the first; cells start with 0.}
+\step{First bits by hand: $u=1$, cells 000: 11. $u=1$, cells 100: $1+1+0=0$, $1+0+0=1$: 01. $u=0$, cells 110: 0, 1: 01.}
+\answer{Encoded: 11 01 01 01 00 10 11 00 10 01 11. The three closing zeros add 10 11 01.}
+\step{$k_0=1$, $n_0=2$, $m=3$, rate $\frac12$. Constraint length $K=4$ (Bose: $m k_0=3$). Block length in the sense of Bose: $(m+1)n_0=8$. With 3 closing zeros the whole word has $2(11+3)=28$ bits.}
+\step{Tree: from each knot up for 0, down for 1; write the pair on the branch; draw the first three levels.}
+\end{pyq}
+
+\begin{pyq}{Viterbi for an all-zero word}{NIT Hamirpur, EC-444 (ECE) May 2023, Q4}{7 marks}
+\question{$K=3$, $g_1=110$, $g_2=101$. Received 10 00 00 01 00, all zeros were sent. Decode.}
+\step{Outputs: $v_1=u+s_1$, $v_2=u+s_2$. Costs of the states 00, 10, 01, 11:}
+\begin{center}\small\begin{tabular}{c|ccccc}State&10&00&00&01&00\\\midrule00&1&1&1&2&\textbf{2}\\10&1&3&3&2&4\\01&&2&4&3&3\\11&&2&2&3&3\end{tabular}\end{center}
+\answer{The cheapest path stays in 00: decoded 00000. Two errors were repaired, although $d_{free}=4$, because they lie far apart.}
+\end{pyq}

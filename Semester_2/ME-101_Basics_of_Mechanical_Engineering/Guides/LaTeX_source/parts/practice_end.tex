@@ -1,0 +1,293 @@
+\section{Practice papers}\label{sec:practice}
+All numbers are new. Sit with a clock: 3 hours, 50 marks. The answers follow each paper.
+
+\subsection{Practice Paper 1}
+\begin{prac}{ME-101 End-Semester practice 1 \hfill 50 marks, 3 hours}
+\textbf{Q1.} Define with an example or unit: wetness fraction, latent heat, mean effective pressure, fatigue, thermosetting plastic. [5]\par
+\textbf{Q2.} A Diesel cycle has compression ratio 18 and starts at 100 kPa, 300 K. Heat added is 1000 kJ/kg. $c_p=1.005$, $c_v=0.718$ kJ/kg\,K. Find the temperatures and pressures at all points, cut-off ratio, work, efficiency and MEP. [5]\par
+\textbf{Q3.} A reversible engine takes heat from sources at 800 K and 500 K and rejects 80 kJ/s to a sink at 300 K. It produces 100 kJ/s. Find the heat taken from each source and the efficiency. [5]\par
+\textbf{Q4.} Explain MPFI with a neat sketch showing at least four sensors. [4]\par
+\textbf{Q5.} (a) Draw three views of a single-point cutting tool, show the angles and write the signature. [4] \ (b) Compare up and down milling with sketches. [3] \ (c) Explain FDM with a sketch. [3]\par
+\textbf{Q6.} (a) Draw the cooling curves of a pure metal and an alloy. [2] \ (b) A cube of side 12 cm and a cylinder of diameter 8 cm and height 20 cm are cast from the same metal; $C_m=2.5$ min/cm$^2$, $n=2$. Which solidifies first? [2]\par
+\textbf{Q7.} A simply supported beam AB of 10 m carries a UDL of 1 kN/m from A to D (4 m), a UDL of 1.5 kN/m from E (6 m) to B, and point loads of 2 kN at 2 m, 6 kN at 4 m and 3 kN at 7 m. Draw the SFD and BMD. [6]\par
+\textbf{Q8.} In the truss shown A and B are pinned, 2 m apart; E and D are 2 m and 4 m above A; C is the middle of DB. Horizontal loads of 400 N at D and 800 N at E act to the right. Find all member forces and name the zero-force member. [6]
+\begin{center}\resizebox{0.26\linewidth}{!}{\input{figs/truss_pr_tower_q.tex}}\end{center}
+\textbf{Q9.} A hollow shaft (inner diameter half of the outer) transmits 300 kW at 200 rev/min. The maximum torque is 25\% more than the mean. The shear stress must not exceed 60 N/mm$^2$. Find the diameters. [5]
+\end{prac}
+\begin{answers}{Answers to Practice Paper 1}
+\textbf{Answer 1.}
+\begin{itemize}
+\item \textbf{Wetness fraction:} mass of water in 1 kg of wet steam, $1-x$. Steam with $x=0.9$ has 0.1.
+\item \textbf{Latent heat:} heat that turns 1 kg of saturated water into dry steam, $h_{fg}$; 2258 kJ/kg at 1 bar.
+\item \textbf{Mean effective pressure:} the constant pressure that gives the same net work in one stroke, $W_{net}/V_s$, in kPa.
+\item \textbf{Fatigue:} failure under a load that is repeated many times, for example in an axle.
+\item \textbf{Thermosetting plastic:} a plastic that sets permanently when heated and does not soften again, for example Bakelite.
+\end{itemize}
+\textbf{Answer 2.} Compression 1--2 is isentropic.
+\begin{calc}
+T_2 &= 300\times18^{0.4} = 953.3\unit{K}\\
+P_2 &= 100\times18^{1.4} = 5720\unit{kPa}
+\end{calc}
+Heat is added at constant pressure, so $P_3=P_2$.
+\begin{calc}
+T_3 &= 953.3+\dfrac{1000}{1.005} = 1948.3\unit{K}\\
+\rho &= \dfrac{1948.3}{953.3} = 2.044
+\end{calc}
+Find point 4 after the expansion with $T_4=T_1\rho^{\gamma}$.
+\begin{calc}
+T_4 &= 300\times2.044^{1.4} = 816.2\unit{K}\\
+P_4 &= 100\times\dfrac{816.2}{300} = 272\unit{kPa}
+\end{calc}
+Find the heat rejected, the work and the efficiency.
+\begin{calc}
+q_{out} &= 0.718\times(816.2-300) = 370.6\unit{kJ/kg}\\
+w &= 1000-370.6 = 629.4\unit{kJ/kg}\\
+\eta &= \dfrac{629.4}{1000} = 0.629 = 62.9\%
+\end{calc}
+Find the starting volume ($R=1.005-0.718=0.287$), the swept volume and the MEP.
+\begin{calc}
+v_1 &= \dfrac{0.287\times300}{100} = 0.861\unit{m^3/kg}\\
+v_1-v_2 &= 0.861\times\left(1-\tfrac{1}{18}\right) = 0.8132\unit{m^3/kg}\\
+\mathrm{MEP} &= \dfrac{629.4}{0.8132} = 774\unit{kPa}
+\end{calc}
+\textbf{Answer 3.} The energy balance gives the total heat supplied.
+\begin{calc}
+Q_{800}+Q_{500} &= 100+80 = 180
+\end{calc}
+The reversible relation gives the second equation. Multiply it by 4000 to remove the fractions.
+\begin{calc}
+\dfrac{Q_{800}}{800}+\dfrac{Q_{500}}{500} &= \dfrac{80}{300}\\
+5Q_{800}+8Q_{500} &= 1066.7
+\end{calc}
+Multiply the energy balance by 5 and subtract.
+\begin{calc}
+5Q_{800}+5Q_{500} &= 900\\
+3Q_{500} &= 1066.7-900 = 166.7\\
+Q_{500} &= \dfrac{166.7}{3} = 55.6\unit{kJ/s}\\
+Q_{800} &= 180-55.6 = 124.4\unit{kJ/s}\\
+\eta &= \dfrac{100}{180} = 0.556 = 55.6\%
+\end{calc}
+\textbf{Answer 4.} See \sect{mpfi}.
+
+\textbf{Answer 5.} (a) See \sect{tool}. (b) See \sect{machining}. (c) See \sect{am}.
+
+\textbf{Answer 6.} (a) The curves are in \sect{casting}. (b) Use $t=C_m(V/A)^2$ for both shapes. First the cube:
+\begin{calc}
+\dfrac VA &= \dfrac{12^3}{6\times12^2} = 2\unit{cm}\\
+t &= 2.5\times2^2 = 10\unit{min}
+\end{calc}
+Then the cylinder, with radius 4 cm. Its surface is the curved side and two circles.
+\begin{calc}
+V &= \pi(4)^2(20) = 1005.3\unit{cm^3}\\
+A &= 2\pi(4)(20)+2\pi(4)^2 = 603.2\unit{cm^2}\\
+\dfrac VA &= \dfrac{1005.3}{603.2} = 1.667\unit{cm}\\
+t &= 2.5\times1.667^2 = 6.94\unit{min}
+\end{calc}
+The \textbf{cylinder} solidifies first.
+
+\textbf{Answer 7.} Replace each UDL by one force at its middle.
+\begin{rowtab}{UDL}{Size (kN)}{Distance from A (m)}
+A to D & $1\times4=4$ & $2$\\
+E to B & $1.5\times4=6$ & $8$\\
+\end{rowtab}
+Take moments about A, then balance the vertical forces.
+\begin{calc}
+10R_B &= 4(2)+2(2)+6(4)+3(7)+6(8)\\
+10R_B &= 8+4+24+21+48 = 105\\
+R_B &= \dfrac{105}{10} = 10.5\kN\\
+R_A &= (4+2+6+3+6)-10.5 = 10.5\kN
+\end{calc}
+Walk along the beam for the shear.
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+just right of A & $0+10.5$ & $+10.5$\\
+just left of 2 m (2 m of UDL) & $10.5-1(2)$ & $+8.5$\\
+just right of 2 m (2 kN load) & $8.5-2$ & $+6.5$\\
+just left of D (2 m of UDL) & $6.5-1(2)$ & $+4.5$\\
+just right of D (6 kN load) & $4.5-6$ & $-1.5$\\
+just left of 7 m (1 m of UDL) & $-1.5-1.5(1)$ & $-3$\\
+just right of 7 m (3 kN load) & $-3-3$ & $-6$\\
+just left of B (3 m of UDL) & $-6-1.5(3)$ & $-10.5$\\
+\end{rowtab}
+The shear changes sign at D, so the maximum moment is at D.
+\begin{rowtab}{Place}{Calculation}{Moment $M$ (kN\,m)}
+2 m & $10.5(2)-1(2)(1)$ & $19$\\
+D (4 m) & $10.5(4)-4(2)-2(2)$ & $\mathbf{30}\text{ (maximum)}$\\
+E (6 m) & $10.5(6)-4(4)-2(4)-6(2)$ & $27$\\
+7 m (from the right) & $10.5(3)-1.5(3)(1.5)$ & $24.75$\\
+\end{rowtab}
+\begin{center}\resizebox{0.72\linewidth}{!}{\input{figs/beam_pr_ss3.tex}}\end{center}
+
+\textbf{Answer 8.} Joint C has three members, DC and CB are in one line, and no load acts there. So EC is the \textbf{zero-force member} and $F_{CB}=F_{DC}$.
+
+Joint D: the load 400 N, $F_{DC}$ and $F_{DE}$ act here. The member DC goes 2 m across and 4 m down, so $\cos\theta=0.4472$ and $\sin\theta=0.8944$. First the horizontal, then the vertical forces.
+\begin{calc}
+400+0.4472F_{DC} &= 0\\
+F_{DC} &= -\dfrac{400}{0.4472} = -894.4\N\quad\text{(compression)}\\
+-F_{DE}+0.8944(894.4) &= 0\\
+F_{DE} &= 800\N\quad\text{(tension)}
+\end{calc}
+Joint E: the load 800 N, $F_{DE}$, $F_{EA}$ and $F_{EB}$ (at $45^\circ$) act here. First the horizontal, then the vertical forces.
+\begin{calc}
+800+0.7071F_{EB} &= 0\\
+F_{EB} &= -\dfrac{800}{0.7071} = -1131.4\N\quad\text{(compression)}\\
+800-F_{EA}+0.7071(1131.4) &= 0\\
+F_{EA} &= 800+800 = 1600\N\quad\text{(tension)}
+\end{calc}
+\begin{rowtab}{Member}{Force (N)}{Nature}
+DC & $894.4$ & $\text{compression}$\\
+CB & $894.4$ & $\text{compression}$\\
+DE & $800$ & $\text{tension}$\\
+EB & $1131.4$ & $\text{compression}$\\
+EA & $1600$ & $\text{tension}$\\
+EC & $0$ & $\text{zero-force member}$\\
+\end{rowtab}
+
+\textbf{Answer 9.} Find the mean torque from the power, then the maximum torque.
+\begin{calc}
+T_{mean} &= \dfrac{60P}{2\pi N}\\
+T_{mean} &= \dfrac{60\times300\,000}{2\pi\times200} = 14\,324\unit{N\,m}\\
+T_{\max} &= 1.25\times14\,324 = 17\,905\unit{N\,m}\\
+T_{\max} &= 1.7905\times10^7\unit{N\,mm}
+\end{calc}
+Put the largest shear stress equal to 60 N/mm$^2$. The inner diameter is $0.5D$.
+\begin{calc}
+\dfrac{16T_{\max}}{\pi D^3(1-0.5^4)} &= 60\\
+D^3 &= \dfrac{16\times1.7905\times10^7}{\pi\times60\times0.9375} = 1.6212\times10^6\\
+D &= \sqrt[3]{1.6212\times10^6} = 117.5\unit{mm}\\
+d &= 0.5\times117.47 = 58.7\unit{mm}
+\end{calc}
+In practice choose 120 mm and 60 mm.
+\end{answers}
+
+\subsection{Practice Paper 2}
+\begin{prac}{ME-101 End-Semester practice 2 \hfill 50 marks, 3 hours}
+\textbf{Q1.} (a) Compare ferrous metals, ceramics, polymers and composites in a table (bond, property, use). [3] \ (b) How do soldering and brazing differ from arc welding? [3]\par
+\textbf{Q2.} (a) Derive the efficiency of the Otto cycle. [4] \ (b) An Otto cycle with $r=7$ starts at 100 kPa and 310 K; the maximum pressure is 4000 kPa. Find $T_2$, $T_3$, $T_4$, heat added, work and efficiency. [4]\par
+\textbf{Q3.} Find the condition of steam at (a) 10 bar, $h=2500$ kJ/kg, (b) 12 bar, $210^\circ$C. Use the table printed in \sol{steam5}. [4]\par
+\textbf{Q4.} Explain CRDI with a neat sketch. [3]\par
+\textbf{Q5.} (a) Draw a labelled sand mould and name five patterns. [4] \ (b) Explain direct and indirect extrusion with sketches. [3]\par
+\textbf{Q6.} Sketch and name six operations done on a drilling machine. [3]\par
+\textbf{Q7.} A steel specimen of 12.5 mm diameter and 50 mm gauge length extends 0.0408 mm under 20 kN. The yield load is 35 kN, the maximum load 55 kN, the final length 64 mm and the neck diameter 8 mm. Find $E$, yield stress, UTS, percentage elongation and reduction in area. [5]\par
+\textbf{Q8.} (a) A cantilever 3 m long carries a UDL of 4 kN/m over its whole length, 6 kN at 1.5 m and 10 kN at the free end. Draw the SFD and BMD. [4] \ (b) In the truss shown (8 m span, all triangles equilateral with side 4 m) find all member forces. [5]
+\begin{center}\resizebox{0.5\linewidth}{!}{\input{figs/truss_pr_pratt_q.tex}}\end{center}
+\textbf{Q9.} State the assumptions and derive the torsion equation. [5]
+\end{prac}
+\begin{answers}{Answers to Practice Paper 2}
+\textbf{Answer 1.} (a) The table is in the Full-marks box of \sect{materials}. (b) Arc welding melts the parts themselves. Brazing and soldering melt only the filler: above $450^\circ$C it is brazing, below it is soldering. See \sect{joining}.
+
+\textbf{Answer 2.} (a) The derivation is in \sect{otto}. (b) Compression 1--2 is isentropic.
+\begin{calc}
+T_2 &= 310\times7^{0.4} = 675.2\unit{K}\\
+P_2 &= 100\times7^{1.4} = 1524.5\unit{kPa}
+\end{calc}
+Heat is added at constant volume, so the temperature rises in the same ratio as the pressure.
+\begin{calc}
+T_3 &= 675.2\times\dfrac{4000}{1524.5} = 1771.6\unit{K}\\
+q_{in} &= 0.718\times(1771.6-675.2) = 787.2\unit{kJ/kg}
+\end{calc}
+Expansion 3--4 is isentropic with the same ratio.
+\begin{calc}
+T_4 &= \dfrac{1771.6}{7^{0.4}} = 813.4\unit{K}
+\end{calc}
+Find the heat rejected, the work and the efficiency.
+\begin{calc}
+q_{out} &= 0.718\times(813.4-310) = 361.4\unit{kJ/kg}\\
+w &= 787.2-361.4 = 425.8\unit{kJ/kg}\\
+\eta &= \dfrac{425.8}{787.2} = 0.541 = 54.1\%
+\end{calc}
+\textbf{Answer 3.} (a) At 10 bar $h_f=762.6$ and $h_g=2776.2$ kJ/kg. The value 2500 lies between them, so the steam is \textbf{wet}.
+\begin{calc}
+x &= \dfrac{h-h_f}{h_{fg}}\\
+x &= \dfrac{2500-762.6}{2013.6} = 0.863
+\end{calc}
+(b) At 12 bar $t_s=188^\circ$C. The temperature $210^\circ$C is higher, so the steam is \textbf{superheated}.
+\begin{calc}
+\text{degree of superheat} &= 210-188 = 22^\circ\text{C}
+\end{calc}
+\textbf{Answer 4.} See \sect{crdi}.
+
+\textbf{Answer 5.} (a) See \sect{casting}. (b) See \sect{forming}.
+
+\textbf{Answer 6.} See \sect{machining}.
+
+\textbf{Answer 7.} Find the original area first.
+\begin{calc}
+A_0 &= \dfrac{\pi}{4}(12.5)^2 = 122.7\unit{mm^2}
+\end{calc}
+Find $E$ from the reading at 20 kN: stress, strain, and their ratio.
+\begin{calc}
+\sigma &= \dfrac{20\,000}{122.72} = 162.97\unit{N/mm^2}\\
+\varepsilon &= \dfrac{0.0408}{50} = 0.000816\\
+E &= \dfrac{162.97}{0.000816} = 199\,700\unit{N/mm^2}\\
+E &= 199.7\unit{GPa}
+\end{calc}
+Divide the yield load and the maximum load by the original area.
+\begin{calc}
+\text{yield stress} &= \dfrac{35\,000}{122.72} = 285.2\unit{N/mm^2}\\
+\text{UTS} &= \dfrac{55\,000}{122.72} = 448.2\unit{N/mm^2}
+\end{calc}
+Find the elongation from the lengths, and the reduction in area from the neck.
+\begin{calc}
+\text{elongation} &= \dfrac{64-50}{50}\times100 = 28\%\\
+A_f &= \dfrac{\pi}{4}(8)^2 = 50.27\unit{mm^2}\\
+\text{reduction} &= \dfrac{122.72-50.27}{122.72}\times100 = 59.0\%
+\end{calc}
+\textbf{Answer 8.} (a) Measure $x$ from the free end and use only the loads between the free end and the section.
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+free end & $10$ & $10$\\
+1.5 m, before the 6 kN load & $10+4(1.5)$ & $16$\\
+1.5 m, after the 6 kN load & $16+6$ & $22$\\
+wall (3 m) & $22+4(1.5)$ & $28$\\
+\end{rowtab}
+The beam hogs, so the moments are negative.
+\begin{calc}
+M_{1.5} &= -\left[10(1.5)+4(1.5)(0.75)\right]\\
+M_{1.5} &= -(15+4.5) = -19.5\kNm\\
+M_{wall} &= -\left[10(3)+6(1.5)+4(3)(1.5)\right]\\
+M_{wall} &= -(30+9+18) = -57\kNm
+\end{calc}
+\begin{center}\resizebox{0.62\linewidth}{!}{\input{figs/beam_pr_cant.tex}}\end{center}
+(b) Find the reactions with moments about A. B is 2 m and C is 6 m from A.
+\begin{calc}
+8R_D &= 3(2)+5(6)\\
+8R_D &= 6+30 = 36\\
+R_D &= \dfrac{36}{8} = 4.5\kN\\
+R_A &= (3+5)-4.5 = 3.5\kN
+\end{calc}
+Joint A: the reaction 3.5 kN, $F_{AB}$ and $F_{AE}$ act here. First the vertical, then the horizontal forces.
+\begin{calc}
+3.5+0.866F_{AB} &= 0\\
+F_{AB} &= -\dfrac{3.5}{0.866} = -4.04\kN\quad\text{(compression)}\\
+F_{AE}+0.5(-4.04) &= 0\\
+F_{AE} &= 2.02\kN\quad\text{(tension)}
+\end{calc}
+Joint D: the reaction 4.5 kN, $F_{CD}$ and $F_{ED}$ act here.
+\begin{calc}
+4.5+0.866F_{CD} &= 0\\
+F_{CD} &= -\dfrac{4.5}{0.866} = -5.20\kN\quad\text{(compression)}\\
+F_{ED} &= 0.5\times5.20 = 2.60\kN\quad\text{(tension)}
+\end{calc}
+Joint B: the load 3 kN, $F_{AB}$ (known), $F_{BE}$ and $F_{BC}$ act here. AB pushes the joint up with 3.5 kN and to the right with 2.02 kN.
+\begin{calc}
+3.5-3-0.866F_{BE} &= 0\\
+F_{BE} &= \dfrac{0.5}{0.866} = 0.58\kN\quad\text{(tension)}\\
+2.02+0.5(0.58)+F_{BC} &= 0\\
+F_{BC} &= -2.31\kN\quad\text{(compression)}
+\end{calc}
+Joint C: only $F_{CE}$ is still unknown. CD pushes the joint up with 4.5 kN, and the load is 5 kN down.
+\begin{calc}
+4.5-5-0.866F_{CE} &= 0\\
+F_{CE} &= -\dfrac{0.5}{0.866} = -0.58\kN\quad\text{(compression)}
+\end{calc}
+\begin{rowtab}{Member}{Force (kN)}{Nature}
+AB & $4.04$ & $\text{compression}$\\
+BC & $2.31$ & $\text{compression}$\\
+CD & $5.20$ & $\text{compression}$\\
+BE & $0.58$ & $\text{tension}$\\
+CE & $0.58$ & $\text{compression}$\\
+AE & $2.02$ & $\text{tension}$\\
+ED & $2.60$ & $\text{tension}$\\
+\end{rowtab}
+
+\textbf{Answer 9.} The derivation box is in \sect{torsion}. Marks: assumptions [1], strain and stress [2], torque from thin rings [1.5], result [0.5].
+\end{answers}

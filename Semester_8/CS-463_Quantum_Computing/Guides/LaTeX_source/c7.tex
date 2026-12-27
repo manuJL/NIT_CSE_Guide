@@ -1,0 +1,39 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+\textbf{Real questions of related courses:} the three solved boxes; and for more RSA practice \fp{CSD-410_End_Dec_2019_no53}, Q3(a) ($n=187$, $e=107$, $C=6$).\par
+\needspace{9\baselineskip}
+\textbf{Our own questions} (answers in brackets):
+\begin{enumerate}
+\item $\ket\psi=\frac35\ket0+\frac{4i}5\ket1$. Probability of 0 and of 1? Of $\ket+$? \emph{(0.36; 0.64; 0.5)}
+\item Show that $HXH=Z$ and $HZH=X$.
+\item Is $\frac12(\ket{00}+\ket{01}+\ket{10}+\ket{11})$ entangled? Is $\frac12(\ket{00}+\ket{01}+\ket{10}-\ket{11})$? \emph{(no: it is $\ket+\ket+$; yes)}
+\item Run Deutsch's algorithm by hand for $f(0)=1$, $f(1)=0$. \emph{(result 1: balanced)}
+\item Bernstein--Vazirani with $s=101$: write the state after each step.
+\item Simon with $n=2$, $s=11$: which $y$ can be measured? \emph{(00 and 11)}
+\item Grover with $N=4$, target 01: write all four amplitudes after each step.
+\item Order of 2 modulo 21, and the factors from it. \emph{(6; $2^3-1=7$, $2^3+1=9$: 7 and 3)}
+\item BB84: Eve measures each photon in a random basis. How many of 200 compared bits are wrong on average? \emph{(50)}
+\item Teleport $\ket-$: which state has Bob for each result of Alice before the repair?
+\item The three-qubit code: which syndromes come from an error on each qubit? What about two errors?
+\item Why does teleportation not send information faster than light? \emph{(Bob needs Alice's two normal bits)}
+\end{enumerate}
+
+\clearpage
+\section{Formula sheet and summary}
+\begin{enumerate}
+\item \textbf{Qubit:} $\alpha\ket0+\beta\ket1$, $|\alpha|^2+|\beta|^2=1$. Measured: 0 with $|\alpha|^2$, 1 with $|\beta|^2$; then the state is destroyed.
+\item \textbf{Bra-ket:} $\braket\phi\psi=\sum\phi_i^*\psi_i$. Probability to find $\phi$: $|\braket\phi\psi|^2$.
+\item \textbf{Postulates:} state = unit vector; change = unitary ($U^\dagger U=I$); measurement = projection, random; joined systems = tensor product.
+\item \textbf{Gates:} $X$ swaps; $Z$: $\ket1\to-\ket1$; $H\ket0=\ket+$, $H\ket1=\ket-$; $H^2=I$; CNOT $\ket{a,b}\to\ket{a,a\oplus b}$.
+\item $H^{\otimes n}\ket x=\dfrac1{\sqrt{2^n}}\displaystyle\sum_y(-1)^{x\cdot y}\ket y$. \quad \textbf{Phase kickback:} $U_f\ket x\ket-=(-1)^{f(x)}\ket x\ket-$.
+\item \textbf{Questions to the oracle:} Deutsch 1 instead of 2; Bernstein--Vazirani 1 instead of $n$; Simon $O(n)$ instead of $\Theta(2^{n/2})$; Grover $\frac\pi4\sqrt N$ instead of about $N/2$.
+\item \textbf{BBBV:} no quantum algorithm searches an unordered list with fewer than $\Omega(\sqrt N)$ questions.
+\item \textbf{Shor:} order $r$ of $a$ modulo $N$; if $r$ is even and $a^{r/2}\ne-1$: $\gcd(a^{r/2}\pm1,N)$.
+\item \textbf{Bell state:} $\frac1{\sqrt2}(\ket{00}+\ket{11})$ = $H$, then CNOT.
+\item \textbf{No cloning:} no $U$ copies every state. \textbf{Superdense:} 1 qubit + shared pair = 2 bits. \textbf{Teleportation:} 2 bits + shared pair = 1 qubit.
+\item \textbf{Teleport repair:} 00: $I$; 01: $X$; 10: $Z$; 11: $ZX$ ($X$ first).
+\item \textbf{BB84:} other basis: throw away. Eve gives 25\% errors in the kept bits.
+\item \textbf{Bit-flip code:} $\ket0\to\ket{000}$; error $p\to3p^2-2p^3$.
+\item \textbf{Post-quantum:} ML-KEM (FIPS 203), ML-DSA (204), SLH-DSA (205).
+\end{enumerate}
+\textbf{Facts that change} (checked 27 December 2026): machines: qubitrank.com and measuredqc.com (December 2026); cost of breaking RSA: arXiv 2505.15917 and the overview at altumptic.com (8 December 2026); standards: NIST IR 8547 and januq.com (November 2026); India: PIB press release of 24 December 2026 and The Hindu of 8 December 2026.

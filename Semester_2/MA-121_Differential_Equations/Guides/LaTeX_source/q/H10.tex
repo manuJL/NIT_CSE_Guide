@@ -1,0 +1,23 @@
+\begin{pyq}{H10}{Cauchy--Euler with right side $\log x\,\sin(\log x)$}{Mid 2020 (old) Q1(a), 2 marks}
+\question{Solve $x^2\dfrac{\dd^2y}{\dd x^2}+x\dfrac{\dd y}{\dd x}+y=\log x\,\sin(\log x)$.}
+
+\what{the general solution.}
+
+\method{$x=e^z$ $\to$ $(\theta^2+1)y=z\sin z$ $\to$ PI via $\sin z=$ imaginary part of $e^{iz}$ $\to$ back to $x$.}
+
+\step{$x=e^z$: $\theta(\theta-1)y+\theta y+y=(\theta^2+1)y=z\sin z$. CF $=c_1\cos z+c_2\sin z$.}
+
+\step{PI $=\operatorname{Im}\dfrac1{\theta^2+1}ze^{iz}=\operatorname{Im}\,e^{iz}\dfrac{1}{(\theta+i)^2+1}z=\operatorname{Im}\,e^{iz}\dfrac{1}{2i\theta(1+\frac{\theta}{2i})}z$.}
+
+\step{Expand: $\frac{1}{1+\theta/(2i)}z=z-\frac{1}{2i}$. Then $\frac1\theta$ integrates: $\frac{z^2}2-\frac{z}{2i}$. Divide by $2i$:
+\[\frac{1}{2i}\Big(\frac{z^2}2-\frac z{2i}\Big)=-\frac{iz^2}4+\frac z4 .\]}
+
+\step{Multiply by $e^{iz}=\cos z+i\sin z$ and keep the imaginary part: $\;\frac z4\sin z-\frac{z^2}4\cos z$. \mk{1 mark}}
+
+\ans{$y=c_1\cos(\log x)+c_2\sin(\log x)+\dfrac{\log x\,\sin(\log x)}{4}-\dfrac{(\log x)^2\cos(\log x)}{4}$.}
+\verify{SymPy (in $z$) gives PI $=\frac z4\sin z-\frac{z^2}4\cos z$.}
+\traps{
+Using $\theta^2=-1$ directly & That gives $0$: resonance. The complex-exponential route handles it.\\
+}
+\tip{a 2-mark question: the CF and the substitution already earn one mark.}
+\end{pyq}

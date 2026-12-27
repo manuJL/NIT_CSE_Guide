@@ -1,0 +1,320 @@
+\section{Unit 2: Divide and conquer, and greedy algorithms}
+\subsection{The structure of divide and conquer}
+\idea{\textbf{Divide} the problem into smaller problems of the same kind, \textbf{conquer} each one by recursion, and \textbf{combine} the answers.}
+\life{Counting the votes of an election: every booth counts its own votes, and then the totals are added.}
+If one problem becomes $a$ problems of size $n/b$, and dividing and combining cost $f(n)$, then
+\keyf{T(n)=a\,T(n/b)+f(n)}
+This is the ``general divide and conquer recurrence'' that CSD-312, Dec 2014, Q9 asks for.
+
+\textbf{Binary search} is the smallest example. The list is sorted. Compare the key with the middle item and keep only one half.
+\begin{algo}{binary search, recursive}
+BinarySearch(A, low, high, key)
+    if low > high then return "not found"
+    mid = floor((low + high) / 2)
+    if A[mid] = key then return mid
+    if key < A[mid] then return BinarySearch(A, low, mid - 1, key)
+    return BinarySearch(A, mid + 1, high, key)
+\end{algo}
+One problem of size $n/2$ is left and the comparison costs a constant: $T(n)=T(n/2)+c=\Theta(\log n)$.
+
+\subsection{Finding the maximum and the minimum}
+The simple way makes $2(n-1)$ comparisons. Divide and conquer (or the \textbf{tournament} way) needs fewer.
+\begin{algo}{max and min by divide and conquer}
+MaxMin(A, i, j)
+    if i = j then return (A[i], A[i])
+    if j = i + 1 then compare the two items once and return (larger, smaller)
+    mid = floor((i + j) / 2)
+    (max1, min1) = MaxMin(A, i, mid)
+    (max2, min2) = MaxMin(A, mid + 1, j)
+    return (larger of max1, max2 ; smaller of min1, min2)
+\end{algo}
+The number of comparisons is $C(n)=2C(n/2)+2$ with $C(2)=1$. For $n$ a power of 2 the solution is
+\keyf{C(n)=\frac{3n}2-2}
+\begin{wex}[number: NIT Trichy, End-sem 2024]{fewest comparisons for 100 items}
+Work in pairs: compare the two items of each pair (50 comparisons). The larger items fight for the maximum (49 comparisons). The smaller items fight for the minimum (49 comparisons).
+\[50+49+49=148=\tfrac{3\times100}2-2\qquad\text{instead of }2\times99=198\]
+\end{wex}
+
+\subsection{Quick sort}
+\idea{Choose one item, the \textbf{pivot}. Put the smaller items on its left and the larger ones on its right. The pivot is now in its final place. Sort the two sides in the same way.}
+\life{A teacher lines up students by height: she picks one student and says ``shorter to the left, taller to the right'', and repeats it on both sides.}
+\begin{algo}{quick sort, last item as the pivot}
+QuickSort(A, p, r)
+    if p < r then
+        q = Partition(A, p, r)
+        QuickSort(A, p, q - 1)
+        QuickSort(A, q + 1, r)
+
+Partition(A, p, r)
+    x = A[r]                      // the pivot
+    i = p - 1                     // end of the "small" part
+    for j = p to r - 1
+        if A[j] <= x then  i = i + 1 ; exchange A[i] and A[j]
+    exchange A[i + 1] and A[r]
+    return i + 1
+\end{algo}
+{\small\begin{tabularx}{\linewidth}{@{}lXll@{}}\toprule
+\textbf{Case} & \textbf{When} & \textbf{Recurrence} & \textbf{Time}\\\midrule
+Best & the pivot is always the middle value & $2T(n/2)+n$ & $\Theta(n\log n)$\\
+Average & random order & & $\Theta(n\log n)$\\
+Worst & the pivot is always the smallest or the largest: sorted, reverse sorted or all-equal input & $T(n-1)+n$ & $\Theta(n^2)$\\\bottomrule
+\end{tabularx}}
+
+\textbf{Randomised quick sort} exchanges the last item with a random one before each partition. Then no fixed input is always bad, and the \emph{expected} time is $O(n\log n)$ for every input. The reason: two items with ranks $i<j$ are compared only if one of them is the first pivot chosen among ranks $i,\dots,j$. This has probability $\frac2{j-i+1}$, and adding this over all pairs gives at most $2n\ln n$ (approximately).
+\howasked{Trace on given numbers (CS-311 Section B 2023; CSD-312 2019; CS-312 supplementary 2014), and ``explain the worst case input'' (CS-311, Nov 2023, Q5).}
+
+\subsection{Merge sort}
+\idea{Split the list in the middle, sort each half, then merge two sorted halves by always taking the smaller front item.}
+Merging $n$ items costs $n$, so $T(n)=2T(n/2)+n=\Theta(n\log n)$ in \emph{every} case. It needs $O(n)$ extra memory. It is \textbf{stable}: equal items keep their old order, if the merge takes from the left half on a tie.
+
+\codefile[sorts.cpp: quick sort, merge sort without sentinels, heap sort]{prog/sorts.cpp}
+\outfile{prog/sorts.out}
+
+\subsection{Heap and heap sort}
+\idea{A \textbf{max-heap} is a complete binary tree kept in an array, in which each parent is at least as large as its children. So the largest item is at the root.}
+With indices from 1, the children of $i$ are $2i$ and $2i+1$, and the parent is $\lfloor i/2\rfloor$.
+\begin{itemize}
+\item \textbf{Max-heapify($i$):} if a child is larger, exchange with the \emph{larger} child, and continue downwards. $O(\log n)$.
+\item \textbf{Build the heap:} heapify $i=\lfloor n/2\rfloor,\dots,1$. This is $O(n)$, not $O(n\log n)$, because most nodes are near the bottom and move only a little.
+\item \textbf{Insert:} put the item in the next free leaf and move it \emph{up} while it is larger than its parent. $O(\log n)$.
+\item \textbf{Heap sort:} build a max-heap; exchange the root with the last item; reduce the heap by one; heapify the root; repeat. $\Theta(n\log n)$ and no extra array.
+\end{itemize}
+
+{\small\begin{tabular}{@{}lllll@{}}\toprule
+\textbf{Sort} & \textbf{Best} & \textbf{Average} & \textbf{Worst} & \textbf{Extra memory; stable?}\\\midrule
+Insertion & $n$ & $n^2$ & $n^2$ & $O(1)$; yes\\
+Selection & $n^2$ & $n^2$ & $n^2$ & $O(1)$; no\\
+Bubble (with early stop) & $n$ & $n^2$ & $n^2$ & $O(1)$; yes\\
+Merge & $n\log n$ & $n\log n$ & $n\log n$ & $O(n)$; yes\\
+Quick & $n\log n$ & $n\log n$ & $n^2$ & $O(\log n)$ stack on average; no\\
+Heap & $n\log n$ & $n\log n$ & $n\log n$ & $O(1)$; no\\\bottomrule
+\end{tabular}}
+
+\subsection{Sets and disjoint sets: Union and Find}
+\idea{Keep groups that do not overlap. \textbf{Find}($x$) tells you which group $x$ is in, and \textbf{Union}($a,b$) joins two groups.}
+\life{Friend circles: each circle has one leader. To know if two people are in the same circle, ask who their leader is.}
+Each set is a tree in which every node points to its parent. The root is the leader.
+
+\cfig{\begin{tikzpicture}[every node/.style={gn},>={Stealth}]
+\node(a) at(0,1.2){1};\node(b) at(-.8,0){2};\node(c) at(.8,0){3};\draw[->,thick](b)--(a);\draw[->,thick](c)--(a);
+\node(d) at(3,1.2){4};\node(e) at(3,0){5};\draw[->,thick](e)--(d);
+\node[draw=none,fill=none] at(4.7,.6){\small Union(1,4)};\draw[->,very thick,gray](5.8,.6)--(6.7,.6);
+\node(A) at(9,1.8){1};\node(B) at(7.8,.6){2};\node(C) at(9,.6){3};\node(D) at(10.2,.6){4};\node(E) at(10.2,-.6){5};
+\draw[->,thick](B)--(A);\draw[->,thick](C)--(A);\draw[->,thick](D)--(A);\draw[->,thick](E)--(D);
+\end{tikzpicture}}{Union by size: the root of the smaller tree points to the root of the larger tree.}
+
+\begin{itemize}
+\item \textbf{Weighted union} (by size or by height) keeps every tree at most $\log_2 n$ high.
+\item \textbf{Path compression} (the ``collapsing rule''): after a find, make each node on the path point directly to the root.
+\end{itemize}
+With both rules, $m$ operations on $n$ items take $O(m\,\alpha(n))$ time. The function $\alpha$ grows so slowly that it is below 5 for any size you can ever meet. Kruskal's algorithm below uses exactly this.
+
+\subsection{The greedy method}
+\idea{Sort the choices by a clever measure, take the best one that still fits, and never go back.}
+A greedy answer is only correct if the problem has two properties. The \textbf{greedy choice property}: some optimal answer contains the greedy choice. \textbf{Optimal substructure}: after that choice, the rest must also be solved in the optimal way.
+
+\subsubsection*{Optimal storage on tapes}
+Programs of lengths $l_1,\dots,l_n$ lie one after another on a tape. To read one, you must pass all the earlier ones. To make the mean reading time smallest, store them in \textbf{increasing order of length}.
+\begin{wex}{lengths 5, 10, 3}
+Order 5, 10, 3: the reading times are $5,\ 15,\ 18$, with total 38.\par
+Order 3, 5, 10: the reading times are $3,\ 8,\ 18$, with total 29. The mean is $29/3\approx9.67$. No order is better.
+\end{wex}
+
+\subsubsection*{Fractional knapsack}
+A bag holds weight $m$. Item $i$ has profit $p_i$ and weight $w_i$, and \emph{you may take a part of an item}. Sort by \textbf{profit per unit of weight} $p_i/w_i$, take whole items while they fit, and then a fraction of the next one. The time is $O(n\log n)$ for sorting.
+\begin{algo}{greedy fractional knapsack}
+GreedyKnapsack(p, w, n, m)
+    sort the items so that p[1]/w[1] >= p[2]/w[2] >= ... >= p[n]/w[n]
+    for i = 1 to n  x[i] = 0
+    left = m
+    for i = 1 to n
+        if w[i] <= left then  x[i] = 1 ; left = left - w[i]
+        else  x[i] = left / w[i] ; return x
+    return x
+\end{algo}
+\watch{Greedy does \emph{not} work for the 0/1 knapsack, where items cannot be cut. Example from NIT Trichy, Test 1, Mar 2023: weights 10, 7, 4, 2, values 60, 28, 20, 24, capacity 11. Greedy takes the ratio order 24, 60, 20, 28: it takes item 4 (weight 2), cannot take item 1, takes item 3, and gets 44. But item 1 alone gives 60.}
+
+\subsubsection*{Job sequencing with deadlines}
+Each job takes one unit of time, has a deadline $d_i$, and gives profit $p_i$ only if it is finished in time. Take the jobs in \textbf{decreasing profit}. Put each one into the \textbf{latest free slot} not after its deadline. If there is none, reject the job. The simple method costs $O(n^2)$; with union--find for the free slots it is nearly $O(n)$ after sorting.
+
+\subsubsection*{Minimum spanning tree (MST)}
+A spanning tree joins all $n$ vertices with $n-1$ edges and no cycle. The MST has the smallest total weight.
+
+\cmp{Point}{Prim}{Kruskal}{
+Idea & grow \emph{one tree} from a start vertex & grow a \emph{forest}\\
+Next edge & cheapest edge from the tree to a new vertex & cheapest edge of the whole graph that makes no cycle\\
+Data structure & array of distances, or a heap & sorted edges and union--find\\
+Time & $O(n^2)$ with an array; $O(e\log n)$ with a binary heap & $O(e\log e)$\\
+Better for & dense graphs & sparse graphs\\}
+
+Both are correct because of the \textbf{cut property}: divide the vertices into two groups in any way; a cheapest edge between the groups belongs to some MST.
+
+\codefile[unionfind.cpp: Kruskal with weighted union and path compression]{prog/unionfind.cpp}
+\outfile{prog/unionfind.out}
+
+\subsubsection*{Huffman codes}
+Frequent letters get short codes and rare letters get long codes. No code is the beginning of another one (a \textbf{prefix code}), so the bits can be read without separators. Repeat: take the two smallest frequencies, join them under a new node with their sum, and put it back. With a heap this takes $O(n\log n)$.
+\remember{Total bits $=\sum$ frequency $\times$ code length. A faster check: it is also the sum of all the \emph{new} node values that you made.}
+
+\solved{2}
+\begin{pyq}{Quick sort on letters}{NIT Hamirpur, CS-311 end-sem (DD, Section B), 2023, Q2}{10 marks}
+\question{Give the algorithm for quick sort and sort C, O, M, P, U, T, E, R in alphabetical order. What value of $q$ does PARTITION return when all the elements of $A[p\dots r]$ have the same value?}
+The algorithm is in the section on quick sort. The pivot is the last letter.
+
+{\small\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Part} & \textbf{Pivot} & \textbf{After partition} & \textbf{Pivot is now at}\\\midrule
+C O M P U T E R (1--8) & R & C O M P E \textbf{R} U T & 6\\
+C O M P E (1--5) & E & C \textbf{E} M P O & 2\\
+M P O (3--5) & O & M \textbf{O} P & 4\\
+U T (7--8) & T & \textbf{T} U & 7\\\bottomrule
+\end{tabular}}
+
+\textbf{Second part.} The test $A[j]\le x$ is true every time, so $i$ moves up in every step and ends at $r-1$. The function returns $i+1=r$. This is the worst split, so equal items give $\Theta(n^2)$.
+\answer{C E M O P R T U. PARTITION returns $q=r$.}
+\end{pyq}
+
+\begin{pyq}{Quick sort on numbers}{NIT Hamirpur, CSD-312 end-sem, Nov 2019, Q1(b)}{5 marks}
+\question{Show how quick sort sorts 22, 55, 33, 11, 99, 77, 55, 66, 54, 21, 32 in ascending order, and analyse the algorithm.}
+{\small\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Positions} & \textbf{Pivot} & \textbf{Before} & \textbf{After}\\\midrule
+1--11 & 32 & 22 55 33 11 99 77 55 66 54 21 32 & 22 11 21 \textbf{32} 99 77 55 66 54 33 55\\
+1--3 & 21 & 22 11 21 & 11 \textbf{21} 22\\
+5--11 & 55 & 99 77 55 66 54 33 55 & 55 54 33 \textbf{55} 77 99 66\\
+5--7 & 33 & 55 54 33 & \textbf{33} 54 55\\
+6--7 & 55 & 54 55 & 54 \textbf{55}\\
+9--11 & 66 & 77 99 66 & \textbf{66} 99 77\\
+10--11 & 77 & 99 77 & \textbf{77} 99\\\bottomrule
+\end{tabular}}
+\answer{11, 21, 22, 32, 33, 54, 55, 55, 66, 77, 99. Best and average time $\Theta(n\log n)$, worst time $\Theta(n^2)$.}
+\end{pyq}
+
+\begin{pyq}{Which sort made this pass?}{NIT Hamirpur, CS-311 end-sem (Section A), Nov 2022, Q9}{6 marks}\label{q:pass}
+\question{The array is 38, $-3$, 47, 55, 1, 58, 16, 96, $-84$, 7. Which sorting algorithm gives each of these after one of its passes?\\
+(a) $-84,-3,1,55,47,58,16,96,38,7$ \quad (b) $7,-3,-84,16,1,38,55,96,47,58$\\
+(c) $-3,1,38,16,47,-84,7,55,58,96$ \quad (d) $-3,1,38,47,55,-84,7,16,58,96$}
+Look for the mark that each algorithm leaves.
+
+\textbf{(a)} The three smallest items $-84,-3,1$ are in front, in order, and the rest is only disturbed by exchanges. This is \textbf{selection sort after pass 3}.
+
+\textbf{(b)} The item 38 (the first item of the input) stands at place 6, which is its final place. Everything on its left is smaller and everything on its right is larger. This is the first pass of \textbf{quick sort with pivot 38}.
+
+\textbf{(c)} The three largest items $55,58,96$ are at the end, in order. This is \textbf{bubble sort after pass 3}.
+
+\textbf{(d)} The first five items are sorted and the last five items are sorted, and each half holds the items of the same half of the input. This is \textbf{merge sort just before the last merge}.
+\answer{(a) Selection, (b) quick, (c) bubble, (d) merge sort. We ran selection and bubble sort and got exactly (a) and (c). For (b), the order inside the two sides depends on the partition method; our versions gave the same groups but not exactly the printed order.}
+\end{pyq}
+
+\begin{pyq}{Binary search: recurrence and recursion tree}{NIT Hamirpur, CS-311 end-sem (DD, Section B), Nov 2022, Q1; the same question in CSD-604 (M.Tech.), May 2022, Q1}{10 marks}\label{q:bs}
+\question{Write a recursive algorithm for binary search. Find its recurrence and solve it with Master's theorem. Draw the recursion tree for an array of ten elements in the worst case.}
+\begin{minipage}[c]{0.6\linewidth}
+\step{The algorithm is at the start of this unit. One half remains and the comparison costs a constant: $T(n)=T(n/2)+c$.}
+\step{Here $a=1$, $b=2$, so $n^{\log_21}=n^0=1$ and $f(n)=c=\Theta(1)$. This is case 2.}
+\step{So $T(n)=\Theta(1\cdot\log n)=\Theta(\log n)$.}
+\step{Worst case for ten items: search a key larger than all, in positions 1 to 10. The middles are 5, 8, 9, 10. The parts have $10,\ 5,\ 2,\ 1$ items, so there are 4 comparisons.}
+\end{minipage}\hfill\begin{minipage}[c]{0.34\linewidth}\centering\F{bs10}\end{minipage}
+\answer{$T(n)=T(n/2)+c=\Theta(\log n)$. For ten items the longest path has 4 nodes $=\lfloor\log_210\rfloor+1$.}
+\end{pyq}
+
+\begin{pyq}{Fractional knapsack with seven items}{NIT Hamirpur, CS-311 end-sem (DD, Section B), 2023, Q1}{8 marks}
+\question{$n=7$, $(p_1,\dots,p_7)=(10,5,15,7,6,18,3)$, $(w_1,\dots,w_7)=(2,3,5,7,1,4,1)$, $m=15$. Write the algorithm and find $x[1..n]$.}
+{\small\begin{tabular}{@{}ccccccc@{}}\toprule
+\textbf{Item} & $p$ & $w$ & $p/w$ & $x$ & \textbf{Space left} & \textbf{Profit so far}\\\midrule
+5 & 6 & 1 & 6 & 1 & 14 & 6\\
+1 & 10 & 2 & 5 & 1 & 12 & 16\\
+6 & 18 & 4 & 4.5 & 1 & 8 & 34\\
+3 & 15 & 5 & 3 & 1 & 3 & 49\\
+7 & 3 & 1 & 3 & 1 & 2 & 52\\
+2 & 5 & 3 & 1.67 & $2/3$ & 0 & 55.33\\
+4 & 7 & 7 & 1 & 0 & 0 & 55.33\\\bottomrule
+\end{tabular}}
+\answer{$x=(1,\ \frac23,\ 1,\ 0,\ 1,\ 1,\ 1)$ and the profit is $52+\frac23\times5=55\frac13$.}
+\end{pyq}
+
+\begin{pyq}{Fractional knapsack with ten items}{NIT Hamirpur, CS-311 end-sem (Section A), Nov 2022, Q2}{4 marks}
+\question{(Item, weight, profit): $(I_1,3,3)$, $(I_2,6,9)$, $(I_3,2,7)$, $(I_4,8,10)$, $(I_5,4,18)$, $(I_6,7,14)$, $(I_7,2,9)$, $(I_8,15,6)$, $(I_9,5,8)$, $(I_{10},13,32.5)$. The capacity is 25. Find the maximum profit.}
+\step{Order by profit per weight: $I_5$ and $I_7$ (4.5), $I_3$ (3.5), $I_{10}$ (2.5), $I_6$ (2), and the others are lower.}
+\step{Take $I_5,I_7,I_3,I_{10}$ whole. Weight $4+2+2+13=21$; profit $18+9+7+32.5=66.5$.}
+\step{Space 4 is left. Take $\frac47$ of $I_6$, with profit $\frac47\times14=8$.}
+\answer{The maximum profit is $66.5+8=74.5$.}
+\end{pyq}
+
+\begin{pyq}{Job sequencing with nine tasks}{NIT Hamirpur, CS-311 end-sem (DD, Section B), Nov 2022, Q4}{10 marks}
+\question{Profits of $T_1..T_9$: 15, 20, 30, 18, 18, 10, 23, 16, 25. Deadlines: 7, 2, 5, 3, 4, 5, 2, 7, 3. Find the feasible subset with the maximum profit with both methods discussed in class, and compare the methods.}
+The paper does not name the two methods. We use the two in Horowitz and Sahni: \textbf{(1)} insert jobs one by one and check that the set is still feasible; \textbf{(2)} give each job the latest free slot, with union--find.
+
+{\small\begin{tabular}{@{}ccccc@{}}\toprule
+\textbf{Task (by profit)} & \textbf{Profit} & \textbf{Deadline} & \textbf{Slot given} & \textbf{Method 1: set in deadline order}\\\midrule
+$T_3$ & 30 & 5 & 5 & $T_3$\\
+$T_9$ & 25 & 3 & 3 & $T_9,T_3$\\
+$T_7$ & 23 & 2 & 2 & $T_7,T_9,T_3$\\
+$T_2$ & 20 & 2 & 1 & $T_7,T_2,T_9,T_3$\\
+$T_4$ & 18 & 3 & rejected & rejected: four jobs would need slots 1 to 3\\
+$T_5$ & 18 & 4 & 4 & $T_7,T_2,T_9,T_5,T_3$\\
+$T_8$ & 16 & 7 & 7 & $\dots,T_3,T_8$\\
+$T_1$ & 15 & 7 & 6 & $\dots,T_3,T_8,T_1$\\
+$T_6$ & 10 & 5 & rejected & rejected: slots 1 to 5 are full\\\bottomrule
+\end{tabular}}
+
+\begin{center}\begin{tikzpicture}\foreach \v [count=\i from 1] in {$T_2$,$T_7$,$T_9$,$T_5$,$T_3$,$T_1$,$T_8$}{\node[cellx,minimum width=12mm] at (\i*1.2,0){\v};\node[idx] at (\i*1.2,-.55){slot \i};}\end{tikzpicture}\end{center}
+
+\textbf{Comparison.} Method 1 may shift the whole list for each job, so it is $O(n^2)$, but it needs only a simple array. Method 2 needs a parent array for the slots, but after sorting it is almost linear. Both give an optimal set.
+\answer{Tasks $T_1,T_2,T_3,T_5,T_7,T_8,T_9$; rejected $T_4,T_6$. Profit $15+20+30+18+23+16+25=147$. A test of all subsets confirms it.}
+\end{pyq}
+
+\begin{pyq}{Job sequencing: the same profits in two papers}{NIT Hamirpur, CS-311 end-sem (Section A), Nov 2022, Q3 (4 marks), and CS-312 supplementary, Dec 2014, Q2}{4 marks}\label{q:jobs}
+\question{Profits of $J_1..J_7$: 3, 5, 20, 18, 1, 6, 30. (Nov 2022) deadlines 1, 3, 4, 3, 2, 1, 2. (Dec 2014) deadlines 1, 3, 2, 2, 3, 1, 4. Find the best profit.}
+\textbf{Nov 2022.} $J_7$ takes slot 2, $J_3$ slot 4, $J_4$ slot 3, $J_6$ slot 1. All slots are full.
+\[30+20+18+6=74\]
+\textbf{Dec 2014.} $J_7$ takes slot 4, $J_3$ slot 2, $J_4$ slot 1. $J_6$ (deadline 1) is rejected. $J_2$ takes slot 3.
+\[30+20+18+5=73\]
+\answer{74 for the 2022 data, and 73 for the 2014 data.}
+The 2014 paper adds: ``show that the greedy method does not necessarily yield an optimal solution for this problem''. For unit-time jobs this greedy method \emph{is} always optimal. It can fail when jobs have different lengths. Our own example: job $A$ needs 2 units, profit 10, deadline 2; jobs $B$ and $C$ need 1 unit each, profit 9 each, deadline 2. Greedy takes $A$ and gets 10, but $B$ and $C$ give 18.
+\end{pyq}
+
+\begin{pyq}{Minimum spanning tree}{NIT Hamirpur, CS-604 Advanced Algorithms (M.Tech.), May 2018, Q7}{6 marks}
+\question{(a) How many vertices and edges does a minimum spanning tree have, if the graph has 10 vertices and 20 edges? (b) Find the MST of the graph.}
+\begin{center}\F{k604}\qquad\F{k604t}\end{center}
+\textbf{(a)} It has all 10 vertices and $10-1=9$ edges.
+
+\textbf{(b)} Kruskal: accept A--C (3), B--E (4), D--E (5). Now A--E and C--D both cost 6. Accept A--E. C--D would make a cycle, so it is rejected, and so are A--B and B--C.
+\answer{(a) 10 vertices, 9 edges. (b) Weight $3+4+5+6=18$. Taking C--D instead of A--E is also correct. This is the output of \cc{unionfind.cpp} above.}
+\end{pyq}
+
+\begin{pyq}{Colour a map, then find its spanning tree}{NIT Hamirpur, CS-311 end-sem (DD, Section B), 2023, Q4}{10 marks}
+\question{A map with five regions is given. Draw the planar graph and find its chromatic number. Give integers as colours. The weight of an edge $(u,v)$ is the sum of the two colours. Find the MST with Prim's algorithm.}
+We name the regions: $A$ is the big top region, $B$ the lower left one, $C$ the lower middle one, $D$ the right one and $E$ the small one at the top right. Two regions are neighbours only if they share a \emph{border line}. $D$ and $E$ touch in one point only, so there is no edge between them.
+\begin{center}\F{mapg}\end{center}
+\step{$A,B,C$ all touch each other, so at least 3 colours are needed. Three are enough: $A=1$, $B=3$, $C=2$, $D=3$, $E=2$. The chromatic number is 3.}
+\step{Edge weights: $AB=1+3=4$, $AC=3$, $AD=4$, $AE=3$, $BC=3+2=5$, $CD=2+3=5$.}
+\step{Prim from $A$: take $AC$ (3), $AE$ (3), $AB$ (4), $AD$ (4). Now all five vertices are in the tree.}
+\answer{Chromatic number 3; MST $=\{AC,AE,AB,AD\}$ with weight 14. Other numberings of the colours give other weights, so write your colours first.}
+\end{pyq}
+
+\begin{pyq}{Huffman code and file length}{NIT Hamirpur, CS-604 Advanced Algorithms (M.Tech.), May 2018, Q11}{6 marks}
+\question{Frequencies: A 10, B 15, C 20, D 40, E 50, F 80. (a) Find the file length with a fixed-length code and with Huffman coding. (b) Find the average code length in both cases.}
+\begin{minipage}[c]{0.45\linewidth}\centering\F{huf}\end{minipage}\hfill\begin{minipage}[c]{0.53\linewidth}
+\step{$10+15=25$;\ \ $20+25=45$;\ \ $40+45=85$;\ \ $50+80=130$;\ \ $85+130=215$.}
+\step{Codes: A 0110, B 0111, C 010, D 00, E 10, F 11.}
+\step{Huffman bits: \[10\cdot4+15\cdot4+20\cdot3+40\cdot2+50\cdot2+80\cdot2=500\]
+Check with the new nodes: $25+45+85+130+215=500$.}
+\step{Six letters need 3 bits each in a fixed code: $215\times3=645$ bits.}
+\end{minipage}
+\answer{Fixed: 645 bits, average 3. Huffman: 500 bits, average $500/215\approx2.33$ bits per letter.}
+\end{pyq}
+
+\begin{pyq}{Inserting into a max-heap}{NIT Hamirpur, CS-604 Advanced Algorithms (M.Tech.), May 2018, Q6}{5 marks}
+\question{A max-heap has the level order 10, 8, 5, 3, 2. Insert 1 and then 7. What is the new level order?}
+\begin{center}\F{hf0}\qquad\F{hp1}\qquad\F{hp2}\end{center}
+\step{Insert 1 as the left child of 5. $1<5$, so it stays.}
+\step{Insert 7 as the right child of 5. $7>5$, so exchange them. $7<10$, so stop.}
+\answer{10, 8, 7, 3, 2, 1, 5.}
+\end{pyq}
+
+\begin{pyq}{Linear and quadratic probing}{NIT Hamirpur, CS-311 end-sem, Nov 2023, Q4}{5 + 5 marks}
+\question{Explain linear probing and quadratic probing. Insert 13, 107, 49, 50, 64, 98, 16, 33 into an empty table of 10 cells with linear probing and $x\bmod10$.}
+Hashing is not printed in the CS-311 syllabus, but it was asked. When the home cell is full, \textbf{linear probing} tries the next cells one by one, $(h+i)\bmod m$. It is simple but makes long runs (\emph{primary clustering}). \textbf{Quadratic probing} tries $(h+i^2)\bmod m$. It has no long runs, but it may miss a free cell.
+\step{The first seven keys have different last digits: 13 goes to 3, 107 to 7, 49 to 9, 50 to 0, 64 to 4, 98 to 8, 16 to 6.}
+\step{33: cell 3 is full, cell 4 is full, cell 5 is free.}
+\begin{center}\arr{50,,,13,64,33,16,107,98,49}{0}\end{center}
+\answer{Cells 0, 3, 4, 5, 6, 7, 8, 9 hold 50, 13, 64, 33, 16, 107, 98, 49. Cells 1 and 2 stay empty.}
+\end{pyq}

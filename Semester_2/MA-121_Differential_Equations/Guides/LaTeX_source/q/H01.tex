@@ -1,0 +1,36 @@
+\begin{pyq}{H01}{Constant coefficients: right side $e^{ax}\times$(polynomial)$\times\sin$}{Mid 2025 Q3, 4 marks $\cdot$ Mid 2020 (old) Q2(a), 2 marks}
+\question{Solve $(\D^2-4\D+4)\,y=8x^2e^{2x}\sin2x$. \quad (Mid 2020 asks $(\D-2)^2y=x^2e^{2x}\sin2x$: the same without the $8$.)}
+
+\what{$y=\text{CF}+\text{PI}$: the complementary function (CF, the solution with right side $0$) plus a particular integral (PI, any one solution with the given right side).}
+
+\method{Auxiliary equation for the CF $\to$ for the PI use the \textbf{exponential shift} $\dfrac1{f(\D)}e^{ax}V=e^{ax}\dfrac1{f(\D+a)}V$ $\to$ integrate twice.}
+
+\step{\textbf{CF.} Replace $\D$ by $m$: $m^2-4m+4=(m-2)^2=0$, so $m=2,2$ (a repeated root). A repeated root $m$ gives $(c_1+c_2x)e^{mx}$:
+\[\text{CF}=(c_1+c_2x)e^{2x}. \]\mk{1 mark}}
+
+\step{\textbf{PI, shift.} The right side has the factor $e^{2x}$, so take it out front and replace $\D$ by $\D+2$:
+\[\text{PI}=\frac{1}{(\D-2)^2}\,e^{2x}\,8x^2\sin2x=e^{2x}\,\frac{1}{(\D+2-2)^2}\,8x^2\sin2x=e^{2x}\,\frac1{\D^2}\,(8x^2\sin2x).\]
+$\frac1{\D^2}$ simply means ``integrate twice''.}
+
+\step{\textbf{First integration} (by parts, done as a table: differentiate the polynomial down to zero, integrate the trigonometric part, alternate signs $+,-,+$):
+\begin{center}\small
+\begin{tabular}{ccc}\toprule Sign & Differentiate $8x^2$ & Integrate $\sin2x$\\\midrule
+$+$ & $8x^2$ & $-\tfrac12\cos2x$\\ $-$ & $16x$ & $-\tfrac14\sin2x$\\ $+$ & $16$ & $\tfrac18\cos2x$\\ & $0$ & \\\bottomrule\end{tabular}
+\end{center}
+\[\int8x^2\sin2x\dd x=-4x^2\cos2x+4x\sin2x+2\cos2x .\]}
+
+\step{\textbf{Second integration} of that result, term by term (same table method):
+\[\int(-4x^2\cos2x)\dd x=-2x^2\sin2x-2x\cos2x+\sin2x,\]
+\[\int4x\sin2x\dd x=-2x\cos2x+\sin2x,\qquad\int2\cos2x\dd x=\sin2x .\]
+Adding: $-2x^2\sin2x-4x\cos2x+3\sin2x$. \mk{2 marks}}
+
+\step{So $\text{PI}=e^{2x}\big(3\sin2x-4x\cos2x-2x^2\sin2x\big)$, and $y=\text{CF}+\text{PI}$. \mk{1 mark}}
+
+\ans{$y=(c_1+c_2x)e^{2x}+e^{2x}\big(3\sin2x-4x\cos2x-2x^2\sin2x\big)$.\\ For the Mid 2020 version divide the PI by $8$: $\;e^{2x}\big(\tfrac38\sin2x-\tfrac x2\cos2x-\tfrac{x^2}4\sin2x\big)$.}
+\verify{SymPy: substituting the PI into $y''-4y'+4y$ returns $8x^2e^{2x}\sin2x$ exactly.}
+\traps{
+Using $\D^2=-4$ for the $\sin2x$ at once & The polynomial $x^2$ and the factor $e^{2x}$ are also there; first shift out $e^{2x}$, then the operator is just $\D^2$.\\
+Adding constants of integration in the PI & Any one particular solution is enough; the constants are already in the CF.\\
+}
+\tip{when the operator is $(\D-a)^n$ and the right side contains $e^{ax}$, the shift leaves $\frac1{\D^n}$: just integrate $n$ times.}
+\end{pyq}

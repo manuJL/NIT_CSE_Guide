@@ -1,0 +1,12 @@
+\begin{qbox}{Superposition: current in a voltage source}{End May 2026 Q2, 5 marks}
+\asked{Find the current $I$ through the 8 V source by superposition.}
+\begin{cir}\draw (0,0) to[is=2 A] (0,2.6) to[R,l=$1\,\Omega$] (3.2,2.6) to[R,l=$4\,\Omega$] (6.4,2.6) to[R,l=$4\,\Omega$] (6.4,0)--(0,0); \draw (3.2,0) to[V,invert,l=8 V,i<_=$I$] (3.2,2.6); \draw (0,2.6)--(0,4.1) to[R,l=$1\,\Omega$] (6.4,4.1)--(6.4,2.6); \nd{0,2.6}{left}{A} \nd{3.2,2.6}{above}{B} \nd{6.4,2.6}{right}{C}\end{cir}
+\method{$I$ is what arrives at B: $I=\dfrac{V_A-V_B}{1}+\dfrac{V_C-V_B}{4}$.}
+\step{\textbf{2 A alone} ($V_B=0$). A: $2V_A-V_C=2$. C: $(V_C-V_A)+\dfrac{V_C}{4}+\dfrac{V_C}{4}=0$, so $V_A=1.5V_C$.\mk{1}}
+\step{$V_C=1$ V and $V_A=1.5$ V. So $I'=1.5+0.25=1.75$ A.\mk{1}}
+\step{\textbf{8 V alone} (2 A open, $V_B=8$). A: $2V_A-V_C=8$. C: $1.5V_C-V_A=2$.\mk{1}}
+\step{$V_A=7$ V and $V_C=6$ V. So $I''=-1-0.5=-1.5$ A.\mk{1}}
+\step{$I=1.75-1.5=0.25$ A.\mk{1}}
+\ans{$I=0.25$ A into the $+$ terminal: the 8 V source is being charged.}
+\traps{Forgetting the path through 4\ohm & two branches bring current to B}
+\end{qbox}

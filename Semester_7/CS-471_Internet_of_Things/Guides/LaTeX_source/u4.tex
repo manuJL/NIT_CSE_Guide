@@ -1,0 +1,86 @@
+\section{Unit 4: Data analytics and security}
+\subsection{Data analytics}
+Way: collect $\to$ clean $\to$ join (\textbf{data fusion}) $\to$ analyse $\to$ act. Fusion on three levels: \emph{raw data} (average of two thermometers), \emph{features} (loudness + heat curve), \emph{decision} (camera says ``person'', PIR says ``movement'': alarm only if both). \textbf{Where:} edge (fast, private), fog, cloud (large models). \textbf{Predictive maintenance:} vibration of a motor $\to$ features $\to$ model $\to$ ``bearing will fail in 10 days''.
+\subsection{Threats}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}X@{}}\toprule
+\textbf{Layer} & \textbf{Attack} & \textbf{Defence}\\\midrule
+Perception & open the box, copy a tag, false node & sealed box, secure chip, device identity\\
+Network & listen, change, replay, jam, sinkhole & encryption + MAC, counter or nonce, several channels\\
+Application & default password, old software (Mirai 2016) & own password, signed updates, least rights\\\bottomrule
+\end{tabularx}}
+
+\subsection{Lightweight cryptography}
+\idea{AES and RSA were made for computers. A sensor has perhaps 32 kB of memory and a small battery. It needs ciphers with few gates, little memory and short messages.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.4cm}X@{}}\toprule
+\textbf{Cipher} & \textbf{Block (bits)} & \textbf{Key (bits)} & \textbf{Structure} & \textbf{Remark}\\\midrule
+AES & 128 & 128, 192, 256 & SPN & standard; many chips have it in hardware\\
+PRESENT & 64 & 80, 128 & SPN, 31 rounds & small hardware (ISO/IEC 29192)\\
+SPECK, SIMON & 32 to 128 & 64 to 256 & ARX; Feistel & fast in software; in hardware\\
+ChaCha20 & stream & 256 & ARX & fast without AES hardware\\
+\textbf{Ascon} & 128 (AEAD rate) & 128 & sponge & NIST standard SP 800-232 (2025): encryption + tag, and hash\\\bottomrule
+\end{tabularx}}
+
+\textbf{How to compare:} security level, gates (hardware), ROM and RAM, cycles per byte, energy per bit. \textbf{Weak points:} a 64-bit block repeats after about $2^{32}$ blocks (birthday bound); 80-bit keys are too short today.
+\subsection{Keys with elliptic curves}
+Curve $y^2=x^3+ax+b\pmod p$. Adding a point many times ($Q=kG$) is easy; finding $k$ from $Q$ is hard. \textbf{ECDH:} A sends $aG$, B sends $bG$; both get $abG$. A 256-bit curve is as strong as RSA with 3072 bits: short keys, little energy.
+\begin{wex}{toy curve}
+$y^2=x^3+2x+2$ mod 17, $G=(5,1)$. $2G$: $m=(3\cdot25+2)/(2\cdot1)=77\cdot2^{-1}=9\cdot9=81=13$. $x=169-10=159=6$, $y=13(5-6)-1=-14=3$. $2G=(6,3)$. The program does the rest with the secret numbers 3 and 7.
+\end{wex}
+\pyfile[A complete key exchange on the toy curve]{prog/ecdh.py}
+\outfile{prog/ecdh.txt}
+\watch{Without signatures or certificates ECDH can be attacked in the middle: always authenticate the points. Never use a toy curve; use X25519 or P-256.}
+\subsection{Homomorphic encryption}
+\idea{Calculate with locked numbers. The cloud adds the values but never sees them.}
+\textbf{Partially:} one operation (RSA: product; \textbf{Paillier: sum}). \textbf{Somewhat:} both, but only some steps. \textbf{Fully (FHE):} everything; still very slow, large ciphertexts. In Paillier: $E(m)=g^mr^n\bmod n^2$ and
+\keyf{E(m_1)\cdot E(m_2)\bmod n^2=E(m_1+m_2)}
+\begin{wex}{two electricity meters}
+$n=35$, $g=36$, $n^2=1225$. Meter 1: 4 with $r=2$: $E=88$. Meter 2: 9 with $r=3$: $E=712$. The cloud multiplies: $88\cdot712\bmod1225=181$. The company decrypts 181 and gets $13=4+9$.
+\end{wex}
+\subsection{Libraries}
+
+{\small\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{5cm}@{}}\toprule
+\textbf{Library} & \textbf{Content} & \textbf{For}\\\midrule
+Mbed TLS & TLS, DTLS, AES, ECC, certificates; parts can be left out & controllers with 64 kB and more\\
+wolfSSL & small TLS 1.3, DTLS & embedded, commercial support\\
+TinyCrypt & AES, SHA-256, ECDH, ECDSA; no TLS & very small nodes (no longer developed)\\
+micro-ecc & only ECDH, ECDSA & 8-bit boards\\
+libsodium & modern, hard to use wrongly & larger boards, servers\\
+OpenSSL & everything, large & gateway, server\\\bottomrule
+\end{tabularx}}
+
+\textbf{Compare by:} size in flash and RAM, functions, speed and hardware support, protection against timing attacks, licence, updates. Never write your own cipher.
+\traps{``Encryption is enough'' & also tag (integrity), identity, updates\\
+Same nonce twice & destroys the security of AEAD ciphers\\
+``Homomorphic = fast'' & fully homomorphic is slow and large\\}
+
+\solved{4}
+\begin{pyq}{Testing system: confusion matrix}{NIT Hamirpur, CS-749 (M.Tech) May 2022, Q1}{8 marks}
+\question{8 good phones were called faulty, 32 good called good, 3 faulty called faulty, 5 faulty called good. Find accuracy, precision, recall and $F_1$.}
+\step{``Faulty'' is the positive class: $TP=3$, $FP=8$, $TN=32$, $FN=5$. Sum 48. (The paper speaks of 50 phones; two are missing. Use the given counts and say so.)}
+\step{Accuracy $35/48=72.9\%$. Precision $3/11=27.3\%$. Recall $3/8=37.5\%$.}
+\step{$F_1=2\cdot0.273\cdot0.375/(0.273+0.375)=0.316$.}
+\answer{Accuracy looks fair, but the system misses 5 of 8 faulty phones.}
+\end{pyq}
+
+\begin{pyq}{Security of an IoT system}{BIT Mesra, CS534 End 2025, Q5(a)}{5 marks}
+\question{Identify vulnerabilities in IoT systems. How do encryption, authentication and key management help?}
+\step{Threat table with one example per layer.}
+\step{\textbf{Encryption} (AES-GCM, Ascon): nobody can read. \textbf{Authentication}: certificate or pre-shared key per device; tag against changes; counter against replay. \textbf{Key management}: own key for each device, stored in a secure chip, exchanged by ECDH, changed regularly, removed when a device is lost.}
+\step{Show that they need each other: a strong cipher with one key for all devices is broken by opening one device.}
+\end{pyq}
+
+\begin{pyq}{Compare ciphers for a sensor}{our own model question, not from a paper}{6 marks}
+\question{A soil sensor (8-bit CPU, 2 kB RAM, no crypto hardware) sends 16 bytes every 15 minutes for 5 years. Choose cipher, key exchange and library.}
+\step{Messages: $4\cdot24\cdot365\cdot5=175\,200$. Small data, but long life.}
+\step{Cipher: Ascon-AEAD128 (little memory, encryption and tag together). If the radio chip contains AES, use AES-CCM: free of charge in energy.}
+\step{Overhead: tag 16 bytes and nonce. Do not send the whole nonce: both sides count messages, so it never repeats.}
+\step{Key: one ECDH (X25519) at installation, then derive a new key every month by a hash. Library: a small Ascon implementation + micro-ecc or similar; TLS is too large here.}
+\end{pyq}
+
+\begin{pyq}{Edge, fog, cloud}{BIT Mesra, CS534 End 2025, Q4(b); IT423 End 2022, Q5(a)}{5 and 2 marks}
+\question{Difference between edge, fog and cloud in IoT. Trade-offs in latency, scalability and data privacy?}
+\begin{center}\small\begin{tabular}{llll}\toprule&Edge (device)&Fog (gateway)&Cloud\\\midrule Latency&smallest&small&largest\\Scalability&bad: weak device&medium&best\\Privacy&best: data stays&good&needs trust and encryption\\Works offline&yes&partly&no\\\bottomrule\end{tabular}\end{center}
+\step{Example camera: edge finds ``movement'', fog recognises the face from a local list, cloud stores only the alarm and trains the model.}
+\end{pyq}

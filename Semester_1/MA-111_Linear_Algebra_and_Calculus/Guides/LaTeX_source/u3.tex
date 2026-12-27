@@ -1,0 +1,353 @@
+\clearpage
+\section{Unit 3: Differential calculus}
+\subsection{Functions of two variables}
+\idea{$z=f(x,y)$ gives a height for every point of a flat map. The graph is a hilly surface.}
+\life{A weather map gives a temperature at each place. The lines of equal temperature are the \textbf{level curves} $f(x,y)=c$.}
+
+\subsection{Limit and continuity}
+\idea{On a line you can come to a point from two sides only. In a plane you can come along infinitely many paths, and the limit must be the same on all of them.}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\draw[->,gray](-2.6,0)--(2.9,0)node[right]{$x$};\draw[->,gray](0,-1.5)--(0,2)node[above]{$y$};
+\fill(0,0)circle(2.5pt);
+\draw[->,thick,cbblue](2.3,0)--(0.15,0);\draw[->,thick,cbblue](2,1.2)--(0.15,0.09);\draw[->,thick,trapred](-1.6,1.7)to[out=-60,in=170](-0.12,0.05);
+\draw[->,thick,ansgreen](-2,-1.3)..controls(-0.6,-1.4)..(-0.05,-0.13);
+\node[font=\small] at (2.6,1.4){$y=mx$};\node[font=\small] at (-2.2,1.4){$y=mx^2$};
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}Every path to $(0,0)$ must give the same limit.}
+\end{center}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{You want to show} & \textbf{Do this}\\\midrule
+The limit does \emph{not} exist & Put $y=mx$ (or $y=mx^2$, $x=my^2$). If the answer contains $m$, there is no limit.\\
+The limit exists & Put $x=r\cos\theta$, $y=r\sin\theta$ and show $|f-L|\le(\text{something with }r)\to0$ for all $\theta$.\\
+$f$ is continuous at $(a,b)$ & The limit exists and equals $f(a,b)$.\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{one with a limit, one without}
+\textbf{(a)} $f=\dfrac{x^2-y^2}{x^2+y^2}$. On $y=mx$: $f=\dfrac{x^2(1-m^2)}{x^2(1+m^2)}=\dfrac{1-m^2}{1+m^2}$. This depends on $m$, so \textbf{no limit}.
+
+\textbf{(b)} $f=\dfrac{x^2y}{x^2+y^2}$. In polar form $f=\dfrac{r^3\cos^2\theta\sin\theta}{r^2}=r\cos^2\theta\sin\theta$, so $|f|\le r\to0$. The \textbf{limit is 0}.
+\end{wex}
+
+\subsection{Partial derivatives and differentiability}
+\idea{Hold one variable still and differentiate for the other.}
+\life{On a hillside, $\tpd fx$ is the slope when you walk exactly east, $\tpd fy$ when you walk exactly north.}
+\[f_x(a,b)=\lim_{h\to0}\frac{f(a+h,b)-f(a,b)}h,\qquad f_y(a,b)=\lim_{k\to0}\frac{f(a,b+k)-f(a,b)}k\]
+\textbf{Geometry:} the plane $y=b$ cuts the surface $z=f(x,y)$ in a curve. $f_x(a,b)$ is the slope of the tangent to this curve.
+
+Second derivatives: $f_{xx}$, $f_{yy}$ and the mixed ones $f_{xy}$, $f_{yx}$. If the mixed ones are continuous, they are equal.
+
+\textbf{Differentiable} means that the surface has a tangent plane:
+\[f(a+h,b+k)-f(a,b)=h\,f_x+k\,f_y+(\text{an error that is small compared with }\sqrt{h^2+k^2}).\]
+\begin{center}
+\begin{tikzpicture}[every node/.style={bx},>={Stealth}]
+\node(a) at(0,0){$f_x,f_y$ continuous};\node(b) at(4.4,0){$f$ differentiable};\node(c) at(9,0.6){$f$ continuous};\node(d) at(9,-0.6){$f_x,f_y$ exist};
+\draw[->,thick](a)--(b);\draw[->,thick](b)--(c.west);\draw[->,thick](b)--(d.west);
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}No arrow may be turned around.}
+\end{center}
+
+\subsection{Homogeneous functions and Euler's theorem}
+\idea{If every term has the same total degree $n$, the function is homogeneous of degree $n$: $f(tx,ty)=t^nf(x,y)$.}
+Examples: $x^3+2xy^2$ has degree 3. $\dfrac{x^3+y^3}{x-y}$ has degree 2. $\sin\dfrac yx$ has degree 0.
+\keyf{x\pd fx+y\pd fy=n f}
+\keyf{x^2f_{xx}+2xyf_{xy}+y^2f_{yy}=n(n-1)f}
+\begin{wex}{check Euler's theorem}
+$f=x^2y$ has degree 3. $x f_x+y f_y=x(2xy)+y(x^2)=3x^2y=3f$.
+\end{wex}
+\textbf{Extension.} Often $u$ is not homogeneous but $z=\phi(u)$ is, for example $\tan u=\frac{x^3+y^3}{x-y}$. Then
+\keyf{x\pd ux+y\pd uy=g(u)=n\,\frac{\phi(u)}{\phi'(u)}\,,\qquad x^2u_{xx}+2xyu_{xy}+y^2u_{yy}=g(u)\,\big[g'(u)-1\big]}
+
+\subsection{Total differential, composite and implicit functions}
+\idea{The total change is the sum of the change through $x$ and the change through $y$.}
+\keyf{df=\pd fx\,dx+\pd fy\,dy}
+\textbf{Chain rule.} If $x$ and $y$ depend on $t$: $\dfrac{df}{dt}=f_x\dfrac{dx}{dt}+f_y\dfrac{dy}{dt}$. If they depend on $u$ and $v$:
+\[\pd fu=\pd fx\pd xu+\pd fy\pd yu,\qquad \pd fv=\pd fx\pd xv+\pd fy\pd yv .\]
+\begin{center}
+\begin{tikzpicture}[level distance=11mm,every node/.style={tn},edge from parent/.style={draw=gray!60!black,thick},level 1/.style={sibling distance=36mm},level 2/.style={sibling distance=17mm}]
+\node{$f$} child{node{$x$} child{node{$u$}} child{node{$v$}}} child{node{$y$} child{node{$u$}} child{node{$v$}}};
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}To get $\tpd fu$, go along every path from $f$ to $u$. Multiply along a path, add the paths.}
+\end{center}
+\textbf{Implicit function.} If $F(x,y)=0$: $\dfrac{dy}{dx}=-\dfrac{F_x}{F_y}$. If $F(x,y,z)=0$: $\pd zx=-\dfrac{F_x}{F_z}$.
+
+\subsection{Jacobian}
+\idea{The Jacobian tells how much a small area (or volume) grows when we change the variables.}
+\keyf{J=\frac{\partial(u,v)}{\partial(x,y)}=\dt{u_x&u_y\\v_x&v_y}}
+\begin{itemize}
+\item \textbf{Turning around:} $\dfrac{\partial(u,v)}{\partial(x,y)}\cdot\dfrac{\partial(x,y)}{\partial(u,v)}=1$.
+\item \textbf{Chain:} $\dfrac{\partial(u,v)}{\partial(r,s)}=\dfrac{\partial(u,v)}{\partial(x,y)}\cdot\dfrac{\partial(x,y)}{\partial(r,s)}$.
+\item \textbf{Functional dependence:} if $J=0$ everywhere, there is a relation between $u$ and $v$.
+\end{itemize}
+\begin{wex}{polar coordinates}
+$x=r\cos\theta$, $y=r\sin\theta$:
+$\dfrac{\partial(x,y)}{\partial(r,\theta)}=\dt{\cos\theta&-r\sin\theta\\\sin\theta&r\cos\theta}=r(\cos^2\theta+\sin^2\theta)=r.$
+\end{wex}
+
+\subsection{Taylor's and Maclaurin's series}\label{s:taylor}
+\idea{Near a point, replace a difficult function by a polynomial that has the same value and the same derivatives there.}
+\textbf{One variable:} $f(a+h)=f(a)+hf'(a)+\dfrac{h^2}{2!}f''(a)+\dfrac{h^3}{3!}f'''(a)+\cdots$
+
+\textbf{Two variables:} with $h=x-a$, $k=y-b$ and all derivatives at $(a,b)$:
+\begin{align*}
+f(x,y)=f&+(hf_x+kf_y)+\frac1{2!}\left(h^2f_{xx}+2hkf_{xy}+k^2f_{yy}\right)\\
+&+\frac1{3!}\left(h^3f_{xxx}+3h^2kf_{xxy}+3hk^2f_{xyy}+k^3f_{yyy}\right)+\cdots
+\end{align*}
+Maclaurin's series is the case $a=b=0$.
+
+Series to know by heart (all around 0):
+\begin{align*}
+e^x&=1+x+\tfrac{x^2}2+\tfrac{x^3}6+\cdots & \sin x&=x-\tfrac{x^3}6+\tfrac{x^5}{120}-\cdots\\
+\cos x&=1-\tfrac{x^2}2+\tfrac{x^4}{24}-\cdots & \log(1+x)&=x-\tfrac{x^2}2+\tfrac{x^3}3-\cdots\\
+\tan^{-1}x&=x-\tfrac{x^3}3+\cdots & \tfrac1{1-x}&=1+x+x^2+\cdots
+\end{align*}
+\tip{If $f$ is a product or a combination of these, multiply the known series. This is faster and safer than ten partial derivatives. If the question says ``state the theorem'', write the general formula first.}
+
+\subsection{Maxima and minima of two variables}
+\idea{At the top of a hill, at the bottom of a bowl and on a mountain pass the ground is flat. The second derivatives tell which one it is.}
+\begin{enumerate}
+\item Solve $f_x=0$ and $f_y=0$. These are the \textbf{stationary points}.
+\item At each point calculate $r=f_{xx}$, $s=f_{xy}$, $t=f_{yy}$.
+\item Decide with this table:
+\end{enumerate}
+\begin{center}
+\begin{tabular}{@{}lll@{}}\toprule
+$rt-s^2$ & $r$ & \textbf{Result}\\\midrule
+positive & negative & maximum\\
+positive & positive & minimum\\
+negative & any & saddle point (neither)\\
+zero & any & the test says nothing; look at the function itself\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{wex}{one stationary point}
+$f=x^2+xy+y^2-3x$. $f_x=2x+y-3=0$ and $f_y=x+2y=0$ give $x=2$, $y=-1$.
+
+Here $r=2$, $s=1$, $t=2$, so $rt-s^2=3>0$ and $r>0$. It is a minimum with $f(2,-1)=4-2+1-6=-3$.
+\end{wex}
+
+\subsection{Method of undetermined multipliers (Lagrange)}
+\idea{Walk along a fence (the condition). The highest point on your walk is where the fence just touches a level curve of the height. There the two gradients are parallel.}
+To make $f(x,y,z)$ largest or smallest under the condition $g(x,y,z)=c$:
+\keyf{\nabla f=\lambda\nabla g\qquad\text{together with}\qquad g=c}
+With two conditions: $\nabla f=\lambda\nabla g+\mu\nabla h$.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+\foreach \r in {0.7,1.15}{\draw[gray!60] (0,0) circle(\r);}
+\draw[thick,cbblue](0,0)circle(1.6);\draw[thick,trapred](-0.4,2.663)--(2.663,-0.4);
+\fill(1.131,1.131)circle(2.4pt);\draw[->,thick,ansgreen](1.131,1.131)--(1.9,1.9)node[right,font=\small]{$\nabla f\parallel\nabla g$};
+\node[font=\small,text=trapred] at (3.3,-0.35){$g=c$};\node[font=\small,text=cbblue] at (-2.45,0.2){$f=$ const.};
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}The best point is where a level curve of $f$ touches the condition.}
+\end{center}
+\begin{wex}{rectangle of largest area}
+A rectangle has perimeter 20, so $g=x+y=10$. The area is $f=xy$.
+$\nabla f=\lambda\nabla g$ gives $y=\lambda$ and $x=\lambda$. So $x=y=5$ and the area is 25: a square.
+\end{wex}
+\textbf{Trick:} multiply the first equation by $x$, the second by $y$, the third by $z$. The products often become equal, and you see the ratio of $x,y,z$ at once.
+
+\traps{Using $rt-s^2$ when there is a condition & That test is for free variables. With a condition use Lagrange, then compare the values.\\
+Dividing by $x$ or $y$ without a word & Say ``for $x,y,z\ne0$'' and look at the zero case separately.\\
+Forgetting signs & $x^2=\frac14$ gives $x=\pm\frac12$. Several points can give the maximum.\\}
+
+\subsection{Curve tracing}
+Go through this list and write one line for each point. Then draw.
+
+\begin{tabularx}{\linewidth}{@{}rlX@{}}\toprule
+ & \textbf{Look for} & \textbf{Test}\\\midrule
+1 & Symmetry & only even powers of $y$: about the $x$-axis; only even powers of $x$: about the $y$-axis; unchanged for $x\leftrightarrow y$: about $y=x$; unchanged for $(-x,-y)$: about the origin\\
+2 & Origin & does $(0,0)$ satisfy it? The lowest-degree terms set to zero give the tangents there\\
+3 & Axes & put $y=0$, then $x=0$\\
+4 & Region & solve for $y^2$ or $x^2$: where is it negative? No curve there\\
+5 & Asymptotes & set the coefficient of the highest power of $x$ to zero (horizontal) and of $y$ (vertical); sloping: try $y=mx+c$\\
+6 & Rising, falling & sign of $dy/dx$\\\bottomrule
+\end{tabularx}
+\howasked{Only in the new Hamirpur papers: ``Trace the curve $x^2y^2=a^2(y^2-x^2)$'' (Dec 2023, Q4, 5 marks) and ``$x^2y^2=(1+y)^2(4-y)^2$'' (Dec 2024, Q3).}
+
+\solved{3}
+\begin{pyq}{Partial derivatives exist, but no continuity}{MNIT Jaipur, 22MAT101 end-term, Nov 2025, Q2}{5 marks}
+\question{$f(x,y)=\frac{xy}{x^2+y^2}$ for $(x,y)\ne(0,0)$ and $f(0,0)=0$. Show that $f_x(0,0)$ and $f_y(0,0)$ exist but $f$ is not continuous at the origin.}
+\step{$f_x(0,0)=\lim_{h\to0}\frac{f(h,0)-f(0,0)}h=\lim\frac{0-0}h=0$. In the same way $f_y(0,0)=0$. Both exist.}
+\step{On $y=mx$: $f=\frac{mx^2}{x^2+m^2x^2}=\frac m{1+m^2}$. For $m=1$ it is $\frac12$, for $m=0$ it is 0.}
+\answer{The limit depends on the path, so it does not exist, and $f$ is not continuous at $(0,0)$.}
+\end{pyq}
+
+\begin{pyq}{Euler's theorem, second order}{NIT Durgapur, MAC01 mid-term, 2023-24, Q5}{5 marks}
+\question{If $f=\tan^{-1}\frac{x^3+y^3}{x-y}$, show that $x^2f_{xx}+2xyf_{xy}+y^2f_{yy}=(2\cos2f-1)\sin2f$.}
+\step{$z=\tan f=\frac{x^3+y^3}{x-y}$ is homogeneous of degree $n=2$. By Euler: $xz_x+yz_y=2z$.}
+\step{$z_x=\sec^2\!f\,f_x$ and $z_y=\sec^2\!f\,f_y$. So $xf_x+yf_y=\frac{2\tan f}{\sec^2f}=2\sin f\cos f=\sin2f$.}
+\step{Call $g(f)=\sin2f$. Differentiate $xf_x+yf_y=g(f)$ for $x$, then for $y$:}
+\[f_x+xf_{xx}+yf_{xy}=g'f_x,\qquad xf_{xy}+f_y+yf_{yy}=g'f_y.\]
+\step{Multiply the first by $x$, the second by $y$ and add:}
+\[x^2f_{xx}+2xyf_{xy}+y^2f_{yy}=(g'-1)(xf_x+yf_y)=(g'-1)\,g.\]
+\answer{With $g'=2\cos2f$ this is $(2\cos2f-1)\sin2f$.}
+\end{pyq}
+
+\begin{pyq}{The question that came three times}{NIT Hamirpur, MA-111 end-sem, Dec 2019 Q3(a), Feb 2023 Q3, Dec 2025 Q3}{4 to 5 marks}\label{q:uv}
+\question{$u$ and $v$ are functions of $x$ and $y$ defined by $x=u+e^{-v}\sin u$, $y=v+e^{-v}\cos u$. Prove that $\pd uy=\pd vx$.}
+\step{We cannot solve for $u$ and $v$. So differentiate the given equations. For short: $p=e^{-v}\cos u$, $q=e^{-v}\sin u$.}
+\step{Differentiate both for $y$ ($x$ is held fixed):}
+\begin{align*}
+0&=u_y+p\,u_y-q\,v_y &&\Rightarrow\ (1+p)u_y=q\,v_y\\
+1&=v_y-p\,v_y-q\,u_y &&\Rightarrow\ (1-p)v_y-q\,u_y=1
+\end{align*}
+\step{From the first $v_y=\frac{(1+p)u_y}q$. Put it into the second and multiply by $q$: $\;(1-p^2-q^2)\,u_y=q$.}
+\step{Now differentiate both for $x$ ($y$ is held fixed):}
+\begin{align*}
+1&=(1+p)u_x-q\,v_x\\
+0&=(1-p)v_x-q\,u_x &&\Rightarrow\ u_x=\frac{(1-p)v_x}q
+\end{align*}
+\step{Put $u_x$ into the first and multiply by $q$: $\;(1-p^2-q^2)\,v_x=q$.}
+\answer{$\pd uy=\pd vx=\dfrac{q}{1-p^2-q^2}=\dfrac{e^{-v}\sin u}{1-e^{-2v}}$ \quad(because $p^2+q^2=e^{-2v}$).}
+\tip{Shorter way: the matrix $\bm{x_u&x_v\\y_u&y_v}=\bm{1+p&-q\\-q&1-p}$ is symmetric. Its inverse $\bm{u_x&u_y\\v_x&v_y}$ is then symmetric too. So $u_y=v_x$.}
+\end{pyq}
+
+\begin{pyq}{Change to polar coordinates}{NIT Hamirpur, CSS-111 end-sem, Dec 2014, Q3(a)}{one of 4 parts, 12 marks}
+\question{If $u=f(x,y)$, $x=r\cos\theta$, $y=r\sin\theta$, show that $u_x^2+u_y^2=u_r^2+\frac1{r^2}u_\theta^2$.}
+\step{Chain rule: $u_r=u_x\cos\theta+u_y\sin\theta$ and $u_\theta=-u_xr\sin\theta+u_yr\cos\theta$.}
+\step{So $\frac1ru_\theta=-u_x\sin\theta+u_y\cos\theta$.}
+\step{Square both and add. The mixed terms $\pm2u_xu_y\sin\theta\cos\theta$ cancel.}
+\answer{$u_r^2+\frac1{r^2}u_\theta^2=u_x^2(\cos^2\theta+\sin^2\theta)+u_y^2(\sin^2\theta+\cos^2\theta)=u_x^2+u_y^2$.}
+\end{pyq}
+
+\begin{pyq}{The product that is $-1$, not $+1$}{NIT Hamirpur, MA-111 end-sem, Mar 2021, Q5}{5 marks}
+\question{Given $F(x,y,z)=0$, prove that $\left(\pd xy\right)_z\left(\pd yz\right)_x\left(\pd zx\right)_y=-1$.}
+\step{Hold $z$ fixed and differentiate $F=0$ for $y$: $F_x\left(\pd xy\right)_z+F_y=0$. So $\left(\pd xy\right)_z=-\frac{F_y}{F_x}$.}
+\step{In the same way $\left(\pd yz\right)_x=-\frac{F_z}{F_y}$ and $\left(\pd zx\right)_y=-\frac{F_x}{F_z}$.}
+\answer{The product is $(-1)^3\dfrac{F_yF_zF_x}{F_xF_yF_z}=-1$.}
+\end{pyq}
+
+\begin{pyq}{A Jacobian of three variables}{NIT Hamirpur, CSS-111 end-sem, Dec 2014, Q3(d); also NIT Durgapur 2019-20, Q5(b)}{one of 4 parts, 12 marks}\label{q:jac}
+\question{If $x+y+z=u$, $y+z=uv$, $z=uvw$, find $\dfrac{\partial(x,y,z)}{\partial(u,v,w)}$.}
+\step{Solve from the last to the first: $z=uvw$, $y=uv-uvw$, $x=u-uv$.}
+\step{Write the determinant. $R_2\to R_2+R_3$ makes it simple:}
+\[\dt{1-v&-u&0\\v-vw&u-uw&-uv\\vw&uw&uv}=\dt{1-v&-u&0\\v&u&0\\vw&uw&uv}=uv\,[(1-v)u+uv]\]
+\answer{$\dfrac{\partial(x,y,z)}{\partial(u,v,w)}=u^2v$.}
+\end{pyq}
+
+\begin{pyq}{Are the functions dependent?}{NIT Durgapur, MAC01 mid-term, 2022-23, Q4}{5 marks}
+\question{$u=x+y+z$, $v=xy+yz+zx$, $w=x^3+y^3+z^3-3xyz$. Find $\frac{\partial(u,v,w)}{\partial(x,y,z)}$. Is there a relation between $u,v,w$?}
+\step{The Jacobian is $3D$ with rows $(1,1,1)$, $(y+z,\ z+x,\ x+y)$ and $(x^2-yz,\ y^2-zx,\ z^2-xy)$.}
+\step{$C_2\to C_2-C_1$, $C_3\to C_3-C_1$. Row 1 becomes $(1,0,0)$. The rest is}
+\[D=\dt{x-y&x-z\\(y-x)(x+y+z)&(z-x)(x+y+z)}=(x+y+z)\dt{x-y&x-z\\-(x-y)&-(x-z)}=0.\]
+\step{So there is a relation. Use $x^3+y^3+z^3-3xyz=(x+y+z)(x^2+y^2+z^2-xy-yz-zx)$ and $x^2+y^2+z^2=u^2-2v$.}
+\answer{The Jacobian is $0$, and $w=u(u^2-3v)=u^3-3uv$.}
+\end{pyq}
+
+\begin{pyq}{Taylor series of $\tan^{-1}(xy)$}{NIT Hamirpur, MA-111 end-sem, Dec 2023, Q3}{1+3+1 marks}
+\question{State Taylor's theorem for two variables. Expand $f=\tan^{-1}xy$ in powers of $(x-1)$ and $(y+1)$ up to the third degree. Hence compute $f(1.1,-0.9)$ approximately.}
+\step{Statement: the two-variable formula of Section \ref{s:taylor} with $a=1$, $b=-1$, $h=x-1$, $k=y+1$.}
+\step{Use one variable to save work: $s=xy$, near $s_0=-1$. For $g(s)=\tan^{-1}s$ we get $g(-1)=-\frac\pi4$, $g'=\frac1{1+s^2}=\frac12$, $g''=\frac{-2s}{(1+s^2)^2}=\frac12$, $g'''=\frac{6s^2-2}{(1+s^2)^3}=\frac12$.}
+\step{With $x=1+h$, $y=-1+k$ the change of $s$ is $\delta=xy+1=-h+k+hk$. So}
+\[f=-\frac\pi4+\frac12\delta+\frac14\delta^2+\frac1{12}\delta^3+\cdots\]
+\step{Keep terms up to degree 3: $\delta^2\approx(k-h)^2+2hk(k-h)$ and $\delta^3\approx(k-h)^3$. Collect:}
+\[f\approx-\frac\pi4-\frac h2+\frac k2+\frac{h^2}4+\frac{k^2}4-\frac{h^3}{12}-\frac{h^2k}4+\frac{hk^2}4+\frac{k^3}{12}\]
+(The $hk$ terms cancel: $\frac12hk-\frac12hk=0$.)
+\step{For $f(1.1,-0.9)$: $h=k=0.1$. The first-degree terms cancel, and so do the third-degree terms. What is left: $-0.785398+0.0025+0.0025$.}
+\answer{$f(1.1,-0.9)\approx-0.7804$. (The exact value is $-0.78037$.)}
+\end{pyq}
+
+\begin{pyq}{First six terms by multiplying series}{NIT Hamirpur, MA-111 end-sem, Dec 2024, Q4}{end-sem}
+\question{Find the first six terms of the Taylor expansion of $e^x\log(1+y)$ near $(0,0)$.}
+\step{$e^x=1+x+\frac{x^2}2+\cdots$ and $\log(1+y)=y-\frac{y^2}2+\frac{y^3}3-\cdots$}
+\step{Multiply and keep total degree up to 3.}
+\answer{$y+xy-\dfrac{y^2}2+\dfrac{x^2y}2-\dfrac{xy^2}2+\dfrac{y^3}3$}
+\end{pyq}
+
+\begin{pyq}{Find $a,b,c$ from a limit}{NIT Hamirpur, MA-111 end-sem, Feb 2023, Q4}{5 marks}
+\question{Determine $a,b,c$ such that $\displaystyle\lim_{\theta\to0}\frac{\theta(a+b\cos\theta)-c\sin\theta}{\theta^5}=1$.}
+\step{Put in the series of $\cos\theta$ and $\sin\theta$ and collect the powers:}
+\[\theta\,(a+b-c)+\theta^3\left(-\frac b2+\frac c6\right)+\theta^5\left(\frac b{24}-\frac c{120}\right)+\cdots\]
+\step{For a finite limit the $\theta$ and $\theta^3$ terms must vanish: $a+b=c$ and $c=3b$.}
+\step{The coefficient of $\theta^5$ must be 1: $\frac b{24}-\frac{3b}{120}=\frac b{60}=1$.}
+\answer{$b=60,\ c=180,\ a=120$.}
+\textbf{Same type, Dec 2019, Q3(b):} $\lim_{x\to0}\frac{ae^x-b\cos x+ce^{-x}}{x\sin x}=2$ gives $a=1,\ b=2,\ c=1$.
+\end{pyq}
+
+\begin{pyq}{Maxima and minima without a condition}{NIT Hamirpur, CSS-111 end-sem, Dec 2014, Q3(c)}{one of 4 parts, 12 marks}
+\question{Define maxima and minima. Find them for $f=x^3+y^3-3x-12y+20$.}
+\step{$f$ has a maximum at $(a,b)$ if $f(a,b)\ge f(x,y)$ for all points near $(a,b)$; a minimum if $\le$.}
+\step{$f_x=3x^2-3=0$ gives $x=\pm1$. $f_y=3y^2-12=0$ gives $y=\pm2$. Four points.}
+\step{$r=6x$, $s=0$, $t=6y$, so $rt-s^2=36xy$.}
+
+\begin{tabular}{@{}cccl@{}}\toprule
+Point & $36xy$ & $r$ & Result\\\midrule
+$(1,2)$ & $72$ & $6$ & minimum, $f=2$\\
+$(-1,-2)$ & $72$ & $-6$ & maximum, $f=38$\\
+$(1,-2),\ (-1,2)$ & $-72$ & & saddle points\\\bottomrule
+\end{tabular}
+\answer{Maximum 38 at $(-1,-2)$; minimum 2 at $(1,2)$.}
+\end{pyq}
+
+\begin{pyq}{Largest value on a sphere}{NIT Hamirpur, MA-111 end-sem, Dec 2025, Q4}{end-sem}
+\question{Use Lagrange multipliers to find the maximum of $400xyz^2$ on the sphere $x^2+y^2+z^2=1$.}
+\step{$\nabla f=\lambda\nabla g$:\quad $400yz^2=2\lambda x$,\quad $400xz^2=2\lambda y$,\quad $800xyz=2\lambda z$.}
+\step{Multiply by $x$, $y$, $z$: $\;2\lambda x^2=2\lambda y^2=400xyz^2$ and $2\lambda z^2=800xyz^2$.}
+\step{So for $xyz\ne0$: $x^2=y^2$ and $z^2=2x^2$. Put into the sphere: $4x^2=1$.}
+\step{$x^2=y^2=\frac14$, $z^2=\frac12$. For $xy>0$: $f=400\cdot\frac14\cdot\frac12=50$. If a coordinate is zero, $f=0$, which is smaller.}
+\answer{Maximum $50$, at $x=y=\pm\frac12$, $z=\pm\frac1{\sqrt2}$.}
+\end{pyq}
+
+\begin{pyq}{Two conditions: a plane cuts a cylinder}{NIT Hamirpur, MA-111 end-sem, Mar 2021, Q6; also NIT Jalandhar, Dec 2024, Q8}{5 marks}\label{q:ell}
+\question{The plane $x+y+z=1$ cuts the cylinder $x^2+y^2=1$ in an ellipse. Find by Lagrange's method the points on the ellipse closest to and farthest from the origin.}
+\step{Take $f=x^2+y^2+z^2$ (the square of the distance). $\nabla f=\lambda\nabla(x^2+y^2)+\mu\nabla(x+y+z)$ gives}
+\[2x=2\lambda x+\mu,\qquad 2y=2\lambda y+\mu,\qquad 2z=\mu .\]
+\step{So $(1-\lambda)x=z$ and $(1-\lambda)y=z$. Either $\lambda=1$, then $z=0$; or $x=y$.}
+\step{$z=0$: $x+y=1$ and $x^2+y^2=1$ give $(1,0,0)$ and $(0,1,0)$. Distance 1.}
+\step{$x=y$: $2x^2=1$, $x=\pm\frac{\sqrt2}2$, $z=1\mp\sqrt2$. The distance squared is $1+z^2$. It is larger for $z=1+\sqrt2$.}
+\answer{Closest: $(1,0,0)$ and $(0,1,0)$. Farthest: $\left(-\frac{\sqrt2}2,-\frac{\sqrt2}2,1+\sqrt2\right)$, at distance $\sqrt{4+2\sqrt2}\approx2.61$.}
+\end{pyq}
+
+\begin{pyq}{Closed box, length twice the breadth}{NIT Hamirpur, MA-111 end-sem, Feb 2023, Q5}{5 marks}
+\question{A closed rectangular box has length twice its breadth and constant volume $V$. Find the dimensions with the least surface area by Lagrange's method.}
+\step{Breadth $x$, length $2x$, height $h$. Volume: $g=2x^2h=V$. Surface: $S=2(2x\cdot x+2xh+xh)=4x^2+6xh$.}
+\step{$\nabla S=\lambda\nabla g$: $\;8x+6h=4\lambda xh$ and $6x=2\lambda x^2$. The second gives $\lambda=\frac3x$.}
+\step{Put it into the first: $8x+6h=12h$, so $h=\frac43x$.}
+\step{Volume: $2x^2\cdot\frac43x=V$, so $x^3=\frac{3V}8$.}
+\answer{Breadth $\frac12\sqrt[3]{3V}$, length $\sqrt[3]{3V}$, height $\frac23\sqrt[3]{3V}$.}
+\end{pyq}
+
+\begin{pyq}{Open box of volume 32}{NIT Hamirpur, MA-111 end-sem, Dec 2019, Q3(c); also NIT Silchar, Dec 2025, Q4(b)}{4 marks}\label{q:box32}
+\question{A rectangular box open at the top is to have a volume of 32 cubic ft. Find the dimensions requiring the least material.}
+\step{$xyz=32$. Material (bottom and four sides): $S=xy+2xz+2yz$.}
+\step{Multiply the three Lagrange equations by $x,y,z$. The right sides are all $\lambda xyz$. So}
+\[xy+2xz=xy+2yz=2xz+2yz .\]
+\step{The first two give $x=y$. The last two give $xy=2xz$, so $y=2z$.}
+\step{$2z\cdot2z\cdot z=32$ gives $z^3=8$, $z=2$.}
+\answer{Base $4\text{ ft}\times4\text{ ft}$, height $2$ ft, with $48$ sq.\ ft of material.}
+\end{pyq}
+
+\begin{pyq}{Trace $x^2y^2=a^2(y^2-x^2)$}{NIT Hamirpur, MA-111 end-sem, Dec 2023, Q4}{5 marks}
+\question{Trace the curve $x^2y^2=a^2(y^2-x^2)$.}
+\step{Symmetry: only even powers, so symmetric about both axes and the origin. Draw one quarter first.}
+\step{Origin: it lies on the curve. The lowest terms $a^2(y^2-x^2)=0$ give the tangents $y=\pm x$. The curve crosses itself there (a node).}
+\step{Axes: $y=0$ gives $x=0$; $x=0$ gives $y=0$. No other crossing.}
+\step{Region: $y^2=\dfrac{a^2x^2}{a^2-x^2}$, so the curve exists only for $|x|<a$.}
+\step{Asymptotes: as $x\to\pm a$, $y\to\pm\infty$. So $x=a$ and $x=-a$.}
+\step{In the first quarter $y=\frac{ax}{\sqrt{a^2-x^2}}$ rises all the time.}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=8cm,height=6.4cm,axis lines=middle,xmin=-1.6,xmax=1.6,ymin=-4,ymax=4,xtick={-1,1},xticklabels={$-a$,$a$},ytick=\empty,xlabel=$x$,ylabel=$y$,samples=80]
+\addplot[very thick,cbblue,domain=-0.97:0.97]{x/sqrt(1-x^2)};\addplot[very thick,cbblue,domain=-0.97:0.97]{-x/sqrt(1-x^2)};
+\addplot[dashed,gray,domain=-1.5:1.5]{x};\addplot[dashed,gray,domain=-1.5:1.5]{-x};
+\draw[dashed,trapred](axis cs:1,-4)--(axis cs:1,4);\draw[dashed,trapred](axis cs:-1,-4)--(axis cs:-1,4);
+\end{axis}
+\end{tikzpicture}\par{\small\color{gray!50!black}Blue: the curve. Red: asymptotes $x=\pm a$. Grey: tangents at the origin.}
+\end{center}
+\end{pyq}
+
+\begin{pyq}{Trace $x^2y^2=(1+y)^2(4-y)^2$}{NIT Hamirpur, MA-111 end-sem, Dec 2024, Q3}{end-sem}
+\question{Trace the curve $x^2y^2=(1+y)^2(4-y)^2$.}
+\step{Symmetry: even power of $x$ only, so symmetric about the $y$-axis.}
+\step{Solve for $x$: $x=\pm\dfrac{(1+y)(4-y)}y=\pm\left(3-y+\dfrac4y\right)$. There is no point with $y=0$.}
+\step{Crossings with the $y$-axis: $x=0$ at $y=-1$ and $y=4$. Two branches cross at each point (nodes).}
+\step{Asymptotes: as $y\to0$, $x\to\pm\infty$, so $y=0$ is an asymptote. As $y\to\pm\infty$, $\frac4y\to0$, so $x=\pm(3-y)$, that is $y=3-x$ and $y=3+x$.}
+\step{$g(y)=3-y+\frac4y$ has $g'=-1-\frac4{y^2}<0$: each branch runs in one direction only, with no turning point.}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=9.5cm,height=6.6cm,axis lines=middle,xmin=-13,xmax=13,ymin=-6.5,ymax=9,xtick={-10,-5,5,10},ytick={-1,3,4},ticklabel style={font=\scriptsize},xlabel=$x$,ylabel=$y$,samples=90]
+\addplot[very thick,cbblue,domain=0.31:9]({3-x+4/x},{x});\addplot[very thick,cbblue,domain=0.31:9]({-3+x-4/x},{x});
+\addplot[very thick,cbblue,domain=-6.5:-0.42]({3-x+4/x},{x});\addplot[very thick,cbblue,domain=-6.5:-0.42]({-3+x-4/x},{x});
+\addplot[dashed,trapred,domain=-6:9]({3-x},{x});\addplot[dashed,trapred,domain=-6:9]({x-3},{x});
+\end{axis}
+\end{tikzpicture}\par{\small\color{gray!50!black}Blue: the curve. Red: the sloping asymptotes. The $x$-axis is the third asymptote.}
+\end{center}
+\end{pyq}

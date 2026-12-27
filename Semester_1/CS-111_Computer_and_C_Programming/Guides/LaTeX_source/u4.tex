@@ -1,0 +1,148 @@
+\clearpage
+\section{Unit 4: The basics of C}
+\subsection{A first program, line by line}
+\prog{Price with 18\% tax (our own example, input: 200)}{hello}
+\begin{tabularx}{\linewidth}{@{}rX@{}}\toprule
+\textbf{Line} & \textbf{Meaning}\\\midrule
+1 & \cc{\#include} brings in the header file \cc{stdio.h} (standard input and output)\\
+2 & every \cc{RATE} is replaced by 0.18 before the compiler starts\\
+3 & \cc{main} is the function where the program begins; \cc{int} means that it gives back a whole number\\
+4 & declarations: name and type of each variable\\
+5 & \cc{\&price} is the \emph{address} of \cc{price}; \cc{scanf} must know where to put the number\\
+6 to 8 & calculate, print, finish\\\bottomrule
+\end{tabularx}
+
+\subsection{Words of the language}
+\idea{Like English, C has letters, words and sentences. The words are called tokens.}
+\begin{itemize}
+\item \textbf{Character set:} letters, digits, special characters (\cc{+ - * / \{ \} ; \#} \dots) and white space.
+\item \textbf{Keywords:} words with a fixed meaning, all in small letters: \cc{int float char if else for while return} \dots\ Standard C (C89) has 32 of them. You cannot use them as names.
+\item \textbf{Identifiers:} names that you choose. Rules: letters, digits and \cc{\_} only; not beginning with a digit; no keyword; no space. \cc{Sum} and \cc{sum} are different.
+\item \textbf{Constants:} \cc{25}, \cc{3.14}, \cc{'A'}, \cc{"text"}.
+\item \textbf{Operators and separators.}
+\end{itemize}
+\begin{wex}[data from NIT Delhi, mid-sem 2023, Q1(d)]{valid names?}
+\cc{record3}: valid. \quad \cc{\$tax}: not valid in standard C, because of \cc{\$}. \quad \cc{name\_and\_address}: valid. \quad \cc{123-45-6789}: not valid, begins with a digit and has minus signs.
+\end{wex}
+
+\subsection{Data types}
+\begin{center}\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Type} & \textbf{Holds} & \textbf{Usual size} & \textbf{In \cc{printf}/\cc{scanf}}\\\midrule
+\cc{char} & one character (a small number) & 1 byte & \cc{\%c}\\
+\cc{int} & whole number, about $\pm2.1\times10^9$ & 4 bytes & \cc{\%d}\\
+\cc{unsigned int} & 0 to about $4.29\times10^9$ & 4 bytes & \cc{\%u}\\
+\cc{short}, \cc{long} & smaller or larger whole numbers & 2; 4 or 8 bytes & \cc{\%hd}, \cc{\%ld}\\
+\cc{float} & decimals, about 6 digits & 4 bytes & \cc{\%f}\\
+\cc{double} & decimals, about 15 digits & 8 bytes & \cc{\%f} / \cc{\%lf}\\
+\cc{void} & nothing & & \\\bottomrule
+\end{tabular}\end{center}
+\watch{The sizes depend on the computer. Old textbooks and some papers use a 2-byte \cc{int}. If the paper gives sizes, use them. If not, write your assumption.}
+
+\textbf{Declaration and initialisation:} \cc{int n;} makes a box with an unknown value. \cc{int n = 5;} also puts 5 into it.
+\cfig{\begin{tikzpicture}
+\node[cell,minimum width=16mm] at (0,0){?};\node[font=\small\ttfamily] at (0,0.7){int n;};\node[idx] at (0,-0.6){address 1000};
+\draw[->,thick](1.3,0)--(2.5,0);
+\node[cell,minimum width=16mm,fill=ansgreen!18] at (3.8,0){5};\node[font=\small\ttfamily] at (3.8,0.7){n = 5;};\node[idx] at (3.8,-0.6){address 1000};
+\node[align=left,font=\small] at (7.8,0){name: \cc{n}, value: 5,\\address: \cc{\&n}};
+\end{tikzpicture}}{A variable is a box in memory. It has a name, a value and an address.}
+
+\subsection{Type conversion and mixed-mode arithmetic}
+\idea{When two different types meet, the ``smaller'' one is changed to the ``larger'' one.}
+\[\text{char, short}\to\text{int}\to\text{long}\to\text{float}\to\text{double}\]
+This is \textbf{implicit} conversion (automatic). With a \textbf{cast} you do it yourself (\textbf{explicit}): \cc{(float)a / b}.
+\prog{Types, division and casts (our own example)}{types}
+\remember{\cc{int / int} gives an \cc{int}. The decimals are lost \emph{before} the assignment. So \cc{float x = 1/2;} gives 0.}
+
+\subsection{Operators}
+{\small\begin{tabularx}{\linewidth}{@{}rl>{\raggedright\arraybackslash}Xl@{}}\toprule
+\textbf{Level} & \textbf{Group} & \textbf{Operators} & \textbf{Direction}\\\midrule
+1 & postfix & \cc{() [] . ->} \ \cc{i++ i--} & left to right\\
+2 & unary & \cc{++i --i ! \~{} + -} \ \cc{(type)} \ \cc{*} (value at) \cc{\&} (address) \cc{sizeof} & \textbf{right to left}\\
+3 & multiply & \cc{* / \%} & left to right\\
+4 & add & \cc{+ -} & left to right\\
+5 & shift & \cc{<< >>} & left to right\\
+6, 7 & relational & \cc{< <= > >=}, then \cc{== !=} & left to right\\
+8, 9, 10 & bitwise & \cc{\&}, then \cc{\^{}}, then \cc{|} & left to right\\
+11, 12 & logical & \cc{\&\&}, then \cc{||} & left to right\\
+13 & conditional & \cc{a ? b : c} & \textbf{right to left}\\
+14 & assignment & \cc{= += -= *= /= \%=} \dots & \textbf{right to left}\\
+15 & comma & \cc{,} & left to right\\\bottomrule
+\end{tabularx}}
+
+\textbf{Precedence} decides which operator works first: \cc{2+3*4} is 14. \textbf{Associativity} decides between operators of the same level: \cc{20/5/2} is \cc{(20/5)/2} = 2.
+\prog{All groups at work (our own example)}{ops}
+\begin{itemize}
+\item \cc{i++} uses the old value, then adds 1. \cc{++i} adds 1, then uses the new value.
+\item \textbf{Short circuit:} in \cc{A \&\& B} the part \cc{B} is not even looked at if \cc{A} is false. In \cc{A || B} it is skipped if \cc{A} is true.
+\item In C ``false'' is 0. Every other number is ``true''.
+\item \cc{a << 1} doubles a number, \cc{a >> 1} halves it (for numbers that are not negative).
+\end{itemize}
+
+\subsection{Formatted input and output}
+\prog{Width and precision (our own example)}{fmt}
+\cc{\%8.2f} means: at least 8 places in all, 2 after the point. \cc{\%-5d}: to the left. \cc{\%05d}: filled with zeros. Special characters: \cc{\textbackslash n} new line, \cc{\textbackslash t} tab, \cc{\textbackslash 0} end of a string.
+
+\textbf{Unformatted:} \cc{getchar()}, \cc{putchar(c)}, \cc{fgets(s, n, stdin)}, \cc{puts(s)}.
+
+\subsection{Decisions: if, else, switch}
+\idea{\cc{if} asks a question. \cc{switch} chooses one of many fixed values.}
+\begin{center}
+\begin{tikzpicture}[scale=0.9,transform shape]
+\node[fd](a) at (0,0){condition};\node[fp](t) at (-2,-1.7){block 1};\node[fp](f) at (2,-1.7){block 2};\coordinate(j) at (0,-2.9);
+\draw[fa](0,1.1)--(a);\draw[fa](a)-|node[yn,above,near start]{true}(t);\draw[fa](a)-|node[yn,above,near start]{false}(f);\draw[thick](t)|-(j);\draw[thick](f)|-(j);\draw[fa](j)--(0,-3.5);\node[font=\small\sffamily] at (0,1.4){if \dots\ else};
+\node[fp](s) at (7,0.4){\cc{switch (x)}};\foreach \i/\l in {0/case 1,1/case 2,2/default}{\node[fp](c\i) at (7+\i*2.1-2.1,-1.4){\cc{\l:}};\draw[fa](s)--(c\i);\draw[fa](c\i)--++(0,-1.1);\node[yn] at (7+\i*2.1-1.6,-2.15){\cc{break}};}
+\draw[thick](4.9,-2.5)--(9.1,-2.5);\draw[fa](7,-2.5)--(7,-3.3);
+\end{tikzpicture}
+\end{center}
+\prog{Days of a month with switch (our own example, input: 4)}{day}
+\cmp{Point}{if \dots\ else if}{switch}{Tests & any condition, also ranges and decimals & only equality with fixed whole numbers or characters\\ \cc{break} & not needed & needed after each case, or the next case also runs\\ Good for & marks, tax, salary slabs & menus, months, grades by letter\\}
+
+\traps{\cc{if (x = 5)} & This \emph{puts} 5 into \cc{x} and is always true. Compare with \cc{==}.\\
+\cc{if (a < b < c)} & First \cc{a < b} gives 0 or 1, then this is compared with \cc{c}. Write \cc{a < b \&\& b < c}.\\
+\cc{scanf("\%d", n);} & The \cc{\&} is missing. The program can crash.\\
+\cc{if (x > 0);} & The semicolon ends the \cc{if}. The next line runs always.\\
+A \cc{case} without \cc{break} & The program ``falls'' into the next case.\\}
+
+\solved{4}
+\begin{pyq}{The words of C, with examples}{NIT Hamirpur, CS-101 end-sem, Dec 2019, Q5}{5 marks}
+\question{Describe with suitable examples: (i) identifiers, (ii) formatted input output statements, (iii) variable declaration, (iv) keywords, (v) data type conversion.}
+\step{(i) Names chosen by the programmer for variables and functions: \cc{total}, \cc{roll\_no}. Letters, digits, underscore; no digit first; no keyword.}
+\step{(ii) \cc{scanf} reads and \cc{printf} writes with a pattern: \cc{printf("\%.2f", x);} prints two decimals.}
+\step{(iii) It tells the compiler name and type before the first use: \cc{int age;} \cc{float x = 1.5;}}
+\step{(iv) Reserved words with a fixed meaning: \cc{int}, \cc{while}, \cc{return}.}
+\step{(v) Implicit: \cc{5/2.0} is 2.5, because 5 becomes \cc{double}. Explicit: \cc{(float)5/2} is 2.5.}
+\answer{Five short answers with one example each.}
+\end{pyq}
+
+\begin{pyq}{Classify the operators}{NIT Hamirpur, CSD-113 end-sem Dec 2014, Q2(b); CS-101 end-sem Feb 2023, Q9; also NIT Patna, end 2024, Q4}{5 marks}\label{q:ops}
+\question{Classify the different operators of C. Discuss their associativity and precedence.}
+\step{By the number of operands: unary (\cc{!a}, \cc{++i}), binary (\cc{a+b}), ternary (\cc{a>b?a:b}).}
+\step{By the kind of work: arithmetic, relational, logical, assignment, increment and decrement, bitwise, conditional, special (\cc{sizeof}, \cc{\&}, \cc{*}, comma). Give one example each.}
+\step{Precedence: \cc{a = 5 + 2 * 3} gives 11, because \cc{*} is above \cc{+} and \cc{=} is almost the last.}
+\step{Associativity: \cc{10 - 4 - 3} is \cc{(10-4)-3} = 3 (left to right). \cc{a = b = 0} works from right to left.}
+\answer{Eight groups with examples, the precedence table of this unit in short form, and one example for each of the two rules.}
+\end{pyq}
+
+\begin{pyq}{Gross salary}{NIT Hamirpur, CS-101 end-sem, Dec 2019, Q4}{5 marks}\label{q:sal}
+\question{Calculate the gross salary. Basic $\ge5000$: DA 110\%, HRA 20\%, conveyance Rs.\ 500. Basic $\ge3000$ and $<5000$: DA 100\%, HRA 15\%, Rs.\ 400. Basic $<3000$: DA 90\%, HRA 10\%, Rs.\ 300.}
+\step{Three ranges: use \cc{if -- else if -- else}. Begin with the largest limit. Then the second test does not need the upper limit.}
+\step{Gross = basic + DA + HRA + conveyance.}
+\answer{See the program. For 4000: $4000+4000+600+400=9000$.}
+\end{pyq}
+\prog{Gross salary (input: 4000)}{salary}
+
+\begin{pyq}{Income tax by slabs}{NIT Hamirpur, CS-101 end-sem, June 2023, Q6}{5 marks}\label{q:tax}
+\question{Calculate the tax: up to 1,50,000 none; from 1,50,001 to 3,00,000 10\% of the amount above 1,50,000; from 3,00,001 to 5,00,000 10\% of the second slab and 20\% of the amount above 3,00,000; above 5,00,000 10\%, 20\% and 30\% on the slabs.}
+\step{Each slab is taxed only on its own part. So a full slab has a fixed tax: $0.10\cdot150000=15000$ and $0.20\cdot200000=40000$.}
+\answer{Income 6,50,000: $15000+40000+0.30\cdot150000=100000$.}
+\end{pyq}
+\prog{Tax (input: 650000)}{tax}
+
+\begin{pyq}{What does it print?}{NIT Kurukshetra, CSIC-103 mid-sem I, Sep 2023, Q5 (three of four parts)}{4 marks for all parts}
+\question{Find the output of the three pieces of code. (We put them into one program.)}
+\step{Piece 1, \cc{u = 3.5}: \cc{(int)(u+0.5)} = 4. \cc{(int)u + 0.5} = 3.5, stored in an \cc{int}: 3. \cc{(int)((int)u+0.5)} = 3. \cc{(int)0.5} = 0, so \cc{u + 0} = 3.5, stored: 3.}
+\step{Piece 2: \cc{++i} is 1 (true), so \cc{--j} is evaluated: 0. The \cc{\&\&} part is false, so \cc{++k} is evaluated: 3. \cc{l} is 1.}
+\step{Piece 3: there is no \cc{break} between the cases. $i=0$: $0+5+2+5+4=16$, printed. The loop adds 1: 17. Only \cc{default}: 21, printed. Then 22, the loop ends.}
+\answer{\cc{4 3 3 3} \quad \cc{1 0 3 1} \quad \cc{16,21,}}
+\end{pyq}
+\prog{The three pieces together}{kkr}

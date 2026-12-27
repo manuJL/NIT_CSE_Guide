@@ -1,0 +1,22 @@
+\begin{pyq}{L11}{Inverse transform: two repeated factors}{Mid 2025 Q6(a), 2.5 marks}
+\question{Find the inverse Laplace transform of $\dfrac{1+2s}{(s+2)^2(s-1)^2}$.}
+
+\what{$f(t)$.}
+
+\method{Partial fractions with four terms $\to$ shifted $\frac1{s^2}\to t$.}
+
+\step{Write $\dfrac{1+2s}{(s+2)^2(s-1)^2}=\dfrac{A}{s+2}+\dfrac{B}{(s+2)^2}+\dfrac{C}{s-1}+\dfrac{D}{(s-1)^2}$.}
+
+\step{Cover-up: at $s=-2$, $B=\frac{1-4}{(-3)^2}=-\frac13$; at $s=1$, $D=\frac{3}{3^2}=\frac13$. \mk{1 mark}}
+
+\step{Compare $s^3$: $A+C=0$; compare $s=0$: $\frac14=\frac A2+\frac B4-C+D$, i.e.\ $\frac14=\frac A2-\frac1{12}-C+\frac13$, which gives $\frac A2=C$. With $A=-C$ both are $0$. \mk{0.5 mark}}
+
+\step{So the fraction is $\dfrac{1}{3(s-1)^2}-\dfrac{1}{3(s+2)^2}$; invert with $\frac1{(s-a)^2}\to te^{at}$. \mk{1 mark}}
+
+\ans{$\Linv\Big\{\dfrac{1+2s}{(s+2)^2(s-1)^2}\Big\}=\dfrac t3\big(e^{t}-e^{-2t}\big)$.}
+\verify{SymPy's \emph{apart} gives exactly $\frac1{3(s-1)^2}-\frac1{3(s+2)^2}$.}
+\traps{
+Stopping after the cover-up values & $A$ and $C$ also need checking (here they happen to be $0$).\\
+}
+\tip{a neat trick: $\frac{1}{(s-1)^2}-\frac{1}{(s+2)^2}=\frac{3(2s+1)}{(s-1)^2(s+2)^2}$, which shows the split at once.}
+\end{pyq}

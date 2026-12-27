@@ -1,0 +1,46 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+\textbf{Real questions:}
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.4cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & The whole B.Tech paper, in 3 hours & \fp{BITM_AI401_End_2025}\\
+2 & Block diagram of RL with symbols (Q1a) & \fp{BITM_AI626_End_2025}\\
+3 & Bellman equation for action values and the optimality equations (Q2a) & \fp{BITM_AI626_End_2025}\\
+4 & Deterministic and stochastic policy; model-based and model-free; on- and off-policy (Q3a) & \fp{BITM_AI626_End_2025}\\
+5 & $\eps$-greedy Monte Carlo and exploration (Q4a) & \fp{BITM_AI626_End_2025}\\
+6 & Core idea of model-free Monte Carlo; initial, first, every visit; can $\eps$-greedy be optimal? (Q3b) & \fp{BITM_AI401_End_2025}\\
+7 & TD against Monte Carlo (Q5a) & \fp{BITM_AI401_End_2025}\\
+8 & SGD, batch and mini-batch gradient descent (Q4b) & \fp{BITM_AI401_End_2025}\\
+9 & MDP, finite and infinite horizon, optimal policy, Bellman (Q9) & \fp{NITD_Combined_Sem6_End_2023}\\
+10 & Model-based learning: value iteration and policy iteration (Q10) & \fp{NITD_Combined_Sem6_End_2023}\\
+11 & How is an MDP different from RL? (Q4a, AI paper) & \fp{NITD_Combined_Sem5_End_2023}\\
+12 & Key parts of an RL system (Q2c) & \fp{NITP_CS54118_Mid_2024}\\
+\end{longtable}}
+\tip{Two short answers. No.~11: an MDP is the \emph{description of the problem} (states, actions, chances, rewards). RL is a way to \emph{solve} it when the chances are not known. No.~6, last part: with a fixed $\eps>0$ the best $\eps$-greedy policy is only the best \emph{among} such policies, because it still acts at random sometimes. With $\eps\to0$ it can become optimal.}
+
+\needspace{9\baselineskip}
+\textbf{Our own questions} for the topics without a paper:
+\begin{enumerate}
+\item Rewards 2, 0, 1 and then $V(S_3)=4$, $\gamma=0.5$. Find the 1-step, 2-step and 3-step return if $V(S_1)=3$, $V(S_2)=6$. \emph{(3.5; 3.5; 2.75)}
+\item Target policy: always right. Behaviour: right with chance 0.25. An episode has two steps, both right. What is the importance ratio? \emph{(16)}
+\item Why does Q-learning think too well of actions with noisy rewards? How does double learning repair it?
+\item Explain with a drawing why $\gamma\lambda$ makes an old state less responsible for a new error.
+\item Name the three parts of the deadly triad and one algorithm that avoids one of them.
+\end{enumerate}
+
+\section{Formula sheet and summary}
+\begin{enumerate}
+\item \textbf{Return:} $G_t=R_{t+1}+\gamma G_{t+1}$. Constant reward $r$ for ever: $r/(1-\gamma)$.
+\item \textbf{Bellman:} $v_\pi(s)=\sum_a\pi(a|s)\sum_{s',r}p(s',r|s,a)[r+\gamma v_\pi(s')]$. Optimal: replace the average over $a$ by $\max_a$.
+\item \textbf{Dynamic programming} (model known): policy iteration = evaluate, improve, repeat. Value iteration = $\max$ in each sweep.
+\item \textbf{Monte Carlo} (no model, whole episodes): $V\leftarrow V+\frac1n(G-V)$.
+\item \textbf{Importance ratio:} $\rho=\prod\pi(A_k|S_k)/b(A_k|S_k)$. Ordinary: divide by the number of visits. Weighted: divide by the sum of $\rho$.
+\item \textbf{TD(0):} $V(S)\leftarrow V(S)+\alpha[R+\gamma V(S')-V(S)]$.
+\item \textbf{Sarsa:} target $R+\gamma Q(S',A')$. \textbf{Q-learning:} $R+\gamma\max_aQ(S',a)$. \textbf{Expected Sarsa:} $R+\gamma\sum_a\pi(a|S')Q(S',a)$.
+\item \textbf{Double Q:} one table chooses the action, the other gives its value.
+\item \textbf{$n$ steps:} $G_{t:t+n}=R_{t+1}+\dots+\gamma^{n-1}R_{t+n}+\gamma^nV(S_{t+n})$. $n=1$: TD; $n$ = whole episode: Monte Carlo.
+\item \textbf{Tree backup:} real rewards on the taken path, expected values for the actions not taken. No importance ratio.
+\item \textbf{Dyna:} act, learn from the real step, store it in the model, learn from $k$ remembered steps.
+\item \textbf{Linear:} $\hat v(s,\mathbf w)=\mathbf w^T\mathbf x(s)$, $\ \mathbf w\leftarrow\mathbf w+\alpha\,\delta\,\mathbf x(s)$.
+\item \textbf{Trace:} $\mathbf z\leftarrow\gamma\lambda\mathbf z+\mathbf x(s)$, $\ \mathbf w\leftarrow\mathbf w+\alpha\delta\mathbf z$. $\lambda=0$: TD(0); $\lambda=1$: Monte Carlo.
+\end{enumerate}

@@ -1,0 +1,20 @@
+\begin{sq}{53}{Gaussian distribution $\rho(x)=Ae^{-\lambda(x-a)^2}$}
+\qtext{Find $A$, $\avg x$, $\avg{x^2}$ and sketch $\rho(x)$.}
+\asked{You must find the height, the average and the average square of a bell-shaped probability curve, and sketch it.}
+\method{Move the origin to the centre of the curve with $y=x-a$. Then use two standard integrals over all $y$: $\int e^{-\lambda y^2}dy=\sqrt{\pi/\lambda}$ and $\int y^2e^{-\lambda y^2}dy=\dfrac1{2\lambda}\sqrt{\pi/\lambda}$.}
+\step{\textbf{Find $A$.} Put $y=x-a$, so $dx=dy$. The total probability must be 1:
+\calc{A\int_{-\infty}^{\infty}e^{-\lambda y^2}dy&=1\\A\sqrt{\frac\pi\lambda}&=1\\A&=\sqrt{\frac\lambda\pi}.} \mk{2}}
+\step{\textbf{Find $\avg x$.} Put $x=y+a$ and split the integral into two parts:
+\calc{\avg x&=\int y\,\rho\,dy+a\int\rho\,dy\\&=0+a\times1\\&=a.}
+The first part is 0 because every positive $y$ is cancelled by an equally likely negative $y$. \mk{2}}
+\step{\textbf{Find $\avg{x^2}$.} Multiply out $x^2=(y+a)^2=y^2+2ay+a^2$ and take the average of each part:
+\calc{\int y^2\rho\,dy&=\sqrt{\frac\lambda\pi}\times\frac1{2\lambda}\sqrt{\frac\pi\lambda}=\frac1{2\lambda}\\2a\int y\,\rho\,dy&=0\\a^2\int\rho\,dy&=a^2.}
+Add the three:
+\[\avg{x^2}=a^2+\frac1{2\lambda}.\] \mk{2}}
+\step{\textbf{Width.}
+\calc{\sigma^2&=\avg{x^2}-\avg x^2\\&=a^2+\frac1{2\lambda}-a^2\\&=\frac1{2\lambda},}
+so $\sigma=1/\sqrt{2\lambda}$. \textbf{Sketch:} a bell curve centred at $x=a$, of height $A$ and width $\sigma$ (figure). \mk{1}}
+\ans{$A=\sqrt{\lambda/\pi}$, $\avg x=a$, $\avg{x^2}=a^2+\frac1{2\lambda}$, $\sigma=1/\sqrt{2\lambda}$.}
+\begin{traps}Squaring $\rho$ & $\rho$ is already the probability density, so $\avg x=\int x\rho\,dx$\\
+$\avg{x^2}=a^2$ & the width adds $\frac1{2\lambda}$\end{traps}
+\end{sq}

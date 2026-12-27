@@ -1,0 +1,116 @@
+\section{Unit 6: The 8086}
+\subsection{Architecture}
+\idea{The 8086 has two parts that work at the same time. The bus interface unit (BIU) fetches, the execution unit (EU) executes. A queue of 6 bytes lies between them.}
+\life{In a kitchen, a helper brings the next ingredients while the cook is still working. This is a simple form of pipelining.}
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=8mm}]
+\draw[dashed,thick,rempurple] (-0.4,-3) rectangle (6.1,2.6);\node[font=\footnotesize\bfseries,rempurple] at (2.85,2.85){Execution unit (EU)};\draw[dashed,thick,rempurple] (7.1,-3) rectangle (13.9,2.6);\node[font=\footnotesize\bfseries,rempurple] at (10.5,2.85){Bus interface unit (BIU)};
+\node[b,minimum height=1.9cm] (g) at (1.1,1.3){AX (AH, AL)\\BX (BH, BL)\\CX (CH, CL)\\DX (DH, DL)};\node[b,minimum height=1.9cm] (x) at (4.4,1.3){SP, BP\\SI, DI};\node[b,fill=ansgreen!12,minimum width=3cm] (alu) at (1.6,-1.2){ALU, 16 bits};\node[b] (f) at (1.6,-2.4){flags};\node[b,minimum width=1.6cm] (cu) at (4.9,-1.2){EU\\control};
+\node[b,minimum height=1.9cm] (s) at (8.6,1.3){CS, DS\\SS, ES\\IP};\node[b,fill=ideaorange!15] (add) at (11.8,1.3){address adder\\20 bits};\node[b] (bc) at (11.8,-0.4){bus control};\node[b,minimum width=5cm] (q) at (10.2,-2.2){queue: 6 bytes};
+\draw[<->,thick] (g)--(alu.north-|g);\draw[->,thick] (alu)--(f);\draw[->,thick] (cu)--(alu);\draw[->,thick] (s)--(add);\draw[->,thick] (add)--(bc);\draw[->,thick] (bc.south)--(bc.south|-q.north);\draw[->,thick] (q.west)-|(cu.south);\draw[<->,line width=1.5pt] (bc.east)--++(1.3,0)node[right]{bus};\draw[<->,thick] (x.south)--(x.south|-0,-0.05)-|(2.6,-0.8);
+\end{tikzpicture}}}{Block diagram of the 8086}
+\begin{tabularx}{\linewidth}{@{}p{2.7cm}X@{}}\toprule
+\textbf{Register} & \textbf{Use}\\\midrule
+AX, BX, CX, DX & General: accumulator, base, counter, data (also port address)\\
+SP, BP & Stack pointer, base pointer: work with the stack segment\\
+SI, DI & Source and destination index: strings, arrays\\
+CS, DS, SS, ES & Start of the code, data, stack and extra segments\\
+IP & Offset of the next instruction in CS\\
+Flags & Status: CF, PF, AF, ZF, SF, OF. Control: TF (single step), IF (interrupts on), DF (string direction)\\\bottomrule
+\end{tabularx}
+
+\subsection{Segments and the physical address}
+\idea{Registers have 16 bits, but the address has 20. So an address is made of two parts: segment and offset.}
+\keyf{\text{physical address}=\text{segment}\times10\text{H}+\text{offset}}
+Multiplying by 10H means writing one 0 at the end of the hexadecimal number. A segment has 64 KB; the memory has $2^{20}$ bytes $=1$ MB.
+
+\textbf{Default segments:} IP with CS; SP and BP with SS; BX, SI, DI and direct addresses with DS; DI of string instructions with ES. An override is written \cc{ES:[BX]}.
+\begin{wex}{one address, many names}
+CS $=$ 2000H, IP $=$ 0100H: $20000$H $+\,0100$H $=20100$H.
+
+Also CS $=$ 2010H with IP $=$ 0000H gives 20100H. Segments can overlap.
+\end{wex}
+\textbf{Why segments?} Programs can be placed anywhere (relocation), code, data and stack stay apart, and 16-bit registers are enough.
+
+\textbf{I/O space:} 64 K ports of 8 bits, separate from memory. \cc{IN AL,20H} (fixed port, 8-bit address) or \cc{IN AL,DX} (variable port, 16-bit address in DX).
+
+\textbf{Two memory banks.} Even addresses use D$_7$--D$_0$ (A$_0=0$), odd addresses use D$_{15}$--D$_8$ (\bb{BHE} $=0$). A 16-bit word at an even address needs one bus cycle; at an odd address, such as 20003H, it needs two.
+
+\subsection{Addressing modes}
+\begin{tabularx}{\linewidth}{@{}p{3.7cm}p{4.2cm}X@{}}\toprule
+\textbf{Mode} & \textbf{Example} & \textbf{Offset}\\\midrule
+Immediate & \cc{MOV AX,1020H} & no memory: the number itself\\
+Register & \cc{MOV AX,BX} & no memory\\
+Direct & \cc{MOV AX,[1020H]} & 1020H\\
+Register indirect & \cc{MOV AX,[BX]} & BX (or SI, DI)\\
+Based & \cc{MOV AX,[BP+04H]} & BX or BP, plus displacement\\
+Indexed & \cc{MOV AX,[SI+04H]} & SI or DI, plus displacement\\
+Based indexed & \cc{MOV AX,[BX+SI]} & BX or BP, plus SI or DI\\
+Based indexed with displacement & \cc{MOV AX,[BX+SI+04H]} & all three\\\bottomrule
+\end{tabularx}
+\watch{\cc{[BX+BP]} and \cc{[SI+DI]} are not allowed: one base and one index only. A number cannot go directly into DS: use \cc{MOV AX,2000H} and \cc{MOV DS,AX}.}
+
+\subsection{8086, 8088 and the Pentium}
+\cmp{Point}{8086}{8088}{Data bus & 16 bits & 8 bits\\ Queue & 6 bytes & 4 bytes\\ Memory banks & Two, with \bb{BHE} & One\\ Pin 28 & M/\bb{IO} & IO/\bb{M}\\ Inside & \multicolumn{2}{l}{The same 16-bit registers and the same instructions}\\}
+\textbf{Pentium (1993):} 32-bit registers, 64-bit data bus, 4 GB of memory. Two integer pipelines U and V (superscalar: two instructions at once), separate caches of 8 KB for code and data, a pipelined floating-point unit, and branch prediction.
+
+\subsection{Solved questions for Unit 6}
+\begin{pyq}{Minimum and maximum mode}{NIT Hamirpur, CS-212, December 2022, Q4 (5 marks) and November 2023, Q2 (4 marks)}{5 marks}
+\question{Distinguish between the minimum and maximum mode operation of the 8086.}
+\begin{center}\small\begin{tabularx}{0.98\linewidth}{@{}p{2.6cm}XX@{}}\toprule & Minimum mode & Maximum mode\\\midrule Pin MN/\bb{MX} & 1 (+5 V) & 0 (ground)\\ Processors & One 8086 & Several: with 8087 (numbers) or 8089 (I/O)\\ Control signals & The 8086 makes them itself: ALE, \bb{RD}, \bb{WR}, M/\bb{IO}, DT/\bb{R}, \bb{DEN} & The bus controller 8288 makes them from \bb{S2}, \bb{S1}, \bb{S0}\\ Asking for the bus & HOLD, HLDA & \bb{RQ}/\bb{GT0}, \bb{RQ}/\bb{GT1} (one pin, both directions)\\ Other pins & \bb{INTA}, ALE & \bb{LOCK}, QS$_1$, QS$_0$ (state of the queue)\\ Cost & Small, simple & Larger, for big systems\\\bottomrule\end{tabularx}\end{center}
+\answer{Give the table, and one block diagram of each if 5 marks are given: minimum mode with latches 8282 and transceivers 8286; maximum mode with the 8288 added.}
+\end{pyq}
+\begin{pyq}{8085 and 8086}{NIT Hamirpur, CSD-214, December 2019 (no227), Q2(b) (5 marks); CS-212, November 2023, Q10(a) (2 marks)}{5 marks}
+\question{Compare the features of the 8085 and the 8086.}
+\begin{center}\small\begin{tabularx}{0.98\linewidth}{@{}p{3.4cm}XX@{}}\toprule & 8085 & 8086\\\midrule Data bus, ALU & 8 bits & 16 bits\\ Address bus, memory & 16 bits, 64 KB & 20 bits, 1 MB\\ I/O ports & 256 & 65\,536\\ Clock (first types) & 3 MHz & 5 MHz\\ Pipelining & No & Yes: queue of 6 bytes\\ Segments & No & 4\\ Flags & 5 & 9\\ Multiply, divide & Only by a program & MUL, DIV, IMUL, IDIV\\ Modes & One & Minimum and maximum\\ Transistors & about 6500 & about 29\,000\\\bottomrule\end{tabularx}\end{center}
+\answer{For 5 marks give eight lines or more.}
+\end{pyq}
+\begin{pyq}{Addressing modes and physical addresses}{NIT Hamirpur, CSD-214, December 2019 (no227), Q5(b)}{5 marks}
+\question{Identify the addressing mode and show how the physical address is found, with sample values: (i) MOV AX,[BX+SI+1020H] (ii) ADD AX,[BP+1020H] (iii) MOV AX,[1020H] (iv) MOV AX,1020H.}
+\step{Our sample values: DS $=$ 2000H, SS $=$ 3000H, BX $=$ 0100H, SI $=$ 0050H, BP $=$ 0200H.}
+\step{(i) Based indexed with displacement. Offset: $0100+0050+1020=1170$H. Address: $20000+1170=21170$H.}
+\step{(ii) Based (relative). BP uses SS! Offset: $0200+1020=1220$H. Address: $30000+1220=31220$H.}
+\step{(iii) Direct. Address: $20000+1020=21020$H.}
+\step{(iv) Immediate. The number is in the instruction, so there is no data address.}
+\step{In (i)--(iii) AX gets two bytes: AL from this address, AH from the next one.}
+\answer{21170H, 31220H, 21020H, none.}
+\end{pyq}
+\begin{pyq}{8086 read cycle in minimum mode}{NIT Hamirpur, CSD-214, December 2019 (no227), Q5(a)}{5 marks}
+\question{With a diagram explain the system timing cycles to read and write data from memory when the 8086 is working in minimum mode.}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize},x=1.05cm]
+\foreach \i in {0,...,3}{\draw[thick] (\i*2.7,5)--++(1.35,0)--++(0,0.45)--++(1.35,0)--++(0,-0.45);\node at (\i*2.7+1.35,5.8){$T_{\pgfmathparse{int(\i+1)}\pgfmathresult}$};\draw[gray!60,dashed] (\i*2.7,-0.9)--(\i*2.7,5.9);}
+\draw[gray!60,dashed] (10.8,-0.9)--(10.8,5.9);
+\foreach \y/\t in {5.2/CLK,4.4/ALE,3.6/{M/\bb{IO}},2.7/AD$_{15}$--AD$_0$ (read),1.9/\bb{RD},1.0/AD$_{15}$--AD$_0$ (write),0.2/\bb{WR},-0.5/\bb{DEN} (read)}\node[anchor=east] at (-0.15,\y){\t};
+\begin{scope}[thick,cbblue]
+\draw (0,4.2)--(0.3,4.2)--(0.3,4.65)--(1.9,4.65)--(1.9,4.2)--(10.8,4.2);\draw (0,3.8)--(10.8,3.8);
+\draw[fill=ideaorange!18] (0.3,2.5) rectangle node[black]{address}(2.9,2.95);\draw[fill=ansgreen!18] (6,2.5) rectangle node[black]{data from memory}(9.2,2.95);
+\draw (0,2.1)--(3.3,2.1)--(3.3,1.65)--(8.9,1.65)--(8.9,2.1)--(10.8,2.1);
+\draw[fill=ideaorange!18] (0.3,0.8) rectangle node[black]{address}(2.9,1.25);\draw[fill=ansgreen!18] (3,0.8) rectangle node[black]{data from the 8086}(9.8,1.25);
+\draw (0,0.4)--(3.3,0.4)--(3.3,-0.05)--(8.9,-0.05)--(8.9,0.4)--(10.8,0.4);\draw (0,-0.3)--(3.6,-0.3)--(3.6,-0.75)--(9.1,-0.75)--(9.1,-0.3)--(10.8,-0.3);
+\end{scope}
+\end{tikzpicture}}{Read and write cycles of the 8086 in minimum mode: four T states each}
+\step{$T_1$: the 20-bit address and \bb{BHE} go out, ALE stores them in the latches. M/\bb{IO} $=1$ means memory.}
+\step{$T_2$: read: the bus floats and \bb{RD} falls. Write: data go out and \bb{WR} falls. DT/\bb{R} gives the direction, \bb{DEN} opens the transceivers.}
+\step{$T_3$: the memory works. If READY $=0$, wait states $T_W$ come after $T_3$.}
+\step{$T_4$: the CPU has taken the data (read), or the memory has stored it (write). All signals go back.}
+\answer{Diagram + four steps. DT/\bb{R} is 0 for read, 1 for write.}
+\end{pyq}
+\begin{pyq}{Finding DS}{NIT Rourkela, CS3005 end-sem, 2022, Q5(b)}{2 marks}
+\question{What is the content of DS to locate the physical address 43657H? Assume that IP is 2057H. Justify.}
+\step{Segment $\times10$H $=43657-2057=41600$H. So the segment is 4160H.}
+\step{Remark: IP belongs to CS, not to DS. The question means that the \emph{offset} is 2057H.}
+\answer{DS $=$ 4160H.}
+\end{pyq}
+\begin{pyq}{Signed division}{NIT Rourkela, CS3005 end-sem, 2022, Q4(c)}{2 marks}
+\question{Find AL and AH after MOV AX,--200; MOV CL,6; IDIV CL.}
+\step{IDIV cuts towards zero: $-200/6=-33$, remainder $-200-(-33)\times6=-2$.}
+\step{Two's complement in 8 bits: $-33=256-33=223=$ DFH. $-2=254=$ FEH.}
+\answer{AL $=$ DFH ($-33$), AH $=$ FEH ($-2$). The remainder has the sign of the dividend.}
+\end{pyq}
+\begin{pyq}{Simulator and emulator; SP and PC}{NIT Hamirpur, CS-212, November 2023, Q10(d), (e)}{4 marks}
+\question{Differentiate between a simulator and an emulator, and explain the use of SP and PC.}
+\step{Simulator: a \emph{program} on a PC that behaves like the CPU. No target hardware; time is not real. Good for learning and first tests.}
+\step{Emulator: \emph{hardware} (in-circuit emulator) that takes the place of the CPU in the real circuit. It runs in real time and can stop and show registers.}
+\step{PC: address of the next instruction byte; goes up after each fetch; changed by JMP, CALL, RET.}
+\step{SP: address of the top of the stack; goes down by 2 with PUSH and CALL, up by 2 with POP and RET.}
+\answer{Software against hardware; next instruction against top of the stack.}
+\end{pyq}

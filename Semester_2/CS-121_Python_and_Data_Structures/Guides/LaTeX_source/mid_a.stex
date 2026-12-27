@@ -1,0 +1,200 @@
+\booktitle{Mid-Semester Guide}{Most likely questions, every concept behind them, and worked answers}
+
+Built for the mid-semester examination of February/March 2027 (Units 1 to 3 of the official syllabus).
+\textbf{There are no CS-121 previous-year papers yet}: the course is new in the NEP curriculum. So every
+``evidence'' statement in this guide is a \textbf{prediction}, made from four sources: the official syllabus;
+the format of \textbf{29 NIT Hamirpur first-year papers of 2026} in the other courses; \textbf{other NITs' papers}
+for the same kind of first-year Python course (MNIT Jaipur 2023 and 2025, NIT Jalandhar 2024, NIT Kurukshetra
+2022 and 2025, NIT Arunachal Pradesh 2025, NIT Delhi 2023), found by the web search and kept in
+\textsf{Previous\_Year\_Papers\_Web}; and three papers of similar courses at BIT Mesra and ISI Kolkata, saved in
+\textsf{Similar\_Course\_Papers\_Web}. All of them were read page by page, and every question is answered in Section 22.
+
+\textbf{What is inside}
+\begin{itemize}
+\item \textbf{Part A, The evidence.} What the syllabus and similar papers say will be asked, and a ranked list of predictions.
+\item \textbf{Part B, The concepts.} Units 1--3 taught from the ground up, with the likely exam questions solved where the idea is taught. Every program was \textbf{run}; the output boxes show the real output.
+\item \textbf{Part C, The final push.} Two practice papers in the NIT format with full answers, an answer key to every question of the three similar-course mid papers, and a syntax sheet.
+\end{itemize}
+
+\textbf{13-hour plan.} Breaks are included and sleep is not. ``C'' means the Concepts Book (the second PDF of this set); plain numbers are sections of this guide. Topics are in order of marks, so stopping early costs the least.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llXl@{}}
+\toprule
+\textbf{Start} & \textbf{Min} & \textbf{Do this} & \textbf{Where}\\
+\midrule
+0:00 & 20 & Read the predictions and the ``how to collect every mark'' rules & 2, 3\\
+0:20 & 40 & Operators: \code{//}, \code{\%}, \code{**}, precedence. Do the trace tables yourself first & C1.6, 7\\
+1:00 & 60 & Loops and output prediction: cover the output box, predict, then check & C2.3--2.5, 9, 10\\
+2:00 & 10 & \textit{Break}\\
+2:10 & 60 & Classic programs: prime, palindrome, Armstrong, digits, patterns. Write each once from memory & 9\\
+3:10 & 45 & Strings: index diagram, slicing table, methods & C3.8, 17\\
+3:55 & 10 & \textit{Break}\\
+4:05 & 45 & Exceptions: try, except, else, finally, raise & C2.7, 12\\
+4:50 & 50 & Writing functions, parameters, \code{*args}, passing a list & C3.1--3.3, 13\\
+5:40 & 30 & Local and global variables & C3.4, 14\\
+6:10 & 10 & \textit{Break.} \textbf{Checkpoint 1: every ``Must'' prediction done}\\
+6:20 & 35 & Recursion with the call-stack drawing & C3.5, 15\\
+6:55 & 30 & \code{lambda}, \code{map}, \code{filter}, \code{sorted} & C3.6, 16\\
+7:25 & 35 & Files: open modes, read, write, count lines and words & C3.9, 18\\
+8:00 & 30 & Theory: compiler and interpreter, algorithm, identifiers, data types & C1.1--1.3, 4, 5\\
+8:30 & 10 & \textit{Break.} \textbf{Checkpoint 2: all main topics done}\\
+8:40 & 90 & Practice Paper 1, closed book, on paper (aim to finish 15 minutes early) & 20\\
+10:10 & 30 & Mark it with the answers and relearn only what went wrong & 20\\
+10:40 & 10 & \textit{Break}\\
+10:50 & 25 & Top-up: lists, tuples, dictionaries (in case the teacher reaches Unit 4) & 19\\
+11:15 & 90 & Practice Paper 2, or the three similar-course papers & 21, 22\\
+12:45 & 20 & Syntax sheet, read twice & 23\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{If time runs out:} reach Checkpoint 1, then do the syntax sheet (Section 23) and Practice Paper 1. Protect your sleep first; drop Practice Paper 2.
+
+\textbf{Reading the tags.} The right end of a question's title bar, for example ``Must \textbullet{} BIT Mid 2022 \textbullet{} 5 marks'', gives the chance we give it, where a similar question really appeared, and the marks we expect. ``BIT Mid 2022'' = BIT Mesra IT271 mid-semester, Monsoon 2022; ``BIT Mid 2023'' = BIT Mesra IT271 mid-semester, Spring 2023; ``ISI Mid 2023'' = ISI Kolkata mid-semester 2023; ``Syllabus U2'' = the official CS-121 syllabus, Unit 2.
+
+\begin{watch}These are predictions, not leaks. There is no CS-121 paper to copy from. The concepts in Part B cover every Unit 1--3 topic, so a surprise question should still be answerable. Ask seniors or the teacher which units the mid-semester covers, and skip Section 19 if Unit 4 is excluded.\end{watch}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\mypart{A}{The evidence}
+\section{What the evidence tells us}
+
+\subsection{Shape of the mid-semester paper}
+Every NIT Hamirpur first-year mid-semester paper of 2026 that we have has the same shell.
+CS-121 will almost surely use it too.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lllX@{}}
+\toprule
+\textbf{Course (2026 mid-sem)} & \textbf{Time} & \textbf{Marks} & \textbf{Pattern}\\
+\midrule
+EC-101 Basic Electronics & 1.5 h & 30 & 6 questions, all compulsory\\
+MA-121 Differential Equations & 1.5 h & 30 & five 1-mark parts, then 5-mark questions\\
+CY-101 Engineering Chemistry & 1.5 h & 30 & all compulsory, equal marks, CO tags\\
+EE-101 Basic Electrical & 1.5 h & 30 & 6-mark questions with CO tags\\
+MB-101 Entrepreneurship & 90 min & 30 & 6 questions of 5 marks (Feb 2026), 5 of 6 (Sep 2026)\\
+HS-103 Human Values & 90 min & 30 & 5- and 6-mark questions, CO tags\\
+EN-101 Energy and Environment & 90 min & 30 & 6-mark or 7.5-mark questions\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{So expect: 90 minutes, 30 marks, 5 or 6 compulsory questions of 5 or 6 marks}, often split as (a) 2 marks + (b) 3 marks, each tagged with a course outcome (CO1 to CO4). The February 2026 mid-semesters were held on 25 and 26 February, so the CS-121 mid-semester is likely in the \textbf{last week of February 2027}.
+
+Ninety minutes for 30 marks means \textbf{about 15 minutes for a 5-mark question}. A program of 10--15 lines plus a sample output fits; a two-page essay does not.
+
+\subsection{Which units are in the mid-semester?}
+The syllabus gives contact hours per unit. A mid-semester in week 7 or 8 usually covers about the first 40--50\% of the lectures.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}c>{\raggedright\arraybackslash}p{0.5\linewidth}c>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Unit} & \textbf{Topics (official wording, shortened)} & \textbf{Hours} & \textbf{In the mid-semester?}\\
+\midrule
+1 & Software, Python, values, variables, identifiers, input, formatting, expressions & 8 & \textbf{Certain}\\
+2 & Conditions, loops, using functions and modules, exceptions (try, except, else, pass, raise) & 6 & \textbf{Certain}\\
+3 & Writing functions, parameter passing, globals, functions as data, objects, string and file objects & 6 & \textbf{Very likely}, at least functions and strings\\
+4 & Lists, tuples, dictionaries, sets & 4 & Possible (short question)\\
+5, 6 & Regular expressions, classes; data structures & 11 & No: end-semester\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Units 1--3 are 20 of the 35 lecture hours (57\%). That is the mid-semester.
+
+\subsection{What other NITs and similar courses asked}
+Real mid-semester papers of first-year Python courses at other institutes were read in full (answers to every question are in Section 22).
+This table plays the role of ``questions that were reused'': the same \emph{kinds} of question appear again and again.
+``Other NITs' papers'' are labelled with the institute: \textbf{NITKKR Mid 2025} = NIT Kurukshetra, CSIC-104 Programming using Python (second semester), Mid Term-I, February 2025; \textbf{NITKKR Mid 2022} = NIT Kurukshetra CSPE-22 (a fourth-semester elective); \textbf{NITAP Mid 2025} = NIT Arunachal Pradesh CS1201 Programming and Data Structure; \textbf{NITD Mid 2023} = NIT Delhi CSBB151 Data Structures. End-semester papers (MNITJ, NITJ, NITAP End) are used in the End-Semester Guide, but their Unit 1--3 questions are also solved here.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}X>{\raggedright\arraybackslash}p{0.4\linewidth}@{}}
+\toprule
+\textbf{Question type (as asked)} & \textbf{Appeared in}\\
+\midrule
+``What will the following code print?'' (loops, slicing, loop \code{else}) & BIT Mid 2022, ISI Mid 2023 (five), MNITJ End 2025 (six)\\
+Scenario program with conditions: telephone bill slabs, grade from score, bank menu & MNITJ End 2023 and 2025, NITJ End 2024, NITKKR Mid 2025\\
+Password validation with string tests & NITKKR Mid 2025, MNITJ End 2023\\
+Number programs: perfect, Armstrong, prime, power without \code{**} & MNITJ End 2025, BIT End 2023\\
+Remove duplicates keeping the order; vowel or word frequency in a dictionary & NITKKR Mid 2025, MNITJ End 2025\\
+Operator precedence, evaluated one step at a time & NITJ End 2024\\
+Scope and lifetime of variables; linear search & NITKKR Mid 2022, NITJ End 2024\\
+Find valid and invalid variable names (identifiers) & BIT Mid 2022\\
+What is a function and a function call; output of a function with \code{*args} & BIT Mid 2022\\
+String slicing; palindrome; \code{join} and \code{split}; why strings are immutable & BIT Mid 2023, NITKKR Mid 2022\\
+Define an algorithm and its properties; draw a flowchart & BIT Mid 2022 and 2023, NITJ End 2024\\
+List versus tuple; dictionaries; \code{del} and \code{pop} & BIT Mid 2022 and 2023, NITKKR Mid 2022\\
+Count lines, words and characters & BIT Mid 2023, MNITJ End 2023\\
+Fill in the blank of a program, then justify & ISI Mid 2023, MNITJ End 2025\\
+Arrays, linked lists, time complexity (only where data structures come first) & NITAP Mid 2025, NITD Mid 2023\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{The clue in the latest papers.} The newest real papers (MNITJ End 2025, NITKKR Mid 2025) are dominated by \textbf{scenario programs} (a bill, a bank account, a password rule) and by \textbf{output snippets}. Pure theory is a small part. Practise writing a 10--15 line program from a story.
+
+\subsection{The clue in the syllabus}
+The CS-121 syllabus is unusually specific in three places, and specific wording is where questions come from:
+\begin{itemize}
+\item \textbf{``Exceptions -- try, except, else, pass, raise''.} Five keywords are named. Expect ``Explain exception handling with try, except, else and raise, with a program'' (5 marks). This is the single safest theory prediction.
+\item \textbf{``Parameter Passing'' and ``Global Variables''.} Expect a program in which a function changes a list but not an integer, or a local/global confusion, and ``predict the output''.
+\item \textbf{``Functions as Data''} and \textbf{``String, File Objects''.} Expect \code{lambda}/\code{map}/\code{filter}, string methods and slicing, and a file program (count lines/words).
+\end{itemize}
+The course outcomes say the same: CO2 is ``programming basics (operations, control structures, data types)'', which is exactly output-prediction and write-a-program questions.
+
+\section{Ranked predictions}
+\textbf{Must} = expect it in some form. \textbf{High} = more likely than not. \textbf{Medium} = prepare a short answer.
+
+\begin{center}\small
+\begin{longtable}{@{}c>{\raggedright\arraybackslash}p{0.58\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}l@{}}
+\toprule
+\textbf{\#} & \textbf{Question to prepare} & \textbf{Chance} & \textbf{Where}\\
+\midrule\endhead
+1 & Predict the output of a loop program (while/for with \code{range}, running sum, nested loop) & \textcolor{warnc}{\textbf{Must}} & 9, 10\\
+2 & Write a program: prime, palindrome, Armstrong, reverse/sum of digits, factorial, Fibonacci, GCD & \textcolor{warnc}{\textbf{Must}} & 9\\
+3 & Scenario programs: telephone bill slabs, bank menu with functions, grade table & \textcolor{warnc}{\textbf{Must}} & 8\\
+4 & Exception handling: try, except, else, finally, raise, with a divide-by-zero or bad-input program & \textcolor{warnc}{\textbf{Must}} & 12\\
+5 & Strings: indexing and slicing outputs; string methods; palindrome / vowel count & \textcolor{warnc}{\textbf{Must}} & 17\\
+6 & Functions: define and call, default and keyword arguments, \code{*args}, return several values & \textcolor{warnc}{\textbf{Must}} & 13\\
+7 & Password validation; remove duplicates keeping order; vowel frequency & \textcolor{ideac!90!black}{\textbf{High}} & 17, 19\\
+8 & Operators: output of \code{//}, \code{\%}, \code{**}, \code{and}/\code{or}, precedence & \textcolor{ideac!90!black}{\textbf{High}} & 7\\
+9 & Local versus global variables, the \code{global} keyword, output prediction & \textcolor{ideac!90!black}{\textbf{High}} & 14\\
+10 & Parameter passing: a function that changes a list but not a number & \textcolor{ideac!90!black}{\textbf{High}} & 13\\
+11 & Pattern printing with nested loops & \textcolor{ideac!90!black}{\textbf{High}} & 9\\
+12 & Valid and invalid identifiers; keywords & \textcolor{ideac!90!black}{\textbf{High}} & 5\\
+13 & \code{break}, \code{continue}, \code{pass}, and the loop \code{else} & \textcolor{ideac!90!black}{\textbf{High}} & 10\\
+14 & Recursion: write factorial/Fibonacci and trace the calls & \textcolor{ideac!90!black}{\textbf{High}} & 15\\
+15 & File handling: open modes; count lines, words, characters; copy a file & \textcolor{ideac!90!black}{\textbf{High}} & 18\\
+16 & Compiler versus interpreter; how Python runs a program; types of errors & \textcolor{teal}{\textbf{Medium}} & 4\\
+17 & Algorithm: definition, properties, flowchart & \textcolor{teal}{\textbf{Medium}} & 4\\
+18 & Data types of Python; which type for which value; mutable versus immutable & \textcolor{teal}{\textbf{Medium}} & 5, 17\\
+19 & \code{lambda}, \code{map}, \code{filter}, \code{sorted} with \code{key} & \textcolor{teal}{\textbf{Medium}} & 16\\
+20 & Three ways of formatting output (f-string, \code{format}, \code{\%}) & \textcolor{teal}{\textbf{Medium}} & 6\\
+21 & Modules: \code{import} forms, \code{math}, \code{random}; \code{\_\_name\_\_ == "\_\_main\_\_"} & \textcolor{teal}{\textbf{Medium}} & 11\\
+22 & Lists versus tuples; dictionary basics (only if Unit 4 is reached) & \textcolor{teal}{\textbf{Medium}} & 19\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section{How to collect every mark}
+\begin{topic}{Output-prediction questions (``What will this code print?'')}{about one third of the paper}
+\begin{enumerate}
+\item Draw a \textbf{trace table} with the columns Step, Line, Variables, Output. Teachers give marks for the table even if one value slips.
+\item Write the output \textbf{exactly}: every space, every new line, quotes only if Python prints them. \code{print(1, 2)} prints \code{1 2} with one space.
+\item One line of reason per output line (``because \code{//} rounds down'').
+\end{enumerate}
+\end{topic}
+\begin{topic}{Write-a-program questions}{about one third of the paper}
+\begin{enumerate}
+\item One line saying the \textbf{idea} (``divide by every number from 2 to $\sqrt{n}$'').
+\item The program, neatly indented (indentation \emph{is} syntax in Python), with two or three comments.
+\item A \textbf{sample run}: the input you chose and the exact output. This is where the last mark is.
+\end{enumerate}
+\end{topic}
+\begin{topic}{Theory questions (``Explain \dots with example'')}{about one third of the paper}
+Definition in one sentence, then a table or a diagram, then a 3--6 line example program \emph{with its output}, then a one-line conclusion. A comparison is always a table with 4--5 rows.
+\end{topic}
+\begin{remember}In a programming paper, an example program with its output is worth more than a paragraph of prose.\end{remember}

@@ -1,0 +1,57 @@
+\subsection{Exact equations and integrating factors}\label{t:exact}
+\begin{topic}[every new-scheme mid and every end-sem Q1]{Exact equations $M\dd x+N\dd y=0$: from zero}
+\begin{idea}A first-order equation $M\dd x+N\dd y=0$ describes how $x$ and $y$ may change \emph{together}. If the left side is the full change $\dd u$ of one hidden function $u(x,y)$, the equation simply says ``$u$ does not change'', so the answer is $u(x,y)=c$. Our job is to find $u$.\end{idea}
+
+\begin{life}Think of $u$ as the height of a hill and $(x,y)$ as your position on a map. Walking a tiny step $\dd x$ east and $\dd y$ north changes your height by $\dd u=u_x\dd x+u_y\dd y$. An exact equation says ``height change $=0$'': you are walking along a contour line $u=c$.\end{life}
+
+\textbf{Numbers first.} Take $u=x^2y$. Then $u_x=2xy$ and $u_y=x^2$, so $\dd u=2xy\dd x+x^2\dd y$. Check the ``cross'' rates at a few points:
+\begin{center}\small\begin{tabular}{ccccc}\toprule $(x,y)$ & $M=2xy$ & $N=x^2$ & $\pd My=2x$ & $\pd Nx=2x$\\\midrule
+$(1,1)$ & 2 & 1 & 2 & 2\\ $(2,3)$ & 12 & 4 & 4 & 4\\ $(3,-1)$ & $-6$ & 9 & 6 & 6\\\bottomrule\end{tabular}\end{center}
+The last two columns always agree. That is the test for exactness.
+
+\keyf{M\dd x+N\dd y=0\ \text{is exact}\iff\pd My=\pd Nx\\ \text{solution: }\int M\dd x\ (y\text{ fixed})+\int(\text{terms of }N\text{ without }x)\dd y=c}
+\symbols{$M(x,y)$ & everything multiplying $\dd x$ (with its sign)\\ $N(x,y)$ & everything multiplying $\dd y$ (with its sign)\\ $\pd My$ & rate of change of $M$ when only $y$ moves ($x$ held fixed)\\ integrating factor & a multiplier $\mu(x,y)$ that turns a non-exact equation into an exact one\\}
+
+\textbf{Integration is adding thin slices.} $\int M\dd x$ with $y$ fixed adds up the small height changes $M\dd x$ as you walk in the $x$ direction. The terms of $N$ with no $x$ are exactly the height changes that walking in $x$ can never pick up, so they are added separately.
+
+\recognise{
+$M_y=N_x$ & exact: integrate directly (E08, E09, E10)\\
+Not exact, and every term of $M$ and $N$ has the same total degree & homogeneous: factor $1/(Mx+Ny)$ (E01)\\
+Not exact, shape $f(xy)\,y\dd x+g(xy)\,x\dd y=0$ & factor $1/(Mx-Ny)$ (E03, E04)\\
+$(M_y-N_x)/N$ depends on $x$ only, call it $R(x)$ & factor $e^{\int R\dd x}$ (E05, E06)\\
+$(N_x-M_y)/M$ depends on $y$ only, call it $S(y)$ & factor $e^{\int S\dd y}$ (E02, E11)\\
+None of these; every term is $x^{\text{power}}y^{\text{power}}$ & factor $x^hy^k$, find $h,k$ by comparing coefficients (E07)\\}
+
+\begin{recipe}
+\item Write $M$ and $N$, carrying any minus sign into $N$.
+\item Compute $M_y$ and $N_x$. Equal? Go to step 5.
+\item Not equal: try the rules of the table \emph{in order} and find the integrating factor.
+\item Multiply the whole equation by it and \emph{re-check} $M_y=N_x$ (this line carries a mark).
+\item Integrate $M$ in $x$; add the integral of the $x$-free terms of $N$; write $=c$.
+\item Check by differentiating your $u$ (half a minute).
+\end{recipe}
+
+\begin{remember}test, factor, re-test, integrate. Write both tests on lines of their own.\end{remember}
+
+\asked{``Define exact and state the condition'' (1 mark, four times); ``check exactness, if not reduce to exact and solve'' (5 marks, every end-sem Q1 and most mids); ``find $a$ so that it is exact, then $y(1)=2$'' (Mid 2026).}
+
+\begin{fullmarks}[5 marks]Line 1: $M$, $N$. Line 2: $M_y$, $N_x$, ``not exact''. Line 3: which rule and why (``homogeneous of degree 3'', ``ratio depends on $y$ only''). Line 4: the factor. Line 5: the new $M_y=N_x$. Lines 6--7: the two integrals. Line 8: boxed answer $=c$.\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{a homogeneous equation (twin of E01)}
+\question{Solve $(x^2y-3xy^2)\dd x-(x^3-4x^2y)\dd y=0$.}
+\step{$M=x^2y-3xy^2$, $N=-x^3+4x^2y$; $M_y=x^2-6xy$, $N_x=-3x^2+8xy$: not exact.}
+\step{All terms have degree $3$: homogeneous. $Mx+Ny=x^3y-3x^2y^2-x^3y+4x^2y^2=x^2y^2$, factor $\frac{1}{x^2y^2}$.}
+\step{New equation $\big(\frac1y-\frac3x\big)\dd x+\big(-\frac{x}{y^2}+\frac4y\big)\dd y=0$; both cross-derivatives are $-\frac1{y^2}$.}
+\step{$\int(\frac1y-\frac3x)\dd x=\frac xy-3\log x$; the $x$-free term $\frac4y$ gives $4\log y$.}
+\ans{$\dfrac xy-3\log x+4\log y=c$.}
+\end{example}
+\begin{example}{the $x^hy^k$ factor (twin of E07)}
+\question{Solve $(2y+3xy^2)\dd x+(3x+4x^2y)\dd y=0$.}
+\step{$M_y=2+6xy$, $N_x=3+8xy$: not exact; not homogeneous; the one-variable ratios fail.}
+\step{Multiply by $x^hy^k$ and compare: the $x^hy^k$ terms give $2(k+1)=3(h+1)$ and the $x^{h+1}y^{k+1}$ terms give $3(k+2)=4(h+2)$. Solving: $h=1$, $k=2$.}
+\step{New equation $(2xy^3+3x^2y^4)\dd x+(3x^2y^2+4x^3y^3)\dd y=0$, exact. $\int M\dd x=x^2y^3+x^3y^4$; no $x$-free terms in $N$.}
+\ans{$x^2y^3+x^3y^4=c$.}
+\end{example}
+\fi

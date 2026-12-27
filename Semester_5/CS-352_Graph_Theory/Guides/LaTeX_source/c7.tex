@@ -1,0 +1,35 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real questions}
+CSE-709 is the NIT Hamirpur paper, NITD is Delhi, BITM is BIT Mesra (not an NIT).
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{8.9cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & The whole paper, in 3 hours & \fp{CSE-709_End_Dec_2022}\\
+2 & Two graphs on a, b, c, d, e: equal? isomorphic? (Q1a) & \fp{BITM_CS307_End_2023}\\
+3 & Students around a round table: Hamiltonian circuit (Q1c) & \fp{BITM_CS307_End_2023}\\
+4 & Chords of the minimum spanning tree, 10 vertices, 18 edges (Q2a) & \fp{BITM_CS307_End_2023}\\
+5 & Which form of Kuratowski's theorem is correct? (Q3c) & \fp{BITM_CS307_End_2023}\\
+6 & Incidence matrix, adjacency matrix, adjacency list (Q4a) & \fp{BITM_CS307_End_2023}\\
+7 & Letters of the alphabet in boxes; chromatic number of the Petersen graph and of a wheel (Q5a, b) & \fp{BITM_CS307_End_2023}\\
+8 & Re-route vehicles around a congested road (Q1c) & \fp{NITD_Combined_Sem5_End_2023}\\
+9 & Which of the two graphs is planar? (Q2a) & \fp{NITD_Combined_Sem5_End_2023}\\
+10 & Minimum spanning tree with 5 vertices (Q4b) & \fp{NITD_Combined_Sem5_End_2023}\\
+11 & k-clique for k = 1 (Q4c) & \fp{NITD_Combined_Sem5_End_2023}\\
+12 & Algorithm for connected components (Q2b) & \fp{NITD_Combined_Sem5_Mid_2023}\\
+\end{longtable}}
+\tip{Answers to check: No.~4: cost 31, 9 chords; ad/cd and ae/gh have equal weights, so several trees are correct. No.~5: ``homeomorphic''. No.~7: 2 boxes; Petersen 3; wheel with five outer vertices 4. No.~9: both ($K_4$ and the cube). No.~10: v3--v4, v1--v4, v4--v5, v4--v2, cost 56. No.~11: every two are neighbours: a complete graph.}
+
+\section{Formula sheet and summary}
+\begin{enumerate}
+\item $\sum\deg=2m$. Tree: $m=n-1$. Chords: $m-n+1$.
+\item \textbf{Euler:} all degrees even: circuit; two odd: path. Digraph: in = out.
+\item \textbf{Planar:} $n-m+f=2$; $m\le3n-6$; without triangles $m\le2n-4$. Dual: faces become vertices.
+\item \textbf{Cut set} and circuit: an even number of common edges. $A\,B^T=0$.
+\item \textbf{Colouring:} show a colouring \emph{and} a lower bound. $\chi\le\Delta+1$; planar $\le4$. $P_G=P_{G-e}-P_{G/e}$.
+\item \textbf{Matching:} Hall, K\"onig, Berge (augmenting path).
+\item \textbf{Counting:} $2^{n(n-1)/2}$ labelled graphs; $n^{n-2}$ labelled trees; P\'olya $\frac1{|G|}\sum k^{c(g)}$; spanning trees: determinant of Kirchhoff's matrix.
+\item \textbf{Search:} BFS queue, DFS stack; topological order = falling finish time; Kosaraju: two searches.
+\item \textbf{MST:} cheapest edge over a cut. Kruskal sorts edges, Prim grows one tree.
+\item \textbf{Shortest paths:} Dijkstra ($\ge0$), Bellman--Ford ($n-1$ rounds, one more for the test), DAG, Floyd--Warshall ($k$ outside), Johnson ($w+h(u)-h(v)$).
+\item \textbf{Flow:} residual graph, augmenting path, maximum flow = minimum cut; push--relabel with heights.
+\end{enumerate}

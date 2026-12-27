@@ -1,0 +1,282 @@
+\section{Unit 4: Sequential circuits, converters, memories}
+\idea{A \textbf{sequential} circuit has memory. Its output depends on the inputs now \emph{and} on what happened before.}
+\life{A door lock with a number code: the last digit opens the door only if the digits before were correct.}
+
+\cmp{Point}{Combinational}{Sequential}{
+Memory & none & flip-flops\\
+Output depends on & inputs now & inputs now and state\\
+Clock & not needed & usually needed\\
+Examples & adder, MUX, decoder & register, counter, sequence detector\\}
+
+\subsection{Latch and flip-flop}
+\cfig{\F{latch}}{SR latch from two NOR gates. $S=1$ sets $Q$ to 1; $R=1$ resets it to 0; $S=R=0$ keeps the old value; $S=R=1$ is forbidden.}
+
+\cmp{Point}{Latch}{Flip-flop}{
+Reacts & all the time while the enable is 1 (level) & only at the edge of the clock\\
+Clock & no, or an enable input & yes\\
+Built from & gates & two latches, or an edge detector\\
+Use & short storage, simple & counters, registers, state machines\\}
+
+\begin{tabular}{@{}l|l|l|cccc@{}}\toprule
+\textbf{Flip-flop} & \textbf{Function} & \textbf{Characteristic equation} & $0\to0$ & $0\to1$ & $1\to0$ & $1\to1$\\\midrule
+SR & 00 keep, 01 reset, 10 set & $Q^+=S+R'Q$, \ $SR=0$ & $0\times$ & 10 & 01 & $\times0$\\
+JK & as SR, and 11 toggle & $Q^+=JQ'+K'Q$ & $0\times$ & $1\times$ & $\times1$ & $\times0$\\
+D & $Q$ becomes $D$ & $Q^+=D$ & 0 & 1 & 0 & 1\\
+T & 0 keep, 1 toggle & $Q^+=T\oplus Q$ & 0 & 1 & 1 & 0\\\bottomrule
+\end{tabular}
+
+The last four columns are the \textbf{excitation table}. It answers: ``which input do I need for this change?'' Learn it by heart. Every counter design uses it.
+
+\textbf{Race-around condition.} In a level-triggered JK flip-flop with $J=K=1$ the output toggles again and again while the clock is 1, because the clock pulse is longer than the delay of the gates. At the end nobody knows the value. \textbf{Remedies:} (1) clock pulse shorter than the propagation delay (difficult in practice), (2) edge triggering, (3) master--slave flip-flop.
+
+\cfig{\F{ms}}{Master--slave JK flip-flop. While the clock is 1, the master follows $J$ and $K$, and the slave is closed. When the clock goes to 0, the master closes and the slave copies it. The output changes only once in each clock pulse. (The feedback of $Q$ and $Q'$ to the master is inside the $J$, $K$ gates.)}
+
+\textbf{Preset and clear} are asynchronous inputs: they work at once, without waiting for the clock.
+
+\textbf{Conversion of flip-flops in three steps:} (1) table with the \emph{wanted} inputs, $Q$ and $Q^+$; (2) add the excitation of the flip-flop that you \emph{have}; (3) K-map for its inputs.
+
+\begin{tabular}{@{}ll@{\qquad}ll@{}}\toprule
+\textbf{From -- to} & \textbf{Connect} & \textbf{From -- to} & \textbf{Connect}\\\midrule
+JK to D & $J=D$, $K=D'$ & D to T & $D=T\oplus Q$\\
+JK to T & $J=K=T$ & D to JK & $D=JQ'+K'Q$\\
+SR to JK & $S=JQ'$, $R=KQ$ & T to D & $T=D\oplus Q$\\
+SR to D & $S=D$, $R=D'$ & \textbf{T to JK} & $T=JQ'+KQ$ \ (Hamirpur, Dec 2014, Q9)\\\bottomrule
+\end{tabular}
+
+\subsection{Shift registers}
+A register is a row of flip-flops with the same clock. In a \textbf{shift register} every clock pulse moves all bits by one place.
+
+\cfig{\F{siso}}{Serial in, serial out (SISO) with 4 D flip-flops.}
+
+\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Kind} & \textbf{In} & \textbf{Out} & \textbf{Clock pulses for $n$ bits}\\\midrule
+SISO & serial & serial & $n$ to load, $n-1$ more to read all bits\\
+SIPO & serial & parallel & $n$ to load, then read at once\\
+PISO & parallel & serial & 1 to load, $n-1$ to read\\
+PIPO & parallel & parallel & 1 (NIT Hamirpur, Dec 2019, Q1(d))\\\bottomrule
+\end{tabular}
+
+\textbf{PISO:} in front of each D input stands a small 2:1 MUX: $D_i=\text{Load}\cdot P_i+\text{Load}'\cdot Q_{i-1}$. \textbf{Bidirectional:} $D_i=R\,Q_{i-1}+R'\,Q_{i+1}$; $R=1$ shifts right, $R=0$ left. \textbf{Universal register:} a 4:1 MUX at every D input: 00 keep, 01 shift right, 10 shift left, 11 parallel load.
+
+\subsection{Ring and Johnson counter}
+\cfig{\F{ring}}{Ring counter: the last $Q$ goes back to the first $D$. Start with 1000.}
+\cfig{\F{john}}{Johnson (twisted ring, switch-tail) counter: the last $Q'$ goes back. Start with 0000.}
+\begin{center}\F{ringw}\qquad\F{johnw}\end{center}
+\cmp{Point}{Ring counter ($n$ flip-flops)}{Johnson counter}{
+States & $n$ & $2n$\\
+Unused states & $2^n-n$ & $2^n-2n$\\
+Sequence for $n=4$ & 1000, 0100, 0010, 0001 & 0000, 1000, 1100, 1110, 1111, 0111, 0011, 0001\\
+Decoding & no gates & one 2-input AND gate for each state\\}
+
+\subsection{Counters}
+\cmp{Point}{Asynchronous (ripple)}{Synchronous}{
+Clock & only the first flip-flop gets the clock; each output clocks the next one & all get the same clock\\
+Delay & $n$ delays, one after another & one flip-flop delay plus gates\\
+Decoding errors & yes, short wrong states & nearly none\\
+Circuit & simple & more gates\\
+Speed & slow: $f_{\max}=1/(n\,t_{pd})$ & fast\\}
+
+\textbf{Decoding error} (Hamirpur, Dec 2020, EE). When a 3-bit ripple counter goes from 3 to 4, the bits change one after another: $011\to010\to000\to100$. For a few nanoseconds a decoder shows 2 and 0. Remedy: a \emph{strobe} signal that allows decoding only after all bits are quiet, or a synchronous counter.
+
+\textbf{MOD number} = number of states. $n$ flip-flops divide the frequency by up to $2^n$.
+
+\textbf{Design of a synchronous counter:}
+\begin{enumerate}
+\item Table: present state, next state.
+\item Write the needed flip-flop inputs with the excitation table.
+\item Unused states are don't cares. K-map for each input.
+\item Draw the circuit.
+\item \textbf{Self-starting?} Put each unused state into your equations. If all of them reach the loop after some clock pulses, the counter is self-starting. If some stay in a loop of their own, it is not. Then fix the next state of one of them and design again.
+\end{enumerate}
+
+\subsection{State machines and sequence detectors}
+\cmp{Point}{Mealy machine}{Moore machine}{
+Output depends on & state and input & state only\\
+Output is written & on the arrows & in the circles\\
+States & usually fewer & usually more\\
+Reaction & at once, but short pulses are possible & one clock later, clean\\}
+
+\begin{wex}{Detect 101 with overlapping (Mealy)}
+\begin{center}\begin{tikzpicture}[st/.style={circle,draw=cbblue,thick,minimum size=11mm,fill=cblight},>=Stealth,font=\small]
+\node[st](a) at (0,0){$S_0$};\node[st](b) at (4,0){$S_1$};\node[st](c) at (8,0){$S_2$};\node[below=12mm of a,font=\footnotesize]{nothing yet};\node[below=9mm of b,font=\footnotesize]{};\node[right=1mm of c,font=\footnotesize]{seen 10};\node[above=1.5mm of a,font=\footnotesize]{};
+\draw[->](a) edge[loop left] node{0/0} (a) (a) edge node[above]{1/0} (b) (b) edge[loop above] node{1/0} (b) (b) edge node[above]{0/0} (c) (c) edge[bend left=28] node[below]{1/\textbf{1}} (b) (c) edge[bend left=50] node[below]{0/0} (a);
+\node[font=\footnotesize] at (4,-.85){seen 1};\end{tikzpicture}\end{center}
+A state means ``how much of the pattern have I already seen?''. The arrow 1/1 means input 1, output 1. After 101 the last 1 can be the start of the next pattern, so we go to $S_1$ and not to $S_0$. This is \emph{overlapping}.
+\end{wex}
+Then: give the states numbers, make the table, choose flip-flops, and use K-maps, just as for a counter. \textbf{State reduction:} two states with the same outputs and the same next states for every input can be joined.
+
+\textbf{Sequence generator:} a shift register whose first input is a function of its outputs; or a counter with a decoder or MUX.
+
+\textbf{Asynchronous sequential circuits} have no clock. They react as soon as an input changes. They are fast but difficult: two signals that change at the same time can cause a \emph{race}, and different path delays cause a \emph{hazard} (a short wrong pulse). A static hazard is removed by an extra product that covers neighbouring groups in the K-map (the consensus term).
+
+\subsection{Digital-to-analog and analog-to-digital converters}
+\keyf{V_{\text{out}}=\text{step}\times D,\qquad \text{step (resolution)}=\frac{V_{\text{full scale}}}{2^n-1}\quad\text{or}\quad\frac{V_{\text{ref}}}{2^n}\ \text{(both are used; write which one)}}
+
+\begin{center}\begin{circuitikz}[scale=.7,transform shape]
+\foreach \i/\y/\r in {3/3/R,2/2/2R,1/1/4R,0/0/8R}{\draw (0,\y) node[left]{$b_\i$} to[R,l=$\r$] (3,\y)--(3.4,\y);}
+\draw (3.4,0)--(3.4,3) (3.4,1.5)--(4.2,1.5) (5.4,1.01) node[op amp](o){};\draw (o.+)--+(0,-.5) node[ground]{};\draw (4.2,1.5)--(4.2,2.6) to[R,l=$R_f$] (6.6,2.6)--(6.6,1.01);\draw (o.out)--(7,1.01) node[right]{$V_o$};\node at (3,-2){Weighted resistor DAC};
+\begin{scope}[xshift=11.4cm]
+\foreach \i/\x in {0/0,1/2.2,2/4.4,3/6.6}{\draw (\x,2) to[R,l=$2R$] (\x,0) node[below]{$b_\i$};\fill (\x,2) circle(.06);}
+\draw (-1.6,.2) node[ground]{} to[R,l=$2R$] (-1.6,2)--(0,2) to[R,l=$R$] (2.2,2) to[R,l=$R$] (4.4,2) to[R,l=$R$] (6.6,2)--(7.6,2) node[above]{to op-amp};\node at (3,-2){R--2R ladder DAC};\end{scope}
+\end{circuitikz}\end{center}
+\textbf{Weighted resistor DAC:} the current of each bit is proportional to its weight. $V_o=-V_{\text{ref}}\,\frac{R_f}{R}\left(b_3+\frac{b_2}{2}+\frac{b_1}{4}+\frac{b_0}{8}\right)$. Problem: for many bits the resistors are very different, and it is hard to make them exact. \textbf{R--2R ladder:} only two resistor values; each step to the left halves the effect of a bit. So it is the usual form.
+
+\textbf{Parameters of a DAC:} resolution (smallest step), accuracy, linearity, monotonicity (the output never goes down when the number goes up), settling time.
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{ADC} & \textbf{Conversion time} & \textbf{Remark}\\\midrule
+Flash (parallel) & one step & fastest; needs $2^n-1$ comparators\\
+Successive approximation (SAR) & $n$ clock pulses, always the same & good middle way, very common\\
+Counter (ramp) & up to $2^n$ pulses & simple, slow\\
+Dual slope & up to about $2^{n+1}$ pulses & very exact, slow; digital voltmeters\\\bottomrule
+\end{tabularx}
+
+\subsection{Memories}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+RAM (read/write) & loses its content without power. \textbf{SRAM}: flip-flop with 6 transistors, fast, used for cache. \textbf{DRAM}: one transistor and one capacitor, needs refresh, dense, used as main memory.\\
+ROM & keeps its content. PROM: programmed once; EPROM: erased with ultraviolet light; EEPROM and flash: erased electrically.\\
+Sequential memory & bits come one after another (shift register, tape); the waiting time depends on the place.\\
+CCD memory & charge packets move along a chain of MOS capacitors under clock pulses; it is a serial memory.\\
+CAM & content addressable memory: you give the \emph{content} and it tells the address. All words are compared at the same time. Used in network switches and address tables.\\\bottomrule
+\end{tabularx}
+
+\textbf{Size.} A memory with $k$ address lines and $m$ data lines stores $2^k\times m$ bits. Number of chips = needed bits divided by the bits of one chip. Example (NIT Rourkela, CS2001, 2023): 512 kB from 64k$\times$1 chips: $512\text{k}\times8/64\text{k}=64$ chips.
+
+\traps{Excitation of D and T mixed up & D needs the \emph{next} value. T needs ``does it change?''.\\
+Ripple counter: wrong direction & Negative edge and clock from $Q$: counts up. Positive edge and clock from $Q$: counts down.\\
+``Unused states are don't cares'', and no check & The question asks for self-starting: put them into the equations.\\
+Reset state counted as a state & In an asynchronous reset at 6 the counter shows 0 to 5: MOD 6.\\}
+
+\solved{4}
+\begin{pyq}{Synchronous counter with T flip-flops}{NIT Hamirpur: CSD-215 end-sem, Dec 2019, Q3(a); EC-211, Dec 2023, Q12. Same type: Dec 2014, Q12; Feb 2015, Q16; Dec 2020 (EE), Q4(i)}{5 marks}\label{q:cnt}
+\question{(a) Design a synchronous counter with T flip-flops for 0, 1, 3, 4, 5, 0, \dots\ and check whether it is self-starting. (b) The same for 0, 2, 3, 4.}
+\step{(a) States $ABC$. $T=1$ where a bit changes. The states 2, 6, 7 are don't cares.}
+\begin{center}\begin{tabular}{@{}c|c|ccc@{\qquad}|@{\qquad}l@{}}\toprule
+\textbf{Now} & \textbf{Next} & $T_A$ & $T_B$ & $T_C$ & \textbf{K-maps give}\\\midrule
+000 & 001 & 0&0&1 & $T_A=B+AC$\\
+001 & 011 & 0&1&0 & $T_B=A'C$\\
+011 & 100 & 1&1&1 & $T_C=A+B+C'$\\
+100 & 101 & 0&0&1 &\\
+101 & 000 & 1&0&1 &\\\bottomrule
+\end{tabular}\end{center}
+\begin{center}\F{cnt19}\end{center}
+\step{Unused states: $010$: $T=1,0,1$, next $111$. \ $111$: $T=1,0,1$, next $010$. \ $110$: $T=1,0,1$, next $011$.}
+\step{2 and 7 go to each other for ever. So the counter is \textbf{not self-starting}.}
+\step{Repair: demand that 7 goes to 0 (all three bits change), so $T_B=1$ there: $T_B=A'C+BC$. Then $2\to7\to0$.}
+\step{(b) Table: $0\to2$: 010; $2\to3$: 001; $3\to4$: 111; $4\to0$: 100. K-maps: $T_A=A+C$, $T_B=C+A'B'$, $T_C=B$.}
+\step{Unused: $1\to7$, $7\to0$, $5\to3$, $6\to3$. All reach the loop.}
+\answer{(a) not self-starting with the shortest equations; (b) self-starting. Other groups in the K-map can give other answers for the unused states, so always show your check. For the 2014 sequence 1, 0, 2, 3, 4, 8, 9, 6, 5 see the practice list.}
+\end{pyq}
+
+\begin{pyq}{Up/down counters}{NIT Hamirpur: EC-211 (ECE), Dec 2022, Q4(a); EC-211 (EE), Dec 2022, Q5; 3-bit up counter: CSD-215 Dec 2014, Q15, and EC-211 Dec 2020 (CSE), Q3(a)}{5 and 10 marks}
+\question{(a) Design a 3-bit synchronous up/down counter with JK flip-flops. (b) Design a synchronous modulo-10 up/down counter with T flip-flops.}
+\step{Let $M=1$ mean up and $M=0$ down.}
+\step{(a) Going up, a bit toggles when all lower bits are 1. Going down, it toggles when all lower bits are 0.}
+\[J_0=K_0=1,\quad J_1=K_1=MQ_0+M'Q_0',\quad J_2=K_2=MQ_1Q_0+M'Q_1'Q_0'.\]
+\step{For an up counter only, set $M=1$: $J_0=K_0=1$, $J_1=K_1=Q_0$, $J_2=K_2=Q_1Q_0$.}
+\step{(b) States 0 to 9, code $ABCD$; $9\to0$ upwards and $0\to9$ downwards. K-maps with five variables:}
+\begin{align*}
+T_D&=1, & T_C&=MA'D+M'D'(A+B+C),\\
+T_B&=MCD+M'D'(A+BC'), & T_A&=MD(A+BC)+M'B'C'D'.
+\end{align*}
+\answer{We tested both sets of equations for all states in both directions.}
+\end{pyq}
+
+\begin{pyq}{MOD-6 ripple counter; modulus from a figure}{NIT Hamirpur: CSD-215 Dec 2014, Q3; CSD-215 Dec 2019, Q1(g); MOD-10 with D flip-flops: EC-211 Dec 2020 (CSE), Q3(b)}{3 and 2 marks}
+\question{(a) Design a MOD-6 asynchronous counter. (b) A 4-bit up counter has a \emph{synchronous}, active-low clear. The clear input is $Q_3$ XNOR $Q_2$. How many states does it count?}
+\step{(a) Three T flip-flops with $T=1$, negative edge. The clock goes to the first one; $Q_0$ clocks the second, $Q_1$ the third.}
+\step{The first unwanted state is $6=110$. A NAND gate with inputs $Q_2$ and $Q_1$ goes to the active-low clear of all flip-flops. At 6 the counter is cleared at once.}
+\begin{center}\F{mod6w}\end{center}
+\step{For MOD 10 use four flip-flops ($D_i=Q_i'$ makes a D flip-flop toggle) and a NAND of $Q_3$ and $Q_1$, because $10=1010$.}
+\step{(b) XNOR is 0 if $Q_3\ne Q_2$. Counting from 0, this happens first at $4=0100$.}
+\step{The clear is synchronous: state 4 stays for one full clock period, and the \emph{next} edge clears. States 0, 1, 2, 3, 4.}
+\answer{(a) MOD 6: 0 to 5. (b) \textbf{MOD 5}. With an asynchronous clear it would be MOD 4.}
+\end{pyq}
+
+\begin{pyq}{Output waveform of a JK flip-flop}{NIT Hamirpur: EC-211 end-sem, Dec 2023, Q9; EC-211 (EE), Dec 2022, Q4(a). The paper writes S and R beside the waves, but the text says J-K}{3 and 5 marks}\label{q:wave}
+\question{The waves are applied to a negative-edge-triggered JK flip-flop with active-high PRESET and CLEAR. Draw the output.}
+\begin{center}\F{wave23}\end{center}
+\step{We assume $Q=0$ at the start; the question does not say it.}
+\step{First look at PRE and CLR: they act at once. PRE = 1 gives $Q=1$, CLR = 1 gives $Q=0$.}
+\step{Otherwise look only at the falling edges. Edge 1: $J=1,K=0$: $Q=1$. Edge 2: $J=0,K=1$: $Q=0$. Then PRE: $Q=1$. Edge 3: $J=0,K=1$: $Q=0$. Edge 4: $J=1,K=0$: $Q=1$. Then CLR: $Q=0$. Edge 5: $J=0,K=1$: $Q$ stays 0.}
+\answer{The lowest line of the figure.}
+\end{pyq}
+
+\begin{pyq}{The PN flip-flop}{NIT Hamirpur, EC-211 end-sem, Dec 2023, Q14}{5 marks}
+\question{A PN flip-flop resets, holds, complements and sets for $PN=00,01,10,11$. Give the characteristic table and the excitation table, and convert it into a D flip-flop.}
+\begin{center}\begin{tabular}{@{}cc|c|l@{}}\toprule $P$&$N$&$Q^+$&\\\midrule 0&0&0&reset\\0&1&$Q$&hold\\1&0&$Q'$&complement\\1&1&1&set\\\bottomrule\end{tabular}\qquad
+\begin{tabular}{@{}c|cc@{}}\toprule $Q\to Q^+$ & $P$ & $N$\\\midrule $0\to0$&0&$\times$\\$0\to1$&1&$\times$\\$1\to0$&$\times$&0\\$1\to1$&$\times$&1\\\bottomrule\end{tabular}\end{center}
+\step{Characteristic equation: $Q^+=PQ'+NQ$.}
+\step{For the row $0\to0$: with $Q=0$, both $00$ (reset) and $01$ (hold) give 0. So $P=0$ and $N$ does not matter. The other rows in the same way.}
+\step{Conversion: for a D flip-flop $Q^+=D$. If $Q=0$ we need $P=D$; if $Q=1$ we need $N=D$. With the don't cares: $P=N=D$.}
+\answer{Join $P$ and $N$ and call the line $D$. Check: 00 resets, 11 sets.}
+\end{pyq}
+
+\begin{pyq}{Convert a T flip-flop into a JK flip-flop}{NIT Hamirpur, CSD-215 end-sem, Dec 2014, Q9; other conversions at NIT Rourkela in most end-sems, NIT Kurukshetra 2019, NIT Silchar 2018}{3 marks}
+\question{Convert a T flip-flop to a J-K flip-flop.}
+\step{Wanted: inputs $J$, $K$. Available: a T flip-flop. Write all cases of $J$, $K$, $Q$, then $Q^+$, then the needed $T$ ($T=1$ if $Q$ changes).}
+\begin{center}\begin{tabular}{@{}ccc|c|c@{\qquad\qquad}ccc|c|c@{}}\toprule
+$J$&$K$&$Q$&$Q^+$&$T$&$J$&$K$&$Q$&$Q^+$&$T$\\\midrule
+0&0&0&0&0&1&0&0&1&\textbf{1}\\0&0&1&1&0&1&0&1&1&0\\0&1&0&0&0&1&1&0&1&\textbf{1}\\0&1&1&0&\textbf{1}&1&1&1&0&\textbf{1}\\\bottomrule\end{tabular}\end{center}
+\step{K-map for $T$ (ones in rows 3, 4, 6, 7): rows 4 and 6 give $JQ'$; rows 3 and 7 give $KQ$.}
+\answer{$T=JQ'+KQ$: two AND gates and one OR gate in front of $T$; $Q$ and $Q'$ are led back.}
+\end{pyq}
+
+\begin{pyq}{Parallel in, serial out; bidirectional register}{NIT Hamirpur: CSD-215 Dec 2014, Q5; CSD-215 supplementary, Feb 2015, Q7}{3 marks each}
+\question{(a) Explain the 4-bit parallel-in serial-out shift register. (b) Explain the 4-bit serial-in serial-out bidirectional shift register.}
+\begin{center}\begin{tikzpicture}[scale=.92,m/.style={bx,minimum width=1cm,minimum height=.7cm,font=\footnotesize},f/.style={cell,minimum width=1cm,minimum height=.9cm},>=Stealth]
+\foreach \i/\n in {0/A,1/B,2/C,3/D}{\node[m](m\n) at (3.4*\i,0){MUX};\node[f](f\n) at (3.4*\i+1.55,0){FF$_\n$};\draw[->](m\n)--(f\n);\draw[->](3.4*\i+.25,1)node[above,font=\footnotesize]{$P_\n$}--(3.4*\i+.25,.35);\draw(3.4*\i,-.35)--(3.4*\i,-1);\fill(3.4*\i,-1)circle(.05);}
+\draw[->](fA)--(mB);\draw[->](fB)--(mC);\draw[->](fC)--(mD);\draw[->](fD)--+(1.1,0)node[above]{serial out};\draw[->](-1.2,0)node[left]{0}--(mA);\draw(-1.2,-1)node[left]{Load / Shift}--(10.2,-1);\end{tikzpicture}\end{center}
+\step{(a) Load $=1$: each MUX passes $P_i$. After one clock pulse all four bits are inside.}
+\step{Load $=0$: each MUX passes the neighbour on the left. Each pulse moves the word one place to the right. The first bit is at the output at once; three more pulses bring the other three.}
+\begin{center}\begin{tabular}{@{}l|cccc|c@{}}\toprule Pulse & $Q_A$&$Q_B$&$Q_C$&$Q_D$ & serial out\\\midrule load 1011 & 1&0&1&1&1\\1 & 0&1&0&1&1\\2&0&0&1&0&0\\3&0&0&0&1&1\\\bottomrule\end{tabular}\end{center}
+\step{(b) Use the same MUXes with other connections: input 1 = left neighbour (shift right, $R=1$), input 0 = right neighbour (shift left, $R=0$): $D_i=RQ_{i-1}+R'Q_{i+1}$. Each end needs its own serial input.}
+\answer{Circuit, control table and a short example table like the one above (the word 1011 is our own).}
+\end{pyq}
+
+\begin{pyq}{A shift register with XOR feedback}{NIT Hamirpur, EC-211 end-sem (CSE), Dec 2022, Q5(c)}{part of 10 marks}
+\question{A 4-bit register contains 0110. The XOR of the last two bits goes to the serial input on the left. What is the content after three clock pulses? After how many pulses does the same data repeat?}
+\step{New first bit = bit 3 $\oplus$ bit 4; all others move one place to the right.}
+\step{$0110$: $1\oplus0=1$: $1011$. \ $1\oplus1=0$: $0101$. \ $0\oplus1=1$: $1010$.}
+\step{Go on: 1101, 1110, 1111, 0111, 0011, 0001, 1000, 0100, 0010, 1001, 1100, 0110.}
+\answer{After three pulses \textbf{1010}. The data repeat after \textbf{15} pulses. All states except 0000 occur; this is a \emph{linear feedback shift register}, used for random-looking numbers.}
+\end{pyq}
+
+\begin{pyq}{Johnson counter}{NIT Hamirpur: CSD-215 Dec 2019, Q4(b); ring and twisted ring: CSD-215 Dec 2014, Q6; also NIT Rourkela 2018, 2019, 2023, NIT Kurukshetra 2019, 2024}{5 marks}
+\question{Design and explain the Johnson counter. How many valid states has it? Describe the timing diagram of the 4-bit Johnson counter.}
+\step{Circuit: four D flip-flops; $D_A=Q_D'$, $D_B=Q_A$, $D_C=Q_B$, $D_D=Q_C$ (figure in this unit).}
+\step{Start at 0000. First ones come in from the left until 1111, and then zeros until 0000.}
+\step{Valid states: $2n=8$ of 16. Each output is a square wave with 1/8 of the clock frequency, and each wave is one clock period later than the one before.}
+\answer{MOD 8. The other 8 states form a second loop, so the simple circuit is not self-starting. Remedy: reset at the start, or $D_C=(Q_A+Q_C)Q_B$.}
+\end{pyq}
+
+\begin{pyq}{Sequence detector for 1101 or 1001}{NIT Hamirpur, EC-211 end-sem, Dec 2023, Q15; detectors also at NIT Rourkela nearly every year, NIT Silchar 2019 and 2023}{5 marks}
+\question{Design a circuit whose output is 1 whenever one of the sequences 1101, 1001 is detected.}
+\step{States = the useful end of the input so far: $S_0$ nothing, $S_1$: 1, $S_2$: 11, $S_3$: 10, $S_4$: 110, $S_5$: 100. Mealy machine, overlapping allowed.}
+\begin{center}\begin{tabular}{@{}l|ll|l@{}}\toprule
+\textbf{State} & $x=0$ & $x=1$ & \textbf{Code} $ABC$\\\midrule
+$S_0$ & $S_0$, 0 & $S_1$, 0 & 000\\
+$S_1$ (1) & $S_3$, 0 & $S_2$, 0 & 001\\
+$S_2$ (11) & $S_4$, 0 & $S_2$, 0 & 010\\
+$S_3$ (10) & $S_5$, 0 & $S_1$, 0 & 011\\
+$S_4$ (110) & $S_5$, 0 & $S_1$, \textbf{1} & 100\\
+$S_5$ (100) & $S_0$, 0 & $S_1$, \textbf{1} & 101\\\bottomrule
+\end{tabular}\end{center}
+\step{Look at $S_4$ with $x=0$: the input ends with 1100. Its useful end is 100, so we go to $S_5$ and not to $S_0$.}
+\step{With D flip-flops and don't cares for 110 and 111:}
+\begin{align*}D_A&=Bx'+AC'x', & D_B&=BC'x+A'B'C,\\ D_C&=B'C'x+BC+A'Cx'+Ax+AC', & z&=Ax.\end{align*}
+\answer{Example: the input 1101001101 gives the output 0001001001. We tested the equations with all inputs up to 12 bits.}
+\end{pyq}
+
+\begin{pyq}{Successive approximation ADC, and a number for it}{NIT Hamirpur: CSD-215 Feb 2015, Q15, and Dec 2019, Q5(b); number: EC-211 Dec 2023, Q4; DAC: Dec 2014, Q16}{5; 3 marks}\label{q:adc}
+\question{(a) Explain the successive approximation ADC and its limits. (b) An 8-bit SA-type ADC has a resolution of 15 mV. What is its digital output for an input of 2.65 V?}
+\begin{center}\begin{tikzpicture}[n/.style={bx,minimum height=1cm,minimum width=2.3cm},>=Stealth]
+\node[n](c) at (0,0){comparator};\node[n](s) at (4.2,0){SAR and\\control logic};\node[n](d) at (4.2,-2){DAC};
+\draw[->](-2.6,.25) node[left]{$V_{in}$}--(-1.15,.25);\draw[->](c)--node[above,font=\footnotesize]{keep or clear}(s);\draw[->,very thick](s)--node[right,font=\footnotesize]{$n$ bits}(d);\draw[->](d.west)-|(-1.7,-.25)--(-1.15,-.25);\node[font=\footnotesize] at (1.2,-2.25){$V_{DAC}$};\draw[->](4.2,1.3) node[above]{clock, start}--(s.north);\draw[->,very thick](s.east)--+(1.2,0) node[right]{digital output};\end{tikzpicture}\end{center}
+\step{(a) It works like weighing with weights of 8, 4, 2, 1. Put the largest weight on. Too heavy? Take it away. If not, keep it. Then the next one.}
+\step{Set the highest bit to 1. The DAC makes the voltage. If $V_{DAC}>V_{in}$, clear the bit; otherwise keep it. Go to the next bit. After $n$ clock pulses the number is ready.}
+\step{Limits: $V_{in}$ must not change during the conversion (a sample-and-hold circuit is needed); the DAC and the comparator limit the accuracy; slower than flash.}
+\step{(b) $2.65/0.015=176.67$. The SA converter keeps a bit only if the DAC voltage is not above the input, so it stops at 176.}
+\step{$176=128+32+16$.}
+\answer{(b) \textbf{10110000}.}
+\end{pyq}

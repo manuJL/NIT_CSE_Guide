@@ -1,0 +1,39 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real questions}
+Codes that start with CS (CSD-412, CS-605, CS-321) are NIT Hamirpur papers; NITS is Silchar.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{8.9cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & The whole paper, in 3 hours & \fp{CSD-412_End_Dec_2019_no179}\\
+2 & Lattice for two processes with five events each (Q4a) & \fp{CSD-412_End_Dec_2014}\\
+3 & Reliable multicast from basic multicast (Q3a) & \fp{CSD-412_End_Dec_2014}\\
+4 & ``A totally ordered multicast is also causally ordered if \dots\ FIFO''. True? (Q4a) & \fp{CSD-412_Supp_Jan_2015}\\
+5 & Snapshot algorithm with proof (Q4) & \fp{CS-605_End_May_2018_no155}\\
+6 & Proxy server model; fundamental or architectural? (Q2) & \fp{CS-622_End_May_2022_no375}\\
+7 & NTP: 6:22:15.100, 7:05:10.700, 7:05:10.710, 6:22:15.250 (Q1) & \fp{CS-321_End_May_2022_no97}\\
+8 & Cristian: which of three answers should be used? (Q5) & \fp{CS-610_End_Dec_2019_no22}\\
+9 & The clock tower of Chronos (Q4a) & \fp{CS-321_End_May_2022_no91}\\
+10 & Vector clocks for three processes (Q4) & \fp{CS-321_End_May_2022_no97}\\
+11 & Byzantine agreement, FLP, wait-free consensus (Q1, Q2) & \fp{CS-321_End_May_2023_no91}\\
+12 & File server with 80\% cache hits, 5 ms CPU, 15 ms disk (Q3) & \fp{CSE-424A_End_May_2022_no220}\\
+13 & Edge chasing and phantom deadlocks (Q4iii) & \fp{CSE-610_End_May_2018_no353}\\
+14 & Process migration and transfer of the address space (Q6) & \fp{NITS_CS437_End_2022}\\
+\end{longtable}}
+\tip{Answers to check: No.~2: 20 consistent states. No.~4: true: the order of one sender comes from FIFO; a reply is sent after delivery, so it comes later in the common order. No.~7: offset 42 min 55.53 s, delay 0.14 s, accuracy $\pm0.07$ s. No.~8: the third (20 ms): set to 05:32:38.256, $\pm10$ ms; with a minimum of 8 ms, $\pm2$ ms. No.~9: 4:05 + 2:15 = 6:20, error $\pm15$ minutes. No.~12: mean 8 ms, 125 requests/s; two threads, one CPU: CPU is the limit, 200/s; two CPUs: the disk (3 ms) is the limit, 333/s.}
+
+\section{One-page summary and formula sheet}
+\begin{enumerate}
+\item \textbf{No global clock, no shared memory.} Everything follows from this.
+\item \textbf{Clocks:} Lamport $\max+1$; vector: compare all places; NTP: offset $=\frac{(T_2-T_1)+(T_3-T_4)}2$, delay $=(T_2-T_1)-(T_3-T_4)$, accuracy $\pm$ delay/2; Cristian: $T+RTT/2$.
+\item \textbf{Order:} FIFO $<$ causal (BSS, vectors); total (sequencer or ISIS, greatest proposal). BSS delivers if $t[i]=V[i]+1$ and $t[k]\le V[k]$ for the others.
+\item \textbf{Consistent cut:} no message received before it is sent. Snapshot: marker first, then messages.
+\item \textbf{Huang:} the weights always add up to 1.
+\item \textbf{Mutual exclusion:} Lamport $3(N-1)$, Ricart--Agrawala $2(N-1)$, Maekawa $3\sqrt N$ (deadlock!), Suzuki--Kasami $N$, Raymond $\log N$.
+\item \textbf{Deadlock:} cycle in the wait-for graph; probe $(i,j,k)$ comes home; phantom = too old news. Central, distributed, hierarchical.
+\item \textbf{Byzantine:} $n\ge3m+1$, $m+1$ rounds. BG $\to$ IC (n times) $\to$ C (majority).
+\item \textbf{File systems:} mounting, caching, hints; stateless or stateful; NFS asks, DFS calls back; log = write in one piece.
+\item \textbf{DSM:} central, migration, read replication, full replication; false sharing, thrashing.
+\item \textbf{Load:} transfer, selection, location, information. Sender-initiated is unstable at high load.
+\item \textbf{Recovery:} forward or backward; write-ahead log; orphan, lost, domino, livelock.
+\item \textbf{Checkpoints:} Koo--Toueg (two phases) or Juang--Venkatesan (count messages, $N$ rounds).
+\end{enumerate}

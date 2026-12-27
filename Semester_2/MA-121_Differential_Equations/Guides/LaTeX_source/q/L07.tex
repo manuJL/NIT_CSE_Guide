@@ -1,0 +1,22 @@
+\begin{pyq}{L07}{Evaluate an integral by Laplace: $\int_0^\infty\frac{\sin mt}{t}\dd t$}{Mid 2024 Q5(ii), 2.5 marks}
+\question{Evaluate $\displaystyle\int_0^\infty\frac{\sin mt}{t}\dd t$ by using the concept of the Laplace transform.}
+
+\what{a number. Notice that $\int_0^\infty e^{-st}f(t)\dd t$ with $s=0$ is exactly this integral for $f=\frac{\sin mt}t$.}
+
+\method{Division by $t$: $\Lap\Big\{\dfrac{f(t)}t\Big\}=\displaystyle\int_s^\infty F(u)\dd u$ $\to$ then put $s=0$.}
+
+\step{$\Lap\{\sin mt\}=\dfrac{m}{s^2+m^2}$.}
+
+\step{Division by $t$ means integrating the transform from $s$ to $\infty$:
+\[\Lap\Big\{\frac{\sin mt}t\Big\}=\int_s^\infty\frac{m}{u^2+m^2}\dd u=\Big[\tan^{-1}\frac um\Big]_s^\infty=\frac\pi2-\tan^{-1}\frac sm=\cot^{-1}\frac sm. \]\mk{1.5 marks}}
+
+\step{By definition this equals $\int_0^\infty e^{-st}\frac{\sin mt}t\dd t$. Put $s=0$: the weight $e^{0}=1$ disappears and $\cot^{-1}0=\frac\pi2$. \mk{1 mark}}
+
+\ans{$\displaystyle\int_0^\infty\frac{\sin mt}{t}\dd t=\frac\pi2$ \ (for $m>0$).}
+\verify{SymPy integrates directly and returns $\pi/2$.}
+\traps{
+Integrating from $0$ to $s$ & The division rule integrates from $s$ to $\infty$.\\
+Forgetting $m>0$ & For $m<0$ the answer is $-\frac\pi2$.\\
+}
+\tip{``evaluate $\int_0^\infty e^{-at}g(t)\dd t$ using Laplace'' always means: find $\Lap\{g\}$, then put $s=a$.}
+\end{pyq}

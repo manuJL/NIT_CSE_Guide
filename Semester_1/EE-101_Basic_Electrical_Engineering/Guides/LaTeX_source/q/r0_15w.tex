@@ -1,0 +1,16 @@
+\begin{qbox}{Value of $R_0$ for a given power (asked twice)}{Mid 2024 Q1 (6 marks), Mid May 2023 Q1}
+\asked{Find the value of $R_0$ for which it receives 1.5 W.}
+\begin{cir}\draw (0,0) to[vs=100 V] (0,2.8) to[R,l=$50\,\Omega$] (3,2.8) to[R,l=$60\,\Omega$,i>^=$i_x$] (6,2.8)--(8.6,2.8) to[vR,l=$R_0$] (8.6,0)--(0,0); \draw (3,2.8) to[R,l=$200\,\Omega$] (3,0); \draw (6,1.4) to[dsr=$60i_x$] (6,0); \draw (6,1.4) to[R,l_=$40\,\Omega$] (6,2.8); \nd{3,2.8}{above}{A} \nd{6,2.8}{above}{B}\end{cir}
+\method{Find the Thevenin equivalent seen by $R_0$. Then write $P=1.5$ W and solve a quadratic.}
+\step{$60i_x=A-B$. The dependent source has $+$ at the bottom, so the point above it is at $-(A-B)$.\mk{0.5}}
+\step{Current down the 40\ohm\ branch: $\dfrac{B+(A-B)}{40}=\dfrac{A}{40}$.\mk{1}}
+\step{\textbf{Open circuit:} then $i_x=\dfrac A{40}$. KCL at A: $\dfrac{A-100}{50}+\dfrac{A}{200}+\dfrac{A}{40}=0$, so $A=40$ V and $i_x=1$ A.\mk{1}}
+\step{$V_{Th}=B=40-60\times1=-20$ V.\mk{0.5}}
+\step{\textbf{Short circuit} ($B=0$): KCL at A: $\dfrac{A-100}{50}+\dfrac{A}{200}+\dfrac{A}{60}=0$, so $A=48$ V. $I_{sc}=\dfrac{48}{60}-\dfrac{48}{40}=-0.4$ A.\mk{1}}
+\step{$R_{Th}=\dfrac{-20}{-0.4}=50$\ohm.\mk{0.5}}
+\step{Power equation:
+\begin{align*}\left(\frac{20}{R_0+50}\right)^2R_0&=1.5\\1.5R_0^2-250R_0+3750&=0 .\end{align*}\mkd{1}}
+\step{$R_0=150$\ohm\ or 16.67\ohm.\mk{0.5}}
+\ans{$R_0=150$\ohm\ or $16.67$\ohm. Both give 1.5 W, one on each side of the maximum-power point (50\ohm, 2 W).}
+\traps{Giving only one root & both are correct answers; the power curve is a hill, cut twice by the line 1.5 W}
+\end{qbox}

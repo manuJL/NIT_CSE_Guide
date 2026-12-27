@@ -1,0 +1,150 @@
+% ==========================================================
+% conceptbook.sty : shared look for the Semester 3-8 concept books
+% Adapted from CY-101 Guides_v3/src/preamble.tex. See README.md here.
+% Compile with pdflatex (latexmk -pdf).
+% ==========================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{conceptbook}[2026/12/26 concept books]
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern,textcomp}
+\RequirePackage[margin=2cm,top=2.1cm,bottom=1.8cm,footskip=22pt,headheight=14pt]{geometry}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns,shapes.geometric,shapes.multipart,shapes.gates.logic.US,decorations.pathreplacing,decorations.markings,fit,backgrounds,matrix,chains}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{listings,titletoc,booktabs,tabularx,longtable,array,enumitem,fancyhdr,titlesec,etoolbox,multicol,multirow,needspace,calc,fontawesome5,microtype,colortbl}
+\RequirePackage[hidelinks]{hyperref}
+
+% ---------- colours ----------
+\definecolor{cbblue}{RGB}{16,74,110}
+\definecolor{cbteal}{RGB}{0,104,132}
+\definecolor{cblight}{RGB}{232,243,247}
+\definecolor{ansgreen}{RGB}{28,112,56}
+\definecolor{rempurple}{RGB}{105,40,120}
+\definecolor{trapred}{RGB}{175,40,30}
+\definecolor{ideaorange}{RGB}{196,104,0}
+\definecolor{mustc}{RGB}{190,30,30}
+\definecolor{highc}{RGB}{205,110,0}
+\definecolor{medc}{RGB}{20,100,170}
+\hypersetup{colorlinks,linkcolor=cbblue,urlcolor=cbblue}
+\newcommand{\Must}{\textcolor{mustc}{\textbf{Must}}}
+\newcommand{\High}{\textcolor{highc}{\textbf{High}}}
+\newcommand{\Medium}{\textcolor{medc}{\textbf{Medium}}}
+
+% ---------- spacing ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\linespread{1.03}
+\setlist{itemsep=2pt,topsep=3pt,parsep=1pt}
+\allowdisplaybreaks
+\setcounter{tocdepth}{2}
+\renewcommand{\arraystretch}{1.18}
+\emergencystretch=2em
+\widowpenalty=10000 \clubpenalty=10000
+
+% ---------- headings ----------
+\titleformat{\section}{\Large\sffamily\bfseries\color{cbblue}}{\thesection}{0.7em}{}[{\color{cbblue}\vspace{-4pt}\titlerule[0.7pt]}]
+\titleformat{\subsection}{\large\sffamily\bfseries\color{cbteal}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries\color{cbteal}}{}{0em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+% keep room under every heading so that none is left alone at a page foot
+\pretocmd{\section}{\needspace{9\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{7\baselineskip}}{}{}
+\pretocmd{\subsubsection}{\needspace{5\baselineskip}}{}{}
+\newcommand{\bookpart}[2]{\clearpage\phantomsection
+  \addcontentsline{toc}{part}{Part #1\quad #2}%
+  {\sffamily\bfseries\huge\color{cbblue} Part #1\quad #2\par}
+  \vspace{4pt}{\color{cbblue}\rule{\linewidth}{1.2pt}}\par\vspace{8pt}}
+\titlecontents{part}[0pt]{\addvspace{5pt}\sffamily\bfseries\color{cbblue}}{}{}{\hfill\contentspage}
+\newcommand{\toc}{{\footnotesize\setlength{\parskip}{0pt}\linespread{0.92}\selectfont\tableofcontents}}
+\AtBeginDocument{\makeatletter\renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{2.9em}}\makeatother}
+
+% ---------- header / footer : \setcourse{CS-214}{Data Structures} ----------
+\newcommand{\ccode}{}\newcommand{\cname}{}
+\newcommand{\setcourse}[2]{\renewcommand{\ccode}{#1}\renewcommand{\cname}{#2}\hypersetup{pdftitle={#1 #2: Concepts and Pattern}}}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{#1}}
+\fancyhead[L]{\small\sffamily\color{gray!70!black}\ccode\ \cname}
+\fancyhead[R]{\small\sffamily\color{gray!70!black}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\sffamily\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\sffamily\thepage}\renewcommand{\headrulewidth}{0pt}}
+% title block: \booktitle{subtitle}{line about evidence}
+\newcommand{\booktitle}[2]{\thispagestyle{plain}%
+ \begin{tcolorbox}[colback=cbblue,colframe=cbblue,arc=2mm,left=12pt,right=12pt,top=12pt,bottom=12pt]
+ \color{white}\sffamily{\large \ccode\par}\vspace{2pt}{\Huge\bfseries \cname\par}\vspace{6pt}{\Large #1\par}\vspace{6pt}{\small #2\par}\end{tcolorbox}\par}
+
+% ---------- small boxes (one paragraph each) ----------
+\newcommand{\cbbar}[4]{\par\smallskip\begin{tcolorbox}[breakable,enhanced,colback=#1,colframe=#2,boxrule=0pt,leftrule=3pt,arc=0mm,left=6pt,right=6pt,top=3pt,bottom=3pt,before upper={\setlength{\parskip}{3pt}}]\textbf{\color{#2}#3} #4\end{tcolorbox}\par}
+\newcommand{\idea}[1]{\cbbar{ideaorange!6}{ideaorange!80!black}{Idea.}{#1}}
+\newcommand{\life}[1]{\cbbar{cblight}{cbteal}{Daily-life picture.}{#1}}
+\newcommand{\watch}[1]{\cbbar{trapred!5}{trapred}{Watch out.}{#1}}
+\newcommand{\remember}[1]{\cbbar{rempurple!5}{rempurple!80!black}{Remember.}{#1}}
+\newcommand{\tip}[1]{\cbbar{rempurple!5}{rempurple!80!black}{Exam tip.}{#1}}
+\newcommand{\answer}[1]{\par\smallskip\begin{tcolorbox}[colback=ansgreen!6,colframe=ansgreen,boxrule=0.6pt,arc=1mm,left=5pt,right=5pt,top=3pt,bottom=3pt]\textbf{\color{ansgreen}Answer.} #1\end{tcolorbox}}
+\newcommand{\howasked}[1]{\par\smallskip{\small{\sffamily\textbf{\color{cbteal}How it is asked:}} #1\par}}
+\newcommand{\keyf}[1]{\[\boxed{\;#1\;}\]}
+\newcommand{\traps}[1]{\par\penalty-50\medskip\needspace{5\baselineskip}{\color{trapred}\faExclamationTriangle\enspace\textbf{Common mistakes}}\par\nopagebreak
+  {\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+  \textbf{Mistake} & \textbf{Why it is wrong}\\\midrule #1\bottomrule\end{tabularx}}\par\smallskip}
+% comparison table: \cmp{Point}{A}{B}{rows}
+\newcommand{\cmp}[4]{\par\smallskip{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule \textbf{#1} & \textbf{#2} & \textbf{#3}\\\midrule #4\bottomrule\end{tabularx}}\par\smallskip}
+
+% ---------- steps, worked examples, solved questions ----------
+\newcounter{stp}
+\newcommand{\step}[1]{\par\smallskip\stepcounter{stp}\noindent\textbf{\color{cbteal}Step \arabic{stp}.} #1\par}
+\newtcolorbox{qboxx}[3]{breakable,enhanced,colback=white,colframe=#3,boxrule=0.7pt,arc=1.5mm,
+  left=6pt,right=6pt,top=5pt,bottom=5pt,before skip=9pt,after skip=9pt,
+  title={\sffamily\bfseries #1\hfill\mdseries\small #2},fonttitle=\normalsize,coltitle=white,
+  colbacktitle=#3,before upper={\setcounter{stp}{0}\setlength{\parskip}{4pt}}}
+% \begin{wex}{title} ... \end{wex} : our own example, labelled so; \begin{wex}[data from ...]{title} changes the label
+\newenvironment{wex}[2][our own example]{\par\needspace{8\baselineskip}\qboxx{Worked example: #2}{#1}{cbblue}}{\endqboxx}
+% \begin{pyq}{title}{NIT Hamirpur, CS-201 End-sem Nov 2023, Q5}{8 marks} ... \end{pyq}
+\newcounter{sq}\renewcommand{\thesq}{S\arabic{sq}}% \label{q:x} right after \begin{pyq}{..}{..}{..}, then \ref{q:x} prints S12
+\newenvironment{pyq}[3]{\par\needspace{10\baselineskip}\refstepcounter{sq}\qboxx{S\arabic{sq}\enspace #1}{#3}{cbteal}{\small\color{gray!60!black}\textbf{Asked in:} #2.\par}}{\endqboxx}
+\newcommand{\question}[1]{{\color{cbblue}\itshape #1}\par\smallskip}
+
+% ---------- code: printed straight from the file that was run ----------
+\lstdefinestyle{cb}{basicstyle=\ttfamily\footnotesize,keywordstyle=\color{cbblue}\bfseries,commentstyle=\color{ansgreen!90!black}\itshape,stringstyle=\color{trapred},showstringspaces=false,breaklines=true,columns=fullflexible,keepspaces=true,tabsize=4,upquote=true,extendedchars=true}
+\lstset{style=cb,language=C++}
+\newtcbinputlisting{\codefile}[2][]{listing file={#2},listing only,breakable,enhanced,colback=gray!4,colframe=gray!55!black,boxrule=0.5pt,arc=1mm,left=4pt,right=4pt,top=2pt,bottom=2pt,listing options={style=cb,language=C++},title={\sffamily\small #1},coltitle=white,colbacktitle=gray!55!black,before skip=8pt,after skip=4pt}
+\newtcbinputlisting{\outfile}[1]{listing file={#1},listing only,breakable,enhanced,colback=black!85,coltext=white,colframe=black!85,boxrule=0.5pt,arc=1mm,left=4pt,right=4pt,top=2pt,bottom=2pt,listing options={language={},basicstyle=\ttfamily\footnotesize\color{white},breaklines=true,columns=fullflexible,keepspaces=true},title={\sffamily\small Output when we ran it},coltitle=white,colbacktitle=black!70,before skip=2pt,after skip=10pt}
+% short inline-typed code: \begin{code}{title} ... \end{code}  ; pseudo-code: \begin{algo}{title}
+\newtcblisting{code}[2][]{listing only,breakable,enhanced,colback=gray!4,colframe=gray!55!black,boxrule=0.5pt,arc=1mm,left=4pt,right=4pt,top=2pt,bottom=2pt,listing options={style=cb,language=C++,#1},title={\sffamily\small #2},coltitle=white,colbacktitle=gray!55!black,before skip=8pt,after skip=8pt}
+\newtcblisting{algo}[1]{listing only,breakable,enhanced,colback=cbblue!3,colframe=cbblue!70,boxrule=0.5pt,arc=1mm,left=4pt,right=4pt,top=2pt,bottom=2pt,listing options={style=cb,language={},morekeywords={if,then,else,while,for,each,do,return,repeat,until,to,and,or,not},mathescape=true},title={\sffamily\small Algorithm: #1},coltitle=white,colbacktitle=cbblue!70,before skip=8pt,after skip=8pt}
+\newcommand{\cc}[1]{\texttt{\small #1}}
+% long file paths that may break: \fp{Previous_Year_Papers_Web/...}  (no escaping)
+\DeclareUrlCommand\fp{\urlstyle{tt}\small\def\UrlBreaks{\do\/\do\_\do\-}}
+
+% ---------- figures ----------
+\newcommand{\cfig}[2]{\par\medskip\noindent\begin{minipage}{\linewidth}\centering #1\par\medskip{\small\color{gray!50!black}#2\par}\end{minipage}\par\medskip}
+\tikzset{
+ >={Stealth[length=2.2mm]},
+ tn/.style={circle,draw=cbblue,thick,fill=cblight,minimum size=7mm,inner sep=0.5pt,font=\small},
+ tn new/.style={tn,fill=ansgreen!18,draw=ansgreen},
+ tn bad/.style={tn,fill=trapred!14,draw=trapred},
+ gn/.style={circle,draw=cbblue,thick,fill=cblight,minimum size=7.5mm,inner sep=1pt,font=\small},
+ ge/.style={thick,draw=gray!55!black}, gt/.style={line width=1.9pt,draw=ansgreen},
+ gw/.style={fill=white,inner sep=1.3pt,font=\footnotesize},
+ cell/.style={draw=cbblue,thick,minimum width=9mm,minimum height=7mm,inner sep=1pt,font=\small,fill=white},
+ cellx/.style={cell,fill=ansgreen!18}, idx/.style={font=\scriptsize,text=gray!60!black},
+ bx/.style={draw=cbblue,thick,rounded corners=2pt,fill=cblight,align=center,inner sep=5pt,font=\small},
+ key/.style={draw=cbblue,thick,fill=cblight,rounded corners=1.5pt,inner sep=3pt,font=\small},
+ bub/.style={font=\scriptsize,text=trapred}}
+% array picture: \arr{5,3,8}{0}  second argument = first index
+\newcommand{\arr}[2]{\begin{tikzpicture}[baseline=(current bounding box.center)]\foreach \v [count=\i from 0] in {#1}{\node[cell] at (\i*0.9,0){\v};\pgfmathtruncatemacro{\k}{\i+#2}\node[idx] at (\i*0.9,-0.55){\k};}\end{tikzpicture}}
+% linked list: \llist{head}{5,8,2}
+\newcommand{\llist}[2]{\begin{tikzpicture}[baseline=(current bounding box.center)]
+ \node[font=\small\ttfamily] (h) at (-1.5,0){#1};
+ \foreach \v [count=\i from 0] in {#2}{\node[cell,minimum width=8mm] (d\i) at (\i*2,0){\v};\node[cell,minimum width=6mm] (p\i) at (\i*2+0.7,0){};\xdef\lastll{\i}}
+ \draw[->,thick] (h)--(d0.west);
+ \foreach \i in {0,...,\lastll}{\ifnum\i<\lastll\pgfmathtruncatemacro{\j}{\i+1}\fill (p\i) circle(1.3pt);\draw[->,thick] (p\i.center)--(d\j.west);\else\draw[thick] (p\i.south west)--(p\i.north east);\fi}\end{tikzpicture}}
+% \solved{1} : heading 'Solved questions for Unit 1' that stays with the first box
+\newcommand{\solved}[1]{\needspace{17\baselineskip}\subsection{Solved questions for Unit #1}}
+% \rows{fig/x} : read table ROWS from a file inside a tabular (plain \input breaks before \bottomrule)
+\makeatletter\newcommand{\rows}[1]{\@@input #1 }\makeatother
+% rank table environment for topic-by-institute counts is generated by shared/count_topics.py
+\endinput

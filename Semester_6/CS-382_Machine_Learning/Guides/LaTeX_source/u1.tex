@@ -1,0 +1,75 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction and first methods}
+\subsection{What learning means}
+\idea{A program \textbf{learns} from experience $E$ for a task $T$, measured by $P$, if $P$ at $T$ becomes better with $E$. If $T$, $P$ and $E$ are clear, the problem is \textbf{well posed}.}
+\emph{Example:} $T$: mark e-mails as spam. $P$: share of correct marks. $E$: 10,000 marked e-mails.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Type} & \textbf{What is given} & \textbf{Example}\\\midrule
+Supervised: classification & inputs with class labels & tumour: harmless or not\\
+Supervised: regression & inputs with numbers & price of a flat\\
+Unsupervised & only inputs & groups of customers\\
+Semi-supervised & few labels, many inputs without & photos on a phone\\
+Reinforcement & rewards for actions & robot, chess\\\bottomrule
+\end{tabularx}}
+
+\textbf{When do we need machine learning?} When nobody can write the rules (faces), when the rules change (spam), or when there is too much data for people. \textbf{Tools:} NumPy, pandas, scikit-learn. \textbf{Looking at data:} histogram, scatter plot, box plot (minimum, three quartiles, maximum; points more than $1.5\times$ the box length outside are outliers).
+
+\subsection{Decision trees}
+\life{The game ``twenty questions'': a good first question splits the possibilities well.}
+\textbf{Entropy} measures how mixed a set is: 0 for a pure set, 1 for a half--half mix of two classes.
+\keyf{H(S)=-\sum_ip_i\log_2p_i,\qquad IG(S,A)=H(S)-\sum_v\frac{|S_v|}{|S|}H(S_v)}
+$p_i$ is the share of class $i$, and $S_v$ is the part of $S$ where the attribute $A$ has the value $v$. \textbf{ID3:} take the attribute with the largest \textbf{information gain} as the root, split, and repeat in every branch until it is pure.
+
+\textbf{Gini impurity} $1-\sum p_i^2$ gives nearly the same trees but needs no logarithm, so it is faster. \textbf{Gain ratio} (C4.5) divides the gain by the entropy of the split itself; this repairs the preference for attributes with many values (a ticket number would split everything perfectly and teach nothing).
+
+\textbf{Overfitting} is the main weakness: a deep tree learns the noise. \emph{Remedies:} maximum depth, minimum number of examples in a leaf, pruning with validation data.
+
+\subsection{Instance-based learning: k nearest neighbours}
+\textbf{kNN} stores all examples. For a new point it finds the $k$ nearest examples and lets them vote. There is no training (``lazy learning''). A \emph{model-based} method such as logistic regression learns a few numbers and can then forget the data.
+
+\textbf{Limits:} slow with much data; needs scaled features (otherwise salary in rupees beats age in years); bad in many dimensions, because all points are far from each other (\emph{curse of dimensionality}); a small $k$ follows noise, a large $k$ blurs the border.
+
+\subsection{Neural networks and deep learning}
+A \textbf{neuron} computes $y=g\bigl(\sum_iw_ix_i+b\bigr)$. The \textbf{activation function} $g$ makes it non-linear: sigmoid $\frac1{1+e^{-z}}$, tanh, ReLU $\max(0,z)$. The \textbf{perceptron rule}: $w_i\leftarrow w_i+\eta\,(t-y)\,x_i$, with the target $t$ and the learning rate $\eta$. One neuron can only draw a straight border: it learns AND, but not XOR.
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]\foreach \i in {1,2,3}{\node[tn] (x\i) at (0,-\i*1.1){$x_\i$};}\foreach \i in {1,...,4}{\node[tn] (h\i) at (3,-\i*.95+.17){};}\foreach \i in {1,2}{\node[tn new] (o\i) at (6,-\i*1.1-.55){$y_\i$};}\foreach \i in {1,2,3}{\foreach \j in {1,...,4}{\draw[gray] (x\i)--(h\j);}}\foreach \i in {1,...,4}{\foreach \j in {1,2}{\draw[gray] (h\i)--(o\j);}}\node[font=\footnotesize] at (0,0){input};\node[font=\footnotesize] at (3,0){hidden};\node[font=\footnotesize] at (6,0){output};\draw[->,thick,cbblue] (7.6,-1.4)--(12.4,-1.4) node[midway,above,font=\footnotesize]{1. forward: compute $y$};\draw[<-,thick,trapred] (7.6,-2.5)--(12.4,-2.5) node[midway,below,font=\footnotesize]{2. backward: errors, change weights};\end{tikzpicture}}{A network with one hidden layer, and the two phases of \textbf{backpropagation}.}
+\textbf{Backpropagation} is the chain rule. For the squared error and sigmoid units:
+\keyf{\delta_o=(t-y)\,y(1-y),\qquad\delta_h=h(1-h)\sum_ow_{ho}\delta_o,\qquad w\leftarrow w+\eta\,\delta\cdot\text{input}}
+\textbf{Deep learning} uses many layers. A \textbf{convolutional network} slides small filters over an image, so it needs few weights and finds a pattern at every place. \textbf{Number of weights:} dense layer: (inputs $+1$) $\times$ neurons; convolution: (filter height $\times$ width $\times$ input channels $+1$) $\times$ filters.
+
+\solved{1}
+\begin{pyq}{Entropy, information gain, Gini; tree for a table}{NIT Hamirpur, CS-652 end-sem, Dec 2022, Q2(a), with the tennis table of Q5}{6 marks}\label{q:tree}
+\question{What is entropy in machine learning, and what does it mean? What is information gain, and why is it important for decision trees? Why is Gini impurity sometimes preferred?}
+\step{Definitions and formulas as above. Show them on the 14 days of the table (9 Yes, 5 No):}
+{\small\begin{center}\begin{tabular}{@{}llll|l@{\qquad}llll|l@{}}\toprule Outlook&Temp.&Hum.&Wind&Play&Outlook&Temp.&Hum.&Wind&Play\\\midrule
+Sunny&Hot&High&Weak&No&Sunny&Mild&High&Weak&No\\Sunny&Hot&High&Strong&No&Sunny&Cool&Normal&Weak&Yes\\Overcast&Hot&High&Weak&Yes&Rain&Mild&Normal&Weak&Yes\\Rain&Mild&High&Weak&Yes&Sunny&Mild&Normal&Strong&Yes\\Rain&Cool&Normal&Weak&Yes&Overcast&Mild&High&Strong&Yes\\Rain&Cool&Normal&Strong&No&Overcast&Hot&Normal&Weak&Yes\\Overcast&Cool&Normal&Strong&Yes&Rain&Mild&High&Strong&No\\\bottomrule\end{tabular}\end{center}}
+\step{$H(S)=-\frac9{14}\log_2\frac9{14}-\frac5{14}\log_2\frac5{14}=0.940$.}
+\step{Outlook: Sunny 2 Yes, 3 No (0.971); Overcast 4, 0 (0); Rain 3, 2 (0.971).}
+\[IG=0.940-\tfrac5{14}(0.971)-\tfrac4{14}(0)-\tfrac5{14}(0.971)=0.247\]
+\step{The others: Humidity 0.152, Wind 0.048, Temperature 0.029. \textbf{Outlook} becomes the root.}
+\step{In the Sunny branch Humidity splits perfectly (gain 0.971); in the Rain branch Wind does (0.971).}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]\node[bx] (o) at (0,0){Outlook};\node[bx] (h) at (-3.5,-1.5){Humidity};\node[bx,fill=ansgreen!15] (y) at (0,-1.5){Yes};\node[bx] (w) at (3.5,-1.5){Wind};\draw[thick] (o)--node[lab]{Sunny}(h) (o)--node[lab]{Overcast}(y) (o)--node[lab]{Rain}(w);\foreach \p/\x/\l/\t/\c in {h/-4.6/High/No/trapred,h/-2.4/Normal/Yes/ansgreen,w/2.4/Strong/No/trapred,w/4.6/Weak/Yes/ansgreen}{\node[bx,fill=\c!15] (n) at (\x,-3){\t};\draw[thick] (\p)--node[lab]{\l}(n);}\end{tikzpicture}}{The finished tree.}
+\step{Gini of the root: $1-(9/14)^2-(5/14)^2=0.459$. It needs no logarithm: faster on large data.}
+\end{pyq}
+\begin{pyq}{Problems with the Titanic table}{NIT Hamirpur, CS-652 end-sem, Dec 2022, Q2(b)}{4 marks}
+\question{When constructing a decision tree for the Titanic dataset (survival, class, sex, age, siblings, parents, ticket number, fare, cabin, port), what problems could arise? How would you resolve them?}
+\cmp{Problem}{Why}{Remedy}{%
+Missing age, cabin & information was not written down & fill with the median; for cabin a value ``unknown'', or drop it\\
+Ticket and cabin number & nearly every value is different, so the gain looks perfect & remove, or use the gain ratio\\
+Age and fare are numbers & a tree needs questions & threshold, for example age $<10$?\\
+More deaths than survivors & the tree prefers the larger class & class weights; look at recall\\
+Tree too deep & learns single persons & limit the depth, prune, cross-validate\\}
+\end{pyq}
+\begin{pyq}{kNN and the best $k$}{NIT Hamirpur, CS-652 end-sem, Dec 2022, Q1; numbers from NIT Patna, CS-5439, Dec 2022, Q10}{10 marks; 7 marks}
+\question{(a) What are instance-based methods? How do they differ from model-based ones? (b) What is the main limitation of kNN? How can k-fold cross-validation find the best $k$? (Patna) Classify the person (60 kg, 171 cm) for $k=3$ and $k=5$.}
+\step{(a), (b): use the section above. \textbf{Cross-validation:} divide the training data into, for example, 5 parts. For each candidate $k=1,3,5,\dots$: train on 4 parts, test on the 5th, change the roles 5 times, take the average. Choose the $k$ with the best average. Note: the $k$ of ``k-fold'' and the $k$ of kNN are different numbers.}
+\step{Patna: Euclidean distances to the nearest persons:}
+\begin{center}\small\begin{tabular}{@{}lrrrrr@{}}\toprule Person&(65,172)&(58,165)&(53,171)&(66,175)&(55,178)\\\midrule Distance&5.10&6.32&7.00&7.21&8.60\\Class&Normal&Under&Under&Normal&Under\\\bottomrule\end{tabular}\end{center}
+\answer{$k=3$: 2 of 3 say Underweight. $k=5$: 3 of 5 say Underweight. With $k=4$ there is a tie, so take an odd $k$ for two classes.}
+\end{pyq}
+\begin{pyq}{Count the weights of a network}{NIT Durgapur, ECE-715 end-sem, Nov 2023, Q5(a); NIT Patna, CS-54118, Dec 2024, Q2(a)}{5 marks}
+\question{(a) Dense network 784--256--128--64--10: number of parameters? (b) Input $32\times32\times3$; 16 filters $3\times3$, stride 1, padding 1; max-pooling $2\times2$; dense 256; output 8.}
+\step{(a) $784\cdot256+256=200{,}960$; $256\cdot128+128=32{,}896$; $128\cdot64+64=8256$; $64\cdot10+10=650$. Sum: \textbf{242,762}.}
+\step{(b) Convolution: $(3\cdot3\cdot3+1)\cdot16=448$, output $32\times32\times16$. Pooling: 0, output $16\times16\times16=4096$ values.}
+\step{Dense: $4096\cdot256+256=1{,}048{,}832$. Output: $256\cdot8+8=2056$. Sum: \textbf{1,051,336}. Nearly all weights are in the dense layer.}
+\end{pyq}

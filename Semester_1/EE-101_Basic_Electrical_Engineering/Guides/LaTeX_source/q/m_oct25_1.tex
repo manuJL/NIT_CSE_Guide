@@ -1,0 +1,13 @@
+\begin{qbox}{Nodal analysis: find $i$}{Mid Oct 2025 Q1, 6 marks}
+\asked{Find the current $i$ in the 3\ohm\ resistor by nodal analysis.}
+\begin{cir}\draw (0,0) to[R,l=$1\,\Omega$] (0,1.4) to[vs=4 V] (0,3) to[R,l=$1\,\Omega$] (4,3); \draw (4,3)--(4,4.3) to[I,l_=6 A] (0,4.3)--(0,3); \draw (4,0) to[R,l=$2\,\Omega$] (4,1.4) to[vsr=10 V] (4,3)--(7,3) to[R,l=$3\,\Omega$,i>_=$i$] (7,0)--(0,0); \gnd{2,0} \nd{0,3}{left}{A} \nd{4,3}{below left}{B}\end{cir}
+\step{KCL at A. The 6 A enters; the 4 V source is behind 1\ohm:
+\begin{align*}\frac{A-B}{1}+\frac{A-4}{1}&=6\\2A-B&=10 .\end{align*}\mkd{2}}
+\step{KCL at B. The 6 A leaves:
+\begin{align*}\frac{B-A}{1}+\frac{B-10}{2}+\frac B3+6&=0\\-6A+11B&=-6 .\end{align*}\mkd{2}}
+\step{Put $A=\dfrac{B+10}{2}$ in the second:
+\begin{align*}-3B-30+11B&=-6\\B&=3\text{ V},\quad A=6.5\text{ V}.\end{align*}\mkd{1}}
+\step{$i=\dfrac B3=1$ A.\mk{1}}
+\ans{$i=1$ A downward.}
+\traps{Making node names inside a branch with a source & a source in series with a resistor needs no extra node: use $\frac{A-4}{1}$}
+\end{qbox}

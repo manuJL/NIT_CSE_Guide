@@ -1,0 +1,53 @@
+\section{Unit 3: Linear block codes}
+\subsection{Types and strategies}
+\idea{Add check bits so that good words are far apart. If a received word is not a good word, take the nearest good one.}
+\textbf{Types:} block codes (word by word) and convolutional codes (with memory); linear and non-linear; systematic (message visible in the word). \textbf{Strategies:} \emph{FEC}: receiver repairs (television, deep space). \emph{ARQ}: receiver finds the error and asks again (internet). \emph{Hybrid}: both (4G, 5G).
+\subsection{Distance}
+Hamming distance = number of different places. For a linear code $d_{min}$ = smallest weight of a non-zero word.
+\keyf{\text{detects }d_{min}-1\qquad\text{corrects }t=\left\lfloor\frac{d_{min}-1}2\right\rfloor\qquad\text{rate }R=\frac kn}
+\textbf{Bounds:} Singleton $d_{min}\le n-k+1$. Hamming $2^{n-k}\ge\sum_{i=0}^t\binom ni$; equality = perfect code, for example (7,4): $8=1+7$.
+\subsection{Generator and parity check matrix}
+\keyf{c=mG\qquad G=[I_k\,|\,P]\qquad H=[P^T\,|\,I_{n-k}]\qquad GH^T=0}
+A word is good exactly when $cH^T=0$. $d_{min}$ = smallest number of columns of $H$ that add to 0.
+\subsection{Syndrome}
+Received $r=c+e$. Then
+\keyf{s=rH^T=eH^T}
+The syndrome depends only on the \emph{error}. A single error at place $i$ gives column $i$ of $H$. \textbf{Decoding:} (1) $s=rH^T$, (2) $s=0$: accept, (3) find $s$ among the columns, (4) change this bit. The table of all syndromes with their most probable errors is the \textbf{standard array} in short form.
+\begin{wex}[steps]{Hamming (7,4)}
+$H=\begin{bmatrix}1&0&1&1&1&0&0\\1&1&1&0&0&1&0\\0&1&1&1&0&0&1\end{bmatrix}$. Received 1010101: rows give $1+1+0+1=1$, $1+1+0=0$, $1+0+1=0$: $s=100$ = column 5. Bit 5 is wrong: 1010001.
+\end{wex}
+\traps{$H=[I\,|\,P]$ copied from $G$ & transpose $P$\\
+$1+1=2$ & modulo 2: $1+1=0$\\
+$d_{min}=3$ corrects and detects 2 & \emph{either} correct 1 \emph{or} detect 2\\}
+
+\solved{3}
+\begin{pyq}{A (6,3) code from parity equations}{NIT Hamirpur, CS-722 May 2022, Q4}{10 marks}\label{q:63}
+\question{Word $m_0m_1m_2p_0p_1p_2$ with $p_0=m_0+m_1$, $p_1=m_0+m_2$, $p_2=m_1+m_2$. Find $H$, $G$, all words, minimum weight and distance, capability; decode 101000.}
+\step{$G=\begin{bmatrix}1&0&0&1&1&0\\0&1&0&1&0&1\\0&0&1&0&1&1\end{bmatrix}$, $H=\begin{bmatrix}1&1&0&1&0&0\\1&0&1&0&1&0\\0&1&1&0&0&1\end{bmatrix}$.}
+\step{Words: 000000, 001011, 010101, 011110, 100110, 101101, 110011, 111000.}
+\step{Smallest weight 3, so $d_{min}=3$: detects 2 errors or corrects 1.}
+\step{$r=101000$: $s=(1+0,\;1+1,\;0+1)=(1,0,1)$ = column 2 of $H$.}
+\answer{Bit 2 is wrong: 111000, message 111.}
+\end{pyq}
+
+\begin{pyq}{The (7,4) code}{NIT Hamirpur, EC-611 (ECE) Dec 2022, Q6}{6 marks}
+\question{$G=[I_4|P]$ with $P$ rows 110, 011, 111, 101. Find $H$, the code table, $d^*$, detection and correction.}
+\step{$H$ is the matrix of the example above.}
+\step{Words: message + $(m_1+m_3+m_4,\;m_1+m_2+m_3,\;m_2+m_3+m_4)$:}
+\begin{center}\footnotesize\ttfamily\begin{tabular}{llll}0000000&0001101&0010111&0011010\\0100011&0101110&0110100&0111001\\1000110&1001011&1010001&1011100\\1100101&1101000&1110010&1111111\end{tabular}\end{center}
+\step{Weights: 0 once, 3 seven times, 4 seven times, 7 once (\textbf{weight distribution}). $d^*=3$.}
+\answer{Detects 2 or corrects 1.}
+\end{pyq}
+
+\begin{pyq}{Prove $GH^T=0$}{NIT Hamirpur, CS-722 May 2022, Q5(e); EC-444 May 2022, Q3(b); EC-611 Dec 2019, Q3(b)}{2 to 5 marks}
+\question{Define $G$ and $H$ and show that $G\cdot H^T=0$.}
+\step{$G=[I_k|P]$ ($k\times n$): rows are a base of the code. $H=[P^T|I_{n-k}]$: every row is a check equation.}
+\step{$H^T=\begin{bmatrix}P\\I_{n-k}\end{bmatrix}$, so $GH^T=I_kP+PI_{n-k}=P+P=0$, because $1+1=0$.}
+\step{Result: for every word $cH^T=mGH^T=0$.}
+\end{pyq}
+
+\begin{pyq}{Syndrome and correction}{BIT Mesra, EC359 End 2025, Q3(b)}{part of 5 marks}
+\question{$H=\begin{bmatrix}1&0&0&0&0&1&1\\0&1&0&0&1&0&1\\0&0&1&0&1&1&0\\0&0&0&1&1&1&1\end{bmatrix}$, $r=0011011$, $e=0101000$. Find $s$ and the word $c$.}
+\step{$s=rH^T=(0101)$. Check: columns 2 and 4 of $H$ add to 0101: the same.}
+\answer{$c=r+e=0110011$; $cH^T=0$.}
+\end{pyq}

@@ -1,0 +1,174 @@
+\clearpage
+\section{Unit 2: Eigenvalues and eigenvectors}
+\subsection{What an eigenvector is}
+\idea{A matrix usually turns a vector to a new direction. An eigenvector is a special vector that keeps its direction: it only becomes longer or shorter. The factor is the eigenvalue.}
+\life{Stretch a rubber sheet sideways to double width. An arrow drawn sideways is now twice as long but has the same direction. An arrow drawn upwards does not change. A sloping arrow changes its direction. Sideways and upwards are the eigenvectors, with eigenvalues 2 and 1.}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\draw[gray!40] (-0.3,-0.3) grid (4.3,2.3);
+\draw[->,very thick,cbblue] (0,0)--(1,0) node[below,font=\small]{$v_1$};\draw[->,very thick,cbblue,dashed] (0,0.12)--(2,0.12) node[above,font=\small]{$Av_1=2v_1$};
+\draw[->,very thick,trapred] (0,0)--(1,2) node[left,font=\small]{$w$};\draw[->,very thick,trapred,dashed] (0,0)--(2,2) node[right,font=\small]{$Aw$: new direction};
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}The matrix with rows $(2,0)$ and $(0,1)$ doubles the sideways part. $v_1$ is an eigenvector, $w$ is not.}
+\end{center}
+
+\keyf{AX=\lambda X,\quad X\ne0\qquad\Longrightarrow\qquad |A-\lambda I|=0}
+The equation $|A-\lambda I|=0$ is the \textbf{characteristic equation}. Its solutions are the eigenvalues. For each eigenvalue solve $(A-\lambda I)X=0$ to get the eigenvectors.
+
+\begin{wex}{a $2\times2$ matrix}
+$A=\bm{4&1\\2&3}$.
+\step{Characteristic equation: $(4-\lambda)(3-\lambda)-2=\lambda^2-7\lambda+10=0$, so $\lambda=2$ or $\lambda=5$.}
+\step{$\lambda=5$: the first row of $(A-5I)X=0$ is $-x+y=0$. So $X=(1,1)$ or any multiple.}
+\step{$\lambda=2$: the first row of $(A-2I)X=0$ is $2x+y=0$. So $X=(1,-2)$.}
+Check: $A(1,1)^T=(5,5)^T=5(1,1)^T$.
+\end{wex}
+
+\textbf{Shortcut for a $3\times3$ matrix.} The characteristic equation is
+\keyf{\lambda^3-S_1\lambda^2+S_2\lambda-S_3=0}
+\begin{itemize}
+\item $S_1$ = sum of the diagonal (the \textbf{trace}),
+\item $S_2$ = sum of the three $2\times2$ determinants that remain when row $i$ and column $i$ are crossed out,
+\item $S_3=|A|$.
+\end{itemize}
+
+\subsection{Properties of eigenvalues}
+Let $\lambda_1,\dots,\lambda_n$ be the eigenvalues of $A$.
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{7.2cm}X@{}}\toprule
+\textbf{Property} & \textbf{Reason in one line}\\\midrule
+Sum of the eigenvalues $=$ trace; product $=|A|$ & compare the coefficients of the characteristic equation\\
+$A$ and $A^T$ have the same eigenvalues & $|A^T-\lambda I|=|A-\lambda I|$\\
+$A^{-1}$ has $1/\lambda$, $A^m$ has $\lambda^m$, $kA$ has $k\lambda$ & multiply $AX=\lambda X$ by $A^{-1}$, $A$, or $k$\\
+$|A|=0$ exactly when one eigenvalue is 0 & the product is $|A|$\\
+Triangular matrix: the eigenvalues are the diagonal entries & $|A-\lambda I|$ is the product of the diagonal\\
+Eigenvectors of different eigenvalues are independent & see any textbook\\\bottomrule
+\end{tabularx}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Kind of matrix} & \textbf{Its eigenvalues}\\\midrule
+Symmetric, Hermitian & real\\
+Skew-symmetric, skew-Hermitian & zero or purely imaginary\\
+Orthogonal, unitary & $|\lambda|=1$\\
+Nilpotent ($A^k=0$) & all zero\\
+Idempotent ($A^2=A$) & only 0 or 1\\\bottomrule
+\end{tabularx}
+
+\remember{All these proofs begin in the same way. Write $AX=\lambda X$. Multiply from the left by $X^*$ or take the conjugate transpose. Use the special rule of the matrix. Compare the two results.}
+
+\subsection{Orthogonal vectors}
+Two vectors are \textbf{orthogonal} if their inner product is zero: $X^TY=0$ for real vectors, $X^*Y=0$ for complex ones. The length is $\|X\|=\sqrt{X^*X}$. A set is \textbf{orthonormal} if the vectors are orthogonal and each has length 1. Non-zero orthogonal vectors are always linearly independent.
+
+\textbf{Fact to know:} for a symmetric (or Hermitian, or unitary) matrix, eigenvectors of \emph{different} eigenvalues are orthogonal.
+
+\subsection{The Cayley--Hamilton theorem}
+\idea{Every square matrix satisfies its own characteristic equation.}
+If the characteristic equation is $\lambda^3-S_1\lambda^2+S_2\lambda-S_3=0$, then
+\keyf{A^3-S_1A^2+S_2A-S_3I=0}
+Note the $I$ behind the last number: a number cannot be added to a matrix.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Use} & \textbf{How}\\\midrule
+Inverse & Multiply by $A^{-1}$: $\;A^2-S_1A+S_2I=S_3A^{-1}$\\
+Adjoint & $\adj A=|A|A^{-1}=A^2-S_1A+S_2I$ for $3\times3$. It works even if $|A|=0$.\\
+High powers & Divide the polynomial by the characteristic polynomial; only the remainder is left.\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{inverse of a $2\times2$ matrix without a determinant formula}
+$A=\bm{4&1\\2&3}$ has $\lambda^2-7\lambda+10=0$. So $A^2-7A+10I=0$. Multiply by $A^{-1}$:
+\[A-7I+10A^{-1}=0\quad\Rightarrow\quad A^{-1}=\tfrac1{10}(7I-A)=\tfrac1{10}\bm{3&-1\\-2&4}.\]
+\end{wex}
+
+\textbf{Extra: diagonal form and quadratic form.} The words do not stand in our syllabus, but the 2014 Hamirpur paper and five other NIT papers use them. If $A$ has $n$ independent eigenvectors, put them as columns into $P$. Then $P^{-1}AP=D$, the diagonal matrix of the eigenvalues, and $A^m=PD^mP^{-1}$. A quadratic form such as $8x^2+7y^2+3z^2-12xy+4xz-8yz$ has the symmetric matrix with the square terms on the diagonal and \emph{half} of each mixed term beside it. With the eigenvalues it becomes $\lambda_1y_1^2+\lambda_2y_2^2+\lambda_3y_3^2$ (\textbf{canonical form}). Rank = number of non-zero $\lambda$; index = number of positive ones; signature = positive minus negative.
+
+\traps{Giving $X=0$ as an eigenvector & The zero vector is never an eigenvector. If you get it, the eigenvalue is wrong.\\
+Verifying Cayley--Hamilton by putting $\lambda=A$ into $|A-\lambda I|$ & ``$|A-A|=0$'' is not a proof. Calculate $A^2$ and $A^3$ and add the matrices.\\
+Wrong sign of $S_2$ or $S_3$ & The signs alternate: $+,-,+,-$. Test: the sum of the eigenvalues must be the trace.\\}
+
+\howasked{Every Hamirpur paper has one question on this unit. Old papers: ``Verify Cayley--Hamilton and hence find $A^{-1}$'' (Dec 2019, Mar 2021, Feb 2023). New papers: a short proof (Dec 2023, Dec 2025) or the adjoint (Dec 2024).}
+
+\solved{2}
+\begin{pyq}{Hermitian matrices have real eigenvalues}{NIT Hamirpur, MA-111 end-sem, Dec 2023, Q2; also Dec 2014, Q1(c)}{5 marks}\label{q:herm}
+\question{Prove that the eigenvalues of a Hermitian matrix are real.}
+\step{Let $A^*=A$ and $AX=\lambda X$ with $X\ne0$. Multiply from the left by $X^*$:}
+\[X^*AX=\lambda X^*X.\tag{1}\]
+\step{Take the conjugate transpose of both sides. The order turns around: $(X^*AX)^*=X^*A^*X$. The number $\lambda$ becomes $\bar\lambda$:}
+\[X^*A^*X=\bar\lambda X^*X.\]
+\step{Because $A^*=A$, the left side is the same as in (1). So $\lambda X^*X=\bar\lambda X^*X$, that is}
+\[(\lambda-\bar\lambda)X^*X=0.\]
+\step{$X^*X=|x_1|^2+\dots+|x_n|^2$ is positive because $X\ne0$. So $\lambda-\bar\lambda=0$.}
+\answer{$\lambda=\bar\lambda$, so every eigenvalue is real. (A real symmetric matrix is a special case.)}
+\end{pyq}
+
+\begin{pyq}{Unitary matrices have orthogonal eigenvectors}{NIT Hamirpur, MA-111 end-sem, Dec 2025, Q2}{end-sem}
+\question{Show that eigenvectors for two distinct eigenvalues of a unitary matrix are orthogonal.}
+\step{Let $U^*U=I$, $UX=\lambda X$, $UY=\mu Y$, with $X,Y\ne0$ and $\lambda\ne\mu$.}
+\step{First show $|\lambda|=1$: $X^*X=X^*U^*UX=(UX)^*(UX)=\bar\lambda\lambda X^*X$. Since $X^*X>0$, $|\lambda|^2=1$. So $\bar\lambda=1/\lambda$.}
+\step{In the same way mix the two vectors:}
+\[X^*Y=X^*U^*UY=(UX)^*(UY)=\bar\lambda\mu\,X^*Y=\frac\mu\lambda\,X^*Y.\]
+\step{So $\left(1-\dfrac\mu\lambda\right)X^*Y=0$. Because $\mu\ne\lambda$, the bracket is not zero.}
+\answer{$X^*Y=0$: the eigenvectors are orthogonal.}
+\end{pyq}
+
+\begin{pyq}{Inverse with Cayley--Hamilton}{NIT Hamirpur, MA-111 end-sem, Dec 2019, Q2(b)}{4 marks}\label{q:ch19}
+\question{State the Cayley--Hamilton theorem. Find the characteristic equation of $A=\bm{1&1&3\\1&3&-3\\-2&-4&-4}$ and hence its inverse.}
+\step{Statement: every square matrix satisfies its own characteristic equation.}
+\step{$S_1=1+3-4=0$.}
+\step{$S_2=\dt{3&-3\\-4&-4}+\dt{1&3\\-2&-4}+\dt{1&1\\1&3}=-24+2+2=-20$.}
+\step{$S_3=|A|=1(-12-12)-1(-4-6)+3(-4+6)=-24+10+6=-8$.}
+\step{Characteristic equation: $\lambda^3-20\lambda+8=0$. By the theorem $A^3-20A+8I=0$.}
+\step{Multiply by $A^{-1}$: $A^2-20I+8A^{-1}=0$, so $A^{-1}=\frac18(20I-A^2)$.}
+\step{$A^2=\bm{-4&-8&-12\\10&22&6\\2&2&22}$, so}
+\answer{$A^{-1}=\dfrac18\bm{24&8&12\\-10&-2&-6\\-2&-2&-2}=\dfrac14\bm{12&4&6\\-5&-1&-3\\-1&-1&-1}$. This is the same inverse as in \ref{q:gj}.}
+\end{pyq}
+
+\begin{pyq}{The adjoint from Cayley--Hamilton}{NIT Hamirpur, MA-111 end-sem, Dec 2024, Q2}{end-sem}
+\question{For $A=\bm{1&2&-1\\0&1&-1\\3&-1&1}$ find $\adj A$ using the Cayley--Hamilton theorem.}
+\step{$S_1=3$.\quad $S_2=(1-1)+(1+3)+(1-0)=5$.}
+\step{$S_3=|A|=1(1-1)-2(0+3)-1(0-3)=-6+3=-3$.}
+\step{Characteristic equation: $\lambda^3-3\lambda^2+5\lambda+3=0$. So $A(A^2-3A+5I)=-3I=|A|I$.}
+\step{But $A\,\adj A=|A|I$ too. So $\adj A=A^2-3A+5I$.}
+\step{$A^2=\bm{-2&5&-4\\-3&2&-2\\6&4&-1}$. Subtract $3A$ and add 5 on the diagonal.}
+\answer{$\adj A=\bm{0&-1&-1\\-3&4&1\\-3&7&1}$}
+\end{pyq}
+
+\begin{pyq}{When does $AX=\lambda X$ have a solution?}{NIT Hamirpur, MA-111 end-sem, Mar 2021, Q4}{5 marks}
+\question{Find the real values of $\lambda$ for which $x+2y+3z=\lambda x$, $3x+y+2z=\lambda y$, $2x+3y+z=\lambda z$ have a non-zero solution.}
+\step{This is $AX=\lambda X$: $\lambda$ must be a real eigenvalue of $A=\bm{1&2&3\\3&1&2\\2&3&1}$.}
+\step{Every row adds up to 6. So do $C_1\to C_1+C_2+C_3$ in $|A-\lambda I|$. The first column becomes $6-\lambda$ three times; take it out:}
+\[|A-\lambda I|=(6-\lambda)\dt{1&2&3\\1&1-\lambda&2\\1&3&1-\lambda}=(6-\lambda)(\lambda^2+3\lambda+3).\]
+\step{$\lambda^2+3\lambda+3=0$ has the discriminant $9-12=-3<0$: no real solution.}
+\answer{Only $\lambda=6$. The solution is $x=y=z=t$.}
+\end{pyq}
+
+\begin{pyq}{All eigenvalues and eigenvectors of a $3\times3$ matrix}{NIT Arunachal Pradesh, BS1101 end-sem, 2024, Q4}{10 marks}
+\question{Determine the eigenvalues and eigenvectors of $A=\bm{8&-6&2\\-6&7&-4\\2&-4&3}$.}
+\step{$S_1=18$;\quad $S_2=(21-16)+(24-4)+(56-36)=5+20+20=45$;\quad $S_3=|A|=0$.}
+\step{$\lambda^3-18\lambda^2+45\lambda=\lambda(\lambda-3)(\lambda-15)=0$. So $\lambda=0,\,3,\,15$.}
+\step{For each $\lambda$ take two rows of $A-\lambda I$ and use the cross product of the rows:}
+
+\begin{tabular}{@{}lll@{}}\toprule
+$\lambda$ & two rows & eigenvector\\\midrule
+0 & $(8,-6,2),\ (2,-4,3)$ & $(1,2,2)$\\
+3 & $(5,-6,2),\ (2,-4,0)$ & $(2,1,-2)$\\
+15 & $(-7,-6,2),\ (2,-4,-12)$ & $(2,-2,1)$\\\bottomrule
+\end{tabular}
+\answer{$\lambda=0$: $(1,2,2)$; $\lambda=3$: $(2,1,-2)$; $\lambda=15$: $(2,-2,1)$. They are orthogonal, as they must be for a symmetric matrix.}
+\textbf{Link:} this is the matrix of the quadratic form $8x^2+7y^2+3z^2-12xy+4xz-8yz$ in the Hamirpur paper of Dec 2014, Q1(b). Its canonical form is $3v^2+15w^2$; rank 2, index 2, signature 2.
+\end{pyq}
+
+\begin{pyq}{Nilpotent and idempotent matrices}{MNIT Jaipur, 22MAT101 end-term, Nov 2023, Q1}{5 marks}
+\question{(a) Let $A^k=0$ for some positive integer $k$. Show that all eigenvalues of $A$ are zero. (b) Let $A^2=A$. Show that the eigenvalues are 0 or 1.}
+\step{Let $AX=\lambda X$, $X\ne0$. Multiply by $A$ again and again: $A^mX=\lambda^mX$.}
+\step{(a) With $m=k$: $0=\lambda^kX$. As $X\ne0$, $\lambda^k=0$, so $\lambda=0$.}
+\step{(b) $A^2X=\lambda^2X$ and $AX=\lambda X$ are equal. So $(\lambda^2-\lambda)X=0$ and $\lambda(\lambda-1)=0$.}
+\answer{(a) $\lambda=0$ only. (b) $\lambda=0$ or $\lambda=1$.}
+\end{pyq}
+
+\begin{pyq}{A polynomial of a matrix}{NIT Silchar, MA11001 end-sem, Dec 2025, Q2(a)}{5 marks}
+\question{For $A=\bm{1&0&3\\2&1&-1\\1&-1&1}$ find $A^{-1}$ with Cayley--Hamilton and the matrix $A^6-5A^5+8A^4-2A^3-9A^2+31A-36I$.}
+\step{$S_1=3$;\quad $S_2=(1-1)+(1-3)+(1-0)=-1$;\quad $S_3=1(1-1)-0+3(-2-1)=-9$.}
+\step{So $A^3-3A^2-A+9I=0$. Then $A^{-1}=-\frac19(A^2-3A-I)$ with $A^2=\bm{4&-3&6\\3&2&4\\0&-2&5}$:}
+\[A^{-1}=\frac19\bm{0&3&3\\3&2&-7\\3&-1&-1}.\]
+\step{Divide the long polynomial by $\lambda^3-3\lambda^2-\lambda+9$. The quotient is $\lambda^3-2\lambda^2+3\lambda-4$ and the remainder is $0$.}
+\answer{The matrix is the zero matrix.}
+\end{pyq}

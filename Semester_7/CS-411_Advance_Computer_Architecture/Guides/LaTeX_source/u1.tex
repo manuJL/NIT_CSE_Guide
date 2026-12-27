@@ -1,0 +1,169 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Measuring and improving performance}
+\subsection{Basic architecture in one page}
+A computer has a processor (data path and control), memory, and input/output. An instruction goes through five steps: \textbf{fetch, decode, execute, memory, write back}. \emph{Architecture} = what the programmer sees (instructions, registers). \emph{Organisation} = how it is built (pipeline, cache size).
+
+\subsection{Time is the only true measure}
+\idea{A computer is faster if the \emph{same work} takes less \emph{time}. All other numbers can mislead.}
+\life{A bus is slower than a car, but carries 50 people. \textbf{Response time} = how long one trip takes. \textbf{Throughput} = how many people per hour.}
+\keyf{\text{CPU time}=IC\times CPI\times T_{clock}=\frac{IC\times CPI}{\text{clock rate}}}
+$IC$ = number of instructions, $CPI$ = average clock cycles per instruction, $T_{clock}$ = length of one cycle.
+\keyf{CPI=\sum_i CPI_i\cdot f_i\qquad MIPS=\frac{\text{clock rate in MHz}}{CPI}\qquad\text{speedup}=\frac{T_{old}}{T_{new}}}
+$f_i$ = share of the instructions of class $i$.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}ccc>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{What changes} & $IC$ & $CPI$ & \textbf{Clock} & \textbf{Remark}\\\midrule
+Algorithm, language & yes & yes & no & fewer or other instructions\\
+Compiler & yes & yes & no & removes instructions, chooses cheap ones\\
+Instruction set & yes & yes & yes & RISC: more instructions, small CPI\\
+Organisation (pipeline, cache) & no & yes & yes & \\
+Technology & no & no & yes & smaller transistors\\\bottomrule
+\end{tabularx}}
+
+\begin{wex}{execution time}
+A program has $10^9$ instructions: 50\% ALU (1 cycle), 30\% load/store (2 cycles), 20\% branch (3 cycles). Clock 2~GHz.\par
+$CPI=0.5\cdot1+0.3\cdot2+0.2\cdot3=1.7$.\par
+Time $=10^9\cdot1.7/(2\cdot10^9)=0.85$ s.\par
+$MIPS=2000/1.7\approx1176$.
+\end{wex}
+\watch{MIPS says nothing about \emph{how much work} one instruction does. Two machines with different instruction sets cannot be compared by MIPS.}
+
+\subsection{Reporting performance}
+Measure with \textbf{benchmarks}: real programs are best (SPEC CPU, TPC for databases); small kernels and artificial programs mislead.\par
+\textbf{Arithmetic mean} of times: total time. \textbf{Geometric mean} of ratios (used by SPEC): the result does not depend on the reference machine.
+\keyf{\text{geometric mean}=\sqrt[n]{r_1r_2\cdots r_n}}
+
+\subsection{Amdahl's law and Gustafson's law}
+\idea{The part that you do \emph{not} improve limits the whole gain.}
+\life{The journey: 1 hour by bus to the station, 9 hours by train. Even a train of endless speed cannot bring the 10 hours below 1 hour.}
+\keyf{S=\frac{1}{(1-f)+\dfrac{f}{s}}\qquad S_{max}=\frac{1}{1-f}}
+$f$ = share of the \emph{old} time that can use the improvement, $s$ = how much faster this part becomes.
+\begin{wex}{two improvements}
+40\% of the time is floating point. Choice 1: make it 10 times faster. Choice 2: make \emph{everything} 1.5 times faster.\par
+Choice 1: $S=1/(0.6+0.04)=1.56$. Choice 2: $S=1.5$. So choice 1 is slightly better.
+\end{wex}
+\textbf{Gustafson:} with more processors people solve \emph{larger} problems in the same time. If $\alpha$ is the serial share of the \emph{parallel} run on $n$ processors:
+\keyf{S=n-\alpha(n-1)}
+\cmp{Point}{Amdahl}{Gustafson}{
+Fixed & problem size & time\\
+Serial share measured on & one processor & the parallel machine\\
+Message & limit $1/(1-f)$ & speedup can grow nearly with $n$\\}
+
+\subsection{Principles of design; energy}
+(1) Use parallelism. (2) Use locality: programs reuse what they used a moment ago. (3) \textbf{Make the common case fast.}\par
+Dynamic energy of a chip: $E\propto C\,V^2$. Power: $P\propto C\,V^2f$. Halving voltage and frequency saves 75\% of the energy for the same work (asked in Trichy, Cycle Test 1, 2024).
+
+\subsection{RISC and CISC}
+\cmp{Point}{RISC}{CISC}{
+Instructions & few, simple, one size (32 bits) & many, complex, different sizes\\
+Memory access & only load and store & many instructions\\
+Registers & many (32) & few\\
+CPI & near 1 & larger, varies\\
+Instruction count & larger & smaller\\
+Control & hardwired (logic gates, fast) & often microprogrammed (small program in a ROM, flexible)\\
+Pipeline & easy & hard; modern chips first cut the instructions into simple micro-operations\\
+Examples & ARM, MIPS, RISC-V & x86, VAX\\}
+\needspace{9\baselineskip}
+\textbf{MIPS formats} (all 32 bits):
+\cfig{\begin{tikzpicture}[font=\footnotesize,every node/.style={draw,thick,minimum height=6.5mm,inner sep=0pt,anchor=west}]
+\foreach\y/\n/\l in{0/R/{op/6/cblight,rs/5/white,rt/5/white,rd/5/white,shamt/5/white,funct/6/cblight},-0.95/I/{op/6/cblight,rs/5/white,rt/5/white,constant or address/16/ideaorange!12},-1.9/J/{op/6/cblight,address/26/ideaorange!12}}{
+\node[draw=none]at(-1.6,\y){\n-type};\xdef\x{0}\foreach\a/\b/\c in\l{\node[minimum width=\b*0.39cm,fill=\c]at(\x*0.39,\y){\a\ (\b)};\pgfmathparse{\x+\b}\xdef\x{\pgfmathresult}}}
+\end{tikzpicture}}{Fields and their bits. R: \cc{add \$1,\$2,\$3}. I: \cc{lw \$1,20(\$2)}, \cc{beq}. J: \cc{j label}}
+\traps{Using the 50\% of the \emph{new} time in Amdahl's law & the law needs the share of the \emph{old} time\\
+``Higher clock, so faster'' & CPI and instruction count may be worse\\
+Adding speedups & combine times, not speedups\\
+Averaging CPI without the frequencies & weigh each class with its share\\}
+
+\solved{1}
+\begin{pyq}{Was this really an optimisation?}{NIT Hamirpur, CSD-411 End-sem 2019, Q1; CS-613 (M.Tech) 2019, Q1, and 2022, Q4}{5 marks}\label{q:opt}
+\question{The lower the CPI the better, and the higher the MIPS the better. The CPI of the optimised program increases and the MIPS decreases. Was this really an ``optimisation''? Explain.}
+\step{Time $=IC\times CPI\times T_{clock}$. CPI and MIPS alone leave out $IC$.}
+\step{An optimising compiler often removes many \emph{cheap} instructions. The expensive ones (load, branch) stay. So the average CPI goes up although the time goes down.}
+\step{Example (our numbers), 1 GHz. Before: 80 ALU (1 cycle) and 20 loads (5 cycles): 180 cycles, $CPI=1.8$, $MIPS=556$.}
+After: 40 ALU and 20 loads: 140 cycles, $CPI=140/60=2.33$, $MIPS=429$.
+\step{The time falls from 180 to 140 ns. Speedup $180/140=1.29$.}
+\answer{Yes, it can be a real optimisation, if $IC\times CPI$ becomes smaller. Only execution time decides.}
+\end{pyq}
+
+\begin{pyq}{Three processors}{NIT Hamirpur, CSD-411 End-sem 2019, Q8}{5 marks}
+\question{P1: 2 GHz, $20\cdot10^9$ instructions, 7 s. P2: 1.5 GHz, $30\cdot10^9$, 10 s. P3: 3 GHz, $90\cdot10^9$, 9 s. (a) Instructions per cycle for each. (b) The clock rate for P2 that reduces its time to that of P1.}
+\step{Cycles = clock rate $\times$ time. P1: $14\cdot10^9$. P2: $15\cdot10^9$. P3: $27\cdot10^9$.}
+\step{IPC: P1 $20/14=1.43$. P2 $30/15=2$. P3 $90/27=3.33$.}
+\step{(b) P2 needs the same $15\cdot10^9$ cycles in 7 s: $15/7=2.14$ GHz.}
+\answer{IPC 1.43, 2, 3.33. P2 needs 2.14 GHz.}
+\end{pyq}
+
+\begin{pyq}{Percentage of vectorisation}{NIT Hamirpur, CSD-411 End-sem Dec 2014, Q2 (the same in the supplementary, Q2); part (e) also Trichy Nov 2024, Q1(b)}{10 marks}\label{q:vec}
+\question{Vector mode is 10 times faster. (a) Plot net speedup against percent vectorisation. (b) Percentage for a speedup of 2? (c) Share of the run time in vector mode then? (d) Percentage for half of the maximum speedup? (e) The program has 70\%. What percentage would equal an additional 2x speedup of the vector unit?}
+$v$ = share of vectorisation. $S=\dfrac1{1-v+v/10}=\dfrac1{1-0.9v}$.
+\cfig{\begin{tikzpicture}\begin{axis}[width=9cm,height=5cm,xlabel={Percent vectorisation},ylabel={Net speedup},xmin=0,xmax=100,ymin=0,ymax=10,grid=major,grid style={gray!25},samples=80,domain=0:100]
+\addplot[cbblue,very thick]{1/(1-0.009*x)};\addplot[only marks,mark=*,mark size=1.7pt,trapred]coordinates{(55.56,2)(88.89,5)};
+\node[left]at(axis cs:55,2.6){2 at 55.6\%};\node[left]at(axis cs:88,5.6){5 at 88.9\%};
+\end{axis}\end{tikzpicture}}{(a) The curve rises steeply only near 100\%}
+\step{(b) $2=1/(1-0.9v)$, so $0.9v=0.5$ and $v=0.5556$: 55.6\%.}
+\step{(c) New time $=0.5$. In vector mode $0.5556/10=0.0556$. Share $0.0556/0.5=11.1\%$.}
+\step{(d) Maximum 10 (at $v=1$). Half is 5: $0.9v=0.8$, $v=88.9\%$.}
+\step{(e) Hardware: vector unit $20\times$, $S=1/(0.3+0.7/20)=1/0.335=2.985$.}
+Compiler: $1-0.9v=0.335$, so $v=0.665/0.9=73.9\%$.
+\answer{55.6\%, 11.1\%, 88.9\%, 73.9\%. Only 3.9 points more vectorisation equal a vector unit of double speed. So let the compiler group work.}
+\end{pyq}
+
+\begin{pyq}{Fraction measured in the enhanced mode}{NIT Hamirpur, CSE-471 supplementary Dec 2014, Q1}{10 marks}
+\question{An improvement makes a mode 10 times faster. The enhanced mode is used 50\% of the time, measured on the \emph{new} execution time. (a) What is the speedup? (b) What percentage of the original time was converted to fast mode?}
+\step{Let the new time be 1. Fast part 0.5, slow part 0.5.}
+\step{Without the improvement the fast part would take $0.5\cdot10=5$. Old time $=5+0.5=5.5$.}
+\step{(a) $S=5.5/1=5.5$.}
+\step{(b) $5/5.5=90.9\%$. Check with Amdahl: $1/(0.0909+0.0909)=5.5$.}
+\answer{Speedup 5.5; 90.9\% of the original time.}
+\end{pyq}
+
+\begin{pyq}{With and without floating-point hardware}{NIT Hamirpur, CSE-471 supplementary Dec 2014, Q7}{10 marks}
+\question{Mix: FP multiply 10\%, FP add 15\%, FP divide 5\%, integer 70\%. MFP needs 6, 4, 20 and 2 cycles. MNFP has only integer instructions (2 cycles) and needs 30, 20 and 50 of them for the FP operations. Clock 1000 MHz. (a) Native MIPS of both? (b) Times for one billion instructions?}
+\step{MFP: $CPI=0.1\cdot6+0.15\cdot4+0.05\cdot20+0.7\cdot2=0.6+0.6+1.0+1.4=3.6$.}
+$MIPS=1000/3.6=277.8$.
+\step{MNFP: every instruction has 2 cycles. $CPI=2$, $MIPS=500$.}
+\step{(b) MFP: $10^9\cdot3.6/10^9=3.6$ s.}
+\step{MNFP: each operation becomes on average $0.1\cdot30+0.15\cdot20+0.05\cdot50+0.7=9.2$ instructions.}
+Time $=9.2\cdot10^9\cdot2/10^9=18.4$ s.
+\answer{277.8 and 500 MIPS, but 3.6 s and 18.4 s. The machine with the \emph{higher} MIPS is 5 times slower. (We take ``one billion instructions'' as operations of program P.)}
+\end{pyq}
+
+\begin{pyq}{Average CPI and MIPS}{NIT Hamirpur, CSE-471 supplementary Dec 2014, Q8; code sequences: CS-613 (M.Tech) 2019, Q2}{10 and 5 marks}
+\question{(i) M1 (80 MHz): classes A, B, C need 1, 2, 4 cycles. M2 (100 MHz): 2, 3, 4 cycles. Frequencies 60\%, 30\%, 10\%. Find CPI and MIPS. (ii) CPI of A, B, C is 1, 2, 3. Sequence 1 uses 2, 1, 2 instructions, sequence 2 uses 4, 1, 1. Which one executes most, which is faster, what are the CPIs?}
+\step{(i) M1: $0.6+0.6+0.4=1.6$, $80/1.6=50$ MIPS.}
+M2: $1.2+0.9+0.4=2.5$, $100/2.5=40$ MIPS.
+\step{(ii) Sequence 1: 5 instructions, $2+2+6=10$ cycles, $CPI=2$.}
+Sequence 2: 6 instructions, $4+2+3=9$ cycles, $CPI=1.5$.
+\answer{(i) M1 is faster although its clock is slower. (ii) Sequence 2 executes more instructions but is faster.}
+\end{pyq}
+
+\begin{pyq}{How many processors? Which clock?}{NIT Hamirpur, CS-613 (M.Tech) Nov 2023, Q1 and Q2}{5 marks each}
+\question{(1a) 20\% of a program cannot be parallelised. How many processors give a speedup of 3? Is 5 possible? (1b) Can an arbitrarily large problem be solved in fixed time with unlimited processors? (2) A program needs 10 s on A (4 GHz). B should need 6 s, but uses 1.2 times as many cycles. Which clock rate?}
+\step{(1a) $3=1/(0.2+0.8/n)$, so $0.2+0.8/n=0.3333$, $0.8/n=0.1333$, $n=6$.}
+\step{The limit is $1/0.2=5$ for $n\to\infty$. So 5 is never reached.}
+\step{(1b) Only if the serial part does not grow with the problem and if communication costs nothing (Gustafson's view). In practice the serial part, the communication and the critical path of dependent steps set a lower limit. So: no.}
+\step{(2) Cycles on A: $10\cdot4\cdot10^9=40\cdot10^9$. On B: $48\cdot10^9$. Clock: $48\cdot10^9/6=8$ GHz.}
+\answer{6 processors; 5 is impossible; 8 GHz.}
+\end{pyq}
+
+\begin{pyq}{Amdahl for $i$ usable processors, and Gustafson}{NIT Hamirpur, CSD-411 Dec 2014, extra credit 2; supplementary Dec 2014, extra credit 2}{extra credit}
+\question{(i) $F(i,p)$ is the fraction of time in which exactly $i$ of $p$ processors are usable, $\sum_iF(i,p)=1$. With $i$ processors the application runs $i$ times faster. Rewrite Amdahl's law. (ii) Derive Gustafson's law $S=n-\alpha(n-1)$.}
+\step{(i) Take the old time as 1. The part with $i$ processors shrinks from $F(i,p)$ to $F(i,p)/i$.}
+\keyf{S(p)=\frac1{\displaystyle\sum_{i=1}^{p}\frac{F(i,p)}i}}
+Check: only $F(1)=1-f$ and $F(p)=f$ gives the usual law.
+\step{(ii) Take the parallel time as 1. Serial share $\alpha$, parallel share $1-\alpha$.}
+\step{One processor needs for the same (large) work $\alpha+n(1-\alpha)$, because the parallel part was done by $n$ processors.}
+\step{$S=\dfrac{\alpha+n(1-\alpha)}{1}=n-\alpha(n-1)$.}
+\end{pyq}
+
+\begin{pyq}{Length of an instruction; sign extend; register R0}{NIT Hamirpur, CS-613 (M.Tech) Nov 2023, Q4; 2019, Q3; 2022, Q3; CSE-471 supplementary Dec 2014, Q3}{5, 5, 5 and 10 marks}
+\question{(i) A RISC processor has 25 instructions and 32 registers. What is the minimum length of encoded instructions? And with an accumulator? (ii) What is the significance of ``sign extend'' and of R0 in MIPS? (iii) Give the outputs of ``Sign-extend'' and of the jump ``Shift left 2'' for 10101100011000100000000000010100.}
+\step{(i) 25 instructions need $\lceil\log_225\rceil=5$ bits. A register number needs 5 bits.}
+\cc{add rd, rs, rt} has three registers: $5+3\cdot5=20$ bits. With one length for all (RISC), 20 bits is the minimum; an immediate then has $20-5-10=5$ bits and a jump address 15 bits. This is short, so real designs take 32.
+\step{Accumulator: one operand and the result are implied. Only one register is named: $5+5=10$ bits.}
+\step{(ii) Sign extend copies bit 15 of the 16-bit constant into the upper 16 bits. So $-8$ stays $-8$ in 32 bits. It is used for \cc{lw}, \cc{sw}, \cc{addi}, \cc{beq}.}
+\step{R0 is always 0; writing to it has no effect. So few instructions are enough: move = \cc{add \$1,\$2,\$0}; clear; compare with zero; \cc{nop}.}
+\step{(iii) Fields: 101011 (op 43, \cc{sw}), 00011, 00010, constant 0000 0000 0001 0100 = 20. It is \cc{sw \$2, 20(\$3)}.}
+Sign-extend: 0000\dots0001 0100 = 20 (hex 00000014).\par
+The jump unit always takes the last 26 bits and adds two zeros: hex 1880050. (It is computed also for \cc{sw}, but the control does not use it.)
+\end{pyq}

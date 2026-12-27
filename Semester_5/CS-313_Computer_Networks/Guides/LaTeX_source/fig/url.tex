@@ -1,0 +1,21 @@
+\begin{center}\begin{tikzpicture}[font=\scriptsize,>=stealth]
+\node[font=\footnotesize\bfseries] at (0,.3){your host};\draw[thick] (0,0)--(0,-7.76);\node[font=\footnotesize\bfseries] at (4.4,.3){resolver 165.64.7.20};\draw[thick] (4.4,0)--(4.4,-7.76);\node[font=\footnotesize\bfseries] at (9,.3){name servers};\draw[thick] (9,0)--(9,-7.76);\node[font=\footnotesize\bfseries] at (12.6,.3){web server W};\draw[thick] (12.6,0)--(12.6,-7.76);
+\draw[->,thick,cbblue] (0,-0.40)--(4.4,-0.40) node[midway,above=-1.5pt,black]{DNS: address of the site?};
+\draw[->,thick,cbblue] (4.4,-0.82)--(9,-0.82) node[midway,above=-1.5pt,black]{to the root server: same question};
+\draw[->,thick,ansgreen] (9,-1.24)--(4.4,-1.24) node[midway,above=-1.5pt,black]{ask the servers of .in};
+\draw[->,thick,cbblue] (4.4,-1.66)--(9,-1.66) node[midway,above=-1.5pt,black]{to the .in server: same question};
+\draw[->,thick,ansgreen] (9,-2.08)--(4.4,-2.08) node[midway,above=-1.5pt,black]{ask the servers of nith.ac.in};
+\draw[->,thick,cbblue] (4.4,-2.50)--(9,-2.50) node[midway,above=-1.5pt,black]{to nith.ac.in: same question};
+\draw[->,thick,ansgreen] (9,-2.92)--(4.4,-2.92) node[midway,above=-1.5pt,black]{A record: the address W};
+\draw[->,thick,ansgreen] (4.4,-3.34)--(0,-3.34) node[midway,above=-1.5pt,black]{the address is W};
+\draw[->,thick,cbblue] (0,-3.76)--(12.6,-3.76) node[midway,above=-1.5pt,black]{TCP SYN to W, port 80};
+\draw[->,thick,ansgreen] (12.6,-4.18)--(0,-4.18) node[midway,above=-1.5pt,black]{SYN + ACK};
+\draw[->,thick,cbblue] (0,-4.60)--(12.6,-4.60) node[midway,above=-1.5pt,black]{ACK};
+\draw[->,thick,cbblue] (0,-5.02)--(12.6,-5.02) node[midway,above=-1.5pt,black]{GET /classbtech/endsem.htm HTTP/1.1};
+\draw[->,thick,ansgreen] (12.6,-5.44)--(0,-5.44) node[midway,above=-1.5pt,black]{200 OK and the page};
+\draw[->,thick,cbblue] (0,-5.86)--(12.6,-5.86) node[midway,above=-1.5pt,black]{ACK};
+\draw[->,thick,cbblue] (0,-6.28)--(12.6,-6.28) node[midway,above=-1.5pt,black]{FIN};
+\draw[->,thick,ansgreen] (12.6,-6.70)--(0,-6.70) node[midway,above=-1.5pt,black]{ACK};
+\draw[->,thick,ansgreen] (12.6,-7.12)--(0,-7.12) node[midway,above=-1.5pt,black]{FIN};
+\draw[->,thick,cbblue] (0,-7.54)--(12.6,-7.54) node[midway,above=-1.5pt,black]{ACK};
+\end{tikzpicture}\end{center}

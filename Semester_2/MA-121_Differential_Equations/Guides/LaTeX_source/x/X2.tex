@@ -1,0 +1,11 @@
+\begin{pyq}{X2}{Initial value problem with a unit step}{MNIT Jaipur End 2026 Q4, 5 marks}
+\question{Solve $y''+4y=u_1(t)$, $y(0)=1$, $y'(0)=0$, where $u_1(t)=0$ for $t<1$ and $1$ for $t\ge1$.}
+\what{$y(t)$ when a constant force switches on at $t=1$.}
+\method{Transform with $\Lap\{u_1\}=\frac{e^{-s}}s$ $\to$ split $Y$ $\to$ invert, delaying the step part.}
+\step{$(s^2Y-s)+4Y=\frac{e^{-s}}{s}$, so $Y=\frac{s}{s^2+4}+\frac{e^{-s}}{s(s^2+4)}$.}
+\step{$\frac{1}{s(s^2+4)}=\frac14\big(\frac1s-\frac{s}{s^2+4}\big)\to\frac{1-\cos2t}{4}$; delay by $1$.}
+\ans{$y=\cos2t+\dfrac14\big(1-\cos2(t-1)\big)\,u_1(t)$.}
+\verify{SymPy: the equation holds before and after $t=1$, and $y(0)=1$, $y'(0)=0$.}
+\traps{Forgetting the $u_1(t)$ factor on the delayed part & The force acts only after $t=1$.\\}
+\tip{same steps as L26.}
+\end{pyq}

@@ -1,0 +1,441 @@
+% =====================================================================
+% figs_env.tex : TikZ diagrams for Unit 2 (environmental politics) and
+% Unit 3 (environmental issues). All macro names start with \FigE.
+% Needs head.tex and figs_energy.tex (styles lbl, lblc, blk, flow, lead, wavy).
+% =====================================================================
+\usepackage{ifthen}
+
+% ---------- U2-1. Global commons around the Earth ----------
+\newcommand{\FigEGlobalCommons}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \node[blk,fill=skyc,text width=34mm] (a) at (-4.3,1.6) {\textbf{Atmosphere and ozone layer}\\UNFCCC 1992, Paris 2015,\\Vienna 1985, Montreal 1987};
+  \node[blk,fill=waterc!25,text width=34mm] (s) at (4.3,1.6) {\textbf{High seas and deep seabed}\\UNCLOS 1982,\\High Seas (BBNJ) Treaty 2023};
+  \node[blk,fill=white,text width=34mm] (an) at (-4.3,-1.6) {\textbf{Antarctica}\\Antarctic Treaty 1959,\\Madrid Protocol 1991 (no mining)};
+  \node[blk,fill=black!8,text width=34mm] (o) at (4.3,-1.6) {\textbf{Outer space}\\Outer Space Treaty 1967\\(no country can own it)};
+  \foreach \n in {a,s,an,o} \draw[flow,accent] (0,0) -- (\n);
+  \shade[ball color=waterc!70] (0,0) circle (1.25);
+  \node[font=\small\sffamily\bfseries,white] at (0,0.15) {Earth};
+  \node[lblc,white] at (0,-0.35) {shared by all\\humankind};
+\end{tikzpicture}}
+
+% ---------- U2-2. Tragedy of the commons loop ----------
+\newcommand{\FigETragedy}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=6mm and 10mm]
+  \node[blk,fill=leafc!25,text width=30mm] (p) {Free pasture,\\open to every herder};
+  \node[blk,fill=sunc!25,right=of p,text width=32mm] (g) {Each herder adds a cow:\\\textbf{whole gain is his},\\cost of grazing is \textbf{shared}};
+  \node[blk,fill=orange!15,below=of g,text width=32mm] (m) {Everyone thinks the same,\\so cows keep increasing};
+  \node[blk,fill=hotc!20,left=of m,text width=30mm] (r) {Grass eaten faster than\\it grows: pasture ruined\\for \textbf{everyone}};
+  \draw[flow] (p) -- (g); \draw[flow] (g) -- (m); \draw[flow] (m) -- (r);
+  \draw[flow,dashed] (r) -- node[left,lbl] {same story today:\\fish stocks, \ce{CO2} in air} (p);
+\end{tikzpicture}}
+
+% ---------- U2-3. Timeline of global environmental politics ----------
+\newcommand{\FigEPoliticsTimeline}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \draw[very thick,accent,-{Stealth}] (0,0) -- (16.2,0);
+  \foreach \x/\y/\t/\pos in {
+     0.3/1972/{Stockholm\\UNEP born}/above,
+     1.7/1987/{Brundtland Report;\\Montreal Protocol}/below,
+     3.1/1992/{Rio Earth Summit:\\UNFCCC, CBD, CBDR}/above,
+     4.5/1997/{Kyoto Protocol:\\binding cuts for rich}/below,
+     6.2/2002/{Johannesburg\\(Rio+10)}/above,
+     7.6/2009/{Copenhagen:\\100 bn dollar promise}/below,
+     9.0/2015/{Paris Agreement;\\SDGs; ISA}/above,
+     10.5/2021/{Glasgow COP26:\\India's Panchamrit}/below,
+     12.0/2023/{Dubai COP28:\\first global stocktake}/above,
+     13.5/2024/{Baku COP29: 300 bn\\dollar finance goal}/below,
+     15.1/2025/{Belém COP30:\\Global Mutirão}/above}
+  {
+    \fill[accent] (\x,0) circle (2.2pt);
+    \node[font=\scriptsize\sffamily\bfseries,\pos=1pt] at (\x,0) {\y};
+    \ifthenelse{\equal{\pos}{above}}
+      {\node[lblc,anchor=south] at (\x,0.45) {\t};}
+      {\node[lblc,anchor=north] at (\x,-0.45) {\t};}
+  }
+\end{tikzpicture}}
+
+% ---------- U2-4. North-South and CBDR: per-person emissions ----------
+\newcommand{\FigECBDR}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \begin{axis}[ybar,width=7.6cm,height=5.0cm,bar width=16pt,ymin=0,ymax=16,
+     symbolic x coords={USA,EU,China,World,India},xtick=data,
+     ylabel={tonnes \ce{CO2} per person per year},ylabel style={font=\scriptsize\sffamily},
+     tick label style={font=\scriptsize\sffamily},nodes near coords,
+     nodes near coords style={font=\scriptsize\sffamily},
+     axis lines*=left,enlarge x limits=0.15,title={\scriptsize\sffamily Fossil \ce{CO2} per person in 2024 (Global Carbon Budget 2025)}]
+    \addplot[fill=accent!60,draw=accent] coordinates {(USA,14.3) (EU,5.5) (China,8.8) (World,4.8) (India,2.2)};
+  \end{axis}
+\end{tikzpicture}}
+
+% ---------- U2-5. Timeline of Indian environmental movements ----------
+\newcommand{\FigEMovementsTimeline}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \draw[very thick,leafc!60!black,-{Stealth}] (0,0) -- (15.6,0);
+  \foreach \x/\y/\t/\pos in {
+     0.4/1730/{Bishnoi, Khejarli:\\363 died for khejri trees}/above,
+     2.6/1973/{Chipko,\\Chamoli (Uttarakhand)}/below,
+     4.6/1973--84/{Save Silent Valley\\(Kerala)}/above,
+     6.6/1982/{Jungle Bachao\\(Singhbhum)}/below,
+     8.6/1983/{Appiko\\(Uttara Kannada)}/above,
+     10.6/1985/{Narmada Bachao\\(Medha Patkar)}/below,
+     12.4/1987/{Navdanya: seed\\saving (Vandana Shiva)}/above,
+     14.4/1980s--2006/{Anti-Tehri Dam\\(Sunderlal Bahuguna)}/below}
+  {
+    \fill[leafc!60!black] (\x,0) circle (2.2pt);
+    \node[font=\scriptsize\sffamily\bfseries,\pos=1pt] at (\x,0) {\y};
+    \ifthenelse{\equal{\pos}{above}}
+      {\node[lblc,anchor=south] at (\x,0.45) {\t};}
+      {\node[lblc,anchor=north] at (\x,-0.45) {\t};}
+  }
+\end{tikzpicture}}
+
+% ---------- U2-6. Resource geopolitics around India ----------
+\newcommand{\FigEGeopolitics}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \node[circle,draw,very thick,fill=sunc!30,minimum size=20mm,align=center,font=\small\sffamily\bfseries] (in) at (0,0) {India};
+  \node[blk,fill=black!10,text width=33mm] (oil) at (-5.4,1.8) {\textbf{Oil and gas}\\about 88.7\,\% of crude imported (2025--26):\\Gulf, Russia, USA};
+  \node[blk,fill=waterc!25,text width=33mm] (wat) at (5.4,1.8) {\textbf{Shared rivers}\\Indus (Pakistan),\\Brahmaputra (China dams)};
+  \node[blk,fill=gray!15,text width=33mm] (min) at (-5.4,-1.8) {\textbf{Critical minerals}\\lithium (Argentina, Chile,\\Australia); rare earths (China)};
+  \node[blk,fill=leafc!20,text width=33mm] (sol) at (5.4,-1.8) {\textbf{India's answers}\\Strategic Petroleum Reserves,\\KABIL, Critical Mineral Mission,\\solar + ISA};
+  \draw[flow,black!70] (oil) -- node[above,lbl,sloped] {price shocks} (in);
+  \draw[flow,waterc!60!black,<->] (wat) -- node[above,lbl,sloped] {treaties, disputes} (in);
+  \draw[flow,gray!70!black] (min) -- node[below,lbl,sloped] {supply-chain risk} (in);
+  \draw[flow,leafc!50!black] (in) -- node[below,lbl,sloped] {less dependence} (sol);
+\end{tikzpicture}}
+
+% ---------- U3-1. Electrostatic precipitator ----------
+\newcommand{\FigEESP}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  % casing
+  \draw[very thick,fill=gray!6] (0,0) rectangle (3.2,4.4);
+  % hopper
+  \draw[very thick,fill=gray!20] (0,0) -- (1.2,-1.1) -- (2.0,-1.1) -- (3.2,0);
+  \fill[brown!50] (0.55,-0.5) -- (1.2,-1.1) -- (2.0,-1.1) -- (2.65,-0.5) -- cycle;
+  \draw[thick,->] (1.6,-1.1) -- (1.6,-1.6);
+  % collecting plates (earthed)
+  \foreach \x in {0.4,1.6,2.8} \fill[gray!70] (\x-0.05,0.4) rectangle (\x+0.05,3.9);
+  % discharge wires (negative)
+  \foreach \x in {1.0,2.2} {\draw[thick,dashed,blue!70!black] (\x,0.4) -- (\x,4.25);
+     \fill[black] (\x-0.08,0.3) rectangle (\x+0.08,0.4);}
+  % particles drifting to plates
+  \foreach \x/\y in {1.2/1.5,1.35/2.4,1.25/3.2,0.8/2.0,0.7/2.9,2.0/1.8,1.85/2.8,2.4/2.2,2.55/3.3}
+     \fill[brown!70!black] (\x,\y) circle (1.4pt);
+  \foreach \y in {1.5,2.4,3.2} \draw[->,thin,brown!70!black] (1.15,\y) -- (1.7,\y);
+  \foreach \y in {2.0,2.9} \draw[->,thin,brown!70!black] (0.75,\y) -- (0.48,\y);
+  % HV supply
+  \draw[thick] (1.0,4.25) -- (2.2,4.25);
+  \draw[thick] (1.6,4.25) -- (1.6,4.8);
+  \draw[thick,fill=yellow!30] (0.5,4.8) rectangle (2.7,5.3); \node[lblc] at (1.6,5.05) {HV DC (−)};
+  \draw[thick] (2.8,3.9) -- (2.8,4.15) -- (3.6,4.15); \draw[thick] (3.6,4.15) -- (3.6,3.95);
+  \draw[thick] (3.45,3.95) -- (3.75,3.95) (3.5,3.87) -- (3.7,3.87) (3.55,3.79) -- (3.65,3.79);
+  % gas in and out
+  \draw[very thick,->,gray!60!black] (-1.4,0.8) -- (0,0.8) node[pos=0,left,lbl] {dirty flue gas in};
+  \draw[very thick,->,coldc] (3.2,3.5) -- (4.6,3.5) node[right,lbl] {clean gas out\\(over 99\,\% dust removed)};
+  % labels
+  \draw[lead] (0.4,2.4) -- (-0.9,2.6) node[left,lbl] {collecting plate\\(earthed, +)};
+  \draw[lead] (1.0,3.6) -- (-0.9,3.8) node[left,lbl] {discharge wire\\(tens of kV, −):\\corona charges dust};
+  \draw[lead] (3.6,3.79) -- (4.3,2.7) node[right,lbl] {earth};
+  \draw[lead] (2.8,1.4) -- (4.0,1.4) node[right,lbl] {charged dust sticks\\to the plates; rapping\\(tapping) knocks it down};
+  \draw[lead] (2.2,-0.8) -- (3.6,-0.9) node[right,lbl] {hopper collects fly ash};
+\end{tikzpicture}}
+
+% ---------- U3-2. Cyclone separator ----------
+\newcommand{\FigECyclone}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \draw[very thick,fill=gray!6] (0,2.0) -- (0,4.0) -- (2.4,4.0) -- (2.4,2.0) -- (1.5,0.0) -- (0.9,0.0) -- cycle;
+  \draw[very thick,fill=white] (0.85,3.2) rectangle (1.55,4.6);
+  \draw[very thick,->,coldc] (1.2,3.4) -- (1.2,5.1) node[above,lbl] {clean gas out (top)};
+  \draw[very thick] (-1.0,3.5) -- (0,3.5) (-1.0,3.9) -- (0,3.9);
+  \draw[->,very thick,gray!60!black] (-1.6,3.7) -- (-0.2,3.7) node[pos=0,left,lbl] {dusty gas in\\(side, tangential)};
+  % spiral
+  \draw[thick,orange!80!black,->] (0.2,3.0) .. controls (1.2,2.7) and (2.3,2.8) .. (2.1,2.4) .. controls (1.7,2.1) and (0.5,2.2) .. (0.5,1.8) .. controls (0.6,1.4) and (1.6,1.5) .. (1.4,1.1) .. controls (1.2,0.8) and (0.9,0.9) .. (1.1,0.5);
+  \foreach \x/\y in {2.2/3.2,2.2/2.6,0.25/2.1,1.75/1.4,1.2/0.3} \fill[brown!70!black] (\x,\y) circle (1.5pt);
+  \draw[thick,->] (1.2,0) -- (1.2,-0.6) node[below,lbl] {dust out (bottom)};
+  \draw[lead] (2.4,3.0) -- (3.2,3.0) node[right,lbl] {gas spins: heavy particles\\are thrown to the wall\\(centrifugal force)};
+  \draw[lead] (1.9,1.0) -- (3.2,1.4) node[right,lbl] {cone: dust slides down};
+  \draw[lead] (1.55,4.3) -- (3.2,4.4) node[right,lbl] {vortex finder (outlet pipe)};
+\end{tikzpicture}}
+
+% ---------- U3-3. Wet scrubber (spray tower) ----------
+\newcommand{\FigEScrubber}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \draw[very thick,fill=gray!6] (0,0) rectangle (2.2,4.2);
+  \draw[very thick] (0.2,3.5) -- (2.0,3.5);
+  \foreach \x in {0.5,1.1,1.7} {\fill[coldc] (\x-0.08,3.42) rectangle (\x+0.08,3.5);
+     \foreach \d in {-0.25,0,0.25} \draw[coldc,dashed] (\x,3.4) -- (\x+\d,2.5);}
+  \foreach \x/\y in {0.4/2.2,0.9/1.9,1.4/2.3,1.8/1.7,0.7/1.4,1.2/1.2} \fill[coldc] (\x,\y) circle (1.2pt);
+  \fill[coldc!40] (0,0) rectangle (2.2,0.5);
+  \draw[->,very thick,coldc] (-1.0,3.5) -- (0.2,3.5) node[pos=0,left,lbl] {water or lime slurry in};
+  \draw[->,very thick,gray!60!black] (-1.0,0.9) -- (0,0.9) node[pos=0,left,lbl] {dirty gas in\\(\ce{SO2}, dust)};
+  \draw[->,very thick,coldc!60!black] (1.1,4.2) -- (1.1,4.9) node[above,lbl] {clean gas out};
+  \draw[->,very thick,brown!70!black] (2.2,0.25) -- (3.2,0.25) node[right,lbl] {dirty water / sludge out};
+  \draw[->,thick,gray!60!black] (1.9,1.0) -- (1.9,2.8);
+  \draw[lead] (1.7,3.45) -- (3.0,3.8) node[right,lbl] {spray nozzles};
+  \draw[lead] (1.8,1.7) -- (3.0,1.9) node[right,lbl] {gas rises, droplets fall:\\dust is wetted, \ce{SO2} dissolves\\and reacts with lime};
+  \node[lblc,below] at (1.1,-0.2) {\ce{SO2 + CaCO3 -> CaSO3 + CO2}};
+\end{tikzpicture}}
+
+% ---------- U3-4. Bag-house (fabric) filter ----------
+\newcommand{\FigEBagFilter}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \draw[very thick,fill=gray!6] (0,0) rectangle (4.0,4.2);
+  \draw[very thick] (0,3.4) -- (4.0,3.4);
+  \draw[very thick,fill=gray!20] (0,0) -- (1.6,-1.0) -- (2.4,-1.0) -- (4.0,0);
+  \fill[brown!50] (0.8,-0.5) -- (1.6,-1.0) -- (2.4,-1.0) -- (3.2,-0.5) -- cycle;
+  \foreach \x in {0.6,1.4,2.2,3.0} {
+    \draw[thick,fill=white,rounded corners=4pt] (\x,0.7) rectangle (\x+0.45,3.4);
+    \foreach \y in {1.0,1.6,2.2,2.8} \fill[brown!70!black] (\x-0.05,\y) circle (1.1pt);
+    \draw[->,coldc,thick] (\x+0.22,2.8) -- (\x+0.22,3.8);}
+  \draw[->,very thick,gray!60!black] (-1.3,0.4) -- (0,0.4) node[pos=0,left,lbl] {dusty gas in};
+  \draw[->,very thick,coldc] (4.0,3.8) -- (5.0,3.8) node[right,lbl] {clean gas out};
+  \draw[lead] (1.85,2.0) -- (5.0,2.4) node[right,lbl] {fabric bags: gas passes\\through the cloth, dust\\stays on the outside};
+  \draw[lead] (3.0,1.0) -- (5.0,1.0) node[right,lbl] {dust cake (shaken or\\blown off by air pulse)};
+  \draw[lead] (2.8,-0.8) -- (5.0,-0.6) node[right,lbl] {hopper};
+\end{tikzpicture}}
+
+% ---------- U3-5. Catalytic converter ----------
+\newcommand{\FigECatConverter}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \draw[very thick,fill=gray!20] (-2.0,0.6) rectangle (0,1.0);
+  \draw[very thick,fill=gray!20] (4.0,0.6) rectangle (6.0,1.0);
+  \draw[very thick,fill=gray!10,rounded corners=8pt] (0,0) rectangle (4.0,1.6);
+  \fill[orange!20] (0.4,0.2) rectangle (3.6,1.4);
+  \foreach \x in {0.4,0.6,...,3.6} \draw[orange!70!black,thin] (\x,0.2) -- (\x,1.4);
+  \foreach \y in {0.2,0.4,...,1.4} \draw[orange!70!black,thin] (0.4,\y) -- (3.6,\y);
+  \draw[->,very thick,gray!60!black] (-2.6,0.8) -- (-1.9,0.8) node[pos=0,left,lbl] {exhaust in:\\CO, NO\textsubscript{x},\\unburnt hydrocarbons};
+  \draw[->,very thick,coldc] (5.9,0.8) -- (6.6,0.8) node[right,lbl] {out: \ce{CO2},\\\ce{N2}, \ce{H2O}};
+  \draw[lead] (2.0,1.4) -- (2.0,2.2) node[above,lbl] {ceramic honeycomb coated with platinum, palladium, rhodium (catalysts)};
+  \node[lblc,below] at (2.0,-0.15) {\ce{2CO + O2 -> 2CO2}\quad \ce{2NO -> N2 + O2}\quad hydrocarbons $+$ \ce{O2} $\to$ \ce{CO2 + H2O}};
+  \node[lblc,below] at (2.0,-0.65) {needs unleaded petrol: lead coats and \emph{poisons} the catalyst};
+\end{tikzpicture}}
+
+% ---------- U3-6. Photochemical smog ----------
+\newcommand{\FigESmog}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=8mm and 15mm]
+  \node[blk,fill=gray!15] (car) {Vehicle exhaust:\\\ce{NO}, hydrocarbons};
+  \node[blk,fill=sunc!30,right=22mm of car] (sun) {Sunlight splits \ce{NO2}:\\\ce{NO2 -> NO + O}};
+  \node[blk,fill=skyc,right=of sun] (o3) {\ce{O + O2 -> O3}\\(ground-level ozone)};
+  \node[blk,fill=hotc!20,below=of o3] (pan) {Ozone + hydrocarbons\\$\to$ PAN, aldehydes};
+  \node[blk,fill=brown!25,left=of pan,text width=48mm] (sm) {Brown photochemical smog:\\eye irritation, asthma, damaged leaves};
+  \draw[flow] (car) -- node[above,lbl]{\ce{NO} $\to$ \ce{NO2}} (sun); \draw[flow] (sun) -- (o3); \draw[flow] (o3) -- (pan); \draw[flow] (pan) -- (sm);
+\end{tikzpicture}}
+
+% ---------- U3-7. Stubble burning: why, and alternatives ----------
+\newcommand{\FigEStubble}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=4mm and 6mm]
+  \node[blk,fill=leafc!20,text width=27mm] (a) {Paddy transplanted\\from mid-June (water law)};
+  \node[blk,fill=leafc!20,right=of a,text width=27mm] (b) {Combine harvest late Oct\\leaves loose straw};
+  \node[blk,fill=sunc!25,right=of b,text width=27mm] (c) {Only 2--3 weeks to sow\\wheat in November};
+  \node[blk,fill=hotc!25,right=of c,text width=24mm] (d) {Cheapest, fastest:\\a matchstick};
+  \node[blk,fill=gray!25,below=8mm of d,text width=24mm] (e) {Smoke: PM2.5, CO,\\\ce{CO2}, black carbon};
+  \node[blk,fill=gray!35,left=of e,text width=27mm] (f) {Cold, still winter air\\(inversion) traps it};
+  \node[blk,fill=hotc!35,left=of f,text width=27mm] (g) {Delhi-NCR smog,\\AQI ``severe'' (above 400)};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d); \draw[flow] (d)--(e); \draw[flow] (e)--(f); \draw[flow] (f)--(g);
+  \node[blk,fill=green!12,text width=125mm,anchor=north] (alt) at ([yshift=-5mm]$(g.south)!0.5!(e.south)$) {\textbf{Alternatives}\\in-situ (in the field): Super SMS on the combine, Happy Seeder / Super Seeder (sow wheat through the straw), PUSA bio-decomposer spray\\ex-situ (taken away): baling for biomass power, biogas/CBG, ethanol, cardboard, cattle feed\\long term: crop diversification, shorter-duration paddy (PR 126)};
+  
+\end{tikzpicture}}
+
+% ---------- U3-8. Sewage treatment plant ----------
+\newcommand{\FigESTP}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=4mm and 5mm]
+  \node[blk,fill=brown!20,text width=13mm] (raw) {Raw\\sewage};
+  \node[blk,fill=gray!15,right=of raw,text width=19mm] (scr) {Screens and\\grit chamber};
+  \node[blk,fill=gray!15,right=of scr,text width=20mm] (ps) {Primary\\settling tank};
+  \node[blk,fill=coldc!20,right=of ps,text width=25mm] (aer) {Aeration tank:\\aerobic microbes\\form flocs};
+  \node[blk,fill=gray!15,right=of aer,text width=20mm] (ss) {Secondary\\settling tank};
+  \node[blk,fill=coldc!10,right=of ss,text width=20mm] (ter) {Tertiary:\\filter, chlorine\\or UV};
+  \node[blk,fill=waterc!30,below=14mm of ter,text width=20mm] (riv) {Clean effluent\\to river or reuse};
+  \node[blk,fill=brown!30,below=14mm of aer,text width=25mm] (dig) {Anaerobic sludge\\digester};
+  \node[blk,fill=sunc!30,left=12mm of dig,text width=24mm] (gas) {Biogas (\ce{CH4},\\\ce{CO2}, \ce{H2S})};
+  \node[blk,fill=brown!15,left=6mm of gas,text width=20mm] (man) {Dried sludge:\\manure};
+  \draw[flow] (raw)--(scr); \draw[flow] (scr)--(ps); \draw[flow] (ps)--(aer); \draw[flow] (aer)--(ss); \draw[flow] (ss)--(ter); \draw[flow] (ter)--(riv);
+  \draw[flow,brown!60!black] (ps.south) -- ++(0,-0.6) -| node[pos=0.22,below,lbl]{primary sludge} (dig.north);
+  \draw[flow,brown!60!black] (ss.south) |- node[pos=0.25,right,lbl]{excess\\sludge} (dig.east);
+  \draw[flow,coldc!60!black,dashed] (ss.north) -- ++(0,0.45) -| node[pos=0.25,above,lbl]{some activated sludge returned} (aer.north);
+  \draw[flow] (dig)--(gas); \draw[flow] (dig.south) -- ++(0,-0.35) -| (man.south);
+  \draw[decorate,decoration={brace,amplitude=4pt},accent,thick] ([yshift=11mm]scr.north west) -- node[above=4pt,lblc]{\textbf{Primary}: physical} ([yshift=11mm]ps.north east);
+  \draw[decorate,decoration={brace,amplitude=4pt},accent,thick] ([yshift=11mm]aer.north west) -- node[above=4pt,lblc]{\textbf{Secondary}: biological (BOD falls)} ([yshift=11mm]ss.north east);
+\end{tikzpicture}}
+
+% ---------- U3-9. Eutrophication chain ----------
+\newcommand{\FigEEutrophication}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=5mm and 7mm]
+  \node[blk,fill=leafc!20,text width=26mm] (a) {Fertiliser runoff,\\sewage, detergents};
+  \node[blk,fill=sunc!25,right=of a,text width=26mm] (b) {Nitrates and\\phosphates enter lake};
+  \node[blk,fill=leafc!45,right=of b,text width=26mm] (c) {Algal bloom: green\\scum blocks sunlight};
+  \node[blk,fill=brown!25,below=of c,text width=26mm] (d) {Algae and plants die;\\bacteria decompose them};
+  \node[blk,fill=coldc!20,left=of d,text width=26mm] (e) {Bacteria use up\\dissolved oxygen (BOD up)};
+  \node[blk,fill=hotc!25,left=of e,text width=26mm] (f) {Fish suffocate and die;\\lake ``ages'' fast, fills up};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d); \draw[flow] (d)--(e); \draw[flow] (e)--(f);
+\end{tikzpicture}}
+
+% ---------- U3-10. Biomagnification of DDT (NCERT values) ----------
+\newcommand{\FigEBiomag}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \foreach \i/\w/\n/\v/\c in {0/7.4/Water/{0.003 ppb}/waterc!35, 1/6.2/Zooplankton/{0.04 ppm}/coldc!20, 2/5.0/Small fish/{0.5 ppm}/leafc!25, 3/3.8/Large fish/{2 ppm}/sunc!35, 4/2.8/{Fish-eating birds}/{25 ppm}/hotc!40}{
+    \fill[\c] (-\w/2,\i*0.75) rectangle (\w/2,\i*0.75+0.7);
+    \draw (-\w/2,\i*0.75) rectangle (\w/2,\i*0.75+0.7);
+    \node[font=\scriptsize\sffamily\bfseries] at (0,\i*0.75+0.35) {\n};
+    \node[right,lbl] at (4.0,\i*0.75+0.35) {DDT: \v};
+  }
+  \draw[-{Stealth},very thick,hotc] (-4.2,0.2) -- (-4.2,3.6) node[midway,left,lblc] {concentration\\rises at each\\level};
+  \node[lblc,below] at (0,-0.1) {ppb = parts per billion,\quad ppm = parts per million (1 ppm = 1000 ppb)};
+\end{tikzpicture}}
+
+% ---------- U3-11. Waste hierarchy (inverted pyramid) ----------
+\newcommand{\FigEWasteHierarchy}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \foreach \i/\t/\c in {0/{Refuse and Reduce (best)}/leafc!55, 1/{Reuse}/leafc!38, 2/{Recycle}/sunc!45, 3/{Recover energy}/orange!40, 4/{Landfill}/hotc!45}{
+    \pgfmathsetmacro{\top}{4.4-0.8*\i}
+    \pgfmathsetmacro{\bot}{3.6-0.8*\i}
+    \fill[\c] (-\top,-0.8*\i) -- (\top,-0.8*\i) -- (\bot,-0.8*\i-0.75) -- (-\bot,-0.8*\i-0.75) -- cycle;
+    \node[font=\scriptsize\sffamily\bfseries] at (0,-0.8*\i-0.37) {\t};
+  }
+  \draw[-{Stealth},very thick,accent] (4.9,0) -- (4.9,-3.9) node[midway,right,lblc] {less and less\\preferred};
+  \node[lblc,below] at (0,-4.0) {Landfill (disposal) is the last and worst choice.};
+\end{tikzpicture}}
+
+% ---------- U3-12. Sanitary landfill cross-section ----------
+\newcommand{\FigELandfill}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \fill[groundc!25] (-1.5,-2.2) rectangle (8.5,0);
+  \draw[thick] (-1.5,0) -- (0,0) (7,0) -- (8.5,0);
+  \fill[brown!60] (0,0) -- (0.8,-1.6) -- (6.2,-1.6) -- (7,0) -- (7,0.9) -- (0,0.9) -- cycle;
+  \foreach \y in {-1.2,-0.6,0.0,0.6} \draw[groundc!90!black,thick] (0.6+\y*0.0,\y) -- (6.4,\y);
+  \fill[groundc!60] (0,0.9) -- (7,0.9) -- (6.8,1.25) -- (0.2,1.25) -- cycle;
+  \fill[leafc!60] (0.2,1.25) -- (6.8,1.25) -- (6.7,1.4) -- (0.3,1.4) -- cycle;
+  \draw[very thick,black!70] (0,0.9) -- (0,0) -- (0.8,-1.6) -- (6.2,-1.6) -- (7,0) -- (7,0.9);
+  \draw[very thick,blue!60!black,dashed] (-0.1,0.9) -- (-0.1,0) -- (0.72,-1.72) -- (6.28,-1.72) -- (7.1,0) -- (7.1,0.9);
+  \foreach \x in {1.5,3.5,5.5} \draw[thick,fill=white] (\x,-1.45) circle (0.09);
+  \draw[very thick,->,brown!70!black] (6.0,-1.45) -- (8.2,-1.45) node[right,lbl] {leachate to\\treatment};
+  \draw[very thick,gray!60!black] (3.5,-1.0) -- (3.5,2.0);
+  \draw[->,thick,gray!60!black] (3.5,2.0) -- (3.5,2.5) node[above,lbl] {gas vent: methane collected / flared};
+  \draw[lead] (1.0,0.3) -- (-1.2,1.2) node[above,lbl] {waste in compacted layers,\\each covered with soil daily};
+  \draw[lead] (5.0,1.32) -- (6.2,2.2) node[above right,lbl] {final cap: clay + topsoil + grass};
+  \draw[lead] (0.5,-1.1) -- (-1.2,-1.6) node[below,lbl] {liner: compacted clay +\\plastic (HDPE) sheet};
+  \draw[lead] (2.5,-1.45) -- (2.3,-2.4) node[below,lbl] {perforated pipes collect leachate};
+  \draw[lead] (6.6,-0.6) -- (7.8,-0.4) node[right,lbl] {groundwater protected};
+\end{tikzpicture}}
+
+% ---------- U3-13. Composting and vermicomposting ----------
+\newcommand{\FigECompost}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+  \foreach \y/\h/\t/\c in {0/0.5/{bottom: bricks, coarse twigs (drainage, air)}/gray!35, 0.5/0.5/{bedding: dry leaves, straw}/sunc!40, 1.0/0.9/{kitchen waste + cow dung (moist), earthworms \emph{Eisenia fetida}}/brown!45, 1.9/0.35/{cover: gunny bag (keeps it moist and dark)}/brown!20}{
+    \fill[\c] (0,\y) rectangle (4,\y+\h); \draw (0,\y) rectangle (4,\y+\h);
+    \draw[lead] (4,\y+\h/2) -- (4.4,\y+\h/2) node[right,lbl] {\t};}
+  \foreach \x in {0.8,1.7,2.6,3.3} \draw[very thick,red!60!brown,decorate,decoration={snake,amplitude=1pt,segment length=4pt}] (\x,1.3) -- (\x+0.35,1.55);
+  \node[lblc,below] at (2,-0.1) {in 45--60 days the worms turn waste into dark, odourless vermicompost};
+\end{tikzpicture}}
+
+% ---------- U3-14. Agro-chemical pathways ----------
+\newcommand{\FigEAgroPathways}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=6mm and 8mm]
+  \node[blk,fill=leafc!30,text width=30mm] (f) {Farm: urea, DAP,\\pesticides sprayed};
+  \node[blk,fill=groundc!30,below left=of f,text width=27mm] (s) {\textbf{Soil}: acidity, salts,\\earthworms and\\microbes killed};
+  \node[blk,fill=waterc!30,below=of f,text width=27mm] (r) {\textbf{Rivers, lakes}: runoff\\$\to$ eutrophication,\\fish kills};
+  \node[blk,fill=coldc!20,below right=of f,text width=27mm] (g) {\textbf{Groundwater}: nitrate\\leaching $\to$ blue-baby\\syndrome};
+  \node[blk,fill=sunc!30,below=of r,text width=30mm] (fc) {\textbf{Food chain}: residues\\biomagnify (DDT)};
+  \node[blk,fill=hotc!25,below=of fc,text width=34mm] (h) {\textbf{Humans and wildlife}: cancer,\\nerve damage, birth defects,\\bird eggshell thinning, bee loss};
+  \node[blk,fill=gray!15,right=of f,text width=24mm] (air) {\textbf{Air}: spray drift,\\\ce{N2O} from fertiliser};
+  \draw[flow] (f)--(s); \draw[flow] (f)--(r); \draw[flow] (f)--(g); \draw[flow] (f)--(air);
+  \draw[flow] (r)--(fc); \draw[flow] (s.south) |- (fc.west); \draw[flow] (g.south) |- (fc.east); \draw[flow] (fc)--(h);
+\end{tikzpicture}}
+
+% ---------- U3-15. Radioactive waste management chain ----------
+\newcommand{\FigERadioWaste}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=4mm and 5mm]
+  \node[blk,fill=hotc!20,text width=19mm] (a) {Spent fuel\\from reactor};
+  \node[blk,fill=waterc!30,right=of a,text width=19mm] (b) {Cooling pond\\(under water,\\several years)};
+  \node[blk,fill=gray!15,right=of b,text width=19mm] (c) {Reprocessing:\\recover U, Pu\\(closed cycle)};
+  \node[blk,fill=sunc!30,right=of c,text width=21mm] (d) {Vitrification:\\high-level waste\\locked in glass};
+  \node[blk,fill=metalc!60,right=of d,text width=19mm] (e) {Steel canister,\\interim storage\\(air-cooled)};
+  \node[blk,fill=groundc!40,below=7mm of e,text width=26mm] (f) {Deep geological\\repository: stable rock\\about 500 m down};
+  \draw[flow] (a)--(b); \draw[flow] (b)--(c); \draw[flow] (c)--(d); \draw[flow] (d)--(e); \draw[flow] (e)--(f);
+  \node[blk,fill=green!10,below=7mm of b,text width=56mm] (l) {Low- and intermediate-level waste (gloves, filters, resins):\\compacted, cemented, buried in shallow engineered trenches};
+\end{tikzpicture}}
+
+% ---------- U3-16. Greenhouse effect ----------
+\newcommand{\FigEGreenhouse}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \fill[skyc!60] (-0.5,0) rectangle (13.5,5.2);
+  \fill[gray!35] (-0.5,3.2) rectangle (13.5,3.8);
+  \node[font=\scriptsize\sffamily\bfseries,gray!20!black] at (7.3,3.5) {layer with greenhouse gases: \ce{CO2}, \ce{CH4}, \ce{N2O}, CFCs, water vapour};
+  \fill[groundc!60] (-0.5,-0.6) rectangle (13.5,0);
+  \fill[leafc!60] (-0.5,0) rectangle (13.5,0.12);
+  \node[font=\scriptsize\sffamily\bfseries,white] at (6.5,-0.3) {Earth's surface absorbs sunlight and warms (average about 15\,°C)};
+  \shade[inner color=yellow,outer color=sunc] (0.4,4.6) circle (0.42);
+  \node[font=\scriptsize\sffamily\bfseries,right] at (0.85,4.7) {Sun};
+  \draw[->,very thick,orange!90!black] (0.4,4.1) -- (0.9,0.15);
+  \draw[->,very thick,orange!90!black] (0.65,4.15) -- (1.3,0.15);
+  \node[lbl,orange!50!black,right] at (1.25,1.7) {1. short-wave\\sunlight\\passes in};
+  \draw[->,thick,orange!80!black] (3.5,0.15) -- (4.1,5.1);
+  \node[lbl,right] at (3.8,1.7) {about 30\,\%\\reflected};
+  \draw[->,very thick,hotc,wavy] (6.0,0.15) -- (6.0,3.2);
+  \node[lbl,hotc!60!black,right] at (6.15,1.7) {2. warm Earth\\sends out\\infrared (heat)};
+  \draw[->,very thick,hotc,wavy] (8.8,3.2) -- (8.8,0.2);
+  \node[lbl,hotc!60!black,right] at (8.95,1.7) {3. gases absorb it\\and send part\\back down};
+  \draw[->,very thick,hotc,wavy] (11.9,0.15) -- (11.9,3.15); \draw[->,very thick,hotc,wavy] (11.9,3.85) -- (11.9,5.15);
+  \node[lbl,hotc!60!black,left] at (11.75,4.5) {4. some escapes to space};
+\end{tikzpicture}}
+
+% ---------- U3-17. Layers of the atmosphere with the ozone layer ----------
+\newcommand{\FigEAtmosLayers}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth,yscale=0.075,xscale=1]
+  \fill[skyc!80] (0,0) rectangle (5,12);
+  \fill[skyc!45] (0,12) rectangle (5,50);
+  \fill[skyc!20] (0,50) rectangle (5,80);
+  \fill[sunc!55,opacity=0.85] (0,15) rectangle (5,35);
+  \draw (0,0) rectangle (5,80);
+  \draw (0,12) -- (5,12) (0,50) -- (5,50);
+  \node[font=\scriptsize\sffamily\bfseries] at (2.5,5) {Troposphere (weather, we live here)};
+  \node[font=\scriptsize\sffamily\bfseries] at (2.5,42) {Stratosphere};
+  \node[font=\scriptsize\sffamily\bfseries] at (2.5,25) {OZONE LAYER (good ozone)};
+  \node[font=\scriptsize\sffamily\bfseries] at (2.5,65) {Mesosphere};
+  \foreach \y in {0,10,20,30,40,50,60,70,80} {\draw (0,\y) -- (-0.12,\y) node[left,font=\tiny\sffamily] {\y};}
+  \node[rotate=90,lblc] at (-0.9,40) {height above ground (km)};
+  % UV arrows
+  \draw[->,very thick,violet,wavy] (5.8,80) -- (5.8,36);
+  \draw[->,very thick,violet,wavy] (6.5,80) -- (6.5,36);
+  \draw[->,thick,violet!60,wavy] (7.2,80) -- (7.2,1);
+  \node[lbl,right] at (7.3,60) {UV-B from the Sun};
+  \node[lbl,right] at (7.3,30) {most UV-B absorbed\\in the ozone layer};
+  \node[lbl,right] at (7.3,6) {a little reaches the\\ground (more if ozone\\is thin)};
+  \draw[lead] (5,12) -- (5.5,14) ;
+  \node[lbl,left] at (-1.3,12) {about 8--18 km};
+  \node[lbl,left] at (-1.3,25) {15--35 km};
+  \node[lbl,left] at (-1.3,50) {about 50 km};
+  \node[lbl,right,align=left] at (5.0,8) {};
+\end{tikzpicture}}
+
+% ---------- U3-18. Chlorine catalytic cycle destroying ozone ----------
+\newcommand{\FigEOzoneCycle}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,>=Stealth]
+  \node[blk,fill=gray!15,text width=34mm] (cfc) at (-6.4,1.7) {CFC molecule, \ce{CF2Cl2}\\(old fridges, ACs, sprays)};
+  \node[circle,draw,very thick,fill=hotc!25,minimum size=13mm,font=\small\sffamily\bfseries] (cl) at (0,1.7) {Cl};
+  \node[circle,draw,very thick,fill=sunc!35,minimum size=13mm,font=\small\sffamily\bfseries] (clo) at (0,-1.5) {ClO};
+  \draw[flow] (cfc) -- node[above,lblc] {UV light breaks it} node[below,lblc] {\ce{CF2Cl2 -> CF2Cl + Cl}} (cl);
+  \draw[flow,very thick] (cl.south east) to[bend left=45] node[right,lbl] {\ce{Cl + O3 -> ClO + O2}\\(ozone destroyed)} (clo.north east);
+  \draw[flow,very thick] (clo.north west) to[bend left=45] node[left,lbl,align=right] {\ce{ClO + O -> Cl + O2}\\(Cl set free again)} (cl.south west);
+  \node[lblc,text width=110mm,below] at (-1.5,-2.3) {The chlorine atom comes out unchanged, so it is a \textbf{catalyst}: one Cl atom can destroy about 100\,000 ozone molecules before it is removed.};
+\end{tikzpicture}}
+
+% ---------- U3-19. Deforestation: causes and effects ----------
+\newcommand{\FigEDeforestation}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=3mm]
+  \node[circle,draw,very thick,fill=leafc!35,minimum size=20mm,align=center,font=\scriptsize\sffamily\bfseries] (d) at (0,0) {Deforestation};
+  \node[blk,fill=sunc!25,text width=36mm,anchor=east] (c) at (-2.0,0) {\textbf{Causes}\\farming and jhum (slash-and-burn),\\roads, dams, towns, mining,\\timber and fuelwood,\\overgrazing, forest fires};
+  \node[blk,fill=hotc!20,text width=36mm,anchor=west] (e) at (2.0,0) {\textbf{Effects}\\\ce{CO2} released, less carbon sink,\\soil erosion and floods,\\less rain, desertification,\\habitat and species loss,\\tribal livelihoods lost};
+  \draw[flow] (c) -- (d); \draw[flow] (d) -- (e);
+  \node[blk,fill=green!12,text width=110mm,below=12mm of d] (k) {\textbf{Control}: afforestation and social forestry, Joint Forest Management (1990), Green India Mission, Forest (Conservation) Act 1980, CAMPA (compensatory afforestation) funds, community action like Chipko};
+  \draw[flow,leafc!50!black] (d) -- (k);
+\end{tikzpicture}}
+
+% ---------- U3-20. Primary vs secondary pollutant ----------
+\newcommand{\FigEAcidRain}{%
+\begin{tikzpicture}[font=\scriptsize\sffamily,node distance=5mm and 12mm]
+  \node[blk,fill=gray!20,text width=26mm] (a) {Coal plants, smelters,\\vehicles emit\\\ce{SO2} and NO\textsubscript{x}};
+  \node[blk,fill=skyc,right=of a,text width=26mm] (b) {In clouds: \ce{SO2 -> H2SO4},\\NO\textsubscript{x} $\to$ \ce{HNO3}};
+  \node[blk,fill=coldc!25,right=of b,text width=20mm] (c) {Acid rain (pH below 5.6)};
+  \node[blk,fill=hotc!20,right=of c,text width=24mm] (d) {Lakes, soil, forests harmed;\\marble corrodes (Taj Mahal)};
+  \draw[flow] (a)--node[above,lbl]{rise} (b); \draw[flow] (b)--node[above,lbl]{fall} (c); \draw[flow] (c)--(d);
+\end{tikzpicture}}

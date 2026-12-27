@@ -1,0 +1,666 @@
+\mypart{B}{The concepts}
+Each section starts with the idea, a picture and the rules, then solves the questions most likely to be asked on
+that idea. Every output box comes from actually running the program (Python 3.14). Cover the output box with your
+hand, predict, then check.
+
+\section{Software, Python and algorithms}
+
+\begin{idea}A computer only follows instructions. A \textbf{program} is a list of instructions; \textbf{software} is
+programs plus their data. Python is a language whose \textbf{interpreter} reads your program and carries it out
+statement by statement.\end{idea}
+
+\subsection{How a Python program runs}
+\begin{center}
+\begin{tikzpicture}[node distance=7mm]
+\node[fproc] (src) {Source code\\\footnotesize\code{marks.py}};
+\node[fproc,right=of src] (comp) {Compiler step\\\footnotesize(inside Python)};
+\node[fproc,right=of comp] (bc) {Bytecode\\\footnotesize\code{.pyc}};
+\node[fproc,right=of bc] (pvm) {Python Virtual\\Machine (PVM)};
+\node[fterm,right=of pvm] (out) {Output};
+\draw[fl] (src)--(comp); \draw[fl] (comp)--(bc); \draw[fl] (bc)--(pvm); \draw[fl] (pvm)--(out);
+\draw[decorate,decoration={brace,amplitude=5pt,mirror},thick,gray] ([yshift=-5mm]comp.south west) -- ([yshift=-5mm]pvm.south east) node[midway,below=6pt,lbl] {all of this is ``the Python interpreter'' (CPython)};
+\end{tikzpicture}
+\end{center}
+Python first translates the whole file into \textbf{bytecode} (a simple, machine-independent code). If there is a
+\textbf{syntax error} anywhere, it stops here and \emph{nothing} runs. Otherwise the PVM executes the bytecode one
+instruction at a time; a \textbf{runtime error} stops the program at the line where it happens.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Compiler} (for example \code{gcc} for C) & \textbf{Interpreter} (for example CPython)\\
+\midrule
+Translates & the whole program into machine code, once & statement by statement, every time it runs\\
+Separate executable file & yes (\code{a.out}, \code{.exe}) & no; you need the interpreter to run it\\
+When errors are reported & all syntax errors before running & runtime errors when that line is reached\\
+Speed of the program & faster & slower\\
+Speed of writing and testing & slower (compile, then run) & faster (type and run, interactive \code{>>>} mode)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Error type} & \textbf{When it is found} & \textbf{Example}\\
+\midrule
+Syntax error & before running; nothing runs & \code{if x > 2} (missing colon)\\
+Runtime error (exception) & while running, at that line & \code{10 / 0} gives \code{ZeroDivisionError}\\
+Logic error & never by Python; the answer is just wrong & \code{avg = a + b / 2} instead of \code{(a + b) / 2}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q4.1 Compiler versus interpreter; how does Python run a program?}{Medium \textbullet{} BIT Mid 2022 \textbullet{} 5 marks}
+\asked{Define compiler and interpreter, compare them, and say how Python executes a program.}
+\method{Two definitions, a comparison table of five rows, the four-box diagram, one small example, a conclusion.}
+\step{Define: a \textbf{compiler} translates the whole source program into machine code before it runs; an \textbf{interpreter} translates and executes it statement by statement.}
+\step{Draw the comparison table above (five rows). Tables score well because each row is one checkable point.}
+\step{Draw the diagram: source $\rightarrow$ bytecode $\rightarrow$ PVM $\rightarrow$ output, and say that the compile-to-bytecode step is automatic.}
+\step{Show that Python really runs line by line with a runtime error:}
+\begin{pycode}{Line 1 runs before line 2 fails}
+print("Hello")
+print(10 / 0)
+print("never reached")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Hello
+Traceback (most recent call last):
+  File "program.py", line 2, in <module>
+ZeroDivisionError: division by zero
+\end{pyout}
+\step{Explain the output: \code{Hello} is printed, so line 1 ran; line 2 raised an error and stopped the program; line 3 never ran.}
+\ans{A compiler translates the whole program first and produces an executable; an interpreter executes it statement by statement. Python compiles the source to bytecode automatically and the PVM interprets the bytecode, so Python is called an interpreted language.}
+\begin{traps}
+``Python is purely interpreted, no compiling at all'' & it compiles to bytecode first; only the bytecode is interpreted\\
+Calling a missing colon a runtime error & it is a syntax error: not even line 1 would run\\
+\end{traps}
+\tip{Always add the three-line program with its output. It proves the claim and takes one minute.}
+\end{qbox}
+
+\subsection{Algorithms and flowcharts}
+An \textbf{algorithm} is a finite sequence of clear steps that solves a problem. Its five properties:
+\textbf{input} (zero or more), \textbf{output} (at least one), \textbf{definiteness} (each step is unambiguous),
+\textbf{finiteness} (it stops after a finite number of steps) and \textbf{effectiveness} (each step is simple enough
+to be done exactly). The building blocks are \textbf{sequence} (one step after another), \textbf{selection}
+(\code{if}) and \textbf{iteration} (loops).
+
+\begin{qbox}{Q4.2 Define an algorithm; write the algorithm and flowchart for the largest of three numbers}{Medium \textbullet{} BIT Mid 2022, BIT Mid 2023 \textbullet{} 5 marks}
+\asked{Definition, properties, building blocks, and one worked algorithm with a flowchart.}
+\method{Definition line, the five properties as a list, the three building blocks, then numbered algorithm steps and the flowchart.}
+\step{Write the definition and the five properties (above).}
+\step{Write the algorithm in numbered steps:
+1. Start. 2. Read $a$, $b$, $c$. 3. If $a \ge b$ and $a \ge c$, the largest is $a$. 4. Otherwise, if $b \ge c$, the largest is $b$. 5. Otherwise the largest is $c$. 6. Print the largest. 7. Stop.}
+\step{Draw the flowchart, using the standard shapes: oval = start/stop, parallelogram = input/output, diamond = decision, rectangle = process.}
+\begin{center}
+\begin{tikzpicture}[node distance=6mm and 10mm]
+\node[fterm] (s) {Start};
+\node[fio,below=of s] (in) {Read a, b, c};
+\node[fdec,below=of in] (d1) {a $\ge$ b and\\a $\ge$ c ?};
+\node[fdec,right=18mm of d1] (d2) {b $\ge$ c ?};
+\node[fproc,below=of d1] (ma) {big = a};
+\node[fproc,below=of d2] (mb) {big = b};
+\node[fproc,right=12mm of mb] (mc) {big = c};
+\node[fio,below=16mm of mb] (o) {Print big};
+\node[fterm,below=of o] (e) {Stop};
+\draw[fl] (s)--(in); \draw[fl] (in)--(d1);
+\draw[fl] (d1)--node[flab,left]{yes}(ma); \draw[fl] (d1)--node[flab,above]{no}(d2);
+\draw[fl] (d2)--node[flab,left]{yes}(mb); \draw[fl] (d2)-|node[flab,above,pos=0.25]{no}(mc);
+\draw[fl] (ma)|-(o); \draw[fl] (mb)--(o); \draw[fl] (mc)|-(o); \draw[fl] (o)--(e);
+\end{tikzpicture}
+\end{center}
+\step{Give the Python version and one run:}
+\begin{pycode}{Largest of three}
+a = int(input("a: "))
+b = int(input("b: "))
+c = int(input("c: "))
+if a >= b and a >= c:
+    big = a
+elif b >= c:
+    big = b
+else:
+    big = c
+print("Largest is", big)
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+a: 12
+b: 45
+c: 7
+Largest is 45
+\end{pyout}
+\ans{An algorithm is a finite, ordered set of unambiguous, effective steps that turns input into output; the flowchart above computes the largest of three numbers (for 12, 45, 7 it prints 45).}
+\begin{traps}
+Using a rectangle for a decision & decisions are diamonds with two labelled exits (yes/no)\\
+Forgetting ``finiteness'' & a procedure that may never stop is not an algorithm\\
+\end{traps}
+\tip{Label every arrow out of a diamond with ``yes'' or ``no''.}
+\end{qbox}
+
+\section{Values, types, variables and identifiers}
+\begin{idea}A \textbf{value} is a piece of data (\code{5}, \code{3.2}, \code{"hi"}). Its \textbf{type} decides what you can do with it. A \textbf{variable} is a \emph{name} that refers to a value stored in memory.\end{idea}
+\begin{life}A variable is a name tag tied to a box. \code{x = 5} ties the tag \code{x} to a box holding 5. \code{x = 7} moves the tag to a new box; the old box is thrown away later.\end{life}
+
+\begin{center}
+\begin{tikzpicture}
+\node[var] (x) at (0,0) {x}; \node[obj] (o5) at (2.2,0.35) {5}; \node[obj] (o7) at (2.2,-0.45) {7};
+\draw[ptr,dashed,gray] (x) -- (o5); \draw[ptr] (x) -- (o7);
+\node[lbl,align=left,anchor=west] at (3,0) {\code{x = 5} then \code{x = 7}: the name moves to a new object;\\the integer 5 itself is never changed (integers are immutable).};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Example} & \textbf{Mutable?} & \textbf{Ordered?} & \textbf{Use it for}\\
+\midrule
+\code{int} & \code{365}, \code{-4} & no & -- & counts, whole numbers (no size limit in Python)\\
+\code{float} & \code{3.14}, \code{2e8} & no & -- & measurements, fractions\\
+\code{complex} & \code{2+3j} & no & -- & electrical engineering, maths\\
+\code{bool} & \code{True}, \code{False} & no & -- & yes/no facts\\
+\code{str} & \code{"Riya"} & no & yes & text\\
+\code{list} & \code{[1, 2, 3]} & \textbf{yes} & yes & a changing collection\\
+\code{tuple} & \code{(1, 2)} & no & yes & a fixed record\\
+\code{dict} & \code{\{"a": 1\}} & \textbf{yes} & insertion order & key $\rightarrow$ value lookup\\
+\code{set} & \code{\{1, 2\}} & \textbf{yes} & no & unique items\\
+\code{NoneType} & \code{None} & no & -- & ``no value yet''\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q5.1 Which data type for each value?}{Medium \textbullet{} BIT End 2023 \textbullet{} 5 marks}
+\asked{Choose a Python type for: number of days in a year; circumference of a circle; your father's salary; distance from the Moon to the Earth; name of your best friend; whether you will go to the party.}
+\method{Ask of each value: whole number? fraction? text? yes/no? Then give a one-line reason.}
+\step{Days in a year (365) is a whole count, so \code{int}.}
+\step{The circumference $2\pi r$ has a fractional part, so \code{float}.}
+\step{A salary has rupees and paise, so \code{float} (an \code{int} of paise is also acceptable if you say so).}
+\step{The Moon distance (about 384\,400 km, usually with decimals) is a measurement, so \code{float}.}
+\step{A name is text, so \code{str}.}
+\step{Going or not is yes/no, so \code{bool}.}
+\begin{pycode}{Check with type()}
+days, circ, salary = 365, 2 * 3.14159 * 7, 85000.50
+dist, friend, party = 384400.0, "Aman", True
+for v in (days, circ, salary, dist, friend, party):
+    print(type(v).__name__, end=" ")
+print()
+\end{pycode}
+\begin{pyout}{Output (real run)}
+int float float float str bool 
+\end{pyout}
+\ans{int, float, float, float, str, bool.}
+\begin{traps}
+Choosing \code{str} for a salary & you could not add or average it\\
+\code{int} for the circumference & $2\pi r$ is not a whole number\\
+\end{traps}
+\tip{The function \code{type()} is the proof; one line of it impresses an examiner.}
+\end{qbox}
+
+\subsection{Identifiers and keywords}
+An \textbf{identifier} is a name you give to a variable, function or class. Rules:
+\begin{enumerate}
+\item Only letters (\code{A}--\code{Z}, \code{a}--\code{z}), digits (\code{0}--\code{9}) and the underscore \code{\_}.
+\item It must \textbf{not start with a digit}.
+\item No spaces and no symbols such as \code{-}, \code{@}, \code{\$}, \code{.}.
+\item It must not be a \textbf{keyword} (\code{if}, \code{for}, \code{while}, \code{def}, \code{class}, \code{True}, \code{None}, \code{and}, \code{in}, \code{is}, \code{lambda}, \code{try}, \code{except}, \code{raise}, \code{pass}, \dots{}; Python 3.14 has 35).
+\item It is \textbf{case-sensitive}: \code{Sum} and \code{sum} are different names.
+\end{enumerate}
+
+\begin{qbox}{Q5.2 Valid and invalid variable names}{High \textbullet{} BIT Mid 2022 \textbullet{} 3 marks}
+\asked{Which are valid: \code{\_MY\_Var}, \code{4myvar}, \code{my-var}, \code{for}, \code{Sum1}, \code{first name}, \code{True\_}, \code{\_\_x}?}
+\method{Test each name against the five rules, and quote the rule that fails.}
+\step{\code{\_MY\_Var}: letters and underscores, does not start with a digit, so valid.}
+\step{\code{4myvar}: starts with a digit (rule 2), so invalid.}
+\step{\code{my-var}: contains a hyphen, which Python reads as minus (rule 3), so invalid.}
+\step{\code{for}: a keyword (rule 4), so invalid.}
+\step{\code{Sum1}, \code{True\_} and \code{\_\_x}: valid (\code{True\_} is not the keyword \code{True}).}
+\step{\code{first name}: contains a space (rule 3), so invalid.}
+\begin{pycode}{Let Python check it}
+import keyword
+for name in ["_MY_Var", "4myvar", "my-var", "for", "Sum1", "first name", "True_", "__x"]:
+    ok = name.isidentifier() and not keyword.iskeyword(name)
+    print(f"{name!r:13} {'valid' if ok else 'invalid'}")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+'_MY_Var'     valid
+'4myvar'      invalid
+'my-var'      invalid
+'for'         invalid
+'Sum1'        valid
+'first name'  invalid
+'True_'       valid
+'__x'         valid
+\end{pyout}
+\ans{Valid: \code{\_MY\_Var}, \code{Sum1}, \code{True\_}, \code{\_\_x}. Invalid: \code{4myvar}, \code{my-var}, \code{for}, \code{first name}.}
+\begin{traps}
+``\code{True\_} is a keyword'' & only \code{True} is; adding \code{\_} makes a normal name\\
+``\code{\_\_x} is invalid'' & leading underscores are allowed (they hint ``private'')\\
+\end{traps}
+\tip{Give the rule number for each invalid name; that is the ``reason'' the question wants.}
+\end{qbox}
+
+\section{Input, output and string formatting}
+\begin{idea}\code{input()} always returns a \textbf{string}. To do arithmetic you must convert it with \code{int()} or \code{float()}. \code{print()} writes its arguments separated by \code{sep} (default one space) and ends with \code{end} (default a new line).\end{idea}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Style} & \textbf{Example} & \textbf{Prints}\\
+\midrule
+f-string & \code{f"\{name\} got \{m:.1f\}"} & \code{Riya got 91.5}\\
+\code{format} method & \code{"\{\} got \{:.1f\}".format(name, m)} & \code{Riya got 91.5}\\
+\code{\%} operator & \code{"\%s got \%.1f" \% (name, m)} & \code{Riya got 91.5}\\
+\midrule
+width and alignment & \code{f"\{x:>6\}"} right, \code{<} left, \code{\^{}} centre & pads with spaces to 6 characters\\
+zero padding & \code{f"\{7:03d\}"} & \code{007}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q6.1 Predict the output of print and formatting}{Medium \textbullet{} Syllabus U1 \textbullet{} 3 marks}
+\asked{Exact output, including spaces.}
+\method{Handle one \code{print} at a time; apply \code{sep} between items and \code{end} at the end; work each format field separately.}
+\begin{pycode}{Program}
+name, marks = "Riya", 91.456
+print("A", "B", "C", sep="-", end="#\n")
+print(f"{name:>6}|{marks:8.2f}|{len(name):03d}")
+print("{} scored {:.1f}".format(name, marks))
+print("%s-%d" % (name, marks))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+A-B-C#
+  Riya|   91.46|004
+Riya scored 91.5
+Riya-91
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{name\ =\ \textquotesingle{}Riya\textquotesingle{}}}, \chg{\texttt{marks\ =\ 91.456}} & \\
+2 & 2 & \texttt{name\ =\ \textquotesingle{}Riya\textquotesingle{}}, \texttt{marks\ =\ 91.456} & \texttt{A-{}B-{}C\#}\\
+3 & 3 & \texttt{name\ =\ \textquotesingle{}Riya\textquotesingle{}}, \texttt{marks\ =\ 91.456} & \texttt{\ \ Riya|\ \ \ 91.46|004}\\
+4 & 4 & \texttt{name\ =\ \textquotesingle{}Riya\textquotesingle{}}, \texttt{marks\ =\ 91.456} & \texttt{Riya\ scored\ 91.5}\\
+5 & 5 & \texttt{name\ =\ \textquotesingle{}Riya\textquotesingle{}}, \texttt{marks\ =\ 91.456} & \texttt{Riya-{}91}\\
+\end{tracetab}
+\step{Line 2: items joined by \code{-}, then \code{\#} and a new line: \code{A-B-C\#}.}
+\step{Line 3: \code{\{name:>6\}} right-aligns \code{Riya} in 6 places (two spaces in front); \code{\{marks:8.2f\}} gives \code{91.46} padded to 8 places (three spaces in front); \code{\{4:03d\}} gives \code{004}.}
+\step{Line 4: \code{.1f} rounds 91.456 to one decimal: \code{91.5}.}
+\step{Line 5: \code{\%d} turns the float into an integer by cutting off the fraction: \code{91}.}
+\ans{As in the output box: \code{A-B-C\#}, \code{\ \ Riya|\ \ \ 91.46|004}, \code{Riya scored 91.5}, \code{Riya-91}.}
+\begin{traps}
+Writing \code{A B C} for line 2 & \code{sep="-"} replaces the space\\
+Rounding \code{\%d} up to 92 & \code{\%d} truncates (cuts) the fraction, it does not round\\
+\end{traps}
+\tip{Count padding spaces out loud: width minus length of the value.}
+\end{qbox}
+
+\begin{qbox}{Q6.2 Find and fix the errors (input is a string)}{High \textbullet{} Syllabus U1 \textbullet{} 3 marks}
+\asked{The program below should print the square of a number. Find and correct the errors.}
+\begin{pycode}{Wrong program}
+n = input("Enter a number: ")
+square = n * n
+print("Square is " + square)
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+Enter a number: 6
+Traceback (most recent call last):
+  File "program.py", line 2, in <module>
+TypeError: can't multiply sequence by non-int of type 'str'
+\end{pyout}
+\step{Line 1: \code{input} returns the string \code{"6"}, not the number 6.}
+\step{Line 2: \code{"6" * "6"} multiplies two strings, which is not allowed: \code{TypeError}.}
+\step{Fix: convert on input with \code{int()}, and in the print either use a comma or convert back with \code{str()}.}
+\begin{pycode}{Corrected program}
+n = int(input("Enter a number: "))
+square = n * n
+print("Square is", square)
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+Enter a number: 6
+Square is 36
+\end{pyout}
+\ans{Use \code{n = int(input(...))} and \code{print("Square is", square)} (or \code{"Square is " + str(square)}). Output: \code{Square is 36}.}
+\begin{traps}
+Fixing only line 2 & line 3 would then fail: \code{str + int} is also a \code{TypeError}\\
+\end{traps}
+\tip{Every ``find the error'' answer: name the line, the error type, why, and the corrected line.}
+\end{qbox}
+
+\section{Operators and expressions}
+\begin{idea}Python evaluates an expression by \textbf{precedence} (which operator first) and \textbf{associativity} (left-to-right, except \code{**}, which is right-to-left).\end{idea}
+
+\textbf{Small example first.} Look at the numbers before the rules:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Expression} & \textbf{Result} & \textbf{Type} & \textbf{Why}\\
+\midrule
+\code{17 / 4} & \code{4.25} & float & \code{/} is true division, always a float\\
+\code{17 // 4} & \code{4} & int & floor division: rounds \textbf{down}\\
+\code{17 \% 4} & \code{1} & int & remainder: $17 = 4\times4 + 1$\\
+\code{-17 // 4} & \code{-5} & int & $-4.25$ rounded \textbf{down} (towards $-\infty$) is $-5$\\
+\code{-17 \% 4} & \code{3} & int & $-17 = 4\times(-5) + 3$; the remainder takes the sign of the divisor\\
+\code{2 ** 3 ** 2} & \code{512} & int & right to left: $3^2=9$, then $2^9$\\
+\code{7.0 // 2} & \code{3.0} & float & floor division of a float stays a float\\
+\code{True + True} & \code{2} & int & \code{True} behaves as 1\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The rule behind \code{//} and \code{\%}: for any integers $a$ and $b \ne 0$,
+\[ a = b \times (a\ /\!/\ b) + (a \,\%\, b), \qquad 0 \le a \,\%\, b < b \ \text{ when } b > 0. \]
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Example}\\
+\midrule
+$a$ & the number being divided (dividend) & 17\\
+$b$ & the divisor & 4\\
+$a\ /\!/\ b$ & quotient rounded down & 4\\
+$a \,\%\, b$ & remainder & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}cl>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Level} & \textbf{Operators (highest first)} & \textbf{Note}\\
+\midrule
+1 & \code{( )} & brackets first\\
+2 & \code{**} & right to left; \code{-2 ** 2} is $-(2^2) = -4$\\
+3 & unary \code{+x}, \code{-x}, \code{\~{}x} & \\
+4 & \code{*}, \code{/}, \code{//}, \code{\%} & left to right\\
+5 & \code{+}, \code{-} & left to right\\
+6 & \code{<<}, \code{>>}, then \code{\&}, then \code{\^{}}, then \code{|} & bitwise\\
+7 & \code{==}, \code{!=}, \code{<}, \code{>}, \code{<=}, \code{>=}, \code{in}, \code{is} & comparisons can chain: \code{1 < x < 5}\\
+8 & \code{not} & \\
+9 & \code{and} & \\
+10 & \code{or} & lowest\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q7.1 Evaluate step by step}{High \textbullet{} Syllabus U1 \textbullet{} 3 marks}
+\asked{Value of \code{2 + 3 * 4 ** 2 // 5 - 1}.}
+\method{Apply the precedence table one operator at a time, and rewrite the whole expression after each step.}
+\step{\code{**} first: $4^2 = 16$. The expression becomes \code{2 + 3 * 16 // 5 - 1}.}
+\step{\code{*} and \code{//} have the same level, so left to right: \code{3 * 16} $= 48$, giving \code{2 + 48 // 5 - 1}.}
+\step{Then \code{48 // 5} $= 9$ (9.6 rounded down), giving \code{2 + 9 - 1}.}
+\step{\code{+} and \code{-} left to right: $2 + 9 = 11$, then $11 - 1 = 10$.}
+\begin{pycode}{Check}
+print(2 + 3 * 4 ** 2 // 5 - 1, 2 ** 3 ** 2, -2 ** 2, (-2) ** 2)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+10 512 -4 4
+\end{pyout}
+\ans{10.}
+\begin{traps}
+Doing \code{48 // 5} as 9.6 & \code{//} drops the fraction (rounds down): 9\\
+Doing \code{2 ** 3 ** 2} as $(2^3)^2 = 64$ & \code{**} is right-associative: $2^{9} = 512$\\
+\end{traps}
+\tip{Rewrite the whole expression after each step; one operator per line.}
+\end{qbox}
+
+\begin{qbox}{Q7.2 Output with negative numbers and Booleans}{High \textbullet{} Syllabus U1 \textbullet{} 3 marks}
+\begin{pycode}{Program}
+print(17 // 4, 17 % 4, -17 // 4, -17 % 4, 17 / 4, 2 ** -1)
+print(5 > 3 and 2, 0 or "zero", not 0, 3 < 5 < 4)
+print(10 / 2 == 5, 0.1 + 0.2 == 0.3, round(2.5), round(3.5))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+4 1 -5 3 4.25 0.5
+2 zero True False
+True False 2 4
+\end{pyout}
+\asked{Exact output of the three lines.}
+\method{Use the table above for \code{//} and \code{\%}; for \code{and}/\code{or} remember they return one of the \emph{operands}, not always \code{True}/\code{False}.}
+\step{Line 1: 4, 1, $-5$, 3, 4.25, and $2^{-1} = 0.5$.}
+\step{\code{5 > 3 and 2}: the left side is true, so \code{and} returns the right operand, \code{2}.}
+\step{\code{0 or "zero"}: 0 is false, so \code{or} returns the right operand, \code{"zero"}.}
+\step{\code{not 0} is \code{True}; \code{3 < 5 < 4} means \code{3 < 5 and 5 < 4}, which is \code{False}.}
+\step{\code{10 / 2} is \code{5.0}, which equals 5: \code{True}. \code{0.1 + 0.2} is \code{0.30000000000000004} in binary floating point: \code{False}.}
+\step{\code{round} uses ``round half to even'': \code{round(2.5)} is 2, \code{round(3.5)} is 4.}
+\ans{As in the output box.}
+\begin{traps}
+\code{-17 // 4} $= -4$ & floor goes towards minus infinity: $-5$\\
+\code{5 > 3 and 2} gives \code{True} & \code{and} returns the last operand it looked at: \code{2}\\
+\code{round(2.5)} is 3 & Python rounds a tie to the even neighbour\\
+\end{traps}
+\tip{For any \code{//} or \code{\%} with a negative number, check with $a = b\times q + r$.}
+\end{qbox}
+
+\begin{qbox}{Q7.3 Operator precedence, one step at a time}{High \textbullet{} NITJ End 2024 \textbullet{} 5 marks}
+\asked{Evaluate \code{result = 5 + 3 * 2 - (4 // 2) ** 2 \& 7 << 2 | 1 > 2 and 10 != 10}, one operator per step.}
+\method{Use the precedence table of Section 7: brackets, \code{**}, \code{* //}, \code{+ -}, \code{<<}, \code{\&}, \code{|}, comparisons, \code{and}.}
+\step{Brackets: \code{4 // 2} $= 2$.\quad \code{5 + 3 * 2 - 2 ** 2 \& 7 << 2 | 1 > 2 and 10 != 10}}
+\step{Power: \code{2 ** 2} $= 4$.\quad \code{5 + 3 * 2 - 4 \& 7 << 2 | 1 > 2 and 10 != 10}}
+\step{Multiplication: \code{3 * 2} $= 6$.\quad \code{5 + 6 - 4 \& 7 << 2 | 1 > 2 and 10 != 10}}
+\step{Addition, then subtraction (left to right): $5 + 6 = 11$, $11 - 4 = 7$.\quad \code{7 \& 7 << 2 | 1 > 2 and 10 != 10}}
+\step{Shift is above \code{\&}: \code{7 << 2} $= 28$ (binary 111 becomes 11100).\quad \code{7 \& 28 | 1 > 2 and 10 != 10}}
+\step{Bitwise AND: $00111 \,\&\, 11100 = 00100 = 4$.\quad \code{4 | 1 > 2 and 10 != 10}}
+\step{Bitwise OR is above comparisons: \code{4 | 1} $= 5$.\quad \code{5 > 2 and 10 != 10}}
+\step{Comparisons: \code{5 > 2} is \code{True}, \code{10 != 10} is \code{False}.\quad \code{True and False}}
+\step{\code{and}: the result is \code{False}.}
+\begin{pycode}{Check}
+result = 5 + 3 * 2 - (4 // 2) ** 2 & 7 << 2 | 1 > 2 and 10 != 10
+print(result, 7 << 2, 7 & 28, 4 | 1)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+False 28 4 5
+\end{pyout}
+\ans{\code{result} is \code{False}.}
+\begin{traps}
+Doing \code{\&} before \code{<<} & shifts bind tighter than bitwise AND\\
+Doing the comparison \code{1 > 2} first & comparisons are below all arithmetic and bitwise operators\\
+\end{traps}
+\tip{Rewrite the whole remaining expression after every step, exactly as the question demands.}
+\end{qbox}
+
+\section{Conditions: if, elif, else}
+\begin{idea}A condition is an expression that is true or false. \code{if} runs a block only when its condition is true; \code{elif} conditions are tested in order and \textbf{only the first true branch runs}; \code{else} catches everything left.\end{idea}
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 9mm]
+\node[fdec] (c1) {cond 1 ?};
+\node[fproc,right=of c1] (b1) {block 1};
+\node[fdec,below=of c1] (c2) {cond 2 ?};
+\node[fproc,right=of c2] (b2) {block 2};
+\node[fproc,below=of c2] (b3) {else block};
+\node[fproc,right=32mm of b3] (n) {next statement};
+\draw[fl] (c1)--node[flab,above]{true}(b1); \draw[fl] (c1)--node[flab,left]{false}(c2);
+\draw[fl] (c2)--node[flab,above]{true}(b2); \draw[fl] (c2)--node[flab,left]{false}(b3);
+\draw[fl] (b1)-|(n); \draw[fl] (b2)-|(n); \draw[fl] (b3)--(n);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Truthiness.} In a condition, \code{0}, \code{0.0}, \code{""}, \code{[]}, \code{\{\}}, \code{None} and \code{False} count as false; everything else counts as true. The \textbf{conditional expression} \code{x if cond else y} is a one-line \code{if}.
+
+\begin{qbox}{Q8.1 Eligible to vote; leap year}{High \textbullet{} BIT End 2022 \textbullet{} 5 marks}
+\asked{(a) Read an age and say whether the person can vote (18 or more). (b) Print all leap years from 2000 to 2100.}
+\method{(a) One \code{if}/\code{else}. (b) A year is a leap year if it is divisible by 4 and not by 100, or divisible by 400.}
+\begin{pycode}{(a) Voting}
+age = int(input("Age: "))
+if age >= 18:
+    print("Eligible to vote")
+else:
+    print("Not eligible; wait", 18 - age, "year(s)")
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+Age: 17
+Not eligible; wait 1 year(s)
+\end{pyout}
+\begin{pycode}{(b) Leap years 2000 to 2100}
+count = 0
+for y in range(2000, 2101):
+    if (y % 4 == 0 and y % 100 != 0) or y % 400 == 0:
+        print(y, end=" ")
+        count += 1
+print("\nTotal:", count)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+2000 2004 2008 2012 2016 2020 2024 2028 2032 2036 2040 2044 2048 2052 2056 2060 2064 2068 2072 2076 2080 2084 2088 2092 2096 
+Total: 25
+\end{pyout}
+\step{\code{range(2000, 2101)} is used because the stop value is not included and 2100 must be tested.}
+\step{2000 is divisible by 400, so it is a leap year. 2100 is divisible by 100 but not by 400, so it is not.}
+\ans{(a) As shown. (b) 25 leap years: 2000, 2004, \dots, 2096 (2100 is not a leap year).}
+\begin{traps}
+Only testing \code{y \% 4 == 0} & would wrongly include 2100\\
+\code{range(2000, 2100)} & misses 2100 (the stop value is excluded)\\
+\end{traps}
+\tip{State the leap-year rule in words before the code; it is the ``logic'' mark.}
+\end{qbox}
+
+\begin{qbox}{Q8.2 Grade from marks (elif ladder) and its output}{High \textbullet{} Syllabus U2 \textbullet{} 3 marks}
+\begin{pycode}{Program}
+m = 75
+if m >= 60:
+    print("First")
+elif m >= 70:
+    print("Distinction")
+else:
+    print("Other")
+print("first division" if m >= 60 else "below")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+First
+first division
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{m\ =\ 75}} & \\
+2 & 2 & \texttt{m\ =\ 75} & \\
+3 & 3 & \texttt{m\ =\ 75} & \texttt{First}\\
+4 & 8 & \texttt{m\ =\ 75} & \texttt{first\ division}\\
+\end{tracetab}
+\asked{Output, and is the program correct?}
+\step{Line 2: \code{75 >= 60} is true, so line 3 prints \code{First}.}
+\step{Because one branch already ran, the \code{elif} on line 4 is \textbf{never tested}, although $75 \ge 70$.}
+\step{Line 8 is a conditional expression: the condition is true, so it gives \code{"first division"}.}
+\ans{\code{First} and \code{first division}. The program has a logic error: test the bigger limit first (\code{if m >= 70}, then \code{elif m >= 60}).}
+\begin{traps}
+Printing both ``First'' and ``Distinction'' & only the first true branch of an \code{if}/\code{elif} chain runs\\
+\end{traps}
+\tip{In a ladder, order the conditions from the strictest to the weakest.}
+\end{qbox}
+
+\begin{qbox}{Q8.3 Telephone bill with slabs}{Must \textbullet{} MNITJ End 2023, MNITJ End 2025 \textbullet{} 5 marks}
+\asked{Read the number of calls in a month. The bill is a minimum of Rs.\ 300 for up to 100 calls, plus Rs.\ 0.60 per call for the next 50 calls, plus Rs.\ 0.50 per call for the next 50 calls, plus Rs.\ 0.40 per call for every call beyond 200. Print the bill.}
+\method{Work out the bill at each slab boundary first (a small table), then write an \code{if}/\code{elif} ladder that adds only the calls inside each slab.}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Calls} & \textbf{Bill} & \textbf{How}\\
+\midrule
+100 or fewer & 300 & minimum charge only\\
+150 & $300 + 50 \times 0.60 = 330$ & all 50 calls of slab 2\\
+200 & $330 + 50 \times 0.50 = 355$ & all 50 calls of slab 3\\
+250 & $355 + 50 \times 0.40 = 375$ & 50 calls beyond 200\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{pycode}{Answer program}
+calls = int(input("Number of calls: "))
+if calls <= 100:
+    bill = 300
+elif calls <= 150:
+    bill = 300 + (calls - 100) * 0.60
+elif calls <= 200:
+    bill = 300 + 50 * 0.60 + (calls - 150) * 0.50
+else:
+    bill = 300 + 50 * 0.60 + 50 * 0.50 + (calls - 200) * 0.40
+print(f"Monthly bill: Rs. {bill:.2f}")
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+Number of calls: 230
+Monthly bill: Rs. 367.00
+\end{pyout}
+\step{The boundary table gives the fixed amounts 300, 330 and 355 that each later slab starts from.}
+\step{For 230 calls: the first 200 calls cost 355, and the 30 calls beyond 200 cost $30 \times 0.40 = 12$.}
+\step{Total $355 + 12 = 367$.}
+\ans{For 230 calls the bill is Rs.\ 367.00. The boundary values 300, 330, 355 and 375 (for 100, 150, 200, 250 calls) check the program.}
+\begin{traps}
+Charging every call at the rate of its last slab & each rate applies only to the calls inside its own slab\\
+\code{calls < 100} for the first slab & ``up to 100'' includes 100, so use \code{<=}\\
+\end{traps}
+\tip{Write the boundary table in the answer; it shows the examiner that you tested your program.}
+\end{qbox}
+
+\begin{qbox}{Q8.4 Bank account menu with functions}{High \textbullet{} NITKKR Mid 2025 \textbullet{} 5 marks}
+\asked{Start with an initial balance. Ask the customer repeatedly for D (deposit), W (withdraw) or S (show the final balance and stop). Use a separate function for deposit, for withdrawal and for the final balance.}
+\method{Each function takes the balance and returns the new balance; a \code{while} loop shows the menu until the choice is S. Refuse a withdrawal larger than the balance.}
+\begin{pycode}{Answer program}
+def deposit(balance, amount):
+    return balance + amount
+
+def withdraw(balance, amount):
+    if amount > balance:
+        print("Insufficient balance")
+        return balance
+    return balance - amount
+
+def final_balance(balance):
+    print("Final balance:", balance)
+
+balance = 1000                      # initial balance
+while True:
+    choice = input("D, W or S: ").upper()
+    if choice == "D":
+        balance = deposit(balance, int(input("Amount: ")))
+    elif choice == "W":
+        balance = withdraw(balance, int(input("Amount: ")))
+    elif choice == "S":
+        final_balance(balance)
+        break
+    else:
+        print("Invalid choice")
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+D, W or S: D
+Amount: 500
+D, W or S: W
+Amount: 2000
+Insufficient balance
+D, W or S: W
+Amount: 300
+D, W or S: S
+Final balance: 1200
+\end{pyout}
+\step{The balance lives in the main program; each function receives it and \emph{returns} the new value, so no global variable is needed.}
+\step{\code{.upper()} accepts \code{d} as well as \code{D}.}
+\step{The run: $1000 + 500 = 1500$; withdrawing 2000 is refused; $1500 - 300 = 1200$.}
+\ans{As in the output box: final balance 1200.}
+\begin{traps}
+Changing \code{balance} inside the function without returning it & the caller's \code{balance} would not change (integers are immutable)\\
+\end{traps}
+\tip{Show one sample session with every choice, including an invalid one.}
+\end{qbox}
+
+\begin{qbox}{Q8.5 Grade from a score between 0.0 and 1.0}{High \textbullet{} NITJ End 2024 \textbullet{} 5 marks}
+\asked{Read a score. If it is outside 0.0 to 1.0 print an error; otherwise print the grade: A for 0.9 or more, B for 0.8 or more, C for 0.7 or more, D for 0.6 or more, E below 0.6.}
+\begin{pycode}{Answer program}
+try:
+    score = float(input("Score: "))
+    if score < 0.0 or score > 1.0:
+        print("Error: score out of range")
+    elif score >= 0.9:
+        print("A")
+    elif score >= 0.8:
+        print("B")
+    elif score >= 0.7:
+        print("C")
+    elif score >= 0.6:
+        print("D")
+    else:
+        print("E")
+except ValueError:
+    print("Error: not a number")
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+Score: 0.85
+B
+\end{pyout}
+\step{Test the error case first, so the grade ladder only sees valid scores.}
+\step{The ladder goes from the strictest condition to the weakest (see Q8.2), so 0.85 stops at ``B''.}
+\ans{For 0.85 the grade is B.}
+\begin{traps}
+Testing \code{score >= 0.6} first & every score above 0.6 would get D\\
+\end{traps}
+\tip{Adding \code{try}/\code{except} for a typed word costs one line and earns the ``complete justification'' the paper asks for.}
+\end{qbox}

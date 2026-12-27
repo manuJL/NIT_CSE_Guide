@@ -1,0 +1,64 @@
+\bookpart{3}{Practice and revision}
+{\renewcommand{\needspace}[1]{}\section{Practice list}}
+Real past questions, not solved in this book. The files are in \cc{Previous\_Year\_Papers\_Web/}. Hamirpur: \cc{NIT\_Hamirpur/Sem\_4/}, folder \cc{CS-221\_Microprocessor\_and\_Interfacing}. Others: \cc{Other\_NITs/Sem\_4/}, folder \cc{CS-221\_Microprocessor\_Interfacing}.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.1cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Jump and Call instructions (6 marks) & CS-214\_End\_Dec\_2014, Q2(B)\\
+2 & History of the development of microprocessors (4 marks) & CS-214\_End\_Dec\_2014, Q6(B)\\
+3 & Memory-mapped against I/O-mapped I/O; flag register of the 8086 (6 marks) & CS-214\_Supp\_Dec\_2014, Q2(A)\\
+4 & Registers of the 8086 and the role of segment registers (5 marks) & CS-214\_Supp\_Dec\_2014, Q4(B)\\
+5 & Two DMA controllers with an 8085, master and slave mode (6 marks) & CS-214\_Supp\_Dec\_2014, Q5(A)\\
+6 & Block diagram of the Z-80 (5 marks) & CS-214\_Supp\_Dec\_2014, Q6(A)\\
+7 & PUSH and STAX (5 marks) & CS-214\_Supp\_Dec\_2014, Q6(B)\\
+8 & Types of microprocessors; hardware model of the 8085 & CSD-214\_End\_Dec\_2019\_no227, Q1\\
+9 & Groups of the instruction set (5 marks) & CSD-214\_End\_Dec\_2019\_no227, Q2(a)\\
+10 & B after MVI A,08H; STC; CMC; RAL; MOV B,A (3 marks) & NITR\_CS3005\_Mid\_2024, Q4(a)\\
+11 & A and flags after MVI D,7FH; MVI C,3EH; MOV A,C; RLC; RLC; ANA D (3 marks) & NITR\_CS3005\_Mid\_2024, Q5(a)\\
+12 & XTHL with HL $=$ 2102H, SP $=$ 2033H (3 marks) & NITR\_CS3005\_Mid\_2024, Q5(b)\\
+13 & T states, bytes, flags of MVI M, DAD B, SBB H, DCX B, XRA M, PUSH PSW (6 marks) & NITR\_CS3005\_Mid\_2024, Q2\\
+14 & Even numbers from a series of 50; count them (3 marks) & NITR\_CS3005\_End\_2019, Q2(a)\\
+15 & Timing diagram of PCHL (3 marks) & NITR\_CS3005\_End\_2019, Q2(b)\\
+16 & 2K ROM and 1K RAM with partial decoding (5 marks) & NITR\_CS3005\_End\_2022, Q4(a)\\
+17 & SUB AL,CH; DAS with AL $=49$, CH $=72$ (2 marks) & NITR\_CS3005\_End\_2022, Q2(c)\\
+18 & Sorted upwards, downwards, or not sorted? (4 marks) & SVNIT\_MIT\_Mid\_2022\_b, Q1(c)\\
+19 & Waveform at SOD for a row of SIM instructions (2 marks) & SVNIT\_MIT\_Test\_2021\_a\\
+\end{longtable}}
+
+\textbf{Answers and hints.} 7: PUSH B: SP goes down by 2 and BC is stored, 12 T. STAX B: A is stored at the address in BC, 7 T. 10: B $=$ 10H. 11: A $=$ 78H, CY $=0$, S $=0$, Z $=0$, P $=1$. 12: HL $=$ 2C1AH; the stack holds 02H, 21H; SP and the flags stay. 13: T states 10, 10, 4, 6, 7, 12. Bytes 2, 1, 1, 1, 1, 1. 15: one opcode fetch with 6 T states. 14: test bit 0 with ANI 01H. 16: ROM uses A$_{10}$--A$_0$, RAM A$_9$--A$_0$; A$_{11}$ can choose the chip. 17: AL $=$ 77H, CF $=1$ (it means $-23$: $100-77$). 19: SOD changes only when bit 6 is 1.
+
+\section{Summary on one page}
+\begin{multicols}{2}\small
+\textbf{Unit 1.} 8085: 8 data lines, 16 address lines, 64 KB, 3 MHz, +5 V. Registers A, B--L, SP, PC. ALE separates address and data. Flags S, Z, AC, P, CY. Five groups of instructions; 1, 2 or 3 bytes; five addressing modes. Low byte first.
+
+\textbf{Unit 2.} Loop: pointer, counter, DCR, JNZ. Compare: CY $=1$ means A is smaller. T state, machine cycle, instruction cycle. Fetch 4 T, read and write 3 T. Loop DCR/JNZ: $14N-3$ T. READY $=0$ adds wait states.
+
+\textbf{Unit 3.} TRAP, 7.5, 6.5, 5.5, INTR. Vector $=8n$. SIM sets masks and SOD; RIM reads masks, pending interrupts and SID. End a routine with EI, RET. Daisy chain: nearest first.
+
+\textbf{Unit 4.} Programmed, interrupt, DMA. 8255: ports A, B, C; modes 0, 1, 2, BSR. 8155: RAM, ports, timer. 8251: serial, start and stop bits, mode and command word. 8259: IRR, ISR, IMR; ICW1--4, OCW1--3. DMA: HOLD, HLDA; burst, cycle stealing, transparent.
+
+\textbf{Unit 5.} $2^n$ bytes need $n$ lines; the rest goes to a 74LS138. SRAM: flip-flop. DRAM: capacitor, refresh. Seven segments: 3FH is 0. Keyboard: rows to 0, read columns, wait 20 ms. A/D: start, wait for EOC, read.
+
+\textbf{Unit 6.} 8086: 16 data lines, 20 address lines, 1 MB. BIU and EU, queue of 6 bytes. Address $=$ segment $\times10$H $+$ offset. BP and SP use SS. MN/\bb{MX} $=0$: 8288 makes the signals. 8088: 8 data lines, 4-byte queue. Pentium: two pipelines.
+\end{multicols}
+
+\section{Formula and number sheet}
+\begin{tabularx}{\linewidth}{@{}p{5.2cm}X@{}}\toprule
+\textbf{Item} & \textbf{Rule or number}\\\midrule
+Clock of the 8085 & crystal frequency $/2$\\
+Delay & T states $/f$\\
+DCR/JNZ loop, count $N$ & $14N-3$ T; \ $N=0$ counts as 256\\
+Loop with DCX, MOV, ORA, JNZ & $24N-3$ T\\
+MOV r,r; MVI; LXI; LDA, STA & 4; 7; 10; 13 T\\
+INX; PUSH; POP; CALL; RET; IN, OUT & 6; 12; 10; 18; 10; 10 T\\
+Conditional jump & 10 T taken, 7 T not taken\\
+Vector of RST $n$ & $8n$\\
+TRAP, 7.5, 6.5, 5.5 & 24H, 3CH, 34H, 2CH\\
+SIM & SOD, SDE, --, R7.5, MSE, M7.5, M6.5, M5.5\\
+8255 control word & 1, A mode (2), A, CU, B mode, B, CL; \ 1 $=$ input\\
+8255: all output; A, B input & 80H; \ 92H (C output)\\
+8257 count register & $N-1$; upper bits 10: memory to device\\
+Address lines for $2^n$ bytes & $n$\\
+D/A output & $V_{ref}\times N/2^{\text{bits}}$\\
+8086 address & segment $\times10$H $+$ offset\\\bottomrule
+\end{tabularx}

@@ -1,0 +1,15 @@
+\begin{qbox}{Thevenin equivalent with three batteries}{Mid Sep 2026 Q4, 6 marks}
+\asked{Find the Thevenin equivalent between a and b.}
+\begin{cir}\draw (0,0) to[vs=12 V] (0,1.3) to[R,l=$2\,\Omega$] (0,3) to[R,l=$6\,\Omega$] (4,3) to[R,l=$6\,\Omega$] (8,3); \draw (4,1.3) to[vsr=12 V] (4,0); \draw (4,1.3) to[R,l_=$6\,\Omega$] (4,3); \draw (8,0) to[vsr=12 V] (8,1.3) to[R,l_=$2\,\Omega$] (8,3); \draw (0,3)--(0,4.5) to[R,l=$2\,\Omega$] (8,4.5)--(8,3) to[short,-o] (9.6,3) node[right]{a}; \draw (0,0)--(8,0) to[short,-o] (9.6,0) node[right]{b}; \nd{0,3}{left}{X} \nd{4,3}{above}{M}\end{cir}
+\method{Three nodes, but the circuit is symmetrical: X and a have equal branches, so $V_X=V_a$. That removes one unknown.}
+\step{By symmetry $V_X=V_a=V$, and the top 2\ohm\ carries no current.\mk{1}}
+\step{KCL at X: $\dfrac{V-12}{2}+\dfrac{V-M}{6}=0$, so $4V-M=36$.\mk{1}}
+\step{KCL at M (the middle battery has $+$ at the bottom, so its top is at $-12$ V):
+\begin{align*}\frac{M+12}{6}+2\times\frac{M-V}{6}&=0\\3M-2V&=-12 .\end{align*}\mkd{1}}
+\step{Solve: $10V=96$, so $V_{Th}=9.6$ V.\mk{1}}
+\step{$R_{Th}$: short the batteries and push 1 A into a:
+\begin{align*}\text{X:}&\ \tfrac X2+\tfrac{X-M}{6}+\tfrac{X-a}{2}=0\\ \text{M:}&\ \tfrac M6+\tfrac{M-X}{6}+\tfrac{M-a}{6}=0\\ \text{a:}&\ \tfrac a2+\tfrac{a-X}{2}+\tfrac{a-M}{6}=1 .\end{align*}
+These give $a=1.2$ V, $X=0.6$ V, $M=0.6$ V. So $R_{Th}=1.2$\ohm.\mk{2}}
+\ans{$V_{Th}=9.6$ V (a positive), $R_{Th}=1.2$\ohm.}
+\traps{Taking every battery with $+$ on top & look at the plates: the middle one is upside down}
+\end{qbox}

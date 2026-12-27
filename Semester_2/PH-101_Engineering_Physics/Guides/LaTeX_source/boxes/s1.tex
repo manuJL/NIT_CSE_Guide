@@ -1,0 +1,41 @@
+\begin{sq}{1}{Gauss's law: hollow shell with $\rho=k/r^2$}
+\qtext{A hollow spherical shell carries charge density $\rho=k/r^2$ in the region $a\le r\le b$. Find the electric field in the three regions (i) $r<a$, (ii) $a<r<b$, (iii) $r>b$. Plot $|E|$ against $r$.}
+\asked{You must find the electric field in three places (inside the hole, inside the charged layer, and outside the shell) and then sketch how it changes with $r$.}
+\method{Gaussian sphere of radius $r$ in each region; add thin shells to get $Q_{\rm enc}$ because $\rho$ changes with $r$.}
+\plain{The charge is spread through a thick shell, so the amount of charge ``seen'' depends on how far out you stand. Inside the hole you see none, inside the shell you see part, and outside you see all of it. For each case draw a sphere through your position and count the charge inside it.}
+\step{Choose a Gaussian sphere of radius $r$, centred on the shell. By symmetry $\vec E$ points straight out from the centre and has the same size everywhere on this sphere. So the flux is simply (field)$\times$(area):
+\[\text{flux}=E\times4\pi r^2.\] \mk{1}}
+\step{\textbf{Charge in one thin slice.} Take a thin spherical slice of radius $r'$ and thickness $dr'$. (We write $r'$ with a dash because $r$ is already the radius of the Gaussian sphere.) Its volume is (area)$\times$(thickness):
+\[dV=4\pi r'^2\,dr'.\]
+Its charge is (density)$\times$(volume), and the $r'^2$ cancels:
+\calc{dQ&=\rho\,dV\\&=\frac{k}{r'^2}\times4\pi r'^2\,dr'\\&=4\pi k\,dr'.}}
+\step{\textbf{Region (i), $r<a$.} The hole holds no charge, so $Q_{\rm enc}=0$. Gauss's law then gives $E=0$. \mk{1}}
+\step{\textbf{Region (ii), $a<r<b$.} The Gaussian sphere contains only the slices from $a$ up to $r$. Add them (integrate):
+\calc{Q_{\rm enc}&=\int_a^r4\pi k\,dr'\\&=4\pi k\,\big[r'\big]_a^r\\&=4\pi k(r-a).}
+Put this into Gauss's law:
+\[E\times4\pi r^2=\frac{4\pi k(r-a)}{\eps_0}.\]
+Divide both sides by $4\pi r^2$:
+\[E=\frac{k(r-a)}{\eps_0r^2}.\] \mk{1}}
+\step{\textbf{Region (iii), $r>b$.} Now all the slices from $a$ to $b$ are inside, so $Q_{\rm enc}=4\pi k(b-a)$. The same division gives
+\[E=\frac{k(b-a)}{\eps_0r^2}.\]
+From outside, the shell acts like a point charge at the centre. \mk{1}}
+\step{\textbf{Plot.} (See the graph above.)
+\pts{\item From $r=0$ to $r=a$ the field is zero.
+\item From $a$ onwards it rises from zero. (If the shell is thicker than its inner radius, $b>2a$, it reaches a highest value at $r=2a$ and starts to fall before $b$.)
+\item At $r=b$ its value is $\dfrac{k(b-a)}{\eps_0b^2}$.
+\item Beyond $b$ it falls as $1/r^2$.}
+The graph has no jump, because there is no charge sitting on a surface. \mk{1}}
+\textbf{Number check.} Take $k=1$, $a=1$, $b=2$ and $\eps_0=1$, so that the numbers are easy:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule Position & Working & $E$\\\midrule
+$r=1.5$ (inside the layer) & $(1.5-1)/1.5^2$ & $0.22$\\
+$r=2$ (outer edge) & $(2-1)/2^2$ & $0.25$\\
+$r=4$ (outside) & $(2-1)/4^2$ & $0.0625$\\\bottomrule\end{tabular}\end{center}
+The field rises and then falls, as the plot says.
+\ans{$E=0$ for $r<a$;\quad $E=\dfrac{k(r-a)}{\eps_0r^2}\,\hat r$ for $a<r<b$;\quad $E=\dfrac{k(b-a)}{\eps_0r^2}\,\hat r$ for $r>b$.}
+\begin{traps}
+Using $Q=\rho\times\frac43\pi(r^3-a^3)$ & $\rho$ is not constant, so you must add thin shells\\
+Starting the sum at $0$ instead of $a$ & the hole contains no charge\\
+Drawing a jump at $r=b$ & a jump needs a surface charge, and there is none here
+\end{traps}
+\tip{Write the sentence ``by symmetry $E$ is radial and constant on the Gaussian surface''. It carries a mark in every Gauss question.}
+\end{sq}

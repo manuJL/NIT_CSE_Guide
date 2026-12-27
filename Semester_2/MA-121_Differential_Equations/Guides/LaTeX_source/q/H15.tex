@@ -1,0 +1,32 @@
+\begin{pyq}{H15}{Forced spring--mass system: all CFs, the PI as $A\cos(\omega t-\theta)$}{Mid 2020 (old) Q3(b), 3 marks}
+\question{Find all possible complementary functions of $my''+cy'+ky=F_0\cos\omega t$, where $m,k>0$, $c\ge0$, $F_0$ constants. Find its particular integral and show that it can be expressed as $\phi(t)=A\cos(\omega t-\theta)$.}
+
+\what{the CF in every case of the auxiliary roots, then the steady (forced) response.}
+
+\method{Auxiliary equation $mr^2+cr+k=0$, discriminant $c^2-4mk$ decides the case $\to$ PI by $\D^2=-\omega^2$ $\to$ combine $a\cos+b\sin$ into one cosine.}
+
+\step{Auxiliary equation $mr^2+cr+k=0$, roots $r=\dfrac{-c\pm\sqrt{c^2-4mk}}{2m}$.}
+
+\step{\textbf{The four cases.}
+\begin{center}\small
+\begin{tabular}{lll}\toprule Case & Roots & CF\\\midrule
+$c^2>4mk$ (overdamped) & real, distinct, negative $r_1,r_2$ & $c_1e^{r_1t}+c_2e^{r_2t}$\\
+$c^2=4mk$ (critical) & $r=-\frac c{2m}$ twice & $(c_1+c_2t)e^{-ct/2m}$\\
+$0<c^2<4mk$ (underdamped) & $-\frac c{2m}\pm i\mu$, $\mu=\frac{\sqrt{4mk-c^2}}{2m}$ & $e^{-ct/2m}(c_1\cos\mu t+c_2\sin\mu t)$\\
+$c=0$ (undamped) & $\pm i\sqrt{k/m}$ & $c_1\cos\sqrt{\tfrac km}\,t+c_2\sin\sqrt{\tfrac km}\,t$\\\bottomrule
+\end{tabular}\end{center}\mk{1.5 marks}}
+
+\step{\textbf{PI} (assume no resonance). Put $\D^2=-\omega^2$: $\dfrac{F_0}{(k-m\omega^2)+c\D}\cos\omega t$. Rationalise with $(k-m\omega^2)-c\D$:
+\[\text{PI}=F_0\frac{(k-m\omega^2)\cos\omega t+c\omega\sin\omega t}{(k-m\omega^2)^2+c^2\omega^2}.\]\mk{1 mark}}
+
+\step{\textbf{One cosine.} Write $k-m\omega^2=R\cos\theta$, $c\omega=R\sin\theta$ with $R=\sqrt{(k-m\omega^2)^2+c^2\omega^2}$. Then the top is $R\cos(\omega t-\theta)$ and
+\[\text{PI}=\frac{F_0}{R}\cos(\omega t-\theta)=A\cos(\omega t-\theta),\quad A=\frac{F_0}{\sqrt{(k-m\omega^2)^2+c^2\omega^2}},\ \tan\theta=\frac{c\omega}{k-m\omega^2}. \]\mk{0.5 mark}}
+
+\ans{CF as in the table; $\text{PI}=A\cos(\omega t-\theta)$ with $A=\dfrac{F_0}{\sqrt{(k-m\omega^2)^2+c^2\omega^2}}$ and $\tan\theta=\dfrac{c\omega}{k-m\omega^2}$.}
+\verify{SymPy: the PI satisfies $my''+cy'+ky=F_0\cos\omega t$ for symbolic $m,c,k,\omega$.}
+\traps{
+Missing the case $c=0$ & The question says $c\ge0$, so the undamped case must be listed.\\
+Forgetting resonance & If $c=0$ and $\omega=\sqrt{k/m}$, the PI becomes $\frac{F_0t}{2m\omega}\sin\omega t$ instead.\\
+}
+\tip{$A\cos(\omega t-\theta)=A\cos\theta\cos\omega t+A\sin\theta\sin\omega t$: match the two coefficients.}
+\end{pyq}

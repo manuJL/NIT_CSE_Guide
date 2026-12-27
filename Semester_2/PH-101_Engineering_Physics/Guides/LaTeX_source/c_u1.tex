@@ -1,0 +1,207 @@
+% Concepts Book, Unit 1: Electrostatics and electrodynamics
+\section{Unit 1: Electrostatics and electrodynamics}
+
+\needspace{11\baselineskip}\subsection{Electric flux and Gauss's law}
+\oneline{The electric flux leaving any closed surface equals the charge inside divided by $\eps_0$.}
+\daily{Rain falling through a hoop: the ``flux'' is how much rain passes through. For a closed bag around a lamp, the light coming out of the bag depends only on the lamp inside, not on the bag's shape or size.}
+\numfirst A charge $q=1$ nC sits at the centre of spheres of different sizes ($E=q/4\pi\eps_0r^2$):
+\begin{center}\small\begin{tabular}{@{}cccc@{}}\toprule
+radius $r$ & field $E$ (V/m) & area $4\pi r^2$ (m$^2$) & flux $E\times$area (V\,m)\\\midrule
+0.1 m & 899 & 0.1257 & 113\\
+0.2 m & 225 & 0.5027 & 113\\
+1 m & 8.99 & 12.57 & 113\\\bottomrule\end{tabular}\end{center}
+The field falls but the area grows by the same factor: the flux is always $q/\eps_0=113$ V\,m.
+\formulahead\keyf{\oint_S\vec E\cdot d\vec A=\frac{Q_{\rm enc}}{\eps_0}\qquad\Longleftrightarrow\qquad\nabla\cdot\vec E=\frac{\rho}{\eps_0}}
+\begin{symtab}
+$\vec E$ & electric field & V/m\\
+$d\vec A$ & tiny piece of surface, arrow pointing outward & m$^2$\\
+$Q_{\rm enc}$ & total charge inside the closed surface & C\\
+$\rho$ & charge per unit volume & C/m$^3$\\
+$\eps_0$ & permittivity of free space, $8.85\times10^{-12}$ & F/m
+\end{symtab}
+\textbf{Using it.} Choose a surface matching the symmetry so that $E$ is constant on it. Results to remember:
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule Charge & Field\\\midrule
+point charge, or outside a charged sphere & $E=\dfrac{Q}{4\pi\eps_0r^2}$\\[8pt]
+inside a uniformly charged ball & $E=\dfrac{Qr}{4\pi\eps_0R^3}$\\[8pt]
+long line charge & $E=\dfrac{\lambda}{2\pi\eps_0s}$\\[8pt]
+very large charged sheet & $E=\dfrac{\sigma}{2\eps_0}$\\\bottomrule\end{tabular}\end{center}
+\begin{center}\figLineCharge\end{center}
+\begin{traps}
+``Outside charges change the flux'' & they change $E$ on the surface but their net flux is zero\\
+Using $Q=\rho V$ when $\rho$ varies & add thin shells: $Q=\int\rho\,dV$
+\end{traps}
+\howasked{End Mar 21--End May 26 field calculations (shell $\rho=k/r^2$ three times, coax, cylinder $\rho=ks$); ``prove Gauss's law'' (Mid Sep 19). Solved: Guides S1--S5, S8.}
+\begin{fullmarks}{5 marks: ``State and prove Gauss's law''}
+\pts{\item \textbf{Statement:} the total electric flux through a closed surface equals $Q_{\rm enc}/\eps_0$ (1).
+\item \textbf{Diagram:} a closed surface with a charge $q$ inside, field arrows leaving, and a charge outside whose lines enter and leave (1).
+\item \textbf{Proof:} on a sphere of radius $r$ around $q$ the flux is $\dfrac{q}{4\pi\eps_0r^2}\times4\pi r^2=\dfrac q{\eps_0}$, the same for every $r$. Any other closed surface around $q$ is crossed by the same lines. An outside charge adds zero net flux. For many charges, add (2).
+\item \textbf{Differential form:} the divergence theorem gives $\nabla\cdot\vec E=\rho/\eps_0$ (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Dielectrics: polarisation, bound charge and $\vec D$}
+\oneline{In an insulator the molecules stretch into tiny dipoles; the field they make is handled by the helper field $\vec D=\eps_0\vec E+\vec P$, whose flux counts only the free charge.}
+\daily{A crowd of compass needles lines up with a magnet; in the same way, molecules of glass or rubber line up (stretch) along an electric field and partly cancel it inside.}
+\numfirst A capacitor field of $10^4$ V/m in vacuum, filled with materials of different $\eps_r$ (same free charge): $E=10^4/\eps_r$.
+\begin{center}\small\begin{tabular}{@{}cccc@{}}\toprule
+material & $\eps_r$ & $E$ inside (V/m) & $D=\eps_0\eps_rE$ (C/m$^2$)\\\midrule
+vacuum & 1 & 10\,000 & $8.85\times10^{-8}$\\
+glass & 5 & 2\,000 & $8.85\times10^{-8}$\\
+water & 80 & 125 & $8.85\times10^{-8}$\\\bottomrule\end{tabular}\end{center}
+$E$ changes with the material, $D$ does not: $D$ depends only on the free charge.
+\formulahead\keyf{\vec D=\eps_0\vec E+\vec P,\quad \vec P=\eps_0\chi_e\vec E,\quad \vec D=\eps_0\eps_r\vec E,\quad \nabla\cdot\vec D=\rho_f,\quad \rho_b=-\nabla\cdot\vec P,\ \sigma_b=\vec P\cdot\hat n}
+\begin{symtab}
+$\vec P$ & polarisation: dipole moment per unit volume & C/m$^2$\\
+$\vec D$ & electric displacement & C/m$^2$\\
+$\chi_e$ & electric susceptibility ($\eps_r=1+\chi_e$) & none\\
+$\rho_f,\rho_b$ & free and bound charge densities & C/m$^3$\\
+$\eps_r$ & relative permittivity (dielectric constant) & none
+\end{symtab}
+\begin{traps}
+Putting $\eps_r$ into $D$ for a given free charge & $D$ is fixed by free charge; $E=D/\eps_0\eps_r$\\
+$\nabla\cdot\vec E=\rho_f/\eps_0$ inside a dielectric & bound charge also makes $E$
+\end{traps}
+\howasked{Mid Oct 25 set 3 Q1 (define D, E, P; show $\nabla\cdot\vec D=\rho_f$), Mid Oct 23 set B Q6 (D around insulated wire), End May 26 Q2a ($\rho$ from $\vec D$). Solved: S5--S8.}
+\begin{fullmarks}{4 marks: ``Gauss's law in a dielectric''}
+\pts{\item Total charge $=$ free $+$ bound, so $\eps_0\nabla\cdot\vec E=\rho_f+\rho_b$ (1).
+\item Bound charge $\rho_b=-\nabla\cdot\vec P$ (1).
+\item Hence $\nabla\cdot(\eps_0\vec E+\vec P)=\rho_f$; define $\vec D=\eps_0\vec E+\vec P$: $\nabla\cdot\vec D=\rho_f$, $\oint\vec D\cdot d\vec A=Q_{f}$ (1).
+\item Linear medium: $\vec P=\eps_0\chi_e\vec E$, $\vec D=\eps\vec E$, $\eps=\eps_0(1+\chi_e)$ (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Equation of continuity}
+\oneline{Charge is never created or destroyed: current flowing out of a region must lower the charge inside.}
+\daily{A water tank with a leak: the water level drops exactly as fast as water flows out.}
+\numfirst A closed box holds 10 $\mu$C. A current of 2 $\mu$A flows out through its walls:
+\begin{center}\small\begin{tabular}{@{}ccc@{}}\toprule
+time (s) & charge inside ($\mu$C) & current out ($\mu$A)\\\midrule
+0 & 10 & 2\\ 1 & 8 & 2\\ 2 & 6 & 2\\\bottomrule\end{tabular}\end{center}
+Outflow $=2\ \mu$A $=-dQ/dt$.
+\formulahead\keyf{\oint\vec J\cdot d\vec A=-\frac{dQ}{dt}\qquad\Longleftrightarrow\qquad\nabla\cdot\vec J+\pd\rho t=0}
+\begin{symtab}
+$\vec J$ & current density (current per unit area) & A/m$^2$\\
+$\rho$ & charge density & C/m$^3$
+\end{symtab}
+\begin{traps}
+Dropping the minus sign & outflow means the inside charge decreases
+\end{traps}
+\howasked{6 papers (End Mar 21, Supp Jul 23, Mid Oct 24 set 1, Mid Mar 25 set 2, Mid Oct 25 sets 1, 3). Solved: S9.}
+\input{boxes/s9}
+\begin{fullmarks}{5 marks}
+\pts{\item Statement (1).
+\item Outflow: $\oint\vec J\cdot d\vec A=-dQ/dt=-\int(\partial\rho/\partial t)\,dV$ (1).
+\item The divergence theorem gives $\int(\nabla\cdot\vec J+\partial\rho/\partial t)\,dV=0$ for every volume, so $\nabla\cdot\vec J+\partial\rho/\partial t=0$ (2).
+\item Meaning: local conservation of charge; steady currents $\nabla\cdot\vec J=0$ (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Displacement current}
+\oneline{A changing electric field acts like a current and makes a magnetic field; Maxwell added it to Ampère's law to keep charge conserved.}
+\daily{In a charging capacitor, current flows in the wires but no charge crosses the gap; yet a compass placed next to the gap still deflects. The ``current'' there is the changing field.}
+\begin{center}\figAmpereCap\end{center}
+\numfirst A capacitor with plates of area $A=0.01$ m$^2$ is charged by a current $I=1$ mA. The field between the plates is $E=q/(\eps_0A)$. It grows at the rate
+\calc{\frac{dE}{dt}&=\frac{I}{\eps_0A}\\&=\frac{10^{-3}}{8.85\times10^{-12}\times0.01}\\&=1.13\times10^{10}\ \text{V/(m\,s)}.}
+The displacement current is then
+\calc{I_d&=\eps_0A\,\frac{dE}{dt}\\&=8.85\times10^{-12}\times0.01\times1.13\times10^{10}\\&=10^{-3}\ \text{A}=1\ \text{mA}.}
+This is exactly the current in the wire.
+\formulahead\keyf{\nabla\times\vec H=\vec J+\pd{\vec D}t,\qquad I_d=\eps_0\frac{d\Phi_E}{dt}}
+\begin{symtab}
+$\vec H$ & magnetic field strength & A/m\\
+$\partial\vec D/\partial t$ & displacement current density & A/m$^2$\\
+$\Phi_E$ & electric flux $\int\vec E\cdot d\vec A$ & V\,m
+\end{symtab}
+\begin{traps}
+``Displacement current is moving charge'' & it is a changing field
+\end{traps}
+\howasked{Asked in 14 papers, the most repeated EM question (End Mar 21, Jul 22, Feb 23, Jun 23, Dec 25; Mid Oct 23, Feb 25, Oct 25, Feb 26). Solved: S10, S11.}
+\input{boxes/s10}
+\begin{fullmarks}{5 marks: ``Discrepancy in Ampère's law; Maxwell's modification''}
+\pts{\item \textbf{Old law:} $\nabla\times\vec H=\vec J$ (1).
+\item \textbf{Contradiction:} its divergence gives $\nabla\cdot\vec J=0$ always. Continuity needs $\nabla\cdot\vec J=-\partial\rho/\partial t$ while a capacitor is charging (1).
+\item \textbf{Fix:} add a term $\vec J_d$ whose divergence is $\partial\rho/\partial t=\nabla\cdot(\partial\vec D/\partial t)$. So $\vec J_d=\partial\vec D/\partial t$ and $\nabla\times\vec H=\vec J+\partial\vec D/\partial t$ (1).
+\item \textbf{Capacitor} (with diagram): $I_d=\eps_0A\,dE/dt=dq/dt=I$ (1).
+\item \textbf{Consequence:} a changing $E$ makes a $B$, and this predicts electromagnetic waves (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Maxwell's equations}
+\oneline{Four laws contain all of electricity and magnetism: charges make $E$, there are no magnetic charges, changing $B$ makes $E$, currents and changing $E$ make $B$.}
+\daily{Gauss: a lamp sends light out. No monopole: a bar magnet cut in half gives two magnets, never a lone N. Faraday: a bicycle dynamo. Ampère--Maxwell: an electromagnet.}
+\numfirst Faraday's law: a coil has 100 turns and an area of 0.01 m$^2$. The field through it falls from 0.5 T to 0 in 0.1 s. First find the change of flux through one turn, then the voltage:
+\calc{\Delta\Phi&=\Delta B\times A\\&=0.5\times0.01=0.005\ \text{Wb}\\\mathcal E&=N\,\frac{\Delta\Phi}{\Delta t}\\&=100\times\frac{0.005}{0.1}=5\ \text{V}.}
+\formulahead
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Law & Differential & Integral\\\midrule
+Gauss & $\nabla\cdot\vec D=\rho$ & $\oint\vec D\cdot d\vec A=Q$\\
+No monopoles & $\nabla\cdot\vec B=0$ & $\oint\vec B\cdot d\vec A=0$\\
+Faraday & $\nabla\times\vec E=-\partial\vec B/\partial t$ & $\oint\vec E\cdot d\vec l=-d\Phi_B/dt$\\
+Ampère--Maxwell & $\nabla\times\vec H=\vec J+\partial\vec D/\partial t$ & $\oint\vec H\cdot d\vec l=I+d\Phi_D/dt$\\\bottomrule\end{tabular}\end{center}
+Material relations: $\vec D=\eps\vec E$, $\vec B=\mu\vec H$, $\vec J=\sigma\vec E$.
+\begin{traps}
+Missing Faraday's minus sign & it is Lenz's law\\
+Mixing $\vec B$ and $\vec H$ & $\vec B=\mu_0\vec H$ in vacuum
+\end{traps}
+\howasked{Table of four laws (Mid Oct 24, Oct 25); 1-mark ``Does a magnetic monopole exist?'' (4 papers); Faraday's law (2 papers). Solved: S12, S21, S22.}
+\begin{fullmarks}{5 marks}
+The four-row table with both forms (2), one-line meaning of each (2), material relations and the remark ``Faraday + Ampère--Maxwell together predict EM waves'' (1).
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Electromagnetic waves in free space and in a dielectric}
+\oneline{Maxwell's equations give a wave equation whose speed is $1/\sqrt{\mu\eps}$; in vacuum this is exactly the speed of light, so light is an EM wave.}
+\daily{Two people running and passing a ball back and forth: the changing $E$ creates $B$, the changing $B$ creates $E$, and the pair moves forward together.}
+\begin{center}\figEMWave\end{center}
+\numfirst Speed in different media ($\mu_r=1$):
+\begin{center}\small\begin{tabular}{@{}cccc@{}}\toprule
+medium & $\eps_r$ (optical) & $n=\sqrt{\eps_r}$ & $v=c/n$ (m/s)\\\midrule
+vacuum & 1 & 1 & $3.0\times10^8$\\
+water & 1.77 & 1.33 & $2.26\times10^8$\\
+glass & 2.25 & 1.5 & $2.0\times10^8$\\\bottomrule\end{tabular}\end{center}
+\formulahead\keyf{\nabla^2\vec E=\mu\eps\pd{^2\vec E}{t^2},\quad v=\frac1{\sqrt{\mu\eps}},\quad c=\frac1{\sqrt{\mu_0\eps_0}},\quad n=\sqrt{\mu_r\eps_r},\quad \frac{E_0}{B_0}=v,\quad \eta=\sqrt{\frac\mu\eps}}
+\begin{symtab}
+$\mu,\eps$ & permeability, permittivity of the medium & H/m, F/m\\
+$v$ & wave speed & m/s\\
+$n$ & refractive index & none\\
+$\eta$ & intrinsic impedance ($E/H$), 377 $\Omega$ in vacuum & $\Omega$
+\end{symtab}
+\textbf{Properties:} transverse ($\vec E\perp\vec B\perp\vec k$); $E$ and $B$ in phase; $E_0=cB_0$ in vacuum; electric and magnetic energy densities equal; in a conductor the amplitude decays as $e^{-z/\delta}$, skin depth $\delta=\sqrt{2/\omega\mu\sigma}$.
+\begin{traps}
+$E/B=1/c$ & $E/B=c$\\
+Using static $\eps_r$ for light & at optical frequencies $\eps_r=n^2$
+\end{traps}
+\howasked{Wave equation and $c$ (6 papers), $n=\sqrt{\mu_r\eps_r}$ (End Mar 21, Dec 24, May 26), transverse nature (End Feb 23, Jun 23), conducting medium (End 23 set B). Solved: S13--S18, S25.}
+\input{boxes/s13}
+\begin{fullmarks}{5 marks: ``Wave equation in free space''}
+\pts{\item Free-space laws (1).
+\item Curl of Faraday and the identity, using $\nabla\cdot\vec E=0$ (1).
+\item Substitute Ampère--Maxwell: $\nabla^2\vec E=\mu_0\eps_0\,\partial^2\vec E/\partial t^2$ (1).
+\item Compare with the wave equation: $v=1/\sqrt{\mu_0\eps_0}=3\times10^8$ m/s $=c$ (1).
+\item Transverse: $\vec k\cdot\vec E=0$, $\vec k\cdot\vec B=0$, $\vec k\times\vec E=\omega\vec B$; sketch (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Poynting theorem and Poynting vector}
+\oneline{EM energy obeys a budget: the stored field energy falls by what flows out through the surface (the Poynting vector) plus what is turned into heat.}
+\daily{Sunlight warming your hand: energy travels from the Sun to you; the Poynting vector is how many watts cross each square metre, pointing from the Sun to you.}
+\numfirst Sunlight at the Earth: $S\approx1360$ W/m$^2$. Solve $S=\frac12c\eps_0E_0^2$ for the peak electric field:
+\calc{E_0&=\sqrt{\frac{2S}{c\eps_0}}\\&=\sqrt{\frac{2\times1360}{3\times10^8\times8.85\times10^{-12}}}\\&=1012\ \text{V/m}.}
+The peak magnetic field follows from it:
+\calc{B_0&=\frac{E_0}c\\&=\frac{1012}{3\times10^8}\\&=3.4\times10^{-6}\ \text{T}=3.4\ \mu\text{T}.}
+\formulahead\keyf{\vec S=\vec E\times\vec H,\qquad \nabla\cdot\vec S+\pd ut=-\vec J\cdot\vec E,\qquad u=\tfrac12\eps E^2+\tfrac12\mu H^2,\qquad \avg S=\tfrac12E_0H_0}
+\begin{symtab}
+$\vec S$ & Poynting vector: power flow per unit area & W/m$^2$\\
+$u$ & energy stored per unit volume & J/m$^3$\\
+$\vec J\cdot\vec E$ & power given to charges per unit volume & W/m$^3$
+\end{symtab}
+\begin{center}\figPoyntingVol\end{center}
+\begin{traps}
+$\vec S=\vec E\cdot\vec H$ & it is a cross product (a vector)\\
+Forgetting $\frac12$ for the average & average of $\sin^2$ is $\frac12$
+\end{traps}
+\howasked{Derivation (End May 24 10 marks, End May 25 8 marks, Mid Mar 25 10 marks, Mid Oct 25); Poynting vector of a laser (Mid Feb 26). Solved: S19, S20, S16.}
+\input{boxes/s19}
+\begin{fullmarks}{10 marks}
+\pts{\item Statement (1).
+\item Start from Faraday and Ampère--Maxwell (1).
+\item Dot with $\vec H$ and $\vec E$, subtract, identity $\nabla\cdot(\vec E\times\vec H)$ (2).
+\item Write $\frac12\partial(E^2)/\partial t$ (1).
+\item Differential form (1); integral form via divergence theorem (1).
+\item Meaning of each term (1).
+\item Poynting vector definition and direction (1).
+\item Time average $=$ intensity; equal energy densities (1).}
+\end{fullmarks}

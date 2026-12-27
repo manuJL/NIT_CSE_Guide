@@ -1,0 +1,101 @@
+\section{Unit 3: Formal grammars and languages}
+\subsection{What a grammar is}
+\idea{A grammar is a set of replacement rules. Start with $S$ and replace until only terminal symbols are left. All results together are the language.}
+\life{A sentence is a subject and a verb. A subject is ``the cat'' or ``the dog''. A verb is ``runs''. With such rules you can build every allowed sentence.}
+\textbf{Definition.} $G=(V,T,P,S)$: variables $V$ (big letters), terminals $T$ (small letters), productions $P$ and start symbol $S\in V$.
+\begin{wex}{the grammar of $a^nb^n$, $n\ge1$}
+$S\to aSb\mid ab$. Derivation of $aaabbb$:
+\[S\Rightarrow aSb\Rightarrow aaSbb\Rightarrow aaabbb\]
+\end{wex}
+
+\subsection{Chomsky hierarchy}
+\begin{tabularx}{\linewidth}{@{}p{0.9cm}p{3.1cm}Xp{3.6cm}@{}}\toprule
+\textbf{Type} & \textbf{Grammar} & \textbf{Rule form} & \textbf{Machine}\\\midrule
+0 & Unrestricted & $\alpha\to\beta$, with at least one variable in $\alpha$ & Turing machine\\
+1 & Context-sensitive & $\alpha\to\beta$ with $|\alpha|\le|\beta|$ (only $S\to\e$ is allowed, if $S$ is on no right side) & Linear bounded automaton\\
+2 & Context-free & $A\to\beta$: one variable on the left & Pushdown automaton\\
+3 & Regular & $A\to aB$ or $A\to a$ (right-linear), or all left-linear & Finite automaton\\\bottomrule
+\end{tabularx}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\foreach \w/\h/\t/\c in {6.4/3.3/{all languages}/white,5.7/2.75/{recursively enumerable (type 0)}/cblight,5/2.2/{recursive}/white,4.3/1.65/{context-sensitive (type 1)}/cblight,3.5/1.1/{context-free (type 2)}/white,2.4/0.5/{regular (type 3)}/ansgreen!15}{\draw[thick,cbblue,fill=\c] (-\w,-\h) rectangle (\w,\h);\node[anchor=north] at (0,\h-0.02){\t};}
+\end{tikzpicture}}{Each class lies inside the next one. The class ``recursive'' (Turing-decidable) is not one of Chomsky's four types; with it we get the \emph{modified} hierarchy of Unit 7.}
+A \textbf{linear bounded automaton} is a Turing machine that may use only the part of the tape where the input was.
+
+\subsection{Regular grammar and finite automaton}
+States become variables. An arrow $p\xrightarrow{a}q$ becomes $p\to aq$. A final state $f$ gets $f\to\e$. For ``ends with $ab$'' (Unit 1): $q_0\to aq_1\mid bq_0$, \ $q_1\to aq_1\mid bq_2$, \ $q_2\to aq_1\mid bq_0\mid\e$.
+
+\subsection{Designing context-free grammars}
+\begin{tabularx}{\linewidth}{@{}p{5.6cm}X@{}}\toprule
+\textbf{Language} & \textbf{Grammar and trick}\\\midrule
+$a^nb^n$, $n\ge0$ & $S\to aSb\mid\e$ \ (grow from the middle)\\
+Palindromes over $\{a,b\}$ & $S\to aSa\mid bSb\mid a\mid b\mid\e$\\
+Balanced brackets & $S\to(S)S\mid\e$\\
+Equal number of $a$ and $b$ & $S\to aSbS\mid bSaS\mid\e$\\
+$a^nb^nc^m$ & $S\to XC$, $X\to aXb\mid\e$, $C\to cC\mid\e$ \ (two parts side by side)\\
+$a^{i}b^{j}c^{k}$ with $k=i+j$ & $S\to aSc\mid B$, $B\to bBc\mid\e$\\\bottomrule
+\end{tabularx}
+
+\subsection{Derivation trees and ambiguity}
+\textbf{Leftmost derivation:} always replace the leftmost variable. \textbf{Rightmost:} the rightmost. The \textbf{parse tree} shows which rule made which part, without the order.
+
+\textbf{Ambiguous grammar:} at least one string has two different parse trees (the same as two leftmost derivations).
+\cfig{\begin{tikzpicture}[level distance=8.5mm,sibling distance=9mm,every node/.append style={font=\small},level 1/.style={sibling distance=13mm},level 2/.style={sibling distance=8mm}]
+\node{$E$} child{node{$E$} child{node{$a$}}} child{node{$+$}} child{node{$E$} child{node{$E$} child{node{$a$}}} child{node{$*$}} child{node{$E$} child{node{$a$}}}};
+\begin{scope}[xshift=7cm]\node{$E$} child{node{$E$} child{node{$E$} child{node{$a$}}} child{node{$+$}} child{node{$E$} child{node{$a$}}}} child{node{$*$}} child{node{$E$} child{node{$a$}}};\end{scope}
+\end{tikzpicture}}{$E\to E+E\mid E*E\mid a$ is ambiguous: two trees for $a+a*a$}
+A cure: use levels. $E\to E+T\mid T$, \ $T\to T*F\mid F$, \ $F\to(E)\mid a$. Some languages have \emph{only} ambiguous grammars; they are called \textbf{inherently ambiguous}, for example $\{a^ib^jc^k: i=j\text{ or }j=k\}$. There is no algorithm that tests every grammar for ambiguity.
+
+\subsection{Left recursion}
+A grammar is \textbf{left recursive} if a variable can derive a string that begins with itself: $A\Rightarrow^+A\alpha$. A top-down parser would run for ever.
+\keyf{A\to A\alpha\mid\beta\quad\Longrightarrow\quad A\to\beta A',\quad A'\to\alpha A'\mid\e}
+
+\subsection{Languages that are not context-free}
+\textbf{Pumping lemma for context-free languages.} If $L$ is context-free, there is an $n$ such that every $w\in L$ with $|w|\ge n$ can be cut as $w=uvxyz$ with (1) $|vxy|\le n$, (2) $|vy|\ge1$, (3) $uv^ixy^iz\in L$ for all $i\ge0$. Now \emph{two} parts are pumped together.
+\begin{wex}{$a^kb^kc^k$ is not context-free}
+Choose $w=a^nb^nc^n$. Since $|vxy|\le n$, this part cannot touch both $a$ and $c$.
+
+So for $i=2$ at least one of the three letters does not grow, while another one does.
+
+The three numbers are no longer equal. Contradiction.
+\end{wex}
+
+\subsection{Solved questions for Unit 3}
+\begin{pyq}{Chomsky classification}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q2(a). First part of Q3(a) in May 2023 (no208)}{5 marks}
+\question{Explain Chomsky classification of grammars and, for each type, write the condition on the production rules.}
+\step{Write the table with four rows: type, name, rule form, machine.}
+\step{Give one example language for each type: type 3 $a^*b^*$; type 2 $a^nb^n$; type 1 $a^nb^nc^n$; type 0 the language of the halting problem.}
+\step{Draw the nested boxes. Say: type $3\subset2\subset1\subset0$. (For type $2\subset1$, rules with $\e$ need care.)}
+\step{If asked for recursive languages: they lie between type 1 and type 0.}
+\answer{Table + examples + nested boxes.}
+\end{pyq}
+\begin{pyq}{Is this grammar ambiguous?}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q1(b)}{2.5 marks}
+\question{Check whether the grammar is ambiguous: $S\to a\mid abSb\mid aAb$, \quad $A\to bS\mid aAAb$.}
+\step{Look for a short string that can start with two different rules. $abSb$ and $aAb$ with $A\to bS$ both give $abSb$.}
+\step{First leftmost derivation: $S\Rightarrow abSb\Rightarrow abab$.}
+\step{Second leftmost derivation: $S\Rightarrow aAb\Rightarrow abSb\Rightarrow abab$.}
+\answer{Ambiguous. The string $abab$ has two leftmost derivations, so two parse trees.}
+\end{pyq}
+\begin{pyq}{Remove left recursion}{NIT Hamirpur, CS-223 end-sem, May 2023 (no208), Q3(b)}{5 marks}
+\question{When is a context-free grammar left recursive? Is this grammar left recursive: $S\to Aa\mid b$, \ $A\to Ac\mid Sc\mid f$? If yes, remove it.}
+\step{Definition: $A\Rightarrow^+A\alpha$ for some variable $A$.}
+\step{Yes, in two ways. Direct: $A\to Ac$. Indirect: $S\Rightarrow Aa\Rightarrow Sca$.}
+\step{Order the variables $S$, $A$. In $A\to Sc$ put the rules of $S$: $A\to Aac\mid bc$.}
+\step{Now $A\to Ac\mid Aac\mid bc\mid f$. Here $\alpha$ is $c$ or $ac$, and $\beta$ is $bc$ or $f$.}
+\step{Use the rule.}
+\[S\to Aa\mid b\qquad A\to bcA'\mid fA'\qquad A'\to cA'\mid acA'\mid\e\]
+\answer{The grammar above has no left recursion. We checked that both grammars give the same strings up to length 8.}
+\end{pyq}
+\begin{pyq}{A grammar with ``or''}{NIT Rourkela, CS2004 end-sem, 2022, Q10(b)}{2.5 marks}
+\question{Write the context-free grammar that generates $\{a^ib^jc^k: i,j,k\ge0,\ i=k\text{ or }i=j\}$.}
+\step{``Or'' means union: $S\to X\mid Y$.}
+\step{$i=k$: put $b$ in the middle. $X\to aXc\mid W$, \ $W\to bW\mid\e$.}
+\step{$i=j$: then any number of $c$. $Y\to ZC$, \ $Z\to aZb\mid\e$, \ $C\to cC\mid\e$.}
+\answer{$S\to X\mid Y$ with the rules above. (For $i=j=k$ there are two trees, so it is ambiguous.)}
+\end{pyq}
+\begin{pyq}{Primes again, now not context-free}{NIT Rourkela, CS2004 end-sem, 2023, Q2(b)}{5 marks}
+\question{Prove that $\{0^p\mid p\text{ is a prime}\}$ is not context-free using the pumping lemma.}
+\step{Assume it is, with number $n$. Choose a prime $p\ge n$ and $w=0^p=uvxyz$. Let $k=|vy|\ge1$.}
+\step{Take $i=p+1$. The new length is $p+pk=p(1+k)$.}
+\step{This is not prime. Contradiction.}
+\answer{Not context-free. With only one letter, the proof is the same as for the regular case.}
+\end{pyq}

@@ -1,0 +1,30 @@
+\begin{pyq}{H07}{Constant coefficients: repeated complex roots, resonance}{End 2024 Q2, 5 marks}
+\question{Solve $(\D-1)^2(\D^2+1)^2\,y=\sin x$.}
+
+\what{$y=\text{CF}+\text{PI}$ with a sixth-order operator.}
+
+\method{CF from the roots (repeated real and repeated complex) $\to$ PI in two stages: first $\frac1{(\D-1)^2}$ on $\sin x$ (ordinary case), then $\frac1{(\D^2+1)^2}$ (resonance: use $\cos x=$ real part of $e^{ix}$).}
+
+\step{\textbf{CF.} Roots: $m=1,1$ and $m=\pm i,\pm i$ (each pair twice). A repeated pair $\pm i$ gives $(c_3+c_4x)\cos x+(c_5+c_6x)\sin x$:
+\[\text{CF}=(c_1+c_2x)e^{x}+(c_3+c_4x)\cos x+(c_5+c_6x)\sin x . \]\mk{1.5 marks}}
+
+\step{\textbf{Stage 1.} $\dfrac1{(\D-1)^2}\sin x=\dfrac1{\D^2-2\D+1}\sin x$. Put $\D^2=-1$: the denominator becomes $-2\D$, so
+\[\frac1{-2\D}\sin x=-\frac12\int\sin x\dd x=\frac12\cos x .\]\mk{1 mark}}
+
+\step{\textbf{Stage 2.} We now need $\dfrac12\cdot\dfrac1{(\D^2+1)^2}\cos x$. Putting $\D^2=-1$ gives $0$: resonance (failure). Write $\cos x$ as the real part of $e^{ix}$ and shift:
+\[\frac1{(\D^2+1)^2}e^{ix}=e^{ix}\frac1{((\D+i)^2+1)^2}\,1=e^{ix}\frac1{(\D^2+2i\D)^2}\,1 .\]}
+
+\step{Factor $(\D^2+2i\D)^2=\D^2(\D+2i)^2$. Acting on the constant $1$, the factor $\frac1{(\D+2i)^2}$ just divides by $(2i)^2=-4$ (put $\D=0$), and $\frac1{\D^2}$ integrates twice. So
+\[e^{ix}\cdot\frac{1}{-4}\cdot\frac{1}{\D^2}1=e^{ix}\cdot\frac{1}{-4}\cdot\frac{x^2}{2}=-\frac{x^2}{8}e^{ix}.\]
+Real part: $-\dfrac{x^2}{8}\cos x$. \mk{1.5 marks}}
+
+\step{Multiply by the $\frac12$ from Stage 1: $\;\text{PI}=-\dfrac{x^2}{16}\cos x$. \mk{1 mark}}
+
+\ans{$y=(c_1+c_2x)e^{x}+(c_3+c_4x)\cos x+(c_5+c_6x)\sin x-\dfrac{x^2}{16}\cos x$.}
+\verify{SymPy's dsolve returns the same, with the extra term $-\frac{x^2}{16}\cos x$.}
+\traps{
+Writing the CF for $(\D^2+1)^2$ as $c_3\cos x+c_4\sin x$ & The pair $\pm i$ is repeated, so each needs a partner multiplied by $x$.\\
+Applying $\D^2=-1$ to $(\D^2+1)^2$ & That gives $0$ in the denominator; this is exactly the failure case.\\
+}
+\tip{split a mixed operator into an ``easy'' factor and a ``resonant'' factor and apply them one after the other.}
+\end{pyq}

@@ -1,0 +1,126 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: What a cloud is}
+\textbf{Roots:} hardware (virtualization, processors with many cores), internet technology (web services), distributed computing (clusters, grids), and system management (automatic data centres).
+
+\textbf{Five features:} (1) self service on demand, (2) access over the network, (3) shared pool of machines, (4) quick growth and shrinking (\emph{elasticity}), (5) measured use: pay per use.
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]\foreach [count=\i] \t/\a/\b/\c in {Application/1/1/0,Data/1/1/0,Runtime/1/0/0,Operating system/1/0/0,Virtualization/0/0/0,Servers and network/0/0/0}{\node[left] at (0,-\i*.6){\t};\foreach [count=\j] \v in {\a,\b,\c}{\ifnum\v=1\node[draw=cbblue,fill=cblight,minimum width=2.6cm,minimum height=.55cm] at (\j*3-1.2,-\i*.6){you};\else\node[draw=cbblue,fill=cbteal!55,minimum width=2.6cm,minimum height=.55cm] at (\j*3-1.2,-\i*.6){provider};\fi}}\foreach [count=\j] \t in {IaaS,PaaS,SaaS}{\node[font=\bfseries] at (\j*3-1.2,0){\t};}\end{tikzpicture}}{Who manages which layer?}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+& \textbf{IaaS} (infrastructure) & \textbf{PaaS} (platform) & \textbf{SaaS} (software)\\\midrule
+You get & virtual machines, disks & a place to run your code & a ready program\\
+Picture & rented empty flat & furnished flat & hotel\\
+User & administrator & developer & everybody\\
+Examples & Amazon EC2, Google Compute Engine & Google App Engine, Azure App Service & Gmail, Salesforce\\
+Use & own system, full control & quick web application & office work, e-mail\\\bottomrule
+\end{tabularx}}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Type} & \textbf{For whom} & \textbf{Good and bad}\\\midrule
+Public & everybody & cheap to start; less control\\
+Private & one organization & control and secrecy; own costs\\
+Community & several with the same needs & costs are shared\\
+Hybrid & private + public & secret data inside, peaks outside; harder to run\\\bottomrule
+\end{tabularx}}
+
+\textbf{Infrastructure management} (virtual infrastructure manager): keeps the list of machines, creates VMs, balances load, offers virtual networks and storage, reacts to failures. \textbf{Challenges:} security and privacy, dependence on one provider (\emph{lock-in}), availability, performance of shared machines, energy, laws.
+
+\section{Unit 2: Virtualization}
+\idea{A \textbf{hypervisor} pretends to each guest system that it has its own computer.}
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]\foreach \x in {0,2.4}{\node[mod,minimum width=2.2cm] at (\x,2.4){VM\\guest OS};}\node[mod,minimum width=4.8cm,fill=cbteal!45] at (1.2,1.3){hypervisor};\node[mod,minimum width=4.8cm] at (1.2,.5){hardware};\node[font=\small\bfseries] at (1.2,-.3){Type 1 (bare metal): Xen, ESXi, Hyper-V};
+\foreach \x in {8,10.4}{\node[mod,minimum width=2.2cm] at (\x,3.2){VM\\guest OS};}\node[mod,minimum width=4.8cm,fill=cbteal!45] at (9.2,2.1){hypervisor};\node[mod,minimum width=4.8cm] at (9.2,1.3){host operating system};\node[mod,minimum width=4.8cm] at (9.2,.5){hardware};\node[font=\small\bfseries] at (9.2,-.3){Type 2 (hosted): VirtualBox};\end{tikzpicture}}{Type 1 is faster and safer (data centres). Type 2 is easy to install (your laptop).}
+\needspace{9\baselineskip}
+\textbf{Processor.} The guest kernel wants to use privileged instructions, but only the hypervisor may.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Way} & \textbf{How}\\\midrule
+Full virtualization & the guest is not changed; dangerous instructions are translated while running (\emph{binary translation}) or caught\\
+Para-virtualization & the guest is changed: it calls the hypervisor (\emph{hypercall}); quick, but needs the source code\\
+Hardware help & Intel VT-x, AMD-V: a special mode for guests; dangerous instructions jump to the hypervisor by themselves\\\bottomrule
+\end{tabularx}}
+
+\textbf{Input and output:} \emph{full emulation} (the hypervisor plays a known network card in software: slow), \emph{split driver} (front end in the guest, back end in a trusted domain, shared memory between them), \emph{direct access} (one device belongs to one VM; or the card itself offers several virtual cards, SR-IOV). \textbf{Memory:} guest virtual $\to$ guest physical $\to$ machine address, with shadow page tables or nested page tables.
+
+\textbf{Provisioning} (get a VM ready): choose a server with enough free resources $\to$ load the image (\emph{template}) $\to$ set name, network address, passwords $\to$ start. From minutes instead of weeks. \textbf{Life cycle:} request, provision, operate (serve, scale, migrate), release.
+
+\subsection{Migration of virtual machines}
+\cmp{Point}{Cold (non-live)}{Live}{%
+VM during the move & switched off or paused & keeps running, except for a very short pause\\
+What is moved & configuration, disk & also memory, registers, open connections\\
+Use & move to another data centre & maintenance, load balance, saving energy\\}
+\cfig{\begin{tikzpicture}[scale=.8,transform shape]\draw[->,thick] (0,0)--(14.5,0) node[right]{time};\foreach \a/\b/\t/\f in {0/2/reserve on B/cblight,2/6/copy all pages/cbteal!30,6/8.4/copy dirty pages/cbteal!45,8.4/9.6/again/cbteal!60,9.6/11.8/stop and copy/trapred!45,11.8/14/run on B/ansgreen!30}{\draw[fill=\f] (\a,.1) rectangle (\b,.9);\node[font=\scriptsize] at ({(\a+\b)/2},.5){\t};}\draw[<->,trapred,thick] (9.6,-.3)--node[below]{downtime}(11.8,-.3);\end{tikzpicture}}{Pre-copy migration from server A to server B. A page is ``dirty'' if it was changed after it was copied.}
+\textbf{Post-copy:} move registers first, start on B, fetch the pages when they are needed. Every page moves only once, but the VM is slow at first, and if B fails everything is lost.
+\begin{wex}{How long does pre-copy take?}
+Memory 4 GB, network 1 GB/s, the VM changes 0.25 GB of memory per second.
+\step{Round 1: 4 GB in 4 s. Meanwhile $4\cdot0.25=1$ GB became dirty.}
+\step{Round 2: 1 GB in 1 s; dirty 0.25 GB. Round 3: 0.25 GB in 0.25 s; dirty 0.0625 GB.}
+\step{Stop and copy: 0.0625 GB in 0.0625 s: this is the downtime.}
+\step{Total time $4+1+0.25+0.0625=5.31$ s.}
+If memory changes faster than the network can copy, the rounds never become smaller: then stop after a fixed number of rounds.
+\end{wex}
+
+\section{Unit 3: Market, SLA, federation}
+A \textbf{service level agreement (SLA)} is the contract: for example 99.9\% availability, answer time, penalty. 99.9\% allows $0.001\cdot30\cdot24\cdot60=43$ minutes of failure in 30 days.
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]\node[mod,minimum width=9cm] (u) at (0,3.6){users and their \textbf{brokers}};\node[mod,minimum width=11cm,fill=cbteal!20] (s) at (0,2.1){\textbf{SLA resource allocator}: request examiner and admission control, pricing,\\accounting, VM monitor, dispatcher, service request monitor};\node[mod,minimum width=9cm] (v) at (0,.8){\textbf{virtual machines}: start and stop as needed};\node[mod,minimum width=9cm] (p) at (0,-.1){\textbf{physical machines} in data centres};\draw[<->,thick] (u)--(s);\draw[<->,thick] (s)--(v);\end{tikzpicture}}{Market-oriented cloud architecture: demand and offer meet through prices, not ``first come, first served''.}
+\textbf{Global cloud exchange (global view):} \emph{brokers} buy for users, \emph{coordinators} sell for providers. Between them a market: \emph{directory} (who offers what), \emph{auctioneer} (finds the price), \emph{bank} (pays). \textbf{Allocation by SLA:} accept a request only if the promise can be kept; first serve requests whose penalty is high; give more VMs when the answer time gets near the limit.
+
+\textbf{Federation:} several providers help each other. If one is full, it rents from another; the user does not notice.
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]\node[mod,minimum width=12.5cm] at (0,2.6){\textbf{Conceptual level}: why? motivation, advantages, duties of each member};\node[mod,minimum width=12.5cm] at (0,1.5){\textbf{Logical and operational level}: how to act? agreements, prices, SLA, policies, broker};\node[mod,minimum width=12.5cm] at (0,.4){\textbf{Infrastructure level}: technology: standards, interfaces, virtual machine formats, networks};\end{tikzpicture}}{The federation stack.}
+\textbf{Good:} no limit in peaks, near to users, less lock-in, survives failures. \textbf{Hard:} different interfaces, security and identity, network cost, common billing. \textbf{Examples:} the research project RESERVOIR (providers rent sites to each other); InterCloud (exchange, brokers, coordinators).
+
+\section{Unit 4: Platforms}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Service} & \textbf{AWS} & \textbf{Azure} & \textbf{Google Cloud}\\\midrule
+Virtual machines & EC2 & Virtual Machines & Compute Engine\\
+Files (objects) & S3 & Blob Storage & Cloud Storage\\
+Database & RDS, DynamoDB & SQL Database, Cosmos DB & Cloud SQL, Firestore\\
+Functions & Lambda & Functions & Cloud Run functions\\
+Containers & EKS & AKS & GKE\\
+Often chosen for & largest offer & Microsoft programs & data analysis, Kubernetes\\\bottomrule
+\end{tabularx}}
+
+\cfig{\begin{tikzpicture}[scale=.84,transform shape]\node[mod] (c) at (0,2.4){cloud controller (CLC)\\entry, decisions};\node[mod] (w) at (4.6,2.4){Walrus\\files, images};\node[mod] (k) at (-1.8,1){cluster controller (CC)\\chooses a node, network};\node[mod] (s) at (3.4,1){storage controller (SC)\\virtual disks};\node[mod] (n) at (-3.6,-.4){node controller (NC)};\node[mod] (m) at (.6,-.4){node controller (NC)};\draw[thick] (c)--(k);\draw[thick] (c)--(w);\draw[thick] (c)--(s);\draw[thick] (k)--(n);\draw[thick] (k)--(m);\end{tikzpicture}}{Eucalyptus: a private cloud with the same interface as Amazon. Each node controller starts VMs on one server.}
+\textbf{OpenNebula:} one \emph{front end} controls many \emph{hosts} by drivers. Three layers: \emph{tools} (command line, scheduler, web page), \emph{core} (VMs, networks, storage, users), \emph{drivers} (KVM, VMware, storage, other clouds). It can add machines from public clouds: hybrid.
+
+\textbf{Interoperability:} different clouds work together (same formats and interfaces: OVF for VM images, OCCI, containers, Terraform descriptions). \textbf{Multi-tenancy:} many customers share one installation, but each sees only its own data.
+
+\textbf{Security:} \emph{shared responsibility}: the provider protects the building, servers, hypervisor; the customer protects data, passwords, settings. Encrypt data at rest and on the way, small rights for each user, logs, backups. \textbf{Compliance:} obey laws and standards: ISO 27001, PCI DSS (cards), GDPR (Europe), Digital Personal Data Protection Act 2023 (India).
+
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\subsection{Solved questions for Units 1 to 4}
+\begin{pyq}{Live migration}{NIT Hamirpur, CS-461 end-sem, April 2023, Q1}{9 marks}
+\question{Explain VM live migration: types of migration, techniques, performance parameters, issues.}
+\step{Definition: a running VM moves to another server; users notice almost nothing. Types: cold and live (table in Unit 2).}
+\step{Techniques: pre-copy with its phases (draw the time line): choose B, reserve, copy all, copy dirty pages, stop and copy, confirm, activate on B (B tells the network its address). Post-copy. Hybrid: one round of pre-copy, then post-copy.}
+\step{Performance: total time, downtime, amount of data sent, slowdown of the application, network load. Add the small calculation (5.31 s total, 0.0625 s downtime).}
+\step{Issues: memory that changes fast, disk of the VM (use shared storage), different processors, other networks (address must stay), security of the copied memory.}
+\end{pyq}
+\begin{pyq}{Hypervisor}{NIT Hamirpur, CSE-703 end-sem, May 2018, Q2; short also NIT Trichy, CSPE56 cycle tests, 2021}{12 marks}
+\question{Role of the hypervisor in VM management? Type 1 and Type 2 with diagrams.}
+\step{Role: creates, starts, stops, copies, moves VMs; shares processor time, memory, devices; keeps VMs apart; watches them.}
+\step{Diagrams: Unit 2. Differences:}
+\cmp{Point}{Type 1}{Type 2}{%
+Runs on & the hardware & a host operating system\\
+Speed & near the real machine & slower, one more layer\\
+Security & small code & weaknesses of the host count too\\
+Use & data centre & tests on a laptop\\}
+\end{pyq}
+\begin{pyq}{Processor and devices}{NIT Hamirpur, CS-703 end-sem, May 2022, Q7}{5 marks}
+\question{How can the processor and input/output devices be virtualized?}
+\step{Problem: an operating system expects the highest privilege (ring 0), but the hypervisor sits there.}
+\step{Processor: three ways, with one sentence and example each (full: early VMware; para: Xen; hardware help: KVM).}
+\step{Devices: emulation, split driver, direct access. Draw the split driver: guest front end $\leftrightarrow$ shared memory $\leftrightarrow$ back end $\leftrightarrow$ real driver $\leftrightarrow$ device.}
+\end{pyq}
+\begin{pyq}{Federation, market, benefits}{NIT Hamirpur, CS-461, April 2023, Q2; CS-703, May 2022, Q4, Q5; CSE-703, May 2018, Q4}{9; 5 + 5; 10 marks}
+\question{Explain the federation of clouds with its stack and an example. Explain market-oriented cloud computing and its global view. Benefits and challenges of clouds?}
+\step{Federation: definition, the three levels (figure), advantages, difficulties, RESERVOIR or InterCloud. Own example: a video site gets ten times more users during a cricket final; its provider A is full and rents VMs from B for three hours; the broker checks price and SLA; the bill comes only from A.}
+\step{Market: the four parts of the architecture (figure) and what each box of the SLA allocator does; global view: exchange with brokers and coordinators, directory, auctioneer, bank.}
+\step{Benefits: no first investment, elasticity, quick start, access from everywhere, less maintenance. Challenges: see the end of Unit 1.}
+\end{pyq}
+\begin{pyq}{Eucalyptus and OpenNebula}{NIT Hamirpur, CS-703 end-sem, May 2022, Q6}{5 marks}
+\question{Describe the architecture of both.}
+\step{Eucalyptus: figure with the five parts and one sentence for each. Way of a request: CLC $\to$ CC $\to$ NC; the image comes from Walrus.}
+\step{OpenNebula: front end and hosts; three layers.}
+\step{Compare: Eucalyptus copies the Amazon interface and is built as a hierarchy; OpenNebula is a flexible manager for own data centres with central control.}
+\end{pyq}

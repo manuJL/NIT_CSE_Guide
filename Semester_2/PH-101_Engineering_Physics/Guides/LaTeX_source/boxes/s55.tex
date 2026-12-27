@@ -1,0 +1,31 @@
+\begin{sq}{55}{Eigenvalues and Hermitian operators}
+\qtext{(a) For a free particle $\psi=e^{ikx}$, find the eigenvalues of momentum, velocity and energy. (b) Significance of Hermitian operators; three examples. Is $d/dx$ Hermitian? Find its eigenvalue on $\psi=\sqrt{2/L}\sin(n\pi x/L)$.}
+\asked{You must let the operators for momentum, velocity and energy act on given wave functions, and explain what a Hermitian operator is.}
+\method{Let the operator act on $\psi$. If the result is (a number) $\times\psi$, that number is the eigenvalue.}
+\step{\textbf{(a) Momentum.} The derivative of $e^{ikx}$ is $ik\,e^{ikx}$. So
+\calc{\hat p\,\psi&=-i\hbar\,\frac{d}{dx}e^{ikx}\\&=-i\hbar\,(ik)\,e^{ikx}\\&=\hbar k\,\psi\w{because $-i\times i=1$}.}
+The result is a number times $\psi$, so the eigenvalue of momentum is $\hbar k$. \mk{1}}
+\step{\textbf{(a) Velocity} is momentum divided by mass, so its eigenvalue is $\hbar k/m$.
+
+\textbf{(a) Energy} has the operator $-\dfrac{\hbar^2}{2m}\dfrac{d^2}{dx^2}$. Two derivatives bring down $(ik)^2=-k^2$:
+\calc{\hat H\psi&=-\frac{\hbar^2}{2m}\times(-k^2)\,\psi\\&=\frac{\hbar^2k^2}{2m}\,\psi.}
+The eigenvalue of energy is $\hbar^2k^2/2m$. \mk{1}}
+\step{\textbf{(b) Hermitian} means that the operator can be moved from one function to the other inside the integral, for all acceptable $\phi$ and $\psi$:
+\[\int\phi^*(\hat Q\psi)\,dx=\int(\hat Q\phi)^*\psi\,dx.\]
+\textbf{Why it matters:} every eigenvalue of such an operator is a real number, so it can stand for something we measure. Its eigenfunctions are also orthogonal (independent of each other). \textbf{Three examples:} position $\hat x$, momentum $\hat p=-i\hbar\,d/dx$, energy $\hat H$. \mk{2}}
+\step{\textbf{(b) Is $d/dx$ Hermitian?} Integrate by parts:
+\[\int\phi^*\frac{d\psi}{dx}\,dx=\big[\phi^*\psi\big]_{-\infty}^{\infty}-\int\Big(\frac{d\phi}{dx}\Big)^{\!*}\psi\,dx.\]
+The bracket is zero because the functions go to 0 far away. What remains has a minus sign, so $d/dx$ is \textbf{not} Hermitian. Multiplying by $-i\hbar$ repairs this: taking the complex conjugate of $i$ gives a second minus sign, and the two cancel. That is why the momentum operator is $-i\hbar\,d/dx$. \mk{1}}
+\step{\textbf{(b) Its eigenvalue on the box state:}
+\[\frac{d}{dx}\sqrt{\tfrac2L}\,\sin\frac{n\pi x}L=\frac{n\pi}L\sqrt{\tfrac2L}\,\cos\frac{n\pi x}L.\]
+The sine has turned into a cosine. This is not a number times the original function. So $\psi$ is \textbf{not an eigenfunction} of $d/dx$, and no eigenvalue exists. \mk{1}}
+\step{\textbf{(b) Differentiate twice.} The second derivative brings the sine back:
+\[\frac{d^2\psi}{dx^2}=-\frac{n^2\pi^2}{L^2}\,\psi.\]
+So $\psi$ is an eigenfunction of $d^2/dx^2$ with the eigenvalue $-n^2\pi^2/L^2$. Multiply by $-\hbar^2/2m$ to get the energy:
+\calc{E_n&=-\frac{\hbar^2}{2m}\times\left(-\frac{n^2\pi^2}{L^2}\right)\\&=\frac{n^2\pi^2\hbar^2}{2mL^2}.} \mk{1}}
+\ans{(a) $p=\hbar k$, $v=\hbar k/m$, $E=\hbar^2k^2/2m$; (b) Hermitian $\Rightarrow$ real eigenvalues; $d/dx$ is not Hermitian and the sine is not its eigenfunction; for $d^2/dx^2$ the eigenvalue is $-n^2\pi^2/L^2$, giving $E_n=n^2\pi^2\hbar^2/(2mL^2)$.}
+\begin{traps}
+Writing $n\pi/L$ as the eigenvalue of $d/dx$ & the function changed from sine to cosine, so it is not an eigenvalue equation
+\end{traps}
+\tip{The printed question expects an eigenvalue on the sine. State first that $d/dx$ gives none, then give the $d^2/dx^2$ and energy values. That covers both readings.}
+\end{sq}

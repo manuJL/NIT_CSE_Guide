@@ -1,0 +1,568 @@
+\mypart{B}{The concepts}
+Units 1--3 are reviewed quickly in Section 4 (the Mid-Semester Guide has them in full). Units 4--6 are taught from
+zero. Every output box comes from running the program; cover it, predict, then check.
+
+\section{Review of Units 1--3 through the other NITs' questions}
+\begin{remember}The four facts that decide most Unit 1--3 output questions: \code{range} excludes its stop; a loop's \code{else} runs only without \code{break}; slices never raise errors but indexes do; \code{finally} always runs.\end{remember}
+
+\begin{qbox}{Q4.1 Six output snippets}{Must \textbullet{} MNITJ End 2025 Q10 \textbullet{} 6 marks}
+\asked{Predict the output of each snippet A--F (one mark each).}
+\method{Run each in your head with a small trace; for an error, name the exception and the reason.}
+\begin{pycode}{A: if / else if}
+x = 10
+if x > 5:
+    print("A", end=" ")
+else if x > 15:
+    print("B")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Traceback (most recent call last):
+SyntaxError: expected ':' (program.py, line 4)
+\end{pyout}
+\step{A: \code{else if} is not Python (it must be \code{elif}), so this is a \textbf{syntax error}: nothing at all runs, not even the first \code{print}. If the paper meant \code{elif}, the output is \code{A} (only the first true branch runs).}
+\begin{pycode}{B to D}
+for i in range(5, 0, -1):
+    print(i, end=" ")
+print()
+s = "Python"
+print(s[1:10])
+t = (1, 2, 3)
+try:
+    t[0] = 99
+except TypeError as e:
+    print("TypeError:", e)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+5 4 3 2 1 
+ython
+TypeError: 'tuple' object does not support item assignment
+\end{pyout}
+\step{B counts down from 5 and stops \emph{before} 0. C: a slice past the end just stops at the end: \code{ython}. D: tuples are immutable, so item assignment raises \code{TypeError} (shown here with \code{try} so the program continues).}
+\begin{pycode}{E: nested loops with break and else}
+for i in range(1, 6):
+    for j in range(1, 4):
+        if i % 2 == 0 and j == 2:
+            break
+        print(i, j)
+    else:
+        print("Inner loop completed for i =", i)
+else:
+    print("Outer loop completed")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+1 1
+1 2
+1 3
+Inner loop completed for i = 1
+2 1
+3 1
+3 2
+3 3
+Inner loop completed for i = 3
+4 1
+5 1
+5 2
+5 3
+Inner loop completed for i = 5
+Outer loop completed
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{i\ =\ 1}} & \\
+2 & 2 & \texttt{i\ =\ 1}, \chg{\texttt{j\ =\ 1}} & \\
+3 & 3 & \texttt{i\ =\ 1}, \texttt{j\ =\ 1} & \\
+4 & 5 & \texttt{i\ =\ 1}, \texttt{j\ =\ 1} & \texttt{1\ 1}\\
+5 & 2 & \texttt{i\ =\ 1}, \chg{\texttt{j\ =\ 2}} & \\
+6 & 3 & \texttt{i\ =\ 1}, \texttt{j\ =\ 2} & \\
+7 & 5 & \texttt{i\ =\ 1}, \texttt{j\ =\ 2} & \texttt{1\ 2}\\
+8 & 2 & \texttt{i\ =\ 1}, \chg{\texttt{j\ =\ 3}} & \\
+9 & 3 & \texttt{i\ =\ 1}, \texttt{j\ =\ 3} & \\
+10 & 5 & \texttt{i\ =\ 1}, \texttt{j\ =\ 3} & \texttt{1\ 3}\\
+11 & 2 & \texttt{i\ =\ 1}, \texttt{j\ =\ 3} & \\
+12 & 7 & \texttt{i\ =\ 1}, \texttt{j\ =\ 3} & \texttt{Inner\ loop\ completed\ for\ i\ =\ 1}\\
+13 & 1 & \chg{\texttt{i\ =\ 2}}, \texttt{j\ =\ 3} & \\
+14 & 2 & \texttt{i\ =\ 2}, \chg{\texttt{j\ =\ 1}} & \\
+15 & 3 & \texttt{i\ =\ 2}, \texttt{j\ =\ 1} & \\
+16 & 5 & \texttt{i\ =\ 2}, \texttt{j\ =\ 1} & \texttt{2\ 1}\\
+17 & 2 & \texttt{i\ =\ 2}, \chg{\texttt{j\ =\ 2}} & \\
+18 & 3 & \texttt{i\ =\ 2}, \texttt{j\ =\ 2} & \\
+19 & 4 & \texttt{i\ =\ 2}, \texttt{j\ =\ 2} & \\
+20 & 1 & \chg{\texttt{i\ =\ 3}}, \texttt{j\ =\ 2} & \\
+21 & 2 & \texttt{i\ =\ 3}, \chg{\texttt{j\ =\ 1}} & \\
+22 & 3 & \texttt{i\ =\ 3}, \texttt{j\ =\ 1} & \\
+23 & 5 & \texttt{i\ =\ 3}, \texttt{j\ =\ 1} & \texttt{3\ 1}\\
+24 & 2 & \texttt{i\ =\ 3}, \chg{\texttt{j\ =\ 2}} & \\
+25 & 3 & \texttt{i\ =\ 3}, \texttt{j\ =\ 2} & \\
+26 & 5 & \texttt{i\ =\ 3}, \texttt{j\ =\ 2} & \texttt{3\ 2}\\
+27 & 2 & \texttt{i\ =\ 3}, \chg{\texttt{j\ =\ 3}} & \\
+28 & 3 & \texttt{i\ =\ 3}, \texttt{j\ =\ 3} & \\
+29 & 5 & \texttt{i\ =\ 3}, \texttt{j\ =\ 3} & \texttt{3\ 3}\\
+30 & 2 & \texttt{i\ =\ 3}, \texttt{j\ =\ 3} & \\
+31 & 7 & \texttt{i\ =\ 3}, \texttt{j\ =\ 3} & \texttt{Inner\ loop\ completed\ for\ i\ =\ 3}\\
+32 & 1 & \chg{\texttt{i\ =\ 4}}, \texttt{j\ =\ 3} & \\
+33 & 2 & \texttt{i\ =\ 4}, \chg{\texttt{j\ =\ 1}} & \\
+34 & 3 & \texttt{i\ =\ 4}, \texttt{j\ =\ 1} & \\
+35 & 5 & \texttt{i\ =\ 4}, \texttt{j\ =\ 1} & \texttt{4\ 1}\\
+36 & 2 & \texttt{i\ =\ 4}, \chg{\texttt{j\ =\ 2}} & \\
+37 & 3 & \texttt{i\ =\ 4}, \texttt{j\ =\ 2} & \\
+38 & 4 & \texttt{i\ =\ 4}, \texttt{j\ =\ 2} & \\
+39 & 1 & \chg{\texttt{i\ =\ 5}}, \texttt{j\ =\ 2} & \\
+40 & 2 & \texttt{i\ =\ 5}, \chg{\texttt{j\ =\ 1}} & \\
+41 & 3 & \texttt{i\ =\ 5}, \texttt{j\ =\ 1} & \\
+42 & 5 & \texttt{i\ =\ 5}, \texttt{j\ =\ 1} & \texttt{5\ 1}\\
+43 & 2 & \texttt{i\ =\ 5}, \chg{\texttt{j\ =\ 2}} & \\
+\multicolumn{4}{c}{\textit{\dots\ 7 more steps of the same pattern \dots}}\\
+51 & 1 & \texttt{i\ =\ 5}, \texttt{j\ =\ 3} & \\
+52 & 9 & \texttt{i\ =\ 5}, \texttt{j\ =\ 3} & \texttt{Outer\ loop\ completed}\\
+\end{tracetab}
+\step{E: for odd $i$ the inner loop prints $(i, 1)$, $(i, 2)$, $(i, 3)$ and its \code{else} runs. For even $i$ it prints $(i, 1)$ and then breaks at $j = 2$, so the inner \code{else} is skipped. The outer loop never breaks, so ``Outer loop completed'' is printed at the end. (The last line in the paper is partly cut off in the scan; we read it as this message.)}
+\begin{pycode}{F: missing key}
+d = {'a': 1, 'b': 2}
+print(d['c'])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Traceback (most recent call last):
+  File "program.py", line 2, in <module>
+KeyError: 'c'
+\end{pyout}
+\step{F: reading a key that does not exist raises \code{KeyError: 'c'}. \code{d.get('c')} would give \code{None} instead.}
+\ans{A: syntax error (\code{A} if \code{elif} was meant). B: \code{5 4 3 2 1}. C: \code{ython}. D: \code{TypeError}. E: as in the output box. F: \code{KeyError: 'c'}.}
+\begin{traps}
+Printing \code{A} for snippet A without comment & \code{else if} does not compile; say so, then give the intended answer\\
+\code{IndexError} for \code{s[1:10]} & slices never raise; only single indexes do\\
+\end{traps}
+\tip{For an error, the mark is for naming the exception \emph{and} the reason.}
+\end{qbox}
+
+\begin{qbox}{Q4.2 Fill in the blanks}{Must \textbullet{} MNITJ End 2025 Q1 \textbullet{} 6 marks}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}X>{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
+\toprule
+\textbf{Blank} & \textbf{Answer and reason}\\
+\midrule
+The method used to add a single element at the end of a list & \code{append()}\\
+Strings in Python are \dots{} (mutable / immutable) & immutable\\
+An \code{else} block can be used with \code{for} and \code{while} loops (True/False) & True: it runs when the loop ends without \code{break}\\
+\code{dict.get(key, default\_value)} returns \dots{} if the key is not found & \code{default\_value} (\code{None} if no default is given)\\
+To open a file for appending we use mode \dots & \code{"a"}\\
+The method \dots{} is automatically called when an object is created & \code{\_\_init\_\_} (the constructor)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{qbox}
+
+\begin{qbox}{Q4.3 Count a word and a character in a file}{High \textbullet{} MNITJ End 2023 Q2, MNITJ End 2025 Q7--Q8 \textbullet{} 7 + 6 marks}
+\asked{(a) A function that reads \code{data.txt} and prints how many times the word ``MNIT'' occurs (expected 2 for the given text). (b) Count a character \code{c} in a file without any string library function. (c) Difference between \code{fp = open(name, mode)} and \code{with open(name, mode) as fp}.}
+\begin{pycode}{Answer program}
+text = ("MNIT Jaipur only through Central Seat Allocation Board (CSAB) after qualifying "
+        "JEE (Main) examination of the same year. No other means of admission is available at MNIT.")
+with open("data.txt", "w") as f:
+    f.write(text)
+
+def count_word(filename, word):
+    count = 0
+    with open(filename) as f:
+        for line in f:
+            for w in line.split():
+                if w.strip(".,()") == word:     # ignore punctuation stuck to the word
+                    count += 1
+    return count
+
+def count_char(filename, c):
+    count = 0
+    with open(filename) as f:
+        for line in f:
+            for ch in line:                     # no string methods used
+                if ch == c:
+                    count += 1
+    return count
+
+print(count_word("data.txt", "MNIT"), count_char("data.txt", "a"))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+2 18
+\end{pyout}
+\step{(a) Split each line into words and compare; \code{strip(".,()")} removes the full stop in ``MNIT.'' so that it still counts.}
+\step{(b) A character is compared one at a time with \code{==}, which is an operator, not a library function.}
+\step{(c) With plain \code{open} you must call \code{fp.close()} yourself, and if an error happens before that line the file stays open. \code{with} closes the file automatically when the block ends, even after an error.}
+\ans{The word count is 2; the program also prints the number of \code{a} characters (shown). \code{with} guarantees closing; plain \code{open} does not.}
+\begin{traps}
+\code{text.count("MNIT")} & counts substrings: ``MNITs'' would also count; and it is a library function\\
+\end{traps}
+\tip{Create the sample file inside your answer (three lines) so the examiner can check your output.}
+\end{qbox}
+
+\begin{qbox}{Q4.4 Copy every other line, with a custom exception}{High \textbullet{} NITJ End 2024 Q3(a) \textbullet{} 5 marks}
+\asked{Read \code{original\_text} and write the 1st, 3rd, 5th, \dots{} lines to a new file. Raise a custom exception if the text is shorter than 6 characters.}
+\begin{pycode}{Answer program}
+class TextTooShortError(Exception):
+    pass
+
+with open("original_text", "w") as f:
+    f.write("line one\nline two\nline three\nline four\nline five\n")
+
+def copy_alternate(src, dst):
+    with open(src) as fin:
+        lines = fin.readlines()
+    if len("".join(lines)) < 6:
+        raise TextTooShortError("text has fewer than 6 characters")
+    with open(dst, "w") as fout:
+        for i in range(0, len(lines), 2):     # indexes 0, 2, 4: lines 1, 3, 5
+            fout.write(lines[i])
+
+try:
+    copy_alternate("original_text", "new_text")
+    print(open("new_text").read(), end="")
+except TextTooShortError as e:
+    print("Error:", e)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+line one
+line three
+line five
+\end{pyout}
+\step{\code{range(0, len(lines), 2)} visits indexes 0, 2, 4, which are lines 1, 3, 5 (``starting with the first line'').}
+\step{The custom exception is a class that inherits from \code{Exception}; \code{raise} throws it and the caller catches it by name.}
+\ans{The new file holds ``line one'', ``line three'', ``line five''.}
+\begin{traps}
+\code{range(1, len(lines), 2)} & that starts with the second line\\
+\end{traps}
+\tip{Show one run where the exception fires (a 3-character file) if time allows.}
+\end{qbox}
+
+\begin{qbox}{Q4.5 Recursion: product of a list, ${}^{m}C_{n}$, Tower of Hanoi}{High \textbullet{} NITJ End 2024 Q2(a), MNITJ End 2023 Q8(b), NITKKR End 2022 \textbullet{} 5 marks each}
+\asked{(a) A recursive function with keyword arguments \code{result} (initially 1) and \code{list1}: return 1 for an empty list, stop with 0 at a zero. (b) ${}^{m}C_{n} = \frac{m!}{n!\,(m-n)!}$ by recursion. (c) Tower of Hanoi.}
+\begin{pycode}{Answer programs}
+def product(result=1, list1=None):
+    if not list1:                       # empty list
+        return result
+    if list1[0] == 0:                   # a zero makes the product 0: stop early
+        return 0
+    return product(result=result * list1[0], list1=list1[1:])
+
+def fact(k):
+    return 1 if k <= 1 else k * fact(k - 1)
+def nCr(m, n):
+    return fact(m) // (fact(n) * fact(m - n))
+
+def hanoi(n, src, aux, dst):
+    if n == 1:
+        print("move disk 1 from", src, "to", dst)
+        return
+    hanoi(n - 1, src, dst, aux)         # park n-1 disks on the spare rod
+    print("move disk", n, "from", src, "to", dst)
+    hanoi(n - 1, aux, src, dst)         # bring them on top of disk n
+
+print(product(list1=[1, 2, 3, 4]), product(list1=[1, 2, 0, 4]), product(list1=[]))
+print(nCr(5, 2), nCr(6, 3))
+hanoi(3, "A", "B", "C")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+24 0 1
+10 20
+move disk 1 from A to C
+move disk 2 from A to B
+move disk 1 from C to B
+move disk 3 from A to C
+move disk 1 from B to A
+move disk 2 from B to C
+move disk 1 from A to C
+\end{pyout}
+\step{(a) Each call multiplies the first item into \code{result} and recurses on the rest of the list; the empty list is the base case.}
+\step{(b) ${}^{5}C_{2} = 120/(2 \times 6) = 10$; ${}^{6}C_{3} = 20$. (Pascal's rule ${}^{m}C_{n} = {}^{m-1}C_{n-1} + {}^{m-1}C_{n}$ is a second recursive method.)}
+\step{(c) To move $n$ disks: move $n-1$ to the spare rod, move the largest, move the $n-1$ back on top. It takes $2^n - 1$ moves: 7 for 3 disks.}
+\ans{24, 0, 1; 10 and 20; the seven moves shown.}
+\begin{traps}
+A default \code{list1=[]} & a mutable default is shared between calls; \code{None} is safe\\
+\end{traps}
+\tip{For Hanoi, draw the three rods after each of the 7 moves if the question says ``show''.}
+\end{qbox}
+
+\begin{qbox}{Q4.6 Short programs from BIT Mesra}{Medium \textbullet{} BIT End 2022, BIT End 2023 \textbullet{} 5 marks}
+\begin{pycode}{Answer programs}
+import math
+def triangle_area(a, b, c):                 # Heron's formula
+    s = (a + b + c) / 2
+    return math.sqrt(s * (s - a) * (s - b) * (s - c))
+print(triangle_area(3, 4, 5))
+
+x, y = 7, 3
+x, y = y, x                                 # swap
+print(x, y)
+
+h, m = 2, 35
+print("minutes:", h * 60 + m)
+
+x, y = 100, 300
+print(eval("sum([2,3,5])", {}), eval("pow(10,2)", {}), eval("x+y+z", {"x": x, "y": y, "z": 300}))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+6.0
+3 7
+minutes: 155
+10 100 700
+\end{pyout}
+\ans{Area 6.0; swap gives \code{3 7}; 2 h 35 min = 155 minutes; \code{eval} gives 10, 100 and 700. \code{eval(text, globals)} evaluates a string as a Python expression using the names in the dictionary.}
+\end{qbox}
+
+\section{Lists}
+\begin{idea}A list is an ordered, \textbf{mutable} sequence. Its items sit one after another, so \code{a[i]} is found in one step ($O(1)$). It can grow and shrink.\end{idea}
+\begin{life}A train: carriages in order, numbered from 0; you can attach or detach carriages.\end{life}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Operation} & \textbf{Effect on \code{a = [5, 3, 8]}} & \textbf{Cost}\\
+\midrule
+\code{a.append(1)} & \code{[5, 3, 8, 1]} & $O(1)$\\
+\code{a.insert(0, 9)} & \code{[9, 5, 3, 8]}: everything shifts right & $O(n)$\\
+\code{a.pop()} & removes and returns the last item, 8 & $O(1)$\\
+\code{a.pop(0)} & removes and returns 5; everything shifts left & $O(n)$\\
+\code{a.remove(3)} & removes the first 3 (\code{ValueError} if absent) & $O(n)$\\
+\code{a.sort()} / \code{sorted(a)} & sorts in place, returns \code{None} / returns a new list & $O(n\log n)$\\
+\code{a.reverse()}, \code{a.index(8)}, \code{a.count(8)} & reverse in place; position of 8; how many 8s & $O(n)$\\
+\code{a.extend([1, 2])} & adds each item: \code{[5, 3, 8, 1, 2]} & $O(k)$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\node[lbl,anchor=east] at (-0.6,0) {start}; \foreach \v [count=\i from 0] in {5,3,8}{\node[cell] at (\i*0.9,0) {\v};}
+\node[lbl,anchor=east] at (-0.6,-0.9) {\code{insert(1, 7)}}; \foreach \v/\s [count=\i from 0] in {5/cell,7/hcell,3/cell,8/cell}{\node[\s] (r\i) at (\i*0.9,-0.9) {\v};}
+\draw[ptr,ideac] (0.9,-0.25) to[bend left=20] (1.8,-0.62); \draw[ptr,ideac] (1.8,-0.25) to[bend left=20] (2.7,-0.62);
+\node[lbl,anchor=west,text width=6cm] at (3.6,-0.5) {to make room at index 1, the items 3 and 8 each move one place to the right: that is why \code{insert} is $O(n)$.};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Aliasing and copying}
+\begin{center}
+\begin{tikzpicture}
+\node[var] (a) at (0,0.5) {a}; \node[var] (b) at (0,-0.1) {b}; \node[var] (c) at (0,-1.0) {c};
+\node[obj] (L1) at (2.4,0.2) {[1, [2, 3]]}; \node[obj] (L2) at (2.4,-1.0) {[1, \ \ \ ]};
+\node[obj] (in) at (5.0,-0.4) {[2, 3]};
+\draw[ptr] (a)--(L1); \draw[ptr] (b)--(L1); \draw[ptr] (c)--(L2);
+\draw[ptr] ([xshift=6mm]L1.center)--(in); \draw[ptr] ([xshift=4mm]L2.center)--(in);
+\node[lbl,anchor=west,text width=6.5cm] at (6.0,-0.2) {\code{b = a}: second name, same list.\\\code{c = a.copy()}: new outer list, but the inner list is \textbf{shared} (shallow copy).\\\code{copy.deepcopy(a)} copies the inner list too.};
+\end{tikzpicture}
+\end{center}
+
+\begin{qbox}{Q5.1 Predict the output: aliasing, shallow copy, list methods}{Must \textbullet{} Syllabus U4 \textbullet{} 5 marks}
+\begin{pycode}{Program}
+import copy
+a = [1, [2, 3]]
+b = a
+c = a.copy()
+d = copy.deepcopy(a)
+b.append(4)
+c[1].append(99)
+print(a)
+print(c)
+print(d)
+nums = [4, 1, 3]
+r = nums.sort()
+print(r, nums, nums * 2, nums[::-1], nums[-1])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+[1, [2, 3, 99], 4]
+[1, [2, 3, 99]]
+[1, [2, 3]]
+None [1, 3, 4] [1, 3, 4, 1, 3, 4] [4, 3, 1] 4
+\end{pyout}
+\asked{The exact output and the reason for each line.}
+\step{\code{b} is the same list as \code{a}, so \code{b.append(4)} changes \code{a}.}
+\step{\code{c} is a new outer list holding the \emph{same} inner list, so \code{c[1].append(99)} is seen in \code{a} too; but the 4 added to \code{a} is not in \code{c}.}
+\step{\code{d} is a deep copy made before both changes: it is still \code{[1, [2, 3]]}.}
+\step{\code{sort()} sorts in place and returns \code{None}.}
+\ans{\code{[1, [2, 3, 99], 4]}, \code{[1, [2, 3, 99]]}, \code{[1, [2, 3]]}, \code{None [1, 3, 4] [1, 3, 4, 1, 3, 4] [4, 3, 1] 4}.}
+\begin{traps}
+\code{r = nums.sort()} then using \code{r} & \code{sort} returns \code{None}; use \code{sorted(nums)} for a new list\\
+``\code{copy()} copies everything'' & a shallow copy shares inner objects\\
+\end{traps}
+\tip{Draw names and arrows for any question with \code{=} between two lists.}
+\end{qbox}
+
+\begin{qbox}{Q5.2 List comprehension, slicing and products}{High \textbullet{} NITJ End 2024 Q3(b), MNITJ End 2023 Q4 \textbullet{} 5 marks}
+\asked{For a list of integers: (i) the odd numbers by a comprehension; (ii) a function returning the product of the even numbers; (iii) the product of the last three elements using slicing; and print the alternate elements.}
+\begin{pycode}{Answer program}
+nums = [4, 7, 2, 9, 6, 5, 8]
+odds = [x for x in nums if x % 2 == 1]          # (i)
+def even_product(L):                            # (ii)
+    p = 1
+    for x in L:
+        if x % 2 == 0:
+            p *= x
+    return p
+last3 = nums[-3:]                               # (iii)
+p3 = 1
+for x in last3:
+    p3 *= x
+print(odds, even_product(nums), last3, p3)
+print("alternate:", nums[::2])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+[7, 9, 5] 384 [6, 5, 8] 240
+alternate: [4, 2, 6, 8]
+\end{pyout}
+\step{A comprehension \code{[expr for x in seq if cond]} builds a new list in one line: here it keeps the odd items.}
+\step{\code{nums[-3:]} is the last three items \code{[6, 5, 8]}; their product is 240.}
+\step{\code{nums[::2]} takes every second item starting at index 0.}
+\ans{\code{[7, 9, 5]}, $4 \times 2 \times 6 \times 8 = 384$, \code{[6, 5, 8]}, 240; alternate elements \code{[4, 2, 6, 8]}.}
+\begin{traps}
+\code{nums[-3:-1]} for the last three & the stop is excluded, so that gives only two items\\
+\end{traps}
+\tip{To read the list from the user: \code{nums = [int(x) for x in input().split()]}.}
+\end{qbox}
+
+\begin{qbox}{Q5.3 Unique common elements; most frequent numbers}{High \textbullet{} NITKKR End 2022 \textbullet{} 5 marks}
+\begin{pycode}{Answer program}
+def unique_common(list1, list2):
+    common = sorted(set(list1) & set(list2))
+    return common if common else None
+print(unique_common([5, 6, -7, 8, 8, 9, 9, 10], [2, 4, 8, 8, 5, -7]))
+print(unique_common([5, 6, 7, 0], [3, 2, 3, 2]))
+
+nums = [9, 30, 3, 9, 3, 2, 4]
+counts = {}
+for x in nums:
+    counts[x] = counts.get(x, 0) + 1
+top = max(counts.values())
+print("most frequent:", [x for x in counts if counts[x] == top])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+[-7, 5, 8]
+None
+most frequent: [9, 3]
+\end{pyout}
+\ans{\code{[-7, 5, 8]}, \code{None}, and \code{[9, 3]} (both occur twice).}
+\begin{traps}
+Returning \code{[]} for no common elements & the question asks for \code{None}\\
+\end{traps}
+\tip{Sets remove duplicates and give \code{\&} (intersection) for free.}
+\end{qbox}
+
+\section{Tuples, dictionaries, sets and hashing}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{List} & \textbf{Tuple} & \textbf{Dictionary} & \textbf{Set}\\
+\midrule
+Written & \code{[1, 2]} & \code{(1, 2)} & \code{\{"k": 1\}} & \code{\{1, 2\}}\\
+Mutable & yes & no & yes & yes\\
+Ordered & yes & yes & insertion order & no\\
+Duplicates & allowed & allowed & keys unique & not allowed\\
+Access & index & index & key & \code{in} only\\
+Search \code{x in} & $O(n)$ & $O(n)$ & $O(1)$ average & $O(1)$ average\\
+Real-world example & a shopping list that changes & a date (2027, 5, 4) or GPS point & a phone book: name $\rightarrow$ number & roll numbers of club members\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{How a dictionary finds a key: hashing}
+\begin{idea}A \textbf{hash function} turns a key into a number; the number modulo the table size gives a \textbf{bucket}. Looking up a key jumps straight to its bucket instead of searching, so it takes $O(1)$ time on average. Two keys landing in the same bucket is a \textbf{collision}.\end{idea}
+\begin{center}
+\begin{tikzpicture}
+\foreach \i in {0,...,6}{\node[cell,minimum width=10mm] (b\i) at (5,-\i*0.72) {}; \node[idx,anchor=east] at (4.4,-\i*0.72) {\i};}
+\node[lbl] at (5,0.6) {table of 7 buckets};
+\node[obj] (k1) at (0,0) {key 15}; \node[obj] (k2) at (0,-1.4) {key 22}; \node[obj] (k3) at (0,-2.8) {key 31};
+\draw[ptr] (k1) -- node[above,lbl,sloped]{$15 \bmod 7 = 1$} (b1.west);
+\draw[ptr] (k2) -- node[below,lbl,sloped]{$22 \bmod 7 = 1$: collision} (b1.west);
+\draw[ptr] (k3) -- node[below,lbl,sloped]{$31 \bmod 7 = 3$} (b3.west);
+\node[cell,fill=tagc!40] at (5,-0.72) {15}; \node[cell,fill=tagc!40] at (5,-2.16) {31};
+\node[cell,fill=warnc!20] at (5,-1.44) {22};
+\node[lbl,anchor=west,text width=5.4cm] at (6,-1.44) {linear probing: 22 goes to the next free bucket, 2. Chaining instead keeps a small list in bucket 1. Double hashing uses a second hash to choose the step.};
+\end{tikzpicture}
+\end{center}
+A good hash function is fast, spreads the keys evenly, and gives the same number for equal keys. Only \textbf{immutable} (hashable) objects can be keys: a tuple can, a list cannot.
+
+\begin{qbox}{Q6.1 Dictionary methods and tuple behaviour: predict the output}{Must \textbullet{} Syllabus U4 \textbullet{} 5 marks}
+\begin{pycode}{Program}
+d = {"apple": 3, "kiwi": 5}
+d["mango"] = 2
+d["apple"] += 1
+print(d, len(d))
+print(list(d.keys()), list(d.values()))
+for k, v in d.items():
+    print(k, v, end="; ")
+print()
+print(d.get("pear"), d.get("pear", 0), "kiwi" in d, 5 in d)
+t = (1, [2, 3])
+t[1].append(4)
+print(t, t.count(1), (5,), type((5)).__name__)
+point = {(0, 0): "origin"}
+print(point[(0, 0)])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+{'apple': 4, 'kiwi': 5, 'mango': 2} 3
+['apple', 'kiwi', 'mango'] [4, 5, 2]
+apple 4; kiwi 5; mango 2; 
+None 0 True False
+(1, [2, 3, 4]) 1 (5,) int
+origin
+\end{pyout}
+\asked{Output, with reasons.}
+\step{Assigning to a new key adds it; to an existing key changes it. Keys keep their insertion order.}
+\step{\code{get} returns \code{None} (or the given default) for a missing key; \code{in} tests \emph{keys}, so \code{5 in d} is \code{False} although 5 is a value.}
+\step{The tuple cannot be changed, but the list \emph{inside} it is mutable, so \code{t[1].append(4)} works.}
+\step{\code{(5,)} is a one-item tuple; \code{(5)} is just the integer 5 in brackets.}
+\ans{As in the output box.}
+\begin{traps}
+``\code{5 in d} is True'' & \code{in} on a dictionary looks at keys only\\
+``\code{t[1].append(4)} raises an error'' & the tuple still holds the same list object; the list itself changed\\
+\end{traps}
+\tip{A comma makes a tuple, not the brackets.}
+\end{qbox}
+
+\begin{qbox}{Q6.2 Word frequency and the sum of a dictionary}{Must \textbullet{} MNITJ End 2023 Q8 (or), MNITJ End 2025 Q5 \textbullet{} 5 marks}
+\begin{pycode}{Answer program}
+def word_freq(text):
+    freq = {}
+    for w in text.lower().split():
+        freq[w] = freq.get(w, 0) + 1
+    return freq
+
+def dict_sum(d):
+    total = 0
+    for v in d.values():
+        total += v
+    return total
+
+f = word_freq("the cat and the hat and the bat")
+print(f)
+print("sum of all items:", dict_sum(f))
+print(sorted(f.items(), key=lambda kv: kv[1], reverse=True)[:2])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+{'the': 3, 'cat': 1, 'and': 2, 'hat': 1, 'bat': 1}
+sum of all items: 8
+[('the', 3), ('and', 2)]
+\end{pyout}
+\step{\code{freq.get(w, 0) + 1} reads the old count (0 the first time) and adds one.}
+\step{The sum of all values is the number of words, 8.}
+\step{Sorting the \code{(word, count)} pairs by count, largest first, gives the most frequent words.}
+\ans{As in the output box.}
+\begin{traps}
+\code{freq[w] += 1} for a new word & raises \code{KeyError}: the key does not exist yet\\
+\end{traps}
+\tip{The same pattern counts vowels, characters, marks, anything.}
+\end{qbox}
+
+\begin{qbox}{Q6.3 Set operations}{High \textbullet{} Syllabus U4 \textbullet{} 3 marks}
+\begin{center}
+\begin{tikzpicture}
+\draw[fill=teal!12,draw=teal] (0,0) circle (1.1); \draw[fill=tagc!25,draw=ideac,opacity=0.8] (1.3,0) circle (1.1);
+\node[lbl] at (-0.5,0) {1, 2}; \node[lbl] at (0.65,0) {3, 4}; \node[lbl] at (1.8,0) {5, 6};
+\node[lbl] at (-0.3,1.3) {A}; \node[lbl] at (1.6,1.3) {B};
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{Program}
+A = {1, 2, 3, 4}
+B = {3, 4, 5, 6}
+print(A | B, A & B, A - B, A ^ B)
+print({1, 2} <= A, A.isdisjoint({9}), len(set("banana")))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+{1, 2, 3, 4, 5, 6} {3, 4} {1, 2} {1, 2, 5, 6}
+True True 3
+\end{pyout}
+\ans{Union \code{\{1, 2, 3, 4, 5, 6\}}, intersection \code{\{3, 4\}}, difference \code{\{1, 2\}}, symmetric difference \code{\{1, 2, 5, 6\}}; \code{\{1, 2\}} is a subset; \code{set("banana")} has 3 letters.}
+\end{qbox}

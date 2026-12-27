@@ -1,0 +1,83 @@
+\section{Unit 4: Ensembles, clustering, latent space}
+\subsection{Ensembles}
+\idea{Ask many weak models and let them vote. If they make \emph{different} mistakes, the group is better than each member.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.7cm}@{}}\toprule
+\textbf{Method} & \textbf{How} & \textbf{Effect}\\\midrule
+Bagging & each model gets a random sample \emph{with replacement} (bootstrap); all vote equally; parallel & less variance\\
+Random forest & bagging of trees, and each split sees only a random part of the features & less variance, trees more different\\
+Boosting & one after the other; the next model looks more at the errors of the last; weighted vote & less bias; may follow noise\\
+Stacking & a further model learns how to combine the first ones & uses different kinds of models\\
+Cascading & a cheap model decides the clear cases; only unclear ones go to the next, stronger model & speed: face detection, fraud control\\\bottomrule
+\end{tabularx}}
+
+\textbf{Considerations for bagging:} use strong but unstable models (deep trees); number of models (more never hurts, but costs time); size of the samples; about 37\% of the examples are not in a sample (\emph{out-of-bag}) and give a free test.
+
+\textbf{AdaBoost.} Start with equal weights $1/n$. In each round choose the model with the smallest weighted error $\varepsilon$ and compute
+\keyf{\alpha=\tfrac12\ln\frac{1-\varepsilon}{\varepsilon},\qquad w_i\leftarrow w_i\cdot e^{+\alpha}\text{ (wrong)},\ w_i\cdot e^{-\alpha}\text{ (right)},\text{ then divide by the sum}}
+The final answer is the sign of $\sum\alpha_mh_m(\mathbf x)$.
+
+\subsection{Clustering}
+\textbf{k-means:} choose $k$ centres; give every point to the nearest centre; move each centre to the mean of its points; repeat. \emph{Limits:} $k$ must be known, the result depends on the start, only round groups, sensitive to outliers. \textbf{k-means++} chooses the first centre at random and each next one with a probability proportional to the \emph{squared distance} from the nearest centre so far: the start is well spread.
+
+\emph{Hard clustering:} every point belongs to exactly one group. \emph{Soft:} it belongs to each group with a probability (EM algorithm, fuzzy c-means). \emph{Overlapping:} it can fully belong to several groups (a film that is comedy \emph{and} crime).
+
+\textbf{Hierarchical agglomeration:} start with single points and always join the two nearest clusters. \textbf{Distance of two clusters:} \emph{single link} (nearest pair; long chains), \emph{complete link} (farthest pair; compact groups), \emph{average link}, \emph{centroid}. The \textbf{dendrogram} shows the order and the distance of the joins; cut it at a height to get the clusters.
+
+\subsection{PCA and latent semantic analysis}
+\idea{\textbf{PCA} turns the axes so that the first new axis (PC1) has the largest spread. PC2 is perpendicular to it and has the largest rest. Then throw away the axes with little spread.}
+Steps: (1) subtract the mean (and scale); (2) covariance matrix; (3) eigenvalues and eigenvectors; (4) project on the eigenvectors with the largest eigenvalues. An eigenvalue is the variance on its axis; $\lambda_1/\sum\lambda$ is the share that we keep. PCA does not look at the classes; \textbf{LDA} does: it finds the axis with $\mathbf w\propto S_W^{-1}(\mathbf m_1-\mathbf m_2)$, where the classes are far apart and narrow ($S_W$ is the scatter inside the classes).
+
+\textbf{PCA and k-means:} both make the squared error small. k-means replaces a point by one of $k$ centres, PCA by a point on a line or plane. In practice PCA first, then k-means: faster and less noise.
+
+\textbf{Text as numbers:} \emph{bag of words}: count each word. \emph{tf--idf}: a word is important if it is frequent here and rare elsewhere. \textbf{Latent semantic analysis (LSA)} takes the matrix words $\times$ documents, computes the singular value decomposition $A=U\Sigma V^T$ and keeps only the $k$ largest singular values. Words that occur in similar documents come close together. \textbf{PLSA} is the probabilistic version: $P(w,d)=P(d)\sum_zP(z|d)\,P(w|z)$ with hidden topics $z$; it is learned with the EM algorithm.
+
+\traps{Choosing $k$ or $\lambda$ with the test data & Use validation data; the test data are for one final check.\\
+PCA without subtracting the mean & The first axis then points to the mean.\\
+kNN and k-means mixed up & kNN: supervised, $k$ neighbours vote. k-means: unsupervised, $k$ groups.\\
+More boosting rounds are always better & Boosting can overfit noisy data; bagging hardly.\\}
+
+\solved{4}
+\begin{pyq}{k-means step by step}{NIT Hamirpur, CS-652 end-sem, Nov 2023, Q4}{10 marks}
+\question{A 0.1, B 0.6, C 0.8, D 2.0, E 3.0; $k=2$; A and B are the first centres. Fill the table. Explain k-means++ and hard, soft and overlapping clustering.}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule Step & Cluster 1 & Cluster 2\\\midrule Assignment (centres 0.1 and 0.6) & A & B, C, D, E\\New centres & 0.1 & $(0.6+0.8+2+3)/4=1.6$\\Assignment (border at 0.85) & A, B, C & D, E\\New centres & $1.5/3=0.5$ & 2.5\\Assignment (border at 1.5) & A, B, C & D, E: no change, stop\\\bottomrule\end{tabular}\end{center}
+\step{Theory: see the section above. The program in Unit 2 prints the same groups.}
+\end{pyq}
+\begin{pyq}{AdaBoost on ten points}{NIT Hamirpur, CS-652 end-sem, Nov 2023, Q2}{10 marks}
+\question{Compare bagging, boosting, random forests and stacking. Demonstrate an ensemble method on A: (1,3), (2,2), (4,4), (5,5), (5,4); B: (4,1), (4,3), (5,2), (6,1), (6,3), with equal weights at the start.}
+\step{Weak models: one horizontal or vertical line (\emph{decision stump}). All weights are 0.1.}
+\step{\textbf{Round 1:} ``A if $y>3.5$''. Wrong: (1,3), (2,2). $\varepsilon_1=0.2$, $\alpha_1=\frac12\ln\frac{0.8}{0.2}=0.693$. New weights: the two wrong points 0.25, all others 0.0625.}
+\step{\textbf{Round 2:} ``A if $x<2.5$''. Wrong: (4,4), (5,5), (5,4). $\varepsilon_2=3\cdot0.0625=0.1875$, $\alpha_2=0.733$.}
+\step{\textbf{Round 3:} ``A if $x<5.5$''. Wrong: (4,1), (4,3), (5,2), each now with weight 0.0385. $\varepsilon_3=0.115$, $\alpha_3=1.018$.}
+\cfig{\begin{tikzpicture}[scale=.62]\draw[->] (0,0)--(7.4,0);\draw[->] (0,0)--(0,6);\foreach \i in {1,...,7}{\node[font=\tiny] at (\i,-.3){\i};}\foreach \i in {1,...,5}{\node[font=\tiny] at (-.3,\i){\i};}\fill[cbblue!10] (0,0) rectangle (2.5,5.8);\fill[cbblue!10] (2.5,3.5) rectangle (5.5,5.8);\foreach \x/\y in {1/3,2/2,4/4,5/5,5/4}{\fill[cbblue] (\x,\y) circle(3.5pt);}\foreach \x/\y in {4/1,4/3,5/2,6/1,6/3}{\fill[trapred] (\x-.12,\y-.12) rectangle (\x+.12,\y+.12);}\draw[thick,dashed] (0,3.5)--(7.2,3.5) node[right,font=\scriptsize]{1};\draw[thick,dashed] (2.5,0)--(2.5,5.8) node[above,font=\scriptsize]{2};\draw[thick,dashed] (5.5,0)--(5.5,5.8) node[above,font=\scriptsize]{3};\node[anchor=west,align=left,font=\small] at (9,3){score $=0.693h_1+0.733h_2+1.018h_3$\\[3pt](2,2): $-0.693+0.733+1.018>0$: A\\(5,5): $+0.693-0.733+1.018>0$: A\\(5,2): $-0.693-0.733+1.018<0$: B\\(6,3): $-0.693-0.733-1.018<0$: B};\end{tikzpicture}}{Dots: A, squares: B. Shaded: the region that the three stumps together call A.}
+\answer{No single stump is better than 80\%, but the three together classify all 10 points correctly.}
+\end{pyq}
+\begin{pyq}{PCA in five dimensions}{NIT Hamirpur, CS-652 end-sem, Nov 2023, Q5}{10 marks}
+\question{Points: $(1,1,1,0,0)$, $(-3,-3,-3,0,0)$, $(2,2,2,0,0)$, $(0,0,0,-1,-1)$, $(0,0,0,2,2)$, $(0,0,0,-1,-1)$. Find (a) the mean, (b) the first principal component, (c) the variance of the projected data, (d) the reconstruction error.}
+\step{(a) Each coordinate adds up to 0, so the mean is $\mathbf0$.}
+\step{(b) The points lie on two perpendicular lines: $(1,1,1,0,0)$ and $(0,0,0,1,1)$. The scatter on the first: $(1+9+4)\cdot3=42$. On the second: $(1+4+1)\cdot2=12$. So $PC_1=\frac1{\sqrt3}(1,1,1,0,0)$. $PC_2=\frac1{\sqrt2}(0,0,0,1,1)$.}
+\step{(c) Projections: $\sqrt3,\,-3\sqrt3,\,2\sqrt3,\,0,0,0$. Sum of squares $=3+27+12=42$. Variance $=42/6=7$ (with $n-1$: $42/5=8.4$).}
+\step{(d) The first three points are restored exactly. The other three become $\mathbf0$: error $2+8+2=12$ in total, that is 2 per point.}
+\answer{PC1 keeps $42/54=78\%$ of the scatter. PC1 is the direction of largest variance; PC2 is the best perpendicular one.}
+\end{pyq}
+\begin{pyq}{LSA for five short texts}{NIT Hamirpur, CS-652 end-sem, Nov 2023, Q3}{10 marks}
+\question{Compare LSA and PLSA. d1: Romeo and Juliet. d2: Juliet: O happy dagger! d3: Romeo died by dagger. d4: ``Live free or die'', that's the New-Hampshire's motto. d5: Did you know, New-Hampshire is in New-England. Query: dies, dagger.}
+\step{Take the 8 important words (we drop ``motto'' and ``New-England'', which occur once, and write ``died'', ``dies'' as ``die''). Rows are words, columns are d1 to d5:}
+\[{\footnotesize A=\begin{array}{l}\text{romeo}\\\text{juliet}\\\text{happy}\\\text{dagger}\\\text{live}\\\text{die}\\\text{free}\\\text{new-hampshire}\end{array}\begin{bmatrix}1&0&1&0&0\\1&1&0&0&0\\0&1&0&0&0\\0&1&1&0&0\\0&0&0&1&0\\0&0&1&1&0\\0&0&0&1&0\\0&0&0&1&1\end{bmatrix}}\]
+\step{SVD with a computer: singular values 2.285, 2.010, 1.361, 1.118, 0.797. Keep the two largest.}
+\step{Documents in the 2-dimensional space ($\Sigma V^T$): d1 $(-0.71,0.73)$, d2 $(-0.93,1.09)$, d3 $(-1.36,0.40)$, d4 $(-1.38,-1.40)$, d5 $(-0.33,-0.46)$.}
+\step{Query $\mathbf q$ with 1 for ``die'' and ``dagger'': $U_2^T\mathbf q=(-0.96,\,0.12)$. Cosine with each document:}
+\begin{center}\small\begin{tabular}{@{}lrrrrr@{}}\toprule &d1&d2&d3&d4&d5\\\midrule plain words&0&0.41&0.82&0.35&0\\LSA&0.78&0.74&0.99&0.61&0.47\\\bottomrule\end{tabular}\end{center}
+\answer{d3 is best in both. But LSA also finds d1, which contains \emph{neither} word: Romeo and Juliet are connected with ``dagger'' and ``die'' through d2 and d3. In the exam explain the steps; nobody can do this SVD by hand.}
+\cmp{Point}{LSA}{PLSA}{%
+Basis & linear algebra (SVD) & probability model\\
+Numbers & can be negative, hard to read & probabilities $P(w|z)$, topics can be read\\
+Learned by & one exact computation & EM, result depends on the start\\
+New documents & simple projection & difficult; many parameters\\}
+\end{pyq}
+\begin{pyq}{Hierarchical clustering with single link}{NIT Patna, CS-54118 end-sem, Dec 2024, Q4(a)}{7 marks}
+\question{A(1,1), B(1.5,1.5), C(3,5), D(3,4), E(4,4), F(3,3.5). Manhattan distance, single linkage, dendrogram.}
+\step{Smallest distances: DF 0.5; AB 1; CD 1; DE 1; then to A, B: BF 3.5.}
+\step{Joins: $\{D,F\}$ at 0.5; at 1: $\{A,B\}$, and C and E join $\{D,F\}$; last $\{A,B\}$ with $\{C,D,E,F\}$ at 3.5.}
+\cfig{\begin{tikzpicture}[xscale=1.05,yscale=.85]\foreach \x/\t in {0/D,1/F,2/C,3/E,4.5/A,5.5/B}{\node[font=\small] at (\x,-.3){\t};}\draw[thick] (0,0)--(0,.5)--(1,.5)--(1,0) (.5,.5)--(.5,1)--(3,1)--(3,0) (2,1)--(2,0) (4.5,0)--(4.5,1)--(5.5,1)--(5.5,0) (1.75,1)--(1.75,3.5)--(5,3.5)--(5,1);\foreach \y in {.5,1,3.5}{\draw[gray,dotted] (-.5,\y)node[left,font=\scriptsize]{\y}--(5.8,\y);}\draw[trapred,dashed] (-.4,2.2)--(5.8,2.2)node[right,font=\scriptsize]{cut here: 2 clusters};\end{tikzpicture}}{Dendrogram (the paper's table is a scan; we read the point A as (1, 1)).}
+\end{pyq}

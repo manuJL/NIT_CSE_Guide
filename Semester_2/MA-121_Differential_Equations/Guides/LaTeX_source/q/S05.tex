@@ -1,0 +1,22 @@
+\begin{pyq}{S05}{Second-order simultaneous equations with initial values}{Mid 2021 (old) Q6, 5 marks}
+\question{Solve $\dfrac{\dd^2y}{\dd t^2}=2x-3y$ and $\dfrac{\dd^2y}{\dd t^2}+\dfrac{\dd^2x}{\dd t^2}=3y-5x$, given $x=y=0$, $\od yt=2$, $\od xt=3$ at $t=0$. (Solved as printed.)}
+
+\what{$x(t)$, $y(t)$.}
+
+\method{Subtract to get $x''$ alone $\to$ operator form $\to$ eliminate $\to$ fourth-order equation $\to$ initial values.}
+
+\step{Subtract the first equation from the second: $x''=3y-5x-(2x-3y)=6y-7x$. So $(\D^2+7)x-6y=0$ and $-2x+(\D^2+3)y=0$. \mk{1 mark}}
+
+\step{From the second, $x=\frac12(\D^2+3)y$; substitute: $(\D^2+7)(\D^2+3)y-12y=0$, i.e.\ $(\D^4+10\D^2+9)y=(\D^2+1)(\D^2+9)y=0$. \mk{1.5 marks}}
+
+\step{$y=A\cos t+B\sin t+C\cos3t+E\sin3t$, and $x=\frac12(y''+3y)=A\cos t+B\sin t-3C\cos3t-3E\sin3t$. \mk{1 mark}}
+
+\step{$y(0)=A+C=0$, $x(0)=A-3C=0$ give $A=C=0$. $y'(0)=B+3E=2$, $x'(0)=B-9E=3$ give $E=-\frac1{12}$, $B=\frac94$. \mk{1.5 marks}}
+
+\ans{$x=\dfrac94\sin t+\dfrac14\sin3t$, $\quad y=\dfrac94\sin t-\dfrac1{12}\sin3t$.}
+\verify{SymPy solves the printed system with these initial values and returns the same pair.}
+\traps{
+Treating it as first order & Second derivatives appear, so the eliminated equation is of order four: four constants, four conditions.\\
+}
+\tip{when only even derivatives occur, the auxiliary equation is a quadratic in $\D^2$.}
+\end{pyq}

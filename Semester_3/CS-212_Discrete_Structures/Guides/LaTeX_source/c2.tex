@@ -1,0 +1,188 @@
+\section{Unit 2: Sets and relations}
+\subsection{Sets}
+\idea{A \textbf{set} is a collection of different objects without order. $x\in A$ means that $x$ is a member of $A$.}
+
+Three ways to write a set: a list $\{2,4,6\}$; a rule (\emph{set builder}) $\{x\mid x\text{ is even}, 0<x<8\}$; and a \textbf{Venn diagram}.
+
+\cfig{\begin{tikzpicture}[scale=.8]
+\foreach \k/\t in {0/{$A\cup B$},1/{$A\cap B$},2/{$A-B$},3/{$A\oplus B$}}{\begin{scope}[xshift=\k*4.6cm]
+\ifnum\k=0\fill[ansgreen!30] (0,0) circle(1) (1.1,0) circle(1);\fi
+\ifnum\k=1\begin{scope}\clip (0,0) circle(1);\fill[ansgreen!30] (1.1,0) circle(1);\end{scope}\fi
+\ifnum\k=2\fill[ansgreen!30] (0,0) circle(1);\begin{scope}\clip (0,0) circle(1);\fill[white] (1.1,0) circle(1);\end{scope}\fi
+\ifnum\k=3\fill[ansgreen!30] (0,0) circle(1) (1.1,0) circle(1);\begin{scope}\clip (0,0) circle(1);\fill[white] (1.1,0) circle(1);\end{scope}\fi
+\draw[thick,cbblue] (0,0) circle(1) (1.1,0) circle(1);\node at (-.5,0){$A$};\node at (1.6,0){$B$};\node at (.55,-1.4){\t};\end{scope}}\end{tikzpicture}}{Union, intersection, difference and symmetric difference.}
+
+\begin{itemize}
+\item \textbf{Subset} $A\subseteq B$: every member of $A$ is in $B$. \textbf{Complement} $\overline A$: everything outside $A$.
+\item \textbf{Power set} $P(A)$: the set of all subsets. If $A$ has $n$ members, $P(A)$ has $2^n$. For $A=\{1,2\}$: $P(A)=\{\varnothing,\{1\},\{2\},\{1,2\}\}$.
+\item \textbf{Cartesian product} $A\times B$: all ordered pairs $(a,b)$ with $a\in A$, $b\in B$. It has $|A|\cdot|B|$ members. $X_1\times X_2\times\dots\times X_n$ is the set of all $n$-tuples $(x_1,\dots,x_n)$ with $x_i\in X_i$.
+\end{itemize}
+
+\textbf{Proving that two sets are equal.} Take any $x\in A$ and show $x\in B$. Then take any $x\in B$ and show $x\in A$. Or use the laws of logic, because $\cup,\cap,\overline{\phantom A}$ behave exactly like $\vee,\wedge,\neg$.
+
+\textbf{Counting with overlap (inclusion and exclusion).}
+\keyf{|A\cup B|=|A|+|B|-|A\cap B|}
+\[|A\cup B\cup C|=|A|+|B|+|C|-|A\cap B|-|A\cap C|-|B\cap C|+|A\cap B\cap C|\]
+The members in the overlap were counted twice, so we take them away once.
+
+\subsection{Relations}
+\idea{A \textbf{relation} $R$ from $A$ to $B$ is a set of pairs, that is, a subset of $A\times B$. We write $aRb$ for $(a,b)\in R$.}
+\life{``$a$ is a friend of $b$'' on social media is a relation on people. ``$a$ follows $b$'' is another one, and it need not go both ways.}
+
+\begin{minipage}[c]{0.36\linewidth}\centering
+\begin{tikzpicture}\node[gn](1) at (0,1.5){1};\node[gn](2) at (2,1.5){2};\node[gn](3) at (1,0){3};
+\draw[->,ge] (1) to[loop left] (1);\draw[->,ge] (1)--(2);\draw[->,ge] (2)--(3);\draw[->,ge] (3) to[loop below] (3);\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[c]{0.6\linewidth}
+On $A=\{1,2,3\}$ let $R=\{(1,1),(1,2),(2,3),(3,3)\}$. The arrows are its \textbf{digraph}. Its \textbf{matrix} has a 1 in row $a$, column $b$ when $aRb$:
+\[M_R=\begin{bmatrix}1&1&0\\0&0&1\\0&0&1\end{bmatrix}\]\end{minipage}
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl@{}}\toprule
+\textbf{Property} & \textbf{Meaning} & \textbf{In the matrix} & \textbf{Example}\\\midrule
+Reflexive & $aRa$ for every $a$ & all 1 on the diagonal & $\le$\\
+Irreflexive & never $aRa$ & all 0 on the diagonal & $<$\\
+Symmetric & if $aRb$ then $bRa$ & $M=M^T$ & ``is a sibling of''\\
+Antisymmetric & if $aRb$ and $bRa$ then $a=b$ & never two 1s at $(i,j)$ and $(j,i)$, $i\ne j$ & $\le$, divides\\
+Asymmetric & if $aRb$ then not $bRa$ & antisymmetric with 0 diagonal & $<$\\
+Transitive & if $aRb$ and $bRc$ then $aRc$ & where $M^2$ has 1, $M$ has 1 & $<$, divides\\\bottomrule
+\end{tabularx}
+
+\textbf{Composition.} $S\circ R$ means: first $R$, then $S$. $(a,c)\in S\circ R$ if there is a $b$ with $aRb$ and $bSc$. In matrices, $M_{S\circ R}=M_R\odot M_S$, the Boolean product (use AND for times and OR for plus).
+
+\textbf{Closure.} The smallest relation that contains $R$ and has the property. Reflexive closure: add all $(a,a)$. Symmetric closure: add all reversed pairs. Transitive closure: add $(a,c)$ whenever there is a path from $a$ to $c$; Warshall's algorithm does this.
+
+\subsection{Equivalence relations and partitions}
+\idea{An \textbf{equivalence relation} is reflexive, symmetric and transitive. It means ``the same in some way''.}
+\life{``Lives in the same hostel as'' is an equivalence relation. Each hostel is one \textbf{equivalence class}. The hostels divide the students without overlap: this is a \textbf{partition}.}
+
+The class of $a$ is $[a]=\{x\mid xRa\}$. Classes are either equal or completely separate.
+
+\begin{wex}{same remainder modulo 3}
+On the integers let $aRb$ if $a-b$ is divisible by 3.
+
+Reflexive: $a-a=0$ is divisible by 3. Symmetric: if $a-b=3k$ then $b-a=3(-k)$. Transitive: if $a-b=3k$ and $b-c=3m$ then $a-c=3(k+m)$.
+
+The classes are $[0]=\{\dots,-3,0,3,6,\dots\}$, $[1]=\{\dots,-2,1,4,\dots\}$, $[2]=\{\dots,-1,2,5,\dots\}$.
+\end{wex}
+
+\subsection{Partial orders and Hasse diagrams}
+\idea{A \textbf{partial order} is reflexive, antisymmetric and transitive. A set with a partial order is a \textbf{poset}. Some pairs may be impossible to compare.}
+\life{Course prerequisites: Data Structures comes before Algorithms, but Data Structures and Digital Electronics cannot be compared.}
+
+If \emph{every} two elements can be compared, it is a \textbf{total order} (\textbf{toset}, chain), for example $\le$ on numbers.
+
+\textbf{Drawing a Hasse diagram from the digraph.} (1) Remove all loops. (2) Remove every arrow that follows from two others: if $a\to b\to c$, remove $a\to c$. (3) Put the smaller element lower and leave out the arrowheads.
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Word} & \textbf{Meaning}\\\midrule
+Maximal / minimal & nothing above it / nothing below it; there can be several\\
+Greatest / least & above all others / below all others; at most one, maybe none\\
+Upper bound of $\{a,b\}$ & an element above or equal to both\\
+LUB (join, $a\vee b$) & the least of all upper bounds\\
+GLB (meet, $a\wedge b$) & the greatest of all lower bounds\\
+\textbf{Lattice} & a poset in which \emph{every} two elements have a LUB and a GLB\\\bottomrule
+\end{tabularx}
+
+For ``divides'', the LUB is the LCM and the GLB is the HCF, \emph{provided these numbers are in the set}. The set $D_n$ of all divisors of $n$ is always a lattice.
+
+\cfig{\hasse{1/0/0,2/-1/1,3/1/1,4/-1/2,6/1/2,12/0/3}{1/2,1/3,2/4,2/6,3/6,4/12,6/12}\qquad\qquad
+\begin{tikzpicture}[scale=.85,baseline=(current bounding box.center)]\foreach \n/\x/\y in {a/-1/0,b/1/0,c/-1/1.3,d/1/1.3}{\node[tn] (n\n) at (\x,\y){$\n$};}\foreach \a/\b in {a/c,a/d,b/c,b/d}{\draw[ge] (n\a)--(n\b);}\end{tikzpicture}}{Left: the divisors of 12, a lattice. Right: not a lattice. Both $c$ and $d$ are upper bounds of $a$ and $b$, but neither is the least.}
+
+\traps{Calling a maximal element ``the greatest'' & It is the greatest only if it is above \emph{every} element.\\
+``Not symmetric'' means antisymmetric & A relation can be both ($=$) or neither.\\
+Drawing 1--12 in the Hasse diagram of divisibility & It follows from 1--2--4--12, so it must be left out.\\
+Taking the LCM without checking that it is in the set & Then the LUB may not exist.\\}
+
+\solved{2}
+\begin{pyq}{Hasse diagram with maximal and minimal elements}{NIT Hamirpur, MA-211 end-sem, Dec 2022, Q7, and Nov 2023, Q7}{5 marks}\label{q:h12}
+\question{Draw the Hasse diagram for the poset $(A,|)$ with $A=\{1,2,3,6,8,12\}$, where $|$ means ``divides''. Find the minimal, maximal, least and greatest elements.}
+\begin{minipage}[c]{0.56\linewidth}
+\step{1 divides everything. Directly above it are 2 and 3.}
+\step{Above 2: 6 and 8. (4 is not in the set, so 8 stands directly above 2.) Above 3: 6.}
+\step{Above 6: 12. The number 8 does not divide 12.}
+\end{minipage}\hfill\begin{minipage}[c]{0.4\linewidth}\centering\hasse{1/0/0,2/-1/1,3/1/1,6/.3/2,8/-1.7/2,12/.3/3}{1/2,1/3,2/6,3/6,2/8,6/12}\end{minipage}
+\answer{Minimal: 1. Least: 1. Maximal: 8 and 12. There is \textbf{no greatest} element, because 8 and 12 cannot be compared.}
+\end{pyq}
+
+\begin{pyq}{Poset and toset; divisors of 24 and 45}{NIT Hamirpur, CS-213 end-sem, Nov 2023, Q5}{6 marks}
+\question{Discuss the difference between a poset and a toset. Draw the Hasse diagram for (a) the divisors of 24, (b) the divisors of 45.}
+In a poset some pairs may be impossible to compare. In a toset every two elements can be compared, so its Hasse diagram is one vertical line. In (a), 4 and 6 cannot be compared. So (a) is a poset but not a toset; (b) is the same because of 3 and 5.
+\begin{center}\hasse{1/0/0,2/-1/1,3/1/1,4/-1/2,6/1/2,8/-1/3,12/1/3,24/0/4}{1/2,1/3,2/4,2/6,3/6,4/8,4/12,6/12,8/24,12/24}\qquad\qquad\qquad\hasse{1/0/0,3/-1/1,5/1/1,9/-1/2,15/1/2,45/0/3}{1/3,1/5,3/9,3/15,5/15,9/45,15/45}\end{center}
+\answer{(a) has 8 elements, (b) has 6. Both are lattices.}
+\end{pyq}
+
+\begin{pyq}{Is it a lattice?}{NIT Hamirpur, CS-213 end-sem, Dec 2022, Q4(b)}{part of 12 marks}
+\question{Define partial order set, LUB and GLB. Let $A=\{1,2,3,5,6,15,30\}$ and $(x,y)\in R$ if $x$ divides $y$. Prove that $R$ is a partial order. Draw the Hasse diagram. Is it a lattice?}
+\begin{minipage}[c]{0.6\linewidth}
+\step{Reflexive: $x=1\cdot x$, so $x$ divides $x$.}
+\step{Antisymmetric: if $y=kx$ and $x=my$ with positive integers $k,m$, then $km=1$, so $k=m=1$ and $x=y$.}
+\step{Transitive: if $y=kx$ and $z=my$, then $z=(km)x$.}
+\step{Lattice test: look at the pairs that cannot be compared.}
+\end{minipage}\hfill\begin{minipage}[c]{0.36\linewidth}\centering\hasse{1/0/0,2/-1.3/1,3/0/1,5/1.3/1,6/-.7/2,15/.7/2,30/0/3}{1/2,1/3,1/5,2/6,3/6,3/15,5/15,6/30,15/30}\end{minipage}
+
+{\small\begin{tabular}{@{}lcccccc@{}}\toprule
+Pair & 2, 3 & 2, 5 & 3, 5 & 2, 15 & 5, 6 & 6, 15\\\midrule
+LUB & 6 & 30 & 15 & 30 & 30 & 30\\ GLB & 1 & 1 & 1 & 1 & 1 & 3\\\bottomrule
+\end{tabular}}
+\answer{Every pair has a LUB and a GLB, so it is a lattice. The LCM of 2 and 5 is 10, which is not in the set, but the only common upper bound is 30, so the LUB exists.}
+\end{pyq}
+
+\begin{pyq}{Which properties does it have?}{NIT Hamirpur, CS-213 end-sem, Dec 2022, Q4(a)}{part of 12 marks}
+\question{$R$ is defined on the real numbers by $(x,y)\in R$ if and only if $x^2+y^2=1$. Which of the six properties does $R$ have?}
+\step{Reflexive? For $x=0$: $0+0\ne1$. \textbf{No}.}
+\step{Irreflexive? For $x=\frac1{\sqrt2}$: $\frac12+\frac12=1$, so $(x,x)\in R$. \textbf{No}.}
+\step{Symmetric? $x^2+y^2=y^2+x^2$. \textbf{Yes}.}
+\step{Asymmetric and antisymmetric? $(0,1)$ and $(1,0)$ are both in $R$, but $0\ne1$. \textbf{No}, \textbf{no}.}
+\step{Transitive? $(0,1)\in R$ and $(1,0)\in R$, but $(0,0)\notin R$. \textbf{No}.}
+\answer{$R$ is only symmetric.}
+\end{pyq}
+
+\begin{pyq}{Powers of a relation matrix}{NIT Hamirpur, CSD-211 end-sem, Dec 2019, Q3}{5 marks}
+\question{For $R$ on $\{a,b,c\}$ with the matrix $M_R$ below, find the matrices of $R^{-1}$, $R^2$, $R^3$ and $R\circ R^{-1}$.}
+\[M_R=\begin{bmatrix}1&0&1\\1&1&0\\1&1&1\end{bmatrix}\qquad M_{R^{-1}}=M_R^T=\begin{bmatrix}1&1&1\\0&1&1\\1&0&1\end{bmatrix}\]
+\step{$M_{R^2}=M_R\odot M_R$. The entry in row 1, column 2 is $(1\wedge0)\vee(0\wedge1)\vee(1\wedge1)=1$. In the same way every entry becomes 1.}
+\step{$M_{R^3}=M_{R^2}\odot M_R$ has only 1s, because every column of $M_R$ contains a 1.}
+\step{$M_{R\circ R^{-1}}=M_{R^{-1}}\odot M_R$. Its entries are also all 1.}
+\answer{$R^2$, $R^3$ and $R\circ R^{-1}$ all have the matrix with nine 1s. They relate every element to every element.}
+\end{pyq}
+
+\begin{pyq}{Equivalence classes form a partition}{NIT Hamirpur, CSD-211 end-sem, Dec 2019, Q2, and MA-211 end-sem, Dec 2022, Q3 (which also asks the reverse)}{5 marks}\label{q:part}
+\question{Let $R$ be an equivalence relation on a non-empty set $S$, and $[x]=\{y\mid yRx\}$. Prove that the classes form a partition of $S$. Conversely, show that every partition gives an equivalence relation.}
+We must show: no class is empty, the classes cover $S$, and two classes are equal or disjoint.
+\step{$xRx$, so $x\in[x]$. So no class is empty, and every element of $S$ is in some class.}
+\step{Suppose $[x]$ and $[y]$ have a common element $z$. Then $zRx$ and $zRy$.}
+\step{By symmetry $xRz$, and by transitivity $xRy$.}
+\step{Take any $w\in[x]$. Then $wRx$ and $xRy$ give $wRy$, so $w\in[y]$. So $[x]\subseteq[y]$. In the same way $[y]\subseteq[x]$. So $[x]=[y]$.}
+\step{\emph{Conversely}, let $S$ be divided into blocks. Define $aRb$ if $a$ and $b$ are in the same block. $a$ is in the same block as $a$: reflexive. The words ``same block'' do not depend on the order: symmetric. If $a,b$ share a block and $b,c$ share a block, it is the one block that contains $b$: transitive.}
+\answer{Proved in both directions.}
+\end{pyq}
+
+\begin{pyq}{A partition of all bit strings}{NIT Hamirpur, MA-211 end-sem, Nov 2023, Q3}{5 marks}
+\question{On the set $S$ of all bit strings, $s\,R_3\,t$ if $s=t$, or if both have length 3 or more and begin with the same three bits. Which sets form the partition?}
+\step{A string shorter than 3 is related only to itself. These are the empty string $\lambda$, 0, 1, 00, 01, 10, 11: seven classes with one member each.}
+\step{Longer strings are grouped by their first three bits. There are $2^3=8$ groups.}
+\answer{15 classes: $\{\lambda\},\{0\},\{1\},\{00\},\{01\},\{10\},\{11\}$ and the eight classes $[000],[001],[010],[011],[100],[101],[110],[111]$, where for example $[010]$ contains all strings that begin with 010.}
+\end{pyq}
+
+\begin{pyq}{Inclusion and exclusion}{NIT Hamirpur, MA-211 end-sem, Dec 2022, Q6}{5 marks}
+\question{Find the number of positive integers below 3000 that are not divisible by 7 or 8.}
+We read this as: divisible neither by 7 nor by 8. There are 2999 numbers.
+\begin{align*}
+\text{divisible by 7: }&\lfloor2999/7\rfloor=428\\
+\text{divisible by 8: }&\lfloor2999/8\rfloor=374\\
+\text{divisible by 56: }&\lfloor2999/56\rfloor=53\\
+\text{by 7 or 8: }&428+374-53=749\\
+\text{neither: }&2999-749=2250
+\end{align*}
+\answer{2250 numbers.}
+\end{pyq}
+
+\begin{pyq}{Three languages: a Venn diagram}{NIT Kurukshetra, MAIC-201 end-sem, 2024, Q1}{5 marks}
+\question{100 of 120 students study at least one of French, German, Russian. 65 study French, 45 German, 42 Russian; 20 French and German, 25 French and Russian, 15 German and Russian. How many study (i) only French and German, (ii) only French and Russian, (iii) only French, (iv) only German, (v) none?}
+\step{Let $x$ study all three. $100=65+45+42-20-25-15+x=92+x$, so $x=8$.}
+\begin{center}\begin{tikzpicture}[scale=.9]\draw[thick,cbblue] (0,0) circle(1.5) (1.8,0) circle(1.5) (.9,-1.5) circle(1.5);
+\node at (-1.4,1.4){French};\node at (3.3,1.4){German};\node at (3.1,-2.5){Russian};
+\node at (-.5,.4){28};\node at (2.3,.4){18};\node at (.9,-2.3){10};\node at (.9,.5){12};\node at (0,-.9){17};\node at (1.8,-.9){7};\node at (.9,-.5){\textbf{8}};\end{tikzpicture}\end{center}
+\step{Only French and German: $20-8=12$. Only French and Russian: $25-8=17$.}
+\step{Only French: $65-12-17-8=28$. Only German: $45-12-7-8=18$.}
+\answer{(i) 12, (ii) 17, (iii) 28, (iv) 18, (v) $120-100=20$.}
+\end{pyq}

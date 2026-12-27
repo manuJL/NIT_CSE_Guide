@@ -1,0 +1,116 @@
+\section{Unit 4: The 5G network}
+\subsection{New Radio, SA and NSA}
+\textbf{NR} = the radio standard of 5G. Base station: \textbf{gNB}. Core: \textbf{5GC}.
+\cfig{\begin{tikzpicture}[font=\footnotesize,b/.style={draw,thick,fill=cblight,minimum width=16mm,minimum height=7mm},o/.style={b,fill=ideaorange!18}]
+\node[b](p)at(0,0){phone};\node[b](e)at(-1.3,1.4){eNB (4G)};\node[o](g)at(1.3,1.4){gNB (5G)};\node[b](c)at(0,2.8){4G core EPC};\draw[thick](p)--node[left]{control + data}(e);\draw[thick,dashed](p)--node[right]{data}(g);\draw[thick](e)--(c);\draw[thick](e)--(g);\draw[thick,dashed](g)--(c);\node at(0,-0.7){\textbf{NSA} (option 3)};
+\node[b](p2)at(6.5,0){phone};\node[o](g2)at(6.5,1.4){gNB (5G)};\node[o](c2)at(6.5,2.8){5G core};\draw[thick](p2)--node[right]{control + data}(g2);\draw[thick](g2)--(c2);\node at(6.5,-0.7){\textbf{SA} (option 2)};
+\end{tikzpicture}}{Non-standalone uses the 4G core; standalone is complete 5G}
+\cmp{Point}{NSA}{SA}{
+Start & quick, cheap & new core needed\\
+Gives & faster data (eMBB) & also slicing, URLLC, edge\\
+Phone & two radios at once & one; faster connection\\}
+\subsection{Flexible frame structure}
+Frame = 10 ms = 10 subframes of 1 ms. One slot = 14 OFDM symbols. The subcarrier spacing can be chosen:
+\keyf{\Delta f=15\cdot2^\mu\text{ kHz}\qquad\text{slot}=\frac{1}{2^\mu}\text{ ms}}
+
+{\small\begin{tabularx}{\linewidth}{@{}rrrrX@{}}\toprule
+$\mu$ & $\Delta f$ & \textbf{Slots per subframe} & \textbf{Slot} & \textbf{Use}\\\midrule
+0 & 15 kHz & 1 & 1 ms & low bands, like LTE\\
+1 & 30 kHz & 2 & 0.5 ms & 3.5 GHz\\
+2 & 60 kHz & 4 & 0.25 ms & both ranges\\
+3 & 120 kHz & 8 & 0.125 ms & mmWave data\\
+4 & 240 kHz & 16 & 0.0625 ms & only synchronisation signals\\\bottomrule
+\end{tabularx}}
+
+Release 17 adds 480 and 960 kHz above 52.6 GHz. One \textbf{resource block} = 12 subcarriers. \textbf{Mini-slot} = 2, 4 or 7 symbols, for urgent data. In TDD each symbol can be down, up or flexible.
+\subsection{NOMA}
+\idea{Two users at the same time and frequency, separated by \emph{power}. The far user gets more power.}
+The near user first decodes the strong signal of the far user, subtracts it, and then reads his own: \textbf{successive interference cancellation (SIC)}. The far user treats the rest as noise.
+\begin{wex}{NOMA against equal shares}
+Power 10, noise 1, channel gain near 10, far 1; the far user gets 80\%. Far: $\log_2(1+\frac{8}{2+1})=1.87$ bit/s/Hz. Near, after SIC: $\log_2(1+2\cdot10)=4.39$. With orthogonal access and half the time each: 1.73 and 3.33. Both win.
+\end{wex}
+\watch{NOMA was studied by 3GPP, but normal 5G NR uses orthogonal OFDMA. Do not write ``5G uses NOMA'' without this remark.}
+\subsection{Massive MIMO and beam formation}
+64 or more antennas at the station. If each sends the same signal with a suitable phase, the waves add in one direction: a \textbf{beam}. Gain about $10\log_{10}M$: 8 antennas 9 dB, 64 antennas 18 dB, 256 antennas 24 dB. Phase from antenna to antenna, spacing $d$, direction $\theta$:
+\keyf{\Delta\varphi=\frac{2\pi d\sin\theta}{\lambda}}
+Spacing $\lambda/2$ and $\theta=30^\circ$: $\Delta\varphi=90^\circ$. \textbf{Several users at once} on one frequency, each with an own beam (MU-MIMO).
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}XX@{}}\toprule
+\textbf{Kind} & \textbf{How} & \textbf{Good, bad}\\\midrule
+Analog & one radio chain, phase shifters & cheap; one beam at a time\\
+Digital & one radio chain per antenna & many beams; expensive, much power\\
+Hybrid & few chains + phase shifters & usual for mmWave\\\bottomrule
+\end{tabularx}}
+
+\textbf{Beam management:} the station sends SSBs in several directions (sweep), the phone measures and reports the best, both adjust and follow; if the beam breaks, search again.
+\subsection{Protocol layers, SDAP and FAPI}
+\cfig{\begin{tikzpicture}[font=\footnotesize,b/.style={draw,thick,minimum width=26mm,minimum height=5.6mm,fill=cblight}]
+\foreach\i/\n/\t in{5/SDAP/{QoS flow $\to$ radio bearer (new in 5G)},4/PDCP/{encryption, header compression},3/RLC/{cut into pieces, repeat if lost},2/MAC/{scheduler, HARQ},1/PHY/{coding, OFDM, antennas}}{\node[b](\n)at(0,\i*0.75){\n};\node[anchor=west]at(1.6,\i*0.75){\t};}
+\draw[very thick,trapred](-2.2,1.125)--(1.35,1.125);\node[anchor=east,trapred]at(-2.25,1.125){FAPI};
+\end{tikzpicture}}{User plane of NR. In the control plane RRC stands in the place of SDAP}
+\textbf{SDAP} (Service Data Adaptation Protocol): each packet carries a quality mark (QFI). SDAP puts the flow on a suitable radio bearer and writes the QFI into the header. \emph{Example:} voice flow $\to$ bearer 1 (short delay), video $\to$ bearer 2.\par
+\textbf{FAPI} (Functional API, PHY API Specification of the Small Cell Forum, document SCF222): a standard interface between MAC and PHY, so that software of company A runs on chips of company B. \textbf{P5} = configuration (start, stop, parameters). \textbf{P7} = messages in each slot: \cc{DL\_TTI.request}, \cc{UL\_TTI.request}, \cc{TX\_Data.request}, \cc{RX\_Data.indication}, \cc{SLOT.indication}.
+\subsection{Centralised and open RAN}
+\textbf{C-RAN:} only antenna and radio stay on the mast; the computers of many cells stand together in one place. Gains: shared computers, less cooling, cooperation of cells. Price: fibre with much capacity and little delay. 5G divides the station into \textbf{RU} (radio), \textbf{DU} (real-time: RLC, MAC, upper PHY), \textbf{CU} (SDAP, PDCP, RRC). Between CU and DU: F1 (midhaul); between DU and RU: fronthaul.\par
+\textbf{Open RAN:} these interfaces are open, so parts of different makers fit together; an intelligent controller (\textbf{RIC}) runs small programs: near-real-time (10 ms to 1 s, xApps) and non-real-time (above 1 s, rApps). Risk: more parts to test, more places to attack.
+\subsection{SDN, NFV, MEC and slicing}
+\textbf{SDN:} separate the control (brain) from the forwarding (hands). A central controller programs simple switches, for example with OpenFlow.\par
+\textbf{NFV:} network functions (firewall, core) run as software on normal servers, not in special boxes. MANO starts, stops and scales them.\par
+\textbf{MEC} (multi-access edge computing): small data centre at the base station. Short delay, less traffic in the core, data stays local.\par
+\textbf{Network slicing:} several virtual networks on one physical network, each from phone to core with own quality. A slice is named by \textbf{S-NSSAI} = SST (1 eMBB, 2 URLLC, 3 mMTC) + optional SD.
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\foreach\y/\c/\t/\u in{1.6/cblight/eMBB slice: large rate/video,0.8/ideaorange!18/URLLC slice: core at the edge/factory,0/ansgreen!14/mMTC slice: many sleeping devices/meters}{\draw[thick,fill=\c](0,\y)rectangle(8.4,\y+0.6);\node at(4.2,\y+0.3){\t};\node[anchor=east]at(-0.15,\y+0.3){\u};}
+\draw[thick,fill=gray!15](0,-0.9)rectangle(8.4,-0.25);\node at(4.2,-0.57){the same antennas, fibres and servers (SDN + NFV)};
+\end{tikzpicture}}{Three slices on one network}
+\subsection{Service-based core and REST API}
+The 5G core is a set of programs that call each other over \textbf{HTTP/2 with JSON}, like web services (REST): each thing has an address, and one uses GET, POST, PUT, PATCH, DELETE.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{1.6cm}X@{}}\toprule
+\textbf{Function} & \textbf{Task} & \textbf{Function} & \textbf{Task}\\\midrule
+AMF & registration, mobility & AUSF & checks identity\\
+SMF & sessions, IP address & PCF & rules, quality\\
+UPF & carries the data & NRF & register of all functions\\
+UDM & user data & NSSF & chooses the slice\\\bottomrule
+\end{tabularx}}
+
+\begin{wex}{one call}
+The SMF starts and registers: \cc{PUT /nnrf-nfm/v1/nf-instances/\{id\}}. The AMF needs an SMF and asks the NRF: \cc{GET /nnrf-disc/v1/nf-instances?target-nf-type=SMF}. The answer is JSON with the address. Each request contains all it needs (stateless), so programs can be doubled when load grows.
+\end{wex}
+\subsection{Private networks}
+A 5G network only for one factory, port, mine or campus. 3GPP: \emph{non-public network}. Standalone (all own) or together with a public operator (own slice). Against Wi-Fi: better handoff, promised delay, own spectrum; but more expensive.
+\traps{``SDN and NFV are the same'' & SDN separates control; NFV replaces boxes by software\\
+``Slice = VLAN'' & a slice includes radio, transport and core\\
+Larger $\Delta f$ = longer slot & shorter\\
+SDAP encrypts & PDCP does\\}
+
+\solved{4}
+\begin{pyq}{Numerology and peak rate}{our own model question, not from a paper}{6 marks}
+\question{A 3.5 GHz carrier has 100 MHz, $\mu=1$ and 273 resource blocks. (a) Slot length and slots per frame? (b) Peak rate downlink with 4 layers, 256-QAM, code rate 948/1024, 14\% overhead?}
+\step{(a) $\Delta f=30$ kHz, slot 0.5 ms, $2\cdot10=20$ slots per frame.}
+\step{(b) Subcarriers: $273\cdot12=3276$. Symbols per second: $14/0.5\,ms=28\,000$.}
+\step{$R=4\cdot8\cdot0.926\cdot3276\cdot28\,000\cdot0.86=2.34$ Gbit/s.}
+\answer{2.34 Gbit/s in FDD; in TDD multiply by the downlink part, for example 0.75. The 20 Gbit/s of IMT-2020 needs mmWave or many carriers.}
+\end{pyq}
+
+\begin{pyq}{NOMA and other access techniques}{NIT Hamirpur, EC-612 Mobile Communication (ECE), Dec 2019, Q5(b)}{part of 8 marks}
+\question{How is NOMA different from other multiple access techniques? How are these used in LTE?}
+
+{\small\begin{tabularx}{\linewidth}{@{}lXl@{}}\toprule\textbf{Technique}&\textbf{Users are separated by}&\textbf{Used in}\\\midrule FDMA&frequency&1G\\TDMA&time slot&2G GSM\\CDMA&code&IS-95, 3G\\OFDMA&subcarriers and time&LTE down, 5G\\SC-FDMA&same, lower peaks&LTE up\\NOMA&power (or code) on the same resource&studied; not normal NR\\\bottomrule\end{tabularx}}
+
+\step{The first five are orthogonal: the number of users is limited by the number of resources. NOMA allows more users than resources, but needs SIC, exact power values, and brings delay and errors that spread.}
+\step{In LTE: OFDMA down, SC-FDMA up. A form with superposed downlink signals (MUST) was specified in Release 14.}
+\end{pyq}
+
+\begin{pyq}{Slicing with SDN and NFV}{our own model question, not from a paper}{10 marks}
+\question{Explain network slicing with a diagram. Which part do SDN, NFV, MEC and the NSSF play? Design three slices for a hospital.}
+\step{Definition and figure of this unit.}
+\step{NFV starts the core functions of each slice as software; SDN sets the ways and rates between them; MEC places UPF and programs near; the NSSF chooses the slice from the S-NSSAI which the phone sends.}
+\step{Hospital: (1) remote operation, SST 2, UPF in the house, guaranteed rate; (2) video and staff, SST 1; (3) sensors for beds and temperature, SST 3, cheap and slow.}
+\step{Limits: slices share the radio, so the scheduler must keep the promised shares; each slice costs management work.}
+\end{pyq}
+
+\begin{pyq}{Challenges of next generation networks}{NIT Hamirpur, CS-452 Next Generation Networks, Dec 2022, Q1}{10 marks}
+\question{What will be the challenges faced by next generation networks?}
+Write one line each with example and cure:
+\begin{itemize}\item \textbf{Spectrum} is scarce: mmWave, sharing. \item \textbf{Coverage and cost:} high bands need many small cells and fibre: share masts, C-RAN. \item \textbf{Energy:} many antennas: sleep modes. \item \textbf{Different needs} of video, robots, sensors: slices. \item \textbf{Delay:} MEC. \item \textbf{Security:} software core and billions of cheap devices: check every request, updates. \item \textbf{Old and new together:} NSA, dual connectivity. \item \textbf{Privacy and digital gap} between town and village.\end{itemize}
+\end{pyq}

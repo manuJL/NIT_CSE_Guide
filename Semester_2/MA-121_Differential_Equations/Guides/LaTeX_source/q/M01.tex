@@ -1,0 +1,24 @@
+\begin{pyq}{M01}{Monge's method: $r=a^2t$}{End 2024 Q8, 5 marks}
+\question{Solve by Monge's method: $r=a^2t$.}
+
+\what{the general solution, by Monge's method (the equation $Rr+Ss+Tt=V$).}
+
+\method{Identify $R,S,T,V$ $\to$ $\lambda$-equation $R\dd y^2-S\dd x\dd y+T\dd x^2=0$ $\to$ for each factor use Monge's second equation $R\dd p\dd y+T\dd q\dd x-V\dd x\dd y=0$ $\to$ intermediate integral $\to$ integrate.}
+
+\step{$r-a^2t=0$: $R=1$, $S=0$, $T=-a^2$, $V=0$. \mk{0.5 mark}}
+
+\step{$\lambda$-equation: $\dd y^2-a^2\dd x^2=0$, so $\dd y=a\dd x$ or $\dd y=-a\dd x$, giving $y-ax=c_1$ and $y+ax=c_2$. \mk{1 mark}}
+
+\step{Second equation: $\dd p\dd y-a^2\dd q\dd x=0$. With $\dd y=a\dd x$: $a\dd p\dd x-a^2\dd q\dd x=0$, so $\dd p-a\dd q=0$ and $p-aq=c$. Intermediate integral: $p-aq=f(y-ax)$. \mk{1.5 marks}}
+
+\step{Solve this Lagrange equation: $\dfrac{\dd x}{1}=\dfrac{\dd y}{-a}=\dfrac{\dd z}{f(y-ax)}$. From the first pair $y+ax=b$. Then $y-ax=b-2ax$ and $\dd z=f(b-2ax)\dd x$, so $z=-\frac{1}{2a}F(b-2ax)+\text{const}$, where $F'=f$. \mk{1 mark}}
+
+\step{Write $-\frac{1}{2a}F$ as a new arbitrary function $\phi_1$ and the constant as $\phi_2(b)$; replace $b-2ax=y-ax$ and $b=y+ax$. \mk{1 mark}}
+
+\ans{$z=\phi_1(y-ax)+\phi_2(y+ax)$.}
+\verify{$z_{xx}=a^2(\phi_1''+\phi_2'')=a^2z_{yy}$. Correct.}
+\traps{
+Writing $R\dd y^2+S\dd x\dd y+T\dd x^2$ & The middle sign is minus: $R\dd y^2-S\dd x\dd y+T\dd x^2=0$.\\
+}
+\tip{this is the wave equation; the answer is d'Alembert's form (waves moving left and right).}
+\end{pyq}

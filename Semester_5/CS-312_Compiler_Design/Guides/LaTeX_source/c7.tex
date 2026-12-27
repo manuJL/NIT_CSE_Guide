@@ -1,0 +1,70 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real questions}
+Solve these without help. The file name gives the course code or institute, the exam and the year. Codes that start with CS (CS-313, CS-351, CSD-314) are NIT Hamirpur papers; NITT is Trichy, NITP is Patna and NITD is Delhi.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{8.9cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & All five questions, in 90 minutes & \fp{CSD-314_Mid_2020}\\
+2 & Derivation tree for ``An elephant is a huge animal''; regular expression for an identifier (Q1) & \fp{CSD-314_End_Dec_2020}\\
+3 & Two-pass assembly and relocatable code (Q1b) & \fp{CS-351_Supp_Feb_2015}\\
+4 & FIRST and FOLLOW of S $\to$ SS+ \textbar\ SS* \textbar\ a. Is it ambiguous? (Q2b) & \fp{CSD-314_End_Dec_2014}\\
+5 & Parse tree, shift--reduce table and class (SLR, LALR?) for the same grammar and aa+a* (Q2b) & \fp{NITT_CD_End_unknown}\\
+6 & Predictive parser for the if/while/begin grammar with synchronising tokens (Q2a) & \fp{NITT_CD_End_unknown}\\
+7 & LR(0) table for S $\to$ L=R \textbar\ R, L $\to$ *R \textbar\ id, \dots\ (Q1) & \fp{NITP_CS5404_End_2021}\\
+8 & LALR table with LR(1) items: S $\to$ CB \textbar\ BC, C $\to$ Cad \textbar\ d, B $\to$ BaC \textbar\ a (Q1) & \fp{NITT_CD_Test2_2021}\\
+9 & Decorated parse tree, dependency graph, inherited and synthesized attributes (Q3b) & \fp{CSD-314_Supp_Dec_2014}\\
+10 & Quadruples, triples, indirect triples for (w+x)*(y+z)+(w+x+y) (Q4b) & \fp{NITP_CS5404_End_2021}\\
+11 & Three-address code with backpatching for a while loop with if--else (Q4) & \fp{NITT_CD_Test2_2021}\\
+12 & Matrix multiplication into three-address code, row by row (Q4) & \fp{NITD_Combined_Sem6_End_2023}\\
+13 & Number of nodes and edges of a control flow graph (Q3) & \fp{NITD_Combined_Sem6_End_2023}\\
+14 & DAG for t1=b+c; t2=c/d; t3=b+c; b=c/d; d=b+c (Q7) & \fp{NITT_CD_End_2021_set-4}\\
+15 & Optimise Y=W+X; Z=Y; Y=Y$-$V; W=Z$-$V; \dots\ (Q4a) & \fp{NITP_CS5404_End_2021}\\
+16 & Reaching definitions with data-flow equations (Q10) & \fp{NITT_CD_End_2021_set-4}\\
+17 & Address and register descriptors, getReg, code for a block (Q4) & \fp{NITT_CD_End_unknown}\\
+18 & The whole paper, in 3 hours & \fp{CS-313_End_Nov_2023}\\
+\end{longtable}}
+\tip{Answers to check: No.~4: FIRST(S) = \{a\}, FOLLOW(S) = \{a, +, *, \$\}, not ambiguous (it is postfix notation). No.~5: the grammar is SLR(1), so it is also LALR(1). No.~13: 4 blocks and 5 edges; with ENTRY and EXIT 6 nodes and 7 edges.}
+
+\clearpage
+\section{Algorithm sheet}
+{\small\begin{multicols}{2}
+\textbf{Left recursion.} $A\to A\alpha\mid\beta$: \ $A\to\beta A'$, \ $A'\to\alpha A'\mid\varepsilon$\par
+\textbf{Left factoring.} $A\to\alpha\beta_1\mid\alpha\beta_2$: \ $A\to\alpha A'$, \ $A'\to\beta_1\mid\beta_2$\par
+\textbf{FIRST.} Look at the first symbol; if it can be empty, also at the next.\par
+\textbf{FOLLOW.} Start: \$. \ $A\to\alpha B\beta$: FIRST($\beta$) without \eps. \ $\beta$ empty: FOLLOW($A$).\par
+\textbf{LL(1) table.} Rule in the columns of FIRST; if it can be \eps, in the columns of FOLLOW.\par
+\textbf{LL(1) test.} For $A\to\alpha\mid\beta$: the FIRST sets have no common token; if $\beta$ can be empty, FIRST($\alpha$) and FOLLOW($A$) have no common token.\par
+\textbf{Closure LR(0).} Dot before $B$: add all $B\to\cdot\gamma$.\par
+\textbf{Closure LR(1).} $[A\to\alpha\cdot B\beta,a]$: add $[B\to\cdot\gamma,b]$, $b\in$ FIRST($\beta a$).\par
+\textbf{Reduce in columns:} LR(0) all; SLR FOLLOW; CLR own lookahead; LALR united lookaheads.\par
+\textbf{Power:} LR(0) $\subset$ SLR $\subset$ LALR $\subset$ CLR; LL(1) $\subset$ CLR.\par
+\textbf{Merging} makes only reduce/reduce conflicts.\par
+\textbf{Array address:} base + $(i\,n_2+j)\,w$\par
+\textbf{Quadruple:} op, arg1, arg2, result. \textbf{Triple:} op, arg1, arg2; results by line number.\par
+\textbf{Binary:} L.val = 2 L$_1$.val + B.val; with a point: + L$_2$.val/$2^{\text{len}}$\par
+\textbf{Leaders:} first line; target of a jump; line after a jump.\par
+\textbf{Reaching definitions:} IN = $\bigcup$ OUT(pred); OUT = gen $\cup$ (IN $-$ kill).\par
+\textbf{Live variables:} OUT = $\bigcup$ IN(succ); IN = use $\cup$ (OUT $-$ def).\par
+\textbf{Available expressions:} like reaching, with $\bigcap$.\par
+\textbf{Cost of an instruction:} 1 + number of memory addresses and constants.\par
+\textbf{Labels (registers):} max of both; if equal, plus 1.\par
+\end{multicols}}
+
+\section{One-page summary}
+\begin{enumerate}
+\item \textbf{Phases:} lexical, syntax, semantic, intermediate code, optimisation, code generation; plus symbol table and error handler.
+\item \textbf{Lexer:} regular expression $\to$ NFA $\to$ DFA. The longest word wins; then the first rule. DFA, because one step per letter.
+\item \textbf{Ambiguous} = two parse trees for one sentence. Show one string with two trees.
+\item \textbf{Top-down} = leftmost, no left recursion. \textbf{Bottom-up} = rightmost in reverse, shift and reduce. The \textbf{handle} is on top of the stack.
+\item \textbf{LL(1):} FIRST, FOLLOW, table, no double cell.
+\item \textbf{LR:} augment, item sets, table. A double cell is a shift/reduce or a reduce/reduce conflict; name the state and the token.
+\item \textbf{CLR but not LALR:} look for two states with the same core and exchanged lookaheads.
+\item \textbf{S-attributed} = only synthesized, bottom-up. \textbf{L-attributed} = also from the parent and the left brothers.
+\item \textbf{TAC:} one operator per line. Do not forget \cc{uminus}. Power goes from right to left.
+\item \textbf{Symbol table:} list $O(n)$, tree $O(\log n)$, hashing $O(1)$ on average; scopes by a stack of tables.
+\item \textbf{Errors:} panic mode, phrase level, error productions, global correction.
+\item \textbf{Optimisation:} common subexpression, copy and constant propagation, folding, dead code; for loops: code motion, strength reduction, induction variables, unrolling, jamming.
+\item \textbf{DAG:} equal subexpressions are one node. Leaves carry the start values.
+\item \textbf{Code generation:} instruction selection, registers, order; getreg; peephole at the end.
+\end{enumerate}
+\remember{Before each parsing question write the rules with numbers. After it write one clear sentence: ``There is no double entry, so the grammar is \dots'' or ``State \dots\ has \dots\ in column \dots, so it is not \dots''.}

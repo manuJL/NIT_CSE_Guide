@@ -1,0 +1,25 @@
+\begin{sq}{21}{Find $\vec J$ from $\vec B$; find a constant from $\nabla\cdot\vec B=0$}
+\qtext{(a) A steady current density $\vec J$ produces $\vec B=k_0(y\,\hat i-x\,\hat j)$ Wb/m$^2$. Find $\vec J$. (b) If $\vec D=6x\hat i-2y\hat j+2z\hat k$ and $\vec H=kx\hat i+10y\hat j-25z\hat k$ in a medium with $\mu=10^{-5}$ H/m, $\eps=4\times10^{-9}$ F/m, $\sigma=0$, $\rho=0$, find $k$.}
+\asked{In (a) you must find the current density from the magnetic field, which needs a curl. In (b) you must find one unknown constant, which needs a divergence.}
+\method{(a) Steady Ampère: $\vec J=(\nabla\times\vec B)/\mu_0$. (b) $\nabla\cdot\vec B=0$ with $\vec B=\mu\vec H$.}
+\step{\textbf{(a) Read off the components} of $\vec B$:
+\[B_x=k_0y,\qquad B_y=-k_0x,\qquad B_z=0.\]
+For a steady current, Ampère's law gives $\vec J=\dfrac1{\mu_0}\nabla\times\vec B$, so we need the curl.}
+\step{\textbf{Work out the curl, one component per row.} Remember that $B_x$ contains only $y$ and $B_y$ contains only $x$.
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule Component & Formula & First derivative & Second derivative & Result\\\midrule
+$x$ & $\dpd{B_z}{y}-\dpd{B_y}{z}$ & $0$ & $0$ & $0$\\[12pt]
+$y$ & $\dpd{B_x}{z}-\dpd{B_z}{x}$ & $0$ & $0$ & $0$\\[12pt]
+$z$ & $\dpd{B_y}{x}-\dpd{B_x}{y}$ & $-k_0$ & $k_0$ & $-k_0-k_0=-2k_0$\\\bottomrule\end{tabular}\end{center}
+Divide by $\mu_0$:
+\[\vec J=-\frac{2k_0}{\mu_0}\,\hat k\ \text{A/m}^2.\] \mk{2}}
+\step{\textbf{(b)} There are no magnetic monopoles, so $\nabla\cdot\vec B=0$. Since $\vec B=\mu\vec H$ and $\mu$ is a constant, also $\nabla\cdot\vec H=0$. The three derivatives are
+\calc{\pd{(kx)}{x}&=k,\\\pd{(10y)}{y}&=10,\\\pd{(-25z)}{z}&=-25.}
+Their sum must be zero:
+\calc{k+10-25&=0\\k&=15.} \mk{1}}
+\step{\textbf{A note on the data.} For the printed $\vec D$ the divergence is $6-2+2=6$, although the paper says $\rho=0$. The paper's data do not agree with each other there. The value of $k$ is safe, because it comes from $\nabla\cdot\vec B=0$, which is always true.}
+\ans{(a) $\vec J=-(2k_0/\mu_0)\,\hat k$;\quad (b) $k=15$.}
+\begin{traps}
+The two $z$-terms cancelling to zero & they add: $-k_0-k_0=-2k_0$\\
+Trying $\nabla\cdot\vec D=0$ for $k$ & $D$ does not contain $k$
+\end{traps}
+\end{sq}

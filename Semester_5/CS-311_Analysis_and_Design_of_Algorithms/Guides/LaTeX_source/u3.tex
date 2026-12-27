@@ -1,0 +1,262 @@
+\section{Unit 3: Graph algorithms}
+\subsection{Representing a graph}
+\idea{A graph is a set of points (\textbf{vertices}) and lines between them (\textbf{edges}). Store either a table of all pairs, or for each vertex a list of its neighbours.}
+\life{A road map: towns are vertices, roads are edges, and kilometres are weights. A one-way street is a directed edge.}
+\cmp{Point}{Adjacency matrix}{Adjacency list}{
+Memory & $n^2$ cells & $n+e$ (directed), $n+2e$ (undirected)\\
+Is there an edge $(u,v)$? & $O(1)$ & look through the list of $u$\\
+Visit all neighbours & $O(n)$ for each vertex & only the real neighbours\\
+Good for & dense graphs, Floyd--Warshall & sparse graphs, BFS, DFS, Dijkstra\\}
+Here $n$ is the number of vertices and $e$ the number of edges.
+
+\subsection{Breadth first search (BFS)}
+\idea{Visit the start, then everything one step away, then everything two steps away. A \textbf{queue} keeps the order.}
+\begin{algo}{BFS from s}
+BFS(G, s)
+    for each vertex v  dist[v] = infinity ; parent[v] = none
+    dist[s] = 0 ; put s into an empty queue Q
+    while Q is not empty
+        u = remove the front of Q
+        for each neighbour v of u
+            if dist[v] = infinity then
+                dist[v] = dist[u] + 1 ; parent[v] = u ; put v into Q
+\end{algo}
+The time is $O(n+e)$ with lists and $O(n^2)$ with a matrix. BFS finds the path with the \textbf{fewest edges}. It ignores weights.
+
+\textbf{Is an undirected graph acyclic?} Run BFS. If a vertex $u$ finds a neighbour that is already visited and is not the parent of $u$, there is a cycle. Start again in every component. (Asked in the CSD-312 supplementary paper, Dec 2014, Q3.)
+
+\subsection{Depth first search (DFS)}
+\idea{Go as deep as you can. When you are stuck, step back to the last vertex that still has an unvisited neighbour. Recursion (a \textbf{stack}) does this for you.}
+\life{Walking through a maze with a ball of thread: follow one path to its end, then go back along the thread.}
+\begin{algo}{DFS with start and finish times}
+DFS(G)
+    time = 0
+    for each vertex u  if u is not visited then Visit(u)
+
+Visit(u)
+    time = time + 1 ; start[u] = time ; mark u as visited
+    for each neighbour v of u
+        if v is not visited then parent[v] = u ; Visit(v)
+    time = time + 1 ; finish[u] = time
+\end{algo}
+The time is $O(n+e)$. An edge that goes to a vertex which is still open (started but not finished) is a \textbf{back edge}. \textbf{A directed graph has a cycle exactly when DFS finds a back edge.}
+
+\textbf{Is an undirected graph connected?} Call \cc{Visit} once, from any vertex, and count the visited vertices. The graph is connected if the count is $n$. (Asked in CSD-312, Dec 2014, Q6.)
+
+\cmp{Point}{BFS}{DFS}{
+Data structure & queue & stack or recursion\\
+Order & level by level & one branch to its end\\
+Path found & fewest edges & any path\\
+Memory & up to one whole level & up to the longest path\\
+Used for & fewest hops, bipartite test & cycles, topological sort, strong components\\}
+\howasked{``Differentiate BFS and DFS (minimum 5 differences)'' (NIT Hamirpur, MA-434 for Mathematics and Computing, Nov 2023).}
+
+\subsection{Topological sort}
+\idea{Put the vertices of a directed graph in a line so that every arrow points forward. It is possible exactly when the graph has no directed cycle (a \textbf{DAG}).}
+\life{Getting dressed: socks before shoes, shirt before coat. Any order that breaks no rule is fine.}
+\textbf{Method 1 (DFS):} run DFS and write each vertex when it finishes. Read the list backwards.\par
+\textbf{Method 2 (Kahn):} again and again take a vertex with no incoming edge, write it, and remove it with its edges.\par
+Both take $O(n+e)$.
+
+\subsection{Strongly connected components}
+\idea{In a directed graph, two vertices are in the same strong component if you can go from each one to the other.}
+\textbf{Kosaraju's algorithm}, $O(n+e)$:
+\begin{enumerate}
+\item Run DFS on $G$ and note the finish times.
+\item Make $G^T$: turn every edge around.
+\item Run DFS on $G^T$, but choose the start vertices in \emph{decreasing} order of finish time. Every tree of this second DFS is one strong component.
+\end{enumerate}
+
+\subsection{Shortest paths from one source}
+\idea{Keep an estimate $d[v]$ for every vertex. \textbf{Relaxing} an edge $(u,v)$ means: if going through $u$ is shorter, improve $d[v]$.}
+\keyf{\text{if } d[u]+w(u,v)<d[v]\ \text{ then }\ d[v]=d[u]+w(u,v),\quad \text{parent}[v]=u}
+\begin{algo}{Dijkstra (no negative edges)}
+Dijkstra(G, w, s)
+    for each vertex v  d[v] = infinity
+    d[s] = 0 ; Q = all vertices
+    while Q is not empty
+        u = the vertex in Q with the smallest d ; remove it from Q      // now final
+        for each edge (u, v)  relax(u, v)
+\end{algo}
+Time: $O(n^2)$ with an array, $O((n+e)\log n)$ with a binary heap.
+\begin{algo}{Bellman-Ford (negative edges allowed)}
+BellmanFord(G, w, s)
+    for each vertex v  d[v] = infinity
+    d[s] = 0
+    repeat n - 1 times
+        for each edge (u, v)  relax(u, v)
+    for each edge (u, v)
+        if d[u] + w(u, v) < d[v] then return "negative cycle"
+    return d
+\end{algo}
+Time: $O(ne)$. Why $n-1$ rounds? A shortest path without a cycle has at most $n-1$ edges, and round $k$ makes all shortest paths with up to $k$ edges correct.
+
+\begin{wex}{why Dijkstra fails with a negative edge}
+\begin{minipage}[c]{0.34\linewidth}\centering\begin{tikzpicture}\node[gn](a) at(0,0){$s$};\node[gn](b) at(2.4,.9){$x$};\node[gn](c) at(2.4,-.9){$y$};\draw[ge,->](a)--(b)node[midway,gw]{2};\draw[ge,->](a)--(c)node[midway,gw]{5};\draw[ge,->](c)--(b)node[midway,gw]{$-4$};\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[c]{0.62\linewidth}Dijkstra makes $x$ final with $d=2$, because 2 is smaller than 5. Later it finds the path $s,y,x$ with length $5-4=1$, but $x$ is already closed. The right answer is 1. Bellman--Ford finds it.\end{minipage}
+\end{wex}
+
+\textbf{In a DAG} there is a faster way: sort the vertices topologically and relax the edges of each vertex in that order. The time is only $O(n+e)$, and negative edges are allowed, because there is no cycle at all.
+
+\subsection{All pairs: Floyd--Warshall}
+\idea{Allow more and more vertices as ``stops on the way''. After step $k$, the table holds the best paths that use only the vertices $1..k$ in the middle.}
+\keyf{d^{(k)}[i][j]=\min\big(d^{(k-1)}[i][j],\ \ d^{(k-1)}[i][k]+d^{(k-1)}[k][j]\big)}
+Three nested loops give $\Theta(n^3)$ time and $\Theta(n^2)$ memory. Negative edges are allowed. A negative number on the main diagonal at the end means a negative cycle. \textbf{Warshall's} original algorithm answers only ``is there a path?'', with \emph{or} and \emph{and} in place of min and plus.
+
+\codefile[floyd.cpp: the matrix from the supplementary paper of Dec 2014]{prog/floyd.cpp}
+\outfile{prog/floyd.out}
+\traps{Writing the loop of $k$ inside & $k$ must be the \emph{outer} loop. Otherwise some paths are missed.\\
+Using Dijkstra when an edge is negative & Use Bellman--Ford, or topological order in a DAG.\\
+Stopping Dijkstra's table without the parents & The question usually wants the path too. Keep a parent column.\\}
+
+{\small\begin{tabular}{@{}lllll@{}}\toprule
+\textbf{Algorithm} & \textbf{Finds} & \textbf{Negative edges} & \textbf{Negative cycle} & \textbf{Time}\\\midrule
+BFS & one source, fewest edges & no weights & --- & $O(n+e)$\\
+DAG order & one source & yes & cannot exist & $O(n+e)$\\
+Dijkstra & one source & no & not detected & $O((n+e)\log n)$\\
+Bellman--Ford & one source & yes & detected & $O(ne)$\\
+Floyd--Warshall & all pairs & yes & detected & $O(n^3)$\\\bottomrule
+\end{tabular}}
+
+\solved{3}
+\begin{pyq}{BFS on a directed graph}{NIT Hamirpur, CS-311 end-sem (DD, Section B), 2023, Q5}{10 marks}
+\question{Write the BFS algorithm and apply it to the graph. Draw the BFS tree. Can you apply a topological sort to this graph? Why?}
+\begin{center}\F{bfs}\end{center}
+The figure in the paper also has weights, but BFS does not use them. The source is $a$, and we take neighbours in alphabetical order.
+
+\begin{minipage}[c]{0.5\linewidth}{\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Leaves $Q$} & \textbf{New} & \textbf{Queue after it}\\\midrule
+$a$ & $b,d$ & $b,d$\\$b$ & $c,e$ & $d,c,e$\\$d$ & $g$ & $c,e,g$\\$c$ & $f,j$ & $e,g,f,j$\\$e$ & $h$ & $g,f,j,h$\\$g$ & --- & $f,j,h$\\$f$ & $i$ & $j,h,i$\\$j,h,i$ & --- & empty\\\bottomrule
+\end{tabular}}\end{minipage}\hfill\begin{minipage}[c]{0.48\linewidth}\centering\scalebox{.82}{\F{bfst}}\par{\small The BFS tree}\end{minipage}
+
+Distances: $a=0$; $b,d=1$; $c,e,g=2$; $f,j,h=3$; $i=4$.
+\answer{Order $a,b,d,c,e,g,f,j,h,i$. A topological sort is \textbf{not} possible, because the graph has directed cycles, for example $a\to b\to a$. In a cycle no vertex can come first.}
+\end{pyq}
+
+\begin{pyq}{Dijkstra on five vertices}{NIT Hamirpur, CS-311 end-sem (Section A), Nov 2022, Q5(b)}{5 marks}
+\question{Apply Dijkstra's algorithm from node $a$ and give the cost of the shortest path to all other nodes.}
+\begin{center}\F{dij}\end{center}
+A \textbf{bold} number is final.
+
+{\small\begin{tabular}{@{}clcccc@{}}\toprule
+\textbf{Finished} & \textbf{Reason} & $b$ & $c$ & $d$ & $e$\\\midrule
+$a$ (0) & start & 10 & $\infty$ & $\infty$ & 5\\
+$e$ (5) & smallest & $\min(10,5+3)=8$ & $5+9=14$ & $5+2=7$ & \textbf{5}\\
+$d$ (7) & smallest & 8 & $\min(14,7+6)=13$ & \textbf{7} & \textbf{5}\\
+$b$ (8) & smallest & \textbf{8} & $\min(13,8+1)=9$ & \textbf{7} & \textbf{5}\\
+$c$ (9) & last & \textbf{8} & \textbf{9} & \textbf{7} & \textbf{5}\\\bottomrule
+\end{tabular}}
+\answer{$b=8$ by $a,e,b$; \ $c=9$ by $a,e,b,c$; \ $d=7$ by $a,e,d$; \ $e=5$ by $a,e$.}
+\end{pyq}
+
+\begin{pyq}{Relaxing, Dijkstra and negative cycles}{NIT Hamirpur, CS-311 end-sem (Section A), Nov 2022, Q5(a)}{5 marks}
+\question{What is relaxing an edge? Give the time complexity of Dijkstra's algorithm. What is a negative weight cycle? Can Dijkstra detect it? If not, name the algorithm that can, and its complexity.}
+\textbf{Relaxing} $(u,v)$: if $d[u]+w(u,v)<d[v]$, then replace $d[v]$ by $d[u]+w(u,v)$ and set the parent of $v$ to $u$.
+
+\textbf{Time of Dijkstra:} each vertex is removed once and each edge is relaxed once. An array gives $O(n^2+e)=O(n^2)$, and a binary heap gives $O((n+e)\log n)$.
+
+\textbf{A negative weight cycle} is a cycle whose weights add up to less than 0. Each trip around it makes the path shorter, so no shortest path exists.
+\answer{Dijkstra closes every vertex once and never looks at it again, so it cannot detect the cycle. Bellman--Ford can, in $O(ne)$: if an edge can still be relaxed after $n-1$ rounds, there is a negative cycle.}
+\end{pyq}
+
+\begin{pyq}{Bellman--Ford, and a mistake in the paper}{NIT Hamirpur, CSD-312 end-sem, Nov 2019, Q2(a)}{5 marks}
+\question{Write the Bellman--Ford algorithm. Using it, find the shortest path from vertex 1 to 3 in the graph and find the time complexity.}
+\begin{minipage}[c]{0.36\linewidth}\centering\F{bf19}\end{minipage}\hfill\begin{minipage}[c]{0.6\linewidth}
+\textbf{The printed graph has the vertices 1, 2, 4 and 5, but no vertex 3.} In the exam, write this down and give the distances to all the vertices.\par\medskip
+
+{\small\begin{tabular}{@{}lcccc@{}}\toprule
+ & 1 & 2 & 4 & 5\\\midrule
+Start & 0 & $\infty$ & $\infty$ & $\infty$\\
+Round 1 & 0 & 3 & $3+2=5$ & $\min(7,5+1)=6$\\
+Round 2 & 0 & 3 & 5 & 6\\
+Round 3 & 0 & 3 & 5 & 6\\\bottomrule
+\end{tabular}}\end{minipage}
+
+The edges are relaxed in the order $(1,2),(1,5),(2,1),(2,4),(4,1),(4,5),(5,1)$. Round 2 changes nothing, so we may stop there.
+\answer{Distances from 1: vertex 2 is 3, vertex 4 is 5, vertex 5 is 6 (path 1, 2, 4, 5). Vertex 3 is not in the figure. Time $O(ne)$.}
+\end{pyq}
+
+\begin{pyq}{Dijkstra on an undirected graph}{NIT Hamirpur, CSD-312 end-sem, Nov 2019, Q2(b)}{5 marks}
+\question{Using Dijkstra's algorithm, find the shortest path from vertex 1 to vertex 3.}
+\begin{center}\F{dij19}\end{center}
+{\small\begin{tabular}{@{}clllll@{}}\toprule
+\textbf{Finished} & 2 & 3 & 4 & 5 & 6\\\midrule
+1 (0) & 16 & $\infty$ & $\infty$ & 19 & 21\\
+2 (16) & \textbf{16} & $16+5=21$ & $16+6=22$ & 19 & $\min(21,27)=21$\\
+5 (19) & \textbf{16} & 21 & $\min(22,37)=22$ & \textbf{19} & 21\\
+3 (21) & \textbf{16} & \textbf{21} & $\min(22,31)=22$ & \textbf{19} & 21\\\bottomrule
+\end{tabular}}
+\answer{The shortest path is $1\to2\to3$ with length 21. We may stop when 3 is finished. The others are $6=21$ and $4=22$.}
+\end{pyq}
+
+\begin{pyq}{A negative cycle that cannot be reached}{NIT Hamirpur, CS-311 end-sem (DD, Section B), Nov 2022, Q2}{10 marks}
+\question{Write Bellman--Ford. Can a graph have a negative weighted cycle that is not reachable from the source $S$? If yes, can Bellman--Ford detect it, and what does it return? Use an example.}
+\begin{center}\begin{tikzpicture}\node[gn](s) at(0,0){$S$};\node[gn](a) at(2,0){$a$};\node[gn](b) at(4,0){$b$};\node[gn](x) at(6.5,0){$x$};\node[gn](y) at(9,0){$y$};\draw[ge,->](s)--(a)node[midway,gw]{4};\draw[ge,->](a)--(b)node[midway,gw]{3};\draw[ge,->](x)to[bend left=18]node[gw]{1}(y);\draw[ge,->](y)to[bend left=18]node[gw]{$-5$}(x);\end{tikzpicture}\end{center}
+\textbf{Yes.} In this example (our own) the cycle $x,y,x$ has weight $1-5=-4$, but no path goes from $S$ to $x$ or $y$.
+\step{At the start $d[S]=0$ and all others are $\infty$. After the rounds $d[a]=4$ and $d[b]=7$.}
+\step{$d[x]$ and $d[y]$ stay $\infty$, because $\infty+1$ is not smaller than $\infty$. So the edges of the cycle are never relaxed.}
+\step{In the last check no edge can be relaxed. The algorithm reports no negative cycle (it returns TRUE in Cormen's version).}
+\answer{Such a graph can exist. Bellman--Ford from $S$ cannot detect the cycle; it returns TRUE and the distances $0,4,7,\infty,\infty$, which are correct for $S$. To detect \emph{every} negative cycle, add a new source with an edge of weight 0 to each vertex and run the algorithm from there.}
+\end{pyq}
+
+\begin{pyq}{Shortest paths with DFS}{NIT Hamirpur, CS-311 end-sem (DD, Section B), Nov 2022, Q5; the same question in CSD-604 (M.Tech.), May 2022, Q5}{10 marks}\label{q:dag}
+\question{You have an efficient algorithm for DFS. Use it to design an efficient algorithm for the shortest paths from $a$ to every other node. The adjacency list stores the nodes in alphabetical order.}
+\begin{center}\F{dag}\end{center}
+\textbf{Idea.} The graph has no cycle. So we reduce the problem to a topological sort, which DFS gives us, and then relax each edge once.
+\step{DFS from $a$ gives these start/finish times: $a\,1/18$, $b\,2/13$, $d\,3/8$, $g\,4/7$, $i\,5/6$, $e\,9/12$, $h\,10/11$, $c\,14/17$, $f\,15/16$.}
+\step{Decreasing finish time gives the topological order $a,c,f,b,e,h,d,g,i$.}
+\step{Relax the edges of each vertex in this order.}
+
+{\small\begin{tabular}{@{}cl@{}}\toprule
+\textbf{Vertex} & \textbf{Changes}\\\midrule
+$a$ (0) & $b=2$, $c=2$, $e=2$\\
+$c$ (2) & $f=2-3=-1$, $h=2+2=4$\\
+$f$ ($-1$) & $h=\min(4,-1+2)=1$\\
+$b$ (2) & $d=2+12=14$, $e=\min(2,2-5)=-3$\\
+$e$ ($-3$) & $g=-3+2=-1$, $h=\min(1,3)=1$, $i=-3+5=2$\\
+$h$ (1) & $i=\min(2,1+2)=2$\\
+$d$ (14) & $g=\min(-1,16)=-1$\\
+$g$ ($-1$) & $i=\min(2,-1-2)=-3$\\\bottomrule
+\end{tabular}}
+\answer{$a=0$, $b=2$, $c=2$, $d=14$, $e=-3$, $f=-1$, $g=-1$, $h=1$, $i=-3$. The time is $O(n+e)$. Dijkstra is not allowed here, because of the edges $-5$, $-3$ and $-2$.}
+\end{pyq}
+
+\begin{pyq}{Strongly connected components}{NIT Hamirpur, CS-312/CS-352 supplementary, Dec 2014, Q3}{equal marks (60 for 6 questions)}
+\question{Find the strongly connected components. Show the finishing times and the forest. DFS considers the vertices in alphabetical order.}
+\begin{center}\F{scc}\end{center}
+In the paper the line between $q$ and $y$ has an arrow head at both ends, so we use both edges.
+\step{First DFS, start/finish: $q\,1/16$, $s\,2/7$, $v\,3/6$, $w\,4/5$, $t\,8/15$, $x\,9/12$, $z\,10/11$, $y\,13/14$, and then $r\,17/20$, $u\,18/19$.}
+\step{Decreasing finish time: $r,u,q,t,y,x,z,s,v,w$.}
+\step{Turn all edges around and run DFS in this order. From $r$ nothing can be reached, and from $u$ only $r$, which is done. From $q$ we reach $y$ and $t$. Next come $x$ alone and $z$ alone. From $s$ we reach $w$ and $v$.}
+\answer{Six components: $\{r\}$, $\{u\}$, $\{q,t,y\}$, $\{x\}$, $\{z\}$, $\{s,v,w\}$.}
+\end{pyq}
+
+\begin{pyq}{Topological sort of a DAG}{NIT Hamirpur, CS-604 Advanced Algorithms (M.Tech.), May 2018, Q5}{5 marks}
+\question{Do the topological sorting for the DAG.}
+\begin{center}\F{topo}\end{center}
+We use Kahn's method and take the largest free number each time.
+\step{No incoming edge: 5 and 4. Write 5. Now 2 is free.}
+\step{Write 4. Now 0 is free (its edges from 5 and 4 are gone).}
+\step{Write 2, then 3, then 1, and also 0 at any time after 4.}
+\answer{One order is $5,4,2,3,1,0$. Another correct order is $4,5,0,2,3,1$.}
+\end{pyq}
+
+\begin{pyq}{Floyd--Warshall on an undirected graph}{NIT Hamirpur, CS-311 end-sem (Section A), Nov 2022, Q6}{6 marks}
+\question{Find the cost matrix of all shortest paths, and give the steps and the time complexity.}
+\begin{minipage}[c]{0.32\linewidth}\centering\F{fw22}\end{minipage}\hfill\begin{minipage}[c]{0.66\linewidth}
+\[D^{(0)}=\begin{bmatrix}0&3&6&1\\3&0&5&4\\6&5&0&2\\1&4&2&0\end{bmatrix}\quad D^{(4)}=\begin{bmatrix}0&3&\mathbf3&1\\3&0&5&4\\\mathbf3&5&0&2\\1&4&2&0\end{bmatrix}\]\end{minipage}
+\step{$k=1$: for example $2\to1\to4=3+1=4$, not smaller than 4. Nothing changes. With $k=2$ and $k=3$ nothing changes either.}
+\step{$k=4$: $1\to4\to3=1+2=3$, which is smaller than 6. The matrix is symmetric, so $D[3][1]$ also becomes 3. For the pair 2,3: $4+2=6$, not smaller than 5.}
+\answer{Only the pair (1, 3) changes: from 6 to 3, by the path 1, 4, 3. The time is $\Theta(n^3)$.}
+\end{pyq}
+
+\begin{pyq}{Floyd--Warshall on a directed graph}{NIT Hamirpur, CS-312/CS-352 supplementary, Dec 2014, Q5}{equal marks (60 for 6 questions)}\label{q:fw14}
+\question{Four vertices are given by an edge weight matrix (below, $D^{(0)}$; an empty entry means no edge). Compute all shortest paths.}
+{\small\[D^{(0)}=\begin{bmatrix}0&5&1&\infty\\9&0&6&4\\\infty&2&0&8\\3&\infty&\infty&0\end{bmatrix}\ 
+D^{(1)}=\begin{bmatrix}0&5&1&\infty\\9&0&6&4\\\infty&2&0&8\\3&\mathbf8&\mathbf4&0\end{bmatrix}\ 
+D^{(2)}=\begin{bmatrix}0&5&1&\mathbf9\\9&0&6&4\\\mathbf{11}&2&0&\mathbf6\\3&8&4&0\end{bmatrix}\]
+\[D^{(3)}=\begin{bmatrix}0&\mathbf3&1&\mathbf7\\9&0&6&4\\11&2&0&6\\3&\mathbf6&4&0\end{bmatrix}\ 
+D^{(4)}=\begin{bmatrix}0&3&1&7\\\mathbf7&0&6&4\\\mathbf9&2&0&6\\3&6&4&0\end{bmatrix}\]}
+Bold entries are new. Example in $D^{(3)}$: $1\to3\to2$ costs $1+2=3$, which is better than 5.
+\answer{$D^{(4)}$ is the answer. It equals the output of \cc{floyd.cpp} above.}
+\end{pyq}

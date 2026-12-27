@@ -1,0 +1,15 @@
+\begin{ideabox}In a parallel circuit the coil current and the capacitor current are in opposite directions. At resonance they cancel in the supply wire: the supply current is \emph{smallest} and the impedance is \emph{largest}.\end{ideabox}
+\begin{fig}{Left: ideal parallel RLC. Right: the practical ``tank'' circuit (a real coil beside a capacitor).}\begin{circuitikz}[scale=0.9]
+\draw (0,0) to[sV,l=$V$] (0,2.2)--(4.2,2.2) to[C,l=$C$] (4.2,0)--(0,0); \draw (1.4,2.2) to[R,l=$R$] (1.4,0); \draw (2.8,2.2) to[L,l=$L$] (2.8,0);
+\begin{scope}[xshift=7cm]\draw (0,0) to[sV,l=$V$] (0,2.4)--(3.6,2.4) to[C,l=$C$] (3.6,0)--(0,0); \draw (1.7,2.4) to[R,l=$R$] (1.7,1.2) to[L,l=$L$] (1.7,0);\end{scope}\end{circuitikz}\end{fig}
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule & Ideal parallel RLC & Coil ($R$, $L$) in parallel with $C$\\\midrule Resonant frequency & $\dfrac1{2\pi\sqrt{LC}}$ & $\dfrac1{2\pi}\sqrt{\dfrac1{LC}-\dfrac{R^2}{L^2}}$\\[8pt] Impedance at resonance & $R$ & $\dfrac{L}{CR}$ (dynamic impedance)\\[8pt] Quality factor & $\dfrac{R}{\omega_0L}=R\sqrt{\dfrac CL}$ & $\dfrac{\omega_0L}{R}$\\\bottomrule\end{tabularx}\end{center}
+\begin{fullmarks}{Derive the resonant frequency and dynamic impedance of a coil in parallel with a capacitor (5 marks)}
+\step{Coil branch: $\phas Z_1=R+j\omega L$. Its admittance is $\dfrac{1}{R+j\omega L}=\dfrac{R-j\omega L}{R^2+\omega^2L^2}$.\mk{1}}
+\step{Capacitor branch: admittance $j\omega C$.\mk{0.5}}
+\step{At resonance the total current is in phase with the voltage, so the $j$ part of the total admittance is zero:
+\begin{align*}\omega_0C&=\frac{\omega_0L}{R^2+\omega_0^2L^2}\\R^2+\omega_0^2L^2&=\frac LC .\end{align*}\mkd{1.5}}
+\step{Solve for the frequency: $f_0=\dfrac1{2\pi}\sqrt{\dfrac1{LC}-\dfrac{R^2}{L^2}}$.\mk{1}}
+\step{The admittance left is $\dfrac{R}{R^2+\omega_0^2L^2}=\dfrac{R}{L/C}=\dfrac{CR}{L}$. So the impedance is $Z_D=\dfrac{L}{CR}$.\mk{1}}
+\end{fullmarks}
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule Point & Series resonance & Parallel resonance\\\midrule Impedance & smallest ($=R$) & largest ($=L/CR$)\\ Supply current & largest & smallest\\ What is magnified & voltage & current\\ Other name & acceptor circuit & rejector circuit\\ Power factor & unity & unity\\\bottomrule\end{tabular}\end{center}
+

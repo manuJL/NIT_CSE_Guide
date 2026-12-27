@@ -1,0 +1,267 @@
+\section{Unit 5: Graphs}
+\subsection{Words and storage}
+\idea{A graph is a set of points (\textbf{vertices}) and a set of links between them (\textbf{edges}). Unlike a tree, it may contain cycles and may be in several pieces.}
+\life{A bus map: towns are vertices, roads are edges, and the distance written on a road is its \textbf{weight}. One-way roads make the graph \textbf{directed}.}
+
+\begin{minipage}[c]{0.36\linewidth}\centering
+\begin{tikzpicture}\foreach \n/\x/\y in {0/0/1.4,1/1.6/2.2,2/1.6/.6,3/3.2/1.4,4/4.5/1.4}{\node[gn] (\n) at (\x,\y){\n};}\foreach \a/\b in {0/1,0/2,1/3,2/3,3/4}{\draw[ge] (\a)--(\b);}\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[c]{0.60\linewidth}
+\begin{minipage}{0.52\linewidth}\centering\small Adjacency matrix\par\smallskip $\begin{bmatrix}0&1&1&0&0\\1&0&0&1&0\\1&0&0&1&0\\0&1&1&0&1\\0&0&0&1&0\end{bmatrix}$\end{minipage}
+\begin{minipage}{0.44\linewidth}\centering\small Adjacency list\par\smallskip\begin{tabular}{@{}l@{ }l@{}}0:& 1 $\to$ 2\\1:& 0 $\to$ 3\\2:& 0 $\to$ 3\\3:& 1 $\to$ 2 $\to$ 4\\4:& 3\end{tabular}\end{minipage}\end{minipage}
+
+\medskip
+\cmp{Point}{Adjacency matrix}{Adjacency list}{
+Memory ($n$ vertices, $e$ edges) & $n^2$ cells & $n+2e$ nodes (undirected), $n+e$ (directed)\\
+Is there an edge $u$--$v$? & $O(1)$ & $O(\text{degree of }u)$\\
+Visit all neighbours of $u$ & $O(n)$ & $O(\text{degree of }u)$\\
+Better for & Dense graphs & Sparse graphs\\}
+
+For an \textbf{undirected} graph the matrix is \emph{symmetric}: entry $(u,v)$ equals entry $(v,u)$. For a \textbf{weighted} graph write the weight in place of 1, and $\infty$ where there is no edge. A plain matrix cannot hold two parallel edges with different weights (a weighted multigraph), because it has only one cell for each pair; a list can. (All of this was one 10-mark question in CS-201 for CSE, May 2023, Q5.)
+
+\begin{itemize}
+\item \textbf{Degree}: number of edges at a vertex. In a directed graph: in-degree and out-degree. The sum of all degrees is $2e$.
+\item \textbf{Path}: a walk along edges without repeating a vertex. \textbf{Cycle}: a path that returns to its start.
+\item \textbf{Connected}: there is a path between every two vertices. \textbf{Complete}: every two vertices are joined; it has $\frac{n(n-1)}{2}$ edges.
+\item \textbf{Transpose} of a directed graph: the same graph with every arrow turned round (a lab experiment in CS-218).
+\end{itemize}
+
+\subsection{Breadth first search and depth first search}
+\idea{BFS visits near vertices first and uses a \textbf{queue}. DFS goes as deep as it can and then comes back; it uses a \textbf{stack} or recursion.}
+\life{BFS is a drop of water: the rings grow outward. DFS is walking in a maze with one hand on the wall: you go on until you are stuck, then return to the last junction.}
+
+\codefile[graph.cpp: BFS and DFS on the graph above]{prog/graph.cpp}
+\outfile{prog/graph.out}
+
+\cmp{Point}{BFS}{DFS}{
+Helper & Queue & Stack or recursion\\
+Finds & Shortest path when all edges count 1 & Cycles, topological order, strong components, articulation points\\
+Time (adjacency list) & $O(n+e)$ & $O(n+e)$\\
+Time (adjacency matrix) & $O(n^2)$ & $O(n^2)$\\}
+\tip{A graph has many correct BFS and DFS orders. Write ``neighbours are taken in alphabetical order'' so that the examiner can follow you, and show the queue or stack at every step.}
+
+\subsection{Minimum cost spanning tree}
+\idea{A \textbf{spanning tree} joins all $n$ vertices with exactly $n-1$ edges and no cycle. The \textbf{minimum} spanning tree (MST) is the one with the smallest total weight.}
+\life{Laying internet cable between hostels: every hostel must be connected, and we want the least cable.}
+
+\textbf{Kruskal: choose edges.} Sort all edges by weight. Take each edge if it does not make a cycle. Stop after $n-1$ edges. To test for a cycle quickly, keep each vertex in a group (union--find): an edge inside one group would make a cycle. Time $O(e\log e)$.
+
+\textbf{Prim: grow one tree.} Start from any vertex. Always add the cheapest edge that joins a vertex \emph{inside} the tree to one \emph{outside}. Time $O(n^2)$ with a matrix, $O(e\log n)$ with a heap.
+
+\codefile[kruskal.cpp: solves the first question of this unit]{prog/kruskal.cpp}
+\outfile{prog/kruskal.out}
+
+\remember{Both methods give the same total weight. If two edges have the same weight, the trees can differ. If every edge weight rises by 10, the MST stays the same tree and its weight rises by $10(n-1)$.}
+
+\subsection{Shortest paths from one vertex: Dijkstra}
+\idea{Keep the best distance found so far for every vertex. Again and again, take the nearest vertex that is not finished, and see if going through it makes its neighbours nearer. This test is called \textbf{relaxing} an edge.}
+
+\begin{algo}{DIJKSTRA(source s)}
+dist[s] = 0; dist[v] = infinity for every other vertex v
+repeat n times
+    u = the unfinished vertex with the smallest dist
+    mark u as finished
+    for each edge u -> v with weight w
+        if dist[u] + w < dist[v] then
+            dist[v] = dist[u] + w;  parent[v] = u
+\end{algo}
+Time: $O(n^2)$ with an array, $O((n+e)\log n)$ with a heap.
+
+\watch{Dijkstra is wrong when an edge has a \textbf{negative} weight, because a finished vertex could still be improved. The Bellman--Ford algorithm handles negative edges: it relaxes \emph{all} edges $n-1$ times, in $O(ne)$ time. If a further round still improves something, the graph has a negative cycle.}
+
+\cmp{Point}{Prim}{Dijkstra}{
+Goal & Join all vertices cheaply & Reach each vertex cheaply from one source\\
+Compares & Weight of the single edge into the tree & Total distance from the source\\
+Graph & Undirected & Directed or undirected\\}
+
+\subsection{Shortest paths between all pairs: Floyd and Warshall}
+\idea{Allow the paths to pass through vertex 1, then through 1 and 2, and so on. Each time, ask whether the new middle vertex makes the path shorter.}
+\keyf{D[i][j]=\min\big(D[i][j],\;D[i][k]+D[k][j]\big)\qquad\text{for }k=1,2,\dots,n}
+\begin{code}{the whole algorithm: three loops, and k must be the outermost loop}
+for (int k = 0; k < n; k++)
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            if (D[i][k] + D[k][j] < D[i][j]) D[i][j] = D[i][k] + D[k][j];
+\end{code}
+Time $O(n^3)$, memory $O(n^2)$.
+
+\begin{wex}{four vertices}
+\[D_0=\begin{bmatrix}\F{fw0}\end{bmatrix}\quad D_1=\begin{bmatrix}\F{fw1}\end{bmatrix}\quad D_2=\begin{bmatrix}\F{fw2}\end{bmatrix}\]
+\[D_3=\begin{bmatrix}\F{fw3}\end{bmatrix}\quad D_4=\begin{bmatrix}\F{fw4}\end{bmatrix}\]
+One entry in detail. In $D_3$ the path from 1 to 4 may use the vertices 1, 2 and 3. The old value is 7. The new way is $D[1][3]+D[3][4]=5+1=6$. So the entry becomes 6.
+\end{wex}
+
+\textbf{Warshall's algorithm} answers only yes or no: ``can I reach $j$ from $i$?'' It uses the same three loops on a 0/1 matrix with \emph{and} and \emph{or}: $R[i][j]=R[i][j]\ \text{or}\ (R[i][k]\ \text{and}\ R[k][j])$. The result is the \textbf{path matrix} (transitive closure). If every entry is 1, the graph is strongly connected.
+
+\subsection{Directed acyclic graphs and topological order}
+\idea{A \textbf{DAG} is a directed graph without cycles. A \textbf{topological order} lists its vertices so that every arrow goes from left to right.}
+\life{Getting dressed: socks before shoes, shirt before tie. Many orders are correct, as long as no rule is broken.}
+
+\textbf{Method (Kahn):} (1) Count the in-degree of every vertex. (2) Put the vertices with in-degree 0 into a queue. (3) Remove one, write it down, and subtract 1 from the in-degree of its neighbours; any that becomes 0 joins the queue. (4) If some vertices are never written, the graph has a cycle. Time $O(n+e)$.
+
+\subsection{Strong components, articulation points, biconnected parts}
+\begin{itemize}
+\item \textbf{Strong component} of a directed graph: a largest group in which every vertex can reach every other. Method: run DFS and note the finishing order; turn all arrows round; run DFS again, taking start vertices in the reverse of the finishing order. Each tree of the second DFS is one strong component.
+\item \textbf{Articulation point} (cut vertex) of a connected graph: a vertex whose removal breaks the graph into pieces.
+\item A graph without articulation points is \textbf{biconnected}. A \textbf{biconnected component} is a largest part that is biconnected.
+\end{itemize}
+
+\textbf{How to find articulation points.} Number the vertices in DFS order: \cc{num}. Let \cc{low[u]} be the smallest number that $u$ can reach by going down tree edges and then using at most one back edge. A vertex $u$ that is not the root is an articulation point if it has a child $v$ with \cc{low[v] >= num[u]}. The root is one if it has two or more children in the DFS tree.
+
+\begin{minipage}[c]{0.42\linewidth}\centering
+\begin{tikzpicture}\foreach \n/\x/\y in {0/0/1,2/0/-1,1/1.4/0,3/3/0,4/4.4/1,5/4.4/-1}{\node[gn] (\n) at (\x,\y){\n};}\foreach \a/\b in {0/1,0/2,1/2,1/3,3/4,3/5,4/5}{\draw[ge] (\a)--(\b);}
+\node[gn,fill=trapred!14,draw=trapred] at (1.4,0){1};\node[gn,fill=trapred!14,draw=trapred] at (3,0){3};\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}[c]{0.55\linewidth}\small Vertices 1 and 3 are articulation points. The biconnected components are $\{0,1,2\}$, $\{1,3\}$ and $\{3,4,5\}$. The edge 1--3 alone is a \emph{bridge}.\end{minipage}
+
+\codefile[artic.cpp]{prog/artic.cpp}
+\outfile{prog/artic.out}
+
+\subsection{Graph matching}
+\idea{A \textbf{matching} is a set of edges in which no two edges share a vertex. A \textbf{maximum} matching has as many edges as possible.}
+\life{Students on one side, projects on the other, and an edge means ``this student can do this project''. Each student gets at most one project, and each project goes to at most one student.}
+
+An \textbf{augmenting path} starts and ends at unmatched vertices, and its edges are in turn \emph{not in} and \emph{in} the matching. Exchange them, and the matching has one more edge. A matching is maximum exactly when no augmenting path exists.
+
+\cfig{\begin{tikzpicture}
+\foreach \s/\e/\t in {0/a/{matching with 2 edges},6.8/b/{after using the path $C$--2--$A$--1}}{
+\foreach \n/\y in {A/1.5,B/.5,C/-.5}{\node[gn] (\n\e) at (\s,\y){\n};}\foreach \n/\y in {1/1.5,2/.5,3/-.5}{\node[gn] (\n\e) at (\s+2.6,\y){\n};}
+\node[font=\small] at (\s+1.3,-1.3){\t};
+\foreach \x/\y in {A/1,A/2,B/3,C/2,B/2}{\draw[ge] (\x\e)--(\y\e);}}
+\draw[gt] (Aa)--(2a);\draw[gt] (Ba)--(3a);\draw[gt] (Ab)--(1b);\draw[gt] (Bb)--(3b);\draw[gt] (Cb)--(2b);
+\end{tikzpicture}}{Student $C$ was free and project 1 was free. The path $C$--2--$A$--1 changes $A$--2 into $C$--2 and $A$--1.}
+
+This topic is in the syllabus, but we found it in none of the papers. Learn the definition and one example.
+
+\traps{Using Dijkstra for ``join all towns with the least cable'' & That is a spanning tree question: use Prim or Kruskal.\\
+Forgetting to write the rejected edges in Kruskal & ``Explain each step'' means: write each edge and say accepted, or rejected because it makes a cycle.\\
+Putting the $k$ loop inside in Floyd's algorithm & Then some paths are tested too early. The middle vertex $k$ must be the outermost loop.\\
+Marking a vertex in BFS only when it leaves the queue & It can then enter the queue twice. Mark it when it enters.\\}
+
+\solved{5}
+\begin{pyq}{Kruskal and Prim on one graph}{NIT Hamirpur, CS-201 end-sem, Nov 2023, Q7 (5 + 5 marks). The same graph is in the other CS-201 paper of Nov 2023, Q7}{10 marks}\label{q:k23}
+\question{Find the minimum spanning tree (a) with Kruskal's algorithm and (b) with Prim's algorithm.}
+\begin{center}\F{g23}\end{center}
+\textbf{(a) Kruskal.} The edges in order of weight:
+
+{\small\begin{tabular}{@{}lrl@{\qquad\quad}lrl@{}}\toprule
+\textbf{Edge} & \textbf{Weight} & \textbf{Decision} & \textbf{Edge} & \textbf{Weight} & \textbf{Decision}\\\midrule
+6--7 & 1 & accept & 2--3 & 7 & accept\\
+2--8 & 2 & accept & 7--8 & 7 & reject, cycle\\
+5--6 & 2 & accept & 0--7 & 8 & accept\\
+0--1 & 4 & accept & 1--2 & 8 & reject, cycle\\
+2--5 & 4 & accept & 3--4 & 9 & accept; 8 edges, stop\\
+6--8 & 6 & reject, cycle & & &\\\bottomrule
+\end{tabular}}
+
+\begin{center}\F{g23t}\end{center}
+\[1+2+2+4+4+7+8+9=37\]
+\textbf{(b) Prim}, starting at 0. The edges enter in this order:
+
+{\small\begin{tabular}{@{}lcccccccc@{}}\toprule
+Edge & 0--1 & 0--7 & 7--6 & 6--5 & 5--2 & 2--8 & 2--3 & 3--4\\
+Weight & 4 & 8 & 1 & 2 & 4 & 2 & 7 & 9\\
+Total so far & 4 & 12 & 13 & 15 & 19 & 21 & 28 & 37\\\bottomrule
+\end{tabular}}
+
+\step{Second step in detail: the tree is $\{0,1\}$. The edges going out are 0--7 (8), 1--2 (8) and 1--7 (11). Two of them cost 8. We take 0--7.}
+\answer{The minimum weight is 37 with both methods. If you take 1--2 in place of 0--7, you get a different tree with the same weight 37.}
+\end{pyq}
+
+\begin{pyq}{Kruskal, the seven-vertex graph}{NIT Hamirpur, CS-306 end-sem, Nov 2022, Q4(a), and CS-201 end-sem, Nov 2023, Q4(a)}{5 marks}\label{q:k306}
+\question{Draw the minimum spanning tree with Kruskal's algorithm and write its weight. The edges are 1--2 (28), 1--6 (10), 2--3 (16), 2--7 (14), 3--4 (12), 4--5 (22), 4--7 (18), 5--6 (25), 5--7 (24).}
+\step{Accept 1--6 (10), 3--4 (12), 2--7 (14), 2--3 (16).}
+\step{4--7 (18): 4 and 7 are already joined through 3 and 2. Reject.}
+\step{Accept 4--5 (22). Reject 5--7 (24), it makes a cycle. Accept 5--6 (25). Now there are 6 edges for 7 vertices, so stop.}
+\[10+12+14+16+22+25=99\]
+\answer{The MST is 1--6, 3--4, 2--7, 2--3, 4--5, 5--6 with weight 99.}
+\end{pyq}
+
+\begin{pyq}{Dijkstra from $S$}{NIT Hamirpur, CS-306 end-sem, Nov 2022, Q4(b), and CS-201 end-sem, Nov 2023, Q4(b)}{5 marks}\label{q:dj}
+\question{Using Dijkstra's algorithm, find the shortest distance from the source $S$ to the remaining vertices. Explain each step.}
+\begin{center}\F{dj}\end{center}
+Each row finishes one vertex. A \textbf{bold} number is final.
+
+{\small\begin{tabular}{@{}clccccc@{}}\toprule
+\textbf{Finished} & \textbf{Reason} & $a$ & $b$ & $c$ & $d$ & $e$\\\midrule
+$S$ & start & 1 & 5 & $\infty$ & $\infty$ & $\infty$\\
+$a$ & smallest is 1 & \textbf{1} & $1+2=3$ & $1+2=3$ & $1+1=2$ & $\infty$\\
+$d$ & smallest is 2 & \textbf{1} & 3 & 3 & \textbf{2} & $2+2=4$\\
+$b$ & smallest is 3 & \textbf{1} & \textbf{3} & 3 & \textbf{2} & 4\\
+$c$ & next is 3 & \textbf{1} & \textbf{3} & \textbf{3} & \textbf{2} & $\min(4,\,3+1)=4$\\
+$e$ & last & \textbf{1} & \textbf{3} & \textbf{3} & \textbf{2} & \textbf{4}\\\bottomrule
+\end{tabular}}
+
+\answer{$a=1$, $b=3$ (by $S,a,b$), $c=3$ (by $S,a,c$), $d=2$ (by $S,a,d$), $e=4$ (by $S,a,d,e$ or $S,a,c,e$). The program below gives the same numbers.}
+\codefile[dijkstra.cpp]{prog/dijkstra.cpp}
+\outfile{prog/dijkstra.out}
+\end{pyq}
+
+\begin{pyq}{Dijkstra on an undirected graph}{NIT Hamirpur, CS-201 end-sem, May 2023, Q4}{5 + 5 marks}
+\question{(a) Find the minimum spanning tree using Kruskal's algorithm. (b) Use Dijkstra's algorithm from the source $A$. Write the shortest path and its distance from $A$ to $F$.}
+\begin{center}\F{g63}\qquad\F{g63t}\end{center}
+\textbf{(a)}
+\step{Accept B--E (1), D--F (2), B--D (3).}
+\step{Both A--B and D--E have weight 4. Accept A--B. Reject D--E, because D and E are already joined through B.}
+\step{Accept B--C (5). That is 5 edges for 6 vertices. The weight is $1+2+3+4+5=15$.}
+\textbf{(b)}
+
+{\small\begin{tabular}{@{}cccccc@{}}\toprule
+\textbf{Finished} & $B$ & $C$ & $D$ & $E$ & $F$\\\midrule
+$A$ (0) & 4 & 8 & $\infty$ & $\infty$ & $\infty$\\
+$B$ (4) & \textbf{4} & $\min(8,4+5)=8$ & 7 & 5 & $\infty$\\
+$E$ (5) & \textbf{4} & 8 & $\min(7,5+4)=7$ & \textbf{5} & $5+6=11$\\
+$D$ (7) & \textbf{4} & 8 & \textbf{7} & \textbf{5} & $\min(11,7+2)=9$\\
+$C$ (8) & \textbf{4} & \textbf{8} & \textbf{7} & \textbf{5} & 9\\\bottomrule
+\end{tabular}}
+\answer{(a) MST weight 15. (b) The shortest path is $A\to B\to D\to F$ with distance 9.}
+\end{pyq}
+
+\begin{pyq}{BFS and DFS orders}{NIT Hamirpur, CS-201 end-sem, Dec 2020, Q3}{2.5 + 2.5 marks}
+\question{(a) Give a possible order of visiting nodes with breadth first search on the first graph. (b) Give a possible order for depth first search from $T$ on the second graph.}
+\begin{center}\F{bfs20}\qquad\F{dfs20}\end{center}
+We take neighbours in alphabetical order.
+
+\textbf{(a)} The question gives no start, so we start at $A$.
+
+{\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Leaves the queue} & \textbf{New neighbours} & \textbf{Queue after it}\\\midrule
+$A$ & $B, E, F$ & $B, E, F$\\ $B$ & $C$ & $E, F, C$\\ $E$ & $D$ & $F, C, D$\\ $F$ & none & $C, D$\\ $C$ & none & $D$\\ $D$ & none & empty\\\bottomrule
+\end{tabular}}
+
+\textbf{(b)}
+\step{From $T$ go to $U$, then $V$, then $X$, then $W$, then $Z$, then $Y$. Each time we take the first unvisited neighbour.}
+\answer{(a) $A, B, E, F, C, D$. (b) $T, U, V, X, W, Z, Y$. Other orders are also correct.}
+\end{pyq}
+
+\begin{pyq}{Topological sort}{NIT Hamirpur, CS-201 end-sem (set B), Dec 2022, Q4}{10 marks}
+\question{Write an algorithm to find the topological sort of a graph, and apply it to the graph in the figure.}
+\begin{center}\F{topo}\end{center}
+The weights in the paper are not needed for a topological order, so they are left out here.
+\step{In-degrees: $a{:}0$, $b{:}1$, $c{:}1$, $d{:}1$, $e{:}2$, $f{:}1$, $g{:}2$, $h{:}3$, $i{:}3$.}
+\step{Write $a$. Now $b$ and $c$ have in-degree 0.}
+\step{Write $b$: $d$ and $e$ become 0. Write $c$: $f$ becomes 0.}
+\step{Write $d$, then $e$: $g$ becomes 0. Write $f$: $h$ becomes 0.}
+\step{Write $g$, $h$ and then $i$.}
+\codefile[topo.cpp]{prog/topo.cpp}
+\outfile{prog/topo.out}
+\answer{One topological order is $a, b, c, d, e, f, g, h, i$.}
+\end{pyq}
+
+\begin{pyq}{How many topological orders? How does the MST change?}{NIT Hamirpur, CS-201 end-sem (set A), Dec 2022, Q6 and Q7}{3 + 3 marks}
+\question{(Q6) Find all topological orderings of the graph below. (Q7) A connected graph has 200 vertices and 400 edges. The weight of its MST is 1000. The weight of every edge is increased by 10. Find the new weight of the MST.}
+\begin{center}\F{topo6}\end{center}
+\step{(Q6) $a$ must be first and $f$ last. Between them, $b$ comes before $c$, and $d$ before $e$. We choose 2 of the 4 middle places for $b,c$: $\binom42=6$ ways.}
+\step{They are $abcdef$, $abdcef$, $abdecf$, $adbcef$, $adbecf$, $adebcf$.}
+\step{(Q7) A spanning tree of 200 vertices has 199 edges. Every spanning tree becomes heavier by the same amount, so the same tree stays the best.}
+\[1000+199\times10=2990\]
+\answer{There are 6 orderings. The new MST weight is 2990. The number 400 is not needed.}
+\end{pyq}
+
+\begin{pyq}{Warshall: is the graph strongly connected?}{NIT Hamirpur, CS-201 end-sem for CSE, May 2022, Q4}{10 marks}
+\question{Write and use Warshall's algorithm to find whether the graph is strongly connected.}
+\begin{center}\F{g57}\end{center}
+\step{Write the adjacency matrix $R_0$ with rows and columns 0, 1, 2, 3, 4. Then allow vertex 0 as a middle vertex, then 1, and so on.}
+\[R_0=\begin{bmatrix}\F{w57_0}\end{bmatrix}\quad R_1=\begin{bmatrix}\F{w57_1}\end{bmatrix}\quad R_2=\begin{bmatrix}\F{w57_2}\end{bmatrix}\]
+\[R_3=\begin{bmatrix}\F{w57_3}\end{bmatrix}\quad R_4=R_5=\begin{bmatrix}\F{w57_4}\end{bmatrix}\]
+\step{Example: in $R_1$ the entry $(3,1)$ becomes 1, because $3\to0$ and $0\to1$.}
+\answer{Every entry of the last matrix is 1. So every vertex can reach every other one, and the graph is strongly connected.}
+\end{pyq}

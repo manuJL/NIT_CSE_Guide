@@ -1,0 +1,46 @@
+\section{Unit 5: Neural networks}
+\subsection{Back propagation (MLP)}
+Forward: $z_j=f(v_{0j}+\sum x_iv_{ij})$, $y=f(w_0+\sum z_jw_j)$. Backward:
+\keyf{\delta=(t-y)f'(y_{in})\qquad\delta_j=\delta\,w_jf'(z_{in,j})\qquad w\leftarrow w+\alpha\,\delta\cdot(\text{input of this weight})}
+\subsection{Radial basis function (RBF) network}
+\idea{Each hidden neuron guards one place and calls louder the nearer you are.}
+\keyf{\phi_j(x)=\exp\!\Big(-\frac{\|x-c_j\|^2}{2\sigma_j^2}\Big)\qquad y=b+\sum_jw_j\phi_j(x)}
+\textbf{Training:} (1) centres $c_j$ with $k$-means or from the data; (2) width $\sigma$, for example $d_{max}/\sqrt{2m}$ ($m$ centres); (3) output weights by linear least squares: $w=(\Phi^T\Phi)^{-1}\Phi^Tt$.
+\begin{wex}{XOR with two centres}
+$\phi=e^{-\|x-c\|^2}$, $c_1=(0,0)$, $c_2=(1,1)$. (0,0): $(1,0.135)$; (1,1): $(0.135,1)$; (0,1) and (1,0): both $(0.368,0.368)$. In this new plane one line separates the classes: $y=2.841-2.503(\phi_1+\phi_2)$ gives 0, 1, 1, 0.
+\end{wex}
+\cmp{Point}{RBF}{MLP}{
+Hidden layers & one & one or more\\
+Neuron measures & distance to a centre & weighted sum\\
+Answer of a neuron & local & over the whole space\\
+Training & fast, in steps, last layer linear & slow, back propagation\\
+Far from the data & answer goes to 0 (safe) & guesses freely\\
+Size & many centres in high dimension & often smaller\\}
+\subsection{Recurrent and Hopfield networks}
+\textbf{Recurrent} = outputs go back as inputs, so the net has a memory (Elman, Jordan, LSTM). \textbf{Hopfield}: one layer, every neuron joined with all others, $w_{ij}=w_{ji}$, $w_{ii}=0$. It stores patterns and repairs a damaged one: an \emph{associative memory}.
+\keyf{W=\sum_px_px_p^T-PI\qquad x_i\leftarrow\mathrm{sgn}\Big(\sum_jw_{ij}x_j\Big)\text{ one after the other}\qquad E=-\tfrac12x^TWx}
+$E$ never rises, so the net always comes to rest; it can rest in a wrong valley. Capacity about $0.138n$ patterns. \textbf{BAM}: two layers, $W=\sum x_p^Ty_p$, recalls pairs. \textbf{Optimization:} write the cost as energy; the net runs downhill (Hopfield and Tank, travelling salesman).
+\subsection{Running the algorithms}
+Scale inputs to $[-1,1]$; small random start weights; shuffle; watch the error on validation data and stop when it rises; repeat with several seeds and report mean and spread.
+\traps{Old and new weights mixed & use the \emph{old} $w_j$ for $\delta_j$\\
+Bipolar and unipolar derivative & $\frac12(1+f)(1-f)$ and $f(1-f)$\\
+Diagonal of $W$ not zero & subtract $P$ times the unit matrix\\}
+
+\solved{5}
+\begin{pyq}{One step of back propagation}{NIT Hamirpur, CSE-414(d) Dec 2019, Q1; CS-711 Dec 2022, Q1; EE-700 May 2018, Q8}{10 marks}\label{q:bp}
+\question{Input $(-1,1)$, target 1, $\alpha=0.25$, bipolar sigmoid. $v_{11}=0.6$, $v_{21}=-0.1$, $v_{01}=0.3$; $v_{12}=-0.3$, $v_{22}=0.4$, $v_{02}=0.5$; $w_1=0.4$, $w_2=0.1$, $w_0=-0.2$. New weights?}
+\step{$z_{in1}=0.3-0.6-0.1=-0.4$, $z_1=-0.1974$. $z_{in2}=0.5+0.3+0.4=1.2$, $z_2=0.5370$.}
+\step{$y_{in}=-0.2+0.4(-0.1974)+0.1(0.5370)=-0.2252$, $y=-0.1121$.}
+\step{$\delta=(1+0.1121)\cdot\frac12(1-0.1121)(1+0.1121)=0.5491$.}
+\step{$\delta_1=0.5491\cdot0.4\cdot\frac12(1-0.1974^2)=0.1055$; $\delta_2=0.5491\cdot0.1\cdot\frac12(1-0.5370^2)=0.0195$.}
+\step{$w_1=0.4+0.25\cdot0.5491\cdot(-0.1974)=0.3729$; $w_2=0.1737$; $w_0=-0.0627$.}
+\answer{$v_{11}=0.5736$, $v_{21}=-0.0736$, $v_{01}=0.3264$; $v_{12}=-0.3049$, $v_{22}=0.4049$, $v_{02}=0.5049$.}
+\end{pyq}
+
+\begin{pyq}{Hopfield weights and recall}{NIT Hamirpur, CS-716 Dec 2019, Q8; MA-743 May 2023, Q2}{4 and 7 marks}
+\question{(a) Store $[1,-1,-1,1]$. (b) Store $x_1=[1,1,-1,-1]$, $x_2=[-1,1,1,-1]$, $x_3=[-1,1,-1,1]$ without self-connection and test the recall.}
+\step{(a) $w_{ij}=x_ix_j$, diagonal 0: $W=\begin{bmatrix}0&-1&-1&1\\-1&0&1&-1\\-1&1&0&-1\\1&-1&-1&0\end{bmatrix}$.}
+\step{(b) Add the three products and make the diagonal 0. Every other element is $-1$: for example $w_{12}=1-1-1=-1$.}
+\step{Recall: $\sum_jw_{ij}x_j=-(\text{sum of the others})=x_i$, because each pattern has sum 0. So $Wx_1=[1,1,-1,-1]$.}
+\answer{All three patterns are recognized; energy $-2$ each. But this $W$ keeps \emph{every} vector with two $+1$: false memories, because 3 patterns are far too many for 4 neurons.}
+\end{pyq}

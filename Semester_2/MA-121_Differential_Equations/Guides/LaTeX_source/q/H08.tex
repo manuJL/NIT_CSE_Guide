@@ -1,0 +1,26 @@
+\begin{pyq}{H08}{Hidden Cauchy--Euler equation}{End 2024 Q3, 5 marks}
+\question{Solve $\dfrac{\dd^2y}{\dd x^2}+\dfrac1x\dfrac{\dd y}{\dd x}=\dfrac{12\log x}{x^2}$.}
+
+\what{the general solution.}
+
+\method{Multiply by $x^2$ to reveal a Cauchy--Euler equation $\to$ $x=e^z$ $\to$ constant coefficients in $z$.}
+
+\step{Multiply by $x^2$: $\;x^2y''+xy'=12\log x$. Each $y^{(k)}$ is multiplied by $x^k$: Cauchy--Euler. \mk{1 mark}}
+
+\step{Put $x=e^z$ (so $z=\log x$), $\theta=\od{}{z}$: $x^2y''=\theta(\theta-1)y$, $xy'=\theta y$. Then
+\[\theta(\theta-1)y+\theta y=\theta^2y=12z . \]\mk{1 mark}}
+
+\step{\textbf{CF.} $m^2=0$, $m=0,0$: $\;\text{CF}=c_1+c_2z$.}
+
+\step{\textbf{PI.} $\frac1{\theta^2}12z$ means integrate twice in $z$: $12z\to6z^2\to2z^3$. So PI $=2z^3$. \mk{2 marks}}
+
+\step{Return to $x$ with $z=\log x$. \mk{1 mark}}
+
+\ans{$y=c_1+c_2\log x+2(\log x)^3$.}
+\verify{$y=2(\log x)^3$: $y'=\frac{6(\log x)^2}{x}$, $y''=\frac{12\log x-6(\log x)^2}{x^2}$; $y''+\frac{y'}x=\frac{12\log x}{x^2}$.}
+\traps{
+Not multiplying by $x^2$ & The equation does not look like Cauchy--Euler until you do.\\
+Writing $x^2y''=\theta^2y$ & It is $\theta(\theta-1)y$; the $-\theta$ cancels with $+\theta$ only here.\\
+}
+\tip{if you see $\frac1x y'$ next to $y''$, multiply through by $x^2$.}
+\end{pyq}

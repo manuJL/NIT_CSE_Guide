@@ -1,0 +1,20 @@
+\begin{sq}{17}{From $\vec E$ to $\vec B$ with Faraday's law}
+\qtext{$\vec E=E_0\cos(kz-\omega t)\,\hat x$ with $E_0=300$ V/m, $k=2\pi\times10^7$ m$^{-1}$, $\omega=6\times10^{15}$ rad/s. Using Maxwell's equations find $\vec B$ and $B_0$.}
+\asked{You must use Faraday's law to find the magnetic field as a function of $z$ and $t$, and then calculate its amplitude $B_0$.}
+\method{Use $\nabla\times\vec E=-\partial\vec B/\partial t$. Here $\vec E$ has only an $x$-component and depends only on $z$ and $t$. In the curl formula every term then vanishes except one: $\nabla\times\vec E=(\partial E_x/\partial z)\,\hat y$.}
+\step{\textbf{Differentiate $E_x$ with respect to $z$} (treat $t$ as a constant). The derivative of $\cos(kz-\omega t)$ is $-k\sin(kz-\omega t)$:
+\[\pd{E_x}z=-kE_0\sin(kz-\omega t).\]
+\textbf{Put it into Faraday's law}, $y$-component:
+\calc{-kE_0\sin(kz-\omega t)&=-\pd{B_y}t\\\pd{B_y}t&=kE_0\sin(kz-\omega t).} \mk{2}}
+\step{\textbf{Undo the time derivative} by integrating over $t$ (now $z$ is a constant). The integral of $\sin(kz-\omega t)$ over $t$ is $+\dfrac1\omega\cos(kz-\omega t)$; you can check this by differentiating it. So
+\[B_y=\frac{kE_0}{\omega}\cos(kz-\omega t).\]
+The constant of integration would be a steady field. There is none here, so it is zero. \mk{2}}
+\step{\textbf{Amplitude:}
+\calc{B_0&=\frac{kE_0}{\omega}\\&=\frac{2\pi\times10^7\times300}{6\times10^{15}}\\&=\frac{1.885\times10^{10}}{6\times10^{15}}\\&=3.14\times10^{-6}\ \text{T}.} \mk{1}}
+\step{\textbf{A note on the data.} The printed numbers give the speed
+\calc{\frac\omega k&=\frac{6\times10^{15}}{2\pi\times10^7}\\&=9.5\times10^7\ \text{m/s},}
+which is not $c$. So they do not fit free space exactly. If you assume $v=c$ instead, then $B_0=E_0/c=300/(3\times10^8)=1.0\times10^{-6}$ T. Write both results in the exam.}
+\ans{$\vec B=\dfrac{kE_0}{\omega}\cos(kz-\omega t)\,\hat y=3.14\times10^{-6}\cos(kz-\omega t)\,\hat y$ T.}
+\begin{traps}Integrating with respect to $z$ & Faraday's law has $\partial B/\partial t$, so undo the \emph{time} derivative\\
+Assuming $B_0=E_0/c$ without checking & the printed $\omega/k$ is not $c$; show both results\end{traps}
+\end{sq}

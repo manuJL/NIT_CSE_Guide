@@ -1,0 +1,93 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+Try them in this order. NIT Hamirpur files are in \fp{Previous_Year_Papers_Web/NIT_Hamirpur/Sem_3/CS-214_Data_Structures/}. The others are in \fp{Previous_Year_Papers_Web/Other_NITs/Sem_3/CS-214_Data_Structures/}. A short answer is given where we checked it.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{8.8cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q5: AVL tree of 16, 27, 9, 11, 36, 54, 81, 63, 72. \emph{Preorder of the answer: 16, 9, 11, 63, 36, 27, 54, 81, 72.} & \cc{CS-201\_End\_Dec\_2023\_no139}\\
+2 & Q7: minimum spanning tree with Prim, start at D. \emph{Weight 35.} & \cc{CS-201\_End\_May\_2022\_no50}\\
+3 & Q4: B-tree of order 5 with 20 keys, then two deletions & \cc{CS-201\_End\_May\_2022\_no50}\\
+4 & Q5(b): AVL tree of 14, 17, 11, 7, 53, 4, 13, 12, 8, then delete 53, 11, 8. \emph{Deleting 53 needs a right rotation at 14; root 11 at that time.} & \cc{CSD-223\_End\_May\_2018\_no139}\\
+5 & Q6(b): put twelve functions in the order of their growth & \cc{CSD-223\_End\_May\_2018\_no139}\\
+6 & Q4(a): quick sort of 42, 89, 63, 12, 94, 27, 78, 3, 50, 36 & \cc{CSD-223\_End\_May\_2018\_no139}\\
+7 & Q1: enqueue and dequeue with an avail list & \cc{CS-201\_End\_May\_2022\_no57}\\
+8 & Q5: hash 25, 42, 96, 101, 102, 162, 197 into 7 slots, linear probing. \emph{Slots 0 to 6: 42, 162, 197, 101, 25, 96, 102.} & \cc{CS-201\_End\_May\_2022\_no57}\\
+9 & Q3(a): hash 50, 700, 76, 85, 92, 73, 101 into 7 slots, linear and quadratic & \cc{CS-306\_End\_Dec\_2023\_no150}\\
+10 & Q3: deque with six cells, six operations & \cc{CSO-316\_End\_Dec\_2019\_no288}\\
+11 & Q13: Huffman tree for ten letters. \emph{Total 668 bits.} & \cc{CS-201\_End\_Dec\_2022\_setC\_EP}\\
+12 & Q2(b, c): prefix and postfix conversions & \cc{CS-201\_End\_Nov\_2023}\\
+13 & Q9, Q10: B-tree of order 5 and Prim's algorithm on a 7-vertex graph & \cc{CSO-316\_End\_Dec\_2014\_OpenElective}\\
+14 & Q5: address of $B[3,3,3]$ in $B[1{:}8,-5{:}5,-10{:}5]$, base 400, 4 bytes. \emph{Row-major 2372, column-major 5240.} & \cc{NITR\_CS2005\_Mid\_2023}\\
+15 & Q8, Q9: Floyd--Warshall and Dijkstra with a heap & \cc{NITR\_CS2005\_End\_2018}\\
+16 & Q3: algorithms for cycle detection and for deleting a node when only its address is known & \cc{NITS\_CS201\_End\_2022\_Dec}\\
+17 & Q6: B-tree of order 3 and AVL tree & \cc{NITS\_CS201\_End\_2023\_Nov-Dec}\\
+18 & Q4: split a doubly linked list into odd and even values without new nodes & \cc{NITKKR\_DS\_End\_2019\_set-4}\\
+19 & Q6: strong components with two depth first searches & \cc{NITP\_DS\_End\_2025}\\
+\end{longtable}}
+
+\clearpage\section{Formula and algorithm sheet}
+\begin{multicols}{2}\small
+\textbf{Arrays}
+\begin{itemize}[leftmargin=*]
+\item Row-major: $B+w[(i-L_1)N+(j-L_2)]$
+\item Column-major: $B+w[(j-L_2)M+(i-L_1)]$
+\end{itemize}
+\textbf{Circular queue, $N$ cells}
+\begin{itemize}[leftmargin=*]
+\item One cell kept empty: full if $(r+1)\bmod N=f$, empty if $f=r$, count $(r-f+N)\bmod N$
+\item REAR = last filled cell: count $(R-F+N)\bmod N+1$
+\end{itemize}
+\textbf{Trees}
+\begin{itemize}[leftmargin=*]
+\item Nodes for height $h$: $h+1$ to $2^{h+1}-1$
+\item Heap of height $h$: $2^h$ to $2^{h+1}-1$
+\item Leaves $=$ (nodes with 2 children) $+1$
+\item $n$-ary tree: $L=I(n-1)+1$
+\item AVL, fewest nodes: $N(h)=N(h-1)+N(h-2)+1$
+\item B-tree of order $m$: $\lceil m/2\rceil-1$ to $m-1$ keys
+\end{itemize}
+\textbf{Graphs}
+\begin{itemize}[leftmargin=*]
+\item Sum of degrees $=2e$; spanning tree has $n-1$ edges
+\item BFS, DFS: $O(n+e)$
+\item Prim $O(n^2)$; Kruskal $O(e\log e)$
+\item Dijkstra $O(n^2)$ or $O((n+e)\log n)$; no negative edges
+\item Bellman--Ford $O(ne)$; Floyd $O(n^3)$
+\end{itemize}
+\textbf{Hashing}
+\begin{itemize}[leftmargin=*]
+\item Linear: $(h+i)\bmod m$; quadratic: $(h+i^2)\bmod m$; double: $(h_1+i\,h_2)\bmod m$
+\item Load factor $\alpha=n/m$
+\end{itemize}
+\textbf{Growth}
+\[1<\log n<n<n\log n<n^2<2^n<n!\]
+\end{multicols}
+
+\clearpage\section{One-page summary}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Structure} & \textbf{Strong at} & \textbf{Weak at}\\\midrule
+Array & reaching item $i$, binary search & inserting in the middle, fixed size\\
+Linked list & inserting and deleting at a known node & reaching item $i$\\
+Stack & last in, first out: calls, brackets, expressions & anything below the top\\
+Queue & first in, first out: BFS, waiting lines & anything behind the front\\
+BST & search, insert, delete in $O(h)$ and sorted output & sorted input makes a chain\\
+AVL tree & all in $O(\log n)$, always & extra rotations\\
+B-tree, B$^+$-tree & data on disk, range search & more complex code\\
+Heap & largest or smallest item, priority queue & searching for any other key\\
+Hash table & search in $O(1)$ on average & sorted order, worst case $O(n)$\\\bottomrule
+\end{tabularx}
+
+\textbf{Which algorithm for which question?}\par\nopagebreak
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl@{}}\toprule
+\textbf{The question says} & \textbf{Use}\\\midrule
+``Connect everything with the least cost'' & Prim or Kruskal\\
+``Shortest distance from one source'' & Dijkstra (Bellman--Ford if a weight is negative)\\
+``Between every pair'', ``is it strongly connected?'' & Floyd, Warshall\\
+``In what order can the tasks be done?'' & Topological sort\\
+``Fewest edges'', ``level by level'' & BFS\\
+``Minimum number of bits'' & Huffman\\
+``Without extra memory, $O(n\log n)$ always'' & Heap sort\\
+``Stable, or a linked list'' & Merge sort\\\bottomrule
+\end{tabularx}
+
+\vspace{-6pt}\remember{In the last three days do these six by hand, with a clock: an AVL tree with 10 keys, a BST with three deletions, Kruskal and Dijkstra on one graph, infix to postfix with the stack shown, a hash table with probing, and a heap sort. They cover most of a NIT Hamirpur end-sem paper.}

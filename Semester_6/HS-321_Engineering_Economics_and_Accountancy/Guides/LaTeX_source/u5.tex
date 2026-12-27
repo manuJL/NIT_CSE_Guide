@@ -1,0 +1,71 @@
+\clearpage
+\section{Unit 5: Depreciation}
+\subsection{Meaning, causes, purpose}
+\idea{A machine loses value every year. \textbf{Depreciation} spreads its cost over the years in which it is used, so that every year carries its fair part.}
+\textbf{Causes:} wear by use; time (rust, weather); \emph{obsolescence} (a better machine appears); end of a lease or patent; accident; used-up mines (\emph{depletion}).
+
+\textbf{Why do we write it down?} (1) To know the true profit; (2) to show the true value in the balance sheet; (3) to keep money for a new machine, because depreciation lowers the profit that may be paid out; (4) it is allowed as a cost by tax law.
+
+\textbf{Factors:} cost of the asset (price $+$ transport $+$ installation $+$ first repair of a second-hand machine), \textbf{useful life}, \textbf{scrap (residual) value}, method, how much it is used.
+
+It is a cost \emph{without payment}: no cash leaves the firm in this year. Land is normally not depreciated.
+
+\subsection{The four methods, one example}
+Machine: cost $C=$ \Rs 10,000, life $n=4$ years, scrap value 0. Interest rate 5\%.
+
+\textbf{1. Straight line method (SLM).} The same amount every year.
+\keyf{D=\frac{C-S}{n},\qquad \text{rate}=\frac DC\times100\%}
+Here $D=10000/4=$ \Rs 2500 per year. Simple; good for furniture, patents. Weak point: later years carry the same depreciation \emph{plus} high repair costs.
+
+\textbf{2. Diminishing (written down) balance method (WDV).} A fixed \emph{percentage} of the value that is left.
+\keyf{D_t=d\times\text{book value at the start},\qquad BV_t=C(1-d)^t,\qquad d=1-\sqrt[n]{\frac SC}}
+$d$ is the rate and $S$ the scrap value (it must be above zero for the last formula). High depreciation first, low later, while the repairs grow, so the total cost per year is even. The income tax law uses this method.
+
+\textbf{3. Annuity method.} The money inside the machine could have earned interest $i$. Every year we write off the same amount $A$, which covers the loss of value \emph{and} the interest:
+\keyf{A=C\,\frac{i}{1-(1+i)^{-n}}\qquad(S=0)}
+\textbf{4. Sinking fund method.} Every year we put the same amount into a savings fund with interest. After $n$ years the fund pays for the new machine:
+\keyf{D=(C-S)\,\frac{i}{(1+i)^n-1}}
+\begin{wex}{annuity and sinking fund for the machine}
+$1.05^4=1.21551$. Annuity: $A=10000\times\dfrac{0.05}{1-1/1.21551}=2820.12$. Sinking fund: $D=10000\times\dfrac{0.05}{0.21551}=2320.12$.
+\begin{center}\small\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}r|rrr|rrr@{}}\toprule &\multicolumn{3}{c|}{Annuity ($A=2820.12$)}&\multicolumn{3}{c}{Sinking fund (deposit 2320.12)}\\Year&start&$+$ interest&end&fund at start&$+$ interest&fund at end\\\midrule
+1&10000.00&500.00&7679.88&0.00&0.00&2320.12\\2&7679.88&383.99&5243.76&2320.12&116.01&4756.24\\3&5243.76&262.19&2685.83&4756.24&237.81&7314.17\\4&2685.83&134.29&0.00&7314.17&365.71&10000.00\\\bottomrule\end{tabular}\end{center}
+\answer{Annuity: end $=$ start $+$ interest $-2820.12$. Fund: end $=$ start $+$ interest $+2320.12$. The difference of the two amounts is exactly one year of interest: 500.}
+\end{wex}
+\cfig{\begin{tikzpicture}[scale=.98]\draw[->,thick] (0,0)--(5.6,0)node[below left,font=\footnotesize]{years};\draw[->,thick] (0,0)--(0,3.8)node[above,font=\footnotesize]{book value};\draw[very thick,cbblue] (0,3.2)--(4.8,.4);\node[font=\footnotesize,text=cbblue,anchor=west] at (3,1.8){straight line};\draw[very thick,trapred] plot[domain=0:4.8] (\x,{3.2*exp(-.433*\x)});\node[font=\footnotesize,text=trapred] at (1.2,1.2){WDV};\draw[dashed] (0,.4)node[left,font=\footnotesize]{scrap}--(5.2,.4);
+\begin{scope}[xshift=8cm]\draw[->,thick] (0,0)--(5.6,0)node[below left,font=\footnotesize]{years};\draw[->,thick] (0,0)--(0,3.8)node[above,font=\footnotesize]{cost per year};\foreach \i/\d/\r in {0/1.9/.3,1/1.3/.8,2/.9/1.25,3/.6/1.6}{\fill[trapred!45] (.4+\i*1.15,0) rectangle (1.2+\i*1.15,\d);\fill[ideaorange!45] (.4+\i*1.15,\d) rectangle (1.2+\i*1.15,\d+\r);}\node[font=\scriptsize,text=trapred] at (1.7,3.35){red: WDV depreciation};\node[font=\scriptsize,text=ideaorange] at (3.7,2.9){orange: repairs};\end{scope}\end{tikzpicture}}{Left: the book value with both main methods. Right: why WDV is fair: depreciation and repairs together stay nearly equal.}
+\cmp{Point}{Straight line}{Written down value}{%
+Based on & original cost & book value of the year\\
+Amount per year & equal & becomes smaller\\
+Book value & reaches scrap (or zero) & never reaches zero\\
+Total charge & grows, because repairs grow & nearly even\\
+Use & furniture, leases & machines, cars, computers\\}
+Under the income tax rules of 2026--27 the WDV rate is 15\% for general machinery, 10\% for furniture, and 40\% for computers.
+
+\traps{Forgetting transport and installation & They belong to the cost of the asset.\\
+WDV on the original cost & Only in the first year. After that use the book value.\\
+Subtracting the scrap value in WDV & The rate already takes care of it.\\
+``Depreciation is money in a bank'' & Only in the sinking fund method is money really put aside.\\}
+
+\solved{5}
+\begin{pyq}{Second-hand machine, straight line}{NIT Hamirpur, HS-404 end-sem, Dec 2023, Q5(B)}{8 marks}\label{q:dep}
+\question{Define depreciation and explain its causes. Calculate the annual depreciation and the rate under SLM: machine bought for Rs 96,000; Rs 24,000 for cartage, repairs and installation; life 4 years; residual value Rs 72,000.}
+\step{Definition and causes: as above.}
+\step{Total cost: $96{,}000+24{,}000=$ \Rs 1,20,000.}
+\step{Annual depreciation: $D=\dfrac{120000-72000}{4}=$ \Rs 12,000.}
+\step{Rate: $\dfrac{12000}{120000}\times100=10\%$ per year.}
+\answer{\Rs 12,000 per year, 10\% of the original cost. Book values: 1,08,000; 96,000; 84,000; 72,000.}
+\end{pyq}
+\begin{pyq}{The methods of depreciation}{NIT Hamirpur, HS-404 end-sem, Dec 2022, Q3, and May 2023, Q8; factors also in EEH-125, May 2018, Q9}{6 marks; 5 marks}\label{q:depm}
+\question{Define depreciation. Discuss the various methods of depreciation.}
+\step{One sentence of definition; three causes; the four factors.}
+\step{For each method: idea, formula, one good point, one use. Name also the \emph{units of production} method: depreciation per unit $\times$ units made in the year.}
+\step{Show the two main methods with one small example:}
+\begin{center}\small\begin{tabular}{@{}lrrrrr@{}}\toprule Cost \Rs 10,000 & Year 1 & Year 2 & Year 3 & Year 4 & Left\\\midrule SLM, 20\% of cost & 2000 & 2000 & 2000 & 2000 & 2000\\WDV, 20\% & 2000 & 1600 & 1280 & 1024 & 4096\\\bottomrule\end{tabular}\end{center}
+\step{Draw the left part of the figure, and close with the comparison table.}
+\end{pyq}
+\begin{pyq}{Depreciation inside the final accounts}{NIT Hamirpur, HS-404 end-sem, Dec 2022, Q4 (adjustment)}{part of 6 marks}
+\question{Allow depreciation at 10 percent on machinery (Rs 9000) and equipment (Rs 5000) and 5\% on furniture (Rs 2000).}
+\step{Machinery: 900. Equipment: 500. Furniture: 100. Total: \Rs 1500.}
+\step{Each amount appears \textbf{twice}: as an expense in the profit and loss account, and as a deduction from the asset in the balance sheet.}
+\answer{New values: machinery 8100, equipment 4500, furniture 1900. The full accounts are in question \ref{q:final}.}
+\end{pyq}

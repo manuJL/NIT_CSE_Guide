@@ -1,0 +1,12 @@
+\begin{tikzpicture}[scale=1,every node/.append style={font=\footnotesize}]
+\node[tn,font=\footnotesize,minimum size=8mm,double,double distance=1.1pt] (r0) at (0,0){$r_0$};
+\node[tn,font=\footnotesize,minimum size=8mm] (r1) at (3,0){$r_1$};
+\node[tn,font=\footnotesize,minimum size=8mm] (r2) at (6,0){$r_2$};
+\draw[->,thick] ([shift={(-0.95,0)}]r0.center)--(r0);
+\draw[->,thick] (r0) edge[loop above] node{0} (r0);
+\draw[->,thick] (r2) edge[loop above] node{1} (r2);
+\draw[->,thick] (r0) to[bend left=18] node[above]{1}(r1);
+\draw[->,thick] (r1) to[bend left=18] node[below]{1}(r0);
+\draw[->,thick] (r1) to[bend left=18] node[above]{0}(r2);
+\draw[->,thick] (r2) to[bend left=18] node[below]{0}(r1);
+\end{tikzpicture}

@@ -1,0 +1,302 @@
+% ===================== CONCEPT: Air-standard cycles =====================
+\section{Air-standard cycles: Otto, Diesel, Dual}\label{sec:cycles}
+\idea{An engine squeezes air, heats it, lets it push the piston, and throws away the leftover heat. Squeeze more (higher \textbf{compression ratio}) and a larger share of the heat becomes work. Petrol engines follow the \textbf{Otto} cycle (heat added at constant volume); diesel engines follow the \textbf{Diesel} cycle (heat added at constant pressure).}
+\life{Press the handle of a cycle pump quickly with the outlet closed: the air becomes hot. A diesel engine squeezes air so much that it becomes hotter than about $550^\circ$C, and diesel sprayed into it burns without any spark.}
+
+\subsection{Words of a piston engine}
+\begin{center}
+\begin{minipage}{0.4\linewidth}\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\fill[red!12] (0.05,3.4) rectangle (1.95,4); \fill[mainc!10] (0.05,1.5) rectangle (1.95,3.4);
+\draw[thick] (0,0.3) -- (0,4) -- (2,4) -- (2,0.3); \draw[thick,fill=gray!40] (0.05,0.8) rectangle (1.95,1.5);
+\draw[dashed] (-0.7,3.4) node[left] {TDC} -- (2.1,3.4); \draw[dashed] (-0.7,1.5) node[left] {BDC} -- (2.1,1.5);
+\draw[dim] (2.3,1.5) -- (2.3,3.4) node[midway,right,align=left] {stroke $L$,\\swept volume $V_s$}; \draw[dim] (2.3,3.4) -- (2.3,4) node[midway,right] {clearance volume $V_c$};
+\draw[dim] (0,4.25) -- (2,4.25) node[midway,above] {bore $d$};
+\draw[line width=2pt,gray] (1,1.0) -- (1.5,-0.5); \draw[thick] (1,-0.8) circle (0.6); \fill (1.5,-0.5) circle (2pt); \fill (1,-0.8) circle (2pt); \node[right] at (1.7,-0.8) {crank};\node at (1,1.25) {piston};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.58\linewidth}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Word & Meaning\\
+\midrule
+TDC, BDC & top and bottom dead centre: the highest and lowest piston positions\\
+Swept volume & $V_s=\frac{\pi}{4}d^2L$, the volume the piston moves through\\
+Clearance volume & $V_c$, the volume left above the piston at TDC\\
+Compression ratio & $r=\tfrac{V_s+V_c}{V_c}=\tfrac{V_{max}}{V_{min}}$; petrol about 8--12, diesel about 14--22\\
+Cut-off ratio & $\rho=\tfrac{V_3}{V_2}$ in a Diesel cycle: how far the volume grows while heat is added\\
+Mean effective pressure & $\mathrm{MEP}=\tfrac{W_{net}}{V_s}$: the constant pressure that would give the same work in one stroke\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\end{center}
+\textbf{Number.} The swept volume is $V_s=450\unit{cm^3}$ and the clearance volume is $V_c=50\unit{cm^3}$.
+\begin{calc}
+r &= \dfrac{V_s+V_c}{V_c}\\
+r &= \dfrac{450+50}{50} = 10
+\end{calc}
+
+
+\subsection{Air-standard assumptions (write four of these)}
+\begin{enumerate}[label=(\roman*)]
+\item The working fluid is air, an ideal gas with constant mass and constant $c_p$, $c_v$.
+\item All processes are reversible; compression and expansion are adiabatic.
+\item Burning is replaced by heat added from outside; the exhaust is replaced by heat rejected to outside.
+\item There is no friction; changes of kinetic and potential energy are neglected.
+\end{enumerate}
+
+\subsection{Otto cycle (petrol engine)}\label{sec:otto}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\draw[->] (0,0) -- (5.6,0) node[below] {$V$}; \draw[->] (0,0) -- (0,4.4) node[left] {$P$};
+\fill[mainc!10] plot[domain=1:4.5,samples=40] (\x,{4.0*(1/\x)^1.4}) -- plot[domain=4.5:1,samples=40] (\x,{2.2*(1/\x)^1.4}) -- cycle;
+\draw[very thick,blue!60!black,->] plot[domain=4.5:1,samples=40] (\x,{2.2*(1/\x)^1.4}); \draw[very thick,red!70!black,->] (1,2.2) -- (1,4.0);
+\draw[very thick,blue!60!black,->] plot[domain=1:4.5,samples=40] (\x,{4.0*(1/\x)^1.4}); \draw[very thick,orange!80!black,->] (4.5,0.487) -- (4.5,0.268);
+\node[below right] at (4.45,0.4) {1}; \node[left] at (1,2.2) {2}; \node[above] at (1,4.0) {3}; \node[above right] at (4.45,0.45) {4};
+\draw[-{Latex},thick,red!70!black] (0.35,3.1) -- (0.95,3.1) node[pos=0,above] {$Q_{in}$}; \draw[-{Latex},thick,orange!80!black] (4.55,0.75) -- (5.4,1.1) node[above] {$Q_{out}$};
+\node at (1.9,1.35) {$W$}; \draw[dashed] (1,0) node[below] {$V_c$} -- (1,2.2); \draw[dashed] (4.5,0) -- (4.5,0.268); \node[below] at (3.9,0) {$V_1$};
+\end{scope}
+\begin{scope}[xshift=8cm]
+\draw[->] (0,0) -- (5.2,0) node[below] {$S$}; \draw[->] (0,0) -- (0,4.4) node[left] {$T$};
+\fill[mainc!10] (1,0.6) -- (1,1.5) .. controls (2.6,2.1) and (3.6,3.1) .. (4.2,4.0) -- (4.2,1.7) .. controls (3.4,1.2) and (2.4,0.85) .. (1,0.6);
+\draw[very thick,blue!60!black,->] (1,0.6) -- (1,1.5); \draw[very thick,red!70!black,->] (1,1.5) .. controls (2.6,2.1) and (3.6,3.1) .. (4.2,4.0); \draw[very thick,blue!60!black,->] (4.2,4.0) -- (4.2,1.7); \draw[very thick,orange!80!black,->] (4.2,1.7) .. controls (3.4,1.2) and (2.4,0.85) .. (1,0.6);
+\node[left] at (1,0.6) {1}; \node[left] at (1,1.5) {2}; \node[right] at (4.2,4.0) {3}; \node[right] at (4.2,1.7) {4};
+\node[red!70!black,rotate=35] at (2.4,2.65) {$V=$ const.}; \node[orange!70!black,rotate=20] at (2.8,0.7) {$V=$ const.};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Process & What happens & Heat & Relation\\
+\midrule
+1--2 & isentropic compression & 0 & $T_2=T_1r^{\gamma-1}$, \ $P_2=P_1r^\gamma$\\
+2--3 & heat added at constant volume & $Q_{in}=mc_v(T_3-T_2)$ & $P_3/P_2=T_3/T_2$\\
+3--4 & isentropic expansion (power stroke) & 0 & $T_4=T_3/r^{\gamma-1}$\\
+4--1 & heat rejected at constant volume & $Q_{out}=mc_v(T_4-T_1)$ & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\needspace{7\baselineskip}\textbf{Numbers first} ($\gamma=1.4$): what the compression ratio does.
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$r$ & 4 & 6 & 8 & 10 & 12\\
+\midrule
+$r^{0.4}$ & 1.741 & 2.048 & 2.297 & 2.512 & 2.702\\
+$\eta_{Otto}=1-1/r^{0.4}$ & 42.6\% & 51.2\% & 56.5\% & 60.2\% & 63.0\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{deriv}{Otto cycle efficiency and work output \hfill the most repeated derivation of Unit 2}
+\textbf{Step 1 (definition).} Write the two heats; both processes are at constant volume. Then put them into the efficiency. The factor $mc_v$ cancels. \mk{1}
+\begin{calc}
+Q_{in} &= mc_v(T_3-T_2)\\
+Q_{out} &= mc_v(T_4-T_1)\\
+\eta &= 1-\dfrac{Q_{out}}{Q_{in}}\\
+\eta &= 1-\dfrac{T_4-T_1}{T_3-T_2}
+\end{calc}
+
+
+\textbf{Step 2 (two adiabatic lines, the same volume ratio $r$).} Compression 1--2 and expansion 3--4 have the same volume ratio, so they have the same temperature ratio. \mk{1}
+\begin{calc}
+T_2 &= T_1\,r^{\gamma-1}\\
+T_3 &= T_4\,r^{\gamma-1}
+\end{calc}
+
+
+\textbf{Step 3 (substitute).} Subtract the two equations and put the result into Step 1. The bracket $(T_4-T_1)$ cancels.
+\begin{calc}
+T_3-T_2 &= (T_4-T_1)\,r^{\gamma-1}\\
+\eta &= 1-\dfrac{T_4-T_1}{(T_4-T_1)\,r^{\gamma-1}}
+\end{calc}
+
+\[ \fbox{$\displaystyle \eta_{Otto}=1-\frac{1}{r^{\gamma-1}}$} \quad\text{\mk{1}} \]
+
+\textbf{Step 4 (work output).} Let $\alpha=P_3/P_2$ be the pressure ratio during heat addition. At constant volume the temperature rises in the same ratio. Write all temperatures with $T_1$.
+\begin{calc}
+T_2 &= T_1\,r^{\gamma-1}\\
+T_3 &= \alpha T_2 = \alpha T_1\,r^{\gamma-1}\\
+T_4 &= \dfrac{T_3}{r^{\gamma-1}} = \alpha T_1
+\end{calc}
+The work is the heat added minus the heat rejected. Put in the temperatures and take out the common factors. \mk{2}
+\begin{calc}
+W &= mc_v\big[(T_3-T_2)-(T_4-T_1)\big]\\
+T_3-T_2 &= (\alpha-1)\,T_1\,r^{\gamma-1}\\
+T_4-T_1 &= (\alpha-1)\,T_1\\
+W &= mc_vT_1(\alpha-1)(r^{\gamma-1}-1)
+\end{calc}
+Finally replace $mc_vT_1$. The gas law gives $mRT_1=P_1V_1$, and $c_v=R/(\gamma-1)$.
+\begin{calc}
+mc_vT_1 &= \dfrac{P_1V_1}{\gamma-1}\\
+W &= \dfrac{P_1V_1}{\gamma-1}(\alpha-1)(r^{\gamma-1}-1)
+\end{calc}
+
+\textbf{In words:} efficiency depends only on $r$ (and $\gamma$), not on how much heat is added. More heat gives more work but the same efficiency.
+\end{deriv}
+\watch{Why not make $r$ very high in a petrol engine? The petrol--air mixture would become so hot that it would explode before the spark. This is called \textbf{knocking}. So petrol engines stay at about 8 to 12.}
+
+\begin{deriv}{compression ratio for maximum work of an Otto cycle \hfill End Dec 2025 Q2, 3 marks}
+The lowest temperature $T_1$ and the highest $T_3$ are fixed (by the weather and the metal). Which $r$ gives the most work?
+
+\textbf{Step 1.} Write the work, and give $r^{\gamma-1}$ the short name $x$. Then the work has only one unknown. \mk{1}
+\begin{calc}
+w &= c_v(T_3-T_2-T_4+T_1)\\
+T_2 &= T_1\,x\\
+T_4 &= \dfrac{T_3}{x}\\
+w &= c_v\left(T_3-T_1x-\dfrac{T_3}{x}+T_1\right)
+\end{calc}
+
+
+\textbf{Step 2.} At the maximum the slope is zero. (``Slope zero'' is just the top of the hill in the graph of $w$ against $x$.) The slope of $x$ is 1 and the slope of $1/x$ is $-1/x^2$. \mk{1}
+\begin{calc}
+\dfrac{dw}{dx} &= c_v\left(-T_1+\dfrac{T_3}{x^2}\right)\\
+-T_1+\dfrac{T_3}{x^2} &= 0\\
+x^2 &= \dfrac{T_3}{T_1}
+\end{calc}
+
+
+\textbf{Step 3.} Go back from $x$ to $r$. \mk{1}
+\begin{calc}
+r^{2(\gamma-1)} &= \dfrac{T_3}{T_1}\\
+r &= \left(\dfrac{T_3}{T_1}\right)^{\frac{1}{2(\gamma-1)}}
+\end{calc}
+For air $\gamma=1.4$, so the power is $1/0.8=1.25$: \fbox{$r=(T_3/T_1)^{1.25}$}.
+
+\textbf{Two extra results.} At this $r$ the two middle temperatures are equal, and the maximum work has a short form.
+\begin{calc}
+T_2 &= T_4 = \sqrt{T_1T_3}\\
+w_{max} &= c_v\left(\sqrt{T_3}-\sqrt{T_1}\right)^2
+\end{calc}
+
+
+\textbf{Number.} Take $T_1=300$ K and $T_3=1800$ K.
+\begin{calc}
+r &= \left(\dfrac{1800}{300}\right)^{1.25} = 6^{1.25} = 9.39\\
+T_2 &= T_4 = \sqrt{300\times1800} = 734.8\unit{K}
+\end{calc}
+
+\end{deriv}
+
+\subsection{Diesel cycle}\label{sec:diesel}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\draw[->] (0,0) -- (5.6,0) node[below] {$V$}; \draw[->] (0,0) -- (0,4.2) node[left] {$P$};
+\fill[mainc!10] (0.8,3.5) -- (1.6,3.5) -- plot[domain=1.6:4.6,samples=40] (\x,{3.5*(1.6/\x)^1.4}) -- plot[domain=4.6:0.8,samples=40] (\x,{3.5*(0.8/\x)^1.4}) -- cycle;
+\draw[very thick,blue!60!black,->] plot[domain=4.6:0.8,samples=40] (\x,{3.5*(0.8/\x)^1.4}); \draw[very thick,red!70!black,->] (0.8,3.5) -- (1.6,3.5); \draw[very thick,blue!60!black,->] plot[domain=1.6:4.6,samples=40] (\x,{3.5*(1.6/\x)^1.4}); \draw[very thick,orange!80!black,->] (4.6,0.797) -- (4.6,0.302);
+\node[below right] at (4.55,0.35) {1}; \node[above left] at (0.85,3.45) {2}; \node[above right] at (1.55,3.45) {3}; \node[above right] at (4.55,0.7) {4};
+\draw[-{Latex},thick,red!70!black] (1.2,4.2) node[right] {$Q_{in}$ (constant pressure)} -- (1.2,3.6); \draw[-{Latex},thick,orange!80!black] (4.65,0.55) -- (5.5,0.55) node[above] {$Q_{out}$}; \node at (2.0,1.75) {$W$};
+\end{scope}
+\begin{scope}[xshift=8cm]
+\draw[->] (0,0) -- (5.2,0) node[below] {$S$}; \draw[->] (0,0) -- (0,4.2) node[left] {$T$};
+\fill[mainc!10] (1,0.6) -- (1,2.0) .. controls (2.4,2.4) and (3.4,2.9) .. (4.2,3.6) -- (4.2,1.8) .. controls (3.4,1.2) and (2.4,0.85) .. (1,0.6);
+\draw[very thick,blue!60!black,->] (1,0.6) -- (1,2.0); \draw[very thick,red!70!black,->] (1,2.0) .. controls (2.4,2.4) and (3.4,2.9) .. (4.2,3.6); \draw[very thick,blue!60!black,->] (4.2,3.6) -- (4.2,1.8); \draw[very thick,orange!80!black,->] (4.2,1.8) .. controls (3.4,1.2) and (2.4,0.85) .. (1,0.6);
+\node[left] at (1,0.6) {1}; \node[left] at (1,2.0) {2}; \node[right] at (4.2,3.6) {3}; \node[right] at (4.2,1.8) {4};
+\node[red!70!black,rotate=22] at (2.4,2.95) {$P=$ const.}; \node[orange!70!black,rotate=20] at (2.8,0.7) {$V=$ const.};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+1--2: isentropic compression of air. 2--3: heat added at constant pressure while fuel is sprayed in. 3--4: isentropic expansion. 4--1: heat rejected at constant volume.
+\begin{deriv}{Diesel cycle efficiency \hfill asked in 5 papers}
+\textbf{Step 1 (heats).} Heat is added at constant pressure and rejected at constant volume. Put both heats into the efficiency and use $c_p/c_v=\gamma$. \mk{1}
+\begin{calc}
+Q_{in} &= mc_p(T_3-T_2)\\
+Q_{out} &= mc_v(T_4-T_1)\\
+\eta &= 1-\dfrac{Q_{out}}{Q_{in}}\\
+\eta &= 1-\dfrac{T_4-T_1}{\gamma(T_3-T_2)}
+\end{calc}
+
+
+\textbf{Step 2 (all temperatures in terms of $T_1$).}\par
+Compression 1--2 is adiabatic with the volume ratio $r$.
+\begin{calc}
+T_2 &= T_1\,r^{\gamma-1}
+\end{calc}
+
+Process 2--3 is at constant pressure, so the temperature grows in the same ratio $\rho$ as the volume.
+\begin{calc}
+T_3 &= \rho\,T_2\\
+T_3 &= \rho\,T_1\,r^{\gamma-1}
+\end{calc}
+
+Expansion 3--4 is adiabatic. It starts at $V_3=\rho V_2$ and ends at $V_4=V_1=rV_2$. \mk{2}
+\begin{calc}
+\dfrac{T_4}{T_3} &= \left(\dfrac{V_3}{V_4}\right)^{\gamma-1}\\
+\dfrac{T_4}{T_3} &= \left(\dfrac{\rho}{r}\right)^{\gamma-1}\\
+T_4 &= \rho\,T_1\,r^{\gamma-1}\times\dfrac{\rho^{\gamma-1}}{r^{\gamma-1}}\\
+T_4 &= \rho^{\gamma}\,T_1
+\end{calc}
+
+
+\textbf{Step 3 (substitute; $T_1$ cancels).} Find the two temperature differences and put them into Step 1.
+\begin{calc}
+T_4-T_1 &= T_1(\rho^\gamma-1)\\
+T_3-T_2 &= T_1\,r^{\gamma-1}(\rho-1)\\
+\eta &= 1-\dfrac{T_1(\rho^\gamma-1)}{\gamma\,T_1\,r^{\gamma-1}(\rho-1)}
+\end{calc}
+
+\[ \fbox{$\displaystyle \eta_{Diesel}=1-\frac{1}{r^{\gamma-1}}\left[\frac{\rho^\gamma-1}{\gamma(\rho-1)}\right]$} \quad\text{\mk{1}} \]
+\textbf{Step 4 (meaning).} The square bracket is always greater than 1. So at the \emph{same} compression ratio Diesel is less efficient than Otto. Real diesel engines win because they can use a much higher $r$. \mk{1}
+\end{deriv}
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Cut-off ratio $\rho$ at $r=18$ & 1.5 & 2 & 2.5 & 3\\
+\midrule
+bracket & 1.092 & 1.171 & 1.241 & 1.306\\
+$\eta_{Diesel}$ & 65.7\% & 63.2\% & 60.9\% & 58.9\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+More fuel (larger $\rho$) gives more work but a lower efficiency.
+
+\subsection{Dual cycle \tg{asked once; not named in the current syllabus}}
+In real modern engines part of the fuel burns at constant volume and the rest at constant pressure. The \textbf{dual} (limited pressure, or mixed) cycle has five processes: 1--2 isentropic compression, 2--3 heat added at constant volume, 3--4 heat added at constant pressure, 4--5 isentropic expansion, 5--1 heat rejected at constant volume.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[->] (0,0) -- (5.6,0) node[below] {$V$}; \draw[->] (0,0) -- (0,3.7) node[left] {$P$};
+\draw[very thick,blue!60!black] plot[domain=0.9:4.6,samples=40] (\x,{2.2*(0.9/\x)^1.4}); \draw[very thick,red!70!black] (0.9,2.2) -- (0.9,3.2) -- (1.5,3.2); \draw[very thick,blue!60!black] plot[domain=1.5:4.6,samples=40] (\x,{3.2*(1.5/\x)^1.4}); \draw[very thick,orange!80!black] (4.6,0.667) -- (4.6,0.224);
+\node[left] at (0.9,2.2) {2}; \node[above left] at (0.95,3.15) {3}; \node[above right] at (1.45,3.15) {4}; \node[right] at (4.6,0.7) {5}; \node[right] at (4.6,0.25) {1};
+\node[align=left,right] at (6.6,1.9) {$\eta_{Dual}=1-\dfrac{1}{r^{\gamma-1}}\left[\dfrac{\alpha\rho^\gamma-1}{(\alpha-1)+\alpha\gamma(\rho-1)}\right]$\\[8pt]$\alpha=P_3/P_2$ (pressure ratio), $\rho=V_4/V_3$ (cut-off ratio)\\[3pt]$\rho=1$ gives Otto, $\alpha=1$ gives Diesel};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Comparing the cycles}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & Otto & Diesel\\
+\midrule
+Engine & petrol, spark ignition (SI) & diesel, compression ignition (CI)\\
+Heat added at & constant volume & constant pressure\\
+Heat rejected at & constant volume & constant volume\\
+Compression ratio & about 8--12 (limited by knocking) & about 14--22\\
+Efficiency depends on & $r$ only & $r$ and cut-off ratio $\rho$\\
+Same $r$ and same heat input & more efficient & less efficient\\
+Same maximum pressure and same heat input & less efficient & more efficient\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Efficiency order for the same $r$ and heat added: Otto $>$ Dual $>$ Diesel. For the same maximum pressure and heat added: Diesel $>$ Dual $>$ Otto. The Carnot cycle between the same highest and lowest temperatures is above all of them.
+
+\subsection{The recipe for every cycle numerical}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Sketch the $P$--$V$ diagram and write what you know at points 1, 2, 3, 4. Change $^\circ$C to K.
+\item 1$\to$2: $T_2=T_1r^{\gamma-1}$, $P_2=P_1r^\gamma$.
+\item 2$\to$3: from the heat added or the given $T_3$, $P_3$ or $\rho$. Otto uses $c_v$; Diesel uses $c_p$.
+\item 3$\to$4: Otto $T_4=T_3/r^{\gamma-1}$; Diesel $T_4=T_3(\rho/r)^{\gamma-1}$. Then $P_4=P_1T_4/T_1$.
+\item $q_{out}=c_v(T_4-T_1)$, $w=q_{in}-q_{out}$, $\eta=w/q_{in}$; check with the formula.
+\item $v_1=RT_1/P_1$, swept volume $v_1-v_2=v_1(1-1/r)$, $\mathrm{MEP}=\dfrac{w}{v_1-v_2}$.
+\end{enumerate}
+\begin{traps}
+Using $c_v$ for heat added in a Diesel cycle & Constant pressure needs $c_p$. Heat rejected uses $c_v$ in both cycles.\\
+Using $r$ for the Diesel expansion & Expansion starts at $V_3=\rho V_2$; its ratio is $r/\rho$.\\
+Celsius temperatures & All relations are for kelvin.\\
+Dividing MEP work by $v_1$ & Divide by the swept volume $v_1-v_2$.\\
+\end{traps}
+\begin{fullmarks}{(5--6 marks) Derive the Otto or Diesel efficiency with diagrams}
+$P$--$V$ and $T$--$S$ diagrams with numbered points and arrows for $Q_{in}$, $Q_{out}$ \mk{1.5}; names of the four processes \mk{0.5}; two or three air-standard assumptions \mk{0.5}; the derivation steps in the box above \mk{2--3}; one closing sentence about what the efficiency depends on \mk{0.5}.
+\end{fullmarks}
+\howasked{Otto derivation: Mid Oct 2024 (Paper 3) Q2(a), Mid ECE Q3, End Dec 2024 Q2(i), End May 2025 Q4(A), End May 2026 Q3. Diesel derivation: Mid Oct 2023 (Sec.\ C) Q4, Mid Oct 2024 (Paper 2) Q4, Mid Oct 2025 (Sec.\ C) Q4, End May 2024 Q8, and End Dec 2023 (according to the older guide). Numericals: Mid Oct 2023 (Sec.\ B) Q4(a), Mid Oct 2024 (Paper 2) Q5, Mid Oct 2025 (Sec.\ E) Q5, Mid Sep 2026 Q4, End May 2025 Q4(B), End May 2026 Q4.}

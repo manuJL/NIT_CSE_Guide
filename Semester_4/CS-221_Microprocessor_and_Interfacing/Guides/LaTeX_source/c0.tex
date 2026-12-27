@@ -1,0 +1,104 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 4 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 22 question papers of 5 NITs}
+
+\subsubsection*{Start here}
+This course shows how a real CPU is built into a real machine. You learn one small processor, the 8085, completely: its registers, its instructions, its signals, its timing. Then you connect things to it: memory, keyboard, display, serial line. At the end you see the 8086, the ancestor of the processor in your laptop.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Binary and hexadecimal numbers, two's complement, gates, latches, decoders (Digital Electronics). Any programming language helps.\\
+Leads to & Computer organisation (same semester), embedded systems, operating systems.\\
+Used in & Robotics: every motor board has a microcontroller with ports, timers, interrupts and serial lines; Units 3 to 5 are exactly this. Security: reading machine code is reverse engineering. AI: chips at the edge. Jobs: embedded and firmware engineer. GATE CSE: no 8085 questions of its own, but addressing, interrupts and DMA come in Computer Organization.\\
+Course books & B. Ram; R.S. Gaonkar (the best for 8085); Douglas Hall (for 8086). Reference: A.P. Mathur.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1). The lab is CS-225 (see the semester guide).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Install an 8085 simulator and type in every program. Change it and look again.
+\item Draw each block diagram five times from memory: 8085, 8255, 8251, 8259, 8086.
+\item Learn three tables: flags, interrupts, T states.
+\end{enumerate}
+\remember{Boxes with a source are real past questions. Boxes marked \textbf{our own example} were written for this book. All 8085 programs, flags, T states and delays were tested with a simulator that we wrote. Circuits were not built. Answers are ours, not official keys.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers read} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur (CS-214 two papers of Dec 2014, CSD-214 of 2019, CS-212 of 2022 and 2023) & 5 & 3 & 2\\
+NIT Rourkela (CS3005, 2019 to 2025) & 9 & 7 & 2\\
+SVNIT Surat (CS202, 2021 and 2022) & 6 & 4 & 2\\
+Arunachal Pradesh (2024) and Durgapur (2023), both for ECE students & 2 & 0 & 2\\\midrule
+\textbf{Total} & \textbf{22} & \textbf{14} & \textbf{8}\\\bottomrule
+\end{tabularx}
+
+Two files were left out: \cc{NITR\_CS3005\_End\_2021} and \cc{NITR\_CS3005\_Mid\_2021} are only notices of an online exam. In \cc{SVNIT\_MIT\_End\_2021} many questions are pictures that we did not count. Scans were read with OCR software, so counts for other NITs can be off by one or two. The Hamirpur papers were all checked by eye.
+
+\watch{The Hamirpur papers are from older schemes, where this course was in the third semester. The topics agree well with your syllabus. Rourkela and Durgapur also teach the 8051, which is not in your syllabus.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once.
+
+\input{fig/topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+In all five Hamirpur papers & A program for the 8085, and the interrupts of the 8085\\
+Asked everywhere & Programs (18 of 22), interrupts and reading a program (14 each), timing and T states (13), 8255 and instruction set (12 each)\\
+More at Hamirpur than elsewhere & Block diagrams and comparisons: 8251 (3 of 5, only 1 of the other 17), 8085 against 8086 or Z-80 (4 of 5), 8259 (3 of 5), minimum and maximum mode (3 of 5), DMA modes (4 of 5)\\
+Less at Hamirpur than elsewhere & ``What is in register B after this program?'' (2 of 5, but 12 of the other 17), 8086 programs (1 of 5)\\
+In your syllabus but rarely asked & M68000 (0), Pentium (0), daisy chain (0), DRAM refresh (0), printer, A/D and D/A converters (0 at Hamirpur)\\\bottomrule
+\end{tabularx}
+
+\needspace{14\baselineskip}\subsection{Questions that were repeated}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{9.5cm}@{}}\toprule
+\textbf{Question} & \textbf{Where it came at Hamirpur}\\\midrule\endhead\bottomrule\endfoot
+Interrupts of the 8085, vectored, masking & Dec 2014, supplementary 2014, 2019, 2022, 2023\\
+Block diagram of the 8251 & Dec 2014, 2019, 2023 (almost the same words)\\
+Flag register & Dec 2014, supplementary 2014, 2022, 2023\\
+Modes of DMA & Dec 2014, 2022, 2023; two controllers in supplementary 2014\\
+Read and write timing & Supplementary 2014, 2019 (8086), 2023\\
+Traffic light controller & 2022, 2023\\
+Minimum and maximum mode & 2022, 2023; timing in minimum mode in 2019\\
+8085 against 8086 & 2019, 2023\\
+8259 & Dec 2014, supplementary 2014, 2022\\
+Delay of a loop & Dec 2014, 2023; as a wave in 2019\\
+8255 & Dec 2014, 2023\\
+\end{longtable}
+At Rourkela, the 8255 question with handshake and address 55H came in 2019, 2020 and 2024, and the mid-sem papers of 2024 and 2025 are nearly equal.
+
+\needspace{8\baselineskip}\subsubsection*{The style of the Hamirpur papers}
+\begin{itemize}
+\item 2022 and 2023: ten questions, 50 marks, 3 hours. Nearly every question has 3 to 5 marks. 2019: five questions of 10 marks. 2014: six questions of 10 marks.
+\item Each paper has two or three programs. The rest are diagrams, tables and short explanations.
+\item In 2022 and 2023, about 15 to 20 of the 50 marks need a program or a calculation (our count).
+\end{itemize}
+
+\section{Ranked topics}
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.4cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 5)} & \textbf{All (of 22)}\\\midrule\endhead\bottomrule\endfoot
+\Must & 8085 programs & 5 & 18\\
+\Must & Interrupts, SIM, RIM & 5 & 14\\
+\Must & Flag register & 4 & 11\\
+\Must & Instruction groups, lengths, addressing modes & 4 & 12\\
+\Must & DMA & 4 & 7\\
+\Must & 8085 against 8086 or Z-80 & 4 & 6\\
+\High & Timing diagrams, T states & 3 & 13\\
+\High & 8085 architecture and pins & 3 & 7\\
+\High & 8259 & 3 & 7\\
+\High & 8251 & 3 & 4\\
+\High & Keyboard, display, traffic light & 3 & 6\\
+\High & Minimum and maximum mode & 3 & 5\\
+\High & 8255 & 2 & 12\\
+\High & Delay calculation & 2 & 10\\
+\High & 8086 segments and addresses & 2 & 11\\
+\Medium & Memory interfacing & 1 & 7\\
+\Medium & Memory-mapped I/O & 1 & 3\\
+\Medium & History and types & 2 & 3\\
+\Medium & 8155 (once, in 2019) & 1 & 1\\
+\Medium & 8086 programs & 1 & 11\\
+\Medium & M68000, Pentium, converters, refresh (syllabus) & 0 & --\\
+\end{longtable}

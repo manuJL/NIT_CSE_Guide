@@ -1,0 +1,64 @@
+\section{Unit 2: Mutual exclusion and deadlock}
+\subsection{Mutual exclusion}
+\idea{Only one process at a time may enter the \textbf{critical section} (CS). There is no shared memory, so permission must come by messages. Two families: \textbf{ask for permission} (Lamport, Ricart--Agrawala, Maekawa) or \textbf{own the token} (ring, Suzuki--Kasami, Raymond).}
+\emph{Requirements:} safety (at most one inside), liveness (everybody gets in at some time), fairness (order of the requests).
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xll@{}}\toprule
+\textbf{Algorithm} & \textbf{How} & \textbf{Messages per CS} & \textbf{Weak point}\\\midrule
+Central server & ask, get the grant, release & 3 & server fails\\
+Token ring & the token runs around & 1 to $\infty$ & token lost; works when idle\\
+Lamport & request, reply, release to all & $3(N-1)$ & each failure\\
+Ricart--Agrawala & request to all, delayed reply & $2(N-1)$ & each failure\\
+Maekawa & ask only a voting set of about $\sqrt N$ & $3\sqrt N$ to $5\sqrt N$ & deadlock possible\\
+Suzuki--Kasami & ask all for the token & 0 or $N$ & token lost\\
+Raymond & token in a tree & about $\log N$ & token lost\\\bottomrule
+\end{tabularx}}
+
+\begin{algo}{Ricart--Agrawala}
+Enter: state WANTED; send (time stamp $T$, own number) to all others; wait for $N-1$ replies; state HELD.
+Request $(T_j,j)$ arrives: if I am HELD, or I am WANTED and my $(T,i)<(T_j,j)$: put it in the queue. Otherwise: reply at once.
+Leave: state RELEASED; reply to all in the queue.
+\end{algo}
+\textbf{Maekawa:} each process $i$ has a voting set $V_i$ with $i\in V_i$, and every two sets have a common member. A member gives its vote to one process at a time. Because of the common member two processes can never have all votes. \emph{Better than Ricart--Agrawala:} $\sqrt N$ instead of $N$. \emph{Deadlock:} three processes may each hold one vote of the others; the remedy is to order the requests by time stamp and to take a vote back (messages FAILED, INQUIRE, YIELD).
+
+\textbf{Raymond:} the processes form a tree. Every node has a pointer \emph{holder} in the direction of the token and a queue. A request travels along the pointers; the token comes back the same way, and the pointers turn around.
+
+\subsection{Elections}
+\textbf{Ring (Chang--Roberts):} send your number to the next one. A larger number passes, a smaller one is replaced by your own. Who gets his own number back is the coordinator. At most $3N-1$ messages.
+
+\textbf{Bully:} a process that notices the failure asks all with \emph{higher} numbers. If one answers, wait. If nobody answers, tell all lower ones ``I am the coordinator''. It needs time limits (a synchronous system) and allows crashes \emph{during} the election; the ring does not. Worst case $O(N^2)$ messages.
+
+\subsection{Distributed deadlock}
+\textbf{Wait-for graph (WFG):} arrow $P\to Q$: $P$ waits for something that $Q$ holds. A cycle is a deadlock if there is one unit of each resource (\emph{AND model}: needs all). In the \emph{OR model} (one of several is enough) we need a \emph{knot}. The \emph{single-resource} model allows only one request at a time.
+
+\textbf{Strategies:} prevention and avoidance are too expensive here (nobody knows the global state). Usual: \textbf{detection}.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Control} & \textbf{How} & \textbf{Remark}\\\midrule
+Centralized & one site builds the global graph; Ho--Ramamoorthy use two status tables & single point of failure; old messages give \emph{phantom} deadlocks\\
+Distributed & \emph{path pushing} (send parts of the graph); \emph{edge chasing} (send probes, Chandy--Misra--Haas) & no centre; harder to prove\\
+Hierarchical & a tree of controllers; the lowest common ancestor finds the cycle (Menasce--Muntz) & good if most waits are local\\\bottomrule
+\end{tabularx}}
+
+\textbf{Edge chasing:} a blocked process sends a small \emph{probe} (initiator, sender, receiver) along the wait-for arrows. If the probe comes back to the initiator, there is a cycle.
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]\foreach \x/\t in {0/P1,3/P2,7/P3,10/P4}{\node[tn] (\t) at (\x,0){\t};}\draw[->,thick] (P1)--(P2);\draw[->,thick] (P2)--node[above,font=\scriptsize]{probe (1,2,3)}(P3);\draw[->,thick] (P3)--(P4);\draw[->,thick] (P4) to[bend left=22] node[below,font=\scriptsize]{probe (1,4,1): back at P1, deadlock}(P1);\draw[dashed,gray] (-.8,-.7) rectangle (3.8,.9) (6.2,-.7) rectangle (10.8,.9);\node[font=\scriptsize] at (1.5,1.15){site 1};\node[font=\scriptsize] at (8.5,1.15){site 2};\end{tikzpicture}}{Edge chasing over two sites. Only waits between different sites need a message.}
+\textbf{Phantom deadlock:} a process in the ``cycle'' has already released its resource or was stopped, but the news is still on the way. Then the detector sees a cycle that no longer exists.
+
+\solved{2}
+\begin{pyq}{Ricart--Agrawala against the ring}{NIT Hamirpur, CS-321 end-sem, May 2023 (paper no.\ 90), Q4; also paper no.\ 91, Q5(c)}{8 marks; 3 marks}
+\question{What is the mutual exclusion problem in a distributed system? Give the Ricart--Agrawala algorithm. How many messages per critical section? Compare its performance with the ring-based algorithm.}
+\step{Problem and algorithm: see the boxes above. Small example with $N=3$: P1 asks with stamp $(41,1)$, P2 with $(34,2)$. P3 does not want: it answers both. P1 sees $34<41$: it answers P2. P2 puts P1 into its queue. P2 has 2 replies and enters; when it leaves, it answers P1.}
+\step{Messages: $N-1$ requests $+$ $N-1$ replies $=2(N-1)$; here 4.}
+\cmp{Point}{Ricart--Agrawala}{Token ring}{%
+Messages per entry & $2(N-1)$ & 1 to $N$; also when nobody wants to enter\\
+Waiting to enter & one round trip & 0 to $N$ message times\\
+Handover to the next & 1 message & 1 to $N$ messages\\
+Order & by time stamp: fair & by place in the ring\\
+Failure & any crash blocks all & token lost or ring broken\\}
+\end{pyq}
+\begin{pyq}{Central server algorithm}{NIT Hamirpur, CSE-610 end-sem, May 2018, Q3(i)}{4 marks}
+\question{What is distributed mutual exclusion? How is it achieved with the central server algorithm?}
+\step{One process is the server and keeps a queue. \emph{Enter:} send a request; if nobody is inside, the server sends the grant (token); otherwise the request waits in the queue. \emph{Leave:} send release; the server gives the grant to the first in the queue.}
+\step{2 messages to enter (also when it is free), 1 to leave. Handover: release $+$ grant $=$ one round trip.}
+\step{Safe and live, simple. The server is a bottleneck and a single point of failure; the order of arrival may differ from the order of sending.}
+\end{pyq}

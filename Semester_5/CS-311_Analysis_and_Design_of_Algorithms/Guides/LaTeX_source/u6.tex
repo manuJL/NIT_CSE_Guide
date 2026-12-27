@@ -1,0 +1,129 @@
+\section{Unit 6: Computational complexity}
+\subsection{Polynomial and non-polynomial time}
+\idea{A problem is called \textbf{tractable} if some algorithm solves it in polynomial time, such as $n$, $n^2$ or $n^3$. Exponential time, such as $2^n$ or $n!$, is hopeless for large inputs.}
+\begin{wex}{one million steps each second}
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & $n=10$ & $n=30$ & $n=60$\\\midrule
+$n^2$ steps & 0.0001 s & 0.0009 s & 0.0036 s\\
+$2^n$ steps & 0.001 s & 18 minutes & 36\,500 years\\\bottomrule
+\end{tabular}
+\end{wex}
+\textbf{Decision problems.} The theory uses questions with the answer yes or no. ``Find the shortest tour'' becomes ``Is there a tour with length at most $K$?''. If the first is easy, the second is easy too.
+
+\subsection{The classes P, NP, NP-hard and NP-complete}
+\life{A Sudoku puzzle: solving it may take a long time, but if a friend shows you a filled grid, you can check it in a minute. ``Easy to check'' is NP. ``Easy to solve'' is P.}
+
+\begin{minipage}[c]{0.44\linewidth}\centering
+\begin{tikzpicture}[font=\small]
+\draw[thick,cbblue,fill=cblight] (0,0) ellipse (2.6 and 1.55);
+\draw[thick,ansgreen,fill=ansgreen!12] (-1.35,-.2) ellipse (.85 and .65);\node at(-1.35,-.2){P};
+\node at(-.2,1.15){NP};
+\begin{scope}\clip (0,0) ellipse (2.6 and 1.55);\fill[trapred!18] (2.9,0) ellipse (1.9 and 1.9);\end{scope}
+\draw[thick,trapred] (2.9,0) ellipse (1.9 and 1.9);
+\node[align=center] at(1.75,0){NP-\\complete};\node at(3.7,0){NP-hard};
+\end{tikzpicture}\par{\small The picture if P $\ne$ NP. Nobody has proved this yet.}\end{minipage}\hfill
+\begin{minipage}[c]{0.54\linewidth}{\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Class} & \textbf{Meaning}\\\midrule
+P & solved in polynomial time by a normal (deterministic) algorithm\\
+NP & a ``yes'' answer can be \textbf{checked} in polynomial time; or: solved in polynomial time by a \emph{nondeterministic} algorithm\\
+NP-hard & \textbf{every} problem in NP can be reduced to it in polynomial time; it need not be in NP itself\\
+NP-complete & in NP \textbf{and} NP-hard\\\bottomrule
+\end{tabularx}}\end{minipage}
+
+\medskip
+\watch{NP does \textbf{not} mean ``non-polynomial''. It means \emph{nondeterministic polynomial}. Every problem in P is also in NP.}
+
+\textbf{Nondeterministic algorithms} use three imaginary functions, each of cost 1: \cc{Choice(S)} guesses an element of $S$ and always guesses correctly if a correct guess exists; \cc{Success()} stops with ``yes''; \cc{Failure()} stops with ``no''.
+\begin{algo}{nondeterministic search for x in A[1..n]}
+j = Choice(1, n)
+if A[j] = x then write(j) ; Success()
+write(0) ; Failure()
+\end{algo}
+This takes $O(1)$ nondeterministic time. A deterministic search needs $\Omega(n)$.
+
+\subsection{Reductions, and how to prove NP-completeness}
+\idea{$A\le_pB$ (``$A$ reduces to $B$'') means: every input of $A$ can be turned, in polynomial time, into an input of $B$ with the same yes or no. So if $B$ were easy, $A$ would be easy too. $B$ is at least as hard as $A$.}
+\remember{To prove that a \textbf{new} problem $X$ is NP-complete:\par
+(1) Show $X\in$ NP: describe a certificate and check it in polynomial time.\par
+(2) Take a problem $Y$ that is \emph{already known} to be NP-complete, and show $Y\le_pX$. The direction is important: from the old one \textbf{to} the new one.\par
+(3) Show that $Y$ has the answer yes \emph{exactly when} the built input of $X$ has the answer yes, and that building it takes polynomial time.}
+
+\textbf{Cook's theorem (1971):} satisfiability is NP-complete. This was the first such problem; the others follow by reductions.
+
+\textbf{Satisfiability (SAT).} Given a formula with true/false variables, is there an assignment that makes it true? In \textbf{3-SAT} the formula is an AND of clauses, and each clause is an OR of 3 literals. Example: $(x_1\vee\bar x_2\vee x_3)\wedge(\bar x_1\vee x_2\vee x_3)$ is satisfied by $x_3=$ true.
+
+\cfig{\begin{tikzpicture}[node distance=7mm and 9mm,font=\small]
+\node[bx](a){SAT};\node[bx,right=of a](b){3-SAT};\node[bx,right=of b](c){Clique};\node[bx,right=of c](d){Vertex cover};\node[bx,right=of d](e){Hamiltonian cycle};\node[bx,right=of e](f){TSP};
+\node[bx,below=of c](g){Sum of subsets};\node[bx,right=of g](h){0/1 knapsack};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,g/h}\draw[->,thick](\x)--(\y);\draw[->,thick](b)--(g);
+\end{tikzpicture}}{A usual chain of reductions. An arrow from $Y$ to $X$ means $Y\le_pX$.}
+
+\begin{wex}{3-SAT to Clique}
+\begin{minipage}[c]{0.36\linewidth}\centering\begin{tikzpicture}[scale=.9,every node/.style={gn,minimum size=6.5mm}]
+\node(a) at(0,2){$x$};\node(b) at(0,1){$y$};\node(c) at(0,0){$z$};\node(d) at(3,2){$\bar x$};\node(e) at(3,1){$y$};\node(f) at(3,0){$\bar z$};
+\foreach \u/\v in {a/e,a/f,b/d,b/f,c/d,c/e}\draw[ge](\u)--(\v);\draw[gt](b)--(e);
+\end{tikzpicture}\end{minipage}\hfill\begin{minipage}[c]{0.6\linewidth}
+Formula: $(x\vee y\vee z)\wedge(\bar x\vee y\vee\bar z)$, with $k=2$ clauses.
+
+Make one vertex for each literal. Join two vertices if they are in \emph{different} clauses and do not contradict each other ($x$ and $\bar x$ are not joined).
+
+A clique of $k$ vertices picks one true literal in every clause, without a contradiction. So the formula is satisfiable exactly when the graph has a clique of size $k$. The green edge means: $y=$ true.
+\end{minipage}
+\end{wex}
+
+\textbf{Examples to remember}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{In P} & \textbf{NP-complete (decision form)} & \textbf{NP-hard, but not in NP}\\\midrule
+sorting, shortest path, MST, 2-SAT, Euler tour, matrix chain & SAT, 3-SAT, clique, vertex cover, Hamiltonian cycle, TSP, 0/1 knapsack, sum of subsets, graph colouring with 3 colours & the halting problem (it cannot be solved by any algorithm)\\\bottomrule
+\end{tabularx}}
+
+\textbf{What to do with an NP-hard problem in practice:} use small inputs, branch and bound, a good heuristic, or an \emph{approximation algorithm} that promises to be close to the best.
+
+\solved{6}
+\begin{pyq}{Why study NP-completeness?}{NIT Hamirpur, CS-311 end-sem (Section A), Nov 2022, Q4; NIT Patna, CS44115 end-sem, May 2024, Q3(b), begins with the same words}{5 marks}
+\question{What is the main purpose of studying NP-completeness? What is the difference between NP-hard and NP-complete? How do you prove that a problem is NP-hard? Give an NP-complete problem that is polynomial time reducible to another well-known problem.}
+\textbf{Purpose.} If we can show that a problem is NP-complete, we know that nobody has found a fast exact algorithm for any problem of this class. So we stop looking for one, and use an approximation, a heuristic or a special case.
+
+\textbf{Difference.} An NP-hard problem is at least as hard as every problem in NP, but it may lie outside NP. An NP-complete problem is NP-hard \emph{and} in NP. The halting problem is NP-hard but not NP-complete.
+
+\textbf{Proof of NP-hardness.} Take a known NP-complete problem $Y$, and give a polynomial time reduction $Y\le_pX$.
+
+\textbf{Example.} Hamiltonian cycle $\le_p$ TSP. Take a graph $G$ with $n$ vertices. Build a complete graph on the same vertices. Give weight 1 to each edge that is in $G$ and weight 2 to the others. Building it takes $O(n^2)$. $G$ has a Hamiltonian cycle exactly when there is a tour with length at most $n$.
+\answer{The four parts above.}
+\end{pyq}
+
+\begin{pyq}{Deterministic, nondeterministic, and satisfiability}{NIT Hamirpur, CSD-312 end-sem, Nov 2019, Q4(b)}{3 + 2 marks}
+\question{Distinguish between deterministic and nondeterministic algorithms. Explain the satisfiability problem.}
+\cmp{Point}{Deterministic}{Nondeterministic}{
+Next step & always fixed by the present state & may be \emph{chosen} from several\\
+Same input & always the same result and steps & different runs can choose differently; it succeeds if some choice succeeds\\
+Real machine? & yes & no, it is a model for the theory\\
+Class for polynomial time & P & NP\\
+Example & binary search & guess an assignment, then check the formula\\}
+\textbf{Satisfiability:} given a Boolean formula with $n$ variables, decide if some assignment makes it true. A nondeterministic algorithm guesses the $n$ values with \cc{Choice} and checks the formula, in time proportional to its length. So SAT is in NP. Trying all assignments needs $2^n$ checks. By Cook's theorem SAT is NP-complete.
+\answer{See the table and the paragraph above.}
+\end{pyq}
+
+\begin{pyq}{``Prove that 3-SAT is intractable''}{NIT Hamirpur, CSD-312 end-sem, Dec 2014, Q10; definitions also in the supplementary paper, Q10}{6 marks}
+\question{Define the classes P and NP. Prove that the 3-SAT problem is intractable.}
+\watch{Strictly, nobody can prove this today: it would prove P $\ne$ NP. What can be proved is that 3-SAT is \textbf{NP-complete}, so it is intractable \emph{unless P = NP}. Write this sentence in the exam and give the proof below.}
+\step{\textbf{3-SAT is in NP.} The certificate is an assignment. Checking all clauses takes linear time.}
+\step{\textbf{SAT $\le_p$ 3-SAT.} Take a formula in clause form (Cook's theorem already gives NP-completeness for formulas in this form). Change every clause into clauses with exactly three literals, with new variables $y$:}
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Old clause} & \textbf{New clauses}\\\midrule
+one literal $(a)$ & $(a\vee y_1\vee y_2)(a\vee y_1\vee\bar y_2)(a\vee\bar y_1\vee y_2)(a\vee\bar y_1\vee\bar y_2)$\\
+two literals $(a\vee b)$ & $(a\vee b\vee y)(a\vee b\vee\bar y)$\\
+four literals $(a\vee b\vee c\vee d)$ & $(a\vee b\vee y)(\bar y\vee c\vee d)$\\
+$k>4$ literals & repeat the last rule: a chain of $k-2$ clauses with $k-3$ new variables\\\bottomrule
+\end{tabularx}}
+\step{The new formula can be satisfied exactly when the old one can. For four literals: if $a$ or $b$ is true, choose $y=$ false; if $c$ or $d$ is true, choose $y=$ true. If all four are false, the two new clauses need $y$ and $\bar y$ together, which is impossible.}
+\step{The new formula is only a constant factor longer, so the reduction takes polynomial time.}
+\answer{3-SAT is NP-complete. It has no polynomial time algorithm unless P = NP.}
+\end{pyq}
+
+\begin{pyq}{Is cycle detection in P or in NP?}{NIT Patna, CS44115 end-sem, 2025, Q3, and end-sem, 2026, Q3}{6 + 2 + 2 marks}
+\question{Define P, NP, NP-hard and NP-complete, and draw the Venn diagram. Is ``does an undirected graph have a cycle?'' in P, in NP or in both? Justify.}
+The definitions and the diagram are at the start of this unit. DFS or BFS decides the question in $O(n+e)$ time, so it is in P. Every problem in P is also in NP: the checker can ignore the certificate and solve the problem itself.
+\answer{In both, because P is a part of NP. (Do not confuse it with the \emph{Hamiltonian} cycle, which is NP-complete.)}
+\end{pyq}

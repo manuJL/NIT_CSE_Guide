@@ -1,0 +1,26 @@
+\begin{pyq}{S03}{Simultaneous equations with initial conditions}{End 2023 (old) Q2, 5 marks}
+\question{Solve $\dfrac{\dd x}{\dd t}+5x-2y=t$, $\;\dfrac{\dd y}{\dd t}+2x+y=0$, given $x=y=0$ when $t=0$.}
+
+\what{the particular $x(t)$, $y(t)$ fitting the conditions.}
+
+\method{Eliminate $x$ (the second equation gives $x$ without integrating) $\to$ solve for $y$ $\to$ $x$ from $y$ $\to$ constants from $t=0$.}
+
+\step{Operator form: $(\D+5)x-2y=t$ and $2x+(\D+1)y=0$. From the second, $x=-\frac12(\D+1)y$.}
+
+\step{Substitute into the first: $-\frac12(\D+5)(\D+1)y-2y=t$. Multiply by $-2$:
+\[(\D^2+6\D+5)y+4y=-2t\ \Longrightarrow\ (\D+3)^2y=-2t . \]\mk{1 mark}}
+
+\step{CF $=(c_1+c_2t)e^{-3t}$. PI $=\dfrac1{9(1+\frac{6\D+\D^2}9)}(-2t)=\dfrac19\Big(1-\dfrac{2\D}{3}\Big)(-2t)=-\dfrac{2t}9+\dfrac4{27}$. \mk{1 mark}}
+
+\step{So $y=(c_1+c_2t)e^{-3t}-\frac{2t}9+\frac4{27}$, and $x=-\frac12\big(\od yt+y\big)$ gives
+\[x=\Big(c_1-\frac{c_2}{2}+c_2t\Big)e^{-3t}+\frac t9+\frac1{27}. \]\mk{1 mark}}
+
+\step{At $t=0$: $y(0)=c_1+\frac4{27}=0$, so $c_1=-\frac4{27}$. $x(0)=c_1-\frac{c_2}2+\frac1{27}=0$, so $\frac{c_2}{2}=-\frac3{27}$, $c_2=-\frac29$. \mk{1 mark}}
+
+\ans{$x=\dfrac t9+\dfrac1{27}-\Big(\dfrac{2t}9+\dfrac1{27}\Big)e^{-3t}$, $\quad y=-\dfrac{2t}9+\dfrac4{27}-\Big(\dfrac{2t}9+\dfrac4{27}\Big)e^{-3t}$. \mk{1 mark}}
+\verify{SymPy solves the system with $x(0)=y(0)=0$ and returns exactly these functions.}
+\traps{
+Fixing constants before finding $x$ & You need both $x(0)$ and $y(0)$, so find $x$ in terms of $c_1,c_2$ first.\\
+}
+\tip{at $t=0$, $e^{-3t}=1$ and every $t$ term vanishes: the two conditions become two easy linear equations.}
+\end{pyq}

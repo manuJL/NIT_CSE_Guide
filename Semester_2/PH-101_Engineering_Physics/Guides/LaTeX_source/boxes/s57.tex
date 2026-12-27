@@ -1,0 +1,36 @@
+\begin{sq}{57}{Potential from $\psi$; Ehrenfest's theorem; $\avg p$ of a derived state}
+\qtext{(a) $\psi=Ae^{-x^4}$ is an eigenfunction of $\hat H$ with $E=0$ (units $\hbar=2m=1$): find $V$. (b) Find $d\avg p/dt$ and interpret it. (c) $\psi_0$ is real and $\psi_1=\alpha\,d\psi_0/dx$ with $\alpha$ real: find $\avg p$ in $\psi_1$.}
+\asked{You must solve three separate short problems, all from Mid February 2024: find a potential from a wave function, find how the average momentum changes with time, and find the average momentum of a real state.}
+\method{(a) Turn the Schrödinger equation round to $V=\psi''/\psi$. (b) Differentiate the integral for $\avg p$ and use the Schrödinger equation. (c) Use $ff'=\frac12(f^2)'$.}
+\step{\textbf{(a) Turn the equation round.} With $\hbar^2/2m=1$ and $E=0$ the Schrödinger equation is
+\calc{-\psi''+V\psi&=0\\V&=\frac{\psi''}{\psi}.}
+\textbf{First derivative.} The derivative of the exponent $-x^4$ is $-4x^3$, so
+\[\psi'=-4x^3\,\psi.\]
+\textbf{Second derivative} (product rule):
+\calc{\psi''&=-12x^2\,\psi-4x^3\,\psi'\\&=-12x^2\,\psi-4x^3\times(-4x^3\,\psi)\\&=(16x^6-12x^2)\,\psi.}
+Divide by $\psi$:
+\[V=16x^6-12x^2.\] \mk{3}}
+\step{\textbf{(b) Differentiate the average.} Start from
+\[\avg p=-i\hbar\int\Psi^*\pd\Psi x\,dx\]
+and differentiate with respect to time (product rule):
+\[\frac{d\avg p}{dt}=-i\hbar\int\left(\pd{\Psi^*}{t}\pd\Psi x+\Psi^*\pd{}{x}\pd\Psi t\right)dx.\]}
+\step{\textbf{(b) Replace the time derivatives.} The Schrödinger equation and its complex conjugate say
+\calc{\pd\Psi t&=\frac{i\hbar}{2m}\pd{^2\Psi}{x^2}-\frac i\hbar V\Psi\\\pd{\Psi^*}t&=-\frac{i\hbar}{2m}\pd{^2\Psi^*}{x^2}+\frac i\hbar V\Psi^*.}
+Put both in. The terms with $\partial^2/\partial x^2$ cancel after integrating by parts twice, because $\Psi\to0$ far away.}
+\step{\textbf{(b) Only the $V$ terms remain.} In front we have $-i\hbar\times\dfrac i\hbar=1$, so
+\[\frac{d\avg p}{dt}=\int\left(\Psi^*V\pd\Psi x-\Psi^*\pd{(V\Psi)}{x}\right)dx.\]
+Use the product rule on the last term:
+\[\pd{(V\Psi)}{x}=\pd Vx\,\Psi+V\pd\Psi x.\]
+The two terms with $V\,\partial\Psi/\partial x$ cancel, and what is left is
+\[\frac{d\avg p}{dt}=\int\Psi^*\left(-\pd Vx\right)\Psi\,dx,\]
+\keyf{\frac{d\avg p}{dt}=\left\langle-\pd Vx\right\rangle} \mk{4}}
+\step{\textbf{(b) Meaning (Ehrenfest's theorem).} $-\partial V/\partial x$ is the force. The average momentum changes exactly as the average force says. So Newton's second law is still true for averages. \mk{1}}
+\step{\textbf{(c) Average momentum of $\psi_1$.} It is real, so $\psi_1^*=\psi_1$. Use $\psi_1\psi_1'=\frac12(\psi_1^2)'$:
+\calc{\avg p&=-i\hbar\int_{-\infty}^{\infty}\psi_1\frac{d\psi_1}{dx}\,dx\\&=-\frac{i\hbar}2\big[\psi_1^2\big]_{-\infty}^{\infty}\\&=0\w{$\psi_1\to0$ at both ends}.}
+Any real wave function has zero average momentum. \mk{4}}
+\ans{(a) $V=16x^6-12x^2$ (in the given units; in SI multiply by $\hbar^2/2m$); (b) $d\avg p/dt=\avg{-\partial V/\partial x}$; (c) $\avg p=0$.}
+\begin{traps}
+Forgetting the product rule in $\psi''$ & it loses the $-12x^2$ term\\
+Writing $d\avg p/dt=-\partial V/\partial x$ without the average & the force must be averaged over $|\Psi|^2$
+\end{traps}
+\end{sq}

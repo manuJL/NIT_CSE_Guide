@@ -1,0 +1,140 @@
+% ===================== CONCEPT: Metal forming =====================
+\section{Metal forming: forging, rolling, extrusion, wire drawing}\label{sec:forming}
+\idea{Forming changes the shape of solid metal by pushing it past its yield point, without cutting anything away. Forging \emph{hammers}, rolling \emph{squeezes between rollers}, extrusion \emph{pushes through} a hole and wire drawing \emph{pulls through} a hole.}
+\life{Making chapati: pressing the dough ball is forging, the rolling pin is rolling, squeezing toothpaste or making sev is extrusion.}
+
+\subsection{Hot and cold working}
+The border is the \textbf{recrystallisation temperature}, roughly 0.3 to 0.5 of the melting temperature in kelvin. Above it, new soft grains form and the metal does not become harder.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & Hot working & Cold working\\
+\midrule
+Temperature & above recrystallisation & below it, usually room temperature\\
+Force needed & small & large\\
+Strain hardening & none & yes; metal becomes stronger but less ductile\\
+Amount of shape change & large & limited, may crack\\
+Surface and accuracy & poor, oxide scale & smooth, accurate\\
+Residual stress & little & more\\
+Examples & forging, hot rolling of rails & wire drawing, cold-rolled sheet, foil\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Forging}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\begin{scope}
+\draw[thick,fill=gray!35] (0,2.2) rectangle (3,2.7); \draw[thick,fill=gray!35] (0,0.4) rectangle (3,0.9); \draw[thick,fill=red!30] (0.8,0.9) .. controls (0.4,1.55) .. (0.8,2.2) -- (2.2,2.2) .. controls (2.6,1.55) .. (2.2,0.9) -- cycle; \draw[load] (1.5,3.4) -- (1.5,2.75); \draw[load,blue!60!black] (2.6,1.55) -- (3.1,1.55);
+\node[align=center] at (1.5,-0.3) {\textbf{(a) Open die}\\flat dies, metal flows\\freely sideways};
+\end{scope}
+\begin{scope}[xshift=4.9cm]
+\draw[thick,fill=red!30] (-0.05,1.45) rectangle (3.55,1.65); \draw[thick,fill=red!30] (0.7,0.9) rectangle (2.8,2.2);
+\draw[thick,fill=gray!35] (0,2.7) -- (0,1.65) -- (0.5,1.65) -- (0.7,2.2) -- (2.8,2.2) -- (3.0,1.65) -- (3.5,1.65) -- (3.5,2.7) -- cycle; \draw[thick,fill=gray!35] (0,0.4) -- (0,1.45) -- (0.5,1.45) -- (0.7,0.9) -- (2.8,0.9) -- (3.0,1.45) -- (3.5,1.45) -- (3.5,0.4) -- cycle;
+\fill[red!30] (0.52,1.46) -- (0.72,0.91) -- (2.78,0.91) -- (2.98,1.46) -- (2.98,1.64) -- (2.78,2.19) -- (0.72,2.19) -- (0.52,1.64) -- cycle; \draw[load] (1.75,3.4) -- (1.75,2.75); \draw[gray!50!black] (3.45,1.55) -- (3.9,2.1) node[above] {flash};
+\node[align=center] at (1.75,-0.3) {\textbf{(b) Closed (impression) die}\\cavity gives the shape,\\extra metal leaves as flash};
+\end{scope}
+\begin{scope}[xshift=10.6cm]
+\draw[thick,fill=gray!35] (0,0.2) -- (0,2.4) -- (0.6,2.4) -- (0.6,0.8) -- (2.6,0.8) -- (2.6,2.4) -- (3.2,2.4) -- (3.2,0.2) -- cycle; \draw[thick,fill=red!30] (0.6,0.8) rectangle (2.6,1.8); \draw[thick,fill=gray!50] (0.6,1.8) rectangle (2.6,2.8); \draw[load] (1.6,3.4) -- (1.6,2.85);
+\node at (1.6,2.3) {punch}; \node[align=center] at (1.6,-0.3) {\textbf{(c) Flashless}\\metal fully enclosed,\\volume must be exact};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & Open die & Closed (impression) die & Flashless (precision)\\
+\midrule
+Dies & flat or simple & shaped cavity in both halves & punch and die enclose the metal\\
+Extra metal & spreads freely & squeezed out as flash, trimmed later & none; blank volume = cavity volume\\
+Accuracy & low & good & very good\\
+Die cost & low & high & highest, high pressure\\
+Use & large shafts, rings, single pieces & connecting rods, crankshafts, spanners & gears, coins, bolt heads\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Barrelling.} When a cylinder is pressed between flat dies, its middle bulges out like a barrel. Friction at the die faces holds the ends back, and cold dies also chill the ends so that they flow less. It is reduced by lubrication, heated dies and glass or graphite coatings.\par
+\textbf{Why forged parts are strong:} the grains are bent along the shape of the part (grain flow) instead of being cut. That is why crankshafts and connecting rods are forged.
+
+\subsection{Rolling}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\begin{scope}
+\draw[thick,fill=gray!30] (3,2.35) circle (1.1); \draw[thick,fill=gray!30] (3,-0.85) circle (1.1); \fill[red!30] (0,0.0) -- (2.4,0.0) .. controls (2.7,0.18) .. (3,0.25) -- (6,0.25) -- (6,1.25) -- (3,1.25) .. controls (2.7,1.32) .. (2.4,1.5) -- (0,1.5) -- cycle; \draw[thick] (0,0) -- (2.4,0) .. controls (2.7,0.18) .. (3,0.25) -- (6,0.25) (0,1.5) -- (2.4,1.5) .. controls (2.7,1.32) .. (3,1.25) -- (6,1.25);
+\draw[->,thick] (3,2.35) ++(140:0.7) arc (140:20:-0.7); \draw[load] (-0.9,0.75) -- (-0.1,0.75); \draw[load] (6.1,0.75) -- (6.9,0.75);
+\draw[dim] (0.6,0) -- (0.6,1.5) node[midway,right] {$t_0$}; \draw[dim] (5.4,0.25) -- (5.4,1.25) node[midway,right] {$t_f$}; \node at (3,2.0) {roller}; \node at (3,-1.2) {roller};
+\end{scope}
+\node[align=left,right] at (8,0.9) {The two rollers turn in opposite directions.\\Friction pulls the metal in and the rollers squeeze it:\\thickness falls, length grows, width hardly changes.\\[3pt]\textbf{Draft} $=t_0-t_f$ \quad \textbf{Reduction} $=\dfrac{t_0-t_f}{t_0}$};
+\end{tikzpicture}
+\end{center}
+\textbf{Number.} A 20 mm plate is rolled to 15 mm. The width stays the same, and the plate is 3 m long at the start. The volume does not change, so the plate becomes longer.
+\begin{calc}
+\text{draft} &= 20-15 = 5\unit{mm}\\
+\text{reduction} &= \dfrac{5}{20}\times100 = 25\%\\
+\text{new length} &= 3\times\dfrac{20}{15} = 4\unit{m}
+\end{calc}
+
+\textbf{Products:} blooms, billets, slabs, plates, sheets, foil, rails, I-beams, rods. \textbf{Mills:} two-high, three-high, four-high (small work rolls supported by big ones), cluster, tandem.
+
+\subsection{Extrusion}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\begin{scope}
+\draw[thick,fill=gray!30] (0,0) rectangle (4,0.35); \draw[thick,fill=gray!30] (0,1.65) rectangle (4,2.0); \draw[thick,fill=gray!60] (4,0) rectangle (4.4,0.75); \draw[thick,fill=gray!60] (4,1.25) rectangle (4.4,2); \fill[red!30] (1.2,0.35) rectangle (4,1.65); \fill[red!30] (4,0.75) rectangle (6,1.25); \draw[thick] (4.4,0.75) -- (6,0.75) (4.4,1.25) -- (6,1.25); \draw[thick,fill=blue!15] (0.2,0.36) rectangle (1.2,1.64); \draw[load] (-0.7,1) -- (0.15,1); \draw[load] (5.0,1) -- (5.9,1);
+\node at (0.7,1) {ram}; \node at (2.5,1) {hot billet}; \node at (4.2,2.2) {die}; \node at (1.8,2.2) {container}; \node at (3,-0.4) {\textbf{Direct:} product moves with the ram};
+\end{scope}
+\begin{scope}[xshift=8.2cm]
+\draw[thick,fill=gray!30] (0,0) rectangle (4.6,0.35); \draw[thick,fill=gray!30] (0,1.65) rectangle (4.6,2.0); \draw[thick,fill=gray!30] (4.6,0) rectangle (4.95,2.0); \fill[red!30] (2.2,0.35) rectangle (4.6,1.65); \fill[red!30] (-0.6,0.8) rectangle (2.2,1.2); \draw[thick] (-0.6,0.8) -- (2.2,0.8) (-0.6,1.2) -- (2.2,1.2);
+\draw[thick,fill=gray!60] (1.9,0.36) rectangle (2.2,0.8); \draw[thick,fill=gray!60] (1.9,1.2) rectangle (2.2,1.64); \draw[thick,fill=blue!15] (0.2,0.45) rectangle (1.9,0.7); \draw[thick,fill=blue!15] (0.2,1.3) rectangle (1.9,1.55); \draw[load] (-0.7,1.43) -- (0.15,1.43); \draw[load] (0.3,1) -- (-0.8,1);
+\node at (3.4,1) {hot billet}; \node at (2.05,2.2) {die}; \node at (0.6,2.2) {hollow ram}; \node at (2.4,-0.4) {\textbf{Indirect:} product moves against the ram};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & Direct (forward) & Indirect (backward)\\
+\midrule
+Billet and container & billet slides, large friction & billet does not slide, little friction\\
+Force & higher & lower (about 25--30\% less)\\
+Ram & solid, simple & hollow, weaker\\
+Use & most common; long profiles & lengths limited by the hollow ram\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Extrusion ratio} $=A_0/A_f$, the starting area over the final area. A billet of $\varnothing100$ mm is extruded to $\varnothing25$ mm.
+\begin{calc}
+\text{ratio} &= \left(\dfrac{100}{25}\right)^2 = 16
+\end{calc}
+So 1 m of billet gives 16 m of rod.\par
+
+\textbf{Products:} aluminium window frames, T-slot profiles, tubes, railings. Any shape with the \emph{same cross-section all along its length}.
+
+\subsection{Wire drawing}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\fill[red!30] (0,0.4) rectangle (2.4,1.6); \fill[red!30] (2.4,0.4) -- (3.8,0.7) -- (6.6,0.7) -- (6.6,1.3) -- (3.8,1.3) -- (2.4,1.6) -- cycle; \draw[thick] (0,1.6) -- (2.4,1.6) -- (3.8,1.3) -- (6.6,1.3) (0,0.4) -- (2.4,0.4) -- (3.8,0.7) -- (6.6,0.7);
+\draw[thick,fill=gray!45] (2.2,2.2) -- (2.2,1.64) -- (3.8,1.31) -- (4.3,1.31) -- (4.6,1.6) -- (4.6,2.2) -- cycle; \draw[thick,fill=gray!45] (2.2,-0.2) -- (2.2,0.36) -- (3.8,0.69) -- (4.3,0.69) -- (4.6,0.4) -- (4.6,-0.2) -- cycle;
+\draw[load] (6.7,1) -- (7.8,1) node[right] {pull $F$}; \draw[dim] (0.6,0.4) -- (0.6,1.6) node[midway,right] {$d_0$}; \draw[dim] (5.8,0.7) -- (5.8,1.3) node[midway,right] {$d_f$}; \node at (3.3,1.95) {die (tungsten carbide)};
+\node[right,align=left] at (9.2,1) {A rod is cleaned, its end is pointed,\\lubricated and \textbf{pulled} through a die\\with a smaller hole. It is cold working,\\so the wire becomes stronger. For thin\\wire use several dies with annealing\\(softening by heat) in between.};
+\end{tikzpicture}
+\end{center}
+\textbf{Reduction} $=\dfrac{A_0-A_f}{A_0}$. From 6 mm to 5 mm: $1-(5/6)^2=30.6\%$ in one pass. Too much reduction breaks the wire, because the pull is carried by the finished thin wire.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & Extrusion & Wire drawing\\
+\midrule
+Force & push (compression) & pull (tension)\\
+Temperature & usually hot & usually cold\\
+Reduction in one step & very large & limited (about 20--45\%)\\
+Products & solid and hollow profiles & round wire and rod\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{traps}
+``Closed-die and flashless are the same'' & In ordinary closed-die forging flash \emph{does} form. Flashless needs exact blank volume.\\
+Indirect extrusion means the billet moves backwards & The \emph{product} moves opposite to the ram; the billet stays still in the container.\\
+Wire is pushed through the die & A thin wire would buckle. It is pulled.\\
+\end{traps}
+\howasked{Forging types: End May 2024 Q2, End Dec 2024 Q3(iii), End May 2025 Q6(b). Hot and cold working: End May 2025 Q6(a). Wire drawing and extrusion: End Dec 2024 Q3(iii). Extrusion of a T-slot profile, direct and indirect: End May 2026 Q6. Barrelling: End Dec 2023 (according to the older guide). Rolling has never been asked by name, but it is in the syllabus.}

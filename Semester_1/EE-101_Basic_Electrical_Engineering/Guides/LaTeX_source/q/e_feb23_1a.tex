@@ -1,0 +1,14 @@
+\begin{qbox}{Supermesh with a voltage-controlled source}{End Feb 2023 Q1a, 5 marks}
+\asked{Find $V_o$ by mesh analysis.}
+\begin{cir}\draw (0,0) to[R,l=$12\,\mathrm{k}\Omega$] (0,2.6) to[R,l=$8\,\mathrm{k}\Omega$] (4,2.6) to[I,l=6 mA] (8,2.6) to[R,l=$12\,\mathrm{k}\Omega$,v=$V_o$] (8,0)--(0,0); \draw (4,2.6) to[R,l_=$4\,\mathrm{k}\Omega$,v^=$V_x$] (4,0); \draw (0,2.6)--(0,4.6); \draw (8,4.6) to[dsr=$6V_x$] (0,4.6); \draw (8,4.6)--(8,2.6); \mesh{1.8,1.2}{$I_1$} \mesh{6.4,1.2}{$I_3$} \mesh{4,3.7}{$I_2$}\end{cir}
+\readas{the $6V_x$ source has its $+$ on the left.}
+\method{Work in mA, k\ohm\ and V. The 6 mA source lies between meshes 2 and 3, so use a supermesh.}
+\step{$V_x=4(I_1-I_3)$ and $I_3-I_2=6$.\mk{1}}
+\step{Mesh 1: $24I_1-8I_2-4I_3=0$.\mk{1}}
+\step{Supermesh: $6V_x+12I_3+4(I_3-I_1)+8(I_2-I_1)=0$, so $12I_1+8I_2-8I_3=0$.\mk{1}}
+\step{Put $I_2=I_3-6$: the supermesh gives $12I_1=48$, so $I_1=4$ mA.\mk{0.5}}
+\step{Mesh 1: $96-12I_3+48=0$, so $I_3=12$ mA and $I_2=6$ mA.\mk{0.5}}
+\step{$V_o=12\times12=144$ V.\mk{1}}
+\ans{$V_o=144$ V.}
+\traps{Mixing mA with \ohm & mA $\times$ k\ohm\ gives volts; keep to that set}
+\end{qbox}

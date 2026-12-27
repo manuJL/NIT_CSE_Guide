@@ -1,0 +1,187 @@
+% hs101style.sty -- shared look for the three HS-101 books (Mid-Sem Guide, End-Sem Guide, Concepts Book)
+% Compile with pdflatex (twice for the table of contents).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hs101style}[2026/12/22 HS-101 guide style]
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{lmodern}
+\RequirePackage[a4paper,margin=2cm,headheight=14pt]{geometry}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage[dvipsnames,svgnames,table]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{array,booktabs,tabularx,longtable,multirow,multicol}
+\RequirePackage{enumitem}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.misc,shapes.symbols,calc,fit,backgrounds,decorations.pathmorphing,shadows,patterns}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{needspace}
+\renewcommand{\needspace}[1]{\Needspace{#1}}% exact form: no early page breaks
+\RequirePackage{pifont}
+\RequirePackage{xspace}
+\RequirePackage{ragged2e}
+\RequirePackage{microtype}
+\RequirePackage[hidelinks]{hyperref}
+\hypersetup{colorlinks,linkcolor=hsteal!80!black,urlcolor=hsteal!80!black}
+
+% ---------- colours (same family as the CY-101 guide) ----------
+\definecolor{hsteal}{RGB}{11,110,138}
+\definecolor{hsteallight}{RGB}{243,248,249}
+\definecolor{hsbeige}{RGB}{249,244,237}
+\definecolor{hsorange}{RGB}{196,110,0}
+\definecolor{hsgreen}{RGB}{30,120,60}
+\definecolor{hsgreenlight}{RGB}{236,246,238}
+\definecolor{hsred}{RGB}{185,40,40}
+\definecolor{hsredlight}{RGB}{251,239,239}
+\definecolor{hspurple}{RGB}{110,50,130}
+\definecolor{hspurplelight}{RGB}{246,240,249}
+\definecolor{hstag}{RGB}{255,226,140}
+\definecolor{hsgrey}{RGB}{110,110,110}
+
+% ---------- text layout ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\linespread{1.06}
+\setlist{itemsep=2pt,topsep=3pt,parsep=1pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.22}
+\emergencystretch=2em
+\raggedbottom
+
+% ---------- headings: sans, teal, with a rule under sections ----------
+\renewcommand{\thepart}{\Alph{part}}
+\newcommand{\partbanner}[1]{\begin{tcolorbox}[colback=hsteal,colframe=hsteal,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt,coltext=white]
+  {\sffamily\bfseries\Large Part \thepart\hfill\mdseries\large #1}\end{tcolorbox}}
+\titleformat{\part}[block]{}{}{0pt}{\partbanner}
+\titlespacing*{\part}{0pt}{4pt}{6pt}
+\AddToHook{cmd/part/before}{\clearpage}
+\AddToHook{cmd/section/before}{\needspace{13\baselineskip}}
+\AddToHook{cmd/subsection/before}{\needspace{8\baselineskip}}
+\AddToHook{cmd/subsubsection/before}{\needspace{6\baselineskip}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{hsteal!85!black}}{\thesection}{0.6em}{}[{\color{hsteal}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{hsteal}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{hsteal!90!black}}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{9pt}{3pt}
+\setcounter{tocdepth}{2}
+
+% ---------- running header ----------
+\pagestyle{fancy}
+\fancyhf{}
+\newcommand{\hscourse}{HS-101 Communication Skills}
+\newcommand{\hsbook}{Guide}
+\fancyhead[L]{\small\sffamily\color{hsgrey}\hscourse\ \textbar\ \hsbook}
+\fancyhead[R]{\small\sffamily\color{hsgrey}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+% ---------- Unicode helpers for pdflatex ----------
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2190}{\ensuremath{\leftarrow}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{2022}{\textbullet}
+\DeclareUnicodeCharacter{2713}{\ding{51}}
+\DeclareUnicodeCharacter{2717}{\ding{55}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{00B0}{\ensuremath{^\circ}}
+\DeclareUnicodeCharacter{20B9}{Rs.\,}
+\DeclareUnicodeCharacter{2026}{\dots}
+
+% ---------- small inline helpers ----------
+\newcommand{\src}[1]{{\small\sffamily\color{hsgrey}[#1]}}            % source tag in running text
+\newcommand{\key}[1]{\textbf{#1}}                                    % key term
+\newcommand{\yes}{\textcolor{hsgreen}{\ding{51}}}
+\newcommand{\no}{\textcolor{hsred}{\ding{55}}}
+\newcommand{\must}{\textcolor{hsred}{\textbf{Must}}}
+\newcommand{\high}{\textcolor{hsorange}{\textbf{High}}}
+\newcommand{\medium}{\textcolor{hsteal}{\textbf{Medium}}}
+\newcommand{\low}{\textcolor{hsgrey}{\textbf{Low}}}
+\newcommand{\dotmark}{\textcolor{hsteal}{\large$\bullet$}}
+\newcommand{\lbl}[1]{\textcolor{hsteal}{\sffamily\footnotesize\bfseries #1}}   % label inside a format sample
+\newcommand{\wc}[1]{\textcolor{hsgrey}{\footnotesize\sffamily(#1 words)}}
+
+% ---------- coloured note boxes (left bar, like the CY-101 guide) ----------
+\newtcolorbox{idea}{enhanced,breakable,colback=hsbeige,colframe=hsorange,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before upper={\textbf{\textcolor{hsorange}{Idea:}}\ }}
+\newtcolorbox{remember}{enhanced,breakable,colback=hsgreenlight,colframe=hsgreen,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before upper={\textbf{\textcolor{hsgreen}{Remember:}}\ }}
+\newtcolorbox{watchout}{enhanced,breakable,colback=hsredlight,colframe=hsred,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before upper={\textbf{\textcolor{hsred}{Watch out:}}\ }}
+\newtcolorbox{examtip}{enhanced,breakable,colback=hspurplelight,colframe=hspurple,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before upper={\textbf{\textcolor{hspurple}{Exam tip:}}\ }}
+\newtcolorbox{dailylife}{enhanced,breakable,colback=hsteallight,colframe=hsteal!60,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,before upper={\textbf{\textcolor{hsteal}{Picture it:}}\ }}
+
+% ---------- topic box: teal title bar carrying the exam tags ----------
+% \begin{topicbox}{Title}{tags}
+\newtcolorbox{topicbox}[2]{enhanced,breakable,colback=hsteallight,colframe=hsteal,coltitle=white,
+  fonttitle=\sffamily\bfseries\small,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  before upper={\setlength{\parskip}{4pt}},title={#1\ifx\relax#2\relax\else\ \ {\color{hstag}[#2]}\fi}}
+
+% ---------- solved question ----------
+% \begin{qbox}{Short title}{source tags}{question text} ... \end{qbox}
+% The question sits in a titled box; the working and the green answer follow at full page width,
+% so that long answers can break across pages.
+\newtcolorbox{qhead}[2]{enhanced,colback=hsteallight,colframe=hsteal!90!black,coltitle=white,
+  fonttitle=\sffamily\bfseries\small,fontupper=\itshape,boxrule=0.7pt,arc=2pt,left=7pt,right=7pt,top=5pt,bottom=5pt,
+  before skip=16pt,after skip=9pt,title={#1\quad\hspace*{0pt}\hfill{\color{hstag}#2}}}
+\newenvironment{qbox}[3]{\par\setcounter{stp}{0}\needspace{11\baselineskip}\begin{qhead}{#1}{#2}#3\end{qhead}\par}%
+  {\par\smallskip{\color{hsteal!35}\hrule height 0.6pt}\par\smallskip}
+
+\newcounter{stp}
+\newcommand{\asked}[1]{\par\textcolor{hsteal}{\sffamily\bfseries What is asked:} #1\par}
+\newcommand{\method}[1]{\par\textcolor{hsorange}{\sffamily\bfseries Method:} #1\par}
+\newcommand{\step}[1]{\par\stepcounter{stp}\hangindent=1.4em\textbf{Step \arabic{stp}.} #1\par}
+\newcommand{\resetsteps}{\setcounter{stp}{0}}
+
+% green model-answer box (breakable).  \begin{answer}{about 180 words}
+\newtcolorbox{answer}[1][]{enhanced,breakable,colback=hsgreenlight,colframe=hsgreen,boxrule=0.6pt,arc=2pt,
+  left=7pt,right=7pt,top=4pt,bottom=4pt,fonttitle=\sffamily\bfseries\small,coltitle=white,
+  title={Full-marks answer\ifx\relax#1\relax\else\ \ (#1)\fi},
+  before upper={\setlength{\parskip}{4pt}}}
+
+% short answer line (green, one paragraph)
+\newcommand{\ans}[1]{\par\smallskip\noindent\fcolorbox{hsgreen}{hsgreenlight}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Answer: }#1}}\par}
+
+% traps table:  \traps{ Mistake & Why it is wrong \\ ... }
+\newcommand{\traps}[1]{\par\smallskip\needspace{4\baselineskip}\noindent{\sffamily\bfseries\textcolor{hsred}{Traps}}\par\nobreak
+  \noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}X@{}}
+  \toprule \textbf{Mistake} & \textbf{Why it is wrong}\\ \midrule #1 \bottomrule\end{tabularx}\par}
+
+% Marks-carrying part marker inside answers
+\newcommand{\mk}[1]{\textcolor{hsorange}{\footnotesize\sffamily\bfseries[#1]}}
+
+% ---------- format sample: a "paper" with every part labelled on the right ----------
+% \begin{formatsample}{Title}  \fpart{Label}{content} ...  \end{formatsample}
+\newtcolorbox{formatsample}[1]{enhanced,breakable,colback=white,colframe=hsteal!70!black,coltitle=white,
+  fonttitle=\sffamily\bfseries\small,boxrule=0.8pt,arc=1pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},drop fuzzy shadow=black!25}
+\newcommand{\fpart}[2]{\par\noindent\begin{minipage}[t]{0.74\linewidth}\raggedright #2\end{minipage}\hfill
+  \begin{minipage}[t]{0.23\linewidth}\raggedright\lbl{\ensuremath{\blacktriangleleft}\ #1}\end{minipage}\par\vspace{6pt}}
+\newcommand{\fpartr}[2]{\par\noindent\begin{minipage}[t]{0.74\linewidth}\raggedleft #2\end{minipage}\hfill
+  \begin{minipage}[t]{0.23\linewidth}\raggedright\lbl{\ensuremath{\blacktriangleleft}\ #1}\end{minipage}\par\vspace{6pt}}
+
+% paragraph-part label used in labelled paragraphs:  \ppart{Topic Sentence}
+\newcommand{\ppart}[1]{\colorbox{hsteal!15}{\sffamily\footnotesize\bfseries\textcolor{hsteal!90!black}{#1}}\,}
+
+% ---------- title page helper ----------
+\newcommand{\hstitle}[3]{% #1 = book name, #2 = subtitle, #3 = source line
+  \thispagestyle{empty}
+  {\sffamily\bfseries\color{hsteal!85!black}\fontsize{30}{36}\selectfont Communication Skills\par}
+  \vspace{2pt}{\sffamily\Large\color{hsteal} HS-101\quad #1\par}
+  \vspace{8pt}{\color{hsteal}\rule{\linewidth}{0.8pt}}\par
+  {\sffamily\large\color{hsteal!90!black} #2\par}\vspace{4pt}
+  #3\par}
+
+% cross-reference that degrades gracefully when the target section is in another book
+\newcommand{\xref}[1]{\ifcsname r@#1\endcsname Section~\ref{#1}\else the Concepts Book\fi}
+\endinput

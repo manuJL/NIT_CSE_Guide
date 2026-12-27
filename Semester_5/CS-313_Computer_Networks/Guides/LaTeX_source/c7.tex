@@ -1,0 +1,105 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+The file name gives the course code or institute, the exam and the year. Codes that start with CS, CSE, EC or ECD are NIT Hamirpur papers; NITKKR is Kurukshetra, NITT is Trichy, NITP is Patna and NITD is Delhi. A short answer is given where we checked it.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9cm}>{\raggedright\arraybackslash}p{5cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q1: VLSM on 190.0.0.0/16 with 50, 27, 18, 8 hosts. \emph{/26, /27, /27, /28, /30} & \fp{CS-600_End_Dec_2019_no291}\\
+2 & Q3: 4404 bytes, MTU 1500. \emph{Totals 1500, 1500, 1444; offsets 0, 185, 370} & \fp{CS-600_End_Dec_2019_no291}\\
+3 & Q6: divide 17.12.40.0/26 into blocks of 32, 16, 16. \emph{/27 at .0, /28 at .32 and .48} & \fp{EC-421_End_May_2023_no78}\\
+4 & Q3: Manchester and differential Manchester for 11001011 and 01010101 & \fp{ECD-423_End_May_2022_no128}\\
+5 & Q3(b): CRC of 1011001 with 1011, and the check. \emph{1011001011} & \fp{ECD-423_End_May_2022_no128}\\
+6 & Q5(b): last address and size of the block of 205.16.37.39/28. \emph{205.16.37.47; 16} & \fp{ECD-423_End_May_2018_no233}\\
+7 & Q6: short forms of four IPv6 addresses & \fp{CSE-425A_End_May_2022_no328}\\
+8 & Q5: which IP options are copied into each fragment? & \fp{CSE-425A_End_May_2022_no328}\\
+9 & Q5: explain (a) DQDB (b) SSL (c) digital signatures & \fp{CS-475_Supp_Dec_2014_AdvNetworks}\\
+10 & Q3(a): 150.80.0.0/16 for 200, 400 and 2000 customers & \fp{NITKKR_CSPC26_End_2022}\\
+11 & Q5(b): window 18 KB, cwnd 16 KB, sent 20480, acknowledged 8384. \emph{Window 16 KB; 4288 bytes may still be sent} & \fp{NITKKR_CSPC26_End_2022}\\
+12 & Q4: fragment with offset 370: at which byte does it start? \emph{2960} & \fp{NITKKR_CN_Mid1_2023}\\
+13 & Q2(b): a file in 20 packets, stop-and-wait, 20\,000 km. \emph{3.6 s} & \fp{NITT_Combined_Sem5_End_2023}, p.\ 4\\
+14 & Q4: 16-station prime numbers and binary countdown. \emph{13, 11, 7, 5, 3, 2} & \fp{NITT_Combined_Sem5_Test2_2023}, p.\ 8\\
+15 & Q5: cwnd 32 KB, timeout, MSS 2 KB, RTT 100 ms: time to be back at 32 KB. \emph{1100 ms} & \fp{NITT_CN_Test2_2024}\\
+16 & Q3(b): VLSM on 172.16.0.0/24 with 60, 40, 30, 25, 15 hosts. \emph{/26, /26, /27, /27, /27; 32 addresses left} & \fp{NITP_CN_End_2025}\\
+17 & Q4(b): slotted ALOHA, 1500-bit frames, 1 Mbps, 1200, 800, 400 frames per second & \fp{NITP_CN_End_2025}\\
+18 & Q2: time to send an image of $1600\times1200$ pixels, 24 bits, over 56 kbps, 1, 10, 100 Mbps. \emph{822.9 s, 46.08 s, 4.608 s, 0.4608 s} & \fp{NITD_Combined_Sem5_Mid_2023}, p.\ 14\\
+\end{longtable}}
+
+\clearpage
+\section{Formula and algorithm sheet}
+\begin{multicols}{2}\small
+\textbf{Physical layer}
+\begin{itemize}
+\item Nyquist $C=2B\log_2V$; Shannon $C=B\log_2(1+S/N)$
+\item $S/N=10^{\text{dB}/10}$
+\item $T_t=$ size/rate, $T_p=$ distance/speed, $a=T_p/T_t$
+\item Mesh: $n(n-1)/2$ links; voice 64 kbps; ATM cell $5+48$ bytes
+\end{itemize}
+\textbf{Data link layer}
+\begin{itemize}
+\item $U=W/(1+2a)$; full use: $W\ge1+2a$
+\item Go-Back-N: $W\le2^m-1$; selective repeat: $W\le2^{m-1}$
+\item CRC: add $r$ zeros, XOR division, remainder of $r$ bits
+\item Hamming: $2^r\ge m+r+1$; detect $d-1$, correct $\lfloor(d-1)/2\rfloor$
+\item Bit stuffing: a 0 after five 1s; flag 01111110
+\end{itemize}
+\textbf{MAC}
+\begin{itemize}
+\item Pure ALOHA $Ge^{-2G}$, max 18.4\%; slotted $Ge^{-G}$, max 36.8\%
+\item Frames/s $=S\times$ (frame times per second)
+\item CSMA/CD: frame $\ge2T_p\times$ rate; Ethernet 64--1518 bytes
+\item Backoff: random slot in $0\dots2^i-1$
+\end{itemize}
+\textbf{IP}
+\begin{itemize}
+\item Block $2^{32-n}$, hosts $2^{32-n}-2$
+\item A 0--127, B 128--191, C 192--223, D 224--239
+\item Private: 10/8, 172.16/12, 192.168/16
+\item VLSM: large first; longest prefix wins
+\item Fragment data: multiple of 8, offset $=$ bytes$/8$
+\end{itemize}
+\textbf{Routing and congestion}
+\begin{itemize}
+\item $D_x(y)=\min_v(c(x,v)+D_v(y))$
+\item Token bucket: $S=C/(M-\rho)$
+\end{itemize}
+\textbf{TCP}
+\begin{itemize}
+\item SYN $x$; SYN+ACK $y$, $x+1$; ACK $y+1$
+\item cwnd: double, then $+1$; 3 dup ACKs: half; timeout: 1
+\item Send at most $\min(\text{cwnd},\text{rwnd})$
+\end{itemize}
+\textbf{RSA}
+\begin{itemize}
+\item $n=pq$, $\phi=(p-1)(q-1)$, $ed\bmod\phi=1$
+\end{itemize}
+\textbf{Ports:} FTP 21/20, SSH 22, Telnet 23, SMTP 25, DNS 53, HTTP 80, POP3 110, IMAP 143, HTTPS 443
+\end{multicols}
+
+\clearpage
+\section{One-page summary}
+\begin{tabularx}{\linewidth}{@{}lllX@{}}\toprule
+\textbf{Layer} & \textbf{Unit} & \textbf{Address} & \textbf{Main questions of the exam}\\\midrule
+Application & message & name, URL & SMTP/FTP/HTTP table, DNS lookup, caching\\
+Presentation, session & & & RSA, compression, RPC\\
+Transport & segment & port & headers, handshake, TCP/UDP/QUIC, cwnd\\
+Network & packet & IP & VLSM, prefix match, fragments, distance vector, congestion\\
+Data link & frame & MAC & windows and bits, CRC, HDLC, ALOHA, CSMA/CD, Bluetooth\\
+Physical & bit & & Nyquist and Shannon, line codes, switching\\\bottomrule
+\end{tabularx}
+
+\medskip
+\textbf{What does the question want?}
+
+\begin{tabularx}{\linewidth}{@{}XX@{}}\toprule
+\textbf{The question says} & \textbf{Do this}\\\midrule
+``bits in the sequence number field'' & $T_t$, $T_p$, $1+2a$, round up, power of 2\\
+``satellite'' with a height & one way $=$ up $+$ down\\
+``hosts required'' & add 2, power of 2, large blocks first\\
+``partitioned into 16 subnets'' & borrow 4 bits, look at the class\\
+``MTU'' & multiple of 8, offset$/8$, watch MF\\
+``frames per second'', ALOHA & first $G$ per frame time, then $S$\\
+``divisor'' or $G(x)$ & zeros $=$ degree, XOR, keep leading zeros\\
+``explain and compare'' & figure, table with five points, one example\\\bottomrule
+\end{tabularx}
+
+\remember{In the last three days do these by hand, with a clock: two sequence-number questions, one CRC with check, one Hamming code, one VLSM table, one fragmentation table, one distance vector exchange, the handshake with numbers, and RSA with small primes. Then draw the OSI figure and the three headers once from memory.}

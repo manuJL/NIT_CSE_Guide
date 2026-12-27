@@ -1,0 +1,44 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{10.4cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q1(b): delta rule and correlation rule & \cc{EEO-316\_End\_Dec\_2019}\\
+2 & Q2(a): Hopfield energy never increases; optimization & \cc{EEO-316\_End\_Dec\_2019}\\
+3 & Q2(b): steps of training and testing of an MLP, when to stop & \cc{EE-370\_End\_Dec\_2022}\\
+4 & Q4(a): Kohonen map with flow chart & \cc{EE-370\_End\_Dec\_2023}\\
+5 & Q1(c): one step of backpropagation. \emph{Output 0.748; new $w_5=0.2074$, $w_6=0.5155$, $b_{out}=0.7237$.} & \cc{NITT\_CSPE72\_End\_2025}\\
+6 & Q3(b), (c): variational, vanilla, undercomplete autoencoder & \cc{NITT\_CSPE72\_End\_2025}\\
+7 & Q6: which activation functions make gradients vanish? & \cc{NITT\_CSPE72\_Test1\_2025}\\
+8 & Q4: when is a linear autoencoder like PCA? & \cc{NITT\_CSPE72\_Test2\_2025}\\
+9 & Q6: denoising autoencoder & \cc{NITT\_CSPE72\_Test2\_2025}\\
+10 & Q2: one step with tanh, target 0 (read the figure) & \cc{NITS\_CS486\_End\_2022}\\
+11 & Q4: gradient descent, bias and variance, starting weights & \cc{NITS\_CS486\_End\_2022}\\
+12 & Q2: Hebb's rule for separable data & \cc{NITS\_CS486\_Mid\_2023}\\
+13 & Q3(a): Kohonen map for four points & \cc{NITS\_CS486\_Mid\_2024}\\
+14 & Q6: OR with Adaline, $w_1=w_2=b=0.1$, rate 0.1 & \cc{NITAP\_AINN\_End\_2015}\\
+\end{longtable}}
+\section{Formula sheet and one-page summary}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Topic} & \textbf{Formula}\\\midrule
+Neuron & $y=f(\sum w_ix_i+b)$\\
+Delta rule & $\Delta w=\eta(t-o)f'(net)x$\\
+Backpropagation & $\delta_k=(t-y)f'$;\quad$\delta_j=f'\sum\delta_kw_{kj}$;\quad$\Delta w=\eta\,\delta\cdot\text{input}$\\
+Derivatives & sigmoid $y(1-y)$; bipolar $\frac12(1-y^2)$; tanh $1-y^2$\\
+RBF & $e^{-\|x-c\|^2/2\sigma^2}$\\
+Kohonen & winner: $w\leftarrow w+\eta(x-w)$\\
+Hopfield, BAM & $W=\sum XX^T$, diagonal 0;\quad$W=\sum XY^T$\\
+Convolution & $\lfloor(n-f+2p)/s\rfloor+1$;\quad$(f^2C_{in}+1)C_{out}$\\
+Grad-CAM & $\operatorname{ReLU}(\sum\alpha_kA^k)$\\
+L2 & $w\leftarrow(1-\eta\lambda)w-\eta\nabla E$\\
+Batch normalization & $\gamma\frac{x-\mu}{\sqrt{\sigma^2+\varepsilon}}+\beta$\\\bottomrule
+\end{tabularx}}
+
+\begin{enumerate}
+\item \textbf{Neuron:} McCulloch--Pitts is fixed, the perceptron learns; one line only.
+\item \textbf{Backpropagation:} forward, deltas backward, change with old weights.
+\item \textbf{Classical networks:} autoencoder (PCA if linear), RBF, Kohonen, Hopfield, BAM.
+\item \textbf{CNN:} filter, pooling, dense; Grad-CAM shows where, guided backpropagation shows details.
+\item \textbf{Training:} balance bias and variance: L2, early stopping, more data, ensembles; good start; batch normalization.
+\item \textbf{Applications:} characters, neocognitron, NETtalk, speech segments, texture.
+\end{enumerate}

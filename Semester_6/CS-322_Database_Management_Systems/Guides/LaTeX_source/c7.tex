@@ -1,0 +1,115 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+The file name gives the course code or institute, the exam and the year. Codes that start with CS, CSD or MA are NIT Hamirpur papers; NITKKR is Kurukshetra, NITT Trichy, NITP Patna, NITAP Arunachal Pradesh. A short answer is given where we checked it.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.8cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q5: airline database: ER diagram, schemas, keys and foreign keys & \cc{CS-312\_End\_Dec\_2023\_no13}\\
+2 & Q10: five queries in relational algebra & \cc{CS-312\_End\_Dec\_2023\_no13}\\
+3 & Q3: transaction states: list all possible sequences. \emph{Two sequences: active, partially committed, committed; or active, (partially committed,) failed, aborted.} & \cc{CS-312\_End\_Dec\_2023\_no13}\\
+4 & Q3(a): concurrent execution and Thomas's write rule & \cc{CS-312\_End\_Nov\_2022\_setA}\\
+5 & Q2 to Q8: seven theory questions; write each in 8 minutes & \cc{CS-312\_End\_Nov\_2022\_setB}\\
+6 & Q5(a): normalise \cc{CAR\_SALE}. \emph{Only 1NF; three tables.} & \cc{CSD-313\_End\_Dec\_2014}\\
+7 & Q2: fifteen short definitions of 3 marks each & \cc{CS-313\_Supp\_Dec\_2014}\\
+8 & Q1(b): canonical cover of $A\fd BC,\ CD\fd EF,\ B\fd D,\ E\fd A$. \emph{It is already canonical. Keys: $A$, $E$, $BC$, $CD$.} & \cc{CSD-322\_End\_May\_2018\_no158}\\
+9 & Q4: closures of $A$, $D$, $BC$ with $AB\fd C,\ BC\fd DE,\ D\fd F,\ CF\fd G$. \emph{$A$; $DF$; $BCDEFG$.} & \cc{MA-313\_End\_Dec\_2023\_no71}\\
+10 & Q7: minimal cover of $A\fd C,\ AC\fd D,\ E\fd AD,\ E\fd H$. \emph{$A\fd CD,\ E\fd AH$.} & \cc{MA-313\_End\_Nov\_2022}\\
+11 & Q5: intention locks and multiple granularity & \cc{CS-623\_End\_May\_2023\_no236}\\
+12 & Q4(2): S1: $r_1(X)r_1(Y)r_2(X)r_2(Y)w_2(Y)w_1(X)$; S2: $r_1(X)r_2(X)r_2(Y)w_2(Y)r_1(Y)w_1(X)$. Which is conflict serializable? \emph{Only S2, order $T_2,T_1$.} & \cc{NITKKR\_AIPC205\_End\_2021}\\
+13 & Q4(b): $R(A..E)$ with $AB\fd DE,\ C\fd E,\ D\fd C,\ E\fd A$: keys and normal form. \emph{Keys $AB$, $BC$, $BD$, $BE$; 3NF, not BCNF.} & \cc{NITKKR\_AIPC205\_End\_2020b}\\
+14 & Q3(b): six SQL queries on the company database, with ``2nd highest'' and no LIMIT & \cc{NITKKR\_AIPC205\_End\_2021b}\\
+15 & Q4(c): the REFRIG relation: keys, 3NF, lossless split. \emph{Key \{M, Y\}; not 3NF; the split is lossless because M is a key of the second part.} & \cc{NITKKR\_AIPC205\_End\_2019b}\\
+16 & Q2(a): overlapping and disjoint specialisation: People, Employee, Student, UG, PG & \cc{NITKKR\_AIPC205\_End\_2022}\\
+17 & Q1: $AB\fd C,\ C\fd D,\ D\fd A$ split into $(A,B,C)$ and $(C,D)$. \emph{Lossless. $D\fd A$ is lost.} & \cc{NITT\_CSPC52\_Test2\_2024}\\
+18 & 23 multiple-choice questions on normal forms, schedules and logs, with a key & \cc{NITT\_CSPC52\_Test2\_2021}\\
+\end{longtable}}
+
+\clearpage\section{Formula and algorithm sheet}
+\begin{multicols}{2}\small
+\textbf{Relational algebra}
+\begin{itemize}[leftmargin=*]
+\item $R\nat_cS=\sigma_c(R\times S)$
+\item $R\div S=\pi_A(R)-\pi_A((\pi_A(R)\times S)-R)$
+\item ``all'' $\to$ division or double NOT EXISTS
+\end{itemize}
+\textbf{Keys}
+\begin{itemize}[leftmargin=*]
+\item Never on a right side $\Rightarrow$ in every key
+\item $X$ is a super key if $X^+=R$
+\item One key of size $k$ in $n$ attributes: $2^{n-k}$ super keys
+\end{itemize}
+\textbf{Normal forms} (nontrivial $X\fd A$)
+\begin{itemize}[leftmargin=*]
+\item 2NF: no non-prime $A$ on a part of a key
+\item 3NF: $X$ super key or $A$ prime
+\item BCNF: $X$ super key
+\item Lossless: $R_1\cap R_2$ is a key of $R_1$ or of $R_2$
+\end{itemize}
+\textbf{Storage}
+\begin{itemize}[leftmargin=*]
+\item $bfr=\lfloor B/R\rfloor$, $b=\lceil r/bfr\rceil$
+\item Binary search: $\lceil\log_2b\rceil$ blocks
+\item Primary index: one entry per block; secondary: one per record
+\item Index levels: $\lceil\log_{fo}(\text{entries})\rceil$; accesses = levels + 1
+\end{itemize}
+\textbf{B$^+$-tree, $n$ pointers}
+\begin{itemize}[leftmargin=*]
+\item $nP+(n-1)V\le B$
+\item Inner: $\lceil n/2\rceil$ to $n$ children
+\item Leaf: $\lceil(n-1)/2\rceil$ to $n-1$ keys
+\item Leaf split: copy up. Inner split: move up.
+\end{itemize}
+\textbf{Joins} (transfers)
+\begin{itemize}[leftmargin=*]
+\item Nested loop $n_rb_s+b_r$
+\item Block nested loop $b_rb_s+b_r$
+\item Merge $b_r+b_s$; hash $\approx3(b_r+b_s)$
+\item Sort: $b_r(2\lceil\log_{M-1}(b_r/M)\rceil+1)$
+\end{itemize}
+\textbf{Schedules}
+\begin{itemize}[leftmargin=*]
+\item Conflict: other transaction, same item, one write
+\item No cycle in the graph $\Rightarrow$ serializable
+\item Strict $\Rightarrow$ cascadeless $\Rightarrow$ recoverable
+\end{itemize}
+\textbf{Timestamps}
+\begin{itemize}[leftmargin=*]
+\item Read fails if $TS<W\_TS$
+\item Write fails if $TS<R\_TS$ or $TS<W\_TS$
+\item Thomas: skip the write if $R\_TS\le TS<W\_TS$
+\end{itemize}
+\textbf{Deadlock}: wait--die: old waits, young dies. Wound--wait: old wounds, young waits.
+\par\textbf{Recovery}: start + commit: redo. Start only: undo (immediate) or ignore (deferred). Shadow paging: neither.
+\end{multicols}
+
+\clearpage\section{One-page summary}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{The question says} & \textbf{Do this}\\\midrule
+``Design a database for\dots'' & nouns, verbs, keys, cardinalities, assumptions; then tables\\
+``Convert the ER diagram'' & strong, weak, $1{:}N$, $M{:}N$, multivalued: one rule for each\\
+``\dots all \dots'' or ``every'' in a query & division; NOT EXISTS twice; or compare two COUNTs\\
+``for each department'' & GROUP BY; a condition on the group goes into HAVING\\
+``Find the candidate keys'' & right-side check, then closures\\
+``Highest normal form?'' & keys first; then test BCNF, 3NF, 2NF in this order\\
+``Decompose into BCNF'' & split on the bad dependency; say which dependencies are lost\\
+``Decompose into 3NF'' & canonical cover, one table for each left side, add a key\\
+``Construct a B$^+$-tree'' & write the maximum number of keys first; draw after each split\\
+``Is it serializable?'' & list the conflicts item by item, draw the graph, look for a cycle\\
+``How many correct results?'' & $n!$ serial orders in a table\\
+``What does recovery do?'' & look for start and commit of each transaction\\
+``Prevent deadlock'' & timestamps: only one direction of waiting is allowed\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{Ten sentences to know by heart}
+\begin{enumerate}
+\item A DBMS keeps one copy of the data and controls who may use it and how.
+\item Physical independence: storage may change. Logical independence: tables may change.
+\item A weak entity needs the key of its owner.
+\item 3NF can always be reached without losing a dependency; BCNF cannot.
+\item A lossless join needs a common column that is a key of one part.
+\item A primary index is sparse, a secondary index is dense.
+\item A leaf split copies a key up; an inner split moves it up.
+\item Two-phase locking gives serializability, not freedom from deadlock.
+\item Write the log before the data.
+\item Redo the committed, undo the rest.
+\end{enumerate}

@@ -1,0 +1,178 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Evolution of operating systems and processes}
+\subsection{What an operating system is}
+\idea{An operating system (OS) is the program that shares the computer's hardware between all other programs, and gives them simple services so that they do not have to control the hardware themselves.}
+\life{Think of a hostel warden. Rooms (memory), the common television (CPU time) and the store room (files) are limited. The warden decides who gets what and when, and stops one student from entering another student's room.}
+
+\cfig{\begin{tikzpicture}
+\foreach \y/\t in {0/{Hardware: CPU, memory, disk, network},1/{Kernel: the part of the OS that is always in memory},2/{System calls: the only door into the kernel},3/{Programs: browser, compiler, shell, games}}{\node[bx,minimum width=10.5cm,minimum height=8mm] (a\y) at (0,\y*1.15){\t};}
+\foreach \a/\b in {0/1,1/2,2/3}\draw[<->,thick] (a\a)--(a\b);
+\end{tikzpicture}}{Layers of a computer system. A program asks for a service by a system call.}
+
+A \textbf{system call} is a request from a program to the kernel. Common Linux ones are \cc{fork} (make a process), \cc{exec} (run a new program in this process), \cc{wait} (wait for a child), \cc{exit} (end), \cc{open}, \cc{read}, \cc{write}, \cc{close} and \cc{pipe}.
+
+The CPU works in two modes. In \textbf{user mode} it refuses dangerous instructions. In \textbf{kernel mode} everything is allowed. A system call switches from user mode to kernel mode, does the job, and switches back. This is the root of all protection in an OS.
+
+\subsection{How operating systems grew}
+\cfig{\begin{tikzpicture}[node distance=5mm,every node/.append style={font=\footnotesize}]
+\node[bx] (a){No OS\\one user\\1940s};\node[bx,right=of a] (b){Batch\\1950s};\node[bx,right=of b] (c){Multi-\\programming\\1960s};\node[bx,right=of c] (d){Time sharing\\1960s--70s};\node[bx,right=of d] (e){Personal\\computers\\1980s};\node[bx,right=of e] (f){Network and\\distributed};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}\draw[->,thick] (\x)--(\y);
+\end{tikzpicture}}{Each step removed one kind of waste. The dates are approximate.}
+
+\begin{tabularx}{\linewidth}{@{}p{2.9cm}XX@{}}\toprule
+\textbf{Step} & \textbf{Problem it solved} & \textbf{Problem that was left}\\\midrule
+No OS & -- & The machine waited while people loaded programs by hand\\
+Batch & Similar jobs run one after another without a person & The CPU is idle whenever a job does input or output (I/O)\\
+Multiprogramming & When one job waits for I/O, another job uses the CPU & A user cannot talk to a running job\\
+Time sharing & The CPU switches so fast that every user feels alone & Needs protection, virtual memory and good scheduling\\
+Distributed & Many computers work as one & Messages can be late or lost\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{why multiprogramming helps}
+A job computes for 2 ms, then waits 8 ms for the disk, again and again.
+
+With one job in memory, the CPU is busy $2$ ms out of every $10$ ms, which is $20\%$.
+
+With four such jobs, if their I/O can overlap, the CPU has $4\times2=8$ ms of work in every $10$ ms, which is $80\%$.
+\end{wex}
+
+\subsection{Types of operating systems}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{7.9cm}>{\raggedright\arraybackslash}p{4.7cm}@{}}\toprule
+\textbf{Type} & \textbf{Essential properties} & \textbf{Example of use}\\\midrule\endhead\bottomrule\endfoot
+Batch & Jobs are collected and run in order; no contact with the user; good use of the CPU; long waiting & Payroll, bank statements at night\\
+Interactive & The user types and gets an answer at once; response time matters most & A shell, a word processor\\
+Time sharing & Many users; the CPU gives each one a short time slice (quantum); needs virtual memory and protection & A shared Linux server\\
+Real time & A result that comes too late is wrong. \emph{Hard}: missing a deadline is a failure. \emph{Soft}: a few misses are allowed & Airbag, robot arm (hard); video call (soft)\\
+Multiprocessor & Several CPUs share one memory; more work per second; work goes on if one CPU fails & Every modern laptop and phone\\
+Distributed & Many computers, each with its own memory, look like one machine; share resources; survive failures & Clusters and cloud services\\
+Network & Many computers; the user \emph{knows} which machine is used and logs in to it & File server in a laboratory\\
+\end{longtable}
+
+\watch{\textbf{Multiprogramming} means many jobs in memory at once. \textbf{Multitasking} (time sharing) means switching quickly between them for users. \textbf{Multiprocessing} means more than one CPU. Examiners like this difference (NIT Rourkela, CS3009 end-sem 2022, Q1e, and 2024, Q1a).}
+
+\howasked{``Define essential properties of the following types of Operating system: batch, interactive, time sharing, real time, distributed'' (NIT Hamirpur, MA-224, May 2022, Q1, 10 marks). ``What is mean by Operating system? Explain the evolution of Operating system in detail'' (NIT Hamirpur, MA-224, May 2023, Q1, 5 marks).}
+
+\subsection{The process and its states}
+\idea{A program is a file on the disk. A process is that program while it is running, with its own memory and its own place in the code.}
+\life{A recipe in a book is a program. A person cooking from it is a process. Two people can cook from one recipe at the same time: two processes, one program.}
+
+\begin{center}
+\begin{minipage}{0.36\linewidth}\centering
+\begin{tikzpicture}
+\foreach \y/\t in {0/{Text: the code},1/{Data: global variables},2/{Heap: \texttt{malloc}, \texttt{new}},3/{(free space)},4/{Stack: calls, local variables}}{\draw[thick,cbblue,fill={\ifnum\y=3 white\else cblight\fi}] (0,\y*0.8) rectangle (4.6,\y*0.8+0.8);\node[font=\small] at (2.3,\y*0.8+0.4){\t};}
+\draw[->,thick,trapred] (4.9,2.0)--(4.9,2.8);\draw[->,thick,trapred] (4.9,3.6)--(4.9,2.9);
+\end{tikzpicture}\\[4pt]{\small\color{gray!50!black}Memory of one process}
+\end{minipage}\hfill
+\begin{minipage}{0.6\linewidth}
+The heap and the stack grow towards each other.
+
+The OS keeps a record for each process, the \textbf{process control block} (PCB). It holds:
+\begin{itemize}
+\item the process number (PID) and state,
+\item the program counter and the other CPU registers,
+\item the priority and other scheduling data,
+\item memory data (page table address, limits),
+\item the list of open files,
+\item accounting data (CPU time used).
+\end{itemize}
+\end{minipage}
+\end{center}
+
+\cfig{\begin{tikzpicture}[st/.style={draw=cbblue,thick,fill=cblight,ellipse,minimum width=2.2cm,minimum height=9mm,font=\small},l/.style={font=\scriptsize,align=center,fill=white,inner sep=1.5pt}]
+\node[st] (n) at (0,2.4){new};\node[st] (r) at (4.2,1.2){ready};\node[st] (u) at (9.4,1.2){running};\node[st] (t) at (13.4,2.4){terminated};\node[st] (w) at (6.8,-1.4){waiting};
+\draw[->,thick] (n)--node[l]{admitted}(r);\draw[->,thick] (r) to[bend left=22] node[l]{scheduler dispatch}(u);\draw[->,thick] (u) to[bend left=22] node[l]{interrupt\\(time slice over)}(r);
+\draw[->,thick] (u)--node[l]{exit}(t);\draw[->,thick] (u)--node[l]{I/O or\\event wait}(w);\draw[->,thick] (w)--node[l]{I/O or event\\completed}(r);
+\end{tikzpicture}}{The five process states. Learn this figure; it is in 3 of the 5 NIT Hamirpur papers.}
+
+\begin{tabularx}{\linewidth}{@{}p{2.2cm}Xp{6cm}@{}}\toprule
+\textbf{State} & \textbf{Meaning} & \textbf{How it leaves}\\\midrule
+New & The PCB is being made & The long-term scheduler admits it to ready\\
+Ready & Has everything except the CPU & The short-term scheduler picks it\\
+Running & Its instructions are being executed & Ends, waits for something, or loses the CPU\\
+Waiting & Waits for I/O or an event; cannot use the CPU even if it is free & The event happens; it goes to \emph{ready}\\
+Terminated & Finished; the PCB is kept until the parent reads the result & The OS removes it\\\bottomrule
+\end{tabularx}
+
+\traps{Arrow from waiting to running & After the I/O ends, the process must join the ready queue again.\\
+Arrow from ready to waiting & Only a running process can ask for I/O.\\
+Forgetting the names on the arrows & The question often says ``every state \emph{and every transition}''.\\}
+
+\subsection{Schedulers and the context switch}
+\begin{tabularx}{\linewidth}{@{}p{2.5cm}XXX@{}}\toprule
+\textbf{Point} & \textbf{Long-term (job)} & \textbf{Medium-term} & \textbf{Short-term (CPU)}\\\midrule
+What it does & Chooses which jobs enter memory & Moves processes out to disk and back (swapping) & Chooses which ready process gets the CPU\\
+State change & new $\to$ ready & ready or waiting $\leftrightarrow$ suspended & ready $\to$ running\\
+How often & Seldom (seconds, minutes) & Sometimes & Very often (milliseconds)\\
+Speed needed & Can be slow & Middle & Must be very fast\\
+Controls & Degree of multiprogramming; mix of I/O-bound and CPU-bound jobs & Reduces the degree when memory is short & Response time and CPU use\\\bottomrule
+\end{tabularx}
+
+A \textbf{context switch} is the work of saving the registers of one process in its PCB and loading those of another. It is pure overhead: no user work is done meanwhile. The \textbf{dispatcher} is the small piece of code that does the switch, changes to user mode and jumps to the right instruction.
+
+\howasked{``Describe the differences among short-term, medium-term, and long-term scheduling with respect to states of processes'' (NIT Hamirpur, CSD-222, May 2018, Q6, 5 marks). The same question came in MA-224, May 2022, Q2 (3 marks), and at NIT Rourkela (end-sem 2019, Q1c).}
+
+\subsection{Making and ending processes}
+On Linux a process is made by \cc{fork()}. After the call there are two almost equal processes. \cc{fork} returns 0 in the child and the child's PID in the parent, so an \cc{if} can separate them.
+
+\codefile[fork3.c: Experiment 6 of your OS Lab]{prog/fork3.c}
+\outfile{prog/fork3.out}
+
+\begin{itemize}
+\item A \textbf{zombie} has ended, but its parent has not yet called \cc{wait()}, so its PCB stays.
+\item An \textbf{orphan} is still running, but its parent has ended. The \cc{init} process adopts it.
+\item \textbf{Cascading termination}: when a parent ends, the OS also ends all its children.
+\end{itemize}
+
+\begin{wex}{counting processes made by fork}
+\begin{code}{how many times is A printed?}
+fork();
+fork();
+fork();
+printf("A\n");
+\end{code}
+Each \cc{fork} doubles the number of processes.
+
+After the first call there are 2. After the second there are 4. After the third there are 8.
+
+So \cc{A} is printed 8 times. In general $n$ calls in a row give $2^n$ processes, of which $2^n-1$ are new.
+\end{wex}
+
+\subsection{Threads}
+\idea{A thread is one line of work inside a process. Threads of one process share its code, data and files, but each has its own stack, registers and program counter.}
+
+\cmp{Point}{Process}{Thread}{Memory & Separate address space & Shared with the other threads of the process\\ Making and switching & Slow & Fast\\ Talking to each other & Needs IPC (pipes, messages) & Just use shared variables, with care\\ If one crashes & Others survive & The whole process usually ends\\}
+
+\textbf{Benefits of threads:} quick response, sharing without extra work, low cost, and real parallel work on several cores.
+
+\begin{tabularx}{\linewidth}{@{}p{2.7cm}X@{}}\toprule
+\textbf{Model} & \textbf{How user threads are joined to kernel threads}\\\midrule
+Many-to-one & All user threads share one kernel thread. Fast to manage, but if one waits, all wait\\
+One-to-one & Each user thread has its own kernel thread. True parallel work; used by Linux and Windows\\
+Many-to-many & Many user threads share a smaller or equal number of kernel threads. Flexible but hard to build\\\bottomrule
+\end{tabularx}
+
+\subsection{Solved questions for Unit 1}
+\begin{pyq}{Process states with every transition}{NIT Hamirpur, CS-222 end-sem, May 2022 (paper no236), Q7. Also CSD-222, May 2018, Q1, and MA-224, May 2023, Q2(b)}{5 marks}
+\question{Draw the state diagram of a process from its creation to termination, including all transitions, and briefly elaborate every state and every transition.}
+\step{Draw the five-state figure above, with a label on each of the six arrows.}
+\step{Write one line for each state: new, ready, running, waiting, terminated (use the table above).}
+\step{Write one line for each transition.}
+\begin{enumerate}
+\item new $\to$ ready: the long-term scheduler admits the process to memory.
+\item ready $\to$ running: the short-term scheduler chooses it and the dispatcher loads its registers.
+\item running $\to$ ready: a timer interrupt ends its time slice, or a process with higher priority arrives.
+\item running $\to$ waiting: it asks for I/O or waits for an event, such as a child ending.
+\item waiting $\to$ ready: the I/O or the event is complete.
+\item running $\to$ terminated: it calls \cc{exit}, or the OS stops it because of an error.
+\end{enumerate}
+\answer{Five states and six transitions, as listed. Mention that only one process can be running on one CPU, while many can be ready or waiting.}
+\end{pyq}
+
+\begin{pyq}{How many processes can be in each state?}{NIT Rourkela, CS3009 end-sem, 2024, Q1(b)}{2 marks}
+\question{Consider a system with $N$ processors and $P$ processes. What is the maximum and minimum number of processes that can be in the ready state? And in the running state?}
+\step{Running state, maximum. Each processor runs one process at a time, and there are only $P$ processes. So the maximum is $\min(N,P)$.}
+\step{Running state, minimum. All processes may be waiting for I/O. So the minimum is $0$.}
+\step{Ready state, maximum. If $P$ processes are ready and the dispatcher has not run yet, all $P$ can be ready for a moment. Once the scheduler has filled the processors, at most $P-N$ stay ready (or 0 if $P\le N$).}
+\step{Ready state, minimum. All may be running or waiting. So the minimum is $0$.}
+\answer{Running: from $0$ to $\min(N,P)$. Ready: from $0$ to $P-N$ when $P>N$ and the processors are kept busy (and $P$ for the short moment before dispatch). State your assumption in the exam.}
+\end{pyq}

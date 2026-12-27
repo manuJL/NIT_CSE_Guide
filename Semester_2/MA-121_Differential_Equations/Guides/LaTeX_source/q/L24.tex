@@ -1,0 +1,24 @@
+\begin{pyq}{L24}{Convolution theorem; $\Linv\big\{\frac{2as}{(s^2+a^2)^2}\big\}$}{End 2022 (old) Q5, 1+4 marks}
+\question{State the convolution theorem for inverse Laplace transforms. Apply it to evaluate the inverse Laplace transform of $\dfrac{2as}{(s^2+a^2)^2}$.}
+
+\what{the statement and a convolution integral.}
+
+\method{$\Linv\{F(s)G(s)\}=\int_0^tf(u)g(t-u)\dd u$ $\to$ split into $\frac{s}{s^2+a^2}\cdot\frac{2a}{s^2+a^2}$ $\to$ product-to-sum and integrate.}
+
+\step{\textbf{Statement.} If $\Linv\{F(s)\}=f(t)$ and $\Linv\{G(s)\}=g(t)$, then
+\[\Linv\{F(s)G(s)\}=(f*g)(t)=\int_0^tf(u)\,g(t-u)\dd u . \]\mk{1 mark}}
+
+\step{Take $F=\frac{s}{s^2+a^2}$ ($f=\cos at$) and $G=\frac{2a}{s^2+a^2}$ ($g=2\sin at$). Then
+\[\Linv\Big\{\frac{2as}{(s^2+a^2)^2}\Big\}=\int_0^t2\cos au\,\sin a(t-u)\dd u . \]\mk{1 mark}}
+
+\step{Use $2\cos A\sin B=\sin(A+B)-\sin(A-B)$ with $A=au$, $B=a(t-u)$: $\;\sin at-\sin(2au-at)$.}
+
+\step{Integrate from $0$ to $t$: $\int_0^t\sin at\dd u=t\sin at$, and $\int_0^t\sin(2au-at)\dd u=\Big[-\frac{\cos(2au-at)}{2a}\Big]_0^t=-\frac{\cos at-\cos(-at)}{2a}=0$. \mk{2 marks}}
+
+\ans{Convolution theorem as stated; $\Linv\Big\{\dfrac{2as}{(s^2+a^2)^2}\Big\}=t\sin at$.}
+\verify{$\Lap\{t\sin at\}=-\frac{\dd}{\dd s}\frac{a}{s^2+a^2}=\frac{2as}{(s^2+a^2)^2}$. Correct.}
+\traps{
+Multiplying $f(t)g(t)$ & The inverse of a product is the convolution integral, not the product.\\
+}
+\tip{$\sin$ is odd and $\cos$ is even: $\cos(-at)=\cos at$ makes the second integral vanish.}
+\end{pyq}

@@ -1,0 +1,24 @@
+\begin{sq}{69}{Short laser questions: active medium, coherence length, gain, line width}
+\qtext{(1) What is the active medium? (2) What is coherence length? (3) Using the uncertainty principle show emitted radiation is never purely monochromatic, and that stimulated emission has smaller bandwidth. (4) Neglecting spontaneous emission, derive the gain factor for light passing through a medium.}
+\asked{You must give two short definitions, explain with the uncertainty principle why light is never of exactly one wavelength, and derive how light grows in a laser medium.}
+\method{Definitions first. For part (4), look at one thin slice $dx$ and count the photons gained and lost in it.}
+\step{\textbf{(1) Active medium.} It is the material whose atoms are inverted and emit the laser light. Examples: Cr$^{3+}$ ions in ruby, neon atoms in He-Ne, CO$_2$ molecules, and the junction of a laser diode.}
+\step{\textbf{(2) Coherence length} $L_c$ is the distance over which the wave keeps a fixed phase. If $\Delta\nu$ is the spread of frequency, the phase stays fixed for a time $\tau_c=1/\Delta\nu$, so
+\[L_c=c\,\tau_c=\frac{c}{\Delta\nu}.\]
+Example with $\Delta\nu=10^9$ Hz:
+\calc{L_c&=\frac{3\times10^8}{10^9}\\&=0.3\ \text{m}.}
+An ordinary lamp gives only micrometres.}
+\step{\textbf{(3) Why emitted light has a width.} An excited level lives only for a time $\Delta t\approx\tau$. The uncertainty principle then makes its energy uncertain by $\Delta E\approx\hbar/\tau$. The frequency is energy divided by $h$:
+\calc{\Delta\nu&=\frac{\Delta E}{h}\\&\approx\frac{\hbar}{h\,\tau}\\&=\frac1{2\pi\tau}.}
+Since $\tau$ is finite, $\Delta\nu$ is never zero. So light is never perfectly monochromatic.
+
+\textbf{Why stimulated emission is narrower.} Each new photon copies the one before it, so the wave train is very long (a large $\Delta t$ and a small $\Delta E$). The resonator also keeps only the frequencies that fit between its mirrors. \mk{2}}
+\step{\textbf{(4) Photons gained in a thin slice $dx$.} Light of intensity $I$ has the energy density $\rho=I/c$. In each cubic metre and each second,
+\calc{\text{photons added}&=B_{21}\,\rho\,N_2\\\text{photons absorbed}&=B_{12}\,\rho\,N_1\\\text{net gain}&=(N_2-N_1)B_{21}\,\rho\w{because $B_{12}=B_{21}$}\\&=(N_2-N_1)B_{21}\,\frac Ic.}
+Each photon carries the energy $h\nu$, so the intensity grows at the rate
+\[\frac{dI}{dx}=\frac{(N_2-N_1)B_{21}h\nu}{c}\,I=\gamma I.\] \mk{2}}
+\step{\textbf{(4) Add up all the slices.} Bring $I$ to one side and integrate:
+\calc{\frac{dI}{I}&=\gamma\,dx\\\ln\frac{I}{I_0}&=\gamma x\\I(x)&=I_0\,e^{\gamma x}.}
+The \textbf{gain coefficient} is $\gamma=(N_2-N_1)B_{21}h\nu/c$. If $N_2>N_1$ it is positive and the light grows. If $N_2<N_1$ it is negative and the light is absorbed. \mk{1}}
+\ans{$L_c=c/\Delta\nu$;\ $\Delta\nu\approx1/(2\pi\tau)$;\ $I=I_0e^{\gamma x}$ with $\gamma=(N_2-N_1)B_{21}h\nu/c$, positive only with population inversion.}
+\end{sq}

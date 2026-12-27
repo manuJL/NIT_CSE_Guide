@@ -1,0 +1,223 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Basic concepts and the ER model}
+\subsection{Why not just use files?}
+\idea{A \textbf{database} is a shared collection of related data. A \textbf{DBMS} is the software that stores it, finds it, protects it, and lets many people use it at the same time.}
+\life{A hostel keeps the room list in one notebook, the mess list in another, and the fee list in a third. A student changes room. One notebook is corrected, two are not. Now nobody knows which is right. A DBMS keeps one copy and lets everybody look at it.}
+
+\cmp{Point}{File system}{DBMS}{
+Repeated data & The same address is stored in several files & Stored once and shared\\
+Wrong or mixed data & Copies disagree after an update & Rules (constraints) are checked by the DBMS\\
+Finding data & A new program for each new question & A short SQL query\\
+Many users at once & Two users can overwrite each other & Concurrency control\\
+Crash in the middle & Half-finished work stays & Recovery brings back a correct state\\
+Security & Whole file is open or closed & Rights for each table, column or view\\
+Cost & Cheap, and enough for a small single-user job & Needs software, memory and a trained person\\}
+
+\textbf{The people.} \emph{End users} ask questions, \emph{application programmers} write the programs, and the \textbf{database administrator (DBA)} looks after the whole system. The DBA defines the schema, chooses the storage and the indexes, gives and takes back access rights, takes backups, watches the speed, and changes the schema when needs change.
+
+\howasked{``Compare database systems with file systems'' (NIT Hamirpur, CS-313 supplementary, Dec 2014, Q2, 3 marks). ``What is the role and duties of data base administrator?'' (NIT Hamirpur, CS-623 for M.Tech., May 2022, Q9, 5 marks).}
+
+\subsection{Schema, instance and the three levels}
+\begin{itemize}
+\item \textbf{Schema}: the design of the database, for example \cc{student(roll, name, branch)}. It changes rarely.
+\item \textbf{Instance}: the rows that are in the database at this moment. It changes all the time.
+\end{itemize}
+It is the same difference as between a variable's \emph{type} and its \emph{value} in a program.
+
+\cfig{\begin{tikzpicture}
+\foreach \x/\t in {-4/View 1: student,0/View 2: warden,4/View 3: accounts}{\node[bx,minimum width=3.3cm] (v\x) at (\x,0){\t};}
+\node[bx,minimum width=8cm,fill=ansgreen!10,draw=ansgreen] (c) at (0,-1.7){\textbf{Conceptual (logical) schema}: all tables, keys, constraints};
+\node[bx,minimum width=8cm,fill=ideaorange!10,draw=ideaorange] (i) at (0,-3.4){\textbf{Internal (physical) schema}: files, indexes, blocks};
+\node[cylinder,shape border rotate=90,draw,aspect=.25,minimum height=9mm,minimum width=20mm,fill=gray!15,font=\small] (d) at (0,-4.9){disk};
+\foreach \x in {-4,0,4}\draw[<->,thick] (v\x.south)--(c.north -| v\x.south);
+\draw[<->,thick] (c)--(i);\draw[<->,thick] (i)--(d);
+\node[card,anchor=west] at (4.3,-1.0){external / conceptual mapping};\node[card,anchor=west] at (.3,-2.55){conceptual / internal mapping};
+\node[font=\small\bfseries,anchor=east] at (-6,0){External};
+\end{tikzpicture}}{The three-schema architecture. A mapping translates a request from one level to the next.}
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Data independence} & \textbf{Meaning} & \textbf{Example}\\\midrule
+Physical & The internal schema can change and the conceptual schema stays the same. & Add an index on \cc{roll}. No query changes.\\
+Logical & The conceptual schema can change and the views and programs stay the same. & Split \cc{student} into two tables. The old view is defined again as their join.\\\bottomrule
+\end{tabularx}
+
+Logical independence is harder to reach, because programs depend directly on the logical structure of the tables. The \emph{mappings} make both kinds possible: only the mapping is changed, not the level above it.
+\howasked{This is the most repeated theory question at NIT Kurukshetra: ``Describe the three-schema architecture. Why do we need mappings between schema levels?'' (end-sem 2018, 2020, 2021). NIT Hamirpur asks it in short form: ``Give the levels of data abstraction'' (CS-313 supplementary, Dec 2014).}
+
+\subsection{Data models, languages, interfaces}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Data model} & \textbf{How it describes data}\\\midrule
+Entity--relationship & Things, their properties, and links between them. Used for design.\\
+Relational & Tables with rows and columns. Used by almost every commercial DBMS.\\
+Hierarchical, network & Records joined by pointers, as a tree or as a graph. Old systems.\\
+Object-based & Objects with data and methods; the object-relational model adds such types to tables.\\
+Semi-structured & JSON or XML; each record may have different fields.\\\bottomrule
+\end{tabularx}
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}\toprule
+\textbf{Language} & \textbf{Use} & \textbf{SQL examples}\\\midrule
+DDL, data definition & create and change tables & \cc{CREATE, ALTER, DROP}\\
+DML, data manipulation & read and change rows & \cc{SELECT, INSERT, UPDATE, DELETE}\\
+DCL, data control & give and take rights & \cc{GRANT, REVOKE}\\
+TCL, transaction control & end a transaction & \cc{COMMIT, ROLLBACK}\\\bottomrule
+\end{tabularx}
+
+A \textbf{procedural} language (relational algebra) says \emph{what} data you want and \emph{how} to get it. A \textbf{non-procedural} or declarative language (SQL, relational calculus) says only \emph{what}. The declarative kind is easier for people and leaves the DBMS free to choose the fastest method. The procedural kind gives the programmer full control, and it is what the DBMS uses inside to plan the work.
+
+\textbf{Interfaces:} menus and forms for clerks, a command line for the DBA, graphical tools, and program interfaces such as ODBC and JDBC. The \textbf{data dictionary} (or catalog) is the database about the database: names of tables, columns, types, keys, rights.
+
+\subsection{Inside a DBMS, and two or three tiers}
+\cfig{\begin{tikzpicture}[every node/.append style={align=center}]
+\node[bx,minimum width=11cm] (u) at (0,0){users, forms, application programs, DBA tools};
+\node[bx,minimum width=11cm,fill=ansgreen!10,draw=ansgreen] (q) at (0,-1.35){\textbf{Query processor}: DDL interpreter, DML compiler and optimiser, evaluation engine};
+\node[bx,minimum width=11cm,fill=ideaorange!10,draw=ideaorange] (s) at (0,-2.85){\textbf{Storage manager}: authorisation and integrity manager, transaction manager,\\ file manager, buffer manager};
+\node[bx,minimum width=11cm,fill=gray!12,draw=gray] (d) at (0,-4.35){\textbf{Disk}: data files, indexes, data dictionary, log};
+\draw[<->,thick] (u)--(q);\draw[<->,thick] (q)--(s);\draw[<->,thick] (s)--(d);
+\end{tikzpicture}}{The main parts of a DBMS.}
+
+\cmp{Point}{Two-tier}{Three-tier}{
+Parts & client $\leftrightarrow$ database server & client $\leftrightarrow$ application server $\leftrightarrow$ database server\\
+Where the business logic is & in the client program & in the application server\\
+Security & the client logs in to the database directly & the client never touches the database\\
+Many users & weak: one connection for each client & good: the middle layer shares connections\\
+A change in the logic & every client must be updated & only the server is updated\\
+Typical use & a small office program & web and mobile applications\\}
+
+\tip{NIT Hamirpur (CS-312, Dec 2023, Q2) and NIT Trichy (cycle test, Aug 2024, Q1) asked the same thing: explain both, then say which is better for the web and why. Answer: \textbf{three-tier}, because of security, many users, and easy updates. Its disadvantages are more parts to build and one more network step.}
+
+\subsection{ER model: entities, attributes, relationships}
+\idea{Before making tables, draw a picture. Boxes are \textbf{things}, ellipses are their \textbf{properties}, and diamonds are the \textbf{links} between things.}
+
+\cfig{\begin{tikzpicture}
+\node[ent] (s) at (0,0){STUDENT};\node[rel] (e) at (4,0){ENROLS};\node[ent] (c) at (8,0){COURSE};
+\node[att] (s1) at (-1.9,1.1){\ky{roll}};\node[att] (s2) at (0,1.4){name};\node[matt] (s3) at (-2.2,-.5){phone};\node[datt] (s4) at (-1.1,-1.3){age};\node[att] (s5) at (1.1,-1.3){birth date};
+\node[att] (g) at (4,1.4){grade};\node[att] (c1) at (7.2,1.3){\ky{code}};\node[att] (c2) at (9.1,1.2){title};
+\foreach \a in {1,...,5}\draw (s)--(s\a);\draw (e)--(g);\draw (c)--(c1);\draw (c)--(c2);
+\draw[thick] (s)--node[card]{$M$}(e);\draw[thick,double,double distance=1.3pt] (e)--node[card]{$N$}(c);
+\end{tikzpicture}}{A student enrols in many courses, and a course has many students ($M{:}N$). The double line says that every course must have at least one student (total participation).}
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}\toprule
+\textbf{Kind of attribute} & \textbf{Meaning and example} & \textbf{Symbol}\\\midrule
+Simple, composite & cannot be split (\emph{roll}); can be split (\emph{name} into first and last) & ellipse; ellipses on an ellipse\\
+Single-valued, multivalued & one value (\emph{birth date}); several values (\emph{phone}) & double ellipse if multivalued\\
+Stored, derived & kept on disk; calculated (\emph{age} from \emph{birth date}) & dashed ellipse if derived\\
+Key & different for every entity (\emph{roll}) & underlined\\\bottomrule
+\end{tabularx}
+
+\needspace{9\baselineskip}
+\textbf{Cardinality} says how many partners an entity can have.
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Ratio} & \textbf{Meaning} & \textbf{Example}\\\midrule
+$1{:}1$ & each side has at most one partner & country and capital\\
+$1{:}N$ & one on the left, many on the right & department and employees\\
+$M{:}N$ & many on both sides & students and courses\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Participation} says whether an entity \emph{must} take part: \emph{total} (double line) or \emph{partial} (single line). A pair \cc{(min, max)} written on the line says both things at once; for example \cc{(1,1)} means ``exactly one''.
+
+\textbf{Degree and roles.} A relationship between two entity types is \emph{binary}, among three \emph{ternary}. A relationship of an entity type with itself is \textbf{recursive}. Then we write a \textbf{role name} on each line, so that the reader knows who is who.
+
+\cfig{\begin{tikzpicture}
+\node[ent] (e) at (0,0){EMPLOYEE};\node[rel] (r) at (4.2,0){SUPERVISES};
+\draw[thick] (e.north east) to[bend left=20] node[card,above]{supervisor \ $1$} (r.north);
+\draw[thick] (e.south east) to[bend right=20] node[card,below]{worker \ $N$} (r.south);
+\end{tikzpicture}}{A recursive relationship with role names.}
+
+\subsection{Weak entity sets}
+\idea{A \textbf{weak entity} cannot be identified by its own attributes. It borrows the key of its owner.}
+\life{``Room 12'' is not enough to deliver a parcel. ``Kailash hostel, room 12'' is. The room is the weak entity and the hostel is its owner.}
+\cfig{\begin{tikzpicture}
+\node[ent] (l) at (0,0){LOAN};\node[irel] (r) at (3.8,0){HAS};\node[went] (p) at (7.6,0){PAYMENT};
+\node[att] (l1) at (-1.6,1){\ky{loan\_no}};\node[att] (l2) at (.6,1.2){amount};
+\node[att] (p1) at (6.2,1.2){\dashuline{pay\_no}};\node[att] (p2) at (8.2,1.3){date};\node[att] (p3) at (9.8,.8){pay\_amount};
+\draw (l)--(l1) (l)--(l2) (p)--(p1) (p)--(p2) (p)--(p3);\draw[thick] (l)--node[card]{1}(r);\draw[thick,double,double distance=1.3pt] (r)--node[card]{$N$}(p);
+\end{tikzpicture}}{The weak entity has a double box, its identifying relationship a double diamond. \emph{pay\_no} is the \textbf{partial key} (dashed underline).}
+A weak entity always takes part totally, because without its owner it has no identity. Its full key is \emph{owner key + partial key}: here (\cc{loan\_no, pay\_no}).
+
+\subsection{EER: generalisation, specialisation, aggregation}
+The \textbf{enhanced ER (EER) model} adds inheritance and aggregation to the ER model.
+\begin{itemize}
+\item \textbf{Generalisation} goes from the bottom up: CAR and TRUCK share attributes, so we make VEHICLE above them.
+\item \textbf{Specialisation} goes from the top down: we start with EMPLOYEE and find special kinds, such as TECHNICIAN.
+\item The lower entity \textbf{inherits} the key, the attributes and the relationships of the upper one.
+\end{itemize}
+Two constraints are written on the triangle or circle. \textbf{Disjoint} (d): an entity is in at most one lower class. \textbf{Overlapping} (o): it can be in several. \textbf{Total}: every upper entity is in some lower class. \textbf{Partial}: it may be in none.
+
+\textbf{Aggregation} treats a relationship together with its entities as one box, so that it can take part in another relationship.
+
+\cfig{\begin{tikzpicture}
+\node[ent] (v) at (0,0){VEHICLE};\node[draw=cbblue,thick,shape border rotate=0,isosceles triangle,shape border rotate=90,isosceles triangle apex angle=80,inner sep=1pt,font=\scriptsize] (t) at (0,-1.25){ISA};
+\node[ent] (c) at (-1.4,-2.6){CAR};\node[ent] (k) at (1.4,-2.6){TRUCK};\node[att] (a) at (-1.7,.9){\ky{reg\_no}};\node[att] (b) at (.9,1){price};\node[att] (l) at (1.4,-3.6){capacity};\node[att] (se) at (-1.4,-3.6){seats};
+\draw[thick] (v)--(t);\draw[thick] (t.south west)--(c);\draw[thick] (t.south east)--(k);\draw (v)--(a) (v)--(b) (k)--(l) (c)--(se);
+\begin{scope}[xshift=5.2cm]
+\node[ent] (e) at (0,0){EMPLOYEE};\node[rel] (w) at (2.9,0){WORKS ON};\node[ent] (p) at (5.7,0){PROJECT};\draw[thick] (e)--(w)--(p);
+\node[draw=trapred,thick,dashed,fit=(e)(w)(p),inner sep=6pt] (g){};
+\node[rel] (u) at (2.9,-1.7){USES};\node[ent] (m) at (2.9,-3.2){MACHINE};\draw[thick] (g.south)--(u)--(m);
+\end{scope}
+\end{tikzpicture}}{Left: generalisation. Right: aggregation. The machine is used by ``this employee on this project'', not by the employee alone.}
+
+\subsection{How to draw an ER diagram for a story}
+\begin{enumerate}
+\item Underline the \textbf{nouns}. Nouns about which you must store several facts become entities. The other nouns become attributes.
+\item Underline the \textbf{verbs}. They become relationships.
+\item Choose a key for each entity. If there is none, ask whether the entity is weak.
+\item A fact that belongs to a \emph{pair} (the grade of a student in a course) goes on the relationship.
+\item Write the cardinality and the participation. Write every assumption in one line.
+\end{enumerate}
+\traps{Making ``university'' an entity when there is only one & An entity set with one member adds nothing. The whole diagram is about it.\\
+Putting \emph{grade} on STUDENT & A student has many grades. It belongs to the link with the course.\\
+Drawing foreign keys as attributes & In an ER diagram the line already shows the link. Foreign keys appear only in the tables.\\}
+
+\solved{1}
+\begin{pyq}{ER diagram: teams, players and games}{NIT Hamirpur, CS-312 end-sem, Nov 2023, Q2; also CS-623 (M.Tech.), May 2022, Q1; NIT Kurukshetra, end-sem 2018, 2019, 2020 and 2021}{5 marks}\label{q:team}
+\question{A database keeps track of the teams and games of a sports league. A team has a number of players, not all of whom participate in each game. Keep track of the players participating in each game for each team, the positions they played in that game, and the result of the game. Design an ER schema diagram and state your assumptions.}
+\step{Nouns with several facts: TEAM, PLAYER, GAME. We choose cricket.}
+\step{Verbs: a player \emph{belongs to} a team; a player \emph{plays in} a game; a team \emph{takes part in} a game.}
+\step{The position is different in each game, so it is an attribute of the link PLAYS IN, not of PLAYER.}
+\cfig{\begin{tikzpicture}
+\node[ent] (t) at (0,0){TEAM};\node[rel] (b) at (4,0){BELONGS TO};\node[ent] (p) at (8,0){PLAYER};\node[rel] (k) at (8,-2.6){PLAYS IN};\node[ent] (g) at (4,-2.6){GAME};\node[rel] (h) at (0,-2.6){TAKES PART};
+\node[att] (t1) at (-1.6,.9){\ky{team\_name}};\node[att] (t2) at (.6,1.1){coach};\node[att] (p1) at (7.2,1.1){\ky{player\_id}};\node[att] (p2) at (9.3,1){name};\node[att] (ps) at (10.6,-2.6){position};
+\node[att] (g1) at (2.7,-3.8){\ky{game\_id}};\node[att] (g2) at (4.2,-4){date};\node[att] (g3) at (5.7,-3.8){winner};\node[att] (sc) at (0,-4){score};
+\draw (t)--(t1) (t)--(t2) (p)--(p1) (p)--(p2) (k)--(ps) (g)--(g1) (g)--(g2) (g)--(g3) (h)--(sc);
+\draw[thick] (t)--node[card]{1}(b);\draw[thick,double,double distance=1.3pt] (b)--node[card]{$N$}(p);\draw[thick] (p)--node[card]{$M$}(k);\draw[thick,double,double distance=1.3pt] (k)--node[card]{$N$}(g);
+\draw[thick] (t)--node[card]{$M$}(h);\draw[thick,double,double distance=1.3pt] (h)--node[card]{2}(g);
+\end{tikzpicture}}{One possible answer. In TAKES PART, each game has exactly 2 teams, and a team plays many games.}
+\step{Assumptions: a player belongs to exactly one team; each game has exactly two teams; a player has one position in one game.}
+\answer{Tables (if asked, as at Kurukshetra): \cc{Team(\ky{team\_name}, coach)}, \cc{Player(\ky{player\_id}, name, team\_name)}, \cc{Game(\ky{game\_id}, date, winner)}, \cc{Plays(\ky{player\_id}, \ky{game\_id}, position)}, \cc{TakesPart(\ky{team\_name}, \ky{game\_id}, score)}.}
+\end{pyq}
+
+\begin{pyq}{University registrar's office}{NIT Hamirpur, CS-313 supplementary, Dec 2014, Q1}{15 marks}\label{q:reg}
+\question{Construct an E-R diagram for a University Registrar's Office. The office maintains data about each class, including the instructor, the enrolment and the time and place of the class meetings. For each student--class pair, a grade is recorded. Determine the entities and relationships. Also construct the tabular representation.}
+\step{A course (``DBMS'') is taught many times. One teaching of it is a \emph{class} or \emph{section}. A section number such as ``1'' repeats for every course, so SECTION is a weak entity of COURSE.}
+\cfig{\begin{tikzpicture}
+\node[ent] (s) at (0,0){STUDENT};\node[rel] (e) at (3.3,0){ENROLS};\node[went] (c) at (6.8,0){SECTION};\node[irel] (o) at (10.3,0){OF};\node[ent] (k) at (13,0){COURSE};\node[rel] (t) at (6.8,-1.7){TEACHES};\node[ent] (i) at (3,-1.7){INSTRUCTOR};
+\node[att] (s1) at (-.9,1){\ky{sid}};\node[att] (s2) at (.7,1.1){name};\node[att] (g) at (3.3,1.2){grade};\node[att] (c1) at (5.1,1.1){\dashuline{sec\_no}};\node[att] (c2) at (6.5,1.5){\dashuline{term}};\node[att] (c3) at (7.7,1.2){room};\node[att] (c4) at (9,1){time};\node[att] (k1) at (12.4,1.1){\ky{code}};\node[att] (k2) at (13.8,1.1){title};\node[att] (i1) at (.8,-1.4){\ky{iid}};\node[att] (i2) at (1,-2.3){name};
+\draw (s)--(s1) (s)--(s2) (e)--(g) (c)--(c1) (c)--(c2) (c)--(c3) (c)--(c4) (k)--(k1) (k)--(k2) (i)--(i1) (i)--(i2);
+\draw[thick] (s)--node[card]{$M$}(e)--node[card]{$N$}(c);\draw[thick,double,double distance=1.3pt] (c)--node[card]{$N$}(o);\draw[thick] (o)--node[card]{1}(k);\draw[thick] (i)--node[card]{1}(t);\draw[thick,double,double distance=1.3pt] (t)--node[card]{$N$}(c);
+\end{tikzpicture}}{Registrar's office. The enrolment (number of students) can be counted from ENROLS, so it is not stored.}
+\step{Tables: one for each entity; ENROLS is $M{:}N$, so it needs its own table; TEACHES is $1{:}N$, so the instructor's key goes into SECTION.}
+\answer{\cc{Student(\ky{sid}, name)}; \cc{Course(\ky{code}, title)}; \cc{Instructor(\ky{iid}, name)}; \cc{Section(\ky{code}, \ky{sec\_no}, \ky{term}, room, time, iid)}; \cc{Enrols(\ky{sid}, \ky{code}, \ky{sec\_no}, \ky{term}, grade)}. Foreign keys: \cc{code} to Course, \cc{iid} to Instructor, \cc{sid} to Student, and \cc{(code, sec\_no, term)} to Section.}
+\end{pyq}
+
+\begin{pyq}{Airport database, with a rule that ER cannot show}{NIT Hamirpur, CSD-313 end-sem (Dual Degree), Dec 2020, Q1}{8 marks}\label{q:air}
+\question{Every airplane has a registration number and is of a specific model. A model has a model number, a capacity and a weight. Technicians (name, SSN, address, phone, salary) are experts on one or more models. Traffic controllers must have an annual medical examination; store the date of the latest one. All employees (including technicians) belong to a union and have a membership number. A test has an FAA number, a name and a maximum score. For each testing event, store the date, the hours and the score. (1) Draw the ER diagram with key, participation, overlap and covering constraints. (2) A test must be done by a technician who is an expert on that model. How would you express this?}
+\cfig{\begin{tikzpicture}
+\node[ent] (e) at (0,0){EMPLOYEE};\node[draw=cbblue,thick,isosceles triangle,shape border rotate=90,isosceles triangle apex angle=80,inner sep=1pt,font=\scriptsize] (is) at (0,-1.2){ISA};\node[ent] (tc) at (-2.4,-2.6){CONTROLLER};\node[ent] (t) at (2.1,-2.6){TECHNICIAN};
+\node[rel] (x) at (6.2,-1.1){EXPERT};\node[ent] (m) at (10,-1.1){MODEL};\node[rel] (ty) at (10,-2.7){OF TYPE};\node[ent] (p) at (10,-4.4){PLANE};\node[rel] (te) at (6.2,-4.4){TEST INFO};\node[ent] (ts) at (2.1,-4.4){TEST};
+\node[att] (e1) at (-1.7,1){\ky{ssn}};\node[att] (e2) at (.6,1.1){union\_no};\node[att] (c1) at (-2.6,-3.7){exam date};\node[att] (m1) at (8.7,0){\ky{model\_no}};\node[att] (m2) at (10.6,.2){capacity};\node[att] (m3) at (12,-.4){weight};\node[att] (p1) at (10,-5.5){\ky{reg\_no}};
+\node[att] (a1) at (4.7,-5.6){date};\node[att] (a2) at (6.2,-5.8){hours};\node[att] (a3) at (7.7,-5.6){score};\node[att] (q1) at (.2,-5.4){\ky{faa\_no}};\node[att] (q2) at (1.8,-5.7){name};\node[att] (q3) at (3.3,-5.6){max};
+\node[att] (n1) at (3.4,-.5){name, address, phone, salary};
+\draw (e)--(e1) (e)--(e2) (tc)--(c1) (m)--(m1) (m)--(m2) (m)--(m3) (p)--(p1) (te)--(a1) (te)--(a2) (te)--(a3) (ts)--(q1) (ts)--(q2) (ts)--(q3) (t)--(n1);
+\draw[thick] (e)--(is);\draw[thick] (is.south west)--(tc);\draw[thick] (is.south east)--(t);
+\draw[thick,double,double distance=1.3pt] (t)--node[card]{$M$}(x);\draw[thick] (x)--node[card]{$N$}(m)--node[card]{1}(ty);\draw[thick,double,double distance=1.3pt] (ty)--node[card]{$N$}(p);\draw[thick] (p)--node[card]{$N$}(te)--node[card]{$K$}(ts);\draw[thick] (t)--node[card,pos=.6]{$M$}(te);
+\end{tikzpicture}}{Airport database.}
+\step{Constraints in English: every plane has exactly one model; every technician is an expert on at least one model. \emph{Overlap}: we assume nobody is both a technician and a controller (disjoint). \emph{Covering}: there are other employees too, so the ISA does not cover EMPLOYEE (partial).}
+\step{If the same technician can do the same test on the same plane on two dates, \emph{date} must be part of the key of the table for TEST INFO.}
+\answer{(2) The rule compares two different relationships, TEST INFO and EXPERT. An ER diagram has no symbol for such a comparison. It must be written in words, and later checked in the database, for example with a trigger or an assertion.}
+\end{pyq}
+
+\begin{pyq}{Null values; procedural and nonprocedural languages}{NIT Hamirpur, CS-312 end-sem, Dec 2023, Q1; the first part also in CS-313 supplementary, Dec 2014, Q2(I)}{5 marks}
+\question{List two reasons why null values might be introduced into the database. Discuss the relative merits of procedural and nonprocedural languages.}
+\step{Reason 1: the value \textbf{exists but is not known yet}. Example: a new student has not given a phone number.}
+\step{Reason 2: the value \textbf{does not apply}. Example: \emph{spouse name} for an unmarried person. (A third reason: an insert through a view cannot see all the columns.)}
+\answer{Two reasons: unknown value, value not applicable. Nonprocedural languages (SQL) are easier to learn, shorter, and let the system choose the best plan. Procedural languages (relational algebra) let the user control each step and are a good base for optimisation, but a poorly chosen order of steps is slow.}
+\end{pyq}

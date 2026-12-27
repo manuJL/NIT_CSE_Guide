@@ -1,0 +1,290 @@
+% ===================== SOLVED PAST QUESTIONS: cycles =====================
+\subsection{Solved past questions: air-standard cycles}
+
+\begin{pyq}{Otto cycle: temperatures, pressures, MEP}{Mid Oct 2024 (Paper 2) Q5 \textbullet\ 6 marks}
+An air-standard Otto cycle starts at 100 kPa and $27^\circ$C. Heat added is 1500 kJ/kg and the compression ratio is 8. Take $c_v=0.72$ kJ/kg\,K, $\gamma=1.4$. Find the temperatures and pressures at all points, the specific work, the efficiency and the mean effective pressure.
+\tcblower
+\asked{Find the temperature and pressure at the four points of the cycle, the specific work, the efficiency and the mean effective pressure.}
+\method{go around the cycle: compression, heat addition, expansion, heat rejection. Then find the work, the efficiency and the MEP.}
+\step{Compression 1--2 is isentropic. The start temperature is $T_1=27+273=300$ K. \mk{1}}
+\begin{calc}
+8^{0.4} &= 2.2974\\
+T_2 &= T_1r^{\gamma-1} = 300\times2.2974 = 689.2\unit{K}\\
+P_2 &= P_1r^{\gamma} = 100\times8^{1.4} = 1837.9\unit{kPa}
+\end{calc}
+\step{Heat addition 2--3 is at constant volume, so $q_{in}=c_v(T_3-T_2)$ and the pressure rises with the temperature. \mk{1}}
+\begin{calc}
+T_3 &= T_2+\dfrac{q_{in}}{c_v} = 689.2+\dfrac{1500}{0.72} = 2772.5\unit{K}\\
+P_3 &= P_2\dfrac{T_3}{T_2} = 1837.9\times\dfrac{2772.5}{689.2} = 7393.5\unit{kPa}
+\end{calc}
+\step{Expansion 3--4 is isentropic, with the same ratio 8. Point 4 has the same volume as point 1. \mk{1}}
+\begin{calc}
+T_4 &= \dfrac{T_3}{8^{0.4}} = \dfrac{2772.5}{2.2974} = 1206.8\unit{K}\\
+P_4 &= P_1\dfrac{T_4}{T_1} = 100\times\dfrac{1206.8}{300} = 402.3\unit{kPa}
+\end{calc}
+\step{Heat rejection 4--1 is at constant volume. The work is the heat added minus the heat rejected. \mk{1}}
+\begin{calc}
+q_{out} &= 0.72(1206.8-300) = 652.9\unit{kJ/kg}\\
+w &= 1500-652.9 = 847.1\unit{kJ/kg}
+\end{calc}
+\step{Find the efficiency, and check it with the Otto formula. \mk{1}}
+\begin{calc}
+\eta &= \dfrac{w}{q_{in}} = \dfrac{847.1}{1500} = 0.565\\
+\text{check: } 1-\dfrac{1}{2.2974} &= 0.565
+\end{calc}
+\step{Find the volume at the start, then the swept volume, then the MEP. \mk{1}}
+\begin{calc}
+R &= c_v(\gamma-1) = 0.72\times0.4 = 0.288\unit{kJ/kg\,K}\\
+v_1 &= \dfrac{RT_1}{P_1} = \dfrac{0.288\times300}{100} = 0.864\unit{m^3/kg}\\
+v_1-v_2 &= 0.864\left(1-\tfrac18\right) = 0.756\unit{m^3/kg}\\
+\mathrm{MEP} &= \dfrac{847.1}{0.756} = 1120\unit{kPa}
+\end{calc}
+\ans{$T$: 300, 689.2, 2772.6, 1206.8 K; $P$: 100, 1838, 7394, 402 kPa; $w=847$ kJ/kg; $\eta=56.5\%$; MEP $=1120$ kPa.}
+\begin{traps}
+Using $R=0.287$ with $c_v=0.72$ & It hardly matters (1124 kPa), but be consistent and write what you used.\\
+\end{traps}
+\tip{Put the four states in a small table: the examiner can give marks per box.}
+\end{pyq}
+
+\begin{pyq}{Otto cycle compared with Carnot}{End May 2025 Q4(B) \textbullet\ 6 marks}
+The minimum pressure and temperature in an Otto cycle are 100 kPa and 373 K; the maximum pressure is 3500 kPa and the compression ratio is 6. Find the heat added per kg, the work done, the efficiency, and compare with a Carnot cycle between the same temperature limits.
+\tcblower
+\asked{Find the heat added per kg, the work done and the efficiency of the Otto cycle, and compare it with a Carnot cycle between the same highest and lowest temperatures.}
+\method{find $T_2$ from the compression, then $T_3$ from the maximum pressure, then the heat and the work. Take $c_v=0.718$ kJ/kg\,K and $\gamma=1.4$.}
+\step{Isentropic compression 1--2. \mk{1}}
+\begin{calc}
+T_2 &= T_1r^{\gamma-1} = 373\times6^{0.4} = 763.8\unit{K}\\
+P_2 &= P_1r^{\gamma} = 100\times6^{1.4} = 1228.6\unit{kPa}
+\end{calc}
+\step{Heat addition 2--3 at constant volume. The temperature rises in the same ratio as the pressure. \mk{1}}
+\begin{calc}
+T_3 &= T_2\dfrac{P_3}{P_2} = 763.8\times\dfrac{3500}{1228.6} = 2175.8\unit{K}
+\end{calc}
+\step{Find the heat added. \mk{1}}
+\begin{calc}
+q_{in} &= c_v(T_3-T_2) = 0.718(2175.8-763.8)\\
+q_{in} &= 1013.8\unit{kJ/kg}
+\end{calc}
+\step{Find the efficiency from the Otto formula. \mk{1}}
+\begin{calc}
+6^{0.4} &= 2.0477\\
+\eta_{Otto} &= 1-\dfrac{1}{2.0477} = 0.512
+\end{calc}
+\step{Find the work from the efficiency. \mk{1}}
+\begin{calc}
+w &= \eta\,q_{in} = 0.5116\times1013.8 = 518.7\unit{kJ/kg}
+\end{calc}
+\step{Find the Carnot efficiency between the highest temperature $T_3$ and the lowest temperature $T_1$. \mk{1}}
+\begin{calc}
+\eta_C &= 1-\dfrac{T_1}{T_3} = 1-\dfrac{373}{2175.8} = 0.829
+\end{calc}
+\ans{$q_{in}=1014$ kJ/kg, $w=519$ kJ/kg, $\eta_{Otto}=51.2\%$, $\eta_{Carnot}=82.9\%$. The Otto value is lower because heat is not all added at the highest temperature.}
+\begin{traps}
+Using $T_2$ as the Carnot source temperature & The limits are the highest ($T_3$) and lowest ($T_1$) of the cycle.\\
+\end{traps}
+\tip{The last sentence of the answer (why Otto is lower) is part of ``compare''.}
+\end{pyq}
+
+\begin{pyq}{Diesel cycle: all states, cut-off ratio, MEP}{Mid Sep 2026 Q4 \textbullet\ 6 marks}
+A Diesel cycle has compression ratio 16. Compression starts at $15^\circ$C and 0.1 MPa. The highest temperature is $1480^\circ$C. Find the pressure and temperature at the end of each process, the cut-off ratio, the efficiency and the MEP.
+\tcblower
+\asked{Find the pressure and temperature at the end of each process, the cut-off ratio, the efficiency and the mean effective pressure.}
+\method{go around the cycle with $T_3$ given. Take $c_p=1.005$, $c_v=0.718$, $R=0.287$ kJ/kg\,K and $\gamma=1.4$.}
+\step{Compression 1--2 is isentropic. The start temperature is $T_1=15+273=288$ K. \mk{1}}
+\begin{calc}
+T_2 &= T_1r^{\gamma-1} = 288\times16^{0.4} = 873.1\unit{K}\\
+P_2 &= P_1r^{\gamma} = 0.1\times16^{1.4} = 4.85\unit{MPa}
+\end{calc}
+\step{Heat addition 2--3 is at constant pressure. The volume grows in the same ratio as the temperature, and this ratio is the cut-off ratio $\rho$. \mk{1}}
+\begin{calc}
+T_3 &= 1480+273 = 1753\unit{K}\\
+P_3 &= P_2 = 4.85\unit{MPa}\\
+\rho &= \dfrac{T_3}{T_2} = \dfrac{1753}{873.1} = 2.008
+\end{calc}
+\step{Find point 4 after the expansion, with $T_4=T_1\rho^\gamma$. Points 4 and 1 have the same volume. \mk{1}}
+\begin{calc}
+T_4 &= 288\times2.008^{1.4} = 764.2\unit{K}\\
+P_4 &= P_1\dfrac{T_4}{T_1} = 0.1\times\dfrac{764.2}{288} = 0.265\unit{MPa}
+\end{calc}
+\step{Find the heat added at constant pressure, the heat rejected at constant volume, and the work. \mk{1}}
+\begin{calc}
+q_{in} &= 1.005(1753-873.1) = 884.3\unit{kJ/kg}\\
+q_{out} &= 0.718(764.2-288) = 341.9\unit{kJ/kg}\\
+w &= 884.3-341.9 = 542.4\unit{kJ/kg}
+\end{calc}
+\step{Find the efficiency. \mk{1}}
+\begin{calc}
+\eta &= \dfrac{542.4}{884.3} = 0.613
+\end{calc}
+\step{Find the starting volume, the swept volume and the MEP. \mk{1}}
+\begin{calc}
+v_1 &= \dfrac{RT_1}{P_1} = \dfrac{0.287\times288}{100} = 0.8266\unit{m^3/kg}\\
+v_1-v_2 &= 0.8266\left(1-\tfrac{1}{16}\right) = 0.7749\unit{m^3/kg}\\
+\mathrm{MEP} &= \dfrac{542.4}{0.7749} = 700\unit{kPa}
+\end{calc}
+\ans{$T$: 288, 873, 1753, 764 K; $P$: 0.1, 4.85, 4.85, 0.265 MPa; $\rho=2.01$; $\eta=61.3\%$; MEP $=700$ kPa.}
+\begin{traps}
+$P_4=P_1$ & At point 4 the gas is still above atmospheric pressure; it falls to $P_1$ during 4--1.\\
+\end{traps}
+\tip{$T_4=T_1\rho^\gamma$ is the fastest route to $T_4$. It comes straight from the derivation.}
+\end{pyq}
+
+\begin{pyq}{Diesel cycle with the heat added given}{End May 2026 Q4 \textbullet\ 5 marks}
+A Diesel cycle has compression ratio 15 and heat added 1465 kJ/kg. Compression begins at 300 K and 1 bar. $c_p=1$, $c_v=0.712$ kJ/kg\,K. Find the temperatures and pressures, the efficiency and the MEP.
+\tcblower
+\asked{Find the temperatures and pressures at all points, the efficiency and the mean effective pressure.}
+\method{go around the cycle. The heat added gives $T_3$. The official key uses $\gamma=1.4$.}
+\step{Compression 1--2 is isentropic. \mk{1}}
+\begin{calc}
+T_2 &= 300\times15^{0.4} = 886.2\unit{K}\\
+P_2 &= 1\times15^{1.4} = 44.3\unit{bar}
+\end{calc}
+\step{Heat addition 2--3 is at constant pressure, so $q_{in}=c_p(T_3-T_2)$. \mk{1}}
+\begin{calc}
+T_3 &= T_2+\dfrac{q_{in}}{c_p} = 886.2+\dfrac{1465}{1} = 2351.2\unit{K}\\
+P_3 &= P_2 = 44.3\unit{bar}\\
+\rho &= \dfrac{T_3}{T_2} = \dfrac{2351.2}{886.2} = 2.653
+\end{calc}
+\step{Find point 4 after the expansion. \mk{1}}
+\begin{calc}
+T_4 &= T_1\rho^{1.4} = 300\times2.653^{1.4} = 1175.9\unit{K}\\
+P_4 &= P_1\dfrac{T_4}{T_1} = 1\times\dfrac{1175.9}{300} = 3.92\unit{bar}
+\end{calc}
+\step{Find the heat rejected, the work and the efficiency. \mk{1}}
+\begin{calc}
+q_{out} &= 0.712(1175.9-300) = 623.6\unit{kJ/kg}\\
+w &= 1465-623.6 = 841.4\unit{kJ/kg}\\
+\eta &= \dfrac{841.4}{1465} = 0.574
+\end{calc}
+\step{Find the gas constant, the starting volume, the swept volume and the MEP. \mk{1}}
+\begin{calc}
+R &= c_p-c_v = 1-0.712 = 0.288\unit{kJ/kg\,K}\\
+v_1 &= \dfrac{RT_1}{P_1} = \dfrac{0.288\times300}{100} = 0.864\unit{m^3/kg}\\
+v_1-v_2 &= 0.864\left(1-\tfrac{1}{15}\right) = 0.8064\unit{m^3/kg}\\
+\mathrm{MEP} &= \dfrac{841.4}{0.8064} = 1043\unit{kPa}
+\end{calc}
+\ans{$T_2=886$, $T_3=2351$, $T_4=1176$ K; $P_2=P_3=44.3$ bar, $P_4=3.92$ bar; $\eta=57.4\%$; MEP $\approx10.4$ bar.}
+\watch{The official key prints MEP $=10.47$ bar because it uses $R=0.287$ in $v_1$. With $R=c_p-c_v=0.288$ it is 10.43 bar. Both are correct.}
+\begin{traps}
+$T_3=T_2+1465/0.712$ & Heat is added at constant pressure: use $c_p$.\\
+\end{traps}
+\tip{Two Diesel numericals came in 2026 (May and September). Practise this one until you can do it in ten minutes.}
+\end{pyq}
+
+\begin{pyq}{Diesel cycle with a given cylinder volume}{Mid Oct 2023 (Sec.\ B) Q4(a) \textbullet\ 5 marks}
+An ideal Diesel cycle has compression ratio 18 and cut-off ratio 2. At the start of compression the air is at 100 kPa, $27^\circ$C and 1917 cm$^3$. Find the temperature and pressure at the end of each process, the net work and the efficiency.
+\tcblower
+\asked{Find the temperature and pressure at the end of each process, the net work in kJ for the given cylinder (not per kg), and the efficiency.}
+\method{go around the cycle for 1 kg. Then multiply the work by the mass of air in the cylinder.}
+\step{Find the mass of air from $PV=mRT$. The volume is $1917\unit{cm^3}=0.001917\unit{m^3}$ and $T_1=300$ K. \mk{1}}
+\begin{calc}
+m &= \dfrac{P_1V_1}{RT_1} = \dfrac{100\times0.001917}{0.287\times300}\\
+m &= 0.002226\unit{kg}
+\end{calc}
+\step{Compression 1--2 is isentropic. \mk{1}}
+\begin{calc}
+T_2 &= 300\times18^{0.4} = 953.3\unit{K}\\
+P_2 &= 100\times18^{1.4} = 5720\unit{kPa}
+\end{calc}
+\step{Heat addition 2--3 is at constant pressure. The temperature grows by the cut-off ratio 2. \mk{0.5}}
+\begin{calc}
+T_3 &= \rho T_2 = 2\times953.3 = 1906.6\unit{K}\\
+P_3 &= P_2 = 5720\unit{kPa}
+\end{calc}
+\step{Find point 4 after the expansion. \mk{0.5}}
+\begin{calc}
+T_4 &= T_1\rho^\gamma = 300\times2^{1.4} = 791.7\unit{K}\\
+P_4 &= P_1\dfrac{T_4}{T_1} = 100\times\dfrac{791.7}{300} = 263.9\unit{kPa}
+\end{calc}
+\step{Find the heats and the work for 1 kg, and then the work for the real mass. \mk{1}}
+\begin{calc}
+q_{in} &= 1.005(1906.6-953.3) = 958.1\unit{kJ/kg}\\
+q_{out} &= 0.718(791.7-300) = 353.0\unit{kJ/kg}\\
+w &= 958.1-353.0 = 605.1\unit{kJ/kg}\\
+W &= mw = 0.002226\times605.1 = 1.347\unit{kJ}
+\end{calc}
+\step{Find the efficiency. \mk{1}}
+\begin{calc}
+\eta &= \dfrac{605.1}{958.1} = 0.632
+\end{calc}
+\ans{$T_2=953$, $T_3=1907$, $T_4=792$ K; $P_2=P_3=5.72$ MPa, $P_4=264$ kPa; $W=1.35$ kJ per cycle; $\eta=63.2\%$.}
+\begin{traps}
+1917 cm$^3$ taken as 1.917 m$^3$ & $1\unit{cm^3}=10^{-6}\unit{m^3}$, so it is 0.001917 m$^3$.\\
+\end{traps}
+\tip{This is a textbook problem (Cengel); numbers may change but the volume in cm$^3$ stays.}
+\end{pyq}
+
+\begin{pyq}{Diesel cycle with maximum pressure given}{Mid Oct 2025 (Sec.\ E) Q5 \textbullet\ 5 marks}
+A Diesel cycle starts at 1.03 bar and $27^\circ$C. The maximum pressure is 47 bar and the heat supplied is 545 kJ/kg. Find the mean effective pressure and the efficiency.
+\tcblower
+\asked{Find the mean effective pressure and the efficiency. (The compression ratio is not given directly. It is hidden in the two pressures.)}
+\method{find $r$ from $P_2/P_1=r^\gamma$, then go around the cycle. Take $c_p=1.005$, $c_v=0.718$, $R=0.287$ kJ/kg\,K.}
+\step{Find the compression ratio. In a Diesel cycle the maximum pressure is $P_2$. \mk{1}}
+\begin{calc}
+r^{1.4} &= \dfrac{47}{1.03} = 45.63\\
+r &= 45.63^{1/1.4} = 15.32
+\end{calc}
+\step{Find $T_2$ after the compression, $T_3$ after the heat addition, and the cut-off ratio. \mk{1}}
+\begin{calc}
+T_2 &= 300\times15.32^{0.4} = 893.7\unit{K}\\
+T_3 &= T_2+\dfrac{q_{in}}{c_p} = 893.7+\dfrac{545}{1.005} = 1436.0\unit{K}\\
+\rho &= \dfrac{T_3}{T_2} = \dfrac{1436.0}{893.7} = 1.607
+\end{calc}
+\step{Find $T_4$, the heat rejected and the work. \mk{1}}
+\begin{calc}
+T_4 &= T_1\rho^{\gamma} = 300\times1.607^{1.4} = 582.7\unit{K}\\
+q_{out} &= 0.718(582.7-300) = 203.0\unit{kJ/kg}\\
+w &= 545-203.0 = 342.0\unit{kJ/kg}
+\end{calc}
+\step{Find the efficiency. \mk{1}}
+\begin{calc}
+\eta &= \dfrac{342.0}{545} = 0.628
+\end{calc}
+\step{Find the starting volume ($P_1=103$ kPa), the swept volume and the MEP. \mk{1}}
+\begin{calc}
+v_1 &= \dfrac{0.287\times300}{103} = 0.8359\unit{m^3/kg}\\
+v_1-v_2 &= 0.8359\left(1-\tfrac{1}{15.32}\right) = 0.7813\unit{m^3/kg}\\
+\mathrm{MEP} &= \dfrac{342.0}{0.7813} = 437.7\unit{kPa}\\
+\mathrm{MEP} &= 4.38\unit{bar}
+\end{calc}
+\ans{MEP $=4.38$ bar, $\eta=62.8\%$.}
+\begin{traps}
+Taking $r=47/1.03=45.6$ & That is the pressure ratio. $r$ is the volume ratio.\\
+\end{traps}
+\tip{In a Diesel cycle the maximum pressure is $P_2=P_3$.}
+\end{pyq}
+
+\begin{pyq}{Compression ratio for maximum work}{End Dec 2025 Q2 \textbullet\ 3 marks}
+Show that for maximum work of an air-standard Otto cycle working between fixed upper and lower temperatures $T_3$ and $T_1$, the compression ratio is $r=(T_3/T_1)^{1.25}$.
+\tcblower
+\asked{Show that the work of the Otto cycle is largest when $r=(T_3/T_1)^{1.25}$, if $T_1$ and $T_3$ are fixed. (The longer version of this proof is in Section~\ref{sec:otto}.)}
+\method{write the work with the single unknown $x=r^{\gamma-1}$. At the top of a curve the slope is zero, so put the slope equal to zero.}
+\step{Write the work as heat added minus heat rejected. \mk{0.5}}
+\begin{calc}
+w &= c_v(T_3-T_2)-c_v(T_4-T_1)
+\end{calc}
+\step{Replace $T_2$ and $T_4$, using $T_2=T_1x$ and $T_4=T_3/x$. \mk{0.5}}
+\begin{calc}
+w &= c_v\left(T_3-T_1x-\dfrac{T_3}{x}+T_1\right)
+\end{calc}
+\step{Find the slope. $T_3$ and $T_1$ alone are constants, so their slope is zero. The slope of $x$ is 1, and the slope of $1/x$ is $-1/x^2$. \mk{0.5}}
+\begin{calc}
+\dfrac{dw}{dx} &= c_v\left(-T_1+\dfrac{T_3}{x^2}\right)
+\end{calc}
+\step{Put the slope equal to zero and solve for $x$. \mk{0.5}}
+\begin{calc}
+\dfrac{T_3}{x^2} &= T_1\\
+x^2 &= \dfrac{T_3}{T_1}\\
+x &= \left(\dfrac{T_3}{T_1}\right)^{1/2}
+\end{calc}
+\step{Go back from $x$ to $r$. Since $x=r^{0.4}$, we have $r=x^{1/0.4}=x^{2.5}$. \mk{1}}
+\begin{calc}
+r &= \left(\dfrac{T_3}{T_1}\right)^{\frac12\times2.5}\\
+r &= \left(\dfrac{T_3}{T_1}\right)^{1.25}
+\end{calc}
+\ans{$r=(T_3/T_1)^{1.25}$ for $\gamma=1.4$.}
+\begin{traps}
+Differentiating the \emph{efficiency} & Efficiency has no maximum in $r$: it always rises. Only work has one.\\
+\end{traps}
+\tip{The second derivative is $-2c_vT_3/x^3$, which is negative, so it is a maximum. One line, good impression.}
+\end{pyq}

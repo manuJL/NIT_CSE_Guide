@@ -1,0 +1,84 @@
+% ================= UNIT 3 (part 2): transformer =================
+\section{The transformer: principle and construction}\label{sec:tr}
+\begin{ideabox}Two coils share one iron core. AC in the first makes changing flux; the flux makes AC in the second. More turns, more voltage; the current changes the other way, so the power stays the same.\end{ideabox}
+\begin{lifebox}A bicycle's two gear wheels share one chain. The chain is the flux. The number of teeth is the number of turns. Speed is traded for force, but no power is created.\end{lifebox}
+\begin{fig}{}\figTrCore\end{fig}
+\textbf{Numbers first} (ideal, 500 primary turns, 230 V):
+\begin{center}\begin{tabular}{@{}ccccc@{}}\toprule $N_2$ & $K=N_2/N_1$ & $V_2$ & If $I_2=10$ A, $I_1$ & Type\\\midrule 50 & 0.1 & 23 V & 1 A & step-down\\ 500 & 1 & 230 V & 10 A & isolation\\ 1000 & 2 & 460 V & 20 A & step-up\\\bottomrule\end{tabular}\end{center}
+\keyf{E=4.44fN\Phi_m,\qquad K=\frac{N_2}{N_1}=\frac{V_2}{V_1}=\frac{I_1}{I_2},\qquad \text{rating}=V_1I_1=V_2I_2\ \text{(VA)}}
+\symtab{$\Phi_m$ & largest flux in the core & Wb\\ $K$ & transformation ratio & none\\ $N_1,N_2$ & primary and secondary turns & --}
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule Point & Core type & Shell type\\\midrule Shape & windings surround the core limbs & core surrounds the windings\\ Limbs & two & three (windings on the middle one)\\ Flux paths & one & two\\ Winding & concentric cylinders, LV inside & sandwich (LV and HV discs in turn)\\ Repair & easy to remove the coils & difficult\\ Use & high voltage & low voltage, small ratings\\\bottomrule\end{tabularx}\end{center}
+\textbf{Other parts:} insulating oil (cools and insulates), tank, conservator (space for the oil to expand), breather with silica gel (dries the air), Buchholz relay (gas alarm), bushings.
+\begin{warnbox}A transformer never works on DC. Steady flux induces no voltage, so nothing opposes the supply except the small winding resistance. The primary would burn out.\end{warnbox}
+\input{fm/tremf}
+\begin{exbox}{Example: turns and flux density}{practice}
+A 3300/240 V, 50 Hz transformer has a core of 125 cm$^2$ and 70 secondary turns.
+\step{$\Phi_m=\dfrac{240}{4.44\times50\times70}=15.44$ mWb.}
+\step{$B_m=\dfrac{15.44\times10^{-3}}{125\times10^{-4}}=1.24$ T.}
+\step{$N_1=70\times\dfrac{3300}{240}=962.5$, so take 963 turns.}
+\ans{15.44 mWb, 1.24 T, 963 turns.}
+\end{exbox}
+\input{fm/trwork}
+\asks{End Mar 2021 Q3B, End Feb 2023 Q5a.}
+
+\section{Equivalent circuit}\label{sec:treq}
+\begin{ideabox}Every loss in a real transformer behaves like a resistor or a coil. Draw them around an ideal transformer and you can solve it as an ordinary circuit.\end{ideabox}
+\begin{fig}{Leakage flux links only its own winding. It appears as the reactances $X_1$ and $X_2$.}\begin{tikzpicture}[scale=0.8]\fill[gray!30,draw=black,thick] (0,0) rectangle (5,3.4); \fill[white,draw=black,thick] (1,0.8) rectangle (4,2.6); \draw[main,very thick,dashed] (0.5,0.4) rectangle (4.5,3.0); \foreach \y in {1.1,1.5,1.9,2.3}{\draw[ideac,very thick] (-0.1,\y)--(1.1,\y+0.1); \draw[remc,very thick] (3.9,\y)--(5.1,\y+0.1);} \draw[ideac,dotted,very thick] (0.55,2.5) .. controls (-1.2,2.7) and (-1.2,0.9) .. (0.55,1.0); \draw[remc,dotted,very thick] (4.45,2.5) .. controls (6.2,2.7) and (6.2,0.9) .. (4.45,1.0); \node[ideac,left,font=\small] at (-0.9,1.7){primary leakage}; \node[remc,right,font=\small] at (5.9,1.7){secondary leakage}; \node[main,font=\small] at (2.5,2.3){mutual flux};\end{tikzpicture}\end{fig}
+\textbf{Numbers first: referring a load.} $K=N_2/N_1=4$ and $R_L=400$\ohm. From the primary side it looks like $400/4^2=25$\ohm. Check with 100 V on the primary: $V_2=400$ V, $I_2=1$ A, $I_1=4$ A, and $100/4=25$\ohm.
+\input{fm/treq}
+\begin{exbox}{Example: referred load and maximum power}{End Dec 2023 Q4b}
+Source 100 V with 40\ohm\ in series, ideal transformer 1:4, load 400\ohm.
+\step{$R_L'=400/4^2=25$\ohm.}
+\step{$I_1=\dfrac{100}{40+25}=1.538$ A.}
+\step{$I_2=I_1/4=0.385$ A.}
+\step{$V_2=0.385\times400=153.8$ V.}
+\step{$P_L=I_2^2R_L=59.2$ W.}
+\step{Maximum power needs $R_L'=40$\ohm: $K^2=400/40=10$, so $K=3.162$.}
+\ans{25\ohm, 1.538 A, 0.385 A, 153.8 V, 59.2 W; turns ratio 1:3.162.}
+\end{exbox}
+\asks{Every one of the 11 end-semester papers has a transformer question. The equivalent circuit itself: May 2026 Q9, Dec 2025 Q7, Dec 2024 Q9, Dec 2023 Q4a, Jul 2021 Q3b, and Mid Feb 2022 (set A) Q3b.}
+
+\section{Phasor diagrams}\label{sec:trph}
+\begin{ideabox}The phasor diagram is the two KVL equations drawn as arrows. Start from the flux, do the secondary first, then the primary.\end{ideabox}
+\input{fm/trlag}
+\input{fm/trlead}
+\begin{rembox}For a purely resistive load, draw $I_2$ exactly along $V_2$. Everything else is the same.\end{rembox}
+\asks{Lagging: Dec 2025 Q7, 2025 Q6, Dec 2024 Q9, 2024 Q8, Jun 2023 Q8, Mar 2021 Q3B, Mid Feb 2022. Capacitive: Jul 2021 Q3b.}
+
+\section{Open-circuit and short-circuit tests}\label{sec:tests}
+\begin{ideabox}Two cheap tests give every element of the equivalent circuit without loading the transformer.\end{ideabox}
+\begin{fig}{}\figOCSC\end{fig}
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule & Open-circuit test & Short-circuit test\\\midrule Done on & LV side, at rated voltage; HV open & HV side, at 5--10\% of rated voltage; LV shorted\\ Current & small ($I_0$) & rated (full-load) current\\ Wattmeter reads & core (iron) loss & full-load copper loss\\ Gives & $R_0$, $X_0$ & $R_{01}$, $X_{01}$\\\bottomrule\end{tabularx}\end{center}
+\keyf{\text{OC: }\cos\varphi_0=\frac{W_0}{V_0I_0},\ R_0=\frac{V_0}{I_0\cos\varphi_0},\ X_0=\frac{V_0}{I_0\sin\varphi_0}\qquad \text{SC: }Z=\frac{V_{sc}}{I_{sc}},\ R=\frac{W_{sc}}{I_{sc}^2},\ X=\sqrt{Z^2-R^2}}
+\begin{exbox}{Example: finding the equivalent circuit}{End (undated) Q3b}
+20 kVA, 2200/220 V. Open circuit (LV side): 220 V, 1.4 A, 105 W. Short circuit (HV side): 104 V, 8 A, 320 W.
+\step{$\cos\varphi_0=\dfrac{105}{220\times1.4}=0.341$ and $\sin\varphi_0=0.940$.}
+\step{$R_0=\dfrac{220}{1.4\times0.341}=461$\ohm\ (LV side).}
+\step{$X_0=\dfrac{220}{1.4\times0.940}=167$\ohm\ (LV side).}
+\step{$Z_{01}=\dfrac{104}{8}=13$\ohm\ (HV side).}
+\step{$R_{01}=\dfrac{320}{8^2}=5$\ohm.}
+\step{$X_{01}=\sqrt{13^2-5^2}=12$\ohm.}
+\step{To the LV side divide by $(2200/220)^2=100$: $R_{02}=0.05$\ohm, $X_{02}=0.12$\ohm. To the HV side multiply: $R_0'=46.1$ k\ohm, $X_0'=16.7$ k\ohm.}
+\ans{LV side: 461\ohm, 167\ohm, 0.05\ohm, 0.12\ohm. HV side: 46.1 k\ohm, 16.7 k\ohm, 5\ohm, 12\ohm.}
+\end{exbox}
+
+\section{Efficiency and voltage regulation}\label{sec:eff}
+\begin{ideabox}Iron loss is there all day, whatever the load. Copper loss grows with the square of the load. Efficiency is best when the two are equal.\end{ideabox}
+\keyf{\eta=\frac{xS\cos\varphi}{xS\cos\varphi+P_i+x^2P_{cu}},\qquad x_{\max}=\sqrt{\frac{P_i}{P_{cu}}},\qquad \text{Reg}\%=\frac{I_2(R_{02}\cos\varphi\pm X_{02}\sin\varphi)}{V_2}\times100}
+\symtab{$x$ & fraction of full load (0.5 = half load) & none\\ $S$ & rating & VA\\ $P_i$ & iron loss (from the OC test) & W\\ $P_{cu}$ & full-load copper loss (from the SC test) & W\\ $\pm$ & $+$ for lagging, $-$ for leading loads & --}
+\begin{exbox}{Example: efficiency at any load}{practice, likely type}
+20 kVA, iron loss 300 W, full-load copper loss 500 W, power factor 0.8.
+\begin{center}\begin{tabular}{@{}ccccc@{}}\toprule Load $x$ & Output $xS\cos\varphi$ & Iron loss & Copper loss $x^2P_{cu}$ & Efficiency\\\midrule 0.25 & 4000 W & 300 W & 31 W & 92.4\%\\ 0.5 & 8000 W & 300 W & 125 W & 95.0\%\\ 0.775 & 12\,394 W & 300 W & 300 W & \textbf{95.4\%}\\ 1.0 & 16\,000 W & 300 W & 500 W & 95.2\%\\\bottomrule\end{tabular}\end{center}
+\step{Largest efficiency at $x=\sqrt{300/500}=0.775$, which is 15.5 kVA. There the copper loss equals the iron loss.}
+\ans{Full-load efficiency 95.2\%; maximum 95.4\% at 77.5\% load.}
+\end{exbox}
+\begin{fullmarks}{Condition for maximum efficiency (3 marks)}
+\step{Divide the top and bottom of $\eta$ by $x$:
+\[\eta=\frac{S\cos\varphi}{S\cos\varphi+\dfrac{P_i}{x}+xP_{cu}} .\]\mkd{1}}
+\step{$\eta$ is largest when $\dfrac{P_i}{x}+xP_{cu}$ is smallest. Set its rate of change to zero:
+\[-\frac{P_i}{x^2}+P_{cu}=0 .\]\mkd{1}}
+\step{So $x^2P_{cu}=P_i$: \textbf{copper loss = iron loss}, and $x=\sqrt{P_i/P_{cu}}$.\mk{1}}
+\end{fullmarks}
+\textbf{Voltage regulation} is the drop in secondary voltage from no load to full load, as a percentage. A small value is good. Example: $V_2=220$ V, $I_2=90.9$ A, $R_{02}=0.05$\ohm, $X_{02}=0.12$\ohm, power factor 0.8 lagging: drop $=90.9(0.05\times0.8+0.12\times0.6)=10.2$ V, so the regulation is 4.6\%.
+\mistakes{Forgetting the square: half load means half copper loss & copper loss goes as $I^2$, so half load gives a quarter\\ Using the wrong $K$ direction when referring & resistance is larger on the high-voltage side; check that first}
+\asks{Tests: End (undated) Q3b. Efficiency and regulation have not been asked in our papers yet, but they follow directly from the tests.}

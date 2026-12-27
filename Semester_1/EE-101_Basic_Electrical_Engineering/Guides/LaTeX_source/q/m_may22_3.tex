@@ -1,0 +1,15 @@
+\begin{qbox}{Star inside a delta: four resistances}{Mid May 2022 Q3, 6 marks}
+\asked{Find the equivalent resistance between A--B, B--C, C--A and A--N.}
+\begin{cir}[scale=1]\draw (0,3.4) to[R,l_=$5\,\Omega$] (-3,0); \draw (0,3.4) to[R,l=$10\,\Omega$] (3,0); \draw (-3,0) to[R,l_=$25\,\Omega$] (3,0); \draw (0,3.4) to[R,l=$4\,\Omega$] (0,1.2); \draw (0,1.2) to[R,l=$6\,\Omega$] (-3,0); \draw (0,1.2) to[R,l=$5\,\Omega$] (3,0); \nd{0,3.4}{above}{A} \nd{-3,0}{left}{B} \nd{3,0}{right}{C} \nd{0,1.2}{below}{N}\end{cir}
+\method{Change the inner star into a delta. It lies side by side with the outer delta.}
+\step{Sum of products: $4\times6+6\times5+5\times4=74$.\mk{0.5}}
+\step{Divide by the opposite arm: $R'_{AB}=\frac{74}{5}=14.8$, $R'_{BC}=\frac{74}{4}=18.5$, $R'_{CA}=\frac{74}{6}=12.33$\ohm.\mk{1}}
+\step{Parallel with the outer sides:
+\begin{align*}AB:&\quad5\parallel14.8=3.737\ohm\\BC:&\quad25\parallel18.5=10.63\ohm\\CA:&\quad10\parallel12.33=5.522\ohm .\end{align*}\mkd{1}}
+\step{One side is in parallel with the other two in series:
+\begin{align*}R_{AB}&=3.737\parallel(10.63+5.522)=3.035\ohm\\R_{BC}&=10.63\parallel(3.737+5.522)=4.949\ohm\\R_{CA}&=5.522\parallel(3.737+10.63)=3.989\ohm .\end{align*}\mkd{2}}
+\step{For A--N change the \emph{outer} delta (sum 40) to a star with centre O: $R_A=\frac{5\times10}{40}=1.25$, $R_B=\frac{5\times25}{40}=3.125$, $R_C=\frac{10\times25}{40}=6.25$\ohm.\mk{0.5}}
+\step{$R_{AN}=4\parallel\big[1.25+(3.125+6)\parallel(6.25+5)\big]=4\parallel6.288=2.445$\ohm.\mk{1}}
+\ans{$R_{AB}=3.035$\ohm, $R_{BC}=4.949$\ohm, $R_{CA}=3.989$\ohm, $R_{AN}=2.445$\ohm.}
+\traps{Dividing by the arm that \emph{touches} the side (star to delta) & divide by the \emph{opposite} arm}
+\end{qbox}

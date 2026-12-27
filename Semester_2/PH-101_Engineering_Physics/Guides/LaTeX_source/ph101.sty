@@ -1,0 +1,193 @@
+% ph101.sty -- shared style for the three PH-101 books (Mid-Sem Guide, End-Sem Guide, Concepts Book)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ph101}[2026/12/22 PH-101 guide style]
+
+\RequirePackage[a4paper,margin=2cm,headheight=14pt,headsep=10pt]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{amsmath,amssymb,bm}
+\RequirePackage{cancel}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{array,booktabs,tabularx,longtable,multirow}
+\RequirePackage{enumitem}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{etoolbox}
+\RequirePackage{needspace}
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing,decorations.markings,patterns,positioning,shapes.geometric,shapes.misc,fit,backgrounds,3d}
+\usepgfplotslibrary{fillbetween,groupplots}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fontawesome5}
+\RequirePackage{siunitx}
+\sisetup{per-mode=symbol,group-digits=false,separate-uncertainty}
+\RequirePackage[hidelinks]{hyperref}
+\hypersetup{colorlinks,linkcolor=phblue!80!black,urlcolor=phblue!80!black,citecolor=phblue}
+
+% ---------- colours (same family as the CY-101 guide the student likes)
+\definecolor{phnavy}{RGB}{22,52,86}
+\definecolor{phblue}{RGB}{0,98,138}
+\definecolor{phteal}{RGB}{13,105,135}
+\definecolor{phorange}{RGB}{214,120,20}
+\definecolor{phtag}{RGB}{245,170,90}
+\definecolor{phgreen}{RGB}{30,120,60}
+\definecolor{phred}{RGB}{185,40,40}
+\definecolor{phpurple}{RGB}{110,50,140}
+\definecolor{phgrey}{RGB}{120,120,120}
+\definecolor{phyellow}{RGB}{160,120,0}
+\colorlet{mustc}{phred}
+\colorlet{highc}{phorange!90!black}
+\colorlet{medc}{phblue}
+\colorlet{lowc}{phgrey}
+
+% ---------- layout
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\linespread{1.06}
+\allowdisplaybreaks
+\setlist{itemsep=2pt,topsep=3pt,parsep=1pt}
+\renewcommand{\arraystretch}{1.18}
+\apptocmd{\normalsize}{\setlength\abovedisplayskip{6pt plus 2pt}\setlength\belowdisplayskip{6pt plus 2pt}\setlength\abovedisplayshortskip{3pt}\setlength\belowdisplayshortskip{3pt}}{}{}
+
+% ---------- headings: sans-serif, blue, rule under sections
+\titleformat{\part}[display]{\centering\sffamily\bfseries\color{phnavy}}{\Large PART \thepart}{6pt}{\Huge}
+\titleformat{\section}{\needspace{8\baselineskip}\sffamily\Large\bfseries\color{phnavy}}{\thesection}{0.6em}{}[{\color{phblue}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\needspace{6\baselineskip}\sffamily\large\bfseries\color{phteal}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\needspace{4\baselineskip}\sffamily\normalsize\bfseries\color{phteal}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{9pt}{3pt}
+
+% ---------- running header: course | section
+\newcommand{\phcourse}{PH-101 Engineering Physics}
+\newcommand{\phbook}{Guide}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{#1}}
+\fancyhead[L]{\sffamily\small\color{phgrey}\phcourse\ \textbar\ \phbook}
+\fancyhead[R]{\sffamily\small\color{phgrey}\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- exam tags  e.g. \tg{End May 2026 Q4a}
+\newcommand{\tg}[1]{{\sffamily\footnotesize\color{phorange}[#1]}}
+\newcommand{\must}{\textcolor{mustc}{\textbf{Must}}}
+\newcommand{\high}{\textcolor{highc}{\textbf{High}}}
+\newcommand{\med}{\textcolor{medc}{\textbf{Medium}}}
+\newcommand{\low}{\textcolor{lowc}{Low}}
+
+% ---------- coloured topic box: \begin{topic}{Title}{tags}
+\newtcolorbox{topic}[2]{enhanced,breakable,colback=phteal!3,colframe=phteal,boxrule=0.6pt,arc=1.5pt,
+  left=6pt,right=6pt,top=5pt,bottom=5pt,
+  fonttitle=\sffamily\small\bfseries,coltitle=white,
+  title={#1\if\relax\detokenize{#2}\relax\else\ \ {\color{phtag}[#2]}\fi},before skip=8pt,after skip=8pt}
+
+% ---------- solved question box: \begin{qbox}{S12}{Title}{tags}
+\newtcolorbox{qbox}[3]{enhanced,breakable,colback=white,colframe=phblue!85!black,boxrule=0.8pt,arc=1.5pt,
+  left=7pt,right=7pt,top=5pt,bottom=6pt,
+  fonttitle=\sffamily\bfseries,coltitle=white,
+  title={\phantomsection\label{#1}#1\quad #2\if\relax\detokenize{#3}\relax\else\hfill{\color{phtag}\footnotesize[#3]}\fi},
+  before skip=10pt,after skip=10pt}
+% the printed question text
+\newcommand{\qtext}[1]{\par{\itshape #1}\par\smallskip}
+% "What is asked" line
+\newcommand{\asked}[1]{\par\textcolor{phnavy}{\sffamily\bfseries What is asked:} #1\par}
+% Method line (the recipe)
+\newcommand{\method}[1]{\par\textcolor{phorange!90!black}{\sffamily\bfseries Method:} #1\par}
+% numbered steps that say what and why
+\newcounter{stp}
+\newcommand{\step}[1]{\par\smallskip\stepcounter{stp}{\raggedright\leftskip=1.5em\parindent=0pt\clubpenalty=10000\widowpenalty=10000\postdisplaypenalty=10000\noindent\hskip-1.5em{\sffamily\bfseries\color{phblue}Step~\arabic{stp}.}\ #1\par}}
+\newcommand{\resetsteps}{\setcounter{stp}{0}}
+% a mark-carrying step:  \mk{1} prints [1 mark] at the right end of the last line
+\newcommand{\mk}[1]{\unskip\nobreak\hfil\penalty50\hskip0.8em\null\nobreak\hfill{\setlength{\fboxsep}{2pt}\sffamily\scriptsize\color{phgreen}\fbox{#1 mark\ifnum#1>1 s\fi}}\parfillskip=0pt\finalhyphendemerits=0\par}
+% plain-words explanation inside a solved question
+\newcommand{\plain}[1]{\par\smallskip{\color{phpurple}\sffamily\bfseries In plain words:} #1\par}
+% green Answer box
+\newcommand{\ans}[1]{\par\smallskip\noindent\begin{tcolorbox}[enhanced,colback=phgreen!7,colframe=phgreen!70!black,boxrule=0.7pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,before skip=4pt,after skip=4pt]
+ {\sffamily\bfseries\color{phgreen!60!black}Answer:}\ #1\end{tcolorbox}\resetsteps\par}
+% Remember (green left bar, like the CY guide)
+\newtcolorbox{rememberbox}{enhanced,breakable,colback=phgreen!5,colframe=phgreen!5,borderline west={2.5pt}{0pt}{phgreen},arc=0pt,left=6pt,top=3pt,bottom=3pt,before skip=6pt,after skip=6pt}
+\newcommand{\mem}[1]{\begin{rememberbox}{\sffamily\bfseries\color{phgreen}Remember:}\ #1\end{rememberbox}}
+% Exam tip
+\newcommand{\tip}[1]{\begin{tcolorbox}[enhanced,breakable,colback=phblue!4,colframe=phblue!4,borderline west={2.5pt}{0pt}{phblue},arc=0pt,left=6pt,top=3pt,bottom=3pt,before skip=6pt,after skip=6pt]{\sffamily\bfseries\color{phblue}\faLightbulb[regular]\ Exam tip:}\ #1\end{tcolorbox}}
+% Idea box (orange left bar)
+\newcommand{\idea}[1]{\begin{tcolorbox}[enhanced,breakable,colback=phorange!6,colframe=phorange!6,borderline west={2.5pt}{0pt}{phorange},arc=0pt,left=6pt,top=3pt,bottom=3pt,before skip=6pt,after skip=6pt]{\sffamily\bfseries\color{phorange!85!black}Idea:}\ #1\end{tcolorbox}}
+% Daily-life picture
+\newcommand{\daily}[1]{\begin{tcolorbox}[enhanced,breakable,colback=phyellow!6,colframe=phyellow!6,borderline west={2.5pt}{0pt}{phyellow},arc=0pt,left=6pt,top=3pt,bottom=3pt,before skip=6pt,after skip=6pt]{\sffamily\bfseries\color{phyellow}Picture it:}\ #1\end{tcolorbox}}
+% Watch out (red left bar)
+\newcommand{\watch}[1]{\begin{tcolorbox}[enhanced,breakable,colback=phred!5,colframe=phred!5,borderline west={2.5pt}{0pt}{phred},arc=0pt,left=6pt,top=3pt,bottom=3pt,before skip=6pt,after skip=6pt]{\sffamily\bfseries\color{phred}Watch out:}\ #1\end{tcolorbox}}
+% How it is asked (PYQ tags)
+\newcommand{\howasked}[1]{\par\noindent{\sffamily\bfseries\color{phnavy}How it is asked:}\ #1\par}
+% "From zero" box (yellow, breakable)
+\newtcolorbox{zero}[1]{enhanced,breakable,colback=yellow!6,colframe=yellow!45!black,boxrule=0.6pt,arc=1.5pt,
+  fonttitle=\sffamily\bfseries,title={From zero: #1},before skip=8pt,after skip=8pt}
+% Full-marks answer box: \begin{fullmarks}{5 marks}
+\newtcolorbox{fullmarks}[1]{enhanced,breakable,colback=phpurple!3,colframe=phpurple!70!black,boxrule=0.7pt,arc=1.5pt,
+  fonttitle=\sffamily\bfseries,coltitle=white,title={Full-marks answer (#1)},before skip=8pt,after skip=8pt,left=7pt,right=7pt}
+% key formula box (boxed, centred)
+\newcommand{\keyf}[1]{\par\smallskip\begin{center}\begin{tcolorbox}[enhanced,hbox,colback=phblue!5,colframe=phblue!70!black,boxrule=0.7pt,arc=1pt,left=8pt,right=8pt,top=3pt,bottom=3pt]$\displaystyle #1$\end{tcolorbox}\end{center}\par}
+
+% ---------- tables
+% traps table:  \begin{traps} Mistake & Why it is wrong \\ ... \end{traps}
+\newenvironment{traps}{\par\smallskip\noindent{\sffamily\bfseries\color{phred}\faExclamationTriangle\ Traps}\par\nopagebreak\noindent\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}@{}}\toprule \textbf{Mistake} & \textbf{Why it is wrong}\\\midrule}{\\\bottomrule\end{tabular}\par\smallskip}
+% symbol table: \begin{symtab} $E$ & electric field & V/m \\ ... \end{symtab}
+\newenvironment{symtab}{\par\smallskip\begin{center}\small\begin{tabular}{@{}>{\centering\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}@{}}\toprule \textbf{Symbol} & \textbf{Meaning} & \textbf{Unit}\\\midrule}{\\\bottomrule\end{tabular}\end{center}}
+% general full-width table helper columns
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+% ---------- small maths helpers
+\newcommand{\vect}[1]{\vec{#1}}
+\newcommand{\uvec}[1]{\hat{\mathbf{#1}}}
+\newcommand{\curl}{\nabla\!\times\!}
+\newcommand{\grad}{\nabla}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ang}{\text{\normalfont\AA}}
+\newcommand{\figref}[1]{Figure~\ref{#1}}
+
+% ---------- figure caption style
+\RequirePackage[font={small,sf},labelfont={bf,color=phteal},skip=4pt]{caption}
+
+
+% ---------- solved past question box with automatic tags: \begin{sq}{12}{Title} ... \end{sq}
+\newtcolorbox{sq}[2]{enhanced,breakable,colback=white,colframe=phblue!85!black,boxrule=0.8pt,arc=1.5pt,
+  left=7pt,right=7pt,top=5pt,bottom=6pt,fonttitle=\sffamily\bfseries,coltitle=white,toptitle=2pt,bottomtitle=2pt,
+  title={\phantomsection\label{S#1}\begin{minipage}[c]{0.66\linewidth}\raggedright\hangindent=2.6em\makebox[2.6em][l]{S#1}#2\end{minipage}\hfill\begin{minipage}[c]{0.33\linewidth}\raggedleft\color{phtag}\footnotesize\csname Shead#1\endcsname\end{minipage}},
+  before upper={\resetsteps{\sffamily\footnotesize\color{phgrey}\textbf{Asked in:} \csname Stags#1\endcsname}\par\smallskip},
+  before skip=10pt,after skip=10pt}
+% reference to a solved question with page
+\newcommand{\Sref}[1]{\ifcsname r@S#1\endcsname S#1 (p.\,\pageref{S#1})\else S#1 (End-Sem Guide)\fi}
+\newcommand{\phstrut}{\rule{0pt}{2.6ex}}
+
+% ---------- Concepts Book helpers
+\newcommand{\oneline}[1]{\nopagebreak \begin{tcolorbox}[enhanced,breakable,colback=phnavy!5,colframe=phnavy!5,borderline west={2.5pt}{0pt}{phnavy},arc=0pt,left=6pt,top=3pt,bottom=3pt,before skip=6pt,after skip=6pt]{\sffamily\bfseries\color{phnavy}In one line:}\ #1\end{tcolorbox}}
+\newcommand{\numfirst}{\par\noindent{\sffamily\bfseries\color{phteal}Numbers first.}\ }
+\newcommand{\formulahead}{\par\needspace{7\baselineskip}\noindent{\sffamily\bfseries\color{phteal}The formula.}\ }
+
+
+% ---------- guides: banners, key tables, matrices
+\newcommand{\partbanner}[2]{\clearpage\phantomsection\addcontentsline{toc}{part}{#1: #2}\begin{tcolorbox}[enhanced,colback=phnavy,colframe=phnavy,coltext=white,arc=3pt,left=10pt,top=8pt,bottom=8pt,before skip=0pt,after skip=10pt]{\sffamily\large #1}\\[2pt]{\sffamily\bfseries\LARGE #2}\end{tcolorbox}}
+\newcommand{\booktitle}[3]{\thispagestyle{empty}\begin{tcolorbox}[enhanced,colback=phnavy,colframe=phnavy,coltext=white,arc=3pt,left=12pt,right=12pt,top=12pt,bottom=12pt]{\sffamily\bfseries\fontsize{26}{30}\selectfont #1}\\[6pt]{\sffamily\Large PH-101 Engineering Physics, NIT Hamirpur}\\[4pt]{\sffamily #2}\\[2pt]{\sffamily\small #3}\end{tcolorbox}}
+\newcommand{\keypaper}[2]{\par\Needspace*{11\baselineskip}\addvspace{14pt}\phantomsection{\noindent\sffamily\large\bfseries\color{phteal}#1\label{K:#1}\par}\nobreak\vskip5pt{\noindent\small #2\par}\nopagebreak}
+\newenvironment{keytab}{\small\setlength{\LTpre}{4pt}\setlength{\LTpost}{8pt}\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.05\linewidth}>{\centering\arraybackslash}p{0.07\linewidth}>{\raggedright\arraybackslash}p{0.65\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}\toprule\textbf{Q} & \textbf{Marks} & \textbf{Question and short answer} & \textbf{Full solution}\\\midrule\endhead}{\\*\bottomrule\end{longtable}}
+\newif\ifmid\midfalse
+\newcommand{\oldtag}{\leavevmode{\normalfont\sffamily\scriptsize\color{phred}[not in today's syllabus]} }
+\newcommand{\rot}[1]{\rotatebox{90}{\footnotesize\sffamily #1}}
+\newcommand{\dotm}[1]{\textcolor{phblue}{\footnotesize\bfseries #1}}
+\setcounter{tocdepth}{2}
+% --- readability pass: one calculation per line -----------------------------
+% \calc{a&=b\\&=c}  : aligned lines, one calculation per line;  \w{why} : short reason at the right
+\newcommand{\calc}[1]{\[\setlength{\jot}{5pt}\begin{aligned}#1\end{aligned}\]}
+\newcommand{\w}[1]{\qquad\text{\small\color{black!65}(#1)}}
+% \pts{\item ...} : short list inside a step
+\newcommand{\pts}[1]{\begin{itemize}[nosep,leftmargin=1.6em,topsep=2pt,itemsep=2pt]#1\end{itemize}}
+\newcommand{\dpd}[2]{\dfrac{\partial #1}{\partial #2}} % full-size partial derivative for tables
+\endinput

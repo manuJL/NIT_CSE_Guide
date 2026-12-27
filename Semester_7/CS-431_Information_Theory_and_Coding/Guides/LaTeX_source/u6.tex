@@ -1,0 +1,23 @@
+\section{Unit 6: Introduction to cryptography}
+Cryptography hides the \emph{content}; coding protects against \emph{noise}; steganography hides that a message \emph{exists} (for example in the last bits of the pixels). More in the book for CS-412.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{5.6cm}X@{}}\toprule
+\textbf{Term} & \textbf{Meaning} & \textbf{Example}\\\midrule
+Plain text, cipher text & before and after encryption & HELLO, KHOOR\\
+Substitution & replace letters & Caesar with 3: A $\to$ D\\
+Transposition & change places & write in rows, read columns\\
+Symmetric & one common key, fast & AES\\
+Asymmetric & public key locks, private key opens; slow & RSA, elliptic curves\\
+Hash & short fingerprint, no way back & SHA-256: passwords, signatures\\
+Key exchange & make a common key over an open line & Diffie-Hellman\\\bottomrule
+\end{tabularx}}
+
+\begin{wex}{Transposition}
+Key 3-1-2, text SEND HELP NOW (without spaces SENDHELPNOW + X). Rows: SEN, DHE, LPN, OWX. Read column 1, 2, 3 in the order of the key (the column with number 1 first): column 2: EHPW, column 3: NENX, column 1: SDLO. Cipher: EHPWNENXSDLO.
+\end{wex}
+\begin{wex}{Diffie-Hellman}
+Open: $p=23$, $g=5$. A chooses 6: sends $5^6\bmod23=8$. B chooses 15: sends $5^{15}\bmod23=19$. A: $19^6\bmod23=2$. B: $8^{15}\bmod23=2$. Common key 2.
+\end{wex}
+\textbf{In practice (HTTPS):} key exchange with elliptic curves + certificate (who are you?) $\to$ symmetric key $\to$ AES for the data $\to$ tag against changes. \textbf{Order:} compress, then encrypt, then add error correction. Encrypted data looks random and cannot be compressed any more.\par
+Unique with information theory: the \textbf{one-time pad} is perfectly secure: $I(M;C)=0$, if the key is random, as long as the message, and used once.
+\howasked{No question on this unit was found in the nine papers. In your syllabus it has 5 of 42 hours. Learn the definitions, one substitution, one transposition and one key exchange.}

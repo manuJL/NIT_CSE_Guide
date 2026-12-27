@@ -1,0 +1,769 @@
+% figs.tex -- shared TikZ / pgfplots diagrams for the PH-101 books.
+% Each macro draws ONE tikzpicture (no float). Use inside \begin{center} ... \end{center}
+% or \begin{figure}[h] ... \caption{} \end{figure}.
+% Optional scale: \def\figscale{0.9} before calling (default 1).
+\providecommand{\figscale}{1}
+\tikzset{
+  lbl/.style={font=\footnotesize\sffamily},
+  slbl/.style={font=\scriptsize\sffamily},
+  arr/.style={-{Stealth[length=2.2mm]},thick},
+  photon/.style={decorate,decoration={snake,amplitude=1.2pt,segment length=5pt,post length=2mm},-{Stealth[length=2mm]},thick,phred},
+  level/.style={very thick},
+  elec/.style={circle,fill=phblue,inner sep=1.6pt},
+}
+
+%================= UNIT 1: ELECTROMAGNETISM =================
+
+% Gauss: hollow shell a<r<b, three Gaussian spheres
+\newcommand{\figGaussShell}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phteal!18,even odd rule] (0,0) circle (1.6) (0,0) circle (0.8);
+ \draw[thick,phteal] (0,0) circle (1.6) (0,0) circle (0.8);
+ \draw[dashed,phred,thick] (0,0) circle (0.45);
+ \draw[dashed,phorange,thick] (0,0) circle (1.2);
+ \draw[dashed,phblue,thick] (0,0) circle (2.1);
+ \fill (0,0) circle (1pt);
+ \draw[-{Stealth}] (0,0) -- (-0.8,0) node[midway,below,slbl]{$a$};
+ \draw[-{Stealth}] (0,0) -- (1.13,-1.13) node[pos=0.75,right,slbl]{$b$};
+ \node[slbl,phred] at (0,0.25) {(i)};
+ \node[slbl,phorange] at (0,1.0) {(ii)};
+ \node[slbl,phblue] at (0,2.3) {(iii)};
+ \node[lbl,align=left,anchor=west] at (2.4,0.6) {charged region\\ $a<r<b$, $\rho=k/r^2$};
+ \draw[->,thin] (2.4,0.5) -- (1.3,0.3);
+ \node[lbl,align=left,anchor=west] at (2.4,-0.6) {dashed circles:\\Gaussian spheres};
+\end{tikzpicture}}
+
+% plot of |E| vs r for the shell (k=1,a=1,b=2, eps0=1)
+\newcommand{\figGaussShellPlot}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=7.2cm,height=4.6cm,axis lines=left,xlabel={$r$},ylabel={$|E|$},xmin=0,xmax=5,ymin=0,ymax=0.3,
+  xtick={1,2},xticklabels={$a$,$b$},ytick=\empty,label style={font=\small},tick label style={font=\small}]
+ \addplot[very thick,phblue,domain=0:1]{0};
+ \addplot[very thick,phblue,domain=1:2,samples=40]{(x-1)/x^2};
+ \addplot[very thick,phblue,domain=2:5,samples=40]{1/x^2};
+ \draw[dashed,gray] (axis cs:2,0) -- (axis cs:2,0.25);
+ \node[font=\scriptsize,anchor=west] at (axis cs:2.6,0.2) {$\propto 1/r^2$};
+ \node[font=\scriptsize] at (axis cs:0.5,0.03) {$E=0$};
+\end{axis}
+\end{tikzpicture}}
+
+% infinite line charge with cylindrical Gaussian surface
+\newcommand{\figLineCharge}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[very thick,phred] (0,-0.4) -- (5,-0.4) node[right,lbl]{line charge $\lambda$ (C/m)};
+ \draw[thick,phblue] (1,0.4) -- (4,0.4);
+ \draw[thick,phblue] (1,-1.2) -- (4,-1.2);
+ \draw[thick,phblue] (1,-0.4) ellipse (0.25 and 0.8);
+ \draw[thick,phblue] (4,-0.4) ellipse (0.25 and 0.8);
+ \draw[arr,phorange] (2.5,0.4) -- (2.5,1.2) node[above,lbl]{$\vec E$};
+ \draw[arr,phorange] (2.5,-1.2) -- (2.5,-2.0);
+ \draw[<->] (4.5,-0.4) -- (4.5,0.4) node[midway,right,slbl]{$s$};
+ \draw[<->] (1,-1.6) -- (4,-1.6) node[midway,below,slbl]{length $\ell$};
+ \node[lbl,phblue,anchor=east] at (0.8,0.6) {Gaussian cylinder};
+\end{tikzpicture}}
+
+% charging capacitor and Ampere loop with two surfaces
+\newcommand{\figAmpereCap}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[very thick] (-3.4,0) -- (-0.4,0);
+ \draw[very thick] (0.4,0) -- (3.4,0);
+ \draw[line width=2pt] (-0.4,-1.1) -- (-0.4,1.1);
+ \draw[line width=2pt] (0.4,-1.1) -- (0.4,1.1);
+ \node[lbl] at (-0.4,1.35) {$+Q$};
+ \node[lbl] at (0.4,1.35) {$-Q$};
+ \draw[arr,phred] (-3.2,0.15) -- (-2.5,0.15) node[above,lbl]{$I$};
+ \fill[phgreen!25,opacity=0.7] (-1.8,0) ellipse (0.18 and 0.75);
+ \draw[thick,phblue] (-1.8,0) ellipse (0.18 and 0.75);
+ \node[lbl,phblue] at (-1.8,1.0) {loop $C$};
+ \draw[thick,phorange,dashed] (-1.8,0.75) .. controls (0.9,1.0) and (0.9,-1.0) .. (-1.8,-0.75);
+ \foreach \y in {-0.7,-0.35,0,0.35,0.7} \draw[-{Stealth[length=1.4mm]},phpurple] (-0.35,\y) -- (0.35,\y);
+ \node[slbl,phpurple,anchor=west] at (1.1,0.85) {changing $\vec E$ in the gap};
+ \draw[thin,phpurple] (0.3,0.55) -- (1.1,0.85);
+ \node[slbl,phgreen!50!black,align=center,anchor=north] at (-2.6,-1.05) {surface $S_1$ (flat disc):\\the wire pierces it, $I_{\rm enc}=I$};
+ \node[slbl,phorange!80!black,align=center,anchor=north] at (1.4,-1.05) {surface $S_2$ (bag between the plates):\\no wire pierces it, $I_{\rm enc}=0$};
+\end{tikzpicture}}
+
+% EM plane wave: E along x (vertical), B along y (depth), travel along z
+\newcommand{\figEMWave}{%
+\begin{tikzpicture}[scale=\figscale,x={(1cm,0cm)},y={(0cm,1cm)},z={(-0.45cm,-0.35cm)}]
+ \draw[arr] (0,0,0) -- (7.4,0,0) node[right,lbl]{$z$ (direction of travel, $\vec k$)};
+ \draw[arr] (0,0,0) -- (0,1.7,0) node[above,lbl]{$x$};
+ \draw[arr] (0,0,0) -- (0,0,2.2) node[below left,lbl]{$y$};
+ \draw[very thick,phred,domain=0:7,samples=80] plot (\x,{1.2*sin(\x*180/3.5*1)},0);
+ \foreach \t in {0.5,1,...,6.5} \draw[phred,-{Stealth[length=1.2mm]}] (\t,0,0) -- (\t,{1.2*sin(\t*180/3.5)},0);
+ \draw[very thick,phblue,domain=0:7,samples=80] plot (\x,0,{1.5*sin(\x*180/3.5)});
+ \foreach \t in {0.5,1,...,6.5} \draw[phblue,-{Stealth[length=1.2mm]}] (\t,0,0) -- (\t,0,{1.5*sin(\t*180/3.5)});
+ \node[lbl,phred] at (-0.9,1.0,0) {$\vec E$ (along $x$)};
+ \node[lbl,phblue] at (1.6,-0.4,2.0) {$\vec B$ (along $y$)};
+ \draw[<->,thin] (0,1.45,0) -- (7,1.45,0);
+ \node[slbl] at (3.5,1.67,0) {one wavelength $\lambda$};
+\end{tikzpicture}}
+
+% Poynting: energy flowing out of a volume
+\newcommand{\figPoyntingVol}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[thick,phteal,fill=phteal!10] (0,0) ellipse (1.8 and 1.1);
+ \node[lbl,align=center] at (0,0.1) {volume $V$\\ stored energy\\ heat $\vec J\cdot\vec E$};
+ \foreach \a in {20,80,140,200,260,320} \draw[arr,phorange] ({1.8*cos(\a)},{1.1*sin(\a)}) -- ({2.6*cos(\a)},{1.7*sin(\a)});
+ \node[lbl,phorange!80!black] at (3.1,1.2) {$\vec S=\vec E\times\vec H$};
+ \node[lbl] at (2.6,-1.6) {surface $A$};
+\end{tikzpicture}}
+
+%================= UNIT 2: LASERS =================
+
+% absorption / spontaneous / stimulated emission, three panels
+\newcommand{\figThreeProcesses}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \xo/\name in {0/Absorption,4.6/Spontaneous emission,9.2/Stimulated emission}{
+  \draw[level] (\xo,0) -- (\xo+2.2,0) node[right,slbl]{$E_1$};
+  \draw[level] (\xo,2) -- (\xo+2.2,2) node[right,slbl]{$E_2$};
+  \node[lbl,font=\small\sffamily\bfseries] at (\xo+1.1,-0.65) {\name};
+ }
+ % absorption
+ \draw[photon] (-1.3,1) -- (0.6,1); \node[slbl,phred] at (-0.7,1.35) {$h\nu$}; \node[slbl,phred] at (1.1,-1.15) {photon is used up};
+ \node[elec,fill=gray!50] at (0.9,0) {}; \node[elec] at (1.5,2) {};
+ \draw[arr,dashed,gray] (0.9,0.15) -- (1.45,1.85);
+ 
+ % spontaneous
+ \node[elec,fill=gray!50] at (5.5,2) {}; \node[elec] at (6.1,0) {};
+ \draw[arr,dashed,gray] (5.5,1.85) -- (6.05,0.15);
+ \draw[photon] (6.3,1.0) -- (7.4,1.7); \node[slbl,phred,align=center] at (5.7,-1.15) {photon $h\nu$ in a random direction};
+ % stimulated
+ \draw[photon] (8.4,1.0) -- (9.6,1.0); \node[slbl,phred] at (8.9,1.35) {$h\nu$};
+ \node[elec,fill=gray!50] at (10.1,2) {}; \node[elec] at (10.7,0) {};
+ \draw[arr,dashed,gray] (10.1,1.85) -- (10.65,0.15);
+ \draw[photon] (11.0,1.2) -- (12.6,1.2);
+ \draw[photon] (11.0,0.8) -- (12.6,0.8);
+ \node[slbl,phred] at (10.3,-1.15) {two identical photons leave};
+\end{tikzpicture}}
+
+% normal (Boltzmann) population vs inverted population
+\newcommand{\figPopulation}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \xo/\ttl/\na/\nb in {0/{Normal (thermal equilibrium)}/2.6/0.8,5.2/{Population inversion}/0.8/2.6}{
+  \node[lbl,font=\small\sffamily\bfseries] at (\xo+1.6,2.9) {\ttl};
+  \draw[level] (\xo,0) -- (\xo+0.5,0) node[left=6mm,slbl]{$E_1$};
+  \draw[level] (\xo,2) -- (\xo+0.5,2) node[left=6mm,slbl]{$E_2$};
+  \fill[phblue!60] (\xo+0.6,-0.15) rectangle (\xo+0.6+\na,0.15);
+  \fill[phred!60] (\xo+0.6,1.85) rectangle (\xo+0.6+\nb,2.15);
+ }
+ \node[slbl] at (1.6,-0.5) {$N_1$ large}; \node[slbl] at (1.6,1.55) {$N_2$ small};
+ \node[slbl] at (6.8,-0.5) {$N_1$ small}; \node[slbl] at (6.8,1.55) {$N_2$ large};
+\end{tikzpicture}}
+
+% three-level and four-level schemes
+\newcommand{\figThreeFour}{%
+\begin{tikzpicture}[scale=\figscale]
+ % three level
+ \node[lbl,font=\small\sffamily\bfseries] at (1.3,4.0) {Three-level (ruby)};
+ \draw[level] (0,0) -- (2.6,0) node[right,slbl]{$E_1$ ground (lasing ends here)};
+ \draw[level] (0,3.2) -- (2.6,3.2) node[right,slbl]{$E_3$ pump band, life $\sim10^{-8}$ s};
+ \draw[level,phred] (0,2.3) -- (2.6,2.3) node[right,slbl]{$E_2$ metastable, $\sim10^{-3}$ s};
+ \draw[arr,phgreen] (0.4,0) -- (0.4,3.2) node[midway,left,slbl]{pump};
+ \draw[arr,dashed] (1.0,3.2) -- (1.3,2.3) node[midway,right,slbl]{fast};
+ \draw[photon] (1.9,2.3) -- (1.9,0.05); \node[slbl,phred,anchor=west] at (2.05,1.1) {laser};
+ % four level
+ \begin{scope}[xshift=7.4cm]
+ \node[lbl,font=\small\sffamily\bfseries] at (1.3,4.0) {Four-level (He-Ne, CO$_2$)};
+ \draw[level] (0,0) -- (2.6,0) node[right,slbl]{$E_1$ ground};
+ \draw[level] (0,0.8) -- (2.6,0.8) node[right,slbl]{$E_2$ lower laser level (empties fast)};
+ \draw[level,phred] (0,2.3) -- (2.6,2.3) node[right,slbl]{$E_3$ metastable};
+ \draw[level] (0,3.2) -- (2.6,3.2) node[right,slbl]{$E_4$ pump level};
+ \draw[arr,phgreen] (0.4,0) -- (0.4,3.2) node[midway,left,slbl]{pump};
+ \draw[arr,dashed] (1.0,3.2) -- (1.3,2.3) node[midway,right,slbl]{fast};
+ \draw[photon] (1.9,2.3) -- (1.9,0.85); \node[slbl,phred,anchor=west] at (2.05,1.55) {laser};
+ \draw[arr,dashed] (1.3,0.8) -- (1.0,0.05) node[midway,left,slbl]{fast};
+ \end{scope}
+\end{tikzpicture}}
+
+% generic laser resonator
+\newcommand{\figResonator}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phteal!15] (0,0) rectangle (6,1.2);
+ \draw[thick] (0,0) rectangle (6,1.2);
+ \node[lbl] at (3,0.75) {active (lasing) medium};
+ \draw[line width=3pt,gray!70] (-0.5,-0.3) -- (-0.5,1.5);
+ \draw[line width=3pt,gray!40] (6.5,-0.3) -- (6.5,1.5);
+ \node[slbl,align=center] at (-0.5,-0.75) {mirror M$_1$\\100\% reflecting};
+ \node[slbl,align=center] at (6.5,-0.75) {mirror M$_2$\\partly reflecting};
+ \draw[photon] (6.6,0.6) -- (8.3,0.6) node[right,lbl]{laser beam};
+ \draw[arr,phgreen] (3,2.3) -- (3,1.3);
+ \node[lbl,phgreen!60!black] at (3,2.55) {pumping source (light, electric discharge, current)};
+ \draw[{Stealth}-{Stealth},phred] (0.4,0.3) -- (5.6,0.3);
+ \node[slbl,phred] at (3,-1.25) {light bounces between the mirrors and grows on every pass};
+\end{tikzpicture}}
+
+% ruby laser levels (Cr3+)
+\newcommand{\figRubyLevels}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[level] (0,0) -- (4,0) node[right,slbl]{$^4A_2$ ground state $E_1$};
+ \fill[phgreen!25] (0,2.9) rectangle (1.6,3.3); \draw (0,2.9) rectangle (1.6,3.3);
+ \fill[phblue!20] (0,3.8) rectangle (1.6,4.2); \draw (0,3.8) rectangle (1.6,4.2);
+ \node[slbl,anchor=west] at (1.7,3.1) {$^4F_2$ band (absorbs green, 5500 \Ang)};
+ \node[slbl,anchor=west] at (1.7,4.0) {$^4F_1$ band (absorbs blue, 4200 \Ang)};
+ \draw[level,phred] (1.8,1.8) -- (4,1.8) node[right,slbl]{$^2E$ metastable $E_2$ (about 3 ms)};
+ \draw[arr,phgreen] (0.4,0) -- (0.4,2.9) node[pos=0.4,left,slbl]{pump};
+ \draw[arr,phblue] (1.1,0) -- (1.1,3.8);
+ \draw[arr,dashed] (1.5,2.9) -- (2.2,1.85) node[pos=0.6,right,slbl]{fast, no light};
+ \draw[photon] (3.2,1.8) -- (3.2,0.05);
+ \node[slbl,phred,align=left] at (3.85,0.9) {6943 \Ang\\(red)};
+\end{tikzpicture}}
+
+% ruby laser construction
+\newcommand{\figRubySetup}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phred!35] (0,0) rectangle (6,0.8); \draw[thick] (0,0) rectangle (6,0.8);
+ 
+ \foreach \x in {0.3,0.8,...,5.8} \draw[phgreen!60!black,thick] (\x,-0.25) .. controls (\x+0.15,0.4) .. (\x+0.25,1.05);
+ \node[lbl,phgreen!50!black] at (3,1.45) {helical xenon flash tube (pump)};
+ \node[lbl,fill=phred!15,inner sep=1.5pt] at (3,0.4) {ruby rod (Al$_2$O$_3$ with 0.05\% Cr$^{3+}$)};
+ \draw[line width=2.5pt,gray!70] (-0.15,-0.3) -- (-0.15,1.1);
+ \draw[line width=2.5pt,gray!40] (6.15,-0.3) -- (6.15,1.1);
+ \node[slbl,align=center] at (-0.4,-0.75) {fully\\silvered end};
+ \node[slbl,align=center] at (6.4,-0.75) {partly\\silvered end};
+ \draw[photon] (6.3,0.4) -- (8.0,0.4) node[right,lbl]{pulsed red beam};
+ \draw (2,-0.6) rectangle (4,-1.1); \node[slbl] at (3,-0.85) {power supply};
+ \draw (2.2,-0.6) -- (2.2,-0.25); \draw (3.8,-0.6) -- (3.8,-0.25);
+\end{tikzpicture}}
+
+% He-Ne energy levels
+\newcommand{\figHeNeLevels}{%
+\begin{tikzpicture}[scale=\figscale]
+ \node[lbl,font=\small\sffamily\bfseries] at (0.9,5.4) {Helium};
+ \node[lbl,font=\small\sffamily\bfseries] at (5.2,5.4) {Neon};
+ \draw[level] (0,0) -- (1.8,0); \draw[level] (4.0,0) -- (6.4,0);
+ \node[slbl] at (0.9,-0.3) {ground state}; \node[slbl] at (5.2,-0.3) {ground state};
+ \draw[decorate,decoration={zigzag,amplitude=1.5pt,segment length=4pt},gray] (0.9,0.15) -- (0.9,0.6);
+ \draw[level,phblue] (0,4.55) -- (1.8,4.55) node[pos=0,left,slbl]{2$^1$S, 20.61 eV};
+ \draw[level,phblue] (0,3.35) -- (1.8,3.35) node[pos=0,left,slbl]{2$^3$S, 19.82 eV};
+ \draw[level,phred] (4.0,4.6) -- (6.4,4.6) node[right,slbl]{3s (20.66 eV)};
+ \draw[level] (4.0,3.9) -- (6.4,3.9) node[right,slbl]{3p (20.30 eV)};
+ \draw[level,phred] (4.0,3.3) -- (6.4,3.3) node[right,slbl]{2s (19.78 eV)};
+ \draw[level] (4.0,2.2) -- (6.4,2.2) node[right,slbl]{2p (18.70 eV)};
+ \draw[level] (4.0,1.1) -- (6.4,1.1) node[right,slbl]{1s (16.7 eV)};
+ \draw[arr,phgreen] (0.5,0) -- (0.5,3.35) node[pos=0.55,left,slbl,align=right]{electron\\impact in\\discharge};
+ \draw[arr,phgreen] (1.3,0) -- (1.3,4.55);
+ \draw[arr,dashed,phorange] (1.8,4.55) -- (4.0,4.6);
+ \draw[arr,dashed,phorange] (1.8,3.35) -- (4.0,3.3);
+ \node[slbl,phorange!80!black,align=center] at (2.75,1.45) {energy handed\\over in collisions\\(levels nearly equal)};
+ \draw[photon] (4.4,4.6) -- (4.4,2.25); \node[slbl,phred,fill=white,inner sep=1pt] at (4.4,2.85) {632.8 nm};
+ \draw[photon] (5.1,4.6) -- (5.1,3.95); \node[slbl,phred] at (5.1,5.0) {3.39 $\mu$m};
+ \draw[photon] (5.8,3.3) -- (5.8,2.25); \node[slbl,phred,fill=white,inner sep=1pt] at (5.8,2.75) {1.15 $\mu$m};
+ \draw[arr,dashed] (4.7,2.2) -- (4.7,1.15) node[midway,right,slbl]{spontaneous};
+ \draw[arr,dashed] (4.7,1.1) -- (4.7,0.05) node[midway,right,slbl]{collisions with tube wall};
+\end{tikzpicture}}
+
+% He-Ne construction
+\newcommand{\figHeNeSetup}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[thick,fill=phblue!8] (0,0) rectangle (7,1.2);
+ \node[lbl] at (3.5,0.6) {He : Ne $\approx$ 10 : 1 at about 1 mm of mercury};
+ \draw[thick] (1,1.2) -- (1,2.4) -- (2.0,2.4); \draw[thick] (6,1.2) -- (6,2.4) -- (5.0,2.4);
+ \node[slbl,anchor=east] at (0.95,1.6) {anode}; \node[slbl,anchor=west] at (6.05,1.6) {cathode};
+ \node[draw,slbl,fill=white] at (3.5,2.4) {high-voltage DC supply (about 1--2 kV)};
+ \draw[line width=2.5pt,gray!70] (-0.4,-0.2) -- (-0.4,1.4); \draw[line width=2.5pt,gray!40] (7.4,-0.2) -- (7.4,1.4);
+ \draw[thick] (0,0) -- (-0.25,0.2) (0,1.2) -- (-0.25,1.0); \draw[thick] (7,0) -- (7.25,0.2) (7,1.2) -- (7.25,1.0);
+ \node[slbl,align=center] at (-0.6,-0.85) {mirror\\(100\%)}; \node[slbl,align=center] at (7.6,-0.85) {mirror\\(about 99\%)};
+ \node[slbl,align=center] at (3.5,-0.45) {glass discharge tube with Brewster windows at the ends};
+ \draw[photon] (7.5,0.6) -- (9.0,0.6) node[right,lbl,align=left]{continuous\\red beam};
+\end{tikzpicture}}
+
+% CO2 vibrational modes
+\newcommand{\figCOtwoModes}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \yo/\ttl in {0/{Symmetric stretch (100)},-1.3/{Bending (010)},-2.6/{Asymmetric stretch (001)}}{
+   \node[circle,fill=phred!60,inner sep=3pt] (O1) at (0,\yo) {}; \node[circle,fill=gray!70,inner sep=4pt] (C) at (1,\yo) {}; \node[circle,fill=phred!60,inner sep=3pt] (O2) at (2,\yo) {};
+   \draw[thick] (O1) -- (C) -- (O2);
+   \node[lbl,anchor=west] at (3.4,\yo) {\ttl};
+ }
+ \node[slbl] at (0,0.32) {O}; \node[slbl] at (1,0.32) {C}; \node[slbl] at (2,0.32) {O};
+ \draw[arr,phblue] (-0.15,0) -- (-0.65,0); \draw[arr,phblue] (2.15,0) -- (2.65,0);
+ \draw[arr,phblue] (0,-1.15) -- (0,-0.85); \draw[arr,phblue] (1,-1.45) -- (1,-1.75); \draw[arr,phblue] (2,-1.15) -- (2,-0.85);
+ \draw[arr,phblue] (-0.15,-2.6) -- (-0.65,-2.6); \draw[arr,phblue] (1.15,-2.75) -- (1.6,-2.75); \draw[arr,phblue] (2.15,-2.6) -- (2.65,-2.6);
+\end{tikzpicture}}
+
+% CO2 energy levels with N2
+\newcommand{\figCOtwoLevels}{%
+\begin{tikzpicture}[scale=\figscale]
+ \node[lbl,font=\small\sffamily\bfseries] at (0.8,4.2) {N$_2$};
+ \node[lbl,font=\small\sffamily\bfseries] at (4.6,4.2) {CO$_2$};
+ \draw[level] (0,0) -- (1.6,0) node[pos=0,left,slbl]{$v=0$};
+ \draw[level,phblue] (0,3.0) -- (1.6,3.0) node[pos=0,left,slbl]{$v=1$};
+ \draw[arr,phgreen] (0.6,0) -- (0.6,3.0) node[midway,left,slbl,align=right]{electric\\discharge};
+ \draw[level] (3.2,0) -- (6.0,0) node[right,slbl]{(000) ground};
+ \draw[level,phred] (3.2,2.95) -- (6.0,2.95) node[right,slbl]{(001) upper laser level};
+ \draw[level] (3.2,1.7) -- (4.5,1.7) node[pos=0,left,slbl]{(100)};
+ \draw[level] (4.7,1.5) -- (6.0,1.5) node[right,slbl]{(020)};
+ \draw[level] (3.2,0.8) -- (6.0,0.8) node[right,slbl]{(010) bending};
+ \draw[arr,dashed,phorange] (1.6,3.0) -- (3.2,2.95) node[midway,above,slbl]{collision};
+ \draw[photon] (3.7,2.95) -- (3.7,1.75); \node[slbl,phred,anchor=east] at (3.65,2.35) {10.6 $\mu$m};
+ \draw[photon] (5.4,2.95) -- (5.4,1.55); \node[slbl,phred,anchor=west] at (5.45,2.3) {9.6 $\mu$m};
+ \draw[arr,dashed] (4.0,1.7) -- (4.0,0.85); \draw[arr,dashed] (5.0,1.5) -- (5.0,0.85);
+ \draw[arr,dashed] (4.5,0.8) -- (4.5,0.05) node[pos=0.5,right,slbl]{He collisions};
+\end{tikzpicture}}
+
+% CO2 laser construction
+\newcommand{\figCOtwoSetup}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[thick,fill=phorange!8] (0,0) rectangle (7,1.2);
+ \node[lbl] at (3.5,0.6) {CO$_2$ : N$_2$ : He $\approx$ 1 : 2 : 3 (flowing gas)};
+ \draw[thick] (0.8,1.2) -- (0.8,1.7); \draw[thick] (6.2,1.2) -- (6.2,1.7);
+ \draw (0.8,1.7) -- (6.2,1.7); \node[slbl,fill=white] at (3.5,1.7) {DC discharge (electrodes)};
+ \draw[arr] (-0.9,-0.6) -- (0.15,-0.05); \node[slbl,anchor=east] at (-0.9,-0.6) {gas in};
+ \draw[arr] (6.85,-0.05) -- (7.9,-0.6); \node[slbl,anchor=west] at (7.9,-0.6) {gas out (to pump)};
+ \draw[line width=2.5pt,gray!70] (-0.3,-0.2) -- (-0.3,1.4); \draw[line width=2.5pt,gray!40] (7.3,-0.2) -- (7.3,1.4);
+ \node[slbl,align=center] at (3.5,-0.6) {water-cooled tube; gold-coated mirrors;\\output window of ZnSe/NaCl (glass absorbs IR)};
+ \draw[photon] (7.4,0.6) -- (9.0,0.6) node[right,lbl,align=left]{IR beam\\10.6 $\mu$m};
+\end{tikzpicture}}
+
+% semiconductor (diode) laser structure
+\newcommand{\figDiodeLaser}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phblue!20] (0,0) rectangle (5,0.9); \fill[phred!18] (0,1.1) rectangle (5,2.0);
+ \fill[phorange!45] (0,0.9) rectangle (5,1.1);
+ \draw[thick] (0,0) rectangle (5,2.0);
+ \node[lbl] at (2.5,0.45) {n-type GaAs}; \node[lbl] at (2.5,1.55) {p-type GaAs};
+ \draw[thick] (0,-0.15) rectangle (5,0); \draw[thick] (0,2.0) rectangle (5,2.15);
+ \node[slbl,anchor=west] at (5.15,2.1) {metal contact ($+$)}; \node[slbl,anchor=west] at (5.15,-0.1) {metal contact ($-$)};
+ \node[slbl,anchor=west] at (5.15,1.0) {active region (junction), about 1 $\mu$m};
+ \draw[photon] (-0.1,1.0) -- (-1.6,1.0); \node[slbl,anchor=east] at (-0.2,1.35) {laser light};
+ \node[slbl,align=center] at (2.5,-0.6) {two end faces cleaved and polished = the mirrors; side faces rough};
+\end{tikzpicture}}
+
+% band picture of a forward-biased diode laser
+\newcommand{\figDiodeBands}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[thick] (0,2.0) -- (2.2,2.0) .. controls (2.7,2.0) and (2.8,1.4) .. (3.3,1.4) -- (5.5,1.4) node[right,slbl]{conduction band};
+ \draw[thick] (0,0.8) -- (2.2,0.8) .. controls (2.7,0.8) and (2.8,0.2) .. (3.3,0.2) -- (5.5,0.2) node[right,slbl]{valence band};
+ \foreach \x in {3.0,3.3,3.6,3.9,4.2} \node[elec,inner sep=1.2pt] at (\x,1.55) {};
+ \foreach \x in {1.4,1.7,2.0,2.3,2.6} \draw[fill=white] (\x,0.65) circle (1.4pt);
+ \node[slbl] at (1.2,2.3) {p side}; \node[slbl] at (4.5,2.3) {n side};
+ \draw[photon] (2.6,1.4) -- (2.6,0.75);
+ \node[slbl,phred,align=center] at (2.7,-0.45) {electrons meet holes at the junction:\\$h\nu \approx E_g$};
+\end{tikzpicture}}
+
+%================= UNIT 3: OPTICAL FIBRES =================
+
+% fibre structure (cross-section and side view)
+\newcommand{\figFibreStructure}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[gray!35] (0,0) circle (1.5); \fill[phblue!25] (0,0) circle (1.1); \fill[phorange!40] (0,0) circle (0.35);
+ \draw (0,0) circle (1.5) (0,0) circle (1.1) (0,0) circle (0.35);
+ \draw[thin] (0.1,0.1) -- (2.2,1.0) node[right,lbl]{core, index $n_1$ (diameter 8--100 $\mu$m)};
+ \draw[thin] (0.75,0.3) -- (2.2,0.3) node[right,lbl]{cladding, index $n_2<n_1$ (diameter 125 $\mu$m)};
+ \draw[thin] (1.3,-0.4) -- (2.2,-0.4) node[right,lbl]{buffer jacket (plastic, protects from damage)};
+ \node[slbl] at (0,-1.8) {cross-section};
+\end{tikzpicture}}
+
+% acceptance angle geometry
+\newcommand{\figFibreTIR}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[gray!20] (0,1.2) rectangle (8,1.7); \fill[gray!20] (0,-1.2) rectangle (8,-1.7);
+ \fill[phblue!12] (0,-1.2) rectangle (8,1.2);
+ \draw[thick] (0,1.2) -- (8,1.2); \draw[thick] (0,-1.2) -- (8,-1.2); \draw[thick] (0,-1.7) -- (0,1.7);
+ \node[slbl] at (7,1.45) {cladding $n_2$}; \node[slbl] at (7,-1.45) {cladding $n_2$}; \node[slbl,fill=phblue!12] at (6.1,-0.3) {core $n_1$};
+ \node[slbl] at (-1.8,1.3) {outside $n_0$ (air)};
+ \draw[dashed] (-2.5,0) -- (8,0) node[pos=0.04,above,slbl]{axis};
+ \draw[very thick,phred] (-2.2,-1.1) -- (0,0) -- (2.4,1.2) -- (4.8,0) -- (7.2,-1.2);
+ \draw[phred,-{Stealth}] (2.4,1.2) -- (3.6,0.6);
+ % angles
+ \draw (-0.8,0) arc (180:206.6:0.8); \node[slbl] at (-1.15,-0.18) {$\theta_a$};
+ \draw (0.8,0) arc (0:26.6:0.8); \node[slbl] at (1.2,0.18) {$\theta_r$};
+ \draw[dashed] (2.4,1.2) -- (2.4,-0.4);
+ \draw (2.4,0.4) arc (270:206.6:0.8); \node[slbl] at (2.0,0.55) {$\theta$};
+ \node[slbl,align=left,anchor=west] at (5.0,0.75) {at the core--cladding wall $\theta \ge \theta_c$:\\total internal reflection};
+ \node[slbl,anchor=east] at (2.35,-0.3) {normal};
+\end{tikzpicture}}
+
+% acceptance cone
+\newcommand{\figAcceptCone}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phred!12] (0,0) -- (-2.5,1.2) arc (154.4:205.6:2.77) -- cycle;
+ \draw[phred,thick] (0,0) -- (-2.5,1.2); \draw[phred,thick] (0,0) -- (-2.5,-1.2);
+ \draw[phred,thick] (-2.5,0) ellipse (0.25 and 1.2);
+ \draw[dashed] (-3,0) -- (3,0);
+ \fill[phblue!15] (0,-0.5) rectangle (3,0.5); \draw (0,-0.5) rectangle (3,0.5);
+ \node[slbl] at (1.5,0) {fibre core};
+ \draw (-1,0) arc (180:154.4:1); \node[slbl] at (-1.25,0.25) {$\theta_a$};
+ \node[lbl,align=center] at (-1.5,-1.6) {acceptance cone: half-angle $\theta_a$};
+\end{tikzpicture}}
+
+% step and graded index profiles with ray paths
+\newcommand{\figIndexProfiles}{%
+\begin{tikzpicture}[scale=\figscale]
+ % step profile
+ \node[lbl,font=\small\sffamily\bfseries] at (2.6,2.4) {Step index};
+ \draw[arr] (0,-1.6) -- (0,1.9) node[above,slbl]{radius $r$};
+ \draw[arr] (0,-1.6) -- (1.6,-1.6) node[right,slbl]{$n$};
+ \draw[very thick,phblue] (0.6,1.6) -- (0.6,0.6) -- (1.2,0.6) -- (1.2,-0.6) -- (0.6,-0.6) -- (0.6,-1.4);
+ \node[slbl] at (1.25,0.85) {$n_1$}; \node[slbl] at (0.35,1.3) {$n_2$};
+ \fill[phblue!10] (2,-0.6) rectangle (5.4,0.6); \draw (2,0.6) -- (5.4,0.6) (2,-0.6) -- (5.4,-0.6);
+ \draw[phred,thick] (2,0) -- (2.6,0.6) -- (3.8,-0.6) -- (5,0.6) -- (5.4,0.2);
+ \draw[phgreen!60!black,thick] (2,0) -- (5.4,0);
+ % graded profile
+ \begin{scope}[xshift=7cm]
+ \node[lbl,font=\small\sffamily\bfseries] at (2.6,2.4) {Graded index};
+ \draw[arr] (0,-1.6) -- (0,1.9) node[above,slbl]{radius $r$};
+ \draw[arr] (0,-1.6) -- (1.6,-1.6) node[right,slbl]{$n$};
+ \draw[very thick,phblue] (0.6,1.6) -- (0.6,0.6);
+ \draw[very thick,phblue,domain=-0.6:0.6,samples=30] plot ({0.6+0.6*(1-(\x/0.6)^2)},\x);
+ \draw[very thick,phblue] (0.6,-0.6) -- (0.6,-1.4);
+ \node[slbl] at (1.45,0) {$n_1$}; \node[slbl] at (0.35,1.3) {$n_2$};
+ \fill[phblue!10] (2,-0.6) rectangle (5.4,0.6); \draw (2,0.6) -- (5.4,0.6) (2,-0.6) -- (5.4,-0.6);
+ \draw[phred,thick,domain=0:3.4,samples=60] plot ({2+\x},{0.45*sin(\x*180/1.13)});
+ \draw[phorange,thick,domain=0:3.4,samples=60] plot ({2+\x},{0.25*sin(\x*180/1.13)});
+ \draw[phgreen!60!black,thick] (2,0) -- (5.4,0);
+ \end{scope}
+ \node[slbl,align=center] at (3.7,-1.2) {zig-zag rays: long and short paths};
+ \node[slbl,align=center] at (10.7,-1.2) {curved rays: all arrive together};
+\end{tikzpicture}}
+
+% attenuation vs wavelength with windows
+\newcommand{\figAttenuation}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=9cm,height=5cm,axis lines=left,xlabel={wavelength ($\mu$m)},ylabel={loss (dB/km)},xmin=0.7,xmax=1.7,ymin=0,ymax=4.2,
+  label style={font=\small},tick label style={font=\small},xtick={0.8,0.85,1.0,1.2,1.31,1.4,1.55,1.6},xticklabels={,0.85,1.0,1.2,1.31,1.4,1.55,}]
+ \addplot[very thick,phblue,smooth,samples=120,domain=0.72:1.68]{0.9*(0.85/x)^4*2.2 + 0.05 + 1.6*exp(-((x-1.385)/0.03)^2) + 0.5*exp(-((x-1.24)/0.025)^2) + 0.2*exp((x-1.62)/0.03)};
+ \foreach \w in {0.85,1.31,1.55} \addplot[phorange,dashed,thick] coordinates {(\w,0) (\w,3.6)};
+ \node[font=\scriptsize,phorange!80!black] at (axis cs:0.85,3.85) {1st window};
+ \node[font=\scriptsize,phorange!80!black] at (axis cs:1.31,3.85) {2nd};
+ \node[font=\scriptsize,phorange!80!black] at (axis cs:1.55,3.85) {3rd};
+ \node[font=\scriptsize,align=center] at (axis cs:1.435,2.75) {OH$^-$ (water)\\ peak};
+ \node[font=\scriptsize] at (axis cs:1.08,2.15) {Rayleigh $\propto 1/\lambda^4$};
+\end{axis}
+\end{tikzpicture}}
+
+% fibre communication block diagram
+\newcommand{\figFibreLink}{%
+\begin{tikzpicture}[scale=\figscale,box/.style={draw,thick,rounded corners=2pt,fill=phblue!8,align=center,font=\scriptsize\sffamily,minimum height=0.9cm,inner sep=3pt}]
+ \node[box] (a) at (0,0) {message\\(electrical)};
+ \node[box] (b) at (2.4,0) {source:\\LED / laser diode};
+ \node[box,fill=phorange!15] (c) at (5.3,0) {optical fibre\\(with repeaters)};
+ \node[box] (d) at (8.2,0) {detector:\\PIN / APD photodiode};
+ \node[box] (e) at (10.7,0) {message\\out};
+ \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr] (d) -- (e);
+\end{tikzpicture}}
+
+% bending losses
+\newcommand{\figBendLoss}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phblue!12] (0,0) -- (0,1.5) arc (180:90:1.6) -- (3.0,3.1) -- (3.0,2.5) -- (1.6,2.5) arc (90:180:1.0) -- (0.6,0) -- cycle;
+ \draw[thick,phblue!70] (0,0) -- (0,1.5) arc (180:90:1.6) -- (3.0,3.1);
+ \draw[thick,phblue!70] (0.6,0) -- (0.6,1.5) arc (180:90:1.0) -- (3.0,2.5);
+ \draw[phred,thick] (0.15,0) -- (0.45,0.8) -- (0.15,1.6);
+ \draw[photon] (0.15,1.6) -- (-0.9,2.6);
+ \node[slbl,phred,align=left,anchor=east] at (-0.9,2.6) {at a sharp bend the ray\\meets the wall below $\theta_c$\\and leaks out};
+\end{tikzpicture}}
+
+% intermodal dispersion: pulse broadening
+\newcommand{\figPulseSpread}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[arr] (0,0) -- (2.6,0) node[right,slbl]{$t$}; \draw[very thick,phblue,domain=0:2.4,samples=50] plot (\x,{1.2*exp(-((\x-1.2)/0.18)^2)});
+ \node[slbl] at (1.2,-0.3) {pulse in};
+ \draw[arr,phorange] (3.2,0.5) -- (4.6,0.5) node[midway,above,slbl]{long fibre};
+ \draw[arr] (5,0) -- (7.6,0) node[right,slbl]{$t$}; \draw[very thick,phblue,domain=5:7.4,samples=50] plot (\x,{0.55*exp(-((\x-6.2)/0.45)^2)});
+ \node[slbl] at (6.2,-0.3) {pulse out: wider and lower};
+ \draw[<->] (5.75,0.7) -- (6.65,0.7) node[midway,above,slbl]{$\Delta t$};
+\end{tikzpicture}}
+
+%================= UNIT 4: QUANTUM MECHANICS =================
+
+% Compton scattering geometry
+\newcommand{\figCompton}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[photon] (-3.3,0) -- (-0.2,0); \node[slbl,phred] at (-1.9,0.35) {X-ray photon, $\lambda$};
+ \node[circle,fill=phblue,inner sep=2.5pt] at (0,0) {}; \node[slbl,phblue] at (-0.9,-0.4) {electron at rest};
+ \draw[photon] (0.1,0.05) -- (2.6,1.5); \node[slbl,phred,anchor=west] at (2.65,1.55) {scattered photon, $\lambda'>\lambda$};
+ \draw[arr,phblue] (0.1,-0.05) -- (2.2,-1.3); \node[slbl,phblue,anchor=west] at (2.25,-1.35) {recoil electron, momentum $p_e$};
+ \draw[dashed] (0,0) -- (2.8,0);
+ \draw (1.0,0) arc (0:30:1.0); \node[slbl] at (1.3,0.3) {$\theta$};
+ \draw (0.8,0) arc (0:-31:0.8); \node[slbl] at (1.05,-0.25) {$\phi$};
+\end{tikzpicture}}
+
+% infinite square well with first three wavefunctions and probability densities
+\newcommand{\figBoxWF}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{scope}
+ \node[lbl,font=\small\sffamily\bfseries] at (1.5,5.75) {wave function $\psi_n(x)$};
+ \fill[pattern=north east lines,pattern color=gray] (-0.3,0) rectangle (0,5.3); \fill[pattern=north east lines,pattern color=gray] (3,0) rectangle (3.3,5.3);
+ \draw[thick] (0,5.3) -- (0,0) -- (3,0) -- (3,5.3);
+ \node[slbl] at (0,-0.25) {$0$}; \node[slbl] at (3,-0.25) {$L$}; \node[slbl,anchor=east] at (-0.35,3) {$V=\infty$}; \node[slbl] at (1.5,-0.55) {};
+ \node[slbl] at (1.5,0.25) {$V=0$};
+ \foreach \n/\y in {1/1.0,2/2.5,3/4.2}{
+   \draw[gray,dashed] (0,\y) -- (3,\y); \node[slbl,anchor=west] at (3.35,\y) {$n=\n$, \ifnum\n=1 $E_1$\else $E_\n=\the\numexpr\n*\n\relax E_1$\fi};
+   \draw[very thick,phblue,domain=0:3,samples=60] plot (\x,{\y+0.55*sin(\n*180*\x/3)});
+ }
+\end{scope}
+\begin{scope}[xshift=7cm]
+ \node[lbl,font=\small\sffamily\bfseries] at (1.5,5.75) {probability $|\psi_n|^2$};
+ \draw[thick] (0,5.3) -- (0,0) -- (3,0) -- (3,5.3);
+ \node[slbl] at (0,-0.25) {$0$}; \node[slbl] at (3,-0.25) {$L$};
+ \foreach \n/\y in {1/1.0,2/2.5,3/4.2}{
+   \draw[gray,dashed] (0,\y) -- (3,\y);
+   \fill[phred!20,domain=0:3,samples=60] (0,\y) -- plot (\x,{\y+0.8*sin(\n*180*\x/3)^2}) -- (3,\y) -- cycle;
+   \draw[very thick,phred,domain=0:3,samples=60] plot (\x,{\y+0.8*sin(\n*180*\x/3)^2});
+ }
+ \node[slbl,align=left,anchor=west] at (3.2,2.5) {$n=2$: zero chance\\exactly at the centre};
+\end{scope}
+\end{tikzpicture}}
+
+% energy levels in a box (ladder)
+\newcommand{\figBoxLevels}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[thick] (0,4.4) -- (0,0) -- (2,0) -- (2,4.4);
+ \foreach \n in {1,2,3,4} { \pgfmathsetmacro{\yy}{0.26*\n*\n} \draw[very thick,phblue] (0,\yy) -- (2,\yy); \node[slbl,anchor=west] at (2.1,\yy) {$n=\n$: \ifnum\n=1 $E_1$\else $E_\n=\the\numexpr\n*\n\relax E_1$\fi}; }
+ \node[slbl] at (1,-0.3) {width $L$};
+\end{tikzpicture}}
+
+% Gaussian wave packet / probability density
+\newcommand{\figGaussianDensity}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=7cm,height=4.2cm,axis lines=middle,xlabel={$x$},ylabel={$\rho(x)$},xmin=-1,xmax=5,ymin=0,ymax=1.2,xtick={2},xticklabels={$a$},ytick={1},yticklabels={$A$},label style={font=\small},tick label style={font=\small}]
+ \addplot[very thick,phblue,domain=-1:5,samples=80]{exp(-1.5*(x-2)^2)};
+ \draw[dashed] (axis cs:2,0) -- (axis cs:2,1);
+\end{axis}
+\end{tikzpicture}}
+
+%================= UNIT 5: SOLIDS =================
+
+% Drude: electron zig-zag with collisions, drift opposite to E
+\newcommand{\figDrude}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \x in {0,1,...,6} \foreach \y in {0,1,2} \node[circle,draw,fill=gray!25,inner sep=3.5pt] at (\x,\y) {\tiny$+$};
+ \draw[phblue,thick,-{Stealth}] (0.5,0.5) -- (1.3,1.4) -- (1.6,0.6) -- (2.5,1.6) -- (3.4,1.3) -- (3.6,0.4) -- (4.5,0.7) -- (5.3,1.5) -- (5.7,0.5);
+ \node[elec] at (0.5,0.5) {};
+ \draw[arr,phred] (6.6,2.6) -- (4.6,2.6) node[left,lbl]{field $\vec E$};
+ \draw[arr,phgreen!60!black] (2.0,-0.65) -- (4.0,-0.65) node[right,lbl]{net drift of electrons, $v_d$};
+ \node[slbl,align=left,anchor=west] at (6.6,1) {positive ion cores\\(fixed lattice)};
+\end{tikzpicture}}
+
+% Fermi-Dirac function at T = 0 and T > 0
+\newcommand{\figFermiDirac}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=8.4cm,height=5.0cm,axis lines=left,xlabel={energy $E$},ylabel={$f(E)$},xmin=0,xmax=10,ymin=0,ymax=1.15,
+  xtick={5},xticklabels={$E_F$},ytick={0,0.5,1},label style={font=\small},tick label style={font=\small},legend style={font=\scriptsize,draw=none,at={(0.98,0.98)},anchor=north east}]
+ \addplot[very thick,black] coordinates {(0,1) (5,1) (5,0) (10,0)}; \addlegendentry{$T=0$ K}
+ \addplot[very thick,phblue,domain=0:10,samples=100]{1/(exp((x-5)/0.35)+1)}; \addlegendentry{$T_1>0$}
+ \addplot[very thick,phred,domain=0:10,samples=100]{1/(exp((x-5)/0.9)+1)}; \addlegendentry{$T_2>T_1$}
+ \draw[dashed,gray] (axis cs:0,0.5) -- (axis cs:5,0.5);
+\end{axis}
+\end{tikzpicture}}
+
+% density of states g(E) ~ sqrt(E), filled up to EF at T=0
+\newcommand{\figDOS}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=7.4cm,height=4.8cm,axis lines=left,xlabel={energy $E$},ylabel={$g(E)$},xmin=0,xmax=10,ymin=0,ymax=3.6,
+  xtick={6},xticklabels={$E_F$},ytick=\empty,label style={font=\small},tick label style={font=\small}]
+ \addplot[name path=g,very thick,phblue,domain=0:10,samples=100]{sqrt(x)};
+ \addplot[draw=none,name path=ax,domain=0:6]{0};
+ \addplot[phblue!20] fill between[of=g and ax,soft clip={domain=0:6}];
+ \node[font=\scriptsize,align=center] at (axis cs:3.6,0.8) {filled states\\at $T=0$};
+ \node[font=\scriptsize] at (axis cs:8.3,3.3) {$g(E)\propto\sqrt E$};
+\end{axis}
+\end{tikzpicture}}
+
+% Kronig-Penney periodic square-well potential
+\newcommand{\figKPpotential}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[arr] (-0.3,0) -- (9.6,0) node[right,slbl]{$x$};
+ \draw[arr] (0,-0.2) -- (0,2.0) node[above,slbl]{$V(x)$};
+ \foreach \i in {0,1,2,3} { \pgfmathsetmacro{\xa}{0.4+2.2*\i} \draw[very thick,phblue] (\xa,0) -- (\xa+1.6,0) -- (\xa+1.6,1.4) -- (\xa+2.2,1.4) -- (\xa+2.2,0); }
+ \foreach \i in {0,1,2,3,4} \node[circle,fill=phred!60,inner sep=2pt] at ({0.4+2.2*\i+1.9-2.2},-0.45) {};
+ \node[slbl] at (1.2,0.25) {$V=0$}; \node[slbl] at (2.3,1.65) {$V_0$};
+ \draw[<->] (0.4,-0.9) -- (2.0,-0.9) node[midway,below,slbl]{$a$ (well)};
+ \draw[<->] (2.0,-0.9) -- (2.6,-0.9) node[midway,below,slbl]{$b$};
+ \draw[<->] (4.8,2.1) -- (7.0,2.1) node[midway,above,slbl]{period $(a+b)$};
+ \node[slbl,anchor=west] at (8.8,-0.45) {ions};
+\end{tikzpicture}}
+
+% Kronig-Penney graph P sin(x)/x + cos x, allowed bands shaded
+\newcommand{\figKPplot}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=11cm,height=5.2cm,axis lines=middle,xlabel={$\alpha a$},ylabel={},xmin=-10.5,xmax=10.5,ymin=-2.2,ymax=5.6,
+ xtick={-9.42,-6.28,-3.14,3.14,6.28,9.42},xticklabels={$-3\pi$,$-2\pi$,$-\pi$,$\pi$,$2\pi$,$3\pi$},ytick={-1,1},label style={font=\small},tick label style={font=\scriptsize}]
+ \addplot[draw=none,fill=phgreen!25] coordinates {(2.251,-2.2) (3.1416,-2.2) (3.1416,5.6) (2.251,5.6)} -- cycle;
+ \addplot[draw=none,fill=phgreen!25] coordinates {(-2.251,-2.2) (-3.1416,-2.2) (-3.1416,5.6) (-2.251,5.6)} -- cycle;
+ \addplot[draw=none,fill=phgreen!25] coordinates {(4.712,-2.2) (6.2832,-2.2) (6.2832,5.6) (4.712,5.6)} -- cycle;
+ \addplot[draw=none,fill=phgreen!25] coordinates {(-4.712,-2.2) (-6.2832,-2.2) (-6.2832,5.6) (-4.712,5.6)} -- cycle;
+ \addplot[draw=none,fill=phgreen!25] coordinates {(7.415,-2.2) (9.4248,-2.2) (9.4248,5.6) (7.415,5.6)} -- cycle;
+ \addplot[draw=none,fill=phgreen!25] coordinates {(-7.415,-2.2) (-9.4248,-2.2) (-9.4248,5.6) (-7.415,5.6)} -- cycle;
+ \addplot[very thick,phblue,domain=-10.5:10.5,samples=400]{ (abs(x)<0.001) ? 4.712+1 : 4.712*sin(deg(x))/x+cos(deg(x))};
+ \addplot[dashed,phred] coordinates {(-10.5,1) (10.5,1)}; \addplot[dashed,phred] coordinates {(-10.5,-1) (10.5,-1)};
+ \node[font=\scriptsize,anchor=west,fill=white,inner sep=1pt] at (axis cs:3.4,4.7) {curve: $P\,\dfrac{\sin\alpha a}{\alpha a}+\cos\alpha a$ \ (here $P=3\pi/2$)};
+ \node[font=\scriptsize,phgreen!50!black,fill=white,inner sep=1pt] at (axis cs:-6.5,4.7) {green strips = allowed bands ($|{\rm curve}|\le 1$)};
+\end{axis}
+\end{tikzpicture}}
+
+% E-k diagram: free electron parabola and gaps at k = n pi/a
+\newcommand{\figEk}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=8.6cm,height=6.2cm,axis lines=middle,xlabel={$k$},ylabel={$E$},xmin=-3.3,xmax=3.3,ymin=0,ymax=10.5,
+ xtick={-3,-2,-1,1,2,3},xticklabels={$-\frac{3\pi}{a}$,$-\frac{2\pi}{a}$,$-\frac{\pi}{a}$,$\frac{\pi}{a}$,$\frac{2\pi}{a}$,$\frac{3\pi}{a}$},ytick=\empty,label style={font=\small},tick label style={font=\scriptsize}]
+ \addplot[dashed,gray,domain=-3.2:3.2,samples=80]{x^2};
+ \addplot[very thick,phblue,domain=-0.93:0.93,samples=60]{x^2*0.92};
+ \addplot[very thick,phblue,domain=1.07:1.93,samples=60]{x^2+0.25};
+ \addplot[very thick,phblue,domain=-1.93:-1.07,samples=60]{x^2+0.25};
+ \addplot[very thick,phblue,domain=2.07:2.93,samples=60]{x^2+0.4};
+ \addplot[very thick,phblue,domain=-2.93:-2.07,samples=60]{x^2+0.4};
+ \foreach \k in {-2,-1,1,2} \addplot[dotted,gray] coordinates {(\k,0) (\k,10.5)};
+ \addplot[draw=none,fill=phred!20] coordinates {(-3.3,0.80) (3.3,0.80) (3.3,1.40) (-3.3,1.40)} -- cycle;
+ \addplot[draw=none,fill=phred!20] coordinates {(-3.3,3.98) (3.3,3.98) (3.3,4.68) (-3.3,4.68)} -- cycle;
+ \node[font=\scriptsize,phred] at (axis cs:2.6,1.1) {gap};
+ \node[font=\scriptsize,phred] at (axis cs:2.75,4.33) {gap};
+ \node[font=\scriptsize,gray,anchor=west] at (axis cs:-3.2,10.0) {dashed: free electron};
+\end{axis}
+\end{tikzpicture}}
+
+% E, velocity and effective mass versus k in the first band
+\newcommand{\figEffMass}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{groupplot}[group style={group size=3 by 1,horizontal sep=1.3cm},width=4.9cm,height=4.2cm,axis lines=middle,xmin=-1.1,xmax=1.1,
+  xtick={-1,1},xticklabels={$-\frac{\pi}{a}$,$\frac{\pi}{a}$},ytick=\empty,tick label style={font=\scriptsize},label style={font=\small},xlabel={$k$}]
+ \nextgroupplot[ylabel={$E$},ymin=-0.1,ymax=2.3]
+  \addplot[very thick,phblue,domain=-1:1,samples=60]{1-cos(deg(pi*x))};
+  \addplot[dotted] coordinates {(0.5,0) (0.5,2.2)}; \node[font=\scriptsize] at (axis cs:0.5,2.2) {$k_0$};
+ \nextgroupplot[ylabel={$v$},ymin=-1.3,ymax=1.3]
+  \addplot[very thick,phgreen!60!black,domain=-1:1,samples=60]{sin(deg(pi*x))};
+  \addplot[dotted] coordinates {(0.5,-1.3) (0.5,1.3)};
+ \nextgroupplot[ylabel={$m^*$},ymin=-4,ymax=4]
+  \addplot[very thick,phred,domain=-0.44:0.44,samples=60]{1/cos(deg(pi*x))};
+  \addplot[very thick,phred,domain=0.56:1,samples=60]{1/cos(deg(pi*x))};
+  \addplot[very thick,phred,domain=-1:-0.56,samples=60]{1/cos(deg(pi*x))};
+  \addplot[dotted] coordinates {(0.5,-4) (0.5,4)}; \addplot[dotted] coordinates {(-0.5,-4) (-0.5,4)};
+\end{groupplot}
+\end{tikzpicture}}
+
+% bands: metal, semiconductor, insulator
+\newcommand{\figBandsClassify}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \xo/\ttl/\gap/\gl in {0/Metal (conductor)/-0.5/{bands overlap: no gap},4.2/Semiconductor/0.8/{small gap, $E_g\approx 1$ eV},8.4/Insulator/2.0/{large gap, $E_g>4$ eV}}{
+  \node[lbl,font=\small\sffamily\bfseries] at (\xo+1.3,4.3) {\ttl};
+  \fill[phblue!40] (\xo,0) rectangle (\xo+2.6,1.2); \draw (\xo,0) rectangle (\xo+2.6,1.2);
+  \fill[phred!12,opacity=0.8] (\xo,{1.2+\gap}) rectangle (\xo+2.6,{2.4+\gap}); \draw (\xo,{1.2+\gap}) rectangle (\xo+2.6,{2.4+\gap});
+  \node[slbl] at (\xo+1.3,0.35) {valence band}; \node[slbl] at (\xo+1.3,{2.05+\gap}) {conduction band};
+  \node[slbl,anchor=north] at (\xo+1.3,-0.05) {\gl};
+ }
+ \draw[<->] (7.0,1.2) -- (7.0,2.0) node[midway,right,slbl]{$E_g$}; \draw[<->] (11.2,1.2) -- (11.2,3.2) node[midway,right,slbl]{$E_g$};
+\end{tikzpicture}}
+
+% atoms coming together: levels split into bands
+\newcommand{\figBandFormation}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[arr] (0,0) -- (7,0) node[below left,slbl]{distance between atoms $r$};
+ \draw[arr] (0,0) -- (0,4) node[above,slbl]{energy};
+ \foreach \y/\w in {1.2/0.5,2.8/1.0} {
+   \draw[thick] (6.5,\y) -- (4.2,\y);
+   \foreach \d in {-1,-0.6,-0.2,0.2,0.6,1} \draw[phblue] (4.2,\y) .. controls (3.3,\y) .. (2.0,{\y+\d*\w});
+   \fill[phblue!20] (0.3,{\y-\w}) rectangle (2.0,{\y+\w});
+ }
+ \node[slbl,anchor=west] at (5,1.45) {2s level}; \node[slbl,anchor=west] at (5,3.05) {2p level};
+ \node[slbl,align=center] at (5.4,0.5) {isolated atoms:\\sharp levels};
+ \draw[dashed] (1.4,0) -- (1.4,3.8); \node[slbl] at (1.4,-0.3) {$r_0$ in the crystal};
+ \node[slbl,align=center] at (1.0,2.05) {gap};
+\end{tikzpicture}}
+
+% intrinsic semiconductor Fermi level
+\newcommand{\figIntrinsicEF}{%
+\begin{tikzpicture}[scale=\figscale]
+ \fill[phred!10] (0,2) rectangle (4,2.8); \fill[phblue!40] (0,0) rectangle (4,0.8);
+ \draw (0,2) rectangle (4,2.8); \draw (0,0) rectangle (4,0.8);
+ \node[slbl] at (2,2.4) {conduction band ($E_c$)}; \node[slbl] at (2,0.4) {valence band ($E_v$)};
+ \draw[dashed,thick,phred] (0,1.4) -- (4,1.4) node[right,slbl]{$E_F$ near the middle};
+\end{tikzpicture}}
+
+%================= UNIT 6: SUPERCONDUCTIVITY =================
+
+% resistance vs temperature
+\newcommand{\figResistanceT}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=7cm,height=4.6cm,axis lines=left,xlabel={temperature $T$ (K)},ylabel={resistance $R$},xmin=0,xmax=10,ymin=0,ymax=1.4,
+  xtick={4.2},xticklabels={$T_c$},ytick=\empty,label style={font=\small},tick label style={font=\small},legend style={font=\scriptsize,draw=none,at={(0.02,0.98)},anchor=north west}]
+ \addplot[very thick,phgrey,domain=0:10,samples=50]{0.35+0.001*x^3}; \addlegendentry{normal metal}
+ \addplot[very thick,phblue] coordinates {(0,0) (4.2,0) (4.2,0.45)}; \addplot[very thick,phblue,domain=4.2:10,samples=40,forget plot]{0.45+0.0008*x^3};
+ \addlegendentry{superconductor (Hg)}
+\end{axis}
+\end{tikzpicture}}
+
+% Meissner effect: field lines pass through above Tc, expelled below Tc
+\newcommand{\figMeissner}{%
+\begin{tikzpicture}[scale=\figscale]
+ \begin{scope}
+  \node[lbl,font=\small\sffamily\bfseries,align=center] at (1.5,3.4) {$T>T_c$ (normal)};
+  \foreach \x in {0.3,0.8,...,2.8} \draw[phblue,-{Stealth[length=1.5mm]}] (\x,-0.2) -- (\x,3.0);
+  \draw[thick,fill=gray!25,fill opacity=0.6] (1.5,1.4) circle (0.85);
+  \node[slbl] at (1.5,1.4) {sample};
+ \end{scope}
+ \draw[arr] (3.4,1.4) -- (4.4,1.4) node[midway,above,slbl]{cool};
+ \begin{scope}[xshift=4.9cm]
+  \node[lbl,font=\small\sffamily\bfseries,align=center] at (1.5,3.4) {$T<T_c$ (superconducting)};
+  \draw[phblue,-{Stealth[length=1.5mm]}] (0.3,-0.2) -- (0.3,3.0);
+  \draw[phblue,-{Stealth[length=1.5mm]}] (2.7,-0.2) -- (2.7,3.0);
+  \draw[phblue,-{Stealth[length=1.5mm]}] (0.8,-0.2) .. controls (0.75,0.6) and (0.45,1.0) .. (0.48,1.4) .. controls (0.45,1.8) and (0.75,2.2) .. (0.8,3.0);
+  \draw[phblue,-{Stealth[length=1.5mm]}] (2.2,-0.2) .. controls (2.25,0.6) and (2.55,1.0) .. (2.52,1.4) .. controls (2.55,1.8) and (2.25,2.2) .. (2.2,3.0);
+  \draw[phblue,-{Stealth[length=1.5mm]}] (1.3,-0.2) .. controls (1.2,0.4) and (0.62,0.7) .. (0.6,1.4) .. controls (0.62,2.1) and (1.2,2.4) .. (1.3,3.0);
+  \draw[phblue,-{Stealth[length=1.5mm]}] (1.7,-0.2) .. controls (1.8,0.4) and (2.38,0.7) .. (2.4,1.4) .. controls (2.38,2.1) and (1.8,2.4) .. (1.7,3.0);
+  \draw[thick,fill=gray!25] (1.5,1.4) circle (0.8);
+  \node[slbl,align=center] at (1.5,1.4) {$B=0$\\inside};
+ \end{scope}
+\end{tikzpicture}}
+
+% critical field vs temperature
+\newcommand{\figHcT}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=6.6cm,height=4.8cm,axis lines=left,xlabel={$T$},ylabel={$H_c$},xmin=0,xmax=1.25,ymin=0,ymax=1.25,
+ xtick={1},xticklabels={$T_c$},ytick={1},yticklabels={$H_c(0)$},label style={font=\small},tick label style={font=\small}]
+ \addplot[very thick,phblue,domain=0:1,samples=50]{1-x^2};
+ \node[font=\scriptsize,align=center] at (axis cs:0.33,0.35) {superconducting};
+ \node[font=\scriptsize] at (axis cs:0.85,0.9) {normal};
+ \node[font=\scriptsize,anchor=west] at (axis cs:0.55,0.62) {$H_c=H_0\left[1-\left(\frac{T}{T_c}\right)^2\right]$};
+\end{axis}
+\end{tikzpicture}}
+
+% Type I and type II: magnetisation curves
+\newcommand{\figTypeIandII}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.6cm},width=6.2cm,height=4.6cm,axis lines=left,xmin=0,xmax=1.3,ymin=0,ymax=1.15,
+  ytick=\empty,xlabel={applied field $H$},ylabel={$-M$},label style={font=\small},tick label style={font=\small}]
+ \nextgroupplot[title={\small\sffamily Type I (soft)},xtick={0.8},xticklabels={$H_c$}]
+  \addplot[very thick,phblue] coordinates {(0,0) (0.8,0.8) (0.8,0) (1.3,0)};
+  \node[font=\scriptsize] at (axis cs:0.35,0.6) {Meissner};
+ \nextgroupplot[title={\small\sffamily Type II (hard)},xtick={0.45,1.15},xticklabels={$H_{c1}$,$H_{c2}$}]
+  \addplot[very thick,phblue,smooth] coordinates {(0,0) (0.45,0.45)};
+  \addplot[very thick,phblue,smooth,domain=0.45:1.15,samples=40]{0.45*((1.15-x)/0.7)^2};
+  \addplot[very thick,phblue] coordinates {(1.15,0) (1.3,0)};
+  \addplot[dotted] coordinates {(0.45,0) (0.45,1.1)}; \addplot[dotted] coordinates {(1.15,0) (1.15,1.1)};
+  \node[font=\scriptsize,align=center] at (axis cs:0.8,0.75) {mixed\\(vortex) state};
+\end{groupplot}
+\end{tikzpicture}}
+
+% type II H-T phase diagram
+\newcommand{\figTypeIIHT}{%
+\begin{tikzpicture}[scale=\figscale]
+\begin{axis}[width=6.6cm,height=4.8cm,axis lines=left,xlabel={$T$},ylabel={$H$},xmin=0,xmax=1.25,ymin=0,ymax=1.25,
+ xtick={1},xticklabels={$T_c$},ytick=\empty,label style={font=\small},tick label style={font=\small}]
+ \addplot[very thick,phred,domain=0:1,samples=50]{1.1*(1-x^2)};
+ \addplot[very thick,phblue,domain=0:1,samples=50]{0.35*(1-x^2)};
+ \node[font=\scriptsize] at (axis cs:0.25,0.15) {Meissner};
+ \node[font=\scriptsize] at (axis cs:0.4,0.6) {mixed (vortex)};
+ \node[font=\scriptsize] at (axis cs:0.9,0.95) {normal};
+ \node[font=\scriptsize,phred,anchor=west] at (axis cs:0.02,1.18) {$H_{c2}(T)$};
+ \node[font=\scriptsize,phblue,anchor=west] at (axis cs:0.62,0.3) {$H_{c1}(T)$};
+\end{axis}
+\end{tikzpicture}}
+
+% vortex state picture
+\newcommand{\figVortex}{%
+\begin{tikzpicture}[scale=\figscale]
+ \draw[thick,fill=gray!15] (0,0) rectangle (4,2.4);
+ \foreach \x/\y in {0.6/0.6,1.6/0.6,2.6/0.6,3.4/1.0,1.1/1.5,2.1/1.5,3.1/1.9,0.5/1.9} { \fill[white] (\x,\y) circle (0.17); \draw[phblue] (\x,\y) circle (0.17); \fill[phblue] (\x,\y) circle (0.04); }
+ \node[slbl,align=left,anchor=west] at (4.2,1.2) {each white tube is a normal core\\carrying one flux quantum\\$\Phi_0 = h/2e$; the rest\\stays superconducting};
+\end{tikzpicture}}
+
+% Cooper pair picture
+\newcommand{\figCooper}{%
+\begin{tikzpicture}[scale=\figscale]
+ \foreach \x in {0,0.8,...,5.6} \foreach \y in {0,0.8,1.6} \node[circle,draw,fill=gray!20,inner sep=2.5pt] at (\x,\y) {};
+ \node[elec] (e1) at (1.2,1.2) {}; \node[slbl,anchor=south] at (1.2,1.9) {electron (spin up, $+\vec k$)}; \draw[thin] (1.2,1.25) -- (1.2,1.9);
+ \node[elec] (e2) at (4.4,0.4) {}; \node[slbl,anchor=north] at (4.4,-0.3) {electron (spin down, $-\vec k$)}; \draw[thin] (4.4,0.35) -- (4.4,-0.3);
+ \draw[dashed,phred,thick] (e1) -- (e2); \node[slbl,phred,anchor=west] at (6.0,0.8) {pair bound by lattice vibrations (phonons)};
+\end{tikzpicture}}

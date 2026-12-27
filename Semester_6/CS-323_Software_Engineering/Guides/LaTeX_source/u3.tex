@@ -1,0 +1,354 @@
+\clearpage
+\section{Unit 3: Design, metrics, cost and quality}
+\subsection{Design principles}
+\idea{Design decides \textbf{which modules} exist and \textbf{how they are connected}. A good design is one that is easy to understand and easy to change.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{Principle} & \textbf{Meaning} & \textbf{Example}\\\midrule
+Partitioning & divide a big problem into parts that can be solved alone & login, search, payment\\
+Abstraction & use a part by knowing \emph{what} it does, not how & you call \cc{sort()} without reading it\\
+Modularity & each part can be built, tested and changed alone & replace the payment module only\\
+Information hiding & keep decisions that may change inside one module & only one module knows the file format\\
+Top-down & start with the main module and split it & good when requirements are clear\\
+Bottom-up & start with basic modules and combine them & good when ready parts exist\\\bottomrule
+\end{tabularx}}
+
+\textbf{Attributes of a good design:} correct (it does what the SRS says), complete, efficient, simple, easy to understand, easy to change (low coupling, high cohesion), and traceable (each requirement can be found in the design). (CS-612, Dec 2019, Q3(b).)
+
+\subsection{Coupling and cohesion}
+\idea{\textbf{Coupling} is how strongly two \emph{different} modules depend on each other; we want it \textbf{low}. \textbf{Cohesion} is how well the parts \emph{inside} one module belong together; we want it \textbf{high}.}
+\life{Kitchen and bathroom should not share one water switch (coupling). In the kitchen drawer there should be only kitchen things (cohesion).}
+
+\needspace{9\baselineskip}
+\textbf{Types of coupling, from best to worst}
+
+{\small\begin{tabularx}{\linewidth}{@{}rl>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+ & \textbf{Type} & \textbf{The modules share \dots} & \textbf{Example}\\\midrule
+1 & Data & only simple values as parameters & \cc{area(length, width)}\\
+2 & Stamp & a whole record, although only a part is needed & \cc{printName(student)} with 20 fields\\
+3 & Control & a flag that tells the other one what to do & \cc{report(data, mode)}, mode 1 prints, mode 2 saves\\
+4 & External & an outside format, device or protocol & both know the layout of one file\\
+5 & Common & global variables & both change \cc{x} and \cc{y}\\
+6 & Content & one changes the inside of the other & a jump into the middle of another module\\\bottomrule
+\end{tabularx}}
+
+\needspace{9\baselineskip}
+\textbf{Types of cohesion, from best to worst}
+
+{\small\begin{tabularx}{\linewidth}{@{}rl>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+ & \textbf{Type} & \textbf{The parts are together because \dots} & \textbf{Example}\\\midrule
+1 & Functional & all do one single task & compute the square root\\
+2 & Sequential & the output of one is the input of the next & read, check, and convert a number\\
+3 & Communicational & they work on the same data & print and save the same bill\\
+4 & Procedural & they follow one order of steps & check permission, then open the file\\
+5 & Temporal & they happen at the same time & everything at start-up\\
+6 & Logical & they are of the same kind; a flag chooses & one module for all input\\
+7 & Coincidental & no reason at all & module ``misc''\\\bottomrule
+\end{tabularx}}
+
+\cfig{\begin{tikzpicture}[scale=.85,transform shape]
+\foreach \x/\t in {0/{high cohesion, low coupling: good},8.5/{low cohesion, high coupling: bad}}{\begin{scope}[xshift=\x cm]\draw[cbblue,thick,rounded corners] (0,0) rectangle (2.8,2) (3.9,0) rectangle (6.7,2);\node[font=\footnotesize] at (3.35,-.4){\t};\foreach \i/\a/\b in {1/.6/.5,2/2.2/.5,3/1.4/1.5,4/4.5/.5,5/6.1/.5,6/5.3/1.5}{\node[tn,minimum size=4mm] (n\i) at (\a,\b){};}
+\ifdim\x pt=0pt \draw[thick] (n1)--(n2)--(n3)--(n1) (n4)--(n5)--(n6)--(n4);\draw[thick,trapred] (n2)--(n4);\else\draw[thick] (n1)--(n3) (n5)--(n6);\draw[thick,trapred] (n1)to[bend right=20](n4) (n2)--(n4) (n3)--(n6) (n2)--(n6) (n3)--(n4) (n3)to[bend left=10](n5);\fi\end{scope}}
+\end{tikzpicture}}{Two modules with three parts each. Black lines: connections inside a module. Red lines: connections between modules.}
+
+\subsection{Structure charts and structured design}
+A \textbf{structure chart} shows the modules as boxes and the \emph{calls} as lines. The caller is above. Small arrows beside the line show data (empty circle at the tail) and control flags (filled circle). A diamond at the foot of a box means ``calls only under a condition''. A curved arrow means ``calls in a loop''.
+
+\begin{itemize}
+\item \textbf{Fan-out} of a module: how many modules it calls. A very high fan-out means that this module does too much coordinating.
+\item \textbf{Fan-in}: how many modules call it. A high fan-in is good: the module is reused.
+\end{itemize}
+
+\needspace{9\baselineskip}
+\textbf{Structured design} turns a DFD into a structure chart.
+\begin{enumerate}
+\item Draw the DFD.
+\item Find the \emph{most abstract input} (the last place where the data can still be called input) and the \emph{most abstract output} (the first place where it is output).
+\item What lies between them is the \emph{central transform}. Make a main module with three children: input, transform, output.
+\item Split each child again until the modules are small.
+\end{enumerate}
+This is \emph{transform analysis}. If one process in the DFD sends the data to one of several paths, use \emph{transaction analysis}: one dispatcher module calls the right child.
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]
+\foreach \i/\t in {0/{read\\marks},1/{check\\marks},2/{compute\\average},3/{format\\report},4/{print}}{\node[proc,minimum size=13mm] (p\i) at (\i*2,0){\t};}\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[->,thick] (p\i)--(p\j);}
+\draw[dashed,trapred,thick] (3,1.1)--(3,-1.1) (5,1.1)--(5,-1.1);\node[font=\scriptsize,text=trapred] at (4,-1.2){central transform};
+\begin{scope}[xshift=13cm,yshift=.9cm]\node[mod] (m) at (0,0){main};\node[mod] (a) at (-2.3,-1.7){get valid\\marks};\node[mod] (b) at (0,-1.7){compute\\average};\node[mod] (c) at (2.3,-1.7){write\\report};\foreach \k in {a,b,c}{\draw[->,thick] (m)--(\k);}
+\draw[->,cbteal] (-1.9,-.9)--node[left,font=\scriptsize]{marks}(-1.1,-.35);\draw[->,cbteal] (1.2,-.35)--node[right,font=\scriptsize]{average}(2,-.9);\end{scope}
+\end{tikzpicture}}{From a DFD to a structure chart (our own example).}
+
+\textbf{Jackson structure diagram.} It describes data with three shapes: sequence (boxes side by side), iteration (a star $*$ in the box), and selection (a small circle $\circ$).
+
+\subsection{Object-oriented design}
+\idea{Function-oriented design asks: \emph{what steps are done?} Object-oriented design asks: \emph{which things exist, what do they know, and what can they do?}}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{6.2cm}@{}}\toprule
+\textbf{Concept} & \textbf{Meaning} & \textbf{Example}\\\midrule
+Class, object & plan and thing & \cc{Account}; the account of Asha\\
+Encapsulation & data and its functions together; data is hidden & balance changes only through \cc{withdraw()}\\
+Inheritance & a class takes over the features of another & \cc{SavingsAccount} is an \cc{Account}\\
+Polymorphism & same message, different behaviour & \cc{shape.area()} for circle and square\\
+Message & one object asks another to do something & \cc{atm} calls \cc{account.withdraw(500)}\\\bottomrule
+\end{tabularx}}
+
+\textbf{Analysis and design.}
+\cmp{Point}{Object-oriented analysis (OOA)}{Object-oriented design (OOD)}{%
+Question & What is the problem? & How do we solve it with a computer?\\
+Classes & things from the real world: Member, Book & also solution classes: Database, Window, List\\
+Detail & names, main attributes, relations & types, function headers, visibility\\
+Result & part of the SRS & plan for the programmer\\}
+
+\textbf{Design methodology:} (1) find classes: underline the nouns in the text; (2) find relations; (3) find operations: the verbs; draw sequence diagrams for each use case and give each message to a class; (4) add states for objects with a complicated life; (5) improve: remove double data, split classes that are too big, use known patterns.
+
+\textbf{Coupling in OO design} appears in three ways: \emph{interaction} coupling (methods of one class call methods of another), \emph{component} coupling (a class has variables of another class), and \emph{inheritance} coupling (child and parent). \textbf{Cohesion in OO design} also has three forms: \emph{method} cohesion (one method does one task), \emph{class} cohesion (all attributes and methods describe one thing), and \emph{inheritance} cohesion (inheritance is used for a real ``is a'').
+
+\needspace{8\baselineskip}
+\textbf{Metrics for OO design} (Chidamber and Kemerer):
+
+{\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+WMC & weighted methods per class: many or complex methods make a class hard to test\\
+DIT, NOC & depth of the inheritance tree; number of children\\
+CBO & coupling between objects: how many other classes this class uses\\
+RFC & response for a class: how many methods can run after one message\\
+LCOM & lack of cohesion in methods: a high value says ``split this class''\\\bottomrule
+\end{tabularx}}
+
+\textbf{Limits of object-oriented programming, and aspects.} Some tasks, such as logging or access checks, are needed in \emph{many} classes. In OOP the same lines are copied into each one. \textbf{Aspect-oriented programming} writes such a \emph{cross-cutting concern} once, in an \emph{aspect}, and says at which points of the program (\emph{join points}) it must run. (CS-612, Dec 2019, Q4(a).)
+
+\subsection{Unified Modeling Language}
+\textbf{UML} is a standard set of pictures for software. A \emph{system} is what we build. A \emph{model} is a simplified description of it. A \emph{view} is one side of the model for one kind of reader.
+
+\cfig{\begin{tikzpicture}[scale=.92,transform shape]
+\node[bx,fill=ideaorange!12,draw=ideaorange,minimum width=34mm] (u) at (0,0){User view\\use-case diagram};\node[bx,minimum width=40mm] (s) at (-5,1.4){Structural view\\class, object diagram};\node[bx,minimum width=40mm] (b) at (5,1.4){Behavioural view\\sequence, state, activity};\node[bx,minimum width=40mm] (i) at (-5,-1.4){Implementation view\\component diagram};\node[bx,minimum width=40mm] (e) at (5,-1.4){Environment view\\deployment diagram};\foreach \k in {s,b,i,e}{\draw[thick,gray] (u)--(\k);}
+\end{tikzpicture}}{Five views of a system. The user view stands in the middle, because all others must serve it.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.8cm}@{}}\toprule
+\textbf{The five diagrams most used} & \textbf{It answers} & \textbf{Main symbols}\\\midrule
+Use case & Who can do what? & stick figure, oval\\
+Class & Which classes exist, and how are they related? & box with three parts\\
+Sequence & Who calls whom, in which order? & lifelines, arrows, time goes down\\
+State & How does one object change during its life? & rounded boxes, events on arrows\\
+Activity & Which steps, choices and parallel paths? & rounded boxes, diamonds, bars\\\bottomrule
+\end{tabularx}}
+
+\needspace{9\baselineskip}
+\textbf{Relations in a class diagram}
+\cfig{\begin{tikzpicture}[scale=.93,transform shape]
+\foreach \y/\a/\b/\t/\m in {0/Student/Course/{association: they know each other}/as,-1.15/Library/Book/{aggregation: has parts that can live alone}/ag,-2.3/House/Room/{composition: parts die with the whole}/co,-3.45/Savings/Account/{inheritance: is a}/in,-4.6/Report/Printer/{dependency: uses it for a moment}/de}{\node[mod] (l\m) at (0,\y){\a};\node[mod] (r\m) at (5,\y){\b};\node[anchor=west,font=\small] at (6.6,\y){\t};}
+\draw[thick] (las)--node[above,font=\scriptsize,pos=.12]{*}node[above,font=\scriptsize,pos=.88]{1..6}(ras);
+\draw[thick,{Diamond[open,length=4mm,width=2.6mm]}-] (lag)--(rag);\draw[thick,{Diamond[length=4mm,width=2.6mm]}-] (lco)--(rco);\draw[thick,-{Triangle[open,length=3mm,width=3mm]}] (lin)--(rin);\draw[thick,dashed,->] (lde)--(rde);
+\end{tikzpicture}}{The diamond stands at the \emph{whole}. The open triangle points to the \emph{parent}. Numbers such as \texttt{1..6} are called multiplicity.}
+
+In a class box, the top part has the name, the middle part the attributes, and the lower part the operations. $+$ means public, $-$ private, \# protected.
+
+\needspace{9\baselineskip}
+\textbf{State diagram.} It is asked for elevators and cash machines. \emph{Example:} NIT Durgapur, 2023, Q6.
+\cfig{\begin{tikzpicture}[scale=.92,transform shape,st/.style={bx,rounded corners=7pt,minimum width=26mm}]
+\fill (-2.6,0) circle(.12);\node[st] (a) at (0,0){Waiting,\\door closed};\node[st] (b) at (6,0){Moving,\\button lit};\node[st] (c) at (12,0){At floor,\\door open};
+\draw[->,thick] (-2.5,0)--(a);\draw[->,thick] (a)--node[lab,above]{button for another floor}(b);\draw[->,thick] (b)--node[lab,above]{floor reached / light off}(c);\draw[->,thick] (c.south)--++(0,-.8)-|node[lab,pos=.25]{timeout, no request / close door}(a.south);\draw[->,thick] (c.north)--++(0,.6)-|node[lab,pos=.25]{timeout, other request / close door}(b.north);
+\end{tikzpicture}}{State diagram of an elevator. An arrow has the form \emph{event / action}.}
+
+\subsection{Detailed design, PDL and verification}
+After the modules are fixed, \textbf{detailed design} describes the logic inside each one. \textbf{PDL} (process design language, also called pseudocode) uses the control words of a programming language and normal sentences for the rest. It is more exact than plain text, and easier to change than a flowchart.
+\begin{algo}{PDL for ``find the largest number''}
+largest := first number in the list
+for each other number in the list do
+    if number > largest then largest := number
+return largest
+\end{algo}
+\textbf{Decision table.} It lists all combinations of conditions and the action for each. Use it when several conditions act together. A \textbf{decision tree} shows the same thing as a tree.
+\begin{center}\small\begin{tabular}{@{}l|cccc@{}}\toprule \textbf{Library: may the member borrow?} & 1 & 2 & 3 & 4\\\midrule Card valid & yes & yes & no & no\\Fewer than 3 books & yes & no & yes & no\\\midrule Lend the book & x & & &\\Refuse & & x & x & x\\\bottomrule\end{tabular}\end{center}
+\textbf{Verification of a design:} \emph{design walkthrough} (the author explains, others ask), \emph{design review} (a formal meeting with a checklist: does each requirement have a module? are all interfaces the same on both sides?), and \emph{consistency checkers} for designs in a formal language.
+
+\textbf{Formal methods} describe the system with mathematics (sets, logic; for example the language Z) and prove that it has certain properties. \emph{Benefits:} no ambiguity, contradictions are found early, a proof is stronger than a test. \emph{Problems:} few people can read them, customers cannot check them, they take a long time, large systems are too big, and a proof is worthless if the specification itself is wrong. They are used for railway signals, aircraft and chips. (CS-322, May 2022, paper 233, Q10.)
+
+\subsection{Software metrics}
+A \textbf{measure} is a raw number (500 lines). A \textbf{metric} puts measures into relation (6 errors for each 1,000 lines). An \textbf{indicator} is a metric that helps to decide.
+
+\textbf{A good metric} is simple, objective (two people get the same number), cheap to collect, valid (it measures what it claims), useful early, and robust (small unimportant changes do not change it).
+
+\needspace{9\baselineskip}
+\textbf{Classification}
+
+{\small\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+\textbf{Kind} & \textbf{Measures} & \textbf{Examples}\\\midrule
+Product metrics & the software & size, complexity, coupling, speed\\
+Process metrics & the way of working & errors found in each phase, time to repair\\
+Project metrics & this one project & effort, cost, delay, staff\\\bottomrule
+\end{tabularx}}
+
+Another division is \emph{direct} (LOC, cost) and \emph{indirect} (quality, maintainability).
+
+\textbf{Halstead's software science.} It counts signs in the code. Let $n_1$ be the number of \emph{different} operators, $n_2$ the number of different operands, and $N_1$, $N_2$ the \emph{total} numbers.
+\begin{align*}
+\text{vocabulary}\quad n&=n_1+n_2 & \text{length}\quad N&=N_1+N_2\\
+\text{volume}\quad V&=N\log_2 n & \text{difficulty}\quad D&=\frac{n_1}{2}\cdot\frac{N_2}{n_2}\\
+\text{effort}\quad E&=D\cdot V & \text{estimated length}\quad \hat N&=n_1\log_2 n_1+n_2\log_2 n_2
+\end{align*}
+The \emph{potential volume} $V^*$ is the smallest possible volume of the algorithm. The program level is $L=V^*/V$, and $D=1/L$.
+
+\subsection{COCOMO, seen as a cost model}
+The syllabus names COCOMO in this unit again. The formulas and the solved questions are in Unit 2 (\ref{q:coc} to \ref{q:fp}). Cost follows from effort: $\text{cost}=E\times\text{monthly salary}$, plus machines, licences and travel.
+
+\subsection{Quality attributes and SQA}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.6cm}@{}}\toprule
+\textbf{Attribute} & \textbf{Question} & \textbf{Measured by}\\\midrule
+Functionality & Does it do what is needed? & share of requirements fulfilled\\
+Reliability & How often does it fail? & mean time between failures\\
+Usability & Can people use it easily? & time to learn a task\\
+Efficiency & Does it use little time and memory? & response time\\
+Maintainability & Can we repair and change it easily? & mean time to change\\
+Portability & Does it run elsewhere? & effort to move it\\\bottomrule
+\end{tabularx}}
+
+These six are the main attributes of the standard ISO 9126 (its follower ISO 25010 adds security and compatibility). McCall groups the factors by use: \emph{operation} (correctness, reliability, efficiency, integrity, usability), \emph{revision} (maintainability, flexibility, testability), \emph{transition} (portability, reusability, interoperability).
+
+\textbf{Software quality assurance (SQA)} is the set of planned activities that make sure that good methods are used in every phase. \textbf{Quality control} looks at the finished \emph{product} and finds errors; quality assurance looks at the \emph{process} and prevents them.
+
+\textbf{The complete process of SQA:} (1) write the SQA plan; (2) choose standards; (3) take part in reviews of requirements, design and code; (4) check that tests are planned and done; (5) audit the process; (6) record deviations and follow them until they are closed; (7) collect metrics; (8) report to the management. The SQA group should be \emph{independent} of the project manager. (CS-612, Dec 2019, Q4(b).)
+
+\subsection{ISO 9000 and CMM}
+\textbf{ISO 9000} is a family of international standards for quality management in \emph{any} industry. ISO 9001 has the requirements. The basic rule is: \emph{say what you do, do what you say, and show the records.} An outside body audits the company and gives a certificate, which must be renewed.
+
+\textbf{CMM} (Capability Maturity Model) comes from the Software Engineering Institute (SEI) in the USA. It describes how mature the software process of a company is, on five levels. Each level except the first has \textbf{key process areas (KPA)}. \textbf{CMMI} is the newer, integrated version.
+\cfig{\begin{tikzpicture}[scale=.93,transform shape]
+\foreach \i/\n/\d in {1/Initial/{no fixed process; success depends on heroes},2/Repeatable/{basic project management; old successes can be repeated},3/Defined/{one written process for the whole company},4/Managed/{process and quality are measured with numbers},5/Optimizing/{continuous improvement; defects are prevented}}{\node[draw=cbblue,thick,fill=cblight,minimum width=30mm,minimum height=7mm,font=\small,anchor=west] at (\i*1.1-1.1,\i*.8){\textbf{\i\ \n}};\node[anchor=west,font=\small] at (\i*1.1+2,\i*.8){\d};}
+\end{tikzpicture}}{The five maturity levels of CMM.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Level} & \textbf{Key process areas}\\\midrule
+2 & requirements management, project planning, project tracking, subcontract management, quality assurance, configuration management\\
+3 & process focus, process definition, training, integrated management, product engineering, coordination between groups, peer reviews\\
+4 & quantitative process management, software quality management\\
+5 & defect prevention, technology change management, process change management\\\bottomrule
+\end{tabularx}}
+
+In \textbf{CMMI} (staged form) level 2 is called \emph{Managed} and level 4 \emph{Quantitatively Managed}.
+
+\solved{3}
+\begin{pyq}{Coupling, cohesion, and the ideal}{NIT Hamirpur, CS-322 end-sem, May 2022 (paper 229), Q3}{10 marks}
+\question{Explain the concept of coupling and cohesion in software design. Discuss the ideal requirements of cohesion and coupling for a good software design.}
+\step{Give both definitions, the picture with black and red lines, and the two lists with one example for each type (Section above). That is the main part of the marks in our judgement.}
+\step{\textbf{Ideal.} Cohesion: functional. Coupling: data coupling with few parameters. No global variables.}
+\step{\textbf{Why.} With low coupling, a change in one module does not travel into others, a module can be tested alone, and it can be reused. With high cohesion, a module has one clear job, so it is easy to name, to understand and to find.}
+\step{\textbf{They belong together.} If parts that need each other sit in different modules, both get worse: cohesion falls and coupling rises. Moving a function to the right module improves both.}
+\step{\textbf{Example.} \cc{computeAndPrint(marks, mode)} has logical cohesion and control coupling. Split it into \cc{average(marks)} and \cc{print(value)}: both are functional, with data coupling only.}
+\answer{High (functional) cohesion and low (data) coupling. Coupling can never be zero, because modules without any connection are not one system.}
+\end{pyq}
+\begin{pyq}{Structure chart with shared variables}{NIT Hamirpur, CS-322 end-sem, May 2023, Q1(b)}{5 marks}
+\question{Draw the structure chart of the following program. How would you modify this program to improve the modularity?}
+\begin{code}{as printed in the paper}
+main() { int x, y;  x = 0; y = 0;  a(); b(); }
+a()    { x = x+y;  y = y+5; }
+b()    { x = x+5;  y = y+x;  a(); }
+\end{code}
+\cfig{\begin{tikzpicture}[scale=.95,transform shape]
+\node[mod] (m) at (0,0){main};\node[mod] (a) at (-1.6,-2.2){a};\node[mod] (b) at (1.6,-1.3){b};\draw[->,thick] (m)--(a);\draw[->,thick] (m)--(b);\draw[->,thick] (b)--(a);\node[draw=trapred,dashed,font=\footnotesize,text=trapred,align=center] (g) at (4.6,-2.2){global\\x, y};\draw[dashed,trapred] (g)--(b);\draw[dashed,trapred] (g)to[bend left=18](a);\node[font=\footnotesize] at (.8,-3.2){now};
+\begin{scope}[xshift=9.6cm]\node[mod] (m) at (0,0){main};\node[mod] (a) at (-1.9,-2.2){a};\node[mod] (b) at (1.9,-2.2){b};\draw[->,thick] (m)--node[lab,left]{x, y $\downarrow\ \uparrow$ x, y}(a);\draw[->,thick] (m)--node[lab,right]{x, y $\downarrow\ \uparrow$ x, y}(b);\node[font=\footnotesize] at (0,-3.2){better};\end{scope}
+\end{tikzpicture}}{Structure chart before and after.}
+\step{\textbf{Structure.} \cc{main} calls \cc{a} and \cc{b}; \cc{b} calls \cc{a} too. So \cc{a} has fan-in 2, and \cc{main} has fan-out 2.}
+\step{\textbf{Problem.} \cc{a} and \cc{b} use \cc{x} and \cc{y} without getting them as parameters. The program works only if they are global. This is \textbf{common coupling}. Also, \cc{b} hides the fact that it runs \cc{a} at the end. (As printed, the two variables are local in \cc{main}, so \cc{a} and \cc{b} could not even see them.)}
+\step{\textbf{Improvement.} Pass the values as parameters, return the new ones, and let \cc{main} make all the calls.}
+\begin{code}{improved}
+main() { x = 0; y = 0;  (x, y) = a(x, y);  (x, y) = b(x, y);  (x, y) = a(x, y); }
+a(x, y) { return (x + y, y + 5); }
+b(x, y) { x = x + 5; return (x, y + x); }
+\end{code}
+\step{\textbf{Check.} Both versions give $(0,5)$ after the first \cc{a} and end with $x=15,\ y=15$.}
+\answer{Common coupling becomes data coupling, and each module does only one job.}
+\end{pyq}
+\begin{pyq}{High fan-out made lower}{NIT Hamirpur, CS-322 end-sem, May 2023, Q1(a)}{5 marks}
+\question{Given a structure with high fan-out, how would you convert it to a structure with a low fan-out? Explain using an example. Discuss how you can use metrics to guide you in the design process to produce a design that is easy to modify.}
+\step{\textbf{Idea.} Put a new level between: group the called modules that belong together under a new parent.}
+\cfig{\begin{tikzpicture}[scale=.8,transform shape,mod/.append style={minimum width=11mm}]
+\node[mod] (m) at (0,0){main};\foreach \i/\t in {0/read,1/check,2/sum,3/average,4/print,5/save}{\node[mod] (c\i) at (-4+\i*1.6,-1.9){\t};\draw[->] (m)--(c\i);}\node[font=\footnotesize] at (0,-2.8){fan-out 6};
+\begin{scope}[xshift=10.2cm]\node[mod] (m) at (0,0){main};\foreach \i/\t/\u/\v in {0/input/read/check,1/compute/sum/average,2/output/print/save}{\node[mod,fill=ansgreen!15] (p\i) at (-3.3+\i*3.3,-1.2){\t};\draw[->] (m)--(p\i);\node[mod] (x\i) at (-4.1+\i*3.3,-2.6){\u};\node[mod] (y\i) at (-2.5+\i*3.3,-2.6){\v};\draw[->] (p\i)--(x\i);\draw[->] (p\i)--(y\i);}\node[font=\footnotesize] at (0,-3.4){fan-out 3 and 2};\end{scope}
+\end{tikzpicture}}{Three new modules (green) reduce the fan-out of \texttt{main} from 6 to 3.}
+\step{\textbf{Condition.} Each new module must have a real meaning (input, compute, output). A new module only to reduce a number would have low cohesion.}
+\step{\textbf{Metrics as a guide.} Compute for each module: fan-in and fan-out, size, cyclomatic complexity, number of parameters. A known formula (Henry and Kafura) is $\text{size}\times(\text{inflow}\times\text{outflow})^2$, where inflow and outflow are the information flows into and out of the module.}
+\step{Mark the modules whose value is far above the average of the system. Such modules are the most likely to have errors. Look at them and redesign them before coding: split large ones, replace flags, remove globals. Then measure again.}
+\answer{Add a middle level that groups modules by meaning. Use the numbers to find the few modules that are far from normal, and redesign those first.}
+\end{pyq}
+\begin{pyq}{Function-oriented against object-oriented}{NIT Hamirpur, CS-601 end-sem, Dec 2019, Q3(a); also NIT Kurukshetra 2020, NIT Patna 2023}{2 marks}\label{q:foo}
+\question{What are the differences between function-oriented and object-oriented design approaches?}
+\cmp{Point}{Function-oriented}{Object-oriented}{%
+Basic unit & function: \cc{issue\_book()} & class: \cc{Book}, \cc{Member}\\
+Data & kept in the centre, shared by functions & distributed; each object keeps its own data\\
+Way & top-down, from the DFD to a structure chart & classes and messages, UML\\
+Change & a new data format touches many functions & usually touches one class\\
+Good for & small calculation programs & large systems that will be changed\\}
+\end{pyq}
+\begin{pyq}{Class diagram of a cash machine}{NIT Hamirpur, CS-322 end-sem, May 2022 (paper 229), Q2}{10 marks}
+\question{What are the essential elements of a UML class diagram? Explain and draw the UML class diagram for an ATM system.}
+\step{\textbf{Elements:} class box with name, attributes, operations; visibility $+$, $-$, \#; relations (association, aggregation, composition, inheritance, dependency); multiplicity.}
+\step{\textbf{Classes from the story:} Bank, ATM, Customer, Card, Account (savings, current), Transaction (withdrawal, deposit).}
+\cfig{\begin{tikzpicture}[scale=.83,transform shape]
+\node[cls] (b) at (0,0){\textbf{Bank}\nodepart{two}$-$ name, code\nodepart{three}$+$ verify(card, pin)};
+\node[cls] (a) at (6.6,0){\textbf{ATM}\nodepart{two}$-$ location\\$-$ cashLeft\nodepart{three}$+$ readCard()\\$+$ giveCash(amount)};
+\node[cls] (c) at (0,-4.3){\textbf{Customer}\nodepart{two}$-$ name, address\nodepart{three}$+$ changePin()};
+\node[cls] (k) at (4.6,-4.3){\textbf{Card}\nodepart{two}$-$ number, expiry\\$-$ pinCode\nodepart{three}$+$ isValid()};
+\node[cls] (n) at (9.6,-4.3){\textbf{Account}\nodepart{two}$-$ number\\\# balance\nodepart{three}$+$ withdraw(amount)\\$+$ deposit(amount)};
+\node[cls] (t) at (14,0){\textbf{Transaction}\nodepart{two}$-$ id, date, amount\nodepart{three}$+$ execute()};
+\node[cls] (s) at (7.7,-8){\textbf{Savings}\nodepart{two}$-$ interestRate\nodepart{three}$+$ addInterest()};
+\node[cls] (u) at (11.6,-8){\textbf{Current}\nodepart{two}$-$ overdraftLimit\nodepart{three}$+$ withdraw(amount)};
+\draw[thick,{Diamond[open,length=4mm,width=2.6mm]}-] (b)--node[lab,pos=.85,above]{1..*}(a);
+\draw[thick] (b)--node[lab,pos=.12]{1}node[lab,pos=.88]{*}(c);\draw[thick] (c)--node[lab,pos=.14]{1}node[lab,pos=.86]{*}(k);\draw[thick] (k)--node[lab,pos=.14]{*}node[lab,pos=.86]{1}(n);
+\draw[thick] (a)--node[lab,above]{performs}node[lab,pos=.9]{*}(t);\draw[thick] (t)--node[lab,pos=.1]{*}node[lab,pos=.9]{1}(n);\draw[thick,dashed,->] (a)--node[lab]{reads}(k);
+\draw[thick,-{Triangle[open,length=3mm,width=3mm]}] (s)--(n);\draw[thick,-{Triangle[open,length=3mm,width=3mm]}] (u)--(n);
+\end{tikzpicture}}{One possible class diagram. \texttt{Current} overrides \texttt{withdraw}, because an overdraft is allowed there: this is polymorphism.}
+\step{\textbf{Read it aloud:} a bank has one or more ATMs. A customer has several cards. A card belongs to one account. An ATM performs many transactions, and each one changes one account.}
+\end{pyq}
+\begin{pyq}{Investment problem: classes and functional model}{NIT Hamirpur, CS-322 end-sem, May 2023, Q2(b)}{5 marks}
+\question{An investor has investments in some companies. A file gives, for each investment, the company name, all money invested (initial and later purchases) and all money withdrawn (sale of shares or dividends), with dates, and the current value with its date. Find the rate of return of each investment and of the entire portfolio. Output also the amounts invested initially and later, withdrawn, and the current value. Create the class diagram and the functional model.}
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]
+\node[cls] (p) at (0,0){\textbf{Portfolio}\nodepart{two}$-$ investor\nodepart{three}$+$ rateOfReturn()\\$+$ currentValue()};
+\node[cls] (i) at (5.4,0){\textbf{Investment}\nodepart{two}$-$ company\\$-$ currentValue, date\nodepart{three}$+$ totalInvested()\\$+$ rateOfReturn()};
+\node[cls] (t) at (11.2,0){\textbf{Transaction}\nodepart{two}$-$ amount\\$-$ date\nodepart{three}$+$ cashFlow()};
+\node[cls] (a) at (9.2,-3.2){\textbf{Purchase}\nodepart{two}$-$ isInitial\nodepart{three}$+$ cashFlow()};\node[cls] (w) at (13.2,-3.2){\textbf{Withdrawal}\nodepart{two}$-$ kind\nodepart{three}$+$ cashFlow()};
+\node[cls] (r) at (5.4,-3.2){\textbf{RateFinder}\nodepart{two}~\nodepart{three}$+$ solve(flows)};
+\draw[thick,{Diamond[length=4mm,width=2.6mm]}-] (p)--node[lab,above,pos=.85]{1..*}(i);\draw[thick,{Diamond[length=4mm,width=2.6mm]}-] (i)--node[lab,above,pos=.85]{1..*}(t);\draw[thick,-{Triangle[open,length=3mm,width=3mm]}] (a)--(t);\draw[thick,-{Triangle[open,length=3mm,width=3mm]}] (w)--(t);\draw[thick,dashed,->] (i)--(r);
+\end{tikzpicture}}{Class diagram.}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]
+\node[mod] (f) at (0,0){File};\node[proc] (p1) at (3,0){Read and\\check};\node[proc] (p2) at (6.8,1.3){Add up\\amounts};\node[proc] (p3) at (6.8,-1.3){Find rate of\\each one};\node[proc] (p4) at (10.6,-1.3){Find rate of\\portfolio};\node[proc] (p5) at (10.6,1.3){Print\\report};\node[mod] (o) at (14,1.3){Investor};
+\draw[->] (f)--node[lab,above]{lines}(p1);\draw[->] (p1)--node[lab]{transactions}(p2);\draw[->] (p1)--node[lab]{transactions}(p3);\draw[->] (p3)--node[lab,above]{flows}(p4);\draw[->] (p2)--node[lab,above]{totals}(p5);\draw[->] (p3)--node[lab]{rates}(p5);\draw[->] (p4)--node[lab,right]{total rate}(p5);\draw[->] (p5)--node[lab,above]{report}(o);
+\end{tikzpicture}}{Functional model: a data flow diagram.}
+\step{\textbf{The rate.} The yearly rate $r$ is the number for which all invested money, grown with $r$, equals the money taken out (also grown) plus the current value. With $t_k$ years since the date of a flow $c_k$ (purchase positive, withdrawal negative):}
+\[\sum_k c_k(1+r)^{t_k}=\text{current value}\]
+\step{\textbf{Our own small check.} Rs.\ 10,000 two years ago and Rs.\ 5,000 one year ago; the value now is Rs.\ 17,600. With $r=0.10$: $10{,}000\times1.21+5{,}000\times1.10=12{,}100+5{,}500=17{,}600$. So $r=10\%$. In general $r$ is found by trial (bisection).}
+\end{pyq}
+\begin{pyq}{Sequence diagram and the main UML diagrams}{NIT Hamirpur, CS-322 end-sem, May 2022 (paper 233), Q3}{5 marks}
+\question{What are the five UML diagrams mainly used? Explain with an example the sequence diagram.}
+\step{The five: use case, class, sequence, state, activity (see the table in this unit).}
+\step{A \textbf{sequence diagram} shows objects at the top, a dashed \emph{lifeline} under each, and messages as arrows. Time goes down. A thin bar shows that the object is working. A dashed arrow is an answer.}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]
+\foreach \x/\t in {0/{:Member},4/{:Counter},8/{:Book},12/{:Loan}}{\node[mod] at (\x,0){\underline{\t}};\draw[dashed,gray] (\x,-.35)--(\x,-6);}
+\foreach \x/\a/\b in {4/-.9/-5.7,8/-1.7/-2.6,12/-3.5/-4.4}{\draw[fill=cblight,draw=cbblue] (\x-.1,\a) rectangle (\x+.1,\b);}
+\draw[->,thick] (0,-1)--node[lab,above]{1: borrow(card, book)}(3.9,-1);\draw[->,thick] (4.1,-1.8)--node[lab,above]{2: isFree()}(7.9,-1.8);\draw[->,dashed] (7.9,-2.5)--node[lab,above]{yes}(4.1,-2.5);\draw[->,thick] (4.1,-3.6)--node[lab,above,pos=.3]{3: [free] create(member, book)}(11.9,-3.6);\draw[->,dashed] (11.9,-4.3)--node[lab,above,pos=.7]{return date}(4.1,-4.3);\draw[->,dashed] (3.9,-5.5)--node[lab,above]{4: book and date}(0,-5.5);
+\end{tikzpicture}}{Sequence diagram for lending a book. \texttt{[free]} is a condition.}
+\end{pyq}
+\begin{pyq}{Data structure of a book: Jackson diagram}{NIT Hamirpur, CS-612 (M.Tech.) end-sem, Dec 2019, Q3(a)}{5 marks}
+\question{A book consists of a front and back cover with pages in between. Each page consists of lines of text; each line consists of words. At the bottom of each page is a page number. Draw the Jackson structure diagram.}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape,level distance=13mm,every node/.style={mod,minimum width=20mm},edge from parent path={(\tikzparentnode.south)--++(0,-3mm)-|(\tikzchildnode.north)}]
+\node{Book} child[sibling distance=36mm]{node{Front cover}} child[sibling distance=36mm]{node{Pages} child{node{Page \ $*$} child[sibling distance=30mm]{node{Lines} child{node{Line \ $*$} child{node{Word \ $*$}}}} child[sibling distance=30mm]{node{Page number}}}} child[sibling distance=36mm]{node{Back cover}};
+\end{tikzpicture}}{Boxes from left to right are a sequence. The star means ``repeated''.}
+\end{pyq}
+\begin{pyq}{ISO and CMM}{NIT Hamirpur, CS-322 end-sem, May 2022 (paper 233), Q9; also CS-612, Dec 2019, Q5(b)}{5 marks}\label{q:cmm}
+\question{Write short notes on ISO and CMM quality standards.}
+\step{Two sentences for each (from the section above), and the picture of the five levels.}
+\step{Then compare.}
+\cmp{Point}{ISO 9001}{CMM / CMMI}{%
+From & International Organization for Standardization & Software Engineering Institute\\
+For & any industry & software (CMMI: also systems and services)\\
+Result & certificate: yes or no & a level from 1 to 5\\
+Aim & customer trust, minimum quality system & step-by-step improvement inside the company\\
+Focus & documents and records & the software process itself\\}
+\step{\textbf{Weak points of CMM:} much paper, expensive for small companies, and it says \emph{what} to have but not \emph{how} to do it.}
+\end{pyq}
+\begin{pyq}{Halstead effort of a swap function}{NIT Trichy, CSPE41 end-sem, May 2024, Q3(a)}{8 marks}
+\question{Estimate the effort $E$ of the function \cc{swap}: \cc{temp = a[i]; a[i] = a[i+1]; a[i+1] = temp;} using Halstead's software science. State the assumptions. Analyse the time complexity.}
+\step{\textbf{Our counting rule:} count only the three executable statements, without the header and the declaration. \cc{[ ]} is one operator.}
+\step{Operators: \cc{=} 3 times, \cc{[ ]} 4 times, \cc{+} 2 times, \cc{;} 3 times. So $n_1=4$ and $N_1=12$.}
+\step{Operands: \cc{temp} 2, \cc{a} 4, \cc{i} 4, \cc{1} 2. So $n_2=4$ and $N_2=12$.}
+\step{$n=8$ and $N=24$. $V=24\log_2 8=24\times3=72$.}
+\step{$D=\frac{4}{2}\cdot\frac{12}{4}=6$. $E=6\times72=432$.}
+\answer{$E=432$ with this counting rule. If you also count the header, the numbers change; the marks are for a clear rule and correct formulas. The time is constant, $O(1)$, because there is no loop.}
+\end{pyq}

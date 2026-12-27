@@ -1,0 +1,31 @@
+\begin{pyq}{E09}{Exact equation, solved directly}{Mid 2025 Q2(c), 2 marks}
+\question{Solve $(2x^2+6xy-y^2)\dd x+(3x^2-2xy+y^2)\dd y=0$.}
+
+\what{the general solution. The equation is already in the form $M\dd x+N\dd y=0$, so test exactness first.}
+
+\method{Exactness test $\to$ integrate $M$ with respect to $x$ $\to$ add the integral of the $x$-free terms of $N$ $\to$ set equal to $c$.}
+
+\step{Read off the parts: $M=2x^2+6xy-y^2$ (in front of $\dd x$) and $N=3x^2-2xy+y^2$ (in front of $\dd y$).}
+
+\step{Test exactness. Differentiate $M$ with respect to $y$, holding $x$ fixed, and $N$ with respect to $x$, holding $y$ fixed:
+\[\pd My=6x-2y,\qquad \pd Nx=6x-2y .\]
+They are equal, so the equation \textbf{is exact}. \mk{1 mark}}
+
+\step{Integrate $M$ with respect to $x$, treating $y$ as a constant:
+\[\int(2x^2+6xy-y^2)\dd x=\tfrac23x^3+3x^2y-xy^2 .\]}
+
+\step{In $N$, find the terms that contain no $x$. Only $y^2$ does. Integrate it with respect to $y$:
+\[\int y^2\dd y=\tfrac13y^3 .\]
+(The terms $3x^2$ and $-2xy$ of $N$ are skipped because Step 3 already produced them: $\partial(3x^2y-xy^2)/\partial y=3x^2-2xy$.)}
+
+\step{Add and set equal to a constant, then multiply by $3$ to clear fractions:
+\[\tfrac23x^3+3x^2y-xy^2+\tfrac13y^3=c\quad\Longrightarrow\quad 2x^3+9x^2y-3xy^2+y^3=C. \]\mk{1 mark}}
+
+\ans{$2x^3+9x^2y-3xy^2+y^3=C$.}
+\verify{$u=2x^3+9x^2y-3xy^2+y^3$ has $u_x=6x^2+18xy-3y^2=3M$ and $u_y=9x^2-6xy+3y^2=3N$. Correct.}
+\traps{
+Also integrating $3x^2$ and $-2xy$ from $N$ & They would be counted twice: they already appear when $\int M\dd x$ is differentiated with respect to $y$.\\
+Forgetting ``$=C$'' & The solution of $\dd u=0$ is $u=$ constant; without it the answer is incomplete.\\
+}
+\tip{a 2-mark exact question is pure routine: test (1 mark), integrate (1 mark). Do not look for an integrating factor when the test already passes.}
+\end{pyq}

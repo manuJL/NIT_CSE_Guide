@@ -1,0 +1,188 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction to linear algebra}
+\subsection{Matrices and the special kinds}
+\idea{A matrix is a rectangular table of numbers. One row can stand for one equation, one column for one unknown.}
+\life{A shop keeps the prices of three items in four cities as a table with 3 rows and 4 columns. Multiplying the table by the list of quantities gives the four bills at once.}
+
+$A=[a_{ij}]$ has the entry $a_{ij}$ in row $i$ and column $j$. $A^T$ is the \textbf{transpose}: rows become columns. $\bar A$ replaces every entry by its complex conjugate. $A^*=\bar A^T$ is the conjugate transpose.
+
+\begin{tabularx}{\linewidth}{@{}lp{3.0cm}X@{}}\toprule
+\textbf{Name} & \textbf{Rule} & \textbf{Example}\\\midrule
+Symmetric & $A^T=A$ & $\bm{1&2\\2&5}$\\[8pt]
+Skew-symmetric & $A^T=-A$ & $\bm{0&3\\-3&0}$, so the diagonal is zero\\[8pt]
+Orthogonal & $A^TA=I$ & rotation $\bm{\cos\theta&-\sin\theta\\\sin\theta&\cos\theta}$\\[8pt]
+Hermitian & $A^*=A$ & $\bm{2&1+i\\1-i&3}$, so the diagonal is real\\[8pt]
+Unitary & $A^*A=I$ & $\frac1{\sqrt2}\bm{1&i\\i&1}$\\\bottomrule
+\end{tabularx}
+
+Hermitian is the complex form of symmetric. Unitary is the complex form of orthogonal.
+
+\subsection{Elementary operations, equivalent and elementary matrices}
+\idea{Three simple moves on rows change the table but not the solutions of the equations.}
+\begin{enumerate}
+\item Exchange two rows: $R_1\leftrightarrow R_2$.
+\item Multiply a row by a number that is not zero: $R_2\to3R_2$.
+\item Add a multiple of one row to another: $R_3\to R_3-2R_1$.
+\end{enumerate}
+The same moves on columns are written with $C$. Two matrices are \textbf{equivalent}, $A\sim B$, if such moves lead from one to the other. An \textbf{elementary matrix} is the identity matrix after \emph{one} move. Multiplying $A$ from the \emph{left} by it does that row move on $A$; from the \emph{right} it does the column move.
+
+\begin{wex}{an elementary matrix does a row move}
+Start from $I=\bm{1&0\\0&1}$ and do $R_2\to R_2-3R_1$. The result is $E=\bm{1&0\\-3&1}$.
+\[E\bm{1&2\\3&7}=\bm{1&2\\-3+3&-6+7}=\bm{1&2\\0&1}\]
+This is the same as doing $R_2\to R_2-3R_1$ on the matrix directly.
+\end{wex}
+
+\subsection{Row-reduced form, rank and normal form}
+\idea{The rank is the number of rows that really say something new.}
+\life{Three friends report on a match. The third one only repeats what the first two said. You have three reports, but only two pieces of information: the ``rank'' is 2.}
+
+\textbf{Echelon form:} each row starts with more zeros than the row above; rows of zeros stand at the bottom. The \textbf{rank} $\rho(A)$ is the number of rows that are not zero in the echelon form. It also equals the size of the largest square block with a determinant that is not zero.
+
+\textbf{Row-reduced echelon form:} besides, each leading number is 1 and is the only non-zero number in its column.
+
+\textbf{Normal form:} with row \emph{and} column moves every matrix can be brought to
+\keyf{\bm{I_r&0\\0&0}\qquad\text{and then } r=\rho(A).}
+
+\begin{wex}{rank by echelon form}
+\[A=\bm{1&2&3\\2&4&7\\3&6&10}\]
+\step{$R_2\to R_2-2R_1$ and $R_3\to R_3-3R_1$ make zeros under the first 1:}
+\[\bm{1&2&3\\0&0&1\\0&0&1}\]
+\step{$R_3\to R_3-R_2$:}
+\[\bm{1&2&3\\0&0&1\\0&0&0}\]
+Two rows are not zero, so $\rho(A)=2$. Indeed row 3 of $A$ is row 1 plus row 2.
+\end{wex}
+
+\textbf{Finding $P$ and $Q$ with $PAQ$ in normal form.} Write $A=I\,A\,I$. Do each row move on the left $A$ and on the left $I$. Do each column move on the left $A$ and on the right $I$. When the left side is the normal form, the two $I$'s have become $P$ and $Q$.
+
+\traps{Using column moves to solve equations & Column moves mix the unknowns. For equations and for the Gauss--Jordan inverse use \emph{row} moves only.\\
+Doing $R_1\to R_1-R_2$ and $R_2\to R_2-R_1$ in one step & The second move must use the \emph{new} $R_1$. Do them one after the other.\\
+Stopping at the echelon form when the question says ``normal form'' & The normal form needs $I_r$ in the corner and zeros everywhere else.\\}
+
+\howasked{``Reduce the following matrix to normal form and hence determine its rank'' (NIT Hamirpur, end-sem Dec 2024, Q1). ``Find the rank by reducing it to normal form'' (NIT Arunachal Pradesh, end 2024, Q2, 7 marks).}
+
+\subsection{Inverse by Gauss--Jordan reduction}
+\idea{Write $A$ and $I$ side by side. Turn $A$ into $I$ with row moves. The same moves turn $I$ into $A^{-1}$.}
+\[[\,A\mid I\,]\ \longrightarrow\ [\,I\mid A^{-1}\,]\]
+Why it works: the row moves together are a matrix $E$ with $EA=I$. So $E=A^{-1}$, and on the right side $E\,I=A^{-1}$.
+
+\begin{wex}{a $2\times2$ inverse}
+\[\left[\begin{array}{cc|cc}2&1&1&0\\5&3&0&1\end{array}\right]
+\xrightarrow{R_1\to\frac12R_1}\left[\begin{array}{cc|cc}1&\frac12&\frac12&0\\5&3&0&1\end{array}\right]
+\xrightarrow{R_2\to R_2-5R_1}\left[\begin{array}{cc|cc}1&\frac12&\frac12&0\\0&\frac12&-\frac52&1\end{array}\right]\]
+\[\xrightarrow{R_2\to2R_2}\left[\begin{array}{cc|cc}1&\frac12&\frac12&0\\0&1&-5&2\end{array}\right]
+\xrightarrow{R_1\to R_1-\frac12R_2}\left[\begin{array}{cc|cc}1&0&3&-1\\0&1&-5&2\end{array}\right]\]
+So $A^{-1}=\bm{3&-1\\-5&2}$. Check: $\bm{2&1\\5&3}\bm{3&-1\\-5&2}=\bm{1&0\\0&1}$.
+\end{wex}
+If a row of zeros appears on the left side, $A$ has no inverse.
+
+\subsection{Linear dependence and independence of vectors}
+\idea{Vectors are dependent if one of them can be built from the others. Then it brings nothing new.}
+The vectors $v_1,\dots,v_n$ are \textbf{linearly independent} if
+\[c_1v_1+c_2v_2+\dots+c_nv_n=0\quad\text{is possible only with } c_1=c_2=\dots=c_n=0.\]
+\textbf{Test:} write the vectors as rows of a matrix. They are independent when the rank equals the number of vectors. For three vectors in space this means: determinant not zero.
+
+\begin{wex}{three vectors}
+Take $(1,2,1)$, $(2,1,4)$ and $(4,5,6)$.
+\[\dt{1&2&1\\2&1&4\\4&5&6}=1(6-20)-2(12-16)+1(10-4)=-14+8+6=0\]
+The determinant is zero, so they are dependent. The relation is $(4,5,6)=2(1,2,1)+(2,1,4)$.
+\end{wex}
+
+\subsection{Is a linear system consistent?}
+\idea{Compare the rank of the coefficient matrix $A$ with the rank of the table that also holds the right sides, $[A\mid B]$. If the right sides add a new demand, there is no solution.}
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={bx},>={Stealth}]
+\node (a) at (0,0){Bring $[A\mid B]$ to echelon form ($n$ unknowns)};
+\node[fill=trapred!10,draw=trapred] (b) at (-5.2,-1.9){$\rho(A)\ne\rho(A\mid B)$\\\textbf{no solution}};
+\node[fill=ansgreen!12,draw=ansgreen] (c) at (0,-1.9){$\rho(A)=\rho(A\mid B)=n$\\\textbf{one solution}};
+\node[fill=ideaorange!12,draw=ideaorange] (d) at (5.4,-1.9){$\rho(A)=\rho(A\mid B)=r<n$\\\textbf{infinitely many},\\$n-r$ free unknowns};
+\draw[->,thick] (a)--(b);\draw[->,thick] (a)--(c);\draw[->,thick] (a)--(d);
+\end{tikzpicture}
+\end{center}
+\begin{center}
+\begin{tikzpicture}[scale=0.55]
+\begin{scope}\draw[thick,cbblue](-1.5,-1.2)--(2,1.6);\draw[thick,trapred](-1.5,1.4)--(2,-1);\fill(0.12,0.1)circle(3pt);\node[font=\small] at (0.2,-2){one solution};\end{scope}
+\begin{scope}[xshift=8cm]\draw[thick,cbblue](-1.5,-1.2)--(2,1.6);\draw[thick,trapred](-1.5,-0.1)--(1.4,2.2);\node[font=\small] at (0.2,-2){no solution (parallel)};\end{scope}
+\begin{scope}[xshift=16cm]\draw[line width=3pt,cbblue!50](-1.5,-1.2)--(2,1.6);\draw[thick,trapred](-1.5,-1.2)--(2,1.6);\node[font=\small] at (0.2,-2){infinitely many (same line)};\end{scope}
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}The three cases for two equations with two unknowns.}
+\end{center}
+
+\textbf{Homogeneous system $AX=0$.} All right sides are zero, so $X=0$ always works (the \emph{trivial} solution). With $n$ equations and $n$ unknowns:
+\keyf{\text{a non-trivial solution exists}\iff |A|=0.}
+
+\traps{Dividing by an expression with $\lambda$ before checking it is not zero & For that value of $\lambda$ the step is not allowed. Treat the case separately.\\
+Saying ``$|A|=0$, so no solution'' & For $AX=B$, $|A|=0$ means no solution \emph{or} infinitely many. The ranks decide.\\
+Giving only the values of $\lambda$ & The question usually also says ``and find the solution''. Write the solution for each value with a free number $t$.\\}
+
+\howasked{In 5 of 7 Hamirpur papers, always as the first or second question. Three forms: a parameter in the right sides (Dec 2014, Dec 2025), parameters $\lambda$ and $\mu$ with three cases (Dec 2019), a homogeneous system (Mar 2021, Dec 2023).}
+
+\solved{1}
+\begin{pyq}{For which $k$ is the system consistent?}{NIT Hamirpur, MA-111 end-sem, Dec 2025, Q1; nearly the same in Dec 2014, Q1(a)}{end-sem}\label{q:cons}
+\question{Find all values of $k$ for which $x+y+z=1$, $2x+y+4z=k$, $4x+y+10z=k^2$ is consistent. Solve it for each such $k$.}
+\step{Subtract the first equation from the other two. This removes $y$.}
+\[x+3z=k-1\qquad\qquad 3x+9z=k^2-1\]
+\step{The left side of the second is three times the left side of the first. The right sides must agree in the same way:}
+\[k^2-1=3(k-1)\quad\Rightarrow\quad (k-1)(k+1-3)=0\quad\Rightarrow\quad k=1\text{ or }k=2.\]
+\step{Choose the free unknown $z=t$. Then $x=k-1-3t$, and from the first equation $y=1-x-z=2-k+2t$.}
+\answer{Consistent only for $k=1$: $(x,y,z)=(-3t,\ 1+2t,\ t)$, and for $k=2$: $(1-3t,\ 2t,\ t)$, with any number $t$.}
+\textbf{The 2014 form} (also NIT Patna, mid-sem 2024): $x+y+z=1$, $x+2y+4z=\lambda$, $x+4y+10z=\lambda^2$. Again $\lambda=1$ or $2$. The solutions are $(1+2t,-3t,t)$ and $(2t,1-3t,t)$.
+\end{pyq}
+
+\begin{pyq}{No solution, one solution, many solutions}{NIT Hamirpur, MA-111 end-sem, Dec 2019, Q2(a)}{4 marks}
+\question{Investigate the values of $\lambda$ and $\mu$ so that $2x+3y+5z=9$, $7x+3y-2z=8$, $2x+3y+\lambda z=\mu$ have (i) no solution, (ii) a unique solution, (iii) an infinite number of solutions.}
+\step{Subtract the first equation from the third: $(\lambda-5)z=\mu-9$.}
+\step{The first two equations fix $x$ and $y$ for every $z$, because $\dt{2&3\\7&3}=6-21=-15\ne0$. So everything depends on the equation for $z$.}
+\begin{itemize}
+\item $\lambda=5$, $\mu\ne9$: it says $0\cdot z=$ a number that is not zero. This is impossible.
+\item $\lambda\ne5$: $z=\dfrac{\mu-9}{\lambda-5}$, one value.
+\item $\lambda=5$, $\mu=9$: it says $0=0$. Any $z$ is allowed.
+\end{itemize}
+\answer{(i) $\lambda=5,\ \mu\ne9$. (ii) $\lambda\ne5$, $\mu$ any number. (iii) $\lambda=5,\ \mu=9$; then $x=\frac{7t-1}5$, $y=\frac{47-39t}{15}$, $z=t$.}
+\end{pyq}
+
+\begin{pyq}{A homogeneous system with $a,b,c$}{NIT Hamirpur, MA-111 end-sem, Dec 2023, Q1}{3+2 marks}
+\question{If $x+ay+az=0$, $bx+y+bz=0$, $cx+cy+z=0$, where $a,b,c$ are non-zero and not 1, has a non-trivial solution, show that $\dfrac a{1-a}+\dfrac b{1-b}+\dfrac c{1-c}=-1$. Also find the solution when $a=b=c=2$.}
+\step{A non-trivial solution needs determinant zero:}
+\[\dt{1&a&a\\b&1&b\\c&c&1}=1(1-bc)-a(b-bc)+a(bc-c)=1-ab-bc-ca+2abc=0.\]
+\step{Start from the other side. Put $S=\frac a{1-a}+\frac b{1-b}+\frac c{1-c}+1$ over the common denominator $(1-a)(1-b)(1-c)$. The numerator is}
+\[a(1-b)(1-c)+b(1-a)(1-c)+c(1-a)(1-b)+(1-a)(1-b)(1-c).\]
+\step{Multiply out and collect. The single letters $a,b,c$ cancel, and what is left is}
+\[1-ab-bc-ca+2abc .\]
+\step{This is exactly the determinant, which is zero. So $S=0$, that is $\frac a{1-a}+\frac b{1-b}+\frac c{1-c}=-1$.}
+\step{For $a=b=c=2$ the determinant is $1-12+16=5$. It is not zero.}
+\answer{The relation is proved. For $a=b=c=2$ the only solution is the trivial one, $x=y=z=0$.}
+\watch{The last part is a trap. Do not search for a free parameter: check the determinant first.}
+\end{pyq}
+
+\begin{pyq}{Normal form and rank}{NIT Hamirpur, MA-111 end-sem, Dec 2024, Q1}{end-sem}
+\question{Reduce to normal form and hence find the rank: $A=\bm{1&0&2&1\\0&1&-2&1\\1&-1&4&0\\-2&2&8&0}$.}
+\step{$R_3\to R_3-R_1$ and $R_4\to R_4+2R_1$:}
+\[\bm{1&0&2&1\\0&1&-2&1\\0&-1&2&-1\\0&2&12&2}\]
+\step{$R_3\to R_3+R_2$ and $R_4\to R_4-2R_2$:}
+\[\bm{1&0&2&1\\0&1&-2&1\\0&0&0&0\\0&0&16&0}\]
+\step{$R_3\leftrightarrow R_4$, then $R_3\to\frac1{16}R_3$. Then $R_1\to R_1-2R_3$ and $R_2\to R_2+2R_3$:}
+\[\bm{1&0&0&1\\0&1&0&1\\0&0&1&0\\0&0&0&0}\]
+\step{Column moves clear the last column: $C_4\to C_4-C_1-C_2$.}
+\answer{The normal form is $\bm{I_3&0\\0&0}$, so the rank is $3$.}
+\end{pyq}
+
+\begin{pyq}{Inverse by Gauss--Jordan}{NIT Hamirpur, CSS-111 end-sem, Dec 2014, Q1(d)}{3 of 60 marks}\label{q:gj}
+\question{Use the Gauss--Jordan method to find the inverse of $A=\bm{1&1&3\\1&3&-3\\-2&-4&-4}$.}
+\step{Write $[A\mid I]$. Then $R_2\to R_2-R_1$ and $R_3\to R_3+2R_1$:}
+\[\left[\begin{array}{rrr|rrr}1&1&3&1&0&0\\0&2&-6&-1&1&0\\0&-2&2&2&0&1\end{array}\right]\]
+\step{$R_3\to R_3+R_2$, then $R_2\to\frac12R_2$ and $R_3\to-\frac14R_3$:}
+\[\left[\begin{array}{rrr|rrr}1&1&3&1&0&0\\0&1&-3&-\frac12&\frac12&0\\0&0&1&-\frac14&-\frac14&-\frac14\end{array}\right]\]
+\step{$R_2\to R_2+3R_3$:\quad row 2 becomes $\left[\,0\ \ 1\ \ 0\mid-\frac54\ \ -\frac14\ \ -\frac34\,\right]$.}
+\step{$R_1\to R_1-3R_3-R_2$:\quad row 1 becomes $\left[\,1\ \ 0\ \ 0\mid 3\ \ 1\ \ \frac32\,\right]$.}
+\answer{$A^{-1}=\bm{3&1&\frac32\\-\frac54&-\frac14&-\frac34\\-\frac14&-\frac14&-\frac14}=\dfrac14\bm{12&4&6\\-5&-1&-3\\-1&-1&-1}$}
+\end{pyq}
+
+\begin{pyq}{Three equations, four unknowns}{MNIT Jaipur, 22MAT101 end-term, Nov 2025, Q1}{5 marks}
+\question{Is $x+y-2z+u=1$, $2x+4y-5z+u=5$, $3x+y-5z+5u=3$ consistent? If yes, find a particular and a general solution.}
+\step{$R_2\to R_2-2R_1$ and $R_3\to R_3-3R_1$, then $R_3\to R_3+R_2$:}
+\[\left[\begin{array}{rrrr|r}1&1&-2&1&1\\0&2&-1&-1&3\\0&-2&1&2&0\end{array}\right]\to
+\left[\begin{array}{rrrr|r}1&1&-2&1&1\\0&2&-1&-1&3\\0&0&0&1&3\end{array}\right]\]
+\step{Both ranks are 3 and there are 4 unknowns. So it is consistent with $4-3=1$ free unknown. Take $z=t$.}
+\step{Go upwards: $u=3$. Then $2y=3+t+3$, so $y=3+\frac t2$. Then $x=1-y+2t-u=-5+\frac{3t}2$.}
+\answer{General solution $\left(-5+\frac{3t}2,\ 3+\frac t2,\ t,\ 3\right)$. A particular solution ($t=0$) is $(-5,3,0,3)$.}
+\end{pyq}

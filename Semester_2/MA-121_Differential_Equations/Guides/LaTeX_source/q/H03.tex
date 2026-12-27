@@ -1,0 +1,41 @@
+\begin{pyq}{H03}{Constant coefficients: $x^2e^{ax}$ and $\sin^2x$ (with a failure case)}{Mid 2024 Q3, 5 marks}
+\question{Solve $(\D^3+2\D^2+\D)\,y=x^2e^{2x}+\sin^2x$.}
+
+\what{$y=\text{CF}+\text{PI}$, where the PI has three pieces.}
+
+\method{CF from $m(m+1)^2=0$ $\to$ write $\sin^2x=\frac12-\frac12\cos2x$ $\to$ three PIs: exponential shift with a series for $x^2e^{2x}$; the constant $\frac12$ is a \emph{failure case} ($f(0)=0$); $\cos2x$ by $\D^2=-4$.}
+
+\step{\textbf{CF.} $m^3+2m^2+m=m(m+1)^2=0$ gives $m=0,-1,-1$:
+\[\text{CF}=c_1+(c_2+c_3x)e^{-x}. \]\mk{1 mark}}
+
+\step{Rewrite the right side using $\sin^2x=\frac{1-\cos2x}{2}$:
+\[x^2e^{2x}+\tfrac12-\tfrac12\cos2x .\]}
+
+\step{\textbf{PI$_1$ for $x^2e^{2x}$.} Shift: $\frac1{f(\D)}e^{2x}x^2=e^{2x}\frac{1}{f(\D+2)}x^2$, where
+\[f(\D+2)=(\D+2)(\D+3)^2=\D^3+8\D^2+21\D+18 .\]
+So we need $\dfrac{1}{18\,(1+g)}x^2$ with $g=\frac{21\D+8\D^2+\D^3}{18}$.}
+
+\step{Expand $\frac1{1+g}=1-g+g^2-\dots$ and stop at $\D^2$, because $\D^3x^2=0$:
+\[gx^2=\tfrac{21}{18}(2x)+\tfrac8{18}(2)=\tfrac{7x}3+\tfrac89,\qquad g^2x^2=\big(\tfrac{21}{18}\big)^2\D^2x^2=\tfrac{441}{324}\cdot2=\tfrac{49}{18}.\]
+So $(1-g+g^2)x^2=x^2-\frac{7x}3-\frac89+\frac{49}{18}=x^2-\frac{7x}3+\frac{11}6$, and
+\[\text{PI}_1=\frac{e^{2x}}{18}\Big(x^2-\frac{7x}3+\frac{11}6\Big)=\frac{e^{2x}(6x^2-14x+11)}{108}. \]\mk{1.5 marks}}
+
+\step{\textbf{PI$_2$ for the constant $\frac12=\frac12e^{0x}$.} Putting $\D=0$ gives $f(0)=0$: failure. Pull out the factor $\D$ that causes it:
+\[\frac{1}{\D(\D+1)^2}\cdot\frac12=\frac1\D\Big[\frac1{(0+1)^2}\cdot\frac12\Big]=\frac1\D\cdot\frac12=\frac x2 .\]
+($\frac1\D$ means integrate once.) \mk{1 mark}}
+
+\step{\textbf{PI$_3$ for $-\frac12\cos2x$.} With $\D^2=-4$: $f(\D)=-4\D-8+\D=-(3\D+8)$. So
+\[-\frac12\cdot\frac{1}{-(3\D+8)}\cos2x=\frac12\cdot\frac{3\D-8}{9\D^2-64}\cos2x=\frac12\cdot\frac{3\D-8}{-100}\cos2x .\]
+With $\D\cos2x=-2\sin2x$: $\;=-\frac1{200}(-6\sin2x-8\cos2x)=\frac{3\sin2x}{100}+\frac{\cos2x}{25}$. \mk{1 mark}}
+
+\step{Add everything: $y=\text{CF}+\text{PI}_1+\text{PI}_2+\text{PI}_3$. \mk{0.5 mark}}
+
+\ans{$y=c_1+(c_2+c_3x)e^{-x}+\dfrac{e^{2x}(6x^2-14x+11)}{108}+\dfrac x2+\dfrac{3\sin2x}{100}+\dfrac{\cos2x}{25}$.}
+\verify{SymPy's dsolve gives exactly this solution.}
+\traps{
+Treating $\frac12$ as $\frac{1/2}{f(0)}$ & $f(0)=0$: division by zero. Take out the factor $\D$ and integrate instead.\\
+Keeping $\sin^2x$ as it is & There is no rule for $\sin^2x$; convert to $\frac12-\frac12\cos2x$ first.\\
+Stopping the series too early & $x^2$ needs terms up to $\D^2$; stopping at $\D$ loses the $\frac{49}{18}$.\\
+}
+\tip{for $x^m$ (or $e^{ax}x^m$) expand $\frac1{f}$ as a series up to $\D^m$ only.}
+\end{pyq}

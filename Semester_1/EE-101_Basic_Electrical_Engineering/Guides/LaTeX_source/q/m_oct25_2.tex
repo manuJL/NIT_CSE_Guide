@@ -1,0 +1,12 @@
+\begin{qbox}{Supermesh with a dependent voltage source}{Mid Oct 2025 Q2, 6 marks}
+\asked{Find the three mesh currents.}
+\begin{cir}\draw (0,0) to[vs=12 V] (0,5)--(8,5); \draw (8,2.5) to[dsr=$2v_o$] (8,5); \draw (8,2.5) to[R,l=$2\,\Omega$,v=$v_o$] (8,0)--(0,0); \draw (4,5) to[R,l=$4\,\Omega$] (4,2.5) to[R,l=$8\,\Omega$] (4,0); \draw (4,2.5) to[I,l=3 A] (8,2.5); \mesh{1.8,2.5}{$i_1$} \mesh{6.2,3.8}{$i_2$} \mesh{6,1.1}{$i_3$}\end{cir}
+\step{Control: $v_o=2i_3$. Source equation: $i_3-i_2=3$.\mk{1.5}}
+\step{Mesh 1: $12=4(i_1-i_2)+8(i_1-i_3)$, so $3i_1-i_2-2i_3=3$.\mk{1.5}}
+\step{Supermesh 2--3 (the source drop is $2v_o=4i_3$):
+\begin{align*}4i_3+2i_3+8(i_3-i_1)+4(i_2-i_1)&=0\\-6i_1+2i_2+7i_3&=0 .\end{align*}\mkd{1.5}}
+\step{Twice mesh 1 plus the supermesh: $3i_3=6$, so $i_3=2$ A.\mk{0.5}}
+\step{$i_2=2-3=-1$ A. Then $3i_1=3-1+4=6$, so $i_1=2$ A.\mk{1}}
+\ans{$i_1=2$ A, $i_2=-1$ A (it flows anticlockwise), $i_3=2$ A.}
+\traps{Being afraid of a negative answer & $-1$ A only means the real direction is opposite to your arrow}
+\end{qbox}

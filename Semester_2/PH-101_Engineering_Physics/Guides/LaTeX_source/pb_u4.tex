@@ -1,0 +1,424 @@
+% Part B, Unit 4: Quantum mechanics
+\section{Unit 4: Quantum mechanics}
+
+\idea{Very small things (electrons, photons) behave like particles \emph{and} waves. Light knocks electrons like billiard balls (Compton effect); electrons diffract like waves (Davisson--Germer). So we describe a particle by a \textbf{wave function} $\psi(x,t)$; $|\psi|^2$ tells where it is \emph{likely} to be found. The Schrödinger equation tells how $\psi$ behaves, and when the particle is trapped (in a box) only certain energies fit: energy is \textbf{quantised}.}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.36\linewidth}p{0.2\linewidth}@{}}\toprule
+\textbf{Topic} & \textbf{What is asked most} & \textbf{Solved here}\\\midrule
+Need of QM, Compton effect & derive $\Delta\lambda=\frac h{m_0c}(1-\cos\phi)$ & S48, S49\\
+Wave function, operators & acceptable $\psi$, normalisation, eigenvalues & S71, S55\\
+Schrödinger equation & derive TDSE and TISE & S56\\
+Particle in a box & derivation, numericals, sketches (10 papers) & S50, S51\\
+Expectation values & Gaussian $\psi$ (asked 5 times), triangle & S52--S54, S57\\\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Need for quantum mechanics: Compton effect and matter waves}
+
+\begin{center}\figCompton\end{center}
+
+\begin{sq}{48}{Compton effect: derivation of the shift}
+\qtext{What is the Compton effect? What would classical physics predict? Derive the Compton shift and state the conclusion. Numerical: X-rays of 2.0 \AA\ are scattered at $90^\circ$: find the scattered wavelength. [1+1+3+1]}
+\asked{You must describe the Compton effect, say what classical physics expects, derive the formula for the change of wavelength, state the conclusion, and calculate one scattered wavelength.}
+\method{Treat it as a billiard-ball collision between a photon and an electron at rest. Conserve energy and momentum, then remove the electron's angle and momentum.}
+\step{\textbf{The effect.} When X-rays are scattered by nearly free electrons, some of the scattered X-rays have a \emph{longer} wavelength, $\lambda'>\lambda$. The increase depends only on the scattering angle $\phi$. \mk{1}}
+\step{\textbf{What classical physics predicts.} The wave shakes the electron at its frequency $\nu$, and the electron sends out waves of the \emph{same} frequency $\nu$. So the wavelength should not change at all. Classical physics cannot explain the shift. \mk{1}}
+\step{\textbf{Set up the collision.} Here $m_0$ is the rest mass of the electron, $p$ its momentum after the collision, and $mc^2$ its total energy after the collision.
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule & Energy & Momentum\\\midrule
+Photon before & $h\nu$ & $h\nu/c$\\Photon after & $h\nu'$ & $h\nu'/c$\\Electron before & $m_0c^2$ & $0$\\Electron after & $mc^2$ & $p$\\\bottomrule\end{tabular}\end{center}
+For a fast electron relativity gives $(mc^2)^2=p^2c^2+m_0^2c^4$.}
+\step{\textbf{Energy before equals energy after:}
+\calc{h\nu+m_0c^2&=h\nu'+mc^2\\mc^2&=h(\nu-\nu')+m_0c^2.}
+Square both sides, using $(a+b)^2=a^2+2ab+b^2$:
+\[(mc^2)^2=h^2(\nu-\nu')^2+2h(\nu-\nu')m_0c^2+m_0^2c^4.\]
+Replace the left side by $p^2c^2+m_0^2c^4$. The term $m_0^2c^4$ is then on both sides and cancels:
+\[p^2c^2=h^2(\nu-\nu')^2+2h(\nu-\nu')m_0c^2.\qquad(1)\] \mk{1}}
+\step{\textbf{Momentum before equals momentum after.} Write one line for the incoming direction and one for the direction across it. Each line is multiplied by $c$, and $\theta$ is the angle of the electron:
+\calc{pc\cos\theta&=h\nu-h\nu'\cos\phi\\pc\sin\theta&=h\nu'\sin\phi.}
+Square each line:
+\calc{p^2c^2\cos^2\theta&=h^2\nu^2-2h^2\nu\nu'\cos\phi+h^2\nu'^2\cos^2\phi\\p^2c^2\sin^2\theta&=h^2\nu'^2\sin^2\phi.}
+Add them. Since $\cos^2+\sin^2=1$, both on the left ($\theta$) and on the right ($\phi$), the angle $\theta$ disappears:
+\[p^2c^2=h^2\nu^2-2h^2\nu\nu'\cos\phi+h^2\nu'^2.\qquad(2)\] \mk{1}}
+\step{\textbf{Set (1) equal to (2).} First multiply out the square in (1): $h^2(\nu-\nu')^2=h^2\nu^2-2h^2\nu\nu'+h^2\nu'^2$. Then
+\[h^2\nu^2-2h^2\nu\nu'+h^2\nu'^2+2h(\nu-\nu')m_0c^2=h^2\nu^2-2h^2\nu\nu'\cos\phi+h^2\nu'^2.\]
+The terms $h^2\nu^2$ and $h^2\nu'^2$ cancel. Move $-2h^2\nu\nu'$ to the right:
+\calc{2h(\nu-\nu')m_0c^2&=2h^2\nu\nu'-2h^2\nu\nu'\cos\phi\\&=2h^2\nu\nu'(1-\cos\phi).}}
+\step{\textbf{Change to wavelengths.} Divide both sides by $2h\,m_0c\,\nu\nu'$:
+\[\frac{c(\nu-\nu')}{\nu\nu'}=\frac{h}{m_0c}(1-\cos\phi).\]
+Split the fraction on the left and use $\lambda=c/\nu$:
+\calc{\frac{c(\nu-\nu')}{\nu\nu'}&=\frac c{\nu'}-\frac c\nu\\&=\lambda'-\lambda.}
+So the result is
+\keyf{\Delta\lambda=\lambda'-\lambda=\frac{h}{m_0c}(1-\cos\phi)} \mk{1}}
+\step{\textbf{The Compton wavelength} is the constant in front:
+\calc{\frac{h}{m_0c}&=\frac{6.626\times10^{-34}}{9.11\times10^{-31}\times3\times10^8}\\&=2.43\times10^{-12}\ \text{m}=0.0243\ \text{\AA}.}
+\textbf{Conclusion.} Light carries momentum and collides like a particle. The shift does not depend on the material or on the original wavelength. It is 0 at $\phi=0$ and largest, $0.0485$ \AA, at $\phi=180^\circ$. \mk{1}}
+\step{\textbf{Numerical.} For $\phi=90^\circ$ we have $\cos\phi=0$:
+\calc{\Delta\lambda&=0.0243\times(1-0)=0.0243\ \text{\AA}\\\lambda'&=\lambda+\Delta\lambda\\&=2.0+0.0243\\&=2.024\ \text{\AA}.} \mk{1}}
+\ans{$\Delta\lambda=\dfrac{h}{m_0c}(1-\cos\phi)$, maximum $0.0485$ \AA\ at $180^\circ$; for 2.0 \AA\ at $90^\circ$, $\lambda'=2.024$ \AA.}
+\begin{traps}
+Using $\frac12mv^2$ for the electron & it recoils fast, so use $E^2=p^2c^2+m_0^2c^4$\\
+Saying $\Delta\lambda$ depends on the target or on $\lambda$ & it depends only on the angle\\
+Not seeing the effect with visible light & $0.02$ \AA\ is tiny compared with 5000 \AA, so X-rays are needed
+\end{traps}
+\tip{Draw the collision picture and mark $\phi$ (photon) and $\theta$ (electron) before you write the equations.}
+\end{sq}
+
+\begin{sq}{49}{de Broglie waves, photon energy, Davisson--Germer, uncertainty}
+\qtext{(a) Energy of a 600 nm photon. (b) Momentum of a free particle with no external force. (c) de Broglie wavelength of a proton whose kinetic energy equals the rest energy of an electron ($m_p=1836m_e$). (d) Davisson--Germer experiment with diagram and its result [3+1]. (e) Heisenberg's uncertainty principle for all conjugate pairs [3]; physical reason [2].}
+\asked{You must answer five separate parts: three short calculations, one described experiment, and one principle with its physical reason.}
+\method{Photon: $E=hc/\lambda$. Matter wave: $\lambda=h/p$ with $p=\sqrt{2mK}$.}
+\step{\textbf{(a) Energy of the photon:}
+\calc{E&=\frac{hc}\lambda\\&=\frac{6.626\times10^{-34}\times3\times10^8}{600\times10^{-9}}\\&=3.31\times10^{-19}\ \text{J}.}
+Divide by $1.6\times10^{-19}$ to change to electron-volts: $E=2.07$ eV. \mk{1}}
+\step{\textbf{(b) Free particle.} With no force the momentum does not change:
+\[p=mv=\frac h\lambda=\hbar k=\text{constant}.\]
+Its wave function is $e^{i(kx-\omega t)}$, a wave with one single wavelength. \mk{1}}
+\step{\textbf{(c) Which formula is allowed?} The kinetic energy is $K=m_ec^2=0.511$ MeV. This is much smaller than the proton's own rest energy (938 MeV). So the proton is slow compared with light, and the ordinary formula $K=p^2/2m_p$ is good enough. It gives $p=\sqrt{2m_pK}$.}
+\step{\textbf{(c) Find the momentum.} Put $m_p=1836\,m_e$ and $K=m_ec^2$:
+\calc{p&=\sqrt{2\times1836\,m_e\times m_ec^2}\\&=\sqrt{3672\;m_e^2c^2}\\&=60.6\;m_ec.}
+Now the wavelength, using $h/(m_ec)=2.43\times10^{-12}$ m:
+\calc{\lambda&=\frac hp\\&=\frac{1}{60.6}\times\frac{h}{m_ec}\\&=\frac{2.43\times10^{-12}}{60.6}\\&=4.0\times10^{-14}\ \text{m}.} \mk{5}}
+\step{\textbf{(d) Davisson--Germer experiment.} \emph{Set-up:} an electron gun sends electrons, accelerated through 54 V, straight down on a nickel crystal. A detector moves round on an arc and counts the electrons scattered at each angle $\phi$. \emph{Observation:} the count has a sharp peak at $\phi=50^\circ$. \mk{3}}
+\begin{center}\figDavisson\end{center}
+\step{\textbf{(d) Reading the result.} The rows of atoms ($d=2.15$ \AA\ apart) act like a grating. The measured wavelength is
+\calc{\lambda&=d\sin\phi\\&=2.15\times\sin50^\circ\\&=1.65\ \text{\AA}.}
+de Broglie predicts, for electrons accelerated through $V=54$ V,
+\calc{\lambda&=\frac{h}{\sqrt{2m_eeV}}\\&=\frac{6.626\times10^{-34}}{\sqrt{2\times9.11\times10^{-31}\times1.6\times10^{-19}\times54}}\\&=1.67\times10^{-10}\ \text{m}=1.67\ \text{\AA}.}
+The two agree, so \textbf{electrons behave as waves}. \mk{1}}
+\step{\textbf{(e) The uncertainty principle.} Two linked quantities cannot both be sharp at the same time:
+\calc{\Delta x\,\Delta p_x&\ge\frac\hbar2\w{position and momentum}\\\Delta E\,\Delta t&\ge\frac\hbar2\w{energy and time}\\\Delta L_z\,\Delta\phi&\ge\frac\hbar2\w{angular momentum and angle}.}
+The first line also holds for $y$ and for $z$. \mk{3}}
+\step{\textbf{(e) Physical reason.} A particle is a wave packet. A short packet (small $\Delta x$) can only be built by adding waves of many different wavelengths. Different wavelengths mean different momenta, $p=h/\lambda$, so $\Delta p$ is large. A single pure wave has one momentum, but it is spread over all space. This is a property of waves, not a fault of our instruments. \mk{2}}
+\ans{(a) 2.07 eV; (b) $p=\hbar k$, constant; (c) $4.0\times10^{-14}$ m; (d) electrons diffract, $\lambda\approx1.65$ \AA\ agrees with $h/p$; (e) $\Delta x\Delta p\ge\hbar/2$, $\Delta E\Delta t\ge\hbar/2$, $\Delta L_z\Delta\phi\ge\hbar/2$.}
+\begin{traps}
+Using the electron mass for the proton in (c) & only the energy is the electron's; the moving mass is $1836\,m_e$\\
+``Uncertainty comes from bad instruments'' & it is there even with perfect instruments
+\end{traps}
+\end{sq}
+
+\subsection{The wave function and operators}
+
+\begin{topic}{Born's meaning of $\psi$}{}
+$|\psi(x,t)|^2\,dx$ is the probability of finding the particle between $x$ and $x+dx$. The total probability must be 1: $\int_{-\infty}^{\infty}|\psi|^2dx=1$ (\textbf{normalisation}). Measurable quantities are \textbf{operators}: $\hat p=-i\hbar\dfrac{\partial}{\partial x}$, $\hat E=i\hbar\dfrac{\partial}{\partial t}$, $\hat x=x$. The \textbf{expectation value} (average of many measurements) is $\avg{Q}=\int\psi^*\hat Q\psi\,dx$. If $\hat Q\psi=q\psi$, $\psi$ is an \textbf{eigenfunction} and $q$ the \textbf{eigenvalue} (the value every measurement gives).
+\end{topic}
+
+\begin{sq}{71}{Wave function: meaning, normalisation, acceptable wave function}
+\qtext{What is a wave function and what is its significance? Where is quantum mechanics applicable? What is a normalised wave function? Characteristics of an acceptable wave function. Why are separable solutions useful?}
+\asked{You must explain what a wave function is, when it is used, what normalisation means, what conditions it must satisfy, and why separable solutions are useful.}
+\method{Start from Born's rule: $|\psi|^2$ is the probability density. Every condition on $\psi$ then follows from the idea that a probability must make sense.}
+\step{\textbf{Wave function} $\psi(x,t)$. It is a function, in general complex, that contains everything that can be known about a particle. It cannot be measured itself. Its meaning comes from Born's rule: $|\psi|^2dx$ is the probability of finding the particle in the small length $dx$. \mk{1}}
+\step{\textbf{Where quantum mechanics applies.} It is needed at atomic sizes (about $10^{-10}$ m and below), where the de Broglie wavelength is comparable with the size of the region. Examples are electrons in atoms and solids, photons and nuclei. Its basis is wave--particle duality. \mk{1}}
+\step{\textbf{Normalised} means that the particle is certainly somewhere, so the total probability is 1:
+\[\int_{-\infty}^{\infty}|\psi|^2\,dx=1.\]}
+\step{\textbf{Conditions on an acceptable $\psi$:}
+\begin{center}\small\begin{tabular}{@{}p{0.42\linewidth}p{0.48\linewidth}@{}}\toprule Condition & Reason\\\midrule
+single-valued & one point cannot have two probabilities\\finite everywhere & a probability cannot be infinite\\continuous, and $d\psi/dx$ continuous where $V$ is finite & the Schrödinger equation needs its derivatives\\square-integrable, going to 0 at $\pm\infty$ & the total probability must be 1\\\bottomrule\end{tabular}\end{center} \mk{2}}
+\step{\textbf{Separable solutions.} If $V$ does not depend on time, try $\Psi(x,t)=\psi(x)\,e^{-iEt/\hbar}$. The equation in two variables then becomes the simpler time-independent equation for $\psi(x)$. These solutions are states of definite energy, and $|\Psi|^2$ does not change in time. Any other solution is a sum of them. \mk{1}}
+\ans{$\psi$ is the probability amplitude, $|\psi|^2$ the probability density; acceptable $\psi$ is single-valued, finite, continuous (with continuous slope) and normalisable.}
+\begin{traps}``$\psi$ is the probability'' & $|\psi|^2dx$ is the probability; $\psi$ can be negative or complex\end{traps}
+\end{sq}
+
+\begin{sq}{55}{Eigenvalues and Hermitian operators}
+\qtext{(a) For a free particle $\psi=e^{ikx}$, find the eigenvalues of momentum, velocity and energy. (b) Significance of Hermitian operators; three examples. Is $d/dx$ Hermitian? Find its eigenvalue on $\psi=\sqrt{2/L}\sin(n\pi x/L)$.}
+\asked{You must let the operators for momentum, velocity and energy act on given wave functions, and explain what a Hermitian operator is.}
+\method{Let the operator act on $\psi$. If the result is (a number) $\times\psi$, that number is the eigenvalue.}
+\step{\textbf{(a) Momentum.} The derivative of $e^{ikx}$ is $ik\,e^{ikx}$. So
+\calc{\hat p\,\psi&=-i\hbar\,\frac{d}{dx}e^{ikx}\\&=-i\hbar\,(ik)\,e^{ikx}\\&=\hbar k\,\psi\w{because $-i\times i=1$}.}
+The result is a number times $\psi$, so the eigenvalue of momentum is $\hbar k$. \mk{1}}
+\step{\textbf{(a) Velocity} is momentum divided by mass, so its eigenvalue is $\hbar k/m$.
+
+\textbf{(a) Energy} has the operator $-\dfrac{\hbar^2}{2m}\dfrac{d^2}{dx^2}$. Two derivatives bring down $(ik)^2=-k^2$:
+\calc{\hat H\psi&=-\frac{\hbar^2}{2m}\times(-k^2)\,\psi\\&=\frac{\hbar^2k^2}{2m}\,\psi.}
+The eigenvalue of energy is $\hbar^2k^2/2m$. \mk{1}}
+\step{\textbf{(b) Hermitian} means that the operator can be moved from one function to the other inside the integral, for all acceptable $\phi$ and $\psi$:
+\[\int\phi^*(\hat Q\psi)\,dx=\int(\hat Q\phi)^*\psi\,dx.\]
+\textbf{Why it matters:} every eigenvalue of such an operator is a real number, so it can stand for something we measure. Its eigenfunctions are also orthogonal (independent of each other). \textbf{Three examples:} position $\hat x$, momentum $\hat p=-i\hbar\,d/dx$, energy $\hat H$. \mk{2}}
+\step{\textbf{(b) Is $d/dx$ Hermitian?} Integrate by parts:
+\[\int\phi^*\frac{d\psi}{dx}\,dx=\big[\phi^*\psi\big]_{-\infty}^{\infty}-\int\Big(\frac{d\phi}{dx}\Big)^{\!*}\psi\,dx.\]
+The bracket is zero because the functions go to 0 far away. What remains has a minus sign, so $d/dx$ is \textbf{not} Hermitian. Multiplying by $-i\hbar$ repairs this: taking the complex conjugate of $i$ gives a second minus sign, and the two cancel. That is why the momentum operator is $-i\hbar\,d/dx$. \mk{1}}
+\step{\textbf{(b) Its eigenvalue on the box state:}
+\[\frac{d}{dx}\sqrt{\tfrac2L}\,\sin\frac{n\pi x}L=\frac{n\pi}L\sqrt{\tfrac2L}\,\cos\frac{n\pi x}L.\]
+The sine has turned into a cosine. This is not a number times the original function. So $\psi$ is \textbf{not an eigenfunction} of $d/dx$, and no eigenvalue exists. \mk{1}}
+\step{\textbf{(b) Differentiate twice.} The second derivative brings the sine back:
+\[\frac{d^2\psi}{dx^2}=-\frac{n^2\pi^2}{L^2}\,\psi.\]
+So $\psi$ is an eigenfunction of $d^2/dx^2$ with the eigenvalue $-n^2\pi^2/L^2$. Multiply by $-\hbar^2/2m$ to get the energy:
+\calc{E_n&=-\frac{\hbar^2}{2m}\times\left(-\frac{n^2\pi^2}{L^2}\right)\\&=\frac{n^2\pi^2\hbar^2}{2mL^2}.} \mk{1}}
+\ans{(a) $p=\hbar k$, $v=\hbar k/m$, $E=\hbar^2k^2/2m$; (b) Hermitian $\Rightarrow$ real eigenvalues; $d/dx$ is not Hermitian and the sine is not its eigenfunction; for $d^2/dx^2$ the eigenvalue is $-n^2\pi^2/L^2$, giving $E_n=n^2\pi^2\hbar^2/(2mL^2)$.}
+\begin{traps}
+Writing $n\pi/L$ as the eigenvalue of $d/dx$ & the function changed from sine to cosine, so it is not an eigenvalue equation
+\end{traps}
+\tip{The printed question expects an eigenvalue on the sine. State first that $d/dx$ gives none, then give the $d^2/dx^2$ and energy values. That covers both readings.}
+\end{sq}
+
+\subsection{The Schrödinger equation}
+
+\begin{sq}{56}{Derive the Schrödinger equation (time dependent and independent)}
+\qtext{State the requirements of a wave function and derive the time-dependent and time-independent Schrödinger equations for a particle of mass $m$ in a potential $V$. (Also: write the 3-D equation in spherical coordinates and separate it.)}
+\asked{You must list the conditions on a wave function and derive the time-dependent and the time-independent Schrödinger equations (5 marks). One paper also asked for the equation in spherical coordinates.}
+\method{Differentiate a free wave to find what gives $p^2\Psi$ and what gives $E\Psi$. Then use energy $=$ kinetic $+$ potential.}
+\step{\textbf{Requirements of $\Psi$.}
+\pts{\item It has only one value at each point (single-valued).
+\item It is finite everywhere.
+\item It is continuous, and so is its slope.
+\item It can be normalised (total probability 1).}}
+\step{\textbf{The free wave.} A particle with momentum $p$ and energy $E$ is a wave $\Psi=Ae^{i(kx-\omega t)}$. de Broglie gives $k=p/\hbar$ and Planck gives $\omega=E/\hbar$. So
+\[\Psi=Ae^{i(px-Et)/\hbar}.\] \mk{1}}
+\step{\textbf{Differentiate twice with respect to $x$.} Each derivative brings down the factor $ip/\hbar$:
+\calc{\pd\Psi x&=\frac{ip}\hbar\,\Psi\\\pd{^2\Psi}{x^2}&=\left(\frac{ip}\hbar\right)^2\Psi=-\frac{p^2}{\hbar^2}\,\Psi\w{because $i^2=-1$}\\p^2\,\Psi&=-\hbar^2\,\pd{^2\Psi}{x^2}.} \mk{1}}
+\step{\textbf{Differentiate once with respect to $t$.} This brings down $-iE/\hbar$:
+\calc{\pd\Psi t&=-\frac{iE}{\hbar}\,\Psi\\i\hbar\,\pd\Psi t&=E\,\Psi\w{multiply by $i\hbar$; $-i\times i=1$}.} \mk{1}}
+\step{\textbf{Energy balance.} Total energy is kinetic plus potential energy:
+\[E=\frac{p^2}{2m}+V.\]
+Multiply every term by $\Psi$:
+\[E\Psi=\frac{p^2\Psi}{2m}+V\Psi.\]
+Put in the two results from steps 3 and 4:
+\keyf{i\hbar\pd{\Psi}{t}=-\frac{\hbar^2}{2m}\pd{^2\Psi}{x^2}+V\Psi\qquad\text{(time dependent)}} \mk{1}}
+\step{\textbf{Time-independent form.} If $V$ does not change with time, write $\Psi(x,t)=\psi(x)\,e^{-iEt/\hbar}$. The left side becomes
+\[i\hbar\times\left(-\frac{iE}\hbar\right)\psi\,e^{-iEt/\hbar}=E\,\psi\,e^{-iEt/\hbar}.\]
+The factor $e^{-iEt/\hbar}$ is in every term, so cancel it:
+\keyf{-\frac{\hbar^2}{2m}\frac{d^2\psi}{dx^2}+V\psi=E\psi\qquad\text{(time independent)}}
+It is often written
+\[\frac{d^2\psi}{dx^2}+\frac{2m}{\hbar^2}(E-V)\,\psi=0.\]
+In three dimensions replace $d^2/dx^2$ by $\nabla^2=\dfrac{\partial^2}{\partial x^2}+\dfrac{\partial^2}{\partial y^2}+\dfrac{\partial^2}{\partial z^2}$. \mk{1}}
+\step{\textbf{Spherical coordinates} (asked once, Mid February 2024). In an atom the potential depends only on the distance from the nucleus, $V(r)$. So we describe a point by its distance $r$, the angle $\theta$ down from the $z$-axis and the angle $\phi$ round the $z$-axis, instead of $x,y,z$. Written in these letters, $\nabla^2$ has three parts, one for each. This is a standard result that you quote, not derive:
+\calc{\nabla^2\psi={}&\frac1{r^2}\pd{}{r}\Big(r^2\pd\psi r\Big)\\&+\frac1{r^2\sin\theta}\pd{}{\theta}\Big(\sin\theta\pd\psi\theta\Big)\\&+\frac1{r^2\sin^2\theta}\pd{^2\psi}{\phi^2}.}
+The equation itself is $-\dfrac{\hbar^2}{2m}\nabla^2\psi+V(r)\,\psi=E\psi$.}
+\step{\textbf{Separate it.} Look for a solution that is a product of a distance part and an angle part, $\psi=R(r)\,Y(\theta,\phi)$. Put it in, divide by $RY$ and multiply by $-2mr^2/\hbar^2$. One group of terms then contains only $r$, and the other only the angles. They add to zero for all $r$ and all angles. This is possible only if each group is a constant. The constant is called $l(l+1)$:
+\[\frac1R\frac{d}{dr}\Big(r^2\frac{dR}{dr}\Big)-\frac{2mr^2}{\hbar^2}(V-E)=l(l+1),\]
+\[\frac1Y\bigg[\frac1{\sin\theta}\pd{}{\theta}\Big(\sin\theta\pd Y\theta\Big)+\frac1{\sin^2\theta}\pd{^2Y}{\phi^2}\bigg]=-l(l+1).\] \mk{5}}
+\ans{TDSE: $i\hbar\,\partial\Psi/\partial t=-\frac{\hbar^2}{2m}\partial^2\Psi/\partial x^2+V\Psi$; TISE: $-\frac{\hbar^2}{2m}\psi''+V\psi=E\psi$.}
+\begin{traps}
+Losing the minus sign & it comes from $i^2=-1$ in the second derivative\\
+Using the time-independent form when $V$ depends on $t$ & the separation works only if $V$ does not contain $t$
+\end{traps}
+\tip{Strictly, the Schrödinger equation is a postulate and this is a justification of it. Examiners accept these steps as ``the derivation''.}
+\end{sq}
+
+\subsection{Particle in a one-dimensional box}
+
+\begin{center}\figBoxWF\end{center}
+
+\begin{sq}{50}{Particle in an infinite well: energies, wave functions, probabilities, numericals}
+\qtext{Solve the Schrödinger equation for a particle in a 1-D box ($V=0$ for $0\le x\le L$, $\infty$ outside): energies, normalised wave functions, momentum in the $n$-th state; show energy is quantised. Sketch the first states and the probability. Numericals: electron in a well of width 5 \AA\ (and 10 \AA): first three energies (and wavelengths).}
+\asked{You must solve the Schrödinger equation for a trapped particle to get its energies and wave functions, sketch the first states, and put in numbers for two widths. This is the most repeated quantum derivation.}
+\method{Write the Schrödinger equation with $V=0$. Its solutions are sine and cosine. Demand $\psi=0$ at both walls. Then normalise.}
+\plain{A guitar string fixed at both ends can only vibrate in whole numbers of half-waves. The wave of a trapped particle is the same: it must be zero at both walls, so only certain wavelengths fit. Each wavelength means one momentum, and each momentum one energy.}
+\begin{center}\figBoxWave\end{center}
+\step{\textbf{Outside the box} $V=\infty$. The particle can never be there, so $\psi=0$ outside. \mk{1}}
+\step{\textbf{Inside the box} $V=0$. The time-independent Schrödinger equation is
+\[-\frac{\hbar^2}{2m}\frac{d^2\psi}{dx^2}=E\psi.\]
+Multiply both sides by $-2m/\hbar^2$ and move everything to the left:
+\[\frac{d^2\psi}{dx^2}+\frac{2mE}{\hbar^2}\,\psi=0.\]
+Give the constants a short name, $k^2=\dfrac{2mE}{\hbar^2}$:
+\[\frac{d^2\psi}{dx^2}+k^2\psi=0.\]}
+\step{\textbf{General solution.} Which functions give back $-k^2$ times themselves when differentiated twice? The functions $\sin kx$ and $\cos kx$. So
+\[\psi=A\sin kx+B\cos kx.\] \mk{1}}
+\step{\textbf{Left wall.} $\psi$ must be continuous, so it is 0 at $x=0$:
+\calc{\psi(0)&=A\sin0+B\cos0\\&=A\times0+B\times1\\&=B.}
+Therefore $B=0$, and only the sine is left.}
+\step{\textbf{Right wall.} Here also $\psi=0$:
+\[\psi(L)=A\sin kL=0.\]
+$A$ cannot be 0, because then there would be no particle. So $\sin kL=0$. A sine is zero at whole multiples of $\pi$:
+\[kL=n\pi,\qquad n=1,2,3,\dots\]
+($n=0$ gives $\psi=0$ everywhere, so it is not allowed.) \mk{1}}
+\step{\textbf{Energies.} Solve $k^2=2mE/\hbar^2$ for $E$, then put in $k=n\pi/L$ and $\hbar=h/2\pi$:
+\calc{E_n&=\frac{\hbar^2k^2}{2m}\\&=\frac{\hbar^2}{2m}\times\frac{n^2\pi^2}{L^2}\\&=\frac{h^2}{4\pi^2}\times\frac{n^2\pi^2}{2mL^2}.}
+\keyf{E_n=\frac{n^2\pi^2\hbar^2}{2mL^2}=\frac{n^2h^2}{8mL^2}}
+Only these separate values are possible: \textbf{the energy is quantised}. The levels are in the ratio $1:4:9:16$, and the lowest is not zero. \mk{1}}
+\step{\textbf{Normalise.} The total probability must be 1:
+\[A^2\int_0^L\sin^2\frac{n\pi x}{L}\,dx=1.\]
+The average of $\sin^2$ over whole half-waves is $\frac12$, so the integral is $\frac12\times L$:
+\calc{A^2\times\frac L2&=1\\A&=\sqrt{\frac2L}.}
+\keyf{\psi_n=\sqrt{\frac2L}\,\sin\frac{n\pi x}L} \mk{1}}
+\step{\textbf{Momentum in the $n$-th state.} Its size is
+\calc{p_n&=\hbar k\\&=\frac{h}{2\pi}\times\frac{n\pi}{L}\\&=\frac{nh}{2L}.}
+The standing wave is one wave going right plus one going left, so the average momentum is 0. The wavelength is $\lambda_n=h/p_n=2L/n$. \mk{1}}
+\step{\textbf{Probability} $|\psi_n|^2$ (figure above):
+\pts{\item $n=1$: the particle is most likely at the centre;
+\item $n=2$: it is never found at the centre, and is most likely at $L/4$ and $3L/4$;
+\item $n=3$: there are three equal peaks, at $L/6$, $L/2$ and $5L/6$.}
+State $n$ has $n-1$ zero points (nodes) inside the box. \mk{2}}
+\step{\textbf{Numerical, $L=5$ \AA\ $=5\times10^{-10}$ m.} First the lowest level:
+\calc{E_1&=\frac{h^2}{8mL^2}\\&=\frac{(6.626\times10^{-34})^2}{8\times9.1\times10^{-31}\times(5\times10^{-10})^2}\\&=\frac{4.390\times10^{-67}}{1.82\times10^{-48}}\\&=2.41\times10^{-19}\ \text{J}\\&=\frac{2.41\times10^{-19}}{1.6\times10^{-19}}=1.51\ \text{eV}.}
+The others follow from $E_n=n^2E_1$:
+\calc{E_2&=4\times1.508=6.03\ \text{eV}\\E_3&=9\times1.508=13.6\ \text{eV}.} \mk{3}}
+\step{\textbf{Numerical, $L=10$ \AA.} Twice the width means one-quarter of the energy, because $E\propto1/L^2$. The wavelengths are $\lambda_n=2L/n$:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule State & Energy & Wavelength\\\midrule
+$n=1$ & $1.508/4=0.377$ eV & $20/1=20$ \AA\\$n=2$ & $4\times0.377=1.51$ eV & $20/2=10$ \AA\\$n=3$ & $9\times0.377=3.39$ eV & $20/3=6.67$ \AA\\\bottomrule\end{tabular}\end{center} \mk{3}}
+\ans{$E_n=\dfrac{n^2h^2}{8mL^2}$, $\psi_n=\sqrt{2/L}\sin(n\pi x/L)$, $p_n=nh/2L$; $L=5$ \AA: 1.51, 6.03, 13.6 eV; $L=10$ \AA: 0.377, 1.51, 3.39 eV with $\lambda=20,10,6.67$ \AA.}
+\begin{traps}
+Allowing $n=0$ & gives $\psi=0$ everywhere: no particle\\
+Using $\hbar$ in $n^2h^2/8mL^2$ & with $\hbar$ the formula is $n^2\pi^2\hbar^2/2mL^2$\\
+Forgetting to convert J to eV & divide by $1.6\times10^{-19}$
+\end{traps}
+\tip{Draw the well with the three sine curves and their $|\psi|^2$. The sketches are asked as separate marks.}
+\end{sq}
+
+\begin{center}\figBoxLevels\end{center}
+
+\begin{sq}{51}{Expectation values in the box}
+\qtext{For the $n$-th state of the infinite well find $\avg x$, $\avg{x^2}$, $\avg p$, $\avg{p^2}$. What happens to the first excited energy if the width is doubled?}
+\asked{You must find four averages (expectation values) for the $n$-th state of the box, at two marks each, and say what happens to an energy when the box becomes twice as wide.}
+\method{$\avg Q=\int_0^L\psi_n\,\hat Q\,\psi_n\,dx$. Use $\sin^2\theta=\frac12(1-\cos2\theta)$.}
+\plain{An expectation value is an ordinary average. Take every possible value, multiply it by its probability, and add up. Here the adding up is an integral from one wall to the other.}
+\step{\textbf{$\avg x$: set it up.} Put in $\psi_n^2=\dfrac2L\sin^2\dfrac{n\pi x}{L}$, then rewrite the sine squared with $\sin^2\theta=\frac12(1-\cos2\theta)$:
+\calc{\avg x&=\frac2L\int_0^Lx\sin^2\frac{n\pi x}{L}\,dx\\&=\frac1L\int_0^Lx\,dx-\frac1L\int_0^Lx\cos\frac{2n\pi x}{L}\,dx.}
+The first integral is $\dfrac{L^2}2$. The second is zero (integrate by parts: the cosine and the sine come back to the same value after whole cycles). So
+\calc{\avg x&=\frac1L\times\frac{L^2}2-0\\&=\frac L2.}
+This is the middle of the box, as the symmetric graph suggests. \mk{2}}
+\step{\textbf{$\avg{x^2}$: the same split.}
+\[\avg{x^2}=\frac1L\int_0^Lx^2\,dx-\frac1L\int_0^Lx^2\cos\frac{2n\pi x}{L}\,dx.\]
+The two integrals are
+\calc{\int_0^Lx^2\,dx&=\frac{L^3}{3}\\\int_0^Lx^2\cos\frac{2n\pi x}L\,dx&=\frac{L^3}{2n^2\pi^2}\w{by parts, twice}.}
+Divide each by $L$ and subtract:
+\[\avg{x^2}=\frac{L^2}3-\frac{L^2}{2n^2\pi^2}.\] \mk{2}}
+\step{\textbf{$\avg p$.} The momentum operator is $-i\hbar\,d/dx$, so
+\[\avg p=-i\hbar\int_0^L\psi_n\frac{d\psi_n}{dx}\,dx.\]
+By the chain rule $\psi\dfrac{d\psi}{dx}=\dfrac12\dfrac{d(\psi^2)}{dx}$. Integrating a derivative gives the function back:
+\calc{\avg p&=-\frac{i\hbar}2\big[\psi_n^2\big]_0^L\\&=-\frac{i\hbar}{2}(0-0)\w{$\psi_n=0$ at both walls}\\&=0.} \mk{2}}
+\step{\textbf{$\avg{p^2}$.} The operator is $\hat p^2=-\hbar^2\dfrac{d^2}{dx^2}$. Two derivatives of the sine give $-\dfrac{n^2\pi^2}{L^2}\psi_n$. So
+\calc{\avg{p^2}&=\hbar^2\,\frac{n^2\pi^2}{L^2}\int_0^L\psi_n^2\,dx\\&=\hbar^2\,\frac{n^2\pi^2}{L^2}\times1\w{normalised}\\&=\frac{n^2\pi^2\hbar^2}{L^2}.}
+Check: $\avg{p^2}/2m$ equals $E_n$, as it should. \mk{2}}
+\step{\textbf{Double the width.} The energy varies as $1/L^2$, so every level falls to one-quarter. The first excited state ($n=2$) had the energy $4E_1$:
+\calc{E_2^{\rm new}&=\frac14\times4E_1\\&=E_1.}
+It becomes equal to the old ground-state energy. \mk{2}}
+\ans{$\avg x=L/2$, $\avg{x^2}=L^2\left(\frac13-\frac1{2n^2\pi^2}\right)$, $\avg p=0$, $\avg{p^2}=n^2\pi^2\hbar^2/L^2$; doubled width: new $E_2=\dfrac{h^2}{8mL^2}=$ old $E_1$.}
+\begin{traps}
+Saying $\avg{p^2}=\avg p^2=0$ & the particle moves both ways; the average of $p$ is 0 but the average of $p^2$ is not\\
+Leaving out $-i\hbar$ in $\hat p$ & the operator is $-i\hbar\,d/dx$, not $d/dx$
+\end{traps}
+\end{sq}
+
+\subsection{Expectation-value problems}
+
+\begin{sq}{52}{Gaussian wave function $\Psi=Ae^{-a(mx^2/\hbar+it)}$}
+\qtext{$\Psi(x,t)=Ae^{-a(mx^2/\hbar+it)}$ ($a$ a positive constant). (a) Find $A$. (b) For what $V(x)$ does $\Psi$ satisfy the Schrödinger equation? (c) Find $\avg x$, $\avg{x^2}$, $\avg p$, $\avg{p^2}$. [2 marks each]}
+\asked{You must normalise a bell-shaped wave function, find the potential that produces it, and calculate four averages. It came in End May 2024, End May 2025 and Mid September 2026, so learn it completely.}
+\method{Use two standard integrals over all $x$: $\int e^{-bx^2}dx=\sqrt{\pi/b}$ and $\int x^2e^{-bx^2}dx=\dfrac1{2b}\sqrt{\pi/b}$. Here $b=2am/\hbar$.}
+\plain{You are asked six small things. None needs clever integration: two standard integrals (given in the Method line) do all the work.}
+\step{\textbf{(a) Find $|\Psi|^2$.} The factor $e^{-iat}$ has size 1, so it disappears. Squaring doubles the exponent of the other factor:
+\[|\Psi|^2=A^2e^{-2amx^2/\hbar}=A^2e^{-bx^2}\qquad\text{with }b=\frac{2am}{\hbar}.\]
+\textbf{Normalise} (total probability 1), using the first standard integral:
+\calc{A^2\int_{-\infty}^{\infty}e^{-bx^2}dx&=1\\A^2\sqrt{\frac{\pi}{b}}&=1\\A^2&=\sqrt{\frac b\pi}=\sqrt{\frac{2am}{\pi\hbar}}\\A&=\left(\frac{2am}{\pi\hbar}\right)^{1/4}.} \mk{2}}
+\step{\textbf{(b) The three derivatives.} Differentiating an exponential multiplies it by the derivative of its exponent. In time:
+\[\pd\Psi t=-ia\,\Psi.\]
+In space, once:
+\[\pd\Psi x=-\frac{2amx}\hbar\,\Psi.\]
+In space, twice (product rule, because $x$ and $\Psi$ both change):
+\calc{\pd{^2\Psi}{x^2}&=-\frac{2am}\hbar\,\Psi-\frac{2amx}\hbar\,\pd\Psi x\\&=-\frac{2am}\hbar\,\Psi+\frac{4a^2m^2x^2}{\hbar^2}\,\Psi.}}
+\step{\textbf{(b) Put them into the Schrödinger equation} $i\hbar\pd\Psi t=-\dfrac{\hbar^2}{2m}\pd{^2\Psi}{x^2}+V\Psi$. The left side is
+\calc{i\hbar\times(-ia)\,\Psi&=\hbar a\,\Psi.}
+The first term on the right is
+\calc{-\frac{\hbar^2}{2m}\left(\frac{4a^2m^2x^2}{\hbar^2}-\frac{2am}\hbar\right)\Psi&=\left(-2ma^2x^2+\hbar a\right)\Psi.}
+Cancel $\Psi$ everywhere:
+\calc{\hbar a&=-2ma^2x^2+\hbar a+V\\V(x)&=2ma^2x^2.}
+This is the potential of a harmonic oscillator (a spring). \mk{2}}
+\step{\textbf{(c) $\avg x$.} For every $x$ on the right there is a $-x$ on the left with the same probability. The two cancel:
+\[\avg x=\int_{-\infty}^{\infty}x\,|\Psi|^2\,dx=0.\] \mk{2}}
+\step{\textbf{(c) $\avg{x^2}$.} Use the second standard integral, and $A^2=\sqrt{b/\pi}$:
+\calc{\avg{x^2}&=A^2\int_{-\infty}^{\infty}x^2e^{-bx^2}dx\\&=\sqrt{\frac b\pi}\times\frac1{2b}\sqrt{\frac\pi b}\\&=\frac1{2b}\\&=\frac{\hbar}{4am}.} \mk{2}}
+\step{\textbf{(c) $\avg p$.} The average momentum is the mass times the rate of change of the average position. That average is always 0, so
+\[\avg p=m\,\frac{d\avg x}{dt}=0.\] \mk{2}}
+\step{\textbf{(c) $\avg{p^2}$.} The operator is $-\hbar^2\partial^2/\partial x^2$. Use the second derivative from step 2:
+\calc{\avg{p^2}&=-\hbar^2\int\Psi^*\pd{^2\Psi}{x^2}\,dx\\&=-\hbar^2\left(\frac{4a^2m^2}{\hbar^2}\avg{x^2}-\frac{2am}{\hbar}\right)\\&=-\hbar^2\left(\frac{4a^2m^2}{\hbar^2}\times\frac{\hbar}{4am}-\frac{2am}{\hbar}\right)\\&=-\hbar^2\left(\frac{am}{\hbar}-\frac{2am}{\hbar}\right)\\&=am\hbar.} \mk{2}}
+\step{\textbf{Check with the uncertainty principle.} Both averages $\avg x$ and $\avg p$ are 0, so the spreads are simply the square roots of $\avg{x^2}$ and $\avg{p^2}$:
+\calc{\sigma_x\sigma_p&=\sqrt{\frac\hbar{4am}\times am\hbar}\\&=\sqrt{\frac{\hbar^2}{4}}\\&=\frac\hbar2.}
+This is the smallest value the principle allows.}
+\ans{$A=(2am/\pi\hbar)^{1/4}$;\ $V=2ma^2x^2$;\ $\avg x=0$, $\avg{x^2}=\hbar/(4am)$, $\avg p=0$, $\avg{p^2}=am\hbar$.}
+\begin{traps}
+Using $|\Psi|^2=A^2e^{-amx^2/\hbar}$ & squaring doubles the exponent: $e^{-2amx^2/\hbar}$\\
+Dropping the $-2am/\hbar$ term in $\Psi_{xx}$ & it is what cancels the $\hbar a$ on the left
+\end{traps}
+\end{sq}
+
+\begin{center}\figGaussianDensity\end{center}
+
+\begin{sq}{53}{Gaussian distribution $\rho(x)=Ae^{-\lambda(x-a)^2}$}
+\qtext{Find $A$, $\avg x$, $\avg{x^2}$ and sketch $\rho(x)$.}
+\asked{You must find the height, the average and the average square of a bell-shaped probability curve, and sketch it.}
+\method{Move the origin to the centre of the curve with $y=x-a$. Then use two standard integrals over all $y$: $\int e^{-\lambda y^2}dy=\sqrt{\pi/\lambda}$ and $\int y^2e^{-\lambda y^2}dy=\dfrac1{2\lambda}\sqrt{\pi/\lambda}$.}
+\step{\textbf{Find $A$.} Put $y=x-a$, so $dx=dy$. The total probability must be 1:
+\calc{A\int_{-\infty}^{\infty}e^{-\lambda y^2}dy&=1\\A\sqrt{\frac\pi\lambda}&=1\\A&=\sqrt{\frac\lambda\pi}.} \mk{2}}
+\step{\textbf{Find $\avg x$.} Put $x=y+a$ and split the integral into two parts:
+\calc{\avg x&=\int y\,\rho\,dy+a\int\rho\,dy\\&=0+a\times1\\&=a.}
+The first part is 0 because every positive $y$ is cancelled by an equally likely negative $y$. \mk{2}}
+\step{\textbf{Find $\avg{x^2}$.} Multiply out $x^2=(y+a)^2=y^2+2ay+a^2$ and take the average of each part:
+\calc{\int y^2\rho\,dy&=\sqrt{\frac\lambda\pi}\times\frac1{2\lambda}\sqrt{\frac\pi\lambda}=\frac1{2\lambda}\\2a\int y\,\rho\,dy&=0\\a^2\int\rho\,dy&=a^2.}
+Add the three:
+\[\avg{x^2}=a^2+\frac1{2\lambda}.\] \mk{2}}
+\step{\textbf{Width.}
+\calc{\sigma^2&=\avg{x^2}-\avg x^2\\&=a^2+\frac1{2\lambda}-a^2\\&=\frac1{2\lambda},}
+so $\sigma=1/\sqrt{2\lambda}$. \textbf{Sketch:} a bell curve centred at $x=a$, of height $A$ and width $\sigma$ (figure). \mk{1}}
+\ans{$A=\sqrt{\lambda/\pi}$, $\avg x=a$, $\avg{x^2}=a^2+\frac1{2\lambda}$, $\sigma=1/\sqrt{2\lambda}$.}
+\begin{traps}Squaring $\rho$ & $\rho$ is already the probability density, so $\avg x=\int x\rho\,dx$\\
+$\avg{x^2}=a^2$ & the width adds $\frac1{2\lambda}$\end{traps}
+\end{sq}
+
+\begin{sq}{54}{Triangular wave function}
+\qtext{$\Psi(x,0)=Ax/a$ for $0\le x\le a$, $A(b-x)/(b-a)$ for $a\le x\le b$, zero elsewhere. Normalise; sketch; most likely position; probability of being left of $a$ (cases $b=a$ and $b=2a$); $\avg x$.}
+\asked{You must normalise a triangular wave function, sketch it, and find the most likely position, one probability and the average position.}
+\method{The probability density is $\Psi^2$. Do every integral in two pieces, one to the left and one to the right of the peak.}
+\begin{center}\figTriangle\end{center}
+\step{\textbf{Normalise: left piece} (from 0 to $a$):
+\calc{\int_0^a\frac{A^2x^2}{a^2}\,dx&=\frac{A^2}{a^2}\left[\frac{x^3}3\right]_0^a\\&=\frac{A^2}{a^2}\times\frac{a^3}3\\&=\frac{A^2a}3.}
+\textbf{Right piece} (from $a$ to $b$):
+\calc{\int_a^b\frac{A^2(b-x)^2}{(b-a)^2}\,dx&=\frac{A^2}{(b-a)^2}\times\frac{(b-a)^3}3\\&=\frac{A^2(b-a)}3.}
+\textbf{Add the two and set the total equal to 1:}
+\calc{\frac{A^2a}3+\frac{A^2(b-a)}3&=1\\\frac{A^2b}3&=1\\A&=\sqrt{\frac3b}.} \mk{2}}
+\step{\textbf{Sketch:} a straight rise from 0 to the peak $A$ at $x=a$, then a straight fall to 0 at $x=b$. \textbf{Most likely position:} where $\Psi^2$ is largest, which is $x=a$. \mk{2}}
+\step{\textbf{Probability of being left of $a$.} This is just the left piece from step 1, with $A^2=3/b$:
+\calc{P&=\frac{A^2a}3\\&=\frac3b\times\frac a3\\&=\frac ab.}
+\pts{\item If $b=a$, then $P=1$: the whole triangle lies to the left.
+\item If $b=2a$, then $P=\frac12$: the triangle is symmetric.} \mk{2}}
+\step{\textbf{Average position: left piece.}
+\calc{\int_0^ax\times\frac{A^2x^2}{a^2}\,dx&=\frac{A^2}{a^2}\times\frac{a^4}4\\&=\frac{A^2a^2}4.}}
+\step{\textbf{Average position: right piece.} Put $y=b-x$, the distance from the right end. Then $x=b-y$, and $y$ runs from 0 to $b-a$:
+\calc{\frac{A^2}{(b-a)^2}\int_0^{b-a}(b-y)\,y^2\,dy&=\frac{A^2}{(b-a)^2}\left[\frac{by^3}3-\frac{y^4}4\right]_0^{b-a}\\&=A^2\left[\frac{b(b-a)}3-\frac{(b-a)^2}4\right].}}
+\step{\textbf{Average position: add the two pieces.} Bring everything to the denominator 12:
+\calc{\avg x&=\frac{A^2}{12}\Big[3a^2+4b(b-a)-3(b-a)^2\Big]\\&=\frac{A^2}{12}\Big[3a^2+4b^2-4ab-3b^2+6ab-3a^2\Big]\\&=\frac{A^2}{12}\,(b^2+2ab)\\&=\frac{3}{b}\times\frac{b(b+2a)}{12}\w{because $A^2=3/b$}\\&=\frac{2a+b}4.}
+Check: for $b=2a$ this gives $a$, the centre of the symmetric triangle. \mk{1}}
+\ans{$A=\sqrt{3/b}$; most likely at $x=a$; $P(x<a)=a/b$ (1 or $\frac12$); $\avg x=(2a+b)/4$.}
+\begin{traps}
+Integrating $\Psi$ instead of $\Psi^2$ & probability is always $|\Psi|^2$\\
+Confusing ``most likely'' with ``average'' & the peak is at $a$; the average is $(2a+b)/4$
+\end{traps}
+\end{sq}
+
+\begin{sq}{57}{Potential from $\psi$; Ehrenfest's theorem; $\avg p$ of a derived state}
+\qtext{(a) $\psi=Ae^{-x^4}$ is an eigenfunction of $\hat H$ with $E=0$ (units $\hbar=2m=1$): find $V$. (b) Find $d\avg p/dt$ and interpret it. (c) $\psi_0$ is real and $\psi_1=\alpha\,d\psi_0/dx$ with $\alpha$ real: find $\avg p$ in $\psi_1$.}
+\asked{You must solve three separate short problems, all from Mid February 2024: find a potential from a wave function, find how the average momentum changes with time, and find the average momentum of a real state.}
+\method{(a) Turn the Schrödinger equation round to $V=\psi''/\psi$. (b) Differentiate the integral for $\avg p$ and use the Schrödinger equation. (c) Use $ff'=\frac12(f^2)'$.}
+\step{\textbf{(a) Turn the equation round.} With $\hbar^2/2m=1$ and $E=0$ the Schrödinger equation is
+\calc{-\psi''+V\psi&=0\\V&=\frac{\psi''}{\psi}.}
+\textbf{First derivative.} The derivative of the exponent $-x^4$ is $-4x^3$, so
+\[\psi'=-4x^3\,\psi.\]
+\textbf{Second derivative} (product rule):
+\calc{\psi''&=-12x^2\,\psi-4x^3\,\psi'\\&=-12x^2\,\psi-4x^3\times(-4x^3\,\psi)\\&=(16x^6-12x^2)\,\psi.}
+Divide by $\psi$:
+\[V=16x^6-12x^2.\] \mk{3}}
+\step{\textbf{(b) Differentiate the average.} Start from
+\[\avg p=-i\hbar\int\Psi^*\pd\Psi x\,dx\]
+and differentiate with respect to time (product rule):
+\[\frac{d\avg p}{dt}=-i\hbar\int\left(\pd{\Psi^*}{t}\pd\Psi x+\Psi^*\pd{}{x}\pd\Psi t\right)dx.\]}
+\step{\textbf{(b) Replace the time derivatives.} The Schrödinger equation and its complex conjugate say
+\calc{\pd\Psi t&=\frac{i\hbar}{2m}\pd{^2\Psi}{x^2}-\frac i\hbar V\Psi\\\pd{\Psi^*}t&=-\frac{i\hbar}{2m}\pd{^2\Psi^*}{x^2}+\frac i\hbar V\Psi^*.}
+Put both in. The terms with $\partial^2/\partial x^2$ cancel after integrating by parts twice, because $\Psi\to0$ far away.}
+\step{\textbf{(b) Only the $V$ terms remain.} In front we have $-i\hbar\times\dfrac i\hbar=1$, so
+\[\frac{d\avg p}{dt}=\int\left(\Psi^*V\pd\Psi x-\Psi^*\pd{(V\Psi)}{x}\right)dx.\]
+Use the product rule on the last term:
+\[\pd{(V\Psi)}{x}=\pd Vx\,\Psi+V\pd\Psi x.\]
+The two terms with $V\,\partial\Psi/\partial x$ cancel, and what is left is
+\[\frac{d\avg p}{dt}=\int\Psi^*\left(-\pd Vx\right)\Psi\,dx,\]
+\keyf{\frac{d\avg p}{dt}=\left\langle-\pd Vx\right\rangle} \mk{4}}
+\step{\textbf{(b) Meaning (Ehrenfest's theorem).} $-\partial V/\partial x$ is the force. The average momentum changes exactly as the average force says. So Newton's second law is still true for averages. \mk{1}}
+\step{\textbf{(c) Average momentum of $\psi_1$.} It is real, so $\psi_1^*=\psi_1$. Use $\psi_1\psi_1'=\frac12(\psi_1^2)'$:
+\calc{\avg p&=-i\hbar\int_{-\infty}^{\infty}\psi_1\frac{d\psi_1}{dx}\,dx\\&=-\frac{i\hbar}2\big[\psi_1^2\big]_{-\infty}^{\infty}\\&=0\w{$\psi_1\to0$ at both ends}.}
+Any real wave function has zero average momentum. \mk{4}}
+\ans{(a) $V=16x^6-12x^2$ (in the given units; in SI multiply by $\hbar^2/2m$); (b) $d\avg p/dt=\avg{-\partial V/\partial x}$; (c) $\avg p=0$.}
+\begin{traps}
+Forgetting the product rule in $\psi''$ & it loses the $-12x^2$ term\\
+Writing $d\avg p/dt=-\partial V/\partial x$ without the average & the force must be averaged over $|\Psi|^2$
+\end{traps}
+\end{sq}
+
+\mem{Unit 4 in four lines: $\Delta\lambda=\frac h{m_0c}(1-\cos\phi)$; $|\psi|^2$ is probability, $\int|\psi|^2=1$; $\hat p=-i\hbar\,\partial_x$, $\avg Q=\int\psi^*\hat Q\psi$; box: $E_n=n^2h^2/8mL^2$, $\psi_n=\sqrt{2/L}\sin(n\pi x/L)$.}

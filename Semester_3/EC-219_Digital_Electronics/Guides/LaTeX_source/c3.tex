@@ -1,0 +1,160 @@
+\section{Unit 3: Combinational circuits}
+\idea{The output of a \textbf{combinational} circuit depends only on the inputs of this moment. It has no memory.}
+\textbf{Design in five steps:} (1) name inputs and outputs, (2) truth table, (3) K-map, (4) expressions, (5) circuit.
+
+\subsection{Adders and subtractors}
+\begin{tabular}{@{}ll@{}}\toprule
+Half adder & $S=A\oplus B$, \quad $C=AB$\\
+Full adder & $S=A\oplus B\oplus C_i=\sm{1,2,4,7}$, \quad $C_o=AB+BC_i+AC_i=\sm{3,5,6,7}$\\
+Half subtractor & $D=A\oplus B$, \quad $B_o=A'B$\\
+Full subtractor & $D=A\oplus B\oplus B_i=\sm{1,2,4,7}$, \quad $B_o=A'B+A'B_i+BB_i=\sm{1,2,3,7}$\\\bottomrule
+\end{tabular}
+
+Two half adders and one OR gate make a full adder: $C_o=AB+C_i(A\oplus B)$.
+
+\cfig{\F{addsub}}{4-bit adder and subtractor. $M=0$: the XOR gates pass $B$, and the circuit adds. $M=1$: they invert $B$ and also put 1 into the first carry, so the circuit adds the 2's complement of $B$. It subtracts.}
+
+\textbf{The problem of the ripple-carry adder.} Each full adder must wait for the carry of the one before. With $n$ bits the carry passes through $n$ stages.
+
+\textbf{Look-ahead carry.} Define for each place
+\keyf{\text{generate } G_i=A_iB_i, \qquad \text{propagate } P_i=A_i\oplus B_i, \qquad C_{i+1}=G_i+P_iC_i}
+Put each equation into the next one:
+\begin{align*}
+C_1&=G_0+P_0C_0\\
+C_2&=G_1+P_1G_0+P_1P_0C_0\\
+C_3&=G_2+P_2G_1+P_2P_1G_0+P_2P_1P_0C_0\\
+C_4&=G_3+P_3G_2+P_3P_2G_1+P_3P_2P_1G_0+P_3P_2P_1P_0C_0
+\end{align*}
+Every carry is now a two-level circuit from the inputs. So all carries are ready after the same short time. The price is more gates and gates with many inputs; therefore one uses blocks of 4 bits.
+
+\textbf{BCD adder.} Add two digits with a 4-bit adder. If the sum is above 9, add 0110 with a second adder. The test is $C=K+Z_8Z_4+Z_8Z_2$, where $K$ is the carry and $Z_8Z_4Z_2Z_1$ the sum.
+
+\subsection{Multiplexer and demultiplexer}
+\idea{A \textbf{multiplexer} (MUX) has many data inputs and one output. The select lines say which input goes to the output. A \textbf{demultiplexer} does the opposite.}
+\life{The remote control of a television: many channels come in, and the number you press selects one.}
+
+For a 4:1 MUX: $Y=S_1'S_0'I_0+S_1'S_0I_1+S_1S_0'I_2+S_1S_0I_3$.
+
+\textbf{Every function of $n$ variables can be built with one MUX with $n-1$ select lines.} Method: connect $n-1$ variables to the select lines. For each input $I_k$ look at the two rows that belong to it. The input is 0, 1, the last variable or its complement.
+
+\textbf{Larger MUX from smaller ones:} 16:1 = four 4:1 in the first stage and one 4:1 in the second. A 32:1 from 8:1: four 8:1 and then one more (four inputs used).
+
+\subsection{Decoder and encoder}
+A \textbf{decoder} has $n$ inputs and $2^n$ outputs; exactly one output is active. So each output is one minterm, and an OR gate gives any function. If the outputs are active-low (made with NAND), use a NAND gate at the end. A decoder with an enable input is also a demultiplexer: the enable input is the data input.
+
+\cfig{\begin{tikzpicture}[d/.style={bx,minimum width=1.6cm,minimum height=.95cm}]
+\node[d](m) at (0,0){2:4\\decoder};\draw(m.west)+(0,.2)--+(-.6,.2) node[left]{$A$};\draw(m.west)+(0,-.2)--+(-.6,-.2) node[left]{$B$};
+\foreach \i/\r in {0/{$Y_0$ to $Y_3$},1/{$Y_4$ to $Y_7$},2/{$Y_8$ to $Y_{11}$},3/{$Y_{12}$ to $Y_{15}$}}{\node[d](s\i) at (4.6,1.95-1.3*\i){2:4\\decoder};\draw[->] (m.east)+(0,.3-.2*\i) -- ++(.5+.25*\i,.3-.2*\i) |- (s\i.west);\draw[->,thick](s\i.east)--+(.7,0) node[right]{\r};\node[font=\scriptsize,above left=-1pt and 0pt] at (s\i.west){E};}
+\draw (4.6,-2.45)--(4.6,-2.75) node[below]{$C$, $D$ go to all four decoders on the right};\end{tikzpicture}}{A 4:16 decoder from five 2:4 decoders (NIT Hamirpur, EC-211, Dec 2022, Q4(b)). $A$ and $B$ choose which decoder is switched on; E is its enable input.}
+
+An \textbf{encoder} does the reverse: $2^n$ inputs, $n$ outputs. If two inputs are active, a simple encoder gives a wrong number. A \textbf{priority encoder} takes the input with the highest priority and has an extra output $V$ (valid). For $D_3$ highest: $x=D_3+D_2$, $y=D_3+D_2'D_1$, $V=D_0+D_1+D_2+D_3$.
+
+\subsection{Comparator}
+Equal bits: $E_i=(A_i\oplus B_i)'$. For four bits:
+\begin{align*}
+(A=B)&=E_3E_2E_1E_0\\
+(A>B)&=A_3B_3'+E_3A_2B_2'+E_3E_2A_1B_1'+E_3E_2E_1A_0B_0'
+\end{align*}
+Read it like comparing two numbers by hand: the first different digit from the left decides.
+
+\subsection{ROM, PLA and PAL}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4cm}l>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{AND part} & \textbf{OR part} & \textbf{Remark}\\\midrule
+ROM (PROM) & fixed: all minterms (a decoder) & programmable & no minimising needed; large\\
+PLA & programmable & programmable & products can be shared; minimise\\
+PAL & programmable & fixed & cheap and fast; products cannot be shared\\\bottomrule
+\end{tabularx}
+
+A ROM with $n$ inputs and $m$ outputs stores $2^n\times m$ bits. Example: a table for the square of a 3-bit number needs $2^3$ words; the largest result is 49, so 6 outputs.
+
+\traps{MUX inputs in the wrong order & $S_1$ is the \emph{high} bit. Write the row numbers beside each input.\\
+Active-low decoder with an OR gate & Use NAND.\\
+PLA without minimising & The number of product lines is limited. Minimise and share.\\
+Borrow and carry mixed up & Borrow contains $A'$: $A'B+A'B_i+BB_i$.\\}
+
+\solved{3}
+\begin{pyq}{Which function does this MUX make?}{NIT Hamirpur: CSD-215 end-sem, Dec 2019, Q1(e); EC-211 end-sem, Dec 2023, Q3; the same type at NIT Rourkela, mid-sem 2019}{2 and 3 marks}\label{q:muxf}
+\question{Find the function in minterms. $I_0=C$, $I_1=D$, $I_2=C'$, and $I_3$ is an AND gate with two \emph{inverted} inputs $C$, $D$.}
+\begin{center}\F{mux19}\end{center}
+\step{An AND gate with inverted inputs gives $C'D'=(C+D)'$.}
+\step{$AB=00$ (rows 0 to 3): $F=C$: rows 2, 3. \ $AB=01$ (4 to 7): $F=D$: rows 5, 7.}
+\step{$AB=10$ (8 to 11): $F=C'$: rows 8, 9. \ $AB=11$ (12 to 15): $F=C'D'$: row 12.}
+\answer{$F=\sm{2,3,5,7,8,9,12}$. (NIT Rourkela asks the way back in 2023: ``implement $\sum m(2,3,5,7,8,9,12)$ with a 4:1 MUX''.)}
+\end{pyq}
+
+\begin{pyq}{Three variables with a 4:1 MUX}{NIT Hamirpur: CSD-215 Dec 2019, Q2(c); EC-211 Dec 2023, Q6}{4 and 3 marks}\label{q:muxi}
+\question{(a) Implement $f(A,B,C)=\sm{0,1,5,6,7}$ with a 4:1 MUX and $B$, $C$ as select lines. (b) The same for $\sm{0,2,4,6,7}$.}
+\step{Input $I_k$ belongs to the rows $k$ (with $A=0$) and $k+4$ (with $A=1$).}
+\begin{center}\begin{tabular}{@{}l|cccc@{}}\toprule
+ & $I_0$ & $I_1$ & $I_2$ & $I_3$\\\midrule
+$A=0$ & \textbf{0} & \textbf{1} & 2 & 3\\
+$A=1$ & 4 & \textbf{5} & \textbf{6} & \textbf{7}\\\midrule
+(a) & $A'$ & 1 & $A$ & $A$\\\bottomrule
+\end{tabular}\qquad\F{muxbc}\end{center}
+\step{(b) Marked rows: 0, 2 above; 4, 6, 7 below. $I_0$: both, 1. $I_1$: none, 0. $I_2$: both, 1. $I_3$: only 7, $A$.}
+\answer{(a) $A',1,A,A$. (b) $1,0,1,A$.}
+\end{pyq}
+
+\begin{pyq}{Four variables with an 8:1 MUX}{NIT Hamirpur: EC-211 end-sem (CSE), Dec 2022, Q4(c); EC-211 (EE), Dec 2020, Q4(iii); also NIT Kurukshetra, May 2018. More: EC-211 (ECE), Dec 2022, Q5(a)}{3 to 5 marks}\label{q:mux8}
+\question{Implement $F(A,B,C,D)=\sm{1,3,4,11,12,13,14,15}$ with a multiplexer with three select inputs.}
+\step{$A,B,C$ on the select lines. $I_k$ belongs to rows $2k$ ($D=0$) and $2k+1$ ($D=1$).}
+\step{Rows 0, 1: only 1: $D$. \ Rows 2, 3: only 3: $D$. \ Rows 4, 5: only 4: $D'$. \ Rows 6, 7: 0. \ Rows 8, 9: 0. \ Rows 10, 11: only 11: $D$. \ Rows 12, 13: 1. \ Rows 14, 15: 1.}
+\begin{center}\F{mux8}\end{center}
+\answer{$I_0$ to $I_7$: $D,\ D,\ D',\ 0,\ 0,\ D,\ 1,\ 1$. For $\sm{1,3,4,6,7,8,10,11,14,15}$ (ECE): $D,\ D,\ D',\ 1,\ D',\ 1,\ 0,\ 1$.}
+\end{pyq}
+
+\begin{pyq}{Full adder and full subtractor with 4:1 MUX}{NIT Hamirpur: CSD-215 Dec 2014, Q4 (adder); Feb 2015, Q6, and EC-211 Dec 2020 (CSE), Q1(a) (subtractor); subtractor also at NIT Rourkela 2019 and 2024}{3 and 6 marks}\label{q:famux}
+\question{Design a full adder and a full subtractor with 4:1 multiplexers.}
+\step{Select lines $A$, $B$; the third input is $C$ (carry in or borrow in). Two outputs need two MUXes.}
+\begin{center}\begin{tabular}{@{}cc|cc|cc@{}}\toprule
+$A$&$B$&\textbf{Sum}&\textbf{Carry}&\textbf{Difference}&\textbf{Borrow}\\\midrule
+0&0&$C$&0&$C$&$C$\\0&1&$C'$&$C$&$C'$&1\\1&0&$C'$&$C$&$C'$&0\\1&1&$C$&1&$C$&$C$\\\bottomrule\end{tabular}\end{center}
+\begin{center}\F{fas}\qquad\F{fac}\end{center}
+\answer{Read the columns of the table as $I_0$ to $I_3$. ``Only MUX'' means: also make $C'$ with a MUX ($I_0=1$, $I_1=0$, select $C$).}
+\end{pyq}
+
+\begin{pyq}{Three functions with one decoder}{NIT Hamirpur, EC-211 end-sem (CSE), Dec 2022, Q4(a); similar Dec 2023, Q8, and Dec 2022 (EE), Q3(a)}{part of 10; 3 marks}
+\question{Implement $F_1=\sm{2,4,7}$, $F_2=\sm{0,3}$, $F_3=\sm{0,2,3,4,7}$ with a decoder made of NAND gates and NAND gates at its outputs.}
+\begin{center}\F{dec22}\end{center}
+\step{A decoder made with NAND gates has active-low outputs: line $2'$ is $m_2'$.}
+\step{$(m_2'\,m_4'\,m_7')'=m_2+m_4+m_7$ by De Morgan. So a NAND gate collects the minterms.}
+\step{In Dec 2023 one function is $F_1=\prod(1,3,4,5)$. This is a list of zeros, so $F_1=\sm{0,2,6,7}$. Or use an AND gate on the active-low outputs 1, 3, 4, 5.}
+\answer{NAND gates with 3, 2 and 5 inputs.}
+\end{pyq}
+
+\begin{pyq}{PLA for two functions; full adder and full subtractor}{NIT Hamirpur: EC-211 (ECE), Dec 2022, Q5(b); EC-211, Dec 2023, Q11; also CSD-215 Dec 2019, Q5(a)}{5 marks each}
+\question{(a) List the PLA table for $F_1(a,b,c)=\sm{1,2,4,6}$ and $F_2=\sm{0,1,6,7}$ and implement them. (b) Program a PLA with three inputs and four outputs as full adder and full subtractor.}
+\step{(a) $F_1=a'b'c+bc'+ac'$ and $F_2=a'b'+ab$.}
+\begin{center}\begin{minipage}{.44\linewidth}\small\begin{tabular}{@{}l|ccc|cc@{}}\toprule Product & $a$&$b$&$c$&$F_1$&$F_2$\\\midrule $a'b'c$&0&0&1&1&--\\$bc'$&--&1&0&1&--\\$ac'$&1&--&0&1&--\\$a'b'$&0&0&--&--&1\\$ab$&1&1&--&--&1\\\bottomrule\end{tabular}\end{minipage}\begin{minipage}{.5\linewidth}\centering\F{pla22}\end{minipage}\end{center}
+\step{(b) Sum and difference are the \emph{same} function, $\sm{1,2,4,7}$. Carry $=AB+AC+BC$, borrow $=A'B+A'C+BC$. The product $BC$ is shared. Together 9 product lines.}
+\begin{center}\F{plafa}\end{center}
+\answer{A dot is a connection. For Dec 2019: $f_1=\sm{0,1,3,5}=A'B'+A'C+B'C$, $f_2=\sm{0,3,5,7}=A'B'C'+BC+AC$.}
+\end{pyq}
+
+\begin{pyq}{BCD to Excess-3 converter}{NIT Hamirpur: CSD-215 Dec 2014, Q13 (with PAL); EC-211 Dec 2020 (CSE), Q4(b) (with PLA); with gates: Feb 2015, Q11; the way back at NIT Rourkela, 2025}{5 to 7 marks}
+\question{Design a BCD to Excess-3 code converter with programmable logic.}
+\step{Inputs $ABCD$ = digit 0 to 9; outputs $wxyz$ = digit plus 3. Rows 10 to 15 are don't cares.}
+\step{K-maps give}
+\[w=A+BC+BD,\quad x=B'C+B'D+BC'D',\quad y=CD+C'D',\quad z=D'.\]
+\step{Check with 6 = 0110: $w=0+1+0=1$, $x=0$, $y=0$, $z=1$: $1001=9$. Correct.}
+\begin{center}\F{palxs}\end{center}
+\answer{Nine product lines. For a \textbf{PAL} the red part is programmable and the green dots are fixed; each output has its own group of AND gates (here at most three). For a \textbf{PLA} both parts are programmable.}
+\end{pyq}
+
+\begin{pyq}{Is X larger than Y? (2 bits)}{NIT Hamirpur, EC-211 end-sem (CSE), Dec 2020, Q2(a); 4-bit comparator: EC-211 (ECE), Dec 2022, Q3(a)}{6 marks}
+\question{Compare $X=x_1x_2$ and $Y=y_1y_2$. $C=1$ if $X>Y$. Draw the minimum SOP circuit. Complemented inputs are not available. What is the delay, if every gate has the delay $d$?}
+\step{$C=1$ if the high bit decides, $x_1y_1'$; or if the high bits do not say $X<Y$ and the low bit decides.}
+\step{The K-map gives $C=x_1y_1'+x_2y_1'y_2'+x_1x_2y_2'$.}
+\step{Longest path: inverter, AND, OR: three gates.}
+\answer{$C=x_1y_1'+x_2y_1'y_2'+x_1x_2y_2'$ with 2 inverters, 3 AND gates and 1 OR gate; delay $3d$. We checked all 16 cases.}
+\end{pyq}
+
+\begin{pyq}{Adder/subtractor and look-ahead carry}{NIT Hamirpur: CSD-215 Dec 2014, Q11; CSD-215 Dec 2019, Q3(b); BCD adder: Feb 2015, Q12; look-ahead also at NIT Kurukshetra, May 2018}{5 marks each}
+\question{Draw a circuit that can add and subtract $n$-bit numbers. Explain the adder with look-ahead carry generator and its advantages.}
+\step{Draw the adder/subtractor of this unit and explain $M=0$ and $M=1$.}
+\step{Say the problem: the last sum bit must wait for all carries. With our own example of 10 ns for each full adder, 16 bits need 160 ns.}
+\step{Define $G_i$ and $P_i$ and derive $C_1$ to $C_4$ by putting each equation into the next one.}
+\cfig{\begin{tikzpicture}[n/.style={bx,minimum width=9.2cm,minimum height=.8cm},>=Stealth]\node[n](a) at (0,0){$P_i=A_i\oplus B_i$, \ $G_i=A_iB_i$ \ (half adders)};\node[n](b) at (0,-1.5){look-ahead carry generator (two gate levels)};\node[n](c) at (0,-3){$S_i=P_i\oplus C_i$ \ (XOR gates)};\draw[->,thick](0,.95)node[above]{$A_i$, $B_i$}--(a);\draw[->,thick](a)--node[right]{$P_i$, $G_i$}(b);\draw[->,thick](b)--node[right]{$C_i$}(c);\draw[->,thick](c)--(0,-3.9)node[below]{$S_i$};\draw[->](-6,-1.5)node[left]{$C_0$}--(b);\draw[->](a.east)-|(5.4,-3)--(c.east);\node[right] at (5.4,-1.5){$P_i$};\end{tikzpicture}}{The three stages. The delay does not depend on the number of bits inside one block.}
+\step{Check with $A=1011$, $B=0110$, $C_0=0$ (our own numbers): $G=0010$, $P=1101$. $C_1=0$; $C_2=G_1=1$; $C_3=G_2+P_2G_1=1$; $C_4=G_3+P_3C_3=1$. $S=P\oplus C=1101\oplus1100=0001$ and carry 1: $11+6=17$. Correct.}
+\answer{Advantage: speed, all carries at the same time. Disadvantage: more gates and higher fan-in, so blocks of 4 bits are used.}
+\end{pyq}

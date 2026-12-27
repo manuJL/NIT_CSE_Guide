@@ -1,0 +1,20 @@
+\begin{pyq}{Q04}{Non-homogeneous linear PDE}{End 2023 (old) Q4, 5 marks}
+\question{Solve $(\D^2-\D\D'+\D'-1)z=\cos(x+2y)$.}
+
+\what{CF and PI of a non-homogeneous equation (terms of different total order).}
+
+\method{Factor into linear factors $(\D-m\D'-c)$; each gives $e^{cx}\phi(y+mx)$ $\to$ PI by $\D^2\to-1$, $\D\D'\to-2$, keep single $\D'$.}
+
+\step{Factor: $(\D-1)(\D-\D'+1)=\D^2-\D\D'+\D-\D+\D'-1=\D^2-\D\D'+\D'-1$. \mk{1 mark}}
+
+\step{CF: $(\D-1)$ has $m=0$, $c=1$: $e^{x}\phi_1(y)$. $(\D-\D'+1)$ has $m=1$, $c=-1$: $e^{-x}\phi_2(y+x)$. \mk{2 marks}}
+
+\step{PI: with $x+2y$, $\D^2\to-1$, $\D\D'\to-2$: the operator becomes $-1+2+\D'-1=\D'$. So PI $=\frac1{\D'}\cos(x+2y)=\int\cos(x+2y)\dd y=\frac12\sin(x+2y)$. \mk{2 marks}}
+
+\ans{$z=e^{x}\phi_1(y)+e^{-x}\phi_2(y+x)+\dfrac12\sin(x+2y)$.}
+\verify{$\D'$ of $\frac12\sin(x+2y)$ is $\cos(x+2y)$; SymPy confirms the full operator.}
+\traps{
+Using $\phi(y+mx)$ without $e^{cx}$ & The constant $c$ in $(\D-m\D'-c)$ produces the factor $e^{cx}$.\\
+}
+\tip{for a non-homogeneous operator, check the factorisation by multiplying back: one line, sure marks.}
+\end{pyq}

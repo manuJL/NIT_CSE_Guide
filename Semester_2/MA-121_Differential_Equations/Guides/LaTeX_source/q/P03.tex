@@ -1,0 +1,31 @@
+\begin{pyq}{P03}{Lagrange's linear equation (multipliers that give zero)}{Mid 2020 (old) Q4(b), 3 marks}
+\question{Solve \ $(mz-ny)\,\pd zx+(nx-lz)\,\pd zy=ly-mx$.}
+
+\what{general solution of $Pp+Qq=R$ with $P=mz-ny$, $Q=nx-lz$, $R=ly-mx$.}
+
+\method{Find two sets of multipliers for which the combined denominator is zero; then the combined numerator is an exact differential equal to zero.}
+
+\step{Auxiliary equations: \ $\dfrac{\dd x}{mz-ny}=\dfrac{\dd y}{nx-lz}=\dfrac{\dd z}{ly-mx}$.}
+
+\step{Multipliers $x,y,z$: the denominator is
+\[x(mz-ny)+y(nx-lz)+z(ly-mx)=mxz-nxy+nxy-lyz+lyz-mxz=0 .\]
+A fraction with denominator $0$ that equals the others forces its numerator to be $0$: \ $x\dd x+y\dd y+z\dd z=0$.}
+
+\step{Integrate: \ $x^2+y^2+z^2=c_1$. \mk{1 mark}}
+
+\step{Multipliers $l,m,n$: the denominator is
+\[l(mz-ny)+m(nx-lz)+n(ly-mx)=0 ,\]
+so $l\dd x+m\dd y+n\dd z=0$, which integrates to $lx+my+nz=c_2$. \mk{1 mark}}
+
+\step{Combine. \mk{1 mark}}
+
+\ans{$\phi\!\left(x^2+y^2+z^2,\ lx+my+nz\right)=0$.}
+
+\verify{$2xP+2yQ+2zR=0$ and $lP+mQ+nR=0$ (SymPy).}
+
+\traps{
+Confusing the constant $l$ with the number $1$ & Write $l$ clearly; the multipliers are the letters $l,m,n$.\\
+Writing ``$0=0$'' and stopping & A zero denominator means the numerator is zero: that numerator is the integral.\\
+}
+\tip{geometric meaning: the solutions are surfaces of revolution about the line through the origin in the direction $(l,m,n)$, because each characteristic lies on a sphere and on a plane perpendicular to that line.}
+\end{pyq}

@@ -1,0 +1,25 @@
+\begin{pyq}{P11}{Standard form $f(x,p)=g(y,q)$ after $Z=z^2/2$}{Mid 2020 (old) Q5(b), 3 marks}
+\question{Solve \ $z^2(p^2+q^2)=x^2+y^2$.}
+
+\what{a complete integral.}
+
+\method{The factor $z^2$ suggests $Z=\tfrac12z^2$, because then $\pd Zx=zp$. The equation becomes separable: $P^2-x^2=y^2-Q^2$.}
+
+\step{Put $Z=\tfrac12 z^2$. Then $P=\pd Zx=zp$ and $Q=\pd Zy=zq$, so $z^2p^2=P^2$ and $z^2q^2=Q^2$. The equation becomes
+\[P^2+Q^2=x^2+y^2\ \Longrightarrow\ P^2-x^2=y^2-Q^2 . \] \mk{1 mark}}
+
+\step{Left side: only $x,P$. Right side: only $y,Q$. Both must equal one constant $a^2$:
+\[P=\sqrt{x^2+a^2},\qquad Q=\sqrt{y^2-a^2}.\]}
+
+\step{Integrate $\dd Z=P\dd x+Q\dd y$ using the standard integrals $\int\!\sqrt{x^2+a^2}\dd x=\tfrac x2\sqrt{x^2+a^2}+\tfrac{a^2}{2}\log\big(x+\sqrt{x^2+a^2}\big)$ and $\int\!\sqrt{y^2-a^2}\dd y=\tfrac y2\sqrt{y^2-a^2}-\tfrac{a^2}{2}\log\big(y+\sqrt{y^2-a^2}\big)$. Then multiply by 2 ($z^2=2Z$). \mk{2 marks}}
+
+\ans{$z^2=x\sqrt{x^2+a^2}+a^2\log\!\big(x+\sqrt{x^2+a^2}\big)+y\sqrt{y^2-a^2}-a^2\log\!\big(y+\sqrt{y^2-a^2}\big)+b$.}
+
+\verify{SymPy: this $z$ satisfies $z^2(p^2+q^2)=x^2+y^2$.}
+
+\traps{
+Putting $Z=z^2$ & Then $\pd Zx=2zp$ and a factor 4 appears; $Z=z^2/2$ keeps it clean (both work if you track the factor).\\
+Same sign for both square roots & $P^2=x^2+a^2$ but $Q^2=y^2-a^2$.\\
+}
+\tip{$z^m(\dots)$ in front of $p^2,q^2$: substitute $Z=z^{m/2+1}/(m/2+1)$ (here $m=2$ gives $z^2/2$).}
+\end{pyq}

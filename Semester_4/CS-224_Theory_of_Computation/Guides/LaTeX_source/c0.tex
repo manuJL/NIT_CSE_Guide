@@ -1,0 +1,101 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 4 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 38 question papers of 8 NITs}
+
+\subsubsection*{Start here}
+This course asks: \emph{what can a machine do at all, and how much memory does it need for it?} You meet three machines, one after the other: without memory (finite automaton), with a stack (pushdown automaton), and with an endless tape (Turing machine). For each machine there is a type of grammar. At the end you see problems that no program can ever solve.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Sets, functions, relations, and proofs by contradiction and induction (Discrete Mathematics). No programming is needed.\\
+Leads to & Compiler Design (directly: lexer and parser), algorithms and NP-completeness, formal verification.\\
+Used in & Robotics: the behaviour of a robot is often a finite state machine. Security: input filters are regular expressions, and wrong ones cause attacks. AI: grammars limit the output of language models to correct formats. Jobs: regular expressions every day; ``is this problem NP-hard?''. GATE CSE: Theory of Computation is a fixed section with short questions.\\
+Course books & Hopcroft and Ullman; Krishnamurthy; K.L.P. Mishra. Reference: Peter Linz; John C. Martin.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item This is a \emph{doing} course. Reading a finished automaton feels easy; drawing one is hard. Draw first, then look.
+\item Test each machine with the empty string, one good string and one bad string.
+\item Learn five proofs by heart: $ww$, $a^p$, halting problem, S1 and S2, union of recursive languages.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions with their source. Boxes marked \textbf{our own example} were written for this book. Every automaton, PDA, Turing machine and grammar in the solved questions was tested by a program on all short strings. Answers are ours, not official keys.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers read} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur (CS-223, May 2022 and May 2023, end-sem) & 2 & 2 & 0\\
+NIT Rourkela (2019 to 2026, mid and end) & 16 & 15 & 1\\
+NIT Patna (2021 to 2025; three are a joint course with Compiler Design) & 10 & 3 & 7\\
+NIT Trichy (2021) & 4 & 3 & 1\\
+Delhi (2), Arunachal Pradesh (2), Raipur (1), Srinagar (1, second page only) & 6 & 2 & 4\\\midrule
+\textbf{Total} & \textbf{38} & \textbf{25} & \textbf{13}\\\bottomrule
+\end{tabularx}
+
+Three files were left out. \cc{NITR\_CS2004\_End\_2021} and \cc{NITR\_CS2004\_Mid\_2022} only say that the exam had multiple-choice questions. \cc{NITSRI\_TOC\_End\_2025\_a} is a photo of a different subject (Internet and Web Technologies). Scans were read with OCR software, so counts for other NITs can be off by one or two.
+
+\watch{\textbf{Only two Hamirpur papers exist in the collection. That is too few to see a real pattern.} Both had the old code CS-223. So the ranking below uses the Hamirpur papers first, then the other 36 papers, and your syllabus.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once.
+
+\input{fig/topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & Design of a DFA or NFA (26 of 38), grammar for a language (23), regular expressions (21), PDA (19), pumping lemma for regular languages (17), Turing machine design (17), ambiguity and parse trees (17)\\
+In both Hamirpur papers & DFA design, Mealy and Moore conversion, pumping lemma, Chomsky hierarchy, PDA design, Turing machine design (three machines in two papers), one proof about recursive or r.e.\ languages, one big undecidability theorem\\
+More at Hamirpur than elsewhere & Theorems on recursive and r.e.\ languages, halting problem, Rice: 2 of 2 (only 3 of the other 36). Chomsky hierarchy: 2 of 2 (3 of 36)\\
+In your syllabus but rarely asked & Two-way automata, composite and iterated TM, Post machine, Post correspondence problem (0 papers), all theorems of Unit 8 except P and NP (0 papers)\\
+Asked elsewhere, not yet at Hamirpur & Minimisation (12), writing a CFG (23), pumping lemma for context-free languages (8), CFG to PDA (5), CYK (3)\\\bottomrule
+\end{tabularx}
+
+\needspace{14\baselineskip}\subsection{Questions that were repeated}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{9.5cm}@{}}\toprule
+\textbf{Question} & \textbf{Where it came}\\\midrule\endhead\bottomrule\endfoot
+Conversion between Mealy and Moore & Hamirpur 2022 (Moore to Mealy) and 2023 (Mealy to Moore)\\
+$\{ww\}$ is not regular & Hamirpur 2022; Rourkela end-sem 2022 and 2025\\
+$\{a^p\}$, $p$ prime & Hamirpur 2023 (not regular); Rourkela end-sem 2023 (not context-free)\\
+PDA for $wcw^R$ & Hamirpur 2022; Rourkela end-sem 2022 and Autumn 2025\\
+PDA for equal numbers of two letters & Hamirpur 2023; Delhi end-sem 2023\\
+TM for palindromes & Hamirpur 2022; Rourkela end-sem 2019 and 2026\\
+Halting problem is undecidable & Hamirpur 2023; Rourkela end-sem 2022\\
+GNF of $S\to AB$, $A\to BS\mid b$, $B\to SA\mid a$ & Rourkela end-sem 2024 and 2025\\
+Binary numbers divisible by 3 & Rourkela mid-sem and end-sem 2026\\
+\end{longtable}
+
+\subsubsection*{The style of the two Hamirpur papers}
+\begin{itemize}
+\item Five questions with parts, 50 marks, 3 hours. All are compulsory. Most parts carry 5 marks.
+\item The order follows the syllabus: automata, regular languages, grammars, PDA, Turing machine, undecidability. Nothing from Unit 8 was asked.
+\item About two thirds of the marks are for \emph{constructing} something (machine, grammar, conversion); one third is for definitions and proofs (our count).
+\end{itemize}
+
+\section{Ranked topics}
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.4cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 2)} & \textbf{All (of 38)}\\\midrule\endhead\bottomrule\endfoot
+\Must & DFA and NFA design & 2 & 26\\
+\Must & Pushdown automata & 2 & 19\\
+\Must & Turing machine design & 2 & 17\\
+\Must & Pumping lemma for regular languages & 2 & 17\\
+\Must & Mealy and Moore conversion & 2 & 12\\
+\Must & Chomsky hierarchy & 2 & 5\\
+\Must & Recursive, r.e., halting problem, Rice & 2 & 5\\
+\High & Regular expressions, Arden & 1 & 21\\
+\High & Ambiguity and parse trees & 1 & 17\\
+\High & NFA to DFA & 1 & 14\\
+\High & CNF and GNF & 1 & 11\\
+\High & Unit, null, useless; left recursion & 1 & 6\\
+\High & Writing a CFG & 0 & 23\\
+\High & Minimisation of a DFA & 0 & 12\\
+\Medium & Pumping lemma for context-free languages & 0 & 8\\
+\Medium & CFG to PDA and back & 0 & 5\\
+\Medium & Closure properties; CYK & 0; 0 & 3; 3\\
+\Medium & P, NP, NP-complete & 0 & 2\\
+\Medium & Universal TM and variants & 0 & 1\\
+\Medium & PCP; hierarchy, gap, speed-up, union theorems (syllabus only) & 0 & 0\\
+\end{longtable}

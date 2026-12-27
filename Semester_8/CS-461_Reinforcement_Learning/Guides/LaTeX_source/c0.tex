@@ -1,0 +1,80 @@
+\booktitle{Concepts, evidence and solved questions}{Semester 8, stream elective I \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus. Papers of this course: none from NIT Hamirpur, 2 from another institute}
+
+\subsubsection*{Start here}
+In reinforcement learning (RL) a program learns by \textbf{trying}. Nobody shows the right answer. The program acts, gets a number (the reward), and slowly finds out which actions bring the most reward in the long run. The course follows one book closely: Sutton and Barto, \emph{Reinforcement Learning: An Introduction}, 2nd edition, which the authors offer free on the web.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+How many papers exist? & \textbf{No NIT Hamirpur paper.} Two end-sem papers of RL courses (BIT Mesra, 2025). Five machine learning or AI papers of NIT Delhi and NIT Patna contain one or two RL questions.\\
+Know before starting & Probability (expected value), simple algebra, Python. Machine Learning (CS-382) helps, but only for Unit 6.\\
+Leads to & Robot control, game programs, recommendation, energy control, fine-tuning of language models.\\
+Used in & Robotics: walking, grasping, drones, mostly learned in a simulator first. Jobs: rather few pure RL jobs; it is a plus for AI research and robotics.\\
+Course books & Sutton and Barto (chapters 1, 3 to 10, 12); Wiering and van Otterlo; for deep RL: Graesser and Keng.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series.\\\bottomrule
+\end{tabularx}
+
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions; the label says from which course. Boxes marked \textbf{our own example} were written for this book. All numbers were checked with a program, and the black boxes show the real output of the printed programs. No official splitting of marks is known.}
+
+\needspace{12\baselineskip}
+\textbf{The symbols of the whole book:}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{1.5cm}Xp{1.7cm}X@{}}\toprule
+$s,\ s'$ & state now, next state & $\pi(a|s)$ & policy: chance of action $a$ in state $s$\\
+$a$ & action & $v_\pi(s)$ & value of a state under $\pi$\\
+$r,\ R_{t+1}$ & reward after the action at time $t$ & $q_\pi(s,a)$ & value of an action in a state\\
+$G_t$ & return: sum of later rewards & $V,\ Q$ & our learned estimates of $v$ and $q$\\
+$\gamma$ & discount, $0\le\gamma\le1$ & $\alpha$ & step size (learning rate)\\
+$\eps$ & chance of a random action & $\delta$ & error of an estimate (TD error)\\\bottomrule\end{tabularx}}
+
+\toc
+
+\bookpart{1}{The evidence}
+\section{What the papers show}
+
+{\small\begin{tabularx}{\linewidth}{@{}Xrl@{}}\toprule
+\textbf{Paper} & \textbf{Marks} & \textbf{What it is}\\\midrule
+BIT Mesra, Ranchi (\emph{not an NIT}), AI401 Reinforcement Learning, B.Tech, end-sem, Nov 2025 & 50 & RL course\\
+BIT Mesra, AI626 Concepts of Reinforcement Learning, M.Tech, end-sem, May 2025 & 50 & RL course\\\midrule
+NIT Delhi, CSB311 Machine Learning, end-sem, 2023 (semester 6) & 50 & 2 RL questions\\
+NIT Delhi, CSBB311 Machine Learning, end-sem, Dec 2023 & 50 & 1 RL question, 10 marks\\
+NIT Delhi, CSB310 Artificial Intelligence, end-sem, Dec 2023 & 50 & 1 part, 5 marks\\
+NIT Patna, CS54118 Machine Learning, end-sem, Dec 2023 & 60 & 1 RL question, 10 marks\\
+NIT Patna, CS54118 Machine Learning, end-sem, Dec 2024 & 60 & 1 part\\\bottomrule
+\end{tabularx}}
+
+The two Patna papers are scans; we read them from the pictures. No paper was left out.
+
+\watch{\textbf{These are too few papers to see a pattern}, and none is from Hamirpur. The two Mesra papers seem to follow another text book with grid worlds and ``boundary'' and ``target'' rewards. Your syllabus follows Sutton and Barto. Prepare the whole syllabus.}
+
+\subsection{What was asked}
+\textbf{1} = asked in this paper. D1, D2, D3 = the three Delhi papers, P1, P2 = the two Patna papers, in the order above.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.7cm}rrrrrrr@{}}\toprule
+\textbf{Topic} & \textbf{AI401} & \textbf{AI626} & D1 & D2 & D3 & P1 & P2\\\midrule\endhead\bottomrule\endfoot
+Parts of an RL system (agent, reward, policy) & -- & 1 & -- & 1 & -- & -- & 1\\
+Markov decision process, return & -- & 1 & 1 & 1 & 1 & -- & --\\
+Bellman equation, state values of a grid & 1 & 1 & 1 & 1 & -- & -- & --\\
+Policy iteration, value iteration & 1 & 1 & 1 & 1 & -- & -- & --\\
+Bandit, average reward & -- & 1 & -- & -- & -- & -- & --\\
+Monte Carlo, $\eps$-greedy & 1 & 1 & -- & -- & -- & -- & --\\
+Sarsa or Q-learning by hand & 1 & -- & -- & -- & -- & 1 & --\\
+TD against Monte Carlo & 1 & -- & -- & -- & -- & -- & --\\
+On-policy, off-policy; model-based, model-free & -- & 1 & 1 & -- & -- & -- & --\\
+Function approximation, linear TD, SGD & 1 & 1 & -- & -- & -- & -- & --\\
+Dyna, REINFORCE & -- & 1 & -- & -- & -- & -- & --\\
+\end{longtable}}
+
+\subsection{What this tells you}
+\begin{itemize}
+\item \textbf{The Bellman equation} is in four of the seven papers, three times with a small grid world to calculate. It is the safest calculation to train.
+\item One update of Sarsa or Q-learning by hand is worth 5 to 10 marks and is easy to get fully right.
+\item \textbf{In your syllabus, asked nowhere here:} importance sampling, double learning, afterstates, all of Unit 5 ($n$-step methods, tree backup), eligibility traces, tic-tac-toe.
+\item REINFORCE and Robbins--Monro were asked at Mesra. They are not named in your syllabus; Section \ref{sec:more} gives a short answer for each.
+\end{itemize}
+
+\subsection{What to learn first}
+With so few papers this order is our suggestion: hours in the syllabus (4, 8, 6, 6, 6, 6) and what was asked.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\Must & MDP, return, Bellman equations, policy evaluation, policy iteration, value iteration; Monte Carlo prediction and control; TD(0), Sarsa, Q-learning\\
+\High & $\eps$-greedy and exploring starts; importance sampling; double learning; $n$-step TD and Sarsa; Dyna; linear function approximation\\
+\Medium & history, afterstates, tree backup, control variates, eligibility traces, deadly triad\\\bottomrule\end{tabularx}\end{center}

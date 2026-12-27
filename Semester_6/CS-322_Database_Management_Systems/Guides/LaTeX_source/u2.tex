@@ -1,0 +1,240 @@
+\section{Unit 2: The relational model, algebra and SQL}
+\subsection{Tables, keys and rules}
+\idea{A \textbf{relation} is a table. A row is a \textbf{tuple}, a column is an \textbf{attribute}, and the set of allowed values of a column is its \textbf{domain}. The number of columns is the \textbf{degree}; the number of rows is the \textbf{cardinality}.}
+
+A relation is a \emph{set} of tuples. So there are no two equal rows, and the order of the rows has no meaning. Each cell holds one single value.
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{Key} & \textbf{Meaning} & \textbf{In \cc{student(roll, email, name, branch)}}\\\midrule
+Super key & a set of attributes that is different for every row & \{roll\}, \{roll, name\}, \{email, branch\}, \dots\\
+Candidate key & a super key with nothing extra in it & \{roll\}, \{email\}\\
+Primary key & the candidate key that the designer chooses & \{roll\}\\
+Alternate key & the other candidate keys & \{email\}\\
+Foreign key & a column that points to the primary key of a table (another one, or the same one) & \cc{branch}, if there is a table \cc{branch}\\\bottomrule
+\end{tabularx}
+
+\needspace{9\baselineskip}
+\textbf{Integrity constraints} are rules that every instance must obey.
+\begin{itemize}
+\item \textbf{Domain constraint}: a value must be of the right type and range (\cc{CHECK (age >= 16)}).
+\item \textbf{Key constraint}: no two rows have the same key.
+\item \textbf{Entity integrity}: a primary key is never null.
+\item \textbf{Referential integrity}: a foreign key is null, or its value exists in the table it points to.
+\end{itemize}
+If a deletion would break referential integrity, the DBMS can \emph{refuse} it, delete the pointing rows too (\cc{ON DELETE CASCADE}), or make them null (\cc{ON DELETE SET NULL}).
+
+\subsection{Relational algebra}
+\idea{Relational algebra is a small set of machines. Each machine takes one or two tables and gives back a new table, so machines can be joined in a chain.}
+
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Operation} & \textbf{Written} & \textbf{Result}\\\midrule
+Select & $\sigma_{\text{condition}}(R)$ & the \textbf{rows} that satisfy the condition\\
+Project & $\pi_{A,B}(R)$ & the \textbf{columns} $A$, $B$; equal rows are kept only once\\
+Union, difference & $R\cup S$, $R-S$ & rows in either; rows in $R$ and not in $S$ (same columns needed)\\
+Cartesian product & $R\times S$ & every row of $R$ beside every row of $S$\\
+Rename & $\rho_{X}(R)$ & the same table with the new name $X$\\\midrule
+Intersection & $R\cap S=R-(R-S)$ & rows in both\\
+Theta join & $R\nat_{c}S=\sigma_c(R\times S)$ & pairs of rows that satisfy $c$\\
+Natural join & $R\nat S$ & pairs that agree on \emph{all} columns with the same name; that column appears once\\
+Division & $R\div S$ & the values that are paired with \textbf{every} row of $S$\\
+Outer joins & left, right, full & a join that also keeps the rows without a partner, filled with nulls\\\bottomrule
+\end{tabularx}
+
+The six operations above the line are \emph{basic} (union and difference are two). The rest can be built from them, except the outer joins, which also need a constant row of nulls.
+
+\begin{wex}{three operations on small tables}
+\begin{center}\small
+\begin{tabular}[t]{@{}ccc@{}}\multicolumn{3}{c}{\textbf{takes}}\\\toprule sid & cid & grade\\\midrule 1 & DB & A\\1 & OS & B\\2 & DB & B\\3 & OS & A\\\bottomrule\end{tabular}\qquad
+\begin{tabular}[t]{@{}cc@{}}\multicolumn{2}{c}{\textbf{student}}\\\toprule sid & name\\\midrule 1 & Asha\\2 & Ravi\\3 & Meena\\4 & Tenzin\\\bottomrule\end{tabular}\qquad
+\begin{tabular}[t]{@{}c@{}}\textbf{core}\\\toprule cid\\\midrule DB\\OS\\\bottomrule\end{tabular}
+\end{center}
+\step{$\pi_{name}(\sigma_{cid='DB'}(student\nat takes))$: join on \emph{sid}, keep the DB rows, keep the names. Result: Asha, Ravi.}
+\step{$\pi_{sid}(student)-\pi_{sid}(takes)$: students who take nothing. Result: 4.}
+\step{$\pi_{sid,cid}(takes)\div core$: students who take \emph{every} core course. Student 1 has DB and OS. Students 2 and 3 have only one. Result: 1.}
+\end{wex}
+
+\textbf{Division from the basic operations.} With $R(A,B)$ and $S(B)$:
+\keyf{R\div S=\pi_A(R)-\pi_A\big((\pi_A(R)\times S)-R\big)}
+Read it from the inside: all pairs that \emph{should} be there, minus the pairs that \emph{are} there, gives the missing pairs. Their $A$ values are failures. Everybody minus the failures is the answer.
+
+\remember{``All'', ``every'', ``each of the'' in a question means \textbf{division} in algebra, and a double \cc{NOT EXISTS} or a \cc{COUNT} comparison in SQL. NIT Hamirpur asked this form in 2020, 2022 and 2023.}
+
+\subsection{Relational calculus in one page}
+Calculus says \emph{what} we want with a logical formula. It is asked often at NIT Kurukshetra and NIT Arunachal Pradesh and in none of the nine Hamirpur papers.
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Kind} & \textbf{Names of students with sid above 2}\\\midrule
+Tuple calculus (a variable is a whole row) & $\{\,t.name \mid student(t)\ \wedge\ t.sid>2\,\}$\\
+Domain calculus (a variable is one value) & $\{\,\langle n\rangle \mid \exists s\,(\langle s,n\rangle\in student\ \wedge\ s>2)\,\}$\\\bottomrule
+\end{tabularx}
+
+An expression is \textbf{safe} if its result is finite. $\{t\mid\neg student(t)\}$ is unsafe: infinitely many rows are not in the table. Safe calculus and basic algebra can express exactly the same queries. QBE (query by example) is a graphical form of domain calculus.
+
+\subsection{SQL: defining and changing tables}
+\begin{sql}{Definition: tables, constraints, an index}
+CREATE TABLE branch (
+    code  CHAR(3) PRIMARY KEY,
+    name  VARCHAR(40) NOT NULL UNIQUE );
+CREATE TABLE student (
+    roll   INT PRIMARY KEY,
+    name   VARCHAR(40) NOT NULL,
+    age    INT CHECK (age >= 16),
+    branch CHAR(3),
+    FOREIGN KEY (branch) REFERENCES branch(code) ON DELETE SET NULL );
+CREATE INDEX idx_name ON student(name);          -- faster search by name
+ALTER TABLE student ADD phone VARCHAR(15);       -- new column
+DROP TABLE student;                              -- table and rows are gone
+\end{sql}
+\begin{sql}{Changing rows}
+INSERT INTO student VALUES (101, 'Asha', 19, 'CSE');
+UPDATE student SET age = age + 1 WHERE roll = 101;
+DELETE FROM student WHERE roll = 101;            -- the table stays
+\end{sql}
+\watch{\cc{DELETE} removes rows and can have a \cc{WHERE}. \cc{TRUNCATE} removes all rows quickly. \cc{DROP} removes the table itself.}
+
+\subsection{SQL: the shape of a query}
+\begin{sql}{The six parts, in the order in which they are written}
+SELECT   branch, COUNT(*) AS n, AVG(age)
+FROM     student
+WHERE    age >= 18           -- keeps single rows, before grouping
+GROUP BY branch
+HAVING   COUNT(*) > 30       -- keeps whole groups, after grouping
+ORDER BY n DESC;
+\end{sql}
+The system works in another order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. That is why \cc{WHERE COUNT(*) > 30} is an error: at that point there are no groups yet.
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Tool} & \textbf{What to know}\\\midrule
+Aggregates & \cc{COUNT, SUM, AVG, MIN, MAX}. They ignore nulls; only \cc{COUNT(*)} counts every row.\\
+Pattern & \cc{LIKE 'A\%'} starts with A; \cc{LIKE '\%N'} ends with N; \cc{LIKE 'A\_\_\_\_'} starts with A and has 5 letters; \cc{NOT LIKE '\_A\%'} second letter is not A.\\
+Null test & \cc{IS NULL}. The test \cc{= NULL} is never true, because a comparison with an unknown value is \emph{unknown}.\\
+Sets & \cc{UNION, INTERSECT, EXCEPT} remove duplicates; add \cc{ALL} to keep them.\\
+Nested query & \cc{IN}, \cc{EXISTS}, \cc{> ALL}, \cc{> ANY}. A \emph{correlated} subquery uses a column of the outer query and is evaluated again for each outer row.\\
+Joins & \cc{JOIN \dots{} ON}, \cc{NATURAL JOIN}, \cc{LEFT / RIGHT / FULL OUTER JOIN}, \cc{CROSS JOIN}.\\\bottomrule
+\end{tabularx}
+
+\howasked{The \cc{LIKE} patterns are question 3 of the NIT Hamirpur paper MA-313 (Dec 2023, 4 marks). ``Name the different types of joins supported in SQL'' and ``What are aggregate functions?'' are in CS-313 supplementary, Dec 2014.}
+
+\subsection{Views}
+\idea{A \textbf{view} is a saved query with a name. It looks like a table, but it stores no rows. Each time it is used, the query runs again.}
+\life{A window in a wall. You see a part of the room, always as it is now. You do not own a copy of the room.}
+
+\begin{sql}{A view that hides the salary}
+CREATE VIEW staff_public AS
+SELECT name, department FROM employee WHERE active = 1;
+SELECT * FROM staff_public WHERE department = 'CSE';
+\end{sql}
+\textbf{Advantages:} it hides secret columns, makes long queries short, and gives logical data independence. A \textbf{materialised view} does store its rows; it is fast to read but must be refreshed.
+
+\needspace{9\baselineskip}
+\textbf{Problems when you update through a view} (asked in CSD-313, Dec 2014, Q2, ``list two major problems''):
+\begin{enumerate}
+\item \textbf{Missing values.} An inserted row has no value for the columns that the view does not show. They become null, and if such a column is a key or \cc{NOT NULL}, the insert fails.
+\item \textbf{Ambiguity.} If the view joins two tables or uses \cc{AVG}, one change in the view may be made in several ways in the base tables, or in none.
+\end{enumerate}
+So SQL normally allows updates only through a view on \emph{one} table, without \cc{DISTINCT}, grouping or aggregates, that contains all the required columns.
+
+\subsection{Rights: GRANT and REVOKE}
+A \textbf{privilege} is the right to do one kind of action on one object: \cc{SELECT, INSERT, UPDATE, DELETE, REFERENCES}, or \cc{ALL PRIVILEGES}.
+\begin{sql}{Giving and taking back rights}
+GRANT SELECT, INSERT ON student TO asha;
+GRANT UPDATE (phone) ON student TO ravi;                 -- only one column
+GRANT SELECT ON student TO meena WITH GRANT OPTION;      -- she may pass it on
+CREATE ROLE clerk;                                       -- a role = a named bundle
+GRANT SELECT, UPDATE ON fees TO clerk;
+GRANT clerk TO asha;
+REVOKE INSERT ON student FROM asha;
+REVOKE SELECT ON student FROM meena CASCADE;             -- also from those she gave it to
+\end{sql}
+\cfig{\begin{tikzpicture}
+\node[bx] (d) at (0,0){DBA};\node[bx] (m) at (3.2,.7){Meena};\node[bx] (r) at (3.2,-.7){Ravi};\node[bx] (a) at (6.6,.7){Asha};\node[bx] (t) at (9.8,.7){Tenzin};
+\draw[->,thick] (d)--(m);\draw[->,thick] (d)--(r);\draw[->,thick,trapred] (m)--(a);\draw[->,thick,trapred] (a)--(t);
+\end{tikzpicture}}{An authorisation graph. A user has the right as long as there is a path from the DBA. If the DBA revokes Meena's right with CASCADE, the red rights fall too. With RESTRICT, the revoke is refused.}
+
+\subsection{Triggers and SQL inside programs}
+A \textbf{trigger} is a rule that runs by itself: \emph{when} an event happens (insert, update, delete), \emph{if} a condition holds, \emph{do} an action.
+
+\sqlfile[trig.sql: keep a copy of every deleted book]{prog/trig.sql}
+\outfile{prog/trig.out}
+\howasked{``What is the syntax of triggers in SQL?'' (NIT Hamirpur, CSD-322 Advance DBMS, May 2018, 2 marks). The book-backup trigger above is from NIT Trichy, CSPC52 end-sem, Nov 2024.}
+
+\cmp{Point}{Embedded SQL}{Dynamic SQL}{
+The query & is fixed in the program text & is built as a string while the program runs\\
+Checked and planned & at compile time & at run time\\
+Speed & faster & slower\\
+Use & fixed reports & search forms where the user chooses the columns\\
+Danger & little & SQL injection, if user text is pasted into the string\\}
+
+\solved{2}
+All SQL below was run on small test tables, and the output is shown. The test rows are our own. The queries are from the papers.
+
+\begin{pyq}{Banking database in SQL and algebra}{NIT Hamirpur, CS-312 end-sem, Nov 2023, Q1}{15 marks}\label{q:bank}
+\question{\cc{branch(branch\_name, branch\_city, assets)}, \cc{customer(customer\_name, customer\_street, customer\_city)}, \cc{account(account\_number, branch\_name, balance)}, \cc{loan(loan\_number, branch\_name, amount)}, \cc{depositor(customer\_name, account\_number)}, \cc{borrower(customer\_name, loan\_number)}. Write SQL and relational algebra for: (A) find all customers who have an account at all branches located in Brooklyn; (B) insert the information that Smith has Rs.\ 1200 in account A-973 at the Perryridge branch; (C) find the names of all customers who have a loan at the bank, and the loan amount.}
+\step{(A) contains the word \emph{all}, so it is a division. In words: there is \textbf{no} Brooklyn branch where this customer has \textbf{no} account.}
+\sqlfile[SQL for A, B and C]{prog/bankq.sql}
+\outfile{prog/bankq.out}
+\step{Relational algebra:}
+\begin{align*}
+\text{A: }&\pi_{customer\_name,\,branch\_name}(depositor\nat account)\\&\quad\div\ \pi_{branch\_name}(\sigma_{branch\_city=\text{``Brooklyn''}}(branch))\\
+\text{B: }&account\leftarrow account\cup\{(\text{``A-973''},\text{``Perryridge''},1200)\}\\
+&depositor\leftarrow depositor\cup\{(\text{``Smith''},\text{``A-973''})\}\\
+\text{C: }&\pi_{customer\_name,\,amount}(borrower\nat loan)
+\end{align*}
+\answer{In the test data Brooklyn has two branches. Hayes has an account at both, Jones only at one, so only Hayes is printed. In (B) insert into \cc{account} first; the depositor row refers to it.}
+\end{pyq}
+
+\begin{pyq}{Library queries, with ``any'', ``all'' and ``more than five''}{NIT Hamirpur, CS-312 end-sem (group CG-1), Nov 2022, Q1}{16 marks}\label{q:lib}
+\question{\cc{member(memb\_no, name, dob)}, \cc{books(isbn, title, authors, publisher)}, \cc{borrowed(memb\_no, isbn, date)}. In relational algebra and SQL, find: (a) the names of members who have borrowed any book published by ``McGraw-Hill''; (b) \dots\ all books published by ``McGraw-Hill''; (c) name and number of members who have borrowed more than five different books published by ``McGraw-Hill''; (d) for each publisher, the name and number of members who have borrowed more than five books of that publisher.}
+\sqlfile[SQL]{prog/libq.sql}
+\outfile{prog/libq.out}
+\step{Relational algebra. Let $M=\sigma_{publisher=\text{``McGraw-Hill''}}(books)$. The symbol $\mathcal G$ means grouping; the letters before it are the grouping columns.}
+\begin{align*}
+\text{(a) }&\pi_{name}(member\nat borrowed\nat M)\\
+\text{(b) }&\pi_{name}\big(member\nat(\pi_{memb\_no,\,isbn}(borrowed)\div\pi_{isbn}(M))\big)\\
+\text{(c) }&T\leftarrow{}_{memb\_no}\mathcal G_{\,count\text{-}distinct(isbn)\ as\ n}(borrowed\nat M);\\&\pi_{memb\_no,\,name}(\sigma_{n>5}(T)\nat member)\\
+\text{(d) }&T\leftarrow{}_{publisher,\,memb\_no}\mathcal G_{\,count\text{-}distinct(isbn)\ as\ n}(borrowed\nat books);\\&\pi_{publisher,\,memb\_no,\,name}(\sigma_{n>5}(T)\nat member)
+\end{align*}
+\answer{In the test data Asha borrowed all six McGraw-Hill books, Ravi one, and Meena none. Note the \cc{DISTINCT} in (c): the same book borrowed twice must count once.}
+\end{pyq}
+
+\begin{pyq}{Employees, companies and managers}{NIT Hamirpur, CS-312 end-sem (set A), Nov 2022, Q2(a); similar queries in CS-312, Dec 2023, Q9 and Q10}{5 marks}\label{q:emp}
+\question{\cc{lives(person\_name, street, city)}, \cc{works(person\_name, company\_name, salary)}, \cc{located(company\_name, city)}, \cc{manages(person\_name, manager\_name)}. (i) Names and city of persons who work for manager John. (ii) Persons who live in the same city as the company they work for. (iii) John's manager has changed; the new manager is Anna. (iv) Susan does not work any more. (v) Create a view BangWork(person\_name, company\_name, manager\_name) of all people who work in Bangalore, in ascending order of person name.}
+\sqlfile[SQL]{prog/empq.sql}
+\outfile{prog/empq.out}
+\step{Two more queries from the Dec 2023 paper. The first joins \cc{lives} with itself: once for the employee (\cc{e}), once for the boss (\cc{b}).}
+\sqlfile[SQL for Dec 2023, Q9(c) and Q9(a)]{prog/emp10.sql}
+\outfile{prog/emp10.out}
+\step{The algebra for ``same street and city as the manager'': let $E=lives\nat manages$, and let $B$ be $lives$ renamed to $B(manager\_name, bstreet, bcity)$.}
+\[\pi_{person\_name}\big(\sigma_{street=bstreet\ \wedge\ city=bcity}(E\nat B)\big)\]
+\answer{A view is a set of rows, so the order is asked for when the view is read. Some systems accept \cc{ORDER BY} inside the view, but the SQL standard does not promise that order. The \cc{LEFT JOIN} keeps Anna, who has no manager.}
+\end{pyq}
+
+\begin{pyq}{Vendors and products}{NIT Hamirpur, CSD-313 end-sem (B.Tech.), Dec 2020, Q6}{9 marks}\label{q:vendor}
+\question{\cc{Product(P\_code, Description, Stocking\_date, QtyonHand, MinQty, Price, Discount, V\_code)}, \cc{Vendor(V\_code, Name, Address, Phone)}. (1) Names of all the vendors who supply more than two products. (2) Details of the products whose price exceeds the average product price. (3) Name, address and phone of the vendors who are currently not supplying any product. (4) Name and phone number of the supplier who supplies all the products.}
+\sqlfile[SQL]{prog/prodq.sql}
+\outfile{prog/prodq.out}
+\answer{In the test data the average price is $7020/4=1755$. Query (4) gives no row here, because no vendor supplies all four products. In fact each product has only one \cc{V\_code}, so (4) can give a row only when a single vendor supplies everything.}
+\end{pyq}
+
+\begin{pyq}{Grades of students: aggregate, group, rename}{NIT Hamirpur, CSD-313 end-sem, Dec 2019, Q3(b)}{5 marks}
+\question{Table with RegNo, SName, Branch, Grade, Age, Gender. (i) Display the maximum and average Grade of BTech(CSE) students along with student names. (ii) Display the minimum Grade in each branch. (iii) Rename the Grade attribute to CGPI.}
+\sqlfile[SQL, with the five rows of the paper]{prog/studq.sql}
+\outfile{prog/studq.out}
+\answer{Maximum 8.9, average $(6.5+8.9)/2=7.7$. A name and an aggregate cannot simply stand together in one \cc{SELECT}, so the aggregates are put in subqueries.}
+\end{pyq}
+
+\begin{pyq}{Division, projection and natural join by hand}{NIT Hamirpur, CSD-313 end-sem (B.Tech.), Dec 2020, Q2(b)}{3 marks}\label{q:div}
+\question{$R(A,B,C)=\{(a,c,c),(a,c,c),(b,d,d)\}$, $S(B,C,D)=\{(c,c,a),(d,c,a),(e,d,b)\}$. Compute (i) $R\div\pi_C(S)$, (ii) $\pi_{R.B,\,S.C}(\sigma_{A=D}(R\times S))$, (iii) $R\nat S$. (The symbol in (iii) is damaged in the paper; we read it as a natural join.)}
+\step{A relation is a set, so the double row of $R$ counts once.}
+\step{(i) $\pi_C(S)=\{c,d\}$. The pair $(a,c)$ of $(A,B)$ has only $C=c$. The pair $(b,d)$ has only $C=d$. No pair has both. The result is \textbf{empty}.}
+\step{(ii) $A=D$ holds for $(a,c,c)$ with $(c,c,a)$ and $(d,c,a)$, and for $(b,d,d)$ with $(e,d,b)$. Taking $R.B$ and $S.C$ gives $(c,c)$, $(c,c)$, $(d,d)$.}
+\step{(iii) The rows must agree on $B$ \emph{and} $C$. Only $(a,c,c)$ and $(c,c,a)$ do.}
+\answer{(i) empty relation with columns $A,B$; (ii) $\{(c,c),(d,d)\}$; (iii) $\{(a,c,c,a)\}$ with columns $A,B,C,D$.}
+\end{pyq}
+
+\begin{pyq}{Which statement is always true?}{NIT Hamirpur, CSD-313 end-sem, Dec 2014, Q1(b); also NIT Kurukshetra, mid-sem 2020, and NIT Trichy, Test 1, 2021}{marks not split}
+\question{$R1(A,B)$ and $R2(C,D)$. $B$ is a foreign key that refers to $C$ in $R2$. The data satisfy referential integrity. Which is always true? (a) $\pi_B(r1)-\pi_C(r2)=\emptyset$; (b) $\pi_C(r2)-\pi_B(r1)=\emptyset$; (c) $\pi_B(r1)-\pi_C(r2)\ne\emptyset$.}
+\step{Referential integrity says: every value of $B$ exists as a value of $C$. (We leave nulls aside.)}
+\step{So taking the $C$ values away from the $B$ values leaves nothing.}
+\answer{(a) is always true. (b) is false in general: a department without employees is allowed. (c) is the opposite of (a).}
+\end{pyq}

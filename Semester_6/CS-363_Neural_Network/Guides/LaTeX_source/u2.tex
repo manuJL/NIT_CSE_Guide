@@ -1,0 +1,106 @@
+\section{Unit 4: Convolutional networks}
+\idea{A small window (\textbf{filter}) slides over the picture and looks for one pattern everywhere. Few weights, used again and again.}
+\cfig{\begin{tikzpicture}[scale=.8,transform shape]\foreach [count=\i] \t/\h/\w in {picture/2.4/1.2,convolution/2.2/1.5,pooling/1.4/1.5,convolution/1.2/1.8,pooling/.7/1.8,dense/1.8/.5,softmax/1/.5}{\node[draw=cbblue,thick,fill=cbteal!20,minimum height=\h cm,minimum width=\w cm] (n\i) at (\i*2.25,0){};\node[font=\small] at (\i*2.25,-1.6){\t};}\foreach \a/\b in {1/2,2/3,3/4,4/5,5/6,6/7}{\draw[->,thick] (n\a)--(n\b);}\end{tikzpicture}}{Usual order. Early filters find edges, later ones find parts, the last ones objects.}
+\keyf{\text{size out}=\left\lfloor\frac{n-f+2p}{s}\right\rfloor+1,\qquad\text{weights}=(f\cdot f\cdot C_{in}+1)\cdot C_{out}}
+$n$ size in, $f$ filter, $p$ padding, $s$ stride, $C$ number of channels. \textbf{Pooling} takes the maximum (or mean) of small fields: smaller picture, small shifts do not matter, no weights.
+\begin{wex}{Convolution by hand}
+Picture $\begin{pmatrix}0&0&9\\0&0&9\\0&0&9\end{pmatrix}$, filter $\begin{pmatrix}-1&1\\-1&1\end{pmatrix}$, stride 1, no padding.
+\step{Top left: $0+0+0+0=0$. Top right: $-0+9-0+9=18$. The lower row is the same: $\begin{pmatrix}0&18\\0&18\end{pmatrix}$.}
+\step{The filter finds the vertical edge between column 2 and column 3.}
+\end{wex}
+\needspace{9\baselineskip}
+\textbf{What does the network look at?}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Method} & \textbf{How}\\\midrule
+Show filters, feature maps & draw the weights of layer 1 or the output pictures of a layer\\
+Occlusion & cover a part with a grey square; if the class probability falls, this part was important\\
+Saliency & gradient of the class score with respect to the pixels\\
+Guided backpropagation & in each ReLU let only positive gradients through, and only where the forward value was positive: sharp picture of details, but nearly the same for all classes\\
+Grad-CAM & coarse heat map, different for each class\\
+Guided Grad-CAM & product of both: sharp \emph{and} for one class\\\bottomrule
+\end{tabularx}}
+
+\textbf{Grad-CAM} for class $c$ and feature maps $A^k$ of the last convolution layer ($Z$ pixels each):
+\keyf{\alpha_k^c=\frac1Z\sum_{i,j}\frac{\partial y^c}{\partial A^k_{ij}},\qquad L^c=\operatorname{ReLU}\Bigl(\sum_k\alpha_k^cA^k\Bigr)}
+\begin{wex}{Grad-CAM with two maps}
+$A^1=\begin{pmatrix}2&0\\0&0\end{pmatrix}$, $A^2=\begin{pmatrix}0&0\\0&4\end{pmatrix}$; mean gradients $\alpha_1=0.5$, $\alpha_2=-0.25$.
+\step{Sum: $0.5A^1-0.25A^2=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$. ReLU: $\begin{pmatrix}1&0\\0&0\end{pmatrix}$: the top left corner speaks for the class.}
+\end{wex}
+
+\section{Unit 5: Theory of good training}
+\textbf{Bias and variance:} total error = bias$^2$ + variance + noise. Training error large: \emph{underfitting}: larger network, train longer. Training error small, test error large: \emph{overfitting}:
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Remedy} & \textbf{How it works}\\\midrule
+L2 (weight decay) & $E+\frac\lambda2\sum w^2$; step: $w\leftarrow(1-\eta\lambda)w-\eta\,\partial E/\partial w$: weights stay small\\
+L1 & $E+\lambda\sum|w|$: the pull towards 0 is constant, so many weights become exactly 0 (\emph{sparse})\\
+Early stopping & stop when the validation error rises; keep the best weights\\
+More data (augmentation) & turn, mirror, crop, change brightness; add noise. Do not mirror letters!\\
+Ensemble & train several networks, take the mean: variance becomes smaller\\
+Dropout & switch off units by chance during training: like many networks in one\\\bottomrule
+\end{tabularx}}
+
+\begin{wex}{One step with L2}
+$w=2$, gradient 0.5, $\eta=0.1$, $\lambda=0.1$. \step{Without L2: $2-0.05=1.95$. With L2: $0.99\cdot2-0.05=1.93$.}
+\end{wex}
+\textbf{Starting weights:} all equal is bad: all neurons of a layer stay equal. \emph{Xavier} (sigmoid, tanh): variance $2/(n_{in}+n_{out})$. \emph{He} (ReLU): variance $2/n_{in}$. Biases 0. \textbf{Batch normalization:} for each unit over the batch: $\hat x=\frac{x-\mu}{\sqrt{\sigma^2+\varepsilon}}$, then $y=\gamma\hat x+\beta$ with learned $\gamma,\beta$. Training is quicker and allows larger learning rates. In the test use the running mean and variance.
+
+\section{Unit 6: Applications}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Task} & \textbf{Way}\\\midrule
+Olympic symbols & small binary pictures of sports; examples with noise; associative memory recalls a disturbed symbol, or a multilayer network classifies it\\
+Printed characters & cut out each letter, scale to a fixed grid (for example $16\times16$), multilayer network with one output per letter\\
+Handwritten characters: neocognitron & Fukushima, 1980: layers of \emph{S-cells} (find a pattern at a place) and \emph{C-cells} (accept small shifts) in turn: forerunner of convolution and pooling\\
+Text to speech: NETtalk & Sejnowski and Rosenberg, 1987: window of 7 letters, 29 inputs each: 203 inputs, 80 hidden units, 26 outputs for the sound of the middle letter\\
+Consonant--vowel segments (ka, ti, \dots) & short speech piece of fixed length with spectral features; many classes: divide them into groups, one network for each group, then decide\\
+Texture & describe small fields by filters (Gabor) or grey value statistics; the network gives a texture class to each pixel; equal neighbours form a region (segmentation)\\\bottomrule
+\end{tabularx}}
+
+\traps{Error larger: larger weights & The sign comes from $(t-o)$ and from the input.\\
+Hidden $\delta$ with the \emph{new} output weights & Use the old weights for all deltas, then change all.\\
+Derivative of the bipolar sigmoid is $y(1-y)$ & It is $\frac12(1-y^2)$.\\
+Forget the $+1$ in the number of weights & Each filter has a bias.\\
+Validation and test data are the same & Validation chooses, test judges once.\\}
+
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\subsection{Solved questions for Units 4 to 6}
+\begin{pyq}{Sizes and number of weights}{NIT Trichy, CSPE72 end-sem, Nov 2025, Q5(a)}{3 marks}
+\question{Input $32\times32\times3$. CONV3-8, Leaky ReLU, POOL-2, BATCHNORM, CONV3-16, Leaky ReLU, POOL-2, FLATTEN, FC-10. Padding 1, stride 1. Output volume and learnable parameters of each layer?}
+\begin{center}\small\begin{tabular}{@{}llrl@{}}\toprule Layer&Output&Weights&Calculation\\\midrule
+CONV3-8&$32\times32\times8$&224&$(3\cdot3\cdot3+1)\cdot8$\\
+Leaky ReLU&$32\times32\times8$&0&\\
+POOL-2&$16\times16\times8$&0&\\
+BATCHNORM&$16\times16\times8$&16&$\gamma$ and $\beta$ for 8 channels\\
+CONV3-16&$16\times16\times16$&1168&$(3\cdot3\cdot8+1)\cdot16$\\
+Leaky ReLU&$16\times16\times16$&0&\\
+POOL-2&$8\times8\times16$&0&\\
+FLATTEN&1024&0&$8\cdot8\cdot16$\\
+FC-10&10&10,250&$(1024+1)\cdot10$\\\bottomrule\end{tabular}\end{center}
+\answer{Together 11,658 learnable parameters.}
+\end{pyq}
+\begin{pyq}{Does the stride fit?}{NIT Trichy, CSPE72 cycle test 1, Aug 2025, Q3; NIT Silchar, CS486 mid-sem, Oct 2023, Q4; NIT Trichy end-sem, Nov 2025, Q2(a)}{4; 2; 3 marks}
+\question{(a) Volume $13\times13\times64$, filter $3\times3\times64$: strides 2, 3, 5? (b) $5\times5$, filter 2, $P=1$; $11\times11$, filter 4, $S=2$. (c) $64\times64\times3$, two $5\times5$ filters, zero padding, stride 1.}
+\step{(a) $\frac{13-3}s+1$: $s=2$: 6, fits. $s=3$: $4.33$: does not fit; the last column is left out (size 4) or we add padding. $s=5$: 3, fits.}
+\step{(b) $\frac{5-2+2}1+1=6$: $6\times6$. \quad$\frac{11-4}2+1=4.5$: rounded down, $4\times4$.}
+\step{(c) If ``zero padding'' means \emph{no} padding: $60\times60\times2$. If it means filling with zeros so that the size stays ($p=2$): $64\times64\times2$. Write your reading.}
+\end{pyq}
+\begin{pyq}{Judge a classifier}{NIT Silchar, CS486 end-sem, Nov/Dec 2023, Q5(c)}{5 marks}
+\question{Cancer: 86 found, 2 missed. No cancer: 13 wrong alarms, 92 correct. Accuracy, precision, recall, $F_1$, false positive rate?}
+\step{Accuracy $=(86+92)/193=0.922$. Precision $=86/99=0.869$. Recall $=86/88=0.977$.}
+\step{$F_1=2\cdot0.869\cdot0.977/(0.869+0.977)=0.920$. False positive rate $=13/105=0.124$.}
+\step{In medicine the recall counts most: a missed cancer is worse than a second test.}
+\end{pyq}
+\begin{pyq}{Under- or overfitting?}{NIT Silchar, CS486 end-sem, Nov/Dec 2023, Q6(b), (c)}{2 + 2 marks}
+\question{Training loss 5, 12, 10, 2, 0\%; test loss 15, 13, 2, 24, 1\% in experiments 1 to 5. Judge.}
+\step{1: difference 10: some overfitting, variance high. 2: both large, nearly equal: underfitting, bias high.}
+\step{3: test much better than training: unusual; check whether the test set is too small or too easy, or dropout was active only in training.}
+\step{4: 2 and 24: strong overfitting, variance very high. 5: both small: good (check that no test data was used in training).}
+\end{pyq}
+\begin{pyq}{Three activations}{NIT Trichy, CSPE72 end-sem, Nov 2025, Q1(b)}{3 marks}
+\question{$x=(0.8,0.6,0.2)$, $w=(0.2,0.1,-0.3)$, bias 0.25. Output with sigmoid, tanh, ReLU?}
+\step{$net=0.16+0.06-0.06+0.25=0.41$.}
+\answer{Sigmoid 0.601, tanh 0.388, ReLU 0.41.}
+\end{pyq}

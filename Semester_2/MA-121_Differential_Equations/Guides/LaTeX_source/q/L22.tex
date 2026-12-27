@@ -1,0 +1,20 @@
+\begin{pyq}{L22}{Three transforms: $t\cos at$, $t^3e^{-3t}$, $te^{-t}\sin3t$}{End 2023 (old) Q5(a), 3 marks}
+\question{Find the Laplace transforms of (i) $t\cos at$, (ii) $t^3e^{-3t}$, (iii) $te^{-t}\sin3t$.}
+
+\what{three transforms, 1 mark each.}
+
+\method{(i) $-F'(s)$; (ii) $\Lap\{t^n\}=\frac{n!}{s^{n+1}}$ then shift; (iii) $-F'(s)$ then shift.}
+
+\step{(i) As in L13: $-\dfrac{\dd}{\dd s}\dfrac{s}{s^2+a^2}=\dfrac{s^2-a^2}{(s^2+a^2)^2}$. \mk{1 mark}}
+
+\step{(ii) $\Lap\{t^3\}=\frac{6}{s^4}$; $e^{-3t}$ shifts $s\to s+3$: $\dfrac{6}{(s+3)^4}$. \mk{1 mark}}
+
+\step{(iii) $\Lap\{t\sin3t\}=-\frac{\dd}{\dd s}\frac{3}{s^2+9}=\frac{6s}{(s^2+9)^2}$; shift $s\to s+1$: $\dfrac{6(s+1)}{\big((s+1)^2+9\big)^2}=\dfrac{6(s+1)}{(s^2+2s+10)^2}$. \mk{1 mark}}
+
+\ans{(i) $\dfrac{s^2-a^2}{(s^2+a^2)^2}$; (ii) $\dfrac{6}{(s+3)^4}$; (iii) $\dfrac{6(s+1)}{(s^2+2s+10)^2}$.}
+\verify{SymPy reproduces all three.}
+\traps{
+$\Lap\{t^3\}=\frac{3}{s^4}$ & It is $\frac{3!}{s^4}=\frac6{s^4}$.\\
+}
+\tip{shift last: transform the $t$-part first, then replace $s$ by $s-a$ for $e^{at}$.}
+\end{pyq}

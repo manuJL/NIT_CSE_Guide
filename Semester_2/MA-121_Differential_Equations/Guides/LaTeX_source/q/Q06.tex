@@ -1,0 +1,22 @@
+\begin{pyq}{Q06}{Homogeneous PDE with $\sin x\cos2y$ and a $\D\D'$ term}{End 2026 Q8, 5 marks}
+\question{Solve $\dfrac{\partial^2z}{\partial x^2}-\dfrac{\partial^2z}{\partial x\partial y}=\sin x\cos2y$.}
+
+\what{CF + PI.}
+
+\method{$\D(\D-\D')$ $\to$ CF $\to$ product-to-sum $\to$ rule for $\sin(ax+by)$ on each part.}
+
+\step{$m^2-m=0$, $m=0,1$: CF $=\phi_1(y)+\phi_2(y+x)$. \mk{1 mark}}
+
+\step{$\sin x\cos2y=\frac12\big[\sin(x+2y)+\sin(x-2y)\big]$. \mk{1 mark}}
+
+\step{For $\sin(x+2y)$: $\D^2\to-1$, $\D\D'\to-2$: $-1+2=1$, giving $\frac12\sin(x+2y)$. \mk{1.5 marks}}
+
+\step{For $\sin(x-2y)$: $\D^2\to-1$, $\D\D'\to-(1)(-2)=2$: $-1-2=-3$, giving $\frac12\cdot\frac{\sin(x-2y)}{-3}$. \mk{1.5 marks}}
+
+\ans{$z=\phi_1(y)+\phi_2(y+x)+\dfrac12\sin(x+2y)-\dfrac16\sin(x-2y)$.}
+\verify{SymPy: the PI satisfies the equation.}
+\traps{
+$\D\D'\to-ab$ with $b=+2$ for $x-2y$ & Here $b=-2$, so $\D\D'\to+2$.\\
+}
+\tip{write $a$ and $b$ next to each part before substituting.}
+\end{pyq}

@@ -1,0 +1,12 @@
+\begin{qbox}{One supernode with three nodes}{Mid Feb 2022 (set B) Q1, 5 marks}
+\asked{Find $v_1$, $v_2$ and $v_3$.}
+\begin{cir}\draw (0,0) to[R,l=$2\,\Omega$,i<_=$i$] (0,2.5); \draw (4,2.5) to[vs=25 V] (0,2.5); \draw (4,2.5) to[ds=$5i$] (8,2.5) to[R,l=$3\,\Omega$] (8,0)--(0,0); \draw (4,2.5) to[R,l=$4\,\Omega$] (4,0); \draw (0,2.5)--(0,3.9) to[R,l=$6\,\Omega$] (8,3.9)--(8,2.5); \gnd{2,0} \nd{0,2.5}{left}{1} \nd{4,2.5}{above}{2} \nd{8,2.5}{right}{3}\end{cir}
+\method{Voltage sources join 1--2 and 2--3, so all three nodes lie in one bubble. The 6\ohm\ is inside it and carries nothing out.}
+\step{Control: $i=\dfrac{v_1}{2}$, so $5i=2.5v_1$.\mk{0.5}}
+\step{Source equations: $v_2=v_1-25$, and $v_3=v_2+2.5v_1=3.5v_1-25$.\mk{1.5}}
+\step{One KCL for the bubble:
+\begin{align*}\frac{v_1}{2}+\frac{v_1-25}{4}+\frac{3.5v_1-25}{3}&=0\\6v_1+3v_1-75+14v_1-100&=0\\23v_1&=175 .\end{align*}\mkd{2}}
+\step{$v_1=7.609$ V, $v_2=-17.39$ V, $v_3=1.630$ V.\mk{1}}
+\ans{$v_1=7.61$ V, $v_2=-17.39$ V, $v_3=1.63$ V.}
+\traps{Including the 6\ohm\ in the KCL & both its ends are inside the bubble}
+\end{qbox}

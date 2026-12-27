@@ -1,0 +1,454 @@
+% ===================================================================
+% HS-103 figures (TikZ). Each figure is a macro, used by all 3 books.
+% ===================================================================
+
+% ---------- 1. Values -> morals -> ethics ----------
+\newcommand{\figVME}{%
+\begin{tikzpicture}[node distance=12mm]
+\node[bx,minimum width=33mm,minimum height=15mm] (v) {\textbf{VALUES}\\ what matters to me\\ \footnotesize(honesty, loyalty)};
+\node[bx,minimum width=33mm,minimum height=15mm,right=of v] (m) {\textbf{MORALS}\\ my sense of right/wrong\\ \footnotesize(``lying is wrong'')};
+\node[bxd,minimum width=33mm,minimum height=15mm,right=of m] (e) {ETHICS\\ \mdseries shared code of conduct\\ \footnotesize\mdseries(IEEE: disclose conflicts)};
+\draw[arr] (v) -- node[above,lab]{shape} (m);
+\draw[arr] (m) -- node[above,lab]{shape} (e);
+\node[lab,below=2mm of v] {source: family, experience};
+\node[lab,below=2mm of m] {source: conscience, culture};
+\node[lab,below=2mm of e] {source: profession, society};
+\end{tikzpicture}}
+
+% ---------- 2. Determinants of ethics (hub and spokes) ----------
+\newcommand{\figDeterminants}{%
+\begin{tikzpicture}
+\node[bxd,minimum width=30mm,minimum height=11mm] (c) {Ethical\\judgement};
+\foreach \a/\t in {90/{Law and rules\\(the minimum)},45/{Personal values\\and conscience},0/{Professional\\code},-45/{Organisation culture\\and leaders},-90/{Situation: pressure,\\deadline, money},-135/{Peers and\\society},180/{Religion, culture,\\customs},135/{Family and\\education}}
+{\node[bx,minimum width=27mm] (n\a) at (\a:38mm) {\t}; \draw[arr] (n\a) -- (c);}
+\end{tikzpicture}}
+
+% ---------- 3. Branches (dimensions) of ethics ----------
+\newcommand{\figBranches}{%
+\begin{tikzpicture}[level distance=15mm,
+  level 1/.style={sibling distance=40mm},level 2/.style={sibling distance=26mm},
+  edge from parent/.style={draw=teal1,thick}]
+\node[bxd] {Ethics}
+ child {node[bx] {Meta-ethics\\ \footnotesize what does ``good'' mean?}}
+ child {node[bx] {Normative ethics\\ \footnotesize what ought we do?}
+    child {node[bxo] {Teleological\\ \footnotesize results}}
+    child {node[bxo] {Deontological\\ \footnotesize duty}}
+    child {node[bxo] {Virtue\\ \footnotesize character}}}
+ child {node[bx] {Applied ethics\\ \footnotesize engineering, medical,\\ \footnotesize business, environment}}
+ child {node[bx] {Descriptive ethics\\ \footnotesize what people believe}};
+\end{tikzpicture}}
+
+% ---------- 4. Purusharthas (Indian ethics) ----------
+\newcommand{\figPurushartha}{%
+\begin{tikzpicture}
+\node[bxd,circle,minimum size=22mm] (c) {A balanced\\life};
+\node[bxo,minimum width=30mm] (d) at (0,2.3) {\textbf{Dharma}: duty, right order};
+\node[bx,minimum width=30mm] (a) at (4.3,0) {\textbf{Artha}: wealth,\\ earned rightly};
+\node[bx,minimum width=30mm] (k) at (-4.3,0) {\textbf{Kama}: desire,\\ enjoyed rightly};
+\node[bxg,minimum width=30mm] (m) at (0,-2.3) {\textbf{Moksha}: liberation};
+\foreach \n in {d,a,k,m} \draw[arr,<-] (\n) -- (c);
+\node[lab] at (3.3,1.9) {dharma guides\\artha and kama};
+\end{tikzpicture}}
+
+% ---------- 5. Bandura's observational learning ----------
+\newcommand{\figBandura}{%
+\begin{tikzpicture}[node distance=5mm]
+\node[bxo,minimum height=14mm] (mo) {\textbf{Model}\\parent, teacher,\\senior, reformer};
+\node[bx,minimum height=14mm,right=of mo] (a) {\textbf{1 Attention}\\notice the act};
+\node[bx,minimum height=14mm,right=of a] (r) {\textbf{2 Retention}\\remember it};
+\node[bx,minimum height=14mm,right=of r] (p) {\textbf{3 Reproduction}\\able to do it};
+\node[bx,minimum height=14mm,right=of p] (m) {\textbf{4 Motivation}\\reward seen\\or expected};
+\node[bxg,minimum height=14mm,below=8mm of p] (b) {\textbf{Learned behaviour / value}};
+\draw[arr] (mo)--(a); \draw[arr] (a)--(r); \draw[arr] (r)--(p); \draw[arr] (p)--(m);
+\draw[arr] (m) |- (b);
+\node[lab,below=8mm of a] (v) {\textbf{vicarious reinforcement}: seeing the model\\rewarded or punished changes motivation};
+\end{tikzpicture}}
+
+% ---------- 6. Circles of influence (Bronfenbrenner-style) ----------
+\newcommand{\figCircles}{%
+\begin{tikzpicture}
+\fill[teal1!12] (0,0) circle (3.4);
+\fill[teal1!22] (0,0) circle (2.6);
+\fill[teal1!35] (0,0) circle (1.8);
+\fill[teal1!55] (0,0) circle (1.0);
+\node[font=\sffamily\small\bfseries,text=white] at (0,0) {Child};
+\node[font=\sffamily\small\bfseries] at (0,1.4) {Family};
+\node[font=\sffamily\small\bfseries] at (0,2.2) {School, college, peers};
+\node[font=\sffamily\small\bfseries] at (0,3.0) {Community, media, religion};
+\node[font=\sffamily\small] at (0,-1.4) {first values};
+\node[font=\sffamily\small] at (0,-2.2) {shapes and tests};
+\node[font=\sffamily\small] at (0,-3.0) {reinforces or weakens};
+\node[lab] at (5.3,0) {Outer ring: culture,\\law, Constitution\\(the ``weather'')};
+\end{tikzpicture}}
+
+% ---------- 7. The three normative theories look at three parts of an act ----------
+\newcommand{\figNormative}{%
+\begin{tikzpicture}[node distance=16mm]
+\node[bx,minimum width=30mm,minimum height=13mm] (ag) {\textbf{The agent}\\(who acts)};
+\node[bx,minimum width=30mm,minimum height=13mm,right=of ag] (ac) {\textbf{The act}\\(what is done)};
+\node[bx,minimum width=30mm,minimum height=13mm,right=of ac] (co) {\textbf{The result}\\(what follows)};
+\draw[arr] (ag)--(ac); \draw[arr] (ac)--(co);
+\node[bxo,below=7mm of ag,minimum width=34mm] (v) {\textbf{Virtue ethics}\\Aristotle\\``Is this what a\\good person does?''};
+\node[bxo,below=7mm of ac,minimum width=34mm] (d) {\textbf{Deontological}\\Kant\\``Is it my duty?\\Does it respect rights?''};
+\node[bxo,below=7mm of co,minimum width=34mm] (t) {\textbf{Teleological}\\Bentham, Mill\\``Does it give the\\best results?''};
+\draw[arr,<-] (ag)--(v); \draw[arr,<-] (ac)--(d); \draw[arr,<-] (co)--(t);
+\end{tikzpicture}}
+
+% ---------- 8. Golden mean ----------
+\newcommand{\figGoldenMean}{%
+\begin{tikzpicture}
+\draw[very thick,teal1,{Stealth}-{Stealth}] (0,0) -- (12,0);
+\foreach \x/\t/\c in {1/Cowardice\\(too little)/warnc,6/\textbf{Courage}\\(the mean)/remc,11/Recklessness\\(too much)/warnc}
+ {\fill[\c] (\x,0) circle (3pt); \node[font=\sffamily\small,align=center,text=\c] at (\x,0.75) {\t};}
+\foreach \x/\t in {1/Stinginess,6/\textbf{Generosity},11/Wastefulness}
+ {\node[font=\sffamily\small,align=center] at (\x,-0.6) {\t};}
+\node[lab] at (6,-1.25) {Aristotle: a virtue is the middle path between two vices; practical wisdom finds it.};
+\end{tikzpicture}}
+
+% ---------- 9. Rescue / triage decision flow ----------
+\newcommand{\figRescue}{%
+\begin{tikzpicture}[node distance=5mm]
+\node[bxd,minimum width=60mm] (s) {Only $k$ of $N$ people can be saved};
+\node[bx,minimum width=110mm,below=of s] (f1) {\textbf{Filter 1 (Deontology): equal dignity.} Never rank by wealth, fame, status, caste or past crimes.};
+\node[bx,minimum width=110mm,below=of f1] (f2) {\textbf{Filter 2 (fair rule): medical need and urgency.} Who will die without help now?};
+\node[bx,minimum width=110mm,below=of f2] (f3) {\textbf{Filter 3 (Teleology): most lives and life-years saved.} Pregnancy (2 lives), children, dependants,\\ people who can save others now (surgeon, rescuer).};
+\node[bx,minimum width=110mm,below=of f3] (f4) {\textbf{Filter 4 (Virtue): compassion, justice, practical wisdom, courage.} Comfort those left; explain openly.};
+\node[bxg,minimum width=60mm,below=of f4] (d) {Final list + say which theory decided it};
+\draw[arr] (s)--(f1); \draw[arr] (f1)--(f2); \draw[arr] (f2)--(f3); \draw[arr] (f3)--(f4); \draw[arr] (f4)--(d);
+\end{tikzpicture}}
+
+% ---------- 10. Case-study method ----------
+\newcommand{\figCaseMethod}{%
+\begin{tikzpicture}[node distance=4mm]
+\node[bx,minimum height=18mm,text width=23mm] (a) {\textbf{1 Facts}\\who, what,\\what is at risk};
+\node[bx,minimum height=18mm,text width=23mm,right=of a] (b) {\textbf{2 Stake-}\\\textbf{holders}: who\\gains, who loses};
+\node[bx,minimum height=18mm,text width=23mm,right=of b] (c) {\textbf{3 Ethical issues}\\which values\\clash};
+\node[bx,minimum height=18mm,text width=23mm,right=of c] (d) {\textbf{4 Options}\\table: pros\\and cons};
+\node[bxd,minimum height=18mm,text width=25mm,right=of d] (e) {5 Decision\\\mdseries justified by the\\course's theories};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+\end{tikzpicture}}
+
+% ---------- 11. Prisoner's dilemma matrix ----------
+\newcommand{\figPD}{%
+\begin{tikzpicture}[cell/.style={draw=teal1,minimum width=40mm,minimum height=13mm,align=center,font=\sffamily\small}]
+\node[cell,fill=rembg] (aa) at (0,0) {Both: \textbf{light}\\(best for the pair)};
+\node[cell,fill=teal2] (ab) at (4,0) {A: \textbf{severe}\\B: goes free};
+\node[cell,fill=teal2] (ba) at (0,-1.3) {A: goes free\\B: \textbf{severe}};
+\node[cell,fill=warnbg] (bb) at (4,-1.3) {Both: \textbf{moderate}\\(what actually happens)};
+\node[font=\sffamily\small\bfseries] at (0,1.0) {B stays silent};
+\node[font=\sffamily\small\bfseries] at (4,1.0) {B confesses};
+\node[font=\sffamily\small\bfseries,anchor=east] at (-2.2,0) {A stays silent};
+\node[font=\sffamily\small\bfseries,anchor=east] at (-2.2,-1.3) {A confesses};
+\draw[arr,warnc] (6.3,0.3) -- node[right,lab,text=warnc]{each person's\\``safest'' move} (6.3,-1.3);
+\end{tikzpicture}}
+
+% ---------- 12. Social contract ----------
+\newcommand{\figSocialContract}{%
+\begin{tikzpicture}[node distance=9mm]
+\node[bxr,text width=36mm,minimum height=17mm] (a) {\textbf{State of nature}\\no rules; fear;\\Hobbes: life ``nasty,\\brutish and short''};
+\node[bxo,text width=36mm,minimum height=17mm,right=of a] (b) {\textbf{The contract}\\each gives up\\some freedom and\\accepts common rules};
+\node[bxg,text width=36mm,minimum height=17mm,right=of b] (c) {\textbf{Civil society}\\security, rights,\\cooperation,\\fair rules};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\node[bx,text width=135mm,below=7mm of b] (d) {\textbf{Business version:} society gives the firm land, water, roads, trained workers and a \emph{licence to operate};\\ the firm owes fair wages, safety, no pollution and benefit to the community. Law = the written part only.};
+\draw[arr,dashed] (b) -- (d);
+\end{tikzpicture}}
+
+% ---------- 13. Stakeholder map ----------
+\newcommand{\figStakeholders}{%
+\begin{tikzpicture}
+\node[bxd,circle,minimum size=21mm] (f) {The firm};
+\foreach \a/\t/\s in {90/Shareholders\\(owners)/bxo,38/Employees/bx,-14/Customers/bx,-66/Suppliers/bx,-118/Local\\community/bx,-170/Government\\and law/bx,142/Environment and\\future generations/bxg}
+{\node[\s,minimum width=24mm] (n\a) at (\a:35mm) {\t}; \draw[arr,{Stealth}-{Stealth}] (n\a) -- (f);}
+\node[lab,anchor=west] at (5.4,1.2) {\textbf{Stockholder theory}\\(Friedman 1970):\\only the orange box};
+\node[lab,anchor=west] at (5.4,-1.2) {\textbf{Stakeholder theory}\\(Freeman 1984):\\every box};
+\end{tikzpicture}}
+
+% ---------- 14. Trusteeship ----------
+\newcommand{\figTrusteeship}{%
+\begin{tikzpicture}[node distance=8mm]
+\node[bxd,minimum width=34mm] (w) {Wealth earned\\by the owner};
+\node[bx,below left=10mm and 4mm of w,minimum width=40mm] (n) {Owner keeps what is\\needed for a \textbf{decent life}};
+\node[bxo,below right=10mm and 4mm of w,minimum width=40mm] (s) {\textbf{Surplus} is held\\\textbf{in trust} for society};
+\node[bxg,below=of s,minimum width=40mm] (g) {Used for workers,\\community, nation};
+\draw[arr] (w) -- (n); \draw[arr] (w) -- (s); \draw[arr] (s) -- (g);
+\node[lab,text width=55mm,anchor=north] at ($(n.south)+(0,-5mm)$) {Root: Isha Upanishad, verse 1:\\``\emph{tena tyaktena bhunjitha}''\\(enjoy it by renouncing it)};
+\end{tikzpicture}}
+
+% ---------- 15. Forsyth's taxonomy ----------
+\newcommand{\figForsyth}{%
+\begin{tikzpicture}
+\draw[arr] (0,0) -- (8.8,0); \node[font=\sffamily\small] at (4.3,-0.75) {Relativism (rules depend on the situation) \ra};
+\draw[arr] (0,0) -- (0,5.6) node[above,font=\sffamily\small] {Idealism (never harm others) \ra};
+\node[bxo,minimum width=38mm,minimum height=22mm] at (2.1,4.0) {\textbf{Absolutists}\\follow universal rules;\\never harm anyone};
+\node[bxo,minimum width=38mm,minimum height=22mm] at (6.4,4.0) {\textbf{Situationists}\\no fixed rule; do what\\is best for all here};
+\node[bx,minimum width=38mm,minimum height=22mm] at (2.1,1.35) {\textbf{Exceptionists}\\rules, but practical\\exceptions allowed};
+\node[bx,minimum width=38mm,minimum height=22mm] at (6.4,1.35) {\textbf{Subjectivists}\\personal feeling\\decides};
+\node[lab,rotate=90] at (-0.35,1.35) {low}; \node[lab,rotate=90] at (-0.35,4.0) {high};
+\node[lab] at (2.1,-0.3) {low}; \node[lab] at (6.4,-0.3) {high};
+\end{tikzpicture}}
+
+% ---------- 16. Kohlberg staircase ----------
+\newcommand{\figKohlberg}{%
+\begin{tikzpicture}[x=27mm,y=11mm]
+\foreach \i/\t/\c in {1/{1 Obedience and\\punishment}/warnc,2/{2 Self-interest:\\what is in it for me?}/warnc,3/{3 Good boy/girl:\\approval, loyalty}/idea,4/{4 Law and order:\\rules, duty}/idea,5/{5 Social contract\\and rights}/remc,6/{6 Universal ethical\\principles}/remc}
+{\filldraw[fill=\c!15,draw=\c] (\i-1,\i-1) rectangle (\i,\i);
+ \node[font=\sffamily\scriptsize,align=center] at (\i-0.5,\i-0.5) {\t};}
+\node[font=\sffamily\small\bfseries,text=warnc,anchor=west] at (2.1,0.5) {Level I Pre-conventional: \emph{me}};
+\node[font=\sffamily\small\bfseries,text=idea,anchor=west] at (4.1,2.5) {Level II Conventional: \emph{others}};
+\node[font=\sffamily\small\bfseries,text=remc,anchor=east] at (3.9,5.5) {Level III Post-conventional: \emph{principles}};
+\node[lab,anchor=west] at (0,4.3) {Kohlberg (1958): the \textbf{reason}\\for the choice decides the stage,\\not the choice itself. Fixed order;\\few adults reach stage 6.};
+\end{tikzpicture}}
+
+% ---------- 17. Piaget timeline ----------
+\newcommand{\figPiaget}{%
+\begin{tikzpicture}
+\draw[very thick,teal1,-{Stealth}] (0,0) -- (13,0) node[right,font=\sffamily\small] {age};
+\foreach \x/\t in {0/0,4/5,8.5/10} {\draw[teal1,thick] (\x,0.15)--(\x,-0.15); \node[below,font=\sffamily\small] at (\x,-0.15) {\t};}
+\node[bx,text width=33mm] at (2,1.15) {\textbf{Pre-moral}\\little idea of rules};
+\node[bxo,text width=38mm] at (6.25,1.15) {\textbf{Heteronomous}\\rules come from adults, fixed;\\judge by \emph{damage done}};
+\node[bxg,text width=35mm] at (10.9,1.15) {\textbf{Autonomous}\\rules are agreements;\\judge by \emph{intention}};
+\end{tikzpicture}}
+
+% ---------- 18. Responsible whistle-blowing ladder ----------
+\newcommand{\figWhistle}{%
+\begin{tikzpicture}[x=30mm,y=8mm]
+\foreach \i/\t in {0/{1 Check the facts; keep records},1/{2 Talk to the person (give a chance to correct)},2/{3 Tell the supervisor / project head},3/{4 Use the company's ethics or safety channel},4/{5 Go to the regulator / authority (last resort)}}
+{\filldraw[fill=teal2,draw=teal1] (\i*0.35,\i) rectangle (\i*0.35+3.2,\i+0.85);
+ \node[font=\sffamily\small,anchor=west] at (\i*0.35+0.05,\i+0.42) {\t};}
+\draw[arr] (-0.15,0) -- (-0.15,4.85) node[midway,left,lab] {escalate\\only if\\danger\\remains};
+\end{tikzpicture}}
+
+% ---------- 19. Industry-wide code of ethics ----------
+\newcommand{\figIndustryCode}{%
+\begin{tikzpicture}
+\node[bxd,minimum width=30mm,minimum height=12mm] (c) {Industry-wide\\code of ethics};
+\foreach \a/\t in {90/{Inclusive and\\accountable industry},30/{Transparent\\standards},-30/{Fair\\competition},-90/{Equal opportunity\\employer},-150/{Health, safety\\and environment},150/{Conflict of\\interest rules}}
+{\node[bx,minimum width=28mm] (n\a) at (\a:33mm) {\t}; \draw[arr,<-] (n\a) -- (c);}
+\end{tikzpicture}}
+
+% ---------- 20. Goleman's five components ----------
+\newcommand{\figGoleman}{%
+\begin{tikzpicture}[node distance=4mm]
+\node[bx,minimum height=17mm,text width=25mm] (a) {\textbf{Self-awareness}\\know my feelings,\\strengths, triggers};
+\node[bx,minimum height=17mm,text width=25mm,right=of a] (b) {\textbf{Self-regulation}\\pause; control\\impulses};
+\node[bx,minimum height=17mm,text width=25mm,right=of b] (c) {\textbf{Motivation}\\inner drive,\\optimism};
+\node[bxo,minimum height=17mm,text width=25mm,right=8mm of c] (d) {\textbf{Empathy}\\read and feel\\others' emotions};
+\node[bxo,minimum height=17mm,text width=25mm,right=of d] (e) {\textbf{Social skills}\\conflict, teamwork,\\influence};
+\draw[decorate,decoration={brace,amplitude=6pt},thick,teal1] (a.north west)++(0,2mm) -- ($(c.north east)+(0,2mm)$) node[midway,above=6pt,font=\sffamily\small\bfseries,text=teal1]{Personal competence (managing myself)};
+\draw[decorate,decoration={brace,amplitude=6pt},thick,idea] (d.north west)++(0,2mm) -- ($(e.north east)+(0,2mm)$) node[midway,above=6pt,font=\sffamily\small\bfseries,text=idea]{Social competence (others)};
+\node[lab,below=3mm of c] {Daniel Goleman, \emph{Emotional Intelligence} (1995); ``What Makes a Leader'', HBR (1998)};
+\end{tikzpicture}}
+
+% ---------- 21. Mayer-Salovey four branches ----------
+\newcommand{\figFourBranch}{%
+\begin{tikzpicture}[x=10mm,y=10mm]
+\foreach \i/\t/\w in {0/{\textbf{1 Perceiving emotions}: read faces, voices, my own feelings}/14,1/{\textbf{2 Using emotions}: let the right mood help thinking}/12.5,2/{\textbf{3 Understanding emotions}: causes, blends, how they change}/11,3/{\textbf{4 Managing emotions}: in myself and in others}/9.5}
+{\filldraw[fill=teal1!\the\numexpr 15+\i*15\relax,draw=teal1] (-\w/2,\i) rectangle (\w/2,\i+0.9);
+ \node[font=\sffamily\small,align=center] at (0,\i+0.45) {\t};}
+\node[lab] at (0,-0.5) {Mayer and Salovey (1997) ability model: each branch builds on the one below.};
+\end{tikzpicture}}
+
+% ---------- 22. Carroll's CSR pyramid ----------
+\newcommand{\figCarroll}{%
+\begin{tikzpicture}[x=10mm,y=10mm]
+\def\H{7.5}
+\foreach \i/\t/\c in {0/{\textbf{Economic}: be profitable (required)}/teal1!20,1/{\textbf{Legal}: obey the law (required)}/teal1!32,2/{\textbf{Ethical}: be fair, avoid harm (expected)}/idea!30,3/{\textbf{Philanthropic}: give back (desired)}/remc!30}
+{\pgfmathsetmacro{\yb}{\i*1.5}\pgfmathsetmacro{\yt}{\i*1.5+1.5}
+ \pgfmathsetmacro{\xb}{7*(1-\yb/\H)}\pgfmathsetmacro{\xt}{7*(1-\yt/\H)}\pgfmathsetmacro{\tw}{(\xb+\xt)*0.85}
+ \filldraw[fill=\c,draw=teal1] (-\xb,\yb) -- (\xb,\yb) -- (\xt,\yt) -- (-\xt,\yt) -- cycle;
+ \node[font=\sffamily\small,align=center,text width=\tw cm] at (0,\yb+0.75) {\t};}
+\node[lab] at (0,-0.45) {Archie Carroll (model 1979, pyramid 1991): build from the bottom up.};
+\end{tikzpicture}}
+
+% ---------- 23. Triple bottom line ----------
+\newcommand{\figTBL}{%
+\begin{tikzpicture}
+\begin{scope}[blend group=multiply]
+\fill[teal1!35] (90:1.25) circle (1.85);
+\fill[remc!40] (210:1.25) circle (1.85);
+\fill[idea!40] (330:1.25) circle (1.85);
+\end{scope}
+\node[font=\sffamily\small,align=center] at (90:2.1) {\textbf{People}\\(social)};
+\node[font=\sffamily\small,align=center] at (210:2.1) {\textbf{Planet}\\(environment)};
+\node[font=\sffamily\small,align=center] at (330:2.1) {\textbf{Profit}\\(economic)};
+\node[font=\sffamily\scriptsize\bfseries,align=center] at (0,0) {Sustainable\\development};
+\node[lab,anchor=west] at (3.6,0) {John Elkington (1994):\\judge a business on all\\three ``bottom lines'',\\not only profit.};
+\end{tikzpicture}}
+
+% ---------- 24. Consumer redressal ladder ----------
+\newcommand{\figConsumer}{%
+\begin{tikzpicture}[node distance=5mm]
+\node[bx,text width=95mm] (d) {\textbf{District Commission}: goods or services worth up to Rs 50 lakh};
+\node[bx,text width=95mm,above=of d] (s) {\textbf{State Commission}: above Rs 50 lakh, up to Rs 2 crore; hears appeals from District};
+\node[bx,text width=95mm,above=of s] (n) {\textbf{National Commission (NCDRC)}: above Rs 2 crore; hears appeals from State};
+\node[bxd,text width=95mm,above=of n] (sc) {Supreme Court (final appeal)};
+\draw[arr] (d)--(s); \draw[arr] (s)--(n); \draw[arr] (n)--(sc);
+\node[bxo,text width=40mm,right=6mm of s] (c) {\textbf{CCPA} (2020): regulator; recalls, refunds, penalties for misleading ads};
+\node[bxg,text width=95mm,below=of d] (st) {Start: complain to seller and platform \ra\ National Consumer Helpline 1915 \ra\ e-Jagriti online filing (within 2 years)};
+\draw[arr] (st)--(d);
+\node[lab,right=6mm of d,text width=40mm] {limits by value paid, rules of 30 Dec 2021};
+\end{tikzpicture}}
+
+% ---------- 25. Attitude ABC ----------
+\newcommand{\figABC}{%
+\begin{tikzpicture}
+\node[bxd,circle,minimum size=20mm] (c) {Attitude};
+\node[bxo,text width=40mm] (a) at (90:2.6) {\textbf{A}ffective: feeling\\``I feel nervous about speaking''};
+\node[bx,text width=38mm] (b) at (-25:4.0) {\textbf{B}ehavioural: tendency to act\\``I avoid presentations''};
+\node[bxg,text width=38mm] (k) at (205:4.0) {\textbf{C}ognitive: belief\\``Speaking matters for my career''};
+\draw[arr,{Stealth}-{Stealth}] (c)--(a); \draw[arr,{Stealth}-{Stealth}] (c)--(b); \draw[arr,{Stealth}-{Stealth}] (c)--(k);
+\draw[warnc,thick,dashed] (b.south) -- ++(0,-5mm) -| node[pos=0.25,below,lab,text=warnc]{a clash between B and C = dissonance} (k.south);
+\end{tikzpicture}}
+
+% ---------- 26. Cognitive dissonance ----------
+\newcommand{\figDissonance}{%
+\begin{tikzpicture}[node distance=6mm]
+\node[bxg,text width=32mm] (b) {Belief: ``Honesty\\is most important''};
+\node[bxr,text width=32mm,below=of b] (a) {Action: ``I cheated\\in the exam''};
+\node[bxo,text width=30mm,minimum height=22mm,anchor=west] (t) at ($(b.east)!0.5!(a.east)+(12mm,0)$) {\textbf{Dissonance}\\guilt, unease,\\tension};
+\draw[arr] (b) -- (t); \draw[arr] (a) -- (t);
+\node[bx,text width=58mm,right=14mm of t,yshift=19mm] (w1) {1 \textbf{Change the behaviour}: stop, confess (healthy)};
+\node[bx,text width=58mm,below=2mm of w1] (w2) {2 \textbf{Change the belief}: ``honesty is overrated''};
+\node[bx,text width=58mm,below=2mm of w2] (w3) {3 \textbf{Add a justification}: ``everyone cheats''};
+\node[bx,text width=58mm,below=2mm of w3] (w4) {4 \textbf{Trivialise}: ``it was only one test''};
+\foreach \w in {w1,w2,w3,w4} \draw[arr] (t.east) -- (\w.west);
+\node[lab,below=3mm of w4.south east,anchor=north east] {Leon Festinger (1957). Ways 2--4 protect the ego but weaken the value.};
+\end{tikzpicture}}
+
+% ---------- 27. Attribution: internal or external ----------
+\newcommand{\figAttribution}{%
+\begin{tikzpicture}[node distance=8mm]
+\node[bxd,text width=40mm] (b) {Behaviour we see\\``Julia's work is poor''};
+\node[bxo,text width=48mm,below left=10mm and -6mm of b] (i) {\textbf{Internal (dispositional)}\\personality, effort, ability\\``she is lazy''};
+\node[bxg,text width=48mm,below right=10mm and -6mm of b] (e) {\textbf{External (situational)}\\task, workload, luck, others\\``her father is in hospital''};
+\draw[arr] (b) -- (i); \draw[arr] (b) -- (e);
+\node[lab,below=3mm of i,text width=55mm] {Fritz Heider (1958): people are\\``naive psychologists''};
+\node[lab,below=3mm of e,text width=55mm] {Kelley (1967) tells us which one,\\using three cues};
+\end{tikzpicture}}
+
+% ---------- 28. Kelley's covariation model ----------
+\newcommand{\figKelley}{%
+\begin{tikzpicture}[cell/.style={draw=teal1,minimum width=27mm,minimum height=9mm,align=center,font=\sffamily\small}]
+\node[cell,fill=teal1,text=white] at (0,0) {\textbf{Consensus}\\others too?};
+\node[cell,fill=teal1,text=white] at (2.8,0) {\textbf{Distinctiveness}\\only here?};
+\node[cell,fill=teal1,text=white] at (5.6,0) {\textbf{Consistency}\\every time?};
+\node[cell,fill=teal1,text=white,minimum width=40mm] at (9.1,0) {\textbf{So the cause is}};
+\node[cell,fill=rembg] at (0,-1) {High}; \node[cell,fill=rembg] at (2.8,-1) {High}; \node[cell,fill=rembg] at (5.6,-1) {High};
+\node[cell,fill=rembg,minimum width=40mm] at (9.1,-1) {\textbf{External}: the situation};
+\node[cell,fill=ideabg] at (0,-2) {Low}; \node[cell,fill=ideabg] at (2.8,-2) {Low}; \node[cell,fill=ideabg] at (5.6,-2) {High};
+\node[cell,fill=ideabg,minimum width=40mm] at (9.1,-2) {\textbf{Internal}: the person};
+\node[cell,fill=teal2] at (0,-3) {any}; \node[cell,fill=teal2] at (2.8,-3) {any}; \node[cell,fill=teal2] at (5.6,-3) {Low};
+\node[cell,fill=teal2,minimum width=40mm] at (9.1,-3) {\textbf{Circumstance}: a one-off};
+\node[lab] at (4.6,-3.9) {Memory hook: \textbf{HHH = situation}, \textbf{LLH = person}, low consistency = ``just this once''.};
+\end{tikzpicture}}
+
+% ---------- 29. Elaboration likelihood model ----------
+\newcommand{\figELM}{%
+\begin{tikzpicture}[node distance=7mm]
+\node[bxd,text width=30mm] (m) {Persuasive message};
+\node[bx,text width=40mm,right=of m] (q) {Is the listener \textbf{motivated} and \textbf{able} to think about it?};
+\node[bxg,text width=44mm,above right=1mm and 9mm of q] (c) {\textbf{Central route}: weighs arguments \ra\ lasting attitude change};
+\node[bxo,text width=44mm,below right=1mm and 9mm of q] (p) {\textbf{Peripheral route}: cues (celebrity, looks) \ra\ short-lived change};
+\draw[arr] (m)--(q); \draw[arr] (q.east) -- node[above,lab]{yes} (c.west); \draw[arr] (q.east) -- node[below,lab]{no} (p.west);
+\end{tikzpicture}}
+
+% ---------- 30. Ethical decision-making steps ----------
+\newcommand{\figDecision}{%
+\begin{tikzpicture}[node distance=3.5mm]
+\node[bx,text width=21mm,minimum height=15mm] (a) {\textbf{1 Recognise}\\the ethical issue};
+\node[bx,text width=21mm,minimum height=15mm,right=of a] (b) {\textbf{2 Get the facts}\\and stakeholders};
+\node[bx,text width=21mm,minimum height=15mm,right=of b] (c) {\textbf{3 List the}\\options};
+\node[bxo,text width=24mm,minimum height=15mm,right=of c] (d) {\textbf{4 Test each}\\utility, rights,\\fairness, common\\good, virtue};
+\node[bx,text width=21mm,minimum height=15mm,right=of d] (e) {\textbf{5 Decide}\\and act};
+\node[bxg,text width=21mm,minimum height=15mm,right=of e] (f) {\textbf{6 Reflect}\\and learn};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e); \draw[arr] (e)--(f);
+\draw[arr,dashed] (f.south) -- ++(0,-4mm) -| (a.south);
+\node[lab,below=6mm of c,xshift=12mm] {Markkula Center for Applied Ethics framework};
+\end{tikzpicture}}
+
+% ---------- 31. Six pillars of character ----------
+\newcommand{\figPillars}{%
+\begin{tikzpicture}
+\filldraw[fill=teal1,draw=teal1] (-0.3,3.2) -- (13.5,3.2) -- (6.6,4.3) -- cycle;
+\node[font=\sffamily\small\bfseries,text=white] at (6.6,3.55) {Good character / ethical citizen};
+\foreach \i/\t in {0/Trust-\\worthiness,1/Respect,2/Responsi-\\bility,3/Fairness,4/Caring,5/Citizen-\\ship}
+{\filldraw[fill=teal2,draw=teal1] (\i*2.25,0.3) rectangle (\i*2.25+1.7,3.2);
+ \node[font=\sffamily\small,align=center,rotate=0] at (\i*2.25+0.85,1.75) {\t};}
+\filldraw[fill=teal1!40,draw=teal1] (-0.3,0) rectangle (13.5,0.3);
+\node[lab] at (6.6,-0.35) {Josephson Institute, Aspen Declaration (1992); the syllabus adds \textbf{integrity}.};
+\end{tikzpicture}}
+
+% ---------- 32. Constitution: rights, directive principles, duties ----------
+\newcommand{\figConstitution}{%
+\begin{tikzpicture}[node distance=5mm]
+\node[bx,text width=40mm,minimum height=27mm] (r) {\textbf{Part III}\\Fundamental Rights\\Articles 12--35\\citizen can go to court\\(Art.\ 32)};
+\node[bxo,text width=40mm,minimum height=27mm,right=of r] (d) {\textbf{Part IV}\\Directive Principles\\Articles 36--51\\guide the State;\\not enforceable (Art.\ 37)};
+\node[bxg,text width=40mm,minimum height=27mm,right=of d] (f) {\textbf{Part IV-A}\\Fundamental Duties\\Article 51A (11 duties)\\42nd Amendment 1976,\\11th by 86th, 2002};
+\node[bxd,text width=136mm,above=of d] (t) {Constitution of India: the same promise seen from three sides};
+\node[lab,below=2mm of r,text width=40mm] {what the State must not take away};
+\node[lab,below=2mm of d,text width=40mm] {what the State should work towards};
+\node[lab,below=2mm of f,text width=40mm] {what every citizen owes};
+\end{tikzpicture}}
+
+% ---------- 33. ISO 14001 PDCA ----------
+\newcommand{\figPDCA}{%
+\begin{tikzpicture}
+\foreach \a/\t/\c in {135/{\textbf{Plan}\\policy, aspects,\\legal duties, targets}/bx,45/{\textbf{Do}\\train, operate,\\control pollution}/bxo,-45/{\textbf{Check}\\monitor, measure,\\internal audit}/bxg,-135/{\textbf{Act}\\management review,\\improve}/bx}
+{\node[\c,text width=29mm] (n\a) at (\a:2.6) {\t};}
+\draw[arr] (n135) -- (n45); \draw[arr] (n45) -- (n-45); \draw[arr] (n-45) -- (n-135); \draw[arr] (n-135) -- (n135);
+\node[font=\sffamily\small\bfseries,align=center,text=teal1] at (0,0) {ISO 14001\\EMS};
+\end{tikzpicture}}
+
+% ---------- 34. Views of environmental ethics ----------
+\newcommand{\figEnvViews}{%
+\begin{tikzpicture}
+\fill[remc!15] (0.6,0) ellipse (6.2 and 2.3);
+\fill[remc!30] (-0.9,0) ellipse (3.7 and 1.7);
+\fill[remc!50] (-2.0,0) ellipse (2.2 and 1.1);
+\node[font=\sffamily\small,align=center] at (-2.0,0) {\textbf{Anthropocentric}\\only humans matter;\\nature is a resource};
+\node[font=\sffamily\small,align=center] at (1.55,0) {\textbf{Biocentric}\\every living\\being has value};
+\node[font=\sffamily\small,align=center] at (4.85,0) {\textbf{Ecocentric}\\whole ecosystems\\(Leopold 1949)};
+\end{tikzpicture}}
+
+% ---------- 35. Metacognition and mindfulness loop ----------
+\newcommand{\figMindful}{%
+\begin{tikzpicture}
+\foreach \a/\t/\c in {90/{\textbf{Notice}\\feeling, pressure}/bxo,18/{\textbf{Pause}\\breathe; do not react}/bx,-54/{\textbf{Check my thinking}\\bias? rationalising?}/bx,-126/{\textbf{Choose}\\by values, not impulse}/bxg,162/{\textbf{Reflect}\\what did I learn?}/bx}
+{\node[\c,text width=27mm] (n\a) at (\a:2.7) {\t};}
+\draw[arr] (n90) -- (n18); \draw[arr] (n18) -- (n-54); \draw[arr] (n-54) -- (n-126); \draw[arr] (n-126) -- (n162); \draw[arr] (n162) -- (n90);
+\node[font=\sffamily\small\bfseries,align=center,text=teal1] at (0,0) {mindful\\ethical\\choice};
+\end{tikzpicture}}
+
+% ---------- 36. Human relations approach ----------
+\newcommand{\figHRA}{%
+\begin{tikzpicture}[node distance=6mm]
+\node[bx,text width=34mm] (a) {Attention, respect,\\open communication,\\empathy, team-building};
+\node[bxo,text width=30mm,right=of a] (b) {Workers feel\\valued and belong};
+\node[bx,text width=30mm,right=of b] (c) {Higher morale\\and trust};
+\node[bxg,text width=32mm,right=of c] (d) {Better work +\\honest reporting\\+ life skills grow};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\node[lab,below=11mm of b,xshift=15mm] {Elton Mayo, Hawthorne studies (1924--1932): workers are social beings, not machines.};
+\end{tikzpicture}}
+
+% ---------- 37. Trust and its natural outcome ----------
+\newcommand{\figTrust}{%
+\begin{tikzpicture}[node distance=6mm]
+\node[bxd,text width=40mm] (t) {Trust: ``the other person\\\emph{intends} my good''};
+\node[bxg,text width=30mm,right=12mm of t,yshift=8mm] (f) {Fearlessness,\\openness};
+\node[bxg,text width=34mm,right=of f] (g) {respect, affection,\\care, team work};
+\node[bxr,text width=30mm,right=12mm of t,yshift=-8mm] (m) {Mistrust: fear,\\suspicion};
+\node[bxr,text width=34mm,right=of m] (o) {checking, blame,\\opposition};
+\draw[arr] (t.east) -- (f.west); \draw[arr] (f)--(g);
+\draw[arr,warnc,dashed] (t.east) -- (m.west); \draw[arr,warnc] (m)--(o);
+\end{tikzpicture}}
+
+% ---------- 38. Personal vs professional overlap ----------
+\newcommand{\figPersProf}{%
+\begin{tikzpicture}
+\fill[teal1!25,opacity=0.8] (0,0) circle (1.9);
+\fill[idea!35,opacity=0.8] (2.6,0) circle (1.9);
+\node[font=\sffamily\small,align=center] at (-0.75,0) {\textbf{Personal}\\family, friends,\\conscience};
+\node[font=\sffamily\small,align=center] at (3.35,0) {\textbf{Professional}\\codes, clients,\\public};
+\node[font=\sffamily\scriptsize,align=center] at (1.3,0) {honesty\\integrity};
+\node[lab] at (1.3,-2.3) {Overlap = shared values. Clash on a public matter \ra\ public safety comes first.};
+\end{tikzpicture}}

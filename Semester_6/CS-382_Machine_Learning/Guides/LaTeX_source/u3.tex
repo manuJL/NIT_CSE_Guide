@@ -1,0 +1,75 @@
+\section{Unit 3: Probability and classification}
+\subsection{Bayes and Naive Bayes}
+\[P(c|\mathbf x)=\frac{P(\mathbf x|c)\,P(c)}{P(\mathbf x)}\]
+The \textbf{Bayes optimal decision} takes the class with the largest posterior $P(c|\mathbf x)$. No classifier can have a smaller error.
+
+$P(\mathbf x|c)$ for many features together needs a huge table. \textbf{Naive Bayes} assumes that the features are \emph{independent inside each class}:
+\keyf{\hat c=\arg\max_c\;P(c)\prod_jP(x_j|c)}
+The assumption is often wrong, but the \emph{order} of the classes is still often right.
+\begin{itemize}
+\item \textbf{Zero problem:} one count of 0 makes the whole product 0. \emph{Laplace smoothing:} $\frac{\text{count}+1}{n_c+V}$, $V$ = number of possible values.
+\item \textbf{Gaussian} Naive Bayes for numbers: $P(x|c)=\frac1{\sqrt{2\pi}\sigma_c}e^{-(x-\mu_c)^2/2\sigma_c^2}$. \textbf{Multinomial} for texts: $x_j$ is the number of times a word occurs.
+\item With equal variances the border of the Gaussian model is a straight line (\textbf{linear classifier}); otherwise a curve.
+\end{itemize}
+
+\subsection{Support vector machine}
+\idea{Many lines separate two classes. Take the one with the \textbf{widest street} between the classes.}
+\cfig{\begin{tikzpicture}[scale=.92]\draw[->] (0,0)--(5.4,0);\draw[->] (0,0)--(0,4);\fill[gray!12] (.3,3.0)--(3.3,0)--(4.9,0)--(4.9,0)--(.9,4)--(.3,4)--cycle;\draw[dashed,thick] (.3,3)--(3.3,0) (.9,4)--(4.9,0);\draw[very thick,cbblue] (.2,3.9)--(4.1,0);\foreach \x/\y in {.6/.8,1.2/.5,.7/1.7,1.6/1.7,2.5/.8}{\fill[trapred] (\x,\y) circle(2.3pt);}\foreach \x/\y in {2.4/2.5,3.4/1.5,3.4/2.9,4.3/2.2,4.1/3.4}{\draw[ansgreen,very thick] (\x,\y) circle(2.3pt);}\foreach \x/\y in {1.6/1.7,2.5/.8,2.4/2.5,3.4/1.5}{\draw (\x,\y) circle(5pt);}\draw[<->,thick] (2.05,1.25)--(2.88,2.03) node[midway,above left=-2pt,font=\scriptsize]{};\node[font=\footnotesize,anchor=west] at (5.4,3.3){solid line: $\mathbf w^T\mathbf x+b=0$};\node[font=\footnotesize,anchor=west] at (5.4,2.6){dashed: $\mathbf w^T\mathbf x+b=\pm1$};\node[font=\footnotesize,anchor=west] at (5.4,1.9){circled points: \textbf{support vectors}};\node[font=\footnotesize,anchor=west] at (5.4,1.2){width of the street: $2/\|\mathbf w\|$};\end{tikzpicture}}{Maximum margin. Only the support vectors decide; all other points could be removed.}
+\keyf{\min\tfrac12\|\mathbf w\|^2\ \text{ with }\ y_i(\mathbf w^T\mathbf x_i+b)\ge1\ \text{ for all }i}
+\textbf{Soft margin:} real data overlap. Allow violations $\xi_i\ge0$ and pay for them: $\min\frac12\|\mathbf w\|^2+C\sum\xi_i$. A large $C$ allows few errors (danger of overfitting); a small $C$ gives a wider street.
+
+\textbf{Dual form:} the solution is $\mathbf w=\sum\alpha_iy_i\mathbf x_i$, and only support vectors have $\alpha_i>0$. The data appear only as products $\mathbf x_i\cdot\mathbf x_j$. So we may replace the product by a \textbf{kernel} $K(\mathbf x_i,\mathbf x_j)$: this is the same as moving the data into a space with more dimensions, without ever computing it (\textbf{kernel trick}).
+
+{\small\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Kernel} & \textbf{Formula} & \textbf{Use}\\\midrule
+Linear & $\mathbf x\cdot\mathbf z$ & many features, texts\\
+Polynomial & $(\mathbf x\cdot\mathbf z+c)^d$ & products of features matter\\
+Radial basis (Gaussian) & $e^{-\gamma\|\mathbf x-\mathbf z\|^2}$ & first choice for curved borders\\
+String kernel & number of common sub-strings of two words & proteins, texts\\
+Graph kernel & number of common paths or sub-graphs & molecules, social networks\\\bottomrule
+\end{tabularx}}
+
+\textbf{Why does the margin help?} \emph{VC dimension} is the largest number of points that a model can separate in every possible way; a line in the plane has 3. A large VC dimension means more danger of overfitting. \emph{Structural risk minimization} looks for the smallest sum of training error and a penalty for complexity. A wide margin limits the complexity, even with many dimensions.
+
+\subsection{RBF networks, genetic algorithms, reinforcement learning}
+\textbf{Radial basis function network:} one hidden layer whose neurons answer to the \emph{distance} from a centre, $\phi_j(\mathbf x)=e^{-\|\mathbf x-\mathbf c_j\|^2/2s^2}$. The centres come from k-means, the output weights from linear regression. Training is fast.
+
+\textbf{Genetic algorithm:} a population of solutions, written as strings. Repeat: (1) \emph{fitness}: rate each one; (2) \emph{selection}: good ones become parents; (3) \emph{crossover}: $1100|11+0011|00\to110000$ and $001111$; (4) \emph{mutation}: change a bit with small probability. It needs no derivative, but there is no guarantee for the best solution.
+
+\textbf{Reinforcement learning:} an \emph{agent} in a \emph{state} $s$ takes an \emph{action} $a$, gets a \emph{reward} $r$ and a new state $s'$. It learns a \emph{policy}. $Q(s,a)$ is the expected total reward:
+\keyf{Q(s,a)\leftarrow Q(s,a)+\alpha\bigl[r+\gamma\max_{a'}Q(s',a')-Q(s,a)\bigr]}
+$\alpha$ is the learning rate, $\gamma$ (below 1) makes later rewards less important. \emph{Q-learning} takes the best next action; \emph{SARSA} takes the action that was really chosen.
+\begin{wex}{one Q-learning step}
+$Q(s,a)=2$, $r=5$, best value in $s'$ is 10, $\alpha=0.5$, $\gamma=0.9$.
+\step{$Q\leftarrow2+0.5\,(5+0.9\cdot10-2)=2+0.5\cdot12=8$.}
+\end{wex}
+
+\solved{3}
+\begin{pyq}{Naive Bayes for the tennis table}{NIT Hamirpur, CS-652 end-sem, Dec 2022, Q5(a)}{6 marks}
+\question{Formulate a Naive Bayes model for the dataset (question \ref{q:tree}). Show an example test case and how the outcome is estimated.}
+\step{Priors: $P(\text{Yes})=9/14$, $P(\text{No})=5/14$.}
+\step{Count for the test case (Sunny, Cool, High, Strong):}
+\begin{center}\small\begin{tabular}{@{}lrrrr@{}}\toprule &Sunny&Cool&High&Strong\\\midrule given Yes&2/9&3/9&3/9&3/9\\given No&3/5&1/5&4/5&3/5\\\bottomrule\end{tabular}\end{center}
+\step{Yes: $\frac9{14}\cdot\frac29\cdot\frac39\cdot\frac39\cdot\frac39=0.0053$. No: $\frac5{14}\cdot\frac35\cdot\frac15\cdot\frac45\cdot\frac35=0.0206$.}
+\step{Divide by the sum: $P(\text{No})=0.0206/(0.0206+0.0053)=0.795$.}
+\answer{Do not play (79.5\%). Mention smoothing: $P(\text{Overcast}|\text{No})=0/5$ would kill every product.}
+\end{pyq}
+\begin{pyq}{SVM: distance 1, soft margin, kernel}{NIT Hamirpur, CS-652 end-sem, Dec 2022, Q5(b), and Nov 2023, Q1}{4 + 10 marks}
+\question{(2022) The distance between the hyperplanes is taken as 1. Show that any distance would be valid. (2023) Difference between decision tree and SVM; advantages and disadvantages of SVM; kernel function; soft margin; which kernel separates the given data (squares top left and bottom right, triangles top right and bottom left)?}
+\step{\textbf{Any distance:} suppose we ask for $y_i(\mathbf w^T\mathbf x_i+b)\ge k$ with $k>0$. Divide by $k$ and set $\mathbf w'=\mathbf w/k$, $b'=b/k$: we get $y_i(\mathbf w'^T\mathbf x_i+b')\ge1$.}
+\step{$\mathbf w^T\mathbf x+b=0$ and $\mathbf w'^T\mathbf x+b'=0$ are the same line, and $\frac12\|\mathbf w\|^2=\frac{k^2}2\|\mathbf w'\|^2$ has its minimum at the same place. So the 1 is only a choice of the unit.}
+\cmp{Point}{Decision tree}{SVM}{%
+Border & steps parallel to the axes & one line, or a curve with a kernel\\
+Explanation & easy to read as rules & hard to explain\\
+Data & numbers and words, no scaling & only numbers, must be scaled\\
+Danger & overfits quickly & slow with very much data; $C$, $\gamma$ to choose\\
+Strong when & mixed tables & many features, few examples\\}
+\step{\textbf{The data are an XOR pattern}: no line separates them. Put the origin in the middle. Then the product $x_1x_2$ is negative for squares and positive for triangles. A \textbf{polynomial kernel of degree 2} contains $x_1x_2$, so it separates the classes. The RBF kernel works too.}
+\end{pyq}
+\begin{pyq}{Naive Bayes with a table of counts}{NIT Kurukshetra, ITPC-41 sessional I, 2021, Q4}{3 marks}
+\question{1000 fruits: 500 bananas (400 long, 350 sweet, 450 yellow), 300 oranges (0 long, 150 sweet, 300 yellow), 200 others (100 long, 150 sweet, 50 yellow). A fruit is long, sweet and yellow. What is it?}
+\step{Banana: $0.5\cdot0.8\cdot0.7\cdot0.9=0.252$.}
+\step{Orange: $0.3\cdot0\cdot0.5\cdot1=0$.}
+\step{Other: $0.2\cdot0.5\cdot0.75\cdot0.25=0.01875$.}
+\answer{Banana, with probability $0.252/0.27075=93\%$.}
+\end{pyq}

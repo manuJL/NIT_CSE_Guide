@@ -1,0 +1,22 @@
+\begin{pyq}{P13}{Charpit's method}{End 2021 (old) Q3, 5 marks}
+\question{Find the complete integral of $2(pq+yp+qx)+x^2+y^2=0$.}
+
+\what{a complete integral (two constants $a$, $b$).}
+
+\method{Charpit's auxiliary equations $\to$ add two of them to get $p+q+x+y=a$ $\to$ solve with the PDE for $p,q$ $\to$ integrate $\dd z$.}
+
+\step{$f=2pq+2yp+2qx+x^2+y^2$: $f_x=2q+2x$, $f_y=2p+2y$, $f_z=0$, $f_p=2q+2y$, $f_q=2p+2x$. \mk{1 mark}}
+
+\step{Charpit: $\dfrac{\dd p}{2(q+x)}=\dfrac{\dd q}{2(p+y)}=\dfrac{\dd x}{-2(q+y)}=\dfrac{\dd y}{-2(p+x)}$. Adding numerators and denominators: $\dfrac{\dd p+\dd q}{2(p+q+x+y)}=\dfrac{\dd x+\dd y}{-2(p+q+x+y)}$, so $\dd p+\dd q+\dd x+\dd y=0$ and $p+q+x+y=a$. \mk{1.5 marks}}
+
+\step{Put $P=p+x$, $Q=q+y$. The PDE becomes $2PQ-2xy+x^2+y^2=0$, i.e.\ $PQ=-\frac{(x-y)^2}2$, and $P+Q=a$. So $P,Q=\frac{a\pm\sqrt{a^2+2(x-y)^2}}2$. \mk{1 mark}}
+
+\step{$\dd z=p\dd x+q\dd y=P\dd x+Q\dd y-x\dd x-y\dd y=\frac a2(\dd x+\dd y)+\frac12\sqrt{a^2+2u^2}\,\dd u-\frac12\dd(x^2+y^2)$ with $u=x-y$. Integrate (standard $\int\sqrt{u^2+k^2}\dd u$). \mk{1.5 marks}}
+
+\ans{$z=\dfrac a2(x+y)-\dfrac{x^2+y^2}2+\dfrac u4\sqrt{a^2+2u^2}+\dfrac{a^2}{4\sqrt2}\log\Big(\sqrt2\,u+\sqrt{a^2+2u^2}\Big)+b$, \ $u=x-y$.}
+\verify{SymPy: this $z$ satisfies $2(pq+yp+qx)+x^2+y^2=0$ identically.}
+\traps{
+Forgetting $f_z=0$ simplifies the $\dd p$, $\dd q$ denominators & Here $f_x+pf_z=f_x$ and $f_y+qf_z=f_y$.\\
+}
+\tip{in Charpit, look for two fractions whose sum (numerators and denominators) gives an exact differential.}
+\end{pyq}

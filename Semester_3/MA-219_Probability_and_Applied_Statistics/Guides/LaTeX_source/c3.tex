@@ -1,0 +1,147 @@
+\section{Unit 3: Two variables, regression, estimators}
+\subsection{Joint, marginal and conditional distributions}
+\idea{A \textbf{joint} density $f(x,y)$ is a hill over a plane. Volumes are probabilities. The \textbf{marginal} density is the shadow of the hill on one wall. The \textbf{conditional} density is a cut through the hill.}
+\keyf{f_X(x)=\int f(x,y)\,dy,\qquad f(x\mid y)=\frac{f(x,y)}{f_Y(y)},\qquad \text{independent}\iff f(x,y)=f_X(x)f_Y(y)}
+For discrete variables use sums: the marginals are the row and column totals of the table. Always \textbf{draw the region} before you write the limits of the integrals. If the region is not a rectangle, $X$ and $Y$ are not independent.
+
+\begin{wex}[NIT Hamirpur, CSS-210 supplementary, Dec 2014, Q5]{Joint table}
+$f(x,y)=(x+y)/21$ for $x=1,2,3$ and $y=1,2$. Find the marginal distributions and the means.
+\begin{center}\begin{tabular}{@{}c|ccc|c@{}}\toprule $y\backslash x$&1&2&3&\textbf{total}\\\midrule 1&2/21&3/21&4/21&9/21\\2&3/21&4/21&5/21&12/21\\\midrule\textbf{total}&5/21&7/21&9/21&1\\\bottomrule\end{tabular}\end{center}
+$f_X(x)=\frac{2x+3}{21}$, \quad $f_Y(y)=\frac{3y+6}{21}$, \quad $\E(X)=\frac{5+14+27}{21}=\frac{46}{21}$, \quad $\E(Y)=\frac{9+24}{21}=\frac{11}7$.
+\end{wex}
+
+\subsection{Covariance and correlation}
+\keyf{\Cov(X,Y)=\E(XY)-\E(X)\E(Y),\qquad \rho=\frac{\Cov(X,Y)}{\sigma_X\sigma_Y},\qquad -1\le\rho\le1}
+$\rho$ measures only a \emph{straight-line} relation. Independent variables have $\rho=0$, but $\rho=0$ does not prove independence (example: $X$ symmetric around 0 and $Y=X^2$).
+\[\Var(aX+bY)=a^2\Var X+b^2\Var Y+2ab\Cov(X,Y).\]
+
+\cfig{\begin{tikzpicture}[scale=.8]\foreach \s/\t/\p in {0/{$\rho\approx0.95$}/{.3/.4,.6/.5,.9/1,1.3/1.2,1.6/1.7,2/1.9,2.4/2.5,2.7/2.6},4.6/{$\rho\approx-0.6$}/{.3/2.2,.6/1.4,.9/2.3,1.3/1.2,1.6/1.8,2/.6,2.4/1.3,2.7/.5},9.2/{$\rho\approx0$, but not independent}/{.1/2.4,.4/1.6,.8/.8,1.2/.4,1.6/.4,2/.8,2.4/1.6,2.7/2.4}}{\begin{scope}[xshift=\s cm]\draw[->](0,0)--(3.1,0);\draw[->](0,0)--(0,2.8);\foreach \x/\y in \p\fill[cbteal](\x,\y)circle(.08);\node[font=\footnotesize] at (1.5,-.5){\t};\end{scope}}\end{tikzpicture}}{Three clouds of points (our own sketches).}
+
+\textbf{Rank correlation (Spearman):} give each value its rank, let $d$ be the difference of the ranks: $r_s=1-\frac{6\sum d^2}{n(n^2-1)}$.
+
+\subsection{Regression}
+\idea{Find the straight line for which the sum of the squared vertical distances is as small as possible (\textbf{least squares}).}
+\keyf{y-\bar y=b_{yx}(x-\bar x),\quad b_{yx}=\frac{S_{xy}}{S_{xx}},\quad S_{xy}=\sum xy-\frac{\sum x\sum y}{n},\quad S_{xx}=\sum x^2-\frac{(\sum x)^2}{n}}
+Where it comes from: minimise $\sum(y-a-bx)^2$. The two derivatives give the \textbf{normal equations} $\sum y=na+b\sum x$ and $\sum xy=a\sum x+b\sum x^2$.
+
+There are two regression lines: $y$ on $x$ predicts $y$; $x$ on $y$ predicts $x$, with $b_{xy}=S_{xy}/S_{yy}$. They cross at $(\bar x,\bar y)$, and $b_{yx}b_{xy}=r^2$. The sign of $r$ is the sign of the coefficients.
+
+\subsection{Transformation of two variables}
+For $U=u(X,Y)$, $V=v(X,Y)$ with inverse $x(u,v)$, $y(u,v)$:
+\keyf{f_{UV}(u,v)=f_{XY}(x,y)\,|J|,\qquad J=\frac{\partial(x,y)}{\partial(u,v)}}
+\textbf{Sum of independent variables} (convolution): $f_Z(z)=\int f_X(x)f_Y(z-x)\,dx$. With MGFs it is shorter: multiply them and recognise the result.
+
+\subsection{Central limit theorem (CLT)}
+\idea{The sum of many independent random variables is nearly normal, whatever the single variables look like.}
+\life{One die is flat: 1 to 6 are equally likely. The sum of ten dice makes a bell curve.}
+\keyf{S_n=X_1+\dots+X_n\approx N(n\mu,\ n\sigma^2),\qquad \bar X\approx N\!\left(\mu,\frac{\sigma^2}n\right)}
+\textbf{Continuity correction:} if a discrete variable is replaced by the normal curve, widen the interval by one half: $P(3\le X\le5)\approx P(2.5<X<5.5)$.
+
+\subsection{Estimators}
+\idea{An \textbf{estimator} is a recipe that turns a sample into a guess for an unknown parameter.}
+\textbf{Good properties.} \emph{Unbiased:} $\E(\hat\theta)=\theta$. \emph{Consistent:} the guess comes closer to $\theta$ when $n$ grows. \emph{Efficient:} small variance. The sample mean is unbiased for $\mu$. $s^2=\frac{1}{n-1}\sum(x-\bar x)^2$ is unbiased for $\sigma^2$; with $n$ in place of $n-1$ it is too small on average.
+
+\textbf{Method of moments:} set the sample moments equal to the theoretical ones and solve.
+
+\textbf{Maximum likelihood (MLE):} choose the parameter for which the seen data are most probable. Steps: (1) $L(\theta)=\prod f(x_i;\theta)$; (2) take the logarithm; (3) derivative $=0$; (4) solve; check that it is a maximum.
+
+\textbf{Bayesian estimation:} the parameter itself is random. Start with a \emph{prior} density, multiply it by the likelihood, and normalise: this is the \emph{posterior}. The usual estimate is the posterior mean.
+
+\begin{wex}{Bayesian estimate of a coin}
+Prior: $p$ uniform on $(0,1)$. We see $x$ heads in $n$ throws. Posterior $\propto p^x(1-p)^{n-x}$, a beta density with mean $\frac{x+1}{n+2}$. For $x=3$, $n=3$ the MLE is $\frac33=1$, which is too sure. The Bayesian estimate is $\frac45$.
+\end{wex}
+
+\textbf{Interval estimation} with one sample gives a range and not only one number. It begins here in the syllabus, and Unit 6 needs it again; so it is explained once, in Unit 6.
+
+\traps{Limits of the inner integral wrong & Draw the region. For $0<x<y<1$: $x$ runs from 0 to $y$.\\
+$b_{yx}$ used to predict $x$ & Use the line of $x$ on $y$.\\
+$\sigma$ of a sum: $n\sigma$ & The variance is $n\sigma^2$, so the standard deviation is $\sqrt n\,\sigma$.\\
+MLE of $\sigma^2$ with $n-1$ & The MLE has $n$; $n-1$ belongs to the unbiased estimator.\\}
+
+\solved{3}
+\begin{pyq}{Joint density: constant, marginals, conditional}{NIT Hamirpur: MA-212 end-sem, Nov 2023, Q1; MA-215 supplementary, Dec 2014, Q3(A)}{5 + 5; 4 marks}\label{q:joint}
+\question{(a) $f(x,y)=c(2x+y)$ for $0<x<6$, $0<y<5$. Find $c$, the marginal densities and distribution functions, and $P(3<X<4,\ Y>2)$. (b) $f(x,y)=4xye^{-(x^2+y^2)}$, $x,y\ge0$. Are $X$ and $Y$ independent? Find the density of $X$ given $Y=y$. (c) $f=k(x+y)$ on $0<x<2$, $0<y<2$: $k$ and the marginals.}
+\step{(a) $\int_0^6\!\int_0^5(2x+y)\,dy\,dx=\int_0^6(10x+12.5)\,dx=180+75=255$. So $c=\frac1{255}$.}
+\step{$f_X(x)=\frac{10x+12.5}{255}=\frac{4x+5}{102}$ on $(0,6)$, \ $F_X(x)=\frac{2x^2+5x}{102}$.}
+\step{$f_Y(y)=\frac{36+6y}{255}=\frac{12+2y}{85}$ on $(0,5)$, \ $F_Y(y)=\frac{12y+y^2}{85}$.}
+\step{$P=\frac1{255}\int_3^4\!\int_2^5(2x+y)\,dy\,dx=\frac1{255}\int_3^4(6x+10.5)\,dx=\frac{21+10.5}{255}=\frac{21}{170}=0.1235$.}
+\step{(b) $f_X(x)=2xe^{-x^2}\int_0^\infty2ye^{-y^2}dy=2xe^{-x^2}$, and in the same way $f_Y(y)=2ye^{-y^2}$. The product is $f(x,y)$: \textbf{independent}. So $f(x\mid y)=2xe^{-x^2}$.}
+\step{(c) $k\int_0^2\!\int_0^2(x+y)\,dy\,dx=8k$, so $k=\frac18$. \ $f_X(x)=\frac18(2x+2)=\frac{x+1}4$, \ $f_Y(y)=\frac{y+1}4$.}
+\answer{See the steps. Mention the values of $F$ outside the interval: 0 on the left, 1 on the right.}
+\end{pyq}
+
+\begin{pyq}{A gun and a circle}{NIT Hamirpur, CSS-210 end-sem, Dec 2014, Q10(a)}{6 marks}
+\question{The hit point $(X,Y)$ has constant density $c$ in the circle $x^2+y^2\le R^2$. Find $f_X(x)$.}
+\step{Volume 1: $c\cdot\pi R^2=1$, so $c=\frac1{\pi R^2}$.}
+\step{For a fixed $x$, $y$ runs from $-\sqrt{R^2-x^2}$ to $\sqrt{R^2-x^2}$.}
+\answer{$f_X(x)=\frac{2\sqrt{R^2-x^2}}{\pi R^2}$ for $|x|\le R$, and 0 otherwise. $X$ and $Y$ are not independent, although their correlation is 0.}
+\end{pyq}
+
+\begin{pyq}{Covariance and correlation}{NIT Hamirpur: CSS-210 end-sem, Dec 2014, Q6(a); CSS-210 supplementary, Q6; MA-215 supplementary, Q3(B); MA-212 end-sem, Dec 2022, Q2}{5; 6; 4; 4 marks}\label{q:corr}
+\question{(a) $f(x,y)=\frac32(x^2+y^2)$ on the unit square: find $\rho$. (b) $f=2-x-y$ on the unit square: find the covariance. (c) $\E X=2$, $\E Y=3$, $\E XY=10$, $\E X^2=9$, $\E Y^2=16$: covariance and $\rho$. (d) Show $\rho(aX+b,cY+d)=\frac{ac}{|ac|}\rho(X,Y)$.}
+\step{(a) $\E X=\frac32\int_0^1\!\int_0^1(x^3+xy^2)=\frac32\left(\frac14+\frac16\right)=\frac58$. By symmetry $\E Y=\frac58$.}
+\step{$\E X^2=\frac32\left(\frac15+\frac19\right)=\frac7{15}$. \ $\Var X=\frac7{15}-\frac{25}{64}=\frac{73}{960}$.}
+\step{$\E XY=\frac32\left(\frac18+\frac18\right)=\frac38$. \ $\Cov=\frac38-\frac{25}{64}=-\frac1{64}$. \ $\rho=-\frac1{64}\cdot\frac{960}{73}=-\frac{15}{73}=-0.205$.}
+\step{(b) $\E X=\int_0^1x\left(\frac32-x\right)dx=\frac34-\frac13=\frac5{12}$, \ $\E XY=\frac24-\frac16-\frac16=\frac16$. \ $\Cov=\frac16-\frac{25}{144}=-\frac1{144}$.}
+\step{(c) $\Cov=10-6=4$. \ $\Var X=9-4=5$, $\Var Y=16-9=7$. \ $\rho=\frac4{\sqrt{35}}=0.676$.}
+\step{(d) Adding constants does not change deviations: $\Cov(aX+b,cY+d)=ac\,\Cov(X,Y)$. The standard deviations become $|a|\sigma_X$ and $|c|\sigma_Y$. Divide.}
+\answer{(a) $-15/73$, (b) $-1/144$, (c) 4 and 0.676. In (d) the size of $\rho$ stays, only the sign can change.}
+\end{pyq}
+
+\begin{pyq}{Sums and transformations of normal variables}{NIT Hamirpur: CSS-210 end-sem, Dec 2014, Q6(b); Dec 2019, Q7; MA-215 supplementary, Dec 2014, Q3(C)}{4; 5; 4 marks}
+\question{(a) $X$, $Y$ are independent $N(0,1)$. PDF of $Z=X+Y$? (b) $X$, $Y$ are independent $N(0,2)$. PDF of $Z=2X+3Y$? (c) $X$, $Y$ are independent and uniform on $(0,1)$. Show that $U=\cos(2\pi X)\sqrt{-2\ln Y}$ and $V=\sin(2\pi X)\sqrt{-2\ln Y}$ are independent standard normal variables.}
+\step{(a) $M_Z=e^{t^2/2}e^{t^2/2}=e^{2t^2/2}$: normal with mean 0 and variance 2. $f_Z(z)=\frac1{2\sqrt\pi}e^{-z^2/4}$.}
+\step{(b) Variance $4\cdot2+9\cdot2=26$ (2 read as the variance): $f_Z(z)=\frac1{\sqrt{52\pi}}e^{-z^2/52}$.}
+\step{(c) $U^2+V^2=-2\ln Y$, so $y=e^{-(u^2+v^2)/2}$. Also $\tan2\pi x=v/u$.}
+\step{$\frac{\partial(u,v)}{\partial(x,y)}$: with $r=\sqrt{-2\ln y}$, $u=r\cos2\pi x$, $v=r\sin2\pi x$, the size of the determinant is $2\pi r\left|\frac{dr}{dy}\right|=2\pi r\cdot\frac1{ry}=\frac{2\pi}y$.}
+\step{So $|J|=\frac y{2\pi}$ and $f_{UV}=1\cdot\frac y{2\pi}=\frac1{2\pi}e^{-(u^2+v^2)/2}=\frac{e^{-u^2/2}}{\sqrt{2\pi}}\cdot\frac{e^{-v^2/2}}{\sqrt{2\pi}}$.}
+\answer{(c) The density is a product of two standard normal densities: independent. This is the Box--Muller method, by which programs make normal random numbers.}
+\end{pyq}
+
+\begin{pyq}{Central limit theorem}{NIT Hamirpur: CSS-210 end-sem, Dec 2014, Q7(a); CSS-210 supplementary, Dec 2014, Q7}{4; 6 marks}\label{q:clt}
+\question{(a) $X_i$ are Poisson with $\lambda=2$, $n=75$. Estimate $P(120\le S_n\le160)$. Given: $P(0\le Z\le2.45)=0.4929$, $P(0\le Z\le0.816)=0.2939$. (b) A coin is tossed 10 times. $P$(3, 4 or 5 heads) with the CLT? Given: $P(0<Z<1.58)=0.4429$, $P(0<Z<0.32)=0.1255$.}
+\step{(a) $S_n$ has mean $75\cdot2=150$ and variance $75\cdot2=150$, $\sigma=12.25$.}
+\step{$z_1=\frac{120-150}{12.25}=-2.45$, \ $z_2=\frac{160-150}{12.25}=0.816$. \ $P=0.4929+0.2939=0.7868$.}
+\step{(b) Mean 5, variance $10\cdot\frac14=2.5$, $\sigma=1.581$. The given values show that the continuity correction is wanted: $z_1=\frac{2.5-5}{1.581}=-1.58$, $z_2=\frac{5.5-5}{1.581}=0.32$.}
+\answer{(a) 0.7868. (b) $0.4429+0.1255=0.5684$. The exact value is $\frac{120+210+252}{1024}=0.5684$.}
+\end{pyq}
+
+\begin{pyq}{Regression lines from data}{NIT Hamirpur, MA-222 end-sem: May 2023, Q1, and May 2022, Q4}{5; 6 marks}\label{q:reg}
+\question{(a) Driving experience $x$: 5, 2, 12, 9, 15, 6, 25, 16 years; monthly premium $y$: 64, 87, 50, 71, 44, 56, 42, 60. Is the relation positive or negative? Find the least squares line. (b) Economics $x$: 25, 28, 35, 32, 31, 36, 29, 38, 34, 32; Statistics $y$: 43, 46, 49, 41, 36, 32, 31, 30, 33, 39. Find both regression coefficients, both lines, $r$, and $y$ for $x=30$.}
+\step{(a) $n=8$, $\sum x=90$, $\sum y=474$, $\sum xy=4739$, $\sum x^2=1396$.}
+\step{$S_{xy}=4739-\frac{90\cdot474}8=-593.5$, \ $S_{xx}=1396-\frac{8100}8=383.5$.}
+\step{$b=-593.5/383.5=-1.548$ (negative), \ $a=59.25+1.548\cdot11.25=76.66$. \ $\hat y=76.66-1.548x$.}
+\step{(b) $\bar x=32$, $\bar y=38$. With the deviations: $\sum(x-\bar x)^2=140$, $\sum(y-\bar y)^2=398$, $\sum(x-\bar x)(y-\bar y)=-93$.}
+\step{$b_{yx}=-\frac{93}{140}=-0.664$, \ $b_{xy}=-\frac{93}{398}=-0.234$, \ $r=-\sqrt{0.664\cdot0.234}=-0.394$.}
+\step{Lines: $y-38=-0.664(x-32)$ and $x-32=-0.234(y-38)$. For $x=30$: $y=38+1.33=39.3$.}
+\answer{In words for (a): each more year of experience goes together with a premium that is lower by about 1.55.}
+\end{pyq}
+
+\begin{pyq}{From two regression lines to $r$}{NIT Rourkela, MA2203 end-sem 2024, Q10; same type 2025 and NIT Silchar 2024}{5 marks}
+\question{The regression lines are $3x+7y=13$ and $11x+5y=21$. Find the regression coefficients and the correlation coefficient. Estimate $x$ when $y=7$.}
+\step{Try: the first line is $y$ on $x$: $b_{yx}=-\frac37$. The second is $x$ on $y$: $b_{xy}=-\frac5{11}$.}
+\step{$r^2=\frac37\cdot\frac5{11}=\frac{15}{77}=0.195\le1$, so the choice is possible. (The other way round gives $r^2=\frac{77}{15}>1$: impossible.)}
+\step{Both coefficients are negative: $r=-0.441$.}
+\step{For $x$ use the line $x$ on $y$: $x=\frac{21-5\cdot7}{11}=-\frac{14}{11}=-1.27$.}
+\answer{$-3/7$, $-5/11$, $r=-0.441$, $x=-1.27$.}
+\end{pyq}
+
+\begin{pyq}{Conditional mean and variance; rank correlation}{NIT Rourkela, MA2203 end-sem 2019, Q5 and Q10; rank correlation also in end-sem 2022, Q10. The conditional density was asked at Hamirpur in 2023}{5 marks each}
+\question{(a) $f(x,y)=x+y$ on the unit square. Find the conditional mean and variance of $X$ given $Y=0.25$. (b) CGPA of 10 students. Semester 1: 8.7, 7.1, 6.9, 6.0, 7.5, 6.5, 7.0, 6.8, 9.1, 7.7. Semester 2: 9.0, 6.6, 7.1, 6.8, 8.1, 7.5, 6.9, 7.3, 8.8, 7.6. Find the rank correlation coefficient.}
+\step{(a) $f_Y(y)=\int_0^1(x+y)\,dx=\frac12+y$, so $f_Y(0.25)=0.75$ and $f(x\mid0.25)=\frac{x+0.25}{0.75}$.}
+\step{$\E(X\mid Y)=\frac1{0.75}\left(\frac13+\frac{0.25}2\right)=\frac{11}{18}=0.611$. \ $\E(X^2\mid Y)=\frac1{0.75}\left(\frac14+\frac{0.25}3\right)=\frac49$.}
+\step{Variance: $\frac49-\left(\frac{11}{18}\right)^2=\frac{23}{324}=0.071$.}
+\step{(b) Rank 1 = best. Ranks: 2, 5, 7, 10, 4, 9, 6, 8, 1, 3 and 1, 10, 7, 9, 3, 5, 8, 6, 2, 4.}
+\step{$d^2$: 1, 25, 0, 1, 1, 16, 4, 4, 1, 1, with the sum 54. \ $r_s=1-\frac{6\cdot54}{10\cdot99}=0.673$.}
+\answer{(a) 0.611 and 0.071. (b) $r_s=0.673$: good students mostly stay good.}
+\end{pyq}
+
+\begin{pyq}{Maximum likelihood and method of moments}{NIT Rourkela, MA2203: end-sem 2020, Q6; end-sem 2022, Q5; end-sem 2019, Q8. No Hamirpur question yet, but the topic is in the new syllabus}{5 marks each}
+\question{(a) Find the MLE of $\mu$ and $\sigma$ of $N(\mu,\sigma^2)$ and the values for the sample 12, 15, 18, 20, 25, $-24$, $-14$, $-12$. (b) $f(x\mid\sigma)=\frac1\sigma e^{-x/\sigma}$: estimators by moments and by maximum likelihood; value for the sample 1, 2, \dots, 10. (c) Method of moments for $\alpha$, $\beta$ of the uniform distribution on $(\alpha,\beta)$.}
+\step{(a) $\ln L=-\frac n2\ln(2\pi\sigma^2)-\frac{1}{2\sigma^2}\sum(x_i-\mu)^2$.}
+\step{$\frac{\partial\ln L}{\partial\mu}=\frac1{\sigma^2}\sum(x_i-\mu)=0$ gives $\hat\mu=\bar x$. \ $\frac{\partial\ln L}{\partial\sigma^2}=-\frac{n}{2\sigma^2}+\frac{\sum(x_i-\mu)^2}{2\sigma^4}=0$ gives $\hat\sigma^2=\frac1n\sum(x_i-\bar x)^2$.}
+\step{Sample: $\sum x=40$, $\hat\mu=5$. \ $\sum x^2=2634$, $\hat\sigma^2=\frac{2634}8-25=304.25$, $\hat\sigma=17.44$.}
+\step{(b) Moments: $\E(X)=\sigma$, so $\hat\sigma=\bar x$. Likelihood: $\ln L=-n\ln\sigma-\frac{\sum x_i}\sigma$; derivative $-\frac n\sigma+\frac{\sum x_i}{\sigma^2}=0$; again $\hat\sigma=\bar x=5.5$.}
+\step{(c) $\bar x=\frac{\alpha+\beta}2$ and $m_2=\frac1n\sum(x_i-\bar x)^2=\frac{(\beta-\alpha)^2}{12}$.}
+\answer{(c) $\hat\alpha=\bar x-\sqrt{3m_2}$, \ $\hat\beta=\bar x+\sqrt{3m_2}$.}
+\end{pyq}

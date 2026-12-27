@@ -1,0 +1,722 @@
+\section{Loops: while and for}
+\begin{idea}A loop repeats a block. \code{while} repeats \emph{as long as} a condition is true (you do not know the number of rounds in advance). \code{for} takes the items of a sequence one by one (you know what to go through).\end{idea}
+\begin{life}\code{while}: ``keep stirring while the milk is not boiling''. \code{for}: ``for each plate on the table, wash it''.\end{life}
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 8mm]
+\node[fproc] (i) {set up (e.g. \code{i = 1})};
+\node[fdec,below=of i] (c) {condition\\true?};
+\node[fproc,below=of c] (b) {body; change \code{i}};
+\node[fproc,right=14mm of c] (n) {after the loop};
+\draw[fl] (i)--(c); \draw[fl] (c)--node[flab,left]{yes}(b);
+\draw[fl] (b.west)--++(-0.8,0)|-(c.west); \draw[fl] (c)--node[flab,above]{no}(n);
+\node[lbl,above=1mm of i] {\textbf{while}};
+\end{tikzpicture}\qquad
+\begin{tikzpicture}[node distance=5mm and 8mm]
+\node[fdec] (c) {items\\left?};
+\node[fproc,below=of c] (t) {take next item into \code{x}};
+\node[fproc,below=of t] (b) {body};
+\node[fproc,right=14mm of c] (n) {after the loop};
+\draw[fl] (c)--node[flab,left]{yes}(t); \draw[fl] (t)--(b);
+\draw[fl] (b.west)--++(-0.8,0)|-(c.west); \draw[fl] (c)--node[flab,above]{no}(n);
+\node[lbl,above=1mm of c] {\textbf{for x in sequence}};
+\end{tikzpicture}
+\end{center}
+
+\textbf{range, numbers first.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Call} & \textbf{Gives} & \textbf{Why}\\
+\midrule
+\code{range(5)} & 0, 1, 2, 3, 4 & starts at 0, stops \emph{before} 5\\
+\code{range(2, 6)} & 2, 3, 4, 5 & start included, stop excluded\\
+\code{range(1, 10, 3)} & 1, 4, 7 & step 3; 10 is never reached\\
+\code{range(5, 0, -1)} & 5, 4, 3, 2, 1 & negative step counts down; 0 excluded\\
+\code{range(5, 2)} & nothing & cannot go up from 5 to 2 with step $+1$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+General form \code{range(start, stop, step)}: \code{start} (default 0) is the first value, \code{stop} is never produced, \code{step} (default 1) is added each time. The number of values is $\lceil (\text{stop}-\text{start})/\text{step} \rceil$ when positive.
+
+\begin{qbox}{Q9.1 What will the following code print? (while loop)}{Must \textbullet{} BIT Mid 2022 \textbullet{} 3 marks}
+\asked{The output of this exact BIT Mesra question.}
+\method{Trace table: one row per executed line, and write the variables after the line has run.}
+\begin{pycode}{Program}
+counter = 1
+sum = 0
+while counter <= 6:
+    sum = sum + counter
+    counter = counter + 2
+print(sum)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+9
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{counter\ =\ 1}} & \\
+2 & 2 & \texttt{counter\ =\ 1}, \chg{\texttt{sum\ =\ 0}} & \\
+3 & 3 & \texttt{counter\ =\ 1}, \texttt{sum\ =\ 0} & \\
+4 & 4 & \texttt{counter\ =\ 1}, \chg{\texttt{sum\ =\ 1}} & \\
+5 & 5 & \chg{\texttt{counter\ =\ 3}}, \texttt{sum\ =\ 1} & \\
+6 & 3 & \texttt{counter\ =\ 3}, \texttt{sum\ =\ 1} & \\
+7 & 4 & \texttt{counter\ =\ 3}, \chg{\texttt{sum\ =\ 4}} & \\
+8 & 5 & \chg{\texttt{counter\ =\ 5}}, \texttt{sum\ =\ 4} & \\
+9 & 3 & \texttt{counter\ =\ 5}, \texttt{sum\ =\ 4} & \\
+10 & 4 & \texttt{counter\ =\ 5}, \chg{\texttt{sum\ =\ 9}} & \\
+11 & 5 & \chg{\texttt{counter\ =\ 7}}, \texttt{sum\ =\ 9} & \\
+12 & 3 & \texttt{counter\ =\ 7}, \texttt{sum\ =\ 9} & \\
+13 & 6 & \texttt{counter\ =\ 7}, \texttt{sum\ =\ 9} & \texttt{9}\\
+\end{tracetab}
+\step{\code{counter} takes the values 1, 3, 5 inside the loop (it jumps by 2).}
+\step{When \code{counter} becomes 7, the test \code{7 <= 6} is false and the loop ends.}
+\step{So \code{sum} $= 1 + 3 + 5 = 9$, printed once, after the loop (line 6 is not indented).}
+\ans{\code{9}.}
+\begin{traps}
+Adding 7 as well & the test is made \emph{before} the body; 7 fails it\\
+Printing 1, 4, 9 on three lines & \code{print} is outside the loop, so it runs once\\
+Using \code{sum} as a variable name in your own programs & it hides the built-in \code{sum()} function (allowed, but bad style)\\
+\end{traps}
+\tip{Say in words what the loop computes (``sum of odd numbers up to 6'') as a final check.}
+\end{qbox}
+
+\begin{qbox}{Q9.2 Nested loops: predict the output}{Must \textbullet{} Syllabus U2 \textbullet{} 3 marks}
+\begin{pycode}{Program}
+for i in range(1, 4):
+    for j in range(i):
+        print(i * j, end=" ")
+    print()
+\end{pycode}
+\begin{pyout}{Output (real run)}
+0 
+0 2 
+0 3 6 
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{i\ =\ 1}} & \\
+2 & 2 & \texttt{i\ =\ 1}, \chg{\texttt{j\ =\ 0}} & \\
+3 & 3 & \texttt{i\ =\ 1}, \texttt{j\ =\ 0} & \texttt{0\ }\\
+4 & 2 & \texttt{i\ =\ 1}, \texttt{j\ =\ 0} & \\
+5 & 4 & \texttt{i\ =\ 1}, \texttt{j\ =\ 0} & \textit{(empty line)}\\
+6 & 1 & \chg{\texttt{i\ =\ 2}}, \texttt{j\ =\ 0} & \\
+7 & 2 & \texttt{i\ =\ 2}, \texttt{j\ =\ 0} & \\
+8 & 3 & \texttt{i\ =\ 2}, \texttt{j\ =\ 0} & \texttt{0\ }\\
+9 & 2 & \texttt{i\ =\ 2}, \chg{\texttt{j\ =\ 1}} & \\
+10 & 3 & \texttt{i\ =\ 2}, \texttt{j\ =\ 1} & \texttt{2\ }\\
+11 & 2 & \texttt{i\ =\ 2}, \texttt{j\ =\ 1} & \\
+12 & 4 & \texttt{i\ =\ 2}, \texttt{j\ =\ 1} & \textit{(empty line)}\\
+13 & 1 & \chg{\texttt{i\ =\ 3}}, \texttt{j\ =\ 1} & \\
+14 & 2 & \texttt{i\ =\ 3}, \chg{\texttt{j\ =\ 0}} & \\
+15 & 3 & \texttt{i\ =\ 3}, \texttt{j\ =\ 0} & \texttt{0\ }\\
+16 & 2 & \texttt{i\ =\ 3}, \chg{\texttt{j\ =\ 1}} & \\
+17 & 3 & \texttt{i\ =\ 3}, \texttt{j\ =\ 1} & \texttt{3\ }\\
+18 & 2 & \texttt{i\ =\ 3}, \chg{\texttt{j\ =\ 2}} & \\
+19 & 3 & \texttt{i\ =\ 3}, \texttt{j\ =\ 2} & \texttt{6\ }\\
+20 & 2 & \texttt{i\ =\ 3}, \texttt{j\ =\ 2} & \\
+21 & 4 & \texttt{i\ =\ 3}, \texttt{j\ =\ 2} & \textit{(empty line)}\\
+22 & 1 & \texttt{i\ =\ 3}, \texttt{j\ =\ 2} & \\
+\end{tracetab}
+\asked{Exact output (spaces and new lines).}
+\method{For each value of the outer variable, write down the full list of inner values first.}
+\step{$i = 1$: \code{range(1)} gives $j = 0$ only, so it prints \code{0 }, then \code{print()} ends the line.}
+\step{$i = 2$: $j = 0, 1$, products 0, 2.}
+\step{$i = 3$: $j = 0, 1, 2$, products 0, 3, 6.}
+\ans{Three lines: \code{0}, \code{0 2}, \code{0 3 6} (each with a trailing space).}
+\begin{traps}
+Starting $j$ at 1 & \code{range(i)} starts at 0\\
+Putting everything on one line & the empty \code{print()} after the inner loop starts a new line\\
+\end{traps}
+\tip{The inner loop runs completely for every single round of the outer loop.}
+\end{qbox}
+
+\subsection{The digit programs (one pattern, five questions)}
+\begin{idea}For a positive integer $n$: \code{n \% 10} is its \textbf{last digit} and \code{n // 10} \textbf{removes} the last digit. Repeat until $n$ becomes 0.\end{idea}
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{$n$ before} & \textbf{digit $= n\,\%\,10$} & \textbf{$n\,/\!/\,10$} & \textbf{reversed so far $= r\times10+$digit}\\
+\midrule
+371 & 1 & 37 & 1\\
+37 & 7 & 3 & 17\\
+3 & 3 & 0 & 173\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{qbox}{Q9.3 Reverse, palindrome, sum of digits and Armstrong number}{Must \textbullet{} BIT End 2023, ISI Mid 2023 \textbullet{} 5 marks}
+\asked{Write a program that reads $n$ and prints its reverse, its digit sum, whether it is a palindrome and whether it is an Armstrong number (e.g. $371 = 3^3 + 7^3 + 1^3$).}
+\method{One \code{while} loop that peels digits; an Armstrong number of $k$ digits equals the sum of the $k$-th powers of its digits.}
+\begin{pycode}{Answer program}
+n = int(input("Enter n: "))
+k = len(str(n))          # number of digits
+t = n                    # work on a copy, keep n
+rev = s = arm = 0
+while t > 0:
+    d = t % 10           # last digit
+    rev = rev * 10 + d   # append d to the reverse
+    s = s + d            # digit sum
+    arm = arm + d ** k   # sum of k-th powers
+    t = t // 10          # drop the last digit
+print("Reverse:", rev, " Digit sum:", s)
+print("Palindrome" if rev == n else "Not a palindrome")
+print("Armstrong" if arm == n else "Not Armstrong")
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+Enter n: 371
+Reverse: 173  Digit sum: 11
+Not a palindrome
+Armstrong
+\end{pyout}
+\step{Line 3 copies $n$ into $t$; the loop destroys $t$ (it becomes 0), and we still need $n$ for the comparisons.}
+\step{Each round takes the last digit $d$, and builds the reverse with $r \leftarrow 10r + d$ (shift left, then append).}
+\step{For 371: the reverse is 173, the digit sum is 11, and $1^3 + 7^3 + 3^3 = 1 + 343 + 27 = 371$, so it is an Armstrong number.}
+\ans{For 371: \code{Reverse: 173}, \code{Digit sum: 11}, not a palindrome, Armstrong. (Other Armstrong numbers: 153, 370, 407.)}
+\begin{traps}
+Comparing \code{rev == t} & $t$ is 0 after the loop; compare with the saved $n$\\
+Using \code{d ** 3} always & the power is the number of digits (1634 is a 4-digit Armstrong number)\\
+\code{t / 10} instead of \code{t // 10} & \code{/} gives a float and the loop never reaches exactly 0 correctly\\
+\end{traps}
+\tip{Write the small table (n, digit, n // 10, reverse) beside the code: it is a free trace mark.}
+\end{qbox}
+
+\begin{qbox}{Q9.4 Prime number check and primes in a range}{Must \textbullet{} BIT End 2023 \textbullet{} 5 marks}
+\asked{Write \code{is\_prime(n)} returning 1 if $n$ is prime and 0 otherwise; print the primes below 30.}
+\method{$n \ge 2$ is prime if no $d$ with $2 \le d \le \sqrt{n}$ divides it. Checking up to $\sqrt{n}$ is enough because if $n = a\times b$ then one of $a$, $b$ is at most $\sqrt n$.}
+\begin{pycode}{Answer program}
+def is_prime(n):
+    if n < 2:
+        return 0
+    d = 2
+    while d * d <= n:          # same as d <= sqrt(n)
+        if n % d == 0:
+            return 0           # found a divisor: not prime
+        d += 1
+    return 1
+
+print([x for x in range(30) if is_prime(x) == 1])
+print(is_prime(97), is_prime(91))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+1 0
+\end{pyout}
+\step{0 and 1 are not prime, so the function returns 0 for them at once.}
+\step{The loop tries $d = 2, 3, \dots$ while $d^2 \le n$. For 91 it finds $d = 7$ ($91 = 7\times 13$) and returns 0.}
+\step{For 97 no $d$ up to 9 divides it ($10^2 > 97$), so the loop ends and the function returns 1.}
+\ans{Primes below 30: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29; \code{is\_prime(97)} is 1 and \code{is\_prime(91)} is 0.}
+\begin{traps}
+Saying 1 is prime & a prime has exactly two divisors; 1 has one\\
+Returning 1 inside the loop on the first non-divisor & you can only say ``prime'' after \emph{all} candidates failed\\
+\end{traps}
+\tip{Mention the $\sqrt{n}$ reason in one line; it shows understanding, not just code.}
+\end{qbox}
+
+\begin{qbox}{Q9.5 Factorial, Fibonacci and GCD with loops}{High \textbullet{} Syllabus U2 \textbullet{} 5 marks}
+\begin{pycode}{Answer program}
+n = 6
+fact = 1
+for i in range(2, n + 1):
+    fact *= i
+print("6! =", fact)
+
+a, b = 0, 1
+for _ in range(8):
+    print(a, end=" ")
+    a, b = b, a + b          # both new values use the OLD a and b
+print()
+
+x, y = 84, 36
+while y != 0:
+    x, y = y, x % y          # Euclid: gcd(x, y) = gcd(y, x % y)
+print("gcd(84, 36) =", x)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+6! = 720
+0 1 1 2 3 5 8 13 
+gcd(84, 36) = 12
+\end{pyout}
+\asked{Three classic loop programs with output.}
+\step{Factorial: start from 1 (the empty product) and multiply by 2, 3, \dots, $n$.}
+\step{Fibonacci: the tuple assignment \code{a, b = b, a + b} computes the right side first with the old values, then assigns both. That is why no temporary variable is needed.}
+\step{GCD by Euclid's rule: $(84, 36) \rightarrow (36, 12) \rightarrow (12, 0)$, so the GCD is 12.}
+\ans{\code{6! = 720}; \code{0 1 1 2 3 5 8 13}; \code{gcd(84, 36) = 12}.}
+\begin{traps}
+\code{a = b} then \code{b = a + b} on two lines & the second line uses the new $a$, giving 1, 2, 4, 8, \dots{} (powers of 2)\\
+Starting \code{fact = 0} & everything multiplied by 0 stays 0\\
+\end{traps}
+\tip{For GCD, show the pairs $(x, y)$ in a two-column table; it is the trace.}
+\end{qbox}
+
+\begin{qbox}{Q9.6 Print a number pattern}{High \textbullet{} BIT End 2023 \textbullet{} 5 marks}
+\asked{Print\quad\code{1} / \code{212} / \code{32123} / \code{4321234} (row $i$ counts down from $i$ to 1, then up to $i$), centred.}
+\method{Row $i$ has three parts: spaces, a falling part $i, i-1, \dots, 1$, and a rising part $2, \dots, i$. Write each part with its own \code{range}.}
+\begin{pycode}{Answer program}
+n = 4
+for i in range(1, n + 1):
+    print(" " * (n - i), end="")             # leading spaces
+    for j in range(i, 0, -1):                # i down to 1
+        print(j, end="")
+    for j in range(2, i + 1):                # 2 up to i
+        print(j, end="")
+    print()                                  # end of the row
+\end{pycode}
+\begin{pyout}{Output (real run)}
+   1
+  212
+ 32123
+4321234
+\end{pyout}
+\step{Row $i$ needs $n - i$ spaces in front so that the rows are centred.}
+\step{\code{range(i, 0, -1)} gives $i, \dots, 1$; \code{range(2, i+1)} gives $2, \dots, i$ (empty when $i = 1$).}
+\step{\code{end=""} keeps everything on one row; the final \code{print()} moves to the next row.}
+\ans{The four rows shown in the output box.}
+\begin{traps}
+\code{range(i, 1, -1)} & stops before 1, so 1 would be missing\\
+Forgetting the final \code{print()} & all rows run together on one line\\
+\end{traps}
+\tip{Draw the row-number table (row, spaces, falling, rising) first; then the code writes itself.}
+\end{qbox}
+
+\begin{qbox}{Q9.7 Binary to decimal}{Medium \textbullet{} BIT End 2022 \textbullet{} 5 marks}
+\asked{Read a binary number as text and print its decimal value without using \code{int(s, 2)}.}
+\method{Read the bits from left to right; each new bit doubles the value so far and adds itself: value $\leftarrow 2\times$value $+$ bit.}
+\begin{pycode}{Answer program}
+s = input("Binary: ")
+value = 0
+for ch in s:
+    value = value * 2 + int(ch)
+print("Decimal:", value, " check:", int(s, 2))
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+Binary: 1101
+Decimal: 13  check: 13
+\end{pyout}
+\step{For \code{1101}: $0\to1\to3\to6\to13$, which is $1\cdot8 + 1\cdot4 + 0\cdot2 + 1\cdot1 = 13$.}
+\ans{\code{1101} in binary is 13 in decimal.}
+\begin{traps}
+Doing arithmetic on the string & convert each character with \code{int(ch)}\\
+\end{traps}
+\tip{Write the place-value line $8+4+0+1$ as the check.}
+\end{qbox}
+
+\begin{qbox}{Q9.8 Perfect number; power without the ** operator}{Must \textbullet{} MNITJ End 2025 \textbullet{} 5 + 5 marks}
+\asked{(a) Check whether a number is perfect (equal to the sum of its proper divisors: $6 = 1 + 2 + 3$, $28 = 1 + 2 + 4 + 7 + 14$; $12$ is not, since $1+2+3+4+6 = 16$) using a \code{for} loop. (b) Write \code{calculate\_power(base, exponent)} without \code{**} or \code{pow}, and explain parameters and \code{return}.}
+\method{(a) Add every $d$ from 1 to $n/2$ that divides $n$. (b) Multiply \code{base} into a running product \code{exponent} times.}
+\begin{pycode}{Answer program}
+def is_perfect(n):
+    total = 0
+    for d in range(1, n // 2 + 1):     # a proper divisor is at most n/2
+        if n % d == 0:
+            total += d
+    return n > 1 and total == n
+
+def calculate_power(base, exponent):
+    result = 1
+    for _ in range(exponent):           # multiply exponent times
+        result *= base
+    return result                       # send the answer back to the caller
+
+for n in (6, 28, 12):
+    print(n, "Perfect" if is_perfect(n) else "Not Perfect")
+print(calculate_power(2, 10), calculate_power(5, 0), calculate_power(-3, 3))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+6 Perfect
+28 Perfect
+12 Not Perfect
+1024 1 -27
+\end{pyout}
+\step{\code{n // 2 + 1} is the stop value so that $n/2$ itself is tested (the stop is excluded).}
+\step{\code{base} and \code{exponent} are \textbf{parameters}: names that receive the values given in the call. \code{return result} ends the function and hands the value to the caller, which can print it or use it in an expression.}
+\step{Any number to the power 0 is 1, which is why \code{result} starts at 1 and the loop then runs zero times.}
+\ans{6 and 28 are perfect, 12 is not; $2^{10} = 1024$, $5^0 = 1$, $(-3)^3 = -27$.}
+\begin{traps}
+Including $n$ itself among the divisors & the sum would always exceed $n$; only proper divisors count\\
+Starting \code{result = 0} & every product would be 0\\
+\end{traps}
+\tip{For ``explain parameters and return'' write two sentences and point at the lines of your own program.}
+\end{qbox}
+
+\begin{qbox}{Q9.9 Vaccination status as bits}{Medium \textbullet{} NITKKR Mid 2025 \textbullet{} 4 marks}
+\asked{$N$ employees are numbered 1 to $N$ from the left of an $N$-bit binary number; bit 1 means vaccinated. Given $N = 10$, the status 205 and employee 5: if employee 5 is not vaccinated, vaccinate them and print the new status (expected 237).}
+\method{Write 205 with 10 bits: \code{0011001101}. Employee $k$ (from the left) is bit position $N - k$ from the right. Test it with \code{\&}, set it with \code{|}.}
+\begin{pycode}{Answer program}
+N, status, k = 10, 205, 5
+print(format(status, "010b"))           # 10-bit binary
+mask = 1 << (N - k)                     # a single 1 at employee k's place
+if status & mask:
+    print("Employee", k, "is already vaccinated")
+else:
+    print("Employee with sequence number", k, "has to be vaccinated")
+    status = status | mask              # set that bit to 1
+print("Updated vaccination status:", status, format(status, "010b"))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+0011001101
+Employee with sequence number 5 has to be vaccinated
+Updated vaccination status: 237 0011101101
+\end{pyout}
+\step{\code{1 << 5} is 32 (binary \code{0000100000}): the fifth place from the left in 10 bits.}
+\step{\code{205 \& 32} is 0, so employee 5 is not vaccinated; \code{205 | 32} $= 237$.}
+\ans{Employee 5 has to be vaccinated; the updated status is 237.}
+\begin{traps}
+Counting the position from the right & the question numbers employees from the left, so the shift is $N - k$\\
+\end{traps}
+\tip{The paper's own example ``00011 = 3 means the 4th and 5th are vaccinated'' fixes the direction: check your rule against it.}
+\end{qbox}
+
+\section{Loop control: break, continue, pass and the loop else}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Keyword} & \textbf{What it does} & \textbf{Daily-life picture}\\
+\midrule
+\code{break} & leaves the loop at once; the loop's \code{else} is skipped & you found your keys: stop searching\\
+\code{continue} & skips the rest of this round and goes to the next round & a rotten apple: skip it, take the next\\
+\code{pass} & does nothing; a placeholder where a statement is required & an empty chair kept for later\\
+loop \code{else} & runs once when the loop ends \emph{normally} (no \code{break}) & ``searched everywhere, not found''\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q10.1 Predict the output: break, continue, else}{High \textbullet{} Syllabus U2 \textbullet{} 5 marks}
+\begin{pycode}{Program}
+for n in range(1, 8):
+    if n % 2 == 0:
+        continue
+    if n > 5:
+        break
+    print(n, end=" ")
+else:
+    print("no break")
+print("done")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+1 3 5 done
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{n\ =\ 1}} & \\
+2 & 2 & \texttt{n\ =\ 1} & \\
+3 & 4 & \texttt{n\ =\ 1} & \\
+4 & 6 & \texttt{n\ =\ 1} & \texttt{1\ }\\
+5 & 1 & \chg{\texttt{n\ =\ 2}} & \\
+6 & 2 & \texttt{n\ =\ 2} & \\
+7 & 3 & \texttt{n\ =\ 2} & \\
+8 & 1 & \chg{\texttt{n\ =\ 3}} & \\
+9 & 2 & \texttt{n\ =\ 3} & \\
+10 & 4 & \texttt{n\ =\ 3} & \\
+11 & 6 & \texttt{n\ =\ 3} & \texttt{3\ }\\
+12 & 1 & \chg{\texttt{n\ =\ 4}} & \\
+13 & 2 & \texttt{n\ =\ 4} & \\
+14 & 3 & \texttt{n\ =\ 4} & \\
+15 & 1 & \chg{\texttt{n\ =\ 5}} & \\
+16 & 2 & \texttt{n\ =\ 5} & \\
+17 & 4 & \texttt{n\ =\ 5} & \\
+18 & 6 & \texttt{n\ =\ 5} & \texttt{5\ }\\
+19 & 1 & \chg{\texttt{n\ =\ 6}} & \\
+20 & 2 & \texttt{n\ =\ 6} & \\
+21 & 3 & \texttt{n\ =\ 6} & \\
+22 & 1 & \chg{\texttt{n\ =\ 7}} & \\
+23 & 2 & \texttt{n\ =\ 7} & \\
+24 & 4 & \texttt{n\ =\ 7} & \\
+25 & 5 & \texttt{n\ =\ 7} & \\
+26 & 9 & \texttt{n\ =\ 7} & \texttt{done}\\
+\end{tracetab}
+\asked{Output, and whether the \code{else} runs.}
+\method{Trace each value of $n$ and ask, in this order: does \code{continue} fire? does \code{break} fire? else print.}
+\step{$n = 1, 3, 5$ are odd and not greater than 5, so they are printed.}
+\step{$n = 2, 4, 6$ are even: \code{continue} skips the print.}
+\step{$n = 7$ is odd and greater than 5: \code{break} leaves the loop.}
+\step{Because the loop ended with \code{break}, the \code{else} block is skipped; only \code{done} follows.}
+\ans{\code{1 3 5 done}.}
+\begin{traps}
+Printing ``no break'' & the loop \code{else} runs only when there was no \code{break}\\
+Thinking \code{continue} ends the loop & it only skips to the next round\\
+\end{traps}
+\tip{Remember the loop \code{else} as ``no-break''.}
+\end{qbox}
+
+\begin{qbox}{Q10.2 Linear search with for/else}{Medium \textbullet{} Syllabus U2 \textbullet{} 3 marks}
+\begin{pycode}{Program}
+marks = [45, 78, 90, 62]
+target = 90
+for i in range(len(marks)):
+    if marks[i] == target:
+        print("found at index", i)
+        break
+else:
+    print("not found")
+def later():
+    pass        # body to be written later; empty body would be a syntax error
+later()
+\end{pycode}
+\begin{pyout}{Output (real run)}
+found at index 2
+\end{pyout}
+\asked{Explain the use of \code{break}, \code{else} and \code{pass} in this program.}
+\step{The loop compares each mark with 90; at index 2 it prints and \code{break}s, so \code{else} is skipped.}
+\step{If 90 were missing, the loop would end normally and \code{else} would print \code{not found}: no flag variable is needed.}
+\step{\code{pass} lets us define a function with no body yet; without it Python gives an \code{IndentationError}.}
+\ans{Prints \code{found at index 2}.}
+\begin{traps}
+Writing \code{else} under the \code{if} & then it would print ``not found'' for every non-matching item\\
+\end{traps}
+\tip{Check the indentation of \code{else}: under \code{for}, not under \code{if}.}
+\end{qbox}
+
+\section{Using functions and modules}
+\begin{idea}A \textbf{function} is a named block of code that you \emph{call}; it may take \textbf{arguments} and \textbf{return} a value. A \textbf{module} is a \code{.py} file of ready-made functions that you \code{import}.\end{idea}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Import form} & \textbf{How you then call it}\\
+\midrule
+\code{import math} & \code{math.sqrt(16)} (the module name is a prefix)\\
+\code{import math as m} & \code{m.sqrt(16)} (a short alias)\\
+\code{from math import sqrt, pi} & \code{sqrt(16)}, \code{pi} (no prefix)\\
+\code{from math import *} & everything without a prefix (avoid: names may clash)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{qbox}{Q11.1 Built-in functions and the math and random modules}{Medium \textbullet{} Syllabus U2 \textbullet{} 3 marks}
+\begin{pycode}{Program}
+import math
+import random
+print(abs(-7), max(3, 9, 2), min("pear", "apple"), len("hello"))
+print(math.sqrt(49), math.floor(-2.5), math.ceil(2.1), math.factorial(5))
+print(round(math.pi, 3), pow(2, 10), divmod(17, 5))
+random.seed(1)
+r = random.randint(1, 6)
+print(1 <= r <= 6)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+7 9 apple 5
+7.0 -3 3 120
+3.142 1024 (3, 2)
+True
+\end{pyout}
+\asked{Output of the built-ins; why the last line is safe to predict.}
+\step{\code{min("pear", "apple")} compares strings alphabetically, so it gives \code{apple}.}
+\step{\code{math.sqrt} always returns a float (\code{7.0}); \code{floor(-2.5)} is $-3$ (round down), \code{ceil(2.1)} is 3.}
+\step{\code{divmod(17, 5)} gives the pair \code{(3, 2)}: quotient and remainder.}
+\step{\code{randint(1, 6)} includes both ends, so the test is always \code{True}; the actual number is random.}
+\ans{As in the output box.}
+\begin{traps}
+\code{math.sqrt(49)} prints 7 & it is a float: \code{7.0}\\
+\code{randint(1, 6)} never gives 6 & unlike \code{range}, both ends are included\\
+\end{traps}
+\tip{Never predict a random number; predict what is certain about it.}
+\end{qbox}
+
+\begin{qbox}{Q11.2 What is \_\_name\_\_ == "\_\_main\_\_"?}{Medium \textbullet{} BIT Mid 2022 \textbullet{} 2 marks}
+\asked{Explain the line \code{if \_\_name\_\_ == '\_\_main\_\_':} that appears in a BIT Mesra question.}
+\step{Every module has a variable \code{\_\_name\_\_}. When the file is \emph{run directly}, Python sets it to \code{"\_\_main\_\_"}; when the file is \emph{imported}, it is the module's name.}
+\step{So the code under that \code{if} runs only when the file is run as a program, not when another file imports its functions.}
+\ans{It lets one file be both a reusable module and a runnable program: test code inside the \code{if} runs only when the file is executed directly.}
+\begin{traps}
+``It is the main function like C'' & Python has no compulsory \code{main}; this is just an \code{if}\\
+\end{traps}
+\tip{One sentence plus a 4-line example is full marks for 2.}
+\end{qbox}
+
+\section{Exceptions: try, except, else, finally, raise}
+\begin{idea}An \textbf{exception} is an error that happens \emph{while the program runs} (dividing by zero, bad input, missing file). Without handling, the program stops with a traceback. With \code{try}/\code{except} you catch it and continue.\end{idea}
+\begin{life}A trapeze artist's safety net: the act (\code{try}) goes on; if they fall (an exception), the net (\code{except}) catches them; the bow at the end (\code{finally}) happens either way.\end{life}
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 10mm]
+\node[fproc] (t) {\code{try:} block};
+\node[fdec,below=of t] (q) {exception\\raised?};
+\node[fproc,left=12mm of q,yshift=-12mm] (e) {matching \code{except} block};
+\node[fproc,right=12mm of q,yshift=-12mm] (el) {\code{else:} block};
+\node[fproc,below=22mm of q] (f) {\code{finally:} block (always)};
+\node[fproc,below=of f] (n) {rest of the program};
+\draw[fl] (t)--(q); \draw[fl] (q)-|node[flab,above,pos=0.25]{yes}(e); \draw[fl] (q)-|node[flab,above,pos=0.25]{no}(el);
+\draw[fl] (e)|-(f); \draw[fl] (el)|-(f); \draw[fl] (f)--(n);
+\node[lbl,text width=4cm,align=left,anchor=west] at ([xshift=6mm]el.east) {no \code{except} matches: \code{finally} runs, then the program stops with the error};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Keyword} & \textbf{Meaning}\\
+\midrule
+\code{try} & the risky statements\\
+\code{except E as e} & runs only if an exception of type \code{E} (or a subclass) happened in \code{try}; \code{e} holds the message\\
+\code{else} & runs only if \code{try} finished \textbf{without} an exception\\
+\code{finally} & \textbf{always} runs (clean-up: close files)\\
+\code{raise E("msg")} & create an exception yourself\\
+\code{pass} & inside \code{except}: ignore the error silently (use with care)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Common exception} & \textbf{Example that raises it}\\
+\midrule
+\code{ZeroDivisionError} & \code{5 / 0}\\
+\code{ValueError} & \code{int("abc")}\\
+\code{TypeError} & \code{"5" + 5}\\
+\code{IndexError} & \code{[1, 2][5]}\\
+\code{KeyError} & \code{\{"a": 1\}["b"]}\\
+\code{NameError} & using a variable never assigned\\
+\code{FileNotFoundError} & \code{open("missing.txt")}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{qbox}{Q12.1 Explain exception handling; handle division by zero}{Must \textbullet{} BIT End 2023, BIT End 2022 \textbullet{} 5 marks}
+\asked{Explain try, except, else, finally and raise with a program that divides two numbers read from the user.}
+\method{Definition, the flow diagram, the keyword table, then one program run twice (good input, bad input).}
+\begin{pycode}{Answer program}
+def divide():
+    try:
+        a = int(input("a: "))
+        b = int(input("b: "))
+        q = a / b
+    except ZeroDivisionError:
+        print("Error: cannot divide by zero")
+    except ValueError as e:
+        print("Error: not an integer ->", e)
+    else:
+        print("Quotient =", q)
+    finally:
+        print("finished")
+
+divide()
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+a: 10
+b: 0
+Error: cannot divide by zero
+finished
+\end{pyout}
+\step{Run 1 (shown): $b = 0$, so \code{a / b} raises \code{ZeroDivisionError}; the first \code{except} catches it; \code{else} is skipped; \code{finally} prints \code{finished}.}
+\step{Run 2, good input 10 and 4:}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+a: 10
+b: 4
+Quotient = 2.5
+finished
+\end{pyout}
+\step{Run 3, bad input: the second \code{except} catches the \code{ValueError} and prints Python's message:}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+a: ten
+Error: not an integer -> invalid literal for int() with base 10: 'ten'
+finished
+\end{pyout}
+\ans{\code{try} holds the risky code, \code{except} handles a named error, \code{else} runs only on success, \code{finally} always runs, and \code{raise} throws an exception on purpose (see Q12.3).}
+\begin{traps}
+Putting \code{print(q)} after the \code{except} blocks without \code{else} & on an error \code{q} does not exist: \code{NameError}\\
+A bare \code{except:} first & it would catch everything, even typing mistakes, and hide bugs\\
+\end{traps}
+\tip{Show two runs (one good, one bad). The second run proves the handler works.}
+\end{qbox}
+
+\begin{qbox}{Q12.2 Predict the output of try/except/else/finally}{Must \textbullet{} Syllabus U2 \textbullet{} 3 marks}
+\begin{pycode}{Program}
+def f(x):
+    try:
+        print("A")
+        y = 10 // x
+        print("B", y)
+    except ZeroDivisionError:
+        print("C")
+        return "from except"
+    else:
+        print("D")
+    finally:
+        print("E")
+    return "end"
+
+print(f(5))
+print(f(0))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+A
+B 2
+D
+E
+end
+A
+C
+E
+from except
+\end{pyout}
+\asked{Exact output of both calls.}
+\method{Follow the flow diagram for each call separately.}
+\step{\code{f(5)}: prints \code{A}, then \code{B 2}; no error, so \code{else} prints \code{D}; \code{finally} prints \code{E}; returns \code{"end"}, which is printed.}
+\step{\code{f(0)}: prints \code{A}; \code{10 // 0} raises, so \code{B} is skipped; \code{except} prints \code{C} and is about to return; \textbf{\code{finally} still runs first} and prints \code{E}; then \code{"from except"} is returned and printed.}
+\ans{\code{A}, \code{B 2}, \code{D}, \code{E}, \code{end}, \code{A}, \code{C}, \code{E}, \code{from except} (one per line).}
+\begin{traps}
+Skipping \code{E} in the second call & \code{finally} runs even when the \code{except} block returns\\
+Printing \code{B} in the second call & the line after the failing line in \code{try} never runs\\
+\end{traps}
+\tip{\code{finally} beats \code{return}: it always runs on the way out.}
+\end{qbox}
+
+\begin{qbox}{Q12.3 raise and a user-defined exception}{High \textbullet{} Syllabus U2, BIT End 2022 \textbullet{} 5 marks}
+\asked{Write a function that raises an error for a negative age, with a user-defined exception class; distinguish built-in and user-defined exceptions.}
+\begin{pycode}{Answer program}
+class NegativeAgeError(Exception):      # user-defined: inherits from Exception
+    pass
+
+def set_age(a):
+    if a < 0:
+        raise NegativeAgeError(f"age cannot be {a}")
+    return a
+
+for value in (19, -3):
+    try:
+        print("age set to", set_age(value))
+    except NegativeAgeError as e:
+        print("Caught:", e)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+age set to 19
+Caught: age cannot be -3
+\end{pyout}
+\step{Built-in exceptions (\code{ValueError}, \code{ZeroDivisionError}, \dots) are raised by Python itself. A user-defined exception is a class we write that inherits from \code{Exception}.}
+\step{\code{raise} creates the exception object and throws it; the function stops immediately.}
+\step{The caller catches it by its class name, exactly like a built-in one.}
+\ans{Output as shown: the age 19 is accepted; for $-3$ the message ``Caught: age cannot be -3'' is printed.}
+\begin{traps}
+\code{raise "error"} & you must raise an exception object or class, not a string\\
+\end{traps}
+\tip{Mention one handler for several errors: \code{except (ValueError, TypeError) as e:}.}
+\end{qbox}
+
+\begin{qbox}{Q12.4 Keep asking until the input is valid}{High \textbullet{} Syllabus U2 \textbullet{} 3 marks}
+\begin{pycode}{Answer program}
+while True:
+    try:
+        n = int(input("Positive integer: "))
+        if n <= 0:
+            raise ValueError("must be positive")
+        break                      # only reached with good input
+    except ValueError as e:
+        print("Try again:", e)
+print("You entered", n)
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+Positive integer: abc
+Try again: invalid literal for int() with base 10: 'abc'
+Positive integer: -2
+Try again: must be positive
+Positive integer: 7
+You entered 7
+\end{pyout}
+\asked{Combine a loop, \code{try}, \code{raise} and \code{break}.}
+\step{\code{abc} makes \code{int()} raise \code{ValueError}; the handler prints a message and the loop repeats.}
+\step{$-2$ converts fine, but our own \code{raise} sends it to the same handler.}
+\step{7 passes both checks; \code{break} leaves the loop.}
+\ans{As in the output box.}
+\begin{traps}
+Putting \code{break} before the check & the loop would end even for $-2$\\
+\end{traps}
+\tip{\code{while True} + \code{try} + \code{break} is the standard input-validation pattern.}
+\end{qbox}

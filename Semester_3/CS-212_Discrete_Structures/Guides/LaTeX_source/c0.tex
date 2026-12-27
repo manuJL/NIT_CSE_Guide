@@ -1,0 +1,101 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 3 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 35 question papers of 7 NITs}
+
+\subsubsection*{Start here}
+\textbf{Discrete structures} is the mathematics of separate things: true or false, members of a set, steps, points and links. A computer works with exactly such things. The course gives you a careful language (logic), ways to group and order things (sets, relations), ways to count steps (recurrence), pictures of links (graphs and trees), and systems with an operation (groups, rings, fields).
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & School sets and functions, simple algebra, and patience with definitions. No calculus.\\
+Leads to & Data Structures (graphs, trees), Algorithms (proof and recurrence), Theory of Computation, DBMS (relations), Compiler Design.\\
+Used in & Robotics: path graphs. Security: groups and fields are the base of encryption. AI: logic and rules. Jobs: graph and tree questions. GATE CSE: ``Discrete Mathematics'' is a fixed section.\\
+Course books & Tremblay and Manohar; C.L. Liu; Roman; reference: Rosen, \textit{Discrete Mathematics and Its Applications}.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 first. It shows that NIT Hamirpur asks a different mixture from the other NITs.
+\item Learn every definition with one example and one non-example. Half of the marks are for definitions and short proofs.
+\item Write the proofs with your own hand. Reading a proof is not enough.
+\item In the last two weeks use Part 3.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. The answers were checked with a computer program where a calculation was possible.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers read} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur (Dec 2014 to Nov 2023, all end-sem or supplementary) & 8 & 5 & 3\\
+NIT Rourkela (2018 to 2024, mid and end) & 10 & 9 & 1\\
+NIT Silchar (2018 to 2024, mid, end, supplementary) & 10 & 0 & 10\\
+NIT Kurukshetra (2024) & 3 & 0 & 3\\
+NIT Arunachal Pradesh (2), NIT Patna, NIT Srinagar (2024, 2025) & 4 & 0 & 4\\\midrule
+\textbf{Total} & \textbf{35} & \textbf{14} & \textbf{21}\\\bottomrule
+\end{tabularx}
+
+Two more NIT Rourkela files (mid and end 2021) show only a cover page for an online multiple-choice exam, so they could not be used.
+
+\watch{The NIT Hamirpur papers have the older codes CS-211, CSD-211 and CS-213 (computer science) and MA-211 (Mathematics and Computing). \textbf{There is no CS-212 paper and no mid-sem paper yet.} Six papers are from the CSE department and two from the Mathematics department. The Kurukshetra course also contains probability; the Silchar and Rourkela courses also contain number theory. These parts are \textbf{not} in your syllabus.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. The eight Hamirpur papers were read page by page. The others were counted with a keyword search, and scans were read with OCR software, so those numbers can be off by one or two.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & Posets and Hasse diagrams, propositions and tautology, recurrence relations, equivalence relations, Euler and Hamilton graphs\\
+Asked mainly at NIT Hamirpur & \textbf{Groups, cosets and Lagrange's theorem (6 of 8 papers)}; trees, traversals, heaps and Huffman (6 of 8); spanning trees (5 of 8); graph colouring (6 of 8); planar graphs (5 of 8)\\
+In your syllabus but rarely asked & Partial and total recursion, factors of a graph, integral domains, normal forms (one paper), extended binary trees\\
+Asked elsewhere, \textbf{not in your syllabus} & Counting with permutations and combinations, the pigeonhole principle (18 papers, none from Hamirpur); congruences and RSA (13 papers, none from Hamirpur)\\\bottomrule
+\end{tabularx}
+
+\remember{Do not spend exam time on RSA or on hard counting problems because they appear in Silchar or Rourkela papers. Use that time for groups and graph theory.}
+
+\subsection{Questions that come back}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}p{6.9cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+State and prove Lagrange's theorem & Hamirpur: CS-211 and CSD-211 supplementary Dec 2014, CSD-211 Dec 2019 & \ref{q:lag}\\
+State and prove the handshaking lemma & Hamirpur: three papers of Dec 2014 & \ref{q:hand}\\
+Euler's formula for planar graphs & Hamirpur: Dec 2014, Dec 2019, Dec 2022 & \ref{q:euler}\\
+$K_5$ or $K_{3,3}$ is not planar & Hamirpur: Dec 2019, Dec 2022, Nov 2023 & \ref{q:k5}\\
+Equivalence classes form a partition & Hamirpur: Dec 2019, Dec 2022 & \ref{q:part}\\
+Simplify $(p\wedge\sim q)\vee q\vee(\sim p\wedge q)$ & Hamirpur: MA-211 Dec 2022 and Nov 2023 & \ref{q:simp}\\
+Hasse diagram of $\{1,2,3,6,8,12\}$ & Hamirpur: MA-211 Dec 2022 and Nov 2023 & \ref{q:h12}\\
+Minimum spanning tree of the graph $A$ to $G$ & Hamirpur: two supplementary papers of Dec 2014 & \ref{q:mstag}\\
+``A student in this class has not read the book \dots'' & Hamirpur Dec 2022; Rourkela 2018 and 2019; Silchar 2024 & \ref{q:book}\\
+``All hummingbirds are richly coloured \dots'' & Hamirpur Dec 2022; Rourkela 2022 & \ref{q:bird}\\
+\end{longtable}
+
+\needspace{32\baselineskip}
+\section{Ranked topics}
+The rank uses the NIT Hamirpur count first. \Must: at least 5 of 8 Hamirpur papers. \High: 3 or 4. \Medium: 1 or 2, or important for the course.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.6cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 8)} & \textbf{All (of 35)}\\\midrule\endhead\bottomrule\endfoot
+\Must & Posets, Hasse diagrams, lattices & 7 & 22\\
+\Must & Groups, subgroups, cyclic groups, cosets, Lagrange & 6 & 12\\
+\Must & Recurrence relations & 6 & 19\\
+\Must & Propositions, truth tables, tautology, laws & 6 & 19\\
+\Must & Trees, traversals, BST, heap, Huffman & 6 & 7\\
+\Must & Graph colouring & 6 & 11\\
+\Must & Predicates and quantifiers & 5 & 21\\
+\Must & Equivalence relations and partitions & 5 & 17\\
+\Must & Euler and Hamilton graphs & 5 & 14\\
+\Must & Planar graphs and Euler's formula & 5 & 12\\
+\Must & Sets, Cartesian product, inclusion--exclusion & 5 & 12\\
+\Must & Spanning trees (more in CS-214) & 5 & 6\\
+\High & Proof methods and induction & 3 & 13\\
+\High & Properties and matrix of a relation & 3 & 12\\
+\High & Handshaking lemma and degrees & 3 & 11\\
+\High & Isomorphic graphs & 3 & 8\\
+\High & Generating functions & 3 & 6\\
+\Medium & Rules of inference & 2 & 16\\
+\Medium & Rings, integral domains, fields & 1 & 8\\
+\Medium & One-to-one and onto functions & 1 & 7\\
+\Medium & Warshall's algorithm & 1 & 7\\
+\end{longtable}

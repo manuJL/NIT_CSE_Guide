@@ -1,0 +1,39 @@
+\begin{sq}{52}{Gaussian wave function $\Psi=Ae^{-a(mx^2/\hbar+it)}$}
+\qtext{$\Psi(x,t)=Ae^{-a(mx^2/\hbar+it)}$ ($a$ a positive constant). (a) Find $A$. (b) For what $V(x)$ does $\Psi$ satisfy the Schrödinger equation? (c) Find $\avg x$, $\avg{x^2}$, $\avg p$, $\avg{p^2}$. [2 marks each]}
+\asked{You must normalise a bell-shaped wave function, find the potential that produces it, and calculate four averages. It came in End May 2024, End May 2025 and Mid September 2026, so learn it completely.}
+\method{Use two standard integrals over all $x$: $\int e^{-bx^2}dx=\sqrt{\pi/b}$ and $\int x^2e^{-bx^2}dx=\dfrac1{2b}\sqrt{\pi/b}$. Here $b=2am/\hbar$.}
+\plain{You are asked six small things. None needs clever integration: two standard integrals (given in the Method line) do all the work.}
+\step{\textbf{(a) Find $|\Psi|^2$.} The factor $e^{-iat}$ has size 1, so it disappears. Squaring doubles the exponent of the other factor:
+\[|\Psi|^2=A^2e^{-2amx^2/\hbar}=A^2e^{-bx^2}\qquad\text{with }b=\frac{2am}{\hbar}.\]
+\textbf{Normalise} (total probability 1), using the first standard integral:
+\calc{A^2\int_{-\infty}^{\infty}e^{-bx^2}dx&=1\\A^2\sqrt{\frac{\pi}{b}}&=1\\A^2&=\sqrt{\frac b\pi}=\sqrt{\frac{2am}{\pi\hbar}}\\A&=\left(\frac{2am}{\pi\hbar}\right)^{1/4}.} \mk{2}}
+\step{\textbf{(b) The three derivatives.} Differentiating an exponential multiplies it by the derivative of its exponent. In time:
+\[\pd\Psi t=-ia\,\Psi.\]
+In space, once:
+\[\pd\Psi x=-\frac{2amx}\hbar\,\Psi.\]
+In space, twice (product rule, because $x$ and $\Psi$ both change):
+\calc{\pd{^2\Psi}{x^2}&=-\frac{2am}\hbar\,\Psi-\frac{2amx}\hbar\,\pd\Psi x\\&=-\frac{2am}\hbar\,\Psi+\frac{4a^2m^2x^2}{\hbar^2}\,\Psi.}}
+\step{\textbf{(b) Put them into the Schrödinger equation} $i\hbar\pd\Psi t=-\dfrac{\hbar^2}{2m}\pd{^2\Psi}{x^2}+V\Psi$. The left side is
+\calc{i\hbar\times(-ia)\,\Psi&=\hbar a\,\Psi.}
+The first term on the right is
+\calc{-\frac{\hbar^2}{2m}\left(\frac{4a^2m^2x^2}{\hbar^2}-\frac{2am}\hbar\right)\Psi&=\left(-2ma^2x^2+\hbar a\right)\Psi.}
+Cancel $\Psi$ everywhere:
+\calc{\hbar a&=-2ma^2x^2+\hbar a+V\\V(x)&=2ma^2x^2.}
+This is the potential of a harmonic oscillator (a spring). \mk{2}}
+\step{\textbf{(c) $\avg x$.} For every $x$ on the right there is a $-x$ on the left with the same probability. The two cancel:
+\[\avg x=\int_{-\infty}^{\infty}x\,|\Psi|^2\,dx=0.\] \mk{2}}
+\step{\textbf{(c) $\avg{x^2}$.} Use the second standard integral, and $A^2=\sqrt{b/\pi}$:
+\calc{\avg{x^2}&=A^2\int_{-\infty}^{\infty}x^2e^{-bx^2}dx\\&=\sqrt{\frac b\pi}\times\frac1{2b}\sqrt{\frac\pi b}\\&=\frac1{2b}\\&=\frac{\hbar}{4am}.} \mk{2}}
+\step{\textbf{(c) $\avg p$.} The average momentum is the mass times the rate of change of the average position. That average is always 0, so
+\[\avg p=m\,\frac{d\avg x}{dt}=0.\] \mk{2}}
+\step{\textbf{(c) $\avg{p^2}$.} The operator is $-\hbar^2\partial^2/\partial x^2$. Use the second derivative from step 2:
+\calc{\avg{p^2}&=-\hbar^2\int\Psi^*\pd{^2\Psi}{x^2}\,dx\\&=-\hbar^2\left(\frac{4a^2m^2}{\hbar^2}\avg{x^2}-\frac{2am}{\hbar}\right)\\&=-\hbar^2\left(\frac{4a^2m^2}{\hbar^2}\times\frac{\hbar}{4am}-\frac{2am}{\hbar}\right)\\&=-\hbar^2\left(\frac{am}{\hbar}-\frac{2am}{\hbar}\right)\\&=am\hbar.} \mk{2}}
+\step{\textbf{Check with the uncertainty principle.} Both averages $\avg x$ and $\avg p$ are 0, so the spreads are simply the square roots of $\avg{x^2}$ and $\avg{p^2}$:
+\calc{\sigma_x\sigma_p&=\sqrt{\frac\hbar{4am}\times am\hbar}\\&=\sqrt{\frac{\hbar^2}{4}}\\&=\frac\hbar2.}
+This is the smallest value the principle allows.}
+\ans{$A=(2am/\pi\hbar)^{1/4}$;\ $V=2ma^2x^2$;\ $\avg x=0$, $\avg{x^2}=\hbar/(4am)$, $\avg p=0$, $\avg{p^2}=am\hbar$.}
+\begin{traps}
+Using $|\Psi|^2=A^2e^{-amx^2/\hbar}$ & squaring doubles the exponent: $e^{-2amx^2/\hbar}$\\
+Dropping the $-2am/\hbar$ term in $\Psi_{xx}$ & it is what cancels the $\hbar a$ on the left
+\end{traps}
+\end{sq}

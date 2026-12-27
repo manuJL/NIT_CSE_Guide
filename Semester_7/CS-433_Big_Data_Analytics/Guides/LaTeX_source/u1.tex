@@ -1,0 +1,35 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction to big data}
+\subsection{Types of data}
+
+{\small\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule\textbf{Type}&\textbf{Meaning}&\textbf{Example}\\\midrule
+Structured & fixed columns & bank table\\
+Semi-structured & carries its own labels & JSON, XML, log file, e-mail header\\
+Unstructured & no fixed form; the largest part & video, picture, free text\\\bottomrule\end{tabularx}}
+
+\subsection{The V's}
+\textbf{Volume} (too much for one machine), \textbf{Velocity} (arrives quickly), \textbf{Variety} (many forms); often added: \textbf{Veracity} (can I trust it?), \textbf{Value} (is it useful?).
+\subsection{Analytics}
+\emph{Descriptive}: what happened? \emph{Diagnostic}: why? \emph{Predictive}: what will happen? \emph{Prescriptive}: what should we do? \textbf{Life cycle:} goal $\to$ collect $\to$ clean $\to$ explore and choose a model $\to$ build and test $\to$ present $\to$ run and watch.
+\subsection{Relational databases, SQL, and their limit}
+\cmp{Point}{RDBMS}{Hadoop}{
+Data size & gigabytes to terabytes & terabytes to petabytes\\
+Access & single rows, quick answer & whole files, batch\\
+Changes & read and write many times & write once, read many times\\
+Structure & schema when writing & schema when reading\\
+Growth & larger machine (scale up) & more machines (scale out)\\
+Safety & ACID transactions & copies of blocks\\}
+\subsection{Cleaning and preparation}
+Remove duplicates; repair or mark missing values (mean, median, drop); same units and date form; check outliers; join sources; bring to equal scale; keep the raw data unchanged and write each step in a script.
+\begin{wex}{four dirty rows}
+\texttt{Asha,24 | asha ,24 | Ravi,-3 | Mina,}. Trim and lower case: rows 1 and 2 are the same. Age $-3$ is impossible: mark as missing. Mina's age is missing: do not write 0.
+\end{wex}
+
+\solved{1}
+\begin{pyq}{The three V's}{NIT Hamirpur, CS-432 Data Analytics Dec 2023, Q3(b) and Dec 2022, Q3(b); IIT Patna mid 2021, Q12 asks also risks and benefits}{5 marks}
+\question{What are the three V's? Give two case studies and show which V's they satisfy.}
+\step{Define volume, velocity, variety in one line each.}
+\begin{center}\small\begin{tabular}{lccc}\toprule Case (our own examples)&Volume&Velocity&Variety\\\midrule Online shop: clicks, orders, pictures, reviews&yes&yes&yes\\Electricity meters: one number every 15 minutes&yes&partly&no\\\bottomrule\end{tabular}\end{center}
+\step{Meters: 10 million meters $\times$ 96 values a day = 960 million rows a day: large, but always the same form.}
+\answer{Benefits: better decisions, quick warnings. Risks: privacy, cost, wrong conclusions from bad data.}
+\end{pyq}

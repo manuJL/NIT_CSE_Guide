@@ -1,0 +1,36 @@
+\begin{pyq}{E05}{Prove the $x$-only integrating factor rule, then use it}{End 2022 (old) Q1, 2.5+2.5 marks}
+\question{If in $M\dd x+N\dd y=0$, which is not exact, $\dfrac{1}{N}\Big(\pd My-\pd Nx\Big)$ depends only on $x$, say $R(x)$, show that $e^{\int R(x)\dd x}$ is an integrating factor. Also solve $\big(xy^2-e^{1/x^3}\big)\dd x-x^2y\dd y=0$.}
+
+\what{(a) a short proof; (b) a solution using the rule.}
+
+\method{(a) Multiply by an unknown $\mu(x)$ and demand exactness. (b) Compute $R(x)$, the factor $e^{\int R\dd x}$, multiply, solve.}
+
+\step{\textbf{Proof.} Look for a factor $\mu$ that depends on $x$ only. After multiplying, the equation $\mu M\dd x+\mu N\dd y=0$ is exact when
+\[\pd{(\mu M)}y=\pd{(\mu N)}x\quad\Longleftrightarrow\quad \mu M_y=\mu' N+\mu N_x .\]
+(On the left $\mu$ is a constant for $\partial/\partial y$; on the right the product rule gives $\mu'N$.) \mk{1 mark}}
+
+\step{Rearrange: $\dfrac{\mu'}{\mu}=\dfrac{M_y-N_x}{N}=R(x)$. Integrating both sides with respect to $x$ gives $\log\mu=\int R\dd x$, so
+\[\mu=e^{\int R(x)\dd x}.\]
+Because $R$ depends on $x$ only, this $\mu$ really is a function of $x$ only, so the assumption was consistent. \mk{1.5 marks}}
+
+\step{\textbf{Now the example.} $M=xy^2-e^{1/x^3}$, $N=-x^2y$. Then $M_y=2xy$, $N_x=-2xy$: not exact.}
+
+\step{$R=\dfrac{M_y-N_x}{N}=\dfrac{4xy}{-x^2y}=-\dfrac4x$, a function of $x$ only. Factor: $e^{\int-4/x\,\dd x}=e^{-4\log x}=x^{-4}$. \mk{1 mark}}
+
+\step{Multiply by $x^{-4}$:
+\[\Big(\frac{y^2}{x^3}-\frac{e^{1/x^3}}{x^4}\Big)\dd x-\frac{y}{x^2}\dd y=0 .\]
+Check: both cross-derivatives equal $\frac{2y}{x^3}$.}
+
+\step{Integrate the new $M$ in $x$. The first part gives $\int y^2x^{-3}\dd x=-\frac{y^2}{2x^2}$. For the second part put $u=x^{-3}$, so $\dd u=-3x^{-4}\dd x$, that is $-x^{-4}\dd x=\frac13\dd u$:
+\[\int-\frac{e^{1/x^3}}{x^4}\dd x=\frac13\int e^u\dd u=\frac13e^{1/x^3}.\]}
+
+\step{The new $N=-y/x^2$ has no $x$-free term. So the solution is the Step 6 result $=c$. \mk{1.5 marks}}
+
+\ans{$\dfrac13e^{1/x^3}-\dfrac{y^2}{2x^2}=c$, equivalently $2e^{1/x^3}-\dfrac{3y^2}{x^2}=C$.}
+\verify{$u=\frac13e^{x^{-3}}-\frac{y^2}{2x^2}$: $u_x=-x^{-4}e^{x^{-3}}+\frac{y^2}{x^3}$ and $u_y=-\frac{y}{x^2}$. Correct.}
+\traps{
+Dividing $M_y-N_x$ by $M$ & The $x$-only rule divides by $N$. Dividing by $M$ belongs to the $y$-only rule (with $N_x-M_y$).\\
+Trying to integrate $e^{1/x^3}$ alone & Impossible in closed form; it only works together with the $x^{-4}$, by the substitution $u=x^{-3}$.\\
+}
+\tip{in the proof, the key line is $\mu M_y=\mu'N+\mu N_x$. Write it clearly; it carries the marks.}
+\end{pyq}

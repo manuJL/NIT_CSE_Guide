@@ -1,0 +1,43 @@
+\begin{pyq}{P01}{Lagrange's linear equation (multipliers)}{Mid 2023 (old) Q4, 5 marks}
+\question{Solve the Lagrange's linear partial differential equation \[(x^2-yz)\,p+(y^2-zx)\,q=z^2-xy .\]}
+
+\what{the general solution $\phi(u,v)=0$ of a first-order linear PDE $Pp+Qq=R$.}
+
+\method{Write the auxiliary (subsidiary) equations $\dfrac{\dd x}{P}=\dfrac{\dd y}{Q}=\dfrac{\dd z}{R}$, find two independent integrals $u=c_1$, $v=c_2$, and write $\phi(u,v)=0$.}
+
+\step{Identify $P=x^2-yz$, \ $Q=y^2-zx$, \ $R=z^2-xy$. The auxiliary equations are
+\[\frac{\dd x}{x^2-yz}=\frac{\dd y}{y^2-zx}=\frac{\dd z}{z^2-xy}. \] \mk{1 mark}}
+
+\step{\textbf{First integral (subtract in pairs).} A useful rule: if $\frac{a}{b}=\frac{c}{d}$ then both equal $\frac{a-c}{b-d}$. Subtract the first two and the last two fractions:
+\[\frac{\dd x-\dd y}{(x^2-y^2)+z(x-y)}=\frac{\dd y-\dd z}{(y^2-z^2)+x(y-z)} .\]}
+
+\step{Factorise each denominator: $(x^2-y^2)+z(x-y)=(x-y)(x+y+z)$ and $(y^2-z^2)+x(y-z)=(y-z)(x+y+z)$. Cancel the common factor $(x+y+z)$:
+\[\frac{\dd(x-y)}{x-y}=\frac{\dd(y-z)}{y-z}.\]}
+
+\step{Integrate both sides (each is ``$\dd(\text{thing})/\text{thing}$'', which integrates to $\log$ of the thing):
+\[\log(x-y)=\log(y-z)+\log c_1\ \Longrightarrow\ \frac{x-y}{y-z}=c_1 .\] \mk{1.5 marks}}
+
+\step{\textbf{Second integral (multipliers).} Use the multipliers $x,y,z$ and also $1,1,1$. With $x,y,z$ the new denominator is
+\[x(x^2-yz)+y(y^2-zx)+z(z^2-xy)=x^3+y^3+z^3-3xyz=(x+y+z)(x^2+y^2+z^2-xy-yz-zx).\]
+With $1,1,1$ the new denominator is $x^2+y^2+z^2-xy-yz-zx$.}
+
+\step{So, by the same fraction rule,
+\[\frac{x\dd x+y\dd y+z\dd z}{(x+y+z)(x^2+y^2+z^2-xy-yz-zx)}=\frac{\dd x+\dd y+\dd z}{x^2+y^2+z^2-xy-yz-zx}.\]
+Cancel the common bracket: \ $x\dd x+y\dd y+z\dd z=(x+y+z)\,\dd(x+y+z)$.}
+
+\step{Integrate: $\dfrac{x^2+y^2+z^2}{2}=\dfrac{(x+y+z)^2}{2}+\text{const}$. Expanding $(x+y+z)^2$ leaves
+\[xy+yz+zx=c_2 .\] \mk{1.5 marks}}
+
+\step{The general solution is any relation between the two integrals. \mk{1 mark}}
+
+\ans{$\phi\!\left(xy+yz+zx,\ \dfrac{x-y}{y-z}\right)=0$, where $\phi$ is an arbitrary function.}
+
+\verify{for $u=xy+yz+zx$: $Pu_x+Qu_y+Ru_z=(x^2-yz)(y+z)+(y^2-zx)(z+x)+(z^2-xy)(x+y)=0$, so $u$ is constant along the characteristics. Same for $v=\frac{x-y}{y-z}$ (both checked in SymPy).}
+
+\traps{
+Writing only one integral & The answer needs two independent integrals $u$ and $v$.\\
+Cancelling $(x+y+z)$ without saying why & It is a common factor of both new denominators; state it, it is the key step.\\
+Answer as $u=c_1,\ v=c_2$ only & The general solution is $\phi(u,v)=0$ (or $u=f(v)$).\\
+}
+\tip{the identity $x^3+y^3+z^3-3xyz=(x+y+z)(x^2+y^2+z^2-xy-yz-zx)$ is the whole trick in this question. Learn it.}
+\end{pyq}

@@ -1,0 +1,9 @@
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lllllllll@{}}\toprule
+ & \textbf{\{} & \textbf{\}} & \textbf{id} & \textbf{;} & \textbf{if} & \textbf{)} & \textbf{$+$} & \textbf{$-$}\\\midrule
+\textbf{Prog} & Prog $\to$ \{ Stmts \} Eof &  &  &  &  &  &  & \\
+\textbf{Stmts} &  & Stmts $\to$ $\varepsilon$ & Stmts $\to$ Stmt Stmts &  & Stmts $\to$ Stmt Stmts &  &  & \\
+\textbf{Stmt} &  &  & Stmt $\to$ id $=$ Expr ; &  & Stmt $\to$ if ( Expr ) Stmt &  &  & \\
+\textbf{Expr} &  &  & Expr $\to$ id Etail &  &  &  &  & \\
+\textbf{Etail} &  &  &  & Etail $\to$ $\varepsilon$ &  & Etail $\to$ $\varepsilon$ & Etail $\to$ $+$ Expr & Etail $\to$ $-$ Expr\\
+\bottomrule\end{tabular}\end{center}

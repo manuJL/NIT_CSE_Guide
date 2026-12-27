@@ -1,0 +1,207 @@
+% ecstyle.sty  --  shared look for the three EC-101 books (Mid-Sem Guide, End-Sem Guide, Concepts Book)
+% Compile with pdflatex (twice for the table of contents).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ecstyle}[2026/12/22 EC-101 guide style]
+
+\RequirePackage[a4paper,margin=2cm,top=2.2cm,bottom=2.2cm,headheight=22pt]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{array,booktabs,tabularx,multirow,longtable}
+\RequirePackage{enumitem}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{etoolbox}
+\RequirePackage{fontawesome5}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage[american,siunitx]{circuitikz}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc,arrows.meta,positioning,patterns,decorations.pathreplacing,shapes.geometric,fit,backgrounds}
+\usepgfplotslibrary{fillbetween}
+\RequirePackage{siunitx}
+\sisetup{detect-all,per-mode=symbol,group-minimum-digits=5}
+\RequirePackage{needspace}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{bookmark}
+
+% ---------- colours ----------
+\definecolor{teal}{RGB}{16,104,128}
+\definecolor{tealbg}{RGB}{236,246,248}
+\definecolor{qblue}{RGB}{30,70,140}
+\definecolor{qbg}{RGB}{242,246,253}
+\definecolor{ideaor}{RGB}{214,120,20}
+\definecolor{ideabg}{RGB}{254,246,234}
+\definecolor{remgreen}{RGB}{30,130,70}
+\definecolor{rembg}{RGB}{236,248,240}
+\definecolor{ansgreen}{RGB}{20,120,50}
+\definecolor{ansbg}{RGB}{232,247,236}
+\definecolor{trapred}{RGB}{180,40,40}
+\definecolor{trapbg}{RGB}{253,240,240}
+\definecolor{tippurple}{RGB}{110,50,140}
+\definecolor{tipbg}{RGB}{246,240,250}
+\definecolor{gold}{RGB}{170,120,0}
+\definecolor{goldbg}{RGB}{255,250,232}
+\definecolor{tagcol}{RGB}{150,160,170}
+\definecolor{mustred}{RGB}{190,30,30}
+\definecolor{highor}{RGB}{200,110,0}
+\definecolor{medblue}{RGB}{40,90,160}
+\definecolor{wave}{RGB}{16,104,128}
+\definecolor{wave2}{RGB}{200,80,40}
+
+% ---------- spacing ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 2pt}
+\linespread{1.06}
+\setlist{itemsep=2pt,topsep=3pt,parsep=1pt}
+\renewcommand{\arraystretch}{1.25}
+\allowdisplaybreaks
+\apptocmd{\normalsize}{\setlength\abovedisplayskip{6pt plus 2pt}\setlength\belowdisplayskip{6pt plus 2pt}}{}{}
+
+% ---------- headings (sans, teal) ----------
+\titleformat{\part}[display]{\sffamily\bfseries\Huge\color{teal}}{Part \thepart}{6pt}{}
+\titleformat{\section}{\sffamily\bfseries\LARGE\color{teal}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\Large\color{teal}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\large\color{teal!85!black}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{4pt}
+\newcommand{\tags}[1]{{\normalfont\sffamily\small\color{tagcol}\,[#1]}}
+
+% ---------- running header ----------
+\newcommand{\BookTitle}{EC-101 Basic Electronics}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{#1}}
+\fancyhead[L]{\sffamily\small\color{teal!70!black}EC-101 Basic Electronics \textbar\ \BookTitle}
+\fancyhead[R]{\sffamily\small\color{teal!70!black}\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal!60}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\sffamily\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- generic boxes ----------
+\tcbset{ecbase/.style={enhanced,breakable,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  before skip=8pt,after skip=8pt,fonttitle=\sffamily\bfseries\normalsize}}
+
+% Topic box: teal title bar, exam tags in light text (like the CY-101 guide)
+\newtcolorbox{topic}[2][]{ecbase,colback=tealbg!45,colframe=teal,coltitle=white,
+  title={#2\if\relax\detokenize{#1}\relax\else\ \ {\normalfont\color{white!78!teal}[#1]}\fi}}
+
+% Solved question box: blue bar, title left, source tag right
+\newtcolorbox{question}[2][]{ecbase,colback=qbg,colframe=qblue,coltitle=white,
+  title={\faPencil*\ \ #2\hfill{\normalfont\small #1}}}
+
+% Idea / Remember / Watch out / Daily life
+\newtcolorbox{ideabox}{enhanced,breakable,colback=ideabg,colframe=ideaor,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,before skip=6pt,after skip=6pt}
+\newcommand{\idea}[1]{\begin{ideabox}\textcolor{ideaor}{\sffamily\bfseries\faLightbulb[regular]\ Idea:} #1\end{ideabox}}
+\newtcolorbox{rembox}{enhanced,breakable,colback=rembg,colframe=remgreen,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,before skip=6pt,after skip=6pt}
+\newcommand{\remember}[1]{\begin{rembox}\textcolor{remgreen}{\sffamily\bfseries\faBookmark\ Remember:} #1\end{rembox}}
+\newtcolorbox{warnbox}{enhanced,breakable,colback=trapbg,colframe=trapred,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,before skip=6pt,after skip=6pt}
+\newcommand{\watchout}[1]{\begin{warnbox}\textcolor{trapred}{\sffamily\bfseries\faExclamationTriangle\ Watch out:} #1\end{warnbox}}
+\newcommand{\dailylife}[1]{\par\textcolor{teal}{\sffamily\bfseries\faHome\ Daily-life picture:} #1\par}
+\newcommand{\oneline}[1]{\par\textcolor{teal}{\sffamily\bfseries\faArrowCircleRight\ In one line:} \emph{#1}\par}
+\newcommand{\howasked}[1]{\par\textcolor{qblue}{\sffamily\bfseries\faHistory\ How it is asked:} #1\par}
+
+% ---------- parts of a solved question ----------
+\newcommand{\asked}[1]{\par\textcolor{qblue}{\sffamily\bfseries What is asked:} #1\par}
+\newcommand{\given}[1]{\par\textcolor{qblue}{\sffamily\bfseries Given:} #1\par}
+\newcommand{\method}[1]{\par\textcolor{ideaor}{\sffamily\bfseries Method:} #1\par}
+\newlist{steps}{enumerate}{1}
+\setlist[steps]{label={\sffamily\bfseries Step \arabic*.},leftmargin=3.9em,labelwidth=3.6em,labelsep=0.3em,align=left,itemsep=6pt,topsep=4pt,parsep=2pt}
+% mark badge: \mk{1} -> [1 mark]
+\newcommand{\mk}[1]{\par\vspace{-2pt}{\raggedleft\sffamily\scriptsize\colorbox{gold!18}{\textcolor{gold!80!black}{\bfseries #1 \ifdim#1pt=1pt mark\else marks\fi}}\par}\vspace{-2pt}}
+\newtcolorbox{answerbox}{enhanced,colback=ansbg,colframe=ansgreen,boxrule=0.8pt,arc=2pt,left=6pt,right=6pt,top=3pt,bottom=3pt,
+  before skip=6pt,after skip=6pt,breakable}
+\newcommand{\answer}[1]{\begin{answerbox}\textcolor{ansgreen}{\sffamily\bfseries\faCheckCircle\ Answer:} #1\end{answerbox}}
+% Traps table: \begin{traps} Mistake & Why it is wrong \\ ... \end{traps}
+\newenvironment{traps}{\par\smallskip\textcolor{trapred}{\sffamily\bfseries\faExclamationTriangle\ Traps}\par\nopagebreak
+  \small\tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+  \textbf{Mistake} & \textbf{Why it is wrong}\\\midrule}{\bottomrule\endtabularx\par}
+\newcommand{\examtip}[1]{\par\smallskip\textcolor{tippurple}{\sffamily\bfseries\faStar\ Exam tip:} #1\par}
+
+% Full-marks answer box (gold)
+\newtcolorbox{fullmarks}[1][]{ecbase,colback=goldbg,colframe=gold,coltitle=white,
+  title={\faTrophy\ \ Full-marks answer\if\relax\detokenize{#1}\relax\else\ (#1)\fi}}
+% From-zero box (yellow, like EE-101)
+\newtcolorbox{fromzero}[1]{ecbase,colback=yellow!6,colframe=yellow!45!black,coltitle=white,title={From zero: #1}}
+
+% Symbol table: \begin{symtab} x & meaning & unit \\ \end{symtab}
+\newenvironment{symtab}{\par\smallskip\centering\small\tabularx{0.92\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}\toprule
+  \textbf{Symbol} & \textbf{Meaning} & \textbf{Unit}\\\midrule}{\bottomrule\endtabularx\par\smallskip}
+
+% Key formula box
+\newcommand{\keyf}[1]{\begin{center}\fcolorbox{teal}{tealbg}{\ensuremath{\displaystyle #1}}\end{center}}
+
+% chance labels
+\newcommand{\must}{\textcolor{mustred}{\bfseries Must}}
+\newcommand{\high}{\textcolor{highor}{\bfseries High}}
+\newcommand{\medium}{\textcolor{medblue}{\bfseries Medium}}
+\newcommand{\low}{\textcolor{tagcol!70!black}{Low}}
+
+% units shortcuts (text mode)
+\newcommand{\kohm}{\,k\ensuremath{\Omega}}
+\newcommand{\ohm}{\,\ensuremath{\Omega}}
+\newcommand{\uA}{\,\ensuremath{\mu}A}
+\newcommand{\mA}{\,mA}
+
+% figure helper: centred tikz with caption line
+\newcommand{\figcap}[1]{\par\vspace{4pt}{\centering\small\sffamily\color{teal!70!black}#1\par}\vspace{4pt}}
+
+% circuitikz defaults
+\ctikzset{bipoles/length=1.0cm,diodes/scale=0.8,tripoles/npn/height=1.1,tripoles/pnp/height=1.1}
+\tikzset{wavestyle/.style={very thick,color=wave},wave2style/.style={very thick,color=wave2},
+  axisstyle/.style={-{Stealth[length=2mm]},thick}}
+% pgfplots default look
+\pgfplotsset{ecplot/.style={axis lines=middle,width=7.2cm,height=4.4cm,tick label style={font=\scriptsize},
+  label style={font=\small},every axis plot/.append style={very thick},xlabel style={at={(ticklabel* cs:1)},anchor=west},
+  ylabel style={at={(ticklabel* cs:1)},anchor=south}}}
+
+
+% ===== additions 26 Dec 2026 =====
+\setlength{\jot}{5pt}\ctikzset{label/align=straight}
+\newif\ifCB \CBfalse
+\newcommand{\cb}[1]{\ifCB\par #1\par\fi}          % only in the Concepts Book
+\newcommand{\gd}[1]{\ifCB\else #1\fi}     % only in the guides
+% solved question: {ID}{title}{short tag}{full list of sources}
+\newenvironment{sq}[4]{\begin{tcolorbox}[ecbase,colback=qbg!55,colframe=qblue,coltitle=white,phantom={\phantomsection\label{q:#1}},
+  title={\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X@{\hskip8pt}r@{}}\colorbox{white}{\textcolor{qblue}{\small #1}}\ \ #2 & {\normalfont\sffamily\small #3}\end{tabularx}}]
+  \if\relax\detokenize{#4}\relax\else{\sffamily\footnotesize\color{tagcol!70!black}Asked in: #4.}\par\fi}{\end{tcolorbox}}
+% theory question = "Full-marks answer" in the Concepts Book
+\newenvironment{tq}[4]{\begin{tcolorbox}[ecbase,colback=\ifCB goldbg!60\else qbg!55\fi,colframe=\ifCB gold\else qblue\fi,coltitle=white,phantom={\phantomsection\label{q:#1}},
+  title={\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X@{\hskip8pt}r@{}}\colorbox{white}{\textcolor{\ifCB gold\else qblue\fi}{\small #1}}\ \ \ifCB\faTrophy\ Full-marks answer: \fi #2 & {\normalfont\sffamily\small #3}\end{tabularx}}]
+  \if\relax\detokenize{#4}\relax\else{\sffamily\footnotesize\color{tagcol!70!black}Asked in: #4.}\par\fi}{\end{tcolorbox}}
+\newcommand{\qtext}[1]{\par{\itshape #1}\par}
+\newcommand{\plain}[1]{\par\textcolor{remgreen}{\sffamily\bfseries In plain words:} #1\par}
+\newcommand{\calc}[1]{\[\begin{aligned}#1\end{aligned}\]}
+\RequirePackage{adjustbox}
+\tikzset{every picture/.append style={baseline=(current bounding box.center)}}
+\newcommand{\fig}[2][]{\par\smallskip{\centering\begin{adjustbox}{max width=\linewidth}#2\end{adjustbox}\par}\if\relax\detokenize{#1}\relax\else\figcap{#1}\fi}
+\newcommand{\pts}[1]{\begin{itemize}[leftmargin=1.4em]#1\end{itemize}}
+\newcommand{\qr}[1]{\ifcsname r@q:#1\endcsname\hyperref[q:#1]{\textbf{#1}}\else\textbf{#1}\fi}
+\newcommand{\notehere}{(other guide)}
+\newcommand{\qp}[1]{\ifcsname r@q:#1\endcsname\hyperref[q:#1]{\textbf{#1}, p.\,\pageref*{q:#1}}\else\textbf{#1} \notehere\fi}
+\newcommand{\tab}[2]{\par\smallskip{\centering\small\begin{tabular}{@{}#1@{}}\toprule #2\bottomrule\end{tabular}\par}\smallskip}
+\newcommand{\tabw}[2]{\par\smallskip{\small\begin{tabularx}{\linewidth}{@{}#1@{}}\toprule #2\bottomrule\end{tabularx}\par}\smallskip}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\partbanner}[2]{\clearpage\phantomsection\addcontentsline{toc}{part}{#1: #2}\begin{tcolorbox}[colback=teal,colframe=teal,coltext=white,arc=3pt,boxsep=6pt]{\sffamily\bfseries\Huge #1}\quad{\sffamily\LARGE #2}\end{tcolorbox}\bigskip}
+\newcommand{\Q}[1]{\input{q/#1}}
+\RequirePackage{xltabular}
+\pretocmd{\subsection}{\needspace{24\baselineskip}}{}{}
+\pretocmd{\section}{\needspace{34\baselineskip}}{}{}
+\setcounter{tocdepth}{2}
+% title block: {book name}{subtitle}
+\newcommand{\titleblock}[2]{\begin{tcolorbox}[colback=teal,colframe=teal,coltext=white,arc=3pt,boxsep=8pt]\centering{\sffamily\bfseries\Huge EC-101 Basic Electronics}\\[8pt]{\sffamily\LARGE #1}\\[6pt]{\sffamily\large #2}\\[4pt]{\sffamily NIT Hamirpur, B.Tech first year}\end{tcolorbox}}
+\newcommand{\planrow}[4]{#1 & #2 & #3 & #4\\}
+\newenvironment{plan}{\small\tabularx{\linewidth}{@{}rrY P{0.3\linewidth}@{}}\toprule\textbf{Start} & \textbf{Min} & \textbf{Do this} & \textbf{Where}\\\midrule}{\bottomrule\endtabularx\par\medskip}
+% practice paper boxes
+\newtcolorbox{ppaper}[1]{ecbase,colback=white,colframe=black!65,coltitle=white,title={#1}}
+\newcommand{\pqs}[1]{\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.8em,itemsep=6pt]#1\end{enumerate}}
+\newcommand{\M}[1]{\hfill\mbox{\textbf{[#1]}}}
+\endinput

@@ -1,0 +1,100 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Words, automata, morphology}
+\subsection{Levels and ambiguity}
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]\foreach [count=\i] \t in {{phonology\\sounds},{morphology\\word parts},{syntax\\sentence},{semantics\\meaning},{discourse\\several sentences},{pragmatics\\intention}}{\node[mod,minimum width=2.2cm] (n\i) at (\i*2.6,0){\t};}\foreach \a/\b in {1/2,2/3,3/4,4/5,5/6}{\draw[->,thick] (n\a)--(n\b);}\end{tikzpicture}}{Knowledge in language processing, from sounds to intention.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Ambiguity} & \textbf{Example}\\\midrule
+Lexical & ``book'': noun or verb\\
+Syntactic & ``I saw the man with a telescope'': who has the telescope?\\
+Semantic & ``The bank was closed'': money or river\\
+Referential (anaphoric) & ``The dog chased the cat. It was fast.'' Who?\\
+Pragmatic & ``Can you open the window?'': question or request\\\bottomrule
+\end{tabularx}}
+
+\emph{Short history:} 1950 Turing test; 1954 first machine translation; 1966 ELIZA; rules until the 1980s; statistics from about 1990; neural networks from about 2013, transformers from 2017.
+
+\subsection{Regular expressions and finite automata}
+\textbf{Tokenization} cuts a text into words. \textbf{Regular expression:} a pattern. \cc{[abc]} one of them, \cc{[0-9]} a digit, \cc{?} zero or one, \cc{*} zero or more, \cc{+} one or more, \cc{|} or, \cc{\{2,4\}} two to four times, \cc{\^{}} start, \cc{\$} end. In theory courses ``$+$'' means ``or''. Every regular expression has a finite automaton (FSA) and vice versa.
+\begin{algo}{D-RECOGNIZE: does the automaton accept the string?}
+index = 0; state = start
+loop:
+    if at the end of the string:
+        if state is a final state: return ACCEPT else return REJECT
+    if table[state, string[index]] is empty: return REJECT
+    state = table[state, string[index]]; index = index + 1
+\end{algo}
+
+\subsection{Morphology and transducers}
+\textbf{Inflection} keeps the word class: walk, walked; cat, cats. \textbf{Derivation} makes a new word: happy, unhappy, happiness. A \textbf{finite state transducer (FST)} reads one string and writes another: \emph{cats} $\leftrightarrow$ \emph{cat +N +PL}. Two levels: \emph{lexicon} (cat\,+N\,+PL $\to$ cat\^{}s) and \emph{spelling rules} (fox\^{}s $\to$ foxes: insert e after x, s, z, ch, sh).
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]\node[tn] (a) at (0,0){$q_0$};\node[tn] (b) at (3,0){$q_1$};\node[tn] (c) at (6,0){$q_2$};\node[tn,double] (d) at (9,0){$q_3$};\draw[->,thick] (a)--node[lab]{c a t}(b);\draw[->,thick] (b)--node[lab]{+N : $\varepsilon$}(c);\draw[->,thick] (c) to[bend left=22] node[lab]{+PL : s}(d);\draw[->,thick] (c) to[bend right=22] node[lab]{+SG : $\varepsilon$}(d);\end{tikzpicture}}{A transducer. ``x : y'' means: read x, write y.}
+\textbf{Porter stemmer:} a chain of rewriting rules without a lexicon: SSES $\to$ SS (caresses, caress), IES $\to$ I (ponies, poni), ATIONAL $\to$ ATE. Quick, but makes errors (organization, organ). \textbf{Lemmatization} uses a dictionary and gives a real word: went, go.
+
+\subsection{Minimum edit distance}
+The cheapest way to turn one word into another with insert (1), delete (1), substitute (2, in some books 1):
+\keyf{D[i,j]=\min\bigl(D[i{-}1,j]+1,\;D[i,j{-}1]+1,\;D[i{-}1,j{-}1]+(0\text{ if equal, else }2)\bigr)}
+Use: spelling correction. \emph{Confusion matrices} count typical errors (insertion, deletion, substitution, transposition: \emph{cauhgt}, caught) and give $P(\text{typo}|\text{word})$.
+
+\section{Unit 2: Word classes and grammars}
+\textbf{Word classes:} \emph{closed}: determiners, prepositions, pronouns, conjunctions. \emph{Open}: nouns, verbs, adjectives, adverbs. \textbf{Tagging} gives each word its class. It is needed for parsing, speech (``a \emph{re}cord'', ``to re\emph{cord}''), names, search. Penn Treebank tags:
+\begin{center}\small\begin{tabular}{@{}ll@{\quad}ll@{\quad}ll@{}}\toprule NN, NNS&noun, plural&VB&base form&JJ&adjective\\NNP, NNPS&name, plural&VBP, VBZ&present; he/she/it&RB&adverb\\PRP&I, you&VBD, VBN&past, participle&IN&preposition\\DT&the, a&VBG&-ing form&MD&can, will\\\bottomrule\end{tabular}\end{center}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Method} & \textbf{How}\\\midrule
+Rule based & dictionary gives all possible tags; hand-made rules delete the wrong ones\\
+Hidden Markov model & choose the tag sequence with the largest $\prod P(w_i|t_i)P(t_i|t_{i-1})$ (Viterbi)\\
+Transformation based (Brill) & start with the most frequent tag; then learned rules correct: ``NN $\to$ VB if the word before is \emph{to}''\\\bottomrule
+\end{tabularx}}
+
+\textbf{Constituency:} groups of words act as one unit; test: they can be moved or replaced by ``it''. \textbf{Context-free grammar:} rules such as S $\to$ NP VP. Noun phrase: (Det) (Adj) Noun (PP). \emph{Agreement:} ``this flight'', ``these flights''. \emph{Subcategorization:} ``sleep'' takes no object, ``give'' takes two. \emph{Coordination:} NP $\to$ NP and NP.
+
+\section{Unit 3: n-grams}
+\idea{Guess the next word from the last $n-1$ words. Count in a large text.}
+\keyf{P(w_n|w_{n-1})=\frac{C(w_{n-1}w_n)}{C(w_{n-1})},\qquad\text{add-1: }\frac{C(w_{n-1}w_n)+1}{C(w_{n-1})+V},\qquad PP=P(w_1\dots w_N)^{-1/N}}
+$C$ counts, $V$ is the size of the vocabulary, $PP$ is the \textbf{perplexity} on a \emph{test} text: the average number of equally likely next words; less is better. Without smoothing one unseen pair makes the whole sentence 0. Other smoothing: Good--Turing, backoff (use the shorter n-gram), interpolation (mix), Kneser--Ney.
+
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\subsection{Solved questions for Units 1 to 3}
+\begin{pyq}{Ambiguity and wrong tags}{NIT Hamirpur, CS-653 end-sem, Dec 2020, Q1; the tag part also SVNIT Surat, CO-426, March 2020}{10 marks}
+\question{(a) Give one original example each of semantic, syntactic and referential ambiguity. (b) What is POS tagging and why is it needed? Find one error in each: 1. I/PRP need/VBP a/DT flight/NN from/IN Atlanta/NN 2. Does/VBZ this/DT flight/NN serve/VB dinner/NNS 3. I/PRP have/VB a/DT friend/NN living/VBG in/IN Denver/NNP 4. Can/VBP you/PRP list/VB the/DT nonstop/JJ afternoon/NN flights/NNS}
+\step{(a) Write your own sentences (the paper wants that), for example: ``The mouse is broken''; ``Old men and women were invited''; ``Ravi told Amit that he had won.'' Say both meanings.}
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule&Wrong&Correct&Reason\\\midrule1&Atlanta/NN&NNP&a name\\2&dinner/NNS&NN&singular\\3&have/VB&VBP&present form, not infinitive\\4&Can/VBP&MD&modal verb\\\bottomrule\end{tabular}\end{center}
+\end{pyq}
+\begin{pyq}{Bigram model with add-1 smoothing}{NIT Hamirpur, CS-653 end-sem, Dec 2020, Q2(b)}{6 marks}
+\question{Sentences: Chinese Beijing Chinese; Chinese Chinese Shanghai; Chinese Macao; Tokyo Japan Chinese. Learn a bigram model with add-1 smoothing. Estimate the probability of ``Chinese Chinese Chinese Tokyo Japan''.}
+\step{Vocabulary: Chinese, Beijing, Shanghai, Macao, Tokyo, Japan and the end mark: $V=7$ (we use start and end marks; say this in the answer).}
+\step{Counts as first word of a pair: start 4, Chinese 6, Tokyo 1, Japan 1.}
+\step{$P(\text{Ch}|\text{start})=\frac{3+1}{4+7}$, $P(\text{Ch}|\text{Ch})=\frac{1+1}{6+7}$ (twice), $P(\text{To}|\text{Ch})=\frac{0+1}{13}$, $P(\text{Ja}|\text{To})=\frac{1+1}{1+7}$, $P(\text{end}|\text{Ja})=\frac{0+1}{1+7}$.}
+\step{Product: $\frac4{11}\cdot\frac2{13}\cdot\frac2{13}\cdot\frac1{13}\cdot\frac28\cdot\frac18=2.07\times10^{-5}$.}
+\end{pyq}
+\begin{pyq}{Patterns for languages}{NIT Hamirpur, CS-712 end-sem, Nov 2023, Q2}{5 marks}
+\question{Over $\{a,b\}$: (a) each block of a's has length 3, 6, 9, \dots; (b) no substring bba; (c) at most one pair aa and at most one pair bb; (d) show $(a+b)^*a(a+b)^*b(a+b)^*=(a+b)^*ab(a+b)^*$ and $(a+b)^*ab(a+b)^*+b^*a^*=(a+b)^*$.}
+\step{(a) $(b+aaa)^*$. \quad(b) $(a+ba)^*b^*$: after bb only b may follow.}
+\step{(c) Write $\Lambda$ for the empty word. No pair: $(\Lambda+b)(ab)^*(\Lambda+a)$. Only aa: $(\Lambda+b)(ab)^*aa(ba)^*(\Lambda+b)$. Only bb: exchange a and b. First aa, then bb: $(\Lambda+b)(ab)^*aa(ba)^*bb(ab)^*(\Lambda+a)$. First bb, then aa: exchange a and b. The answer is the sum of the five.}
+\step{(d) Left: ``an a, and somewhere later a b''. Between them there must be a place where an a is directly followed by a b. The other direction is clear.}
+\step{A word without ``ab'' has no b after an a: all b's, then all a's: $b^*a^*$. With ``ab'' or without: all words.}
+\step{We tested all words up to length 11 with a program.}
+\end{pyq}
+\begin{pyq}{Dates}{NIT Hamirpur, CS-653 end-sem, Dec 2020, Q3(b), (c)}{7 marks}
+\question{Design an automaton for dates such as ``March 15'', ``22 November''. Write regular expressions for dd-mm-yyyy and for times such as 09:15 pm, 12:59 AM, 01:30PM.}
+\cfig{\begin{tikzpicture}[scale=.85,transform shape]\node[tn] (a) at (0,0){$q_0$};\node[tn] (b) at (4,.9){$q_1$};\node[tn] (c) at (4,-.9){$q_2$};\node[tn,double] (d) at (8,0){$q_f$};\draw[->,thick] (a)--node[lab]{January \dots December}(b);\draw[->,thick] (b)--node[lab]{1 \dots 31}(d);\draw[->,thick] (a)--node[lab]{1 \dots 31}(c);\draw[->,thick] (c)--node[lab]{January \dots December}(d);\end{tikzpicture}}{Each arrow reads one token.}
+\step{Date: \cc{\^{}(0[1-9]|[12][0-9]|3[01])-(0[1-9]|1[0-2])-[0-9]\{4\}\$}}
+\step{Time: \cc{\^{}(0[1-9]|1[0-2]):[0-5][0-9] ?([AaPp][Mm])\$} \quad(the space is optional).}
+\step{Limit: 31-02-2020 is accepted. A check of the real calendar needs a program.}
+\end{pyq}
+\begin{pyq}{Tokenization and edit distance}{NIT Hamirpur, CS-712 end-sem, Nov 2023, Q1; numbers from SVNIT Surat, CS-324, May 2022, Q2(a)}{5 marks; 8 marks}
+\question{What is tokenization? How is it used to find the minimum edit distance? (Surat) Is \emph{drive} closer to \emph{brief} or to \emph{divers} (insertion 1, deletion 1, substitution 2)?}
+\step{First the text is cut into tokens; then each unknown token is compared with the words of the dictionary. (For sentences the tokens themselves are the symbols that we insert or delete.)}
+\begin{center}\small\begin{tabular}{@{}c|rrrrrrr@{}}&&d&i&v&e&r&s\\\hline&0&1&2&3&4&5&6\\d&1&\textbf0&1&2&3&4&5\\r&2&\textbf1&2&3&4&3&4\\i&3&2&\textbf1&2&3&4&5\\v&4&3&2&\textbf1&2&3&4\\e&5&4&3&2&\textbf1&\textbf2&\textbf3\end{tabular}\end{center}
+\step{drive $\to$ divers: delete r, insert r, insert s: \textbf3. drive $\to$ brief: d by b (2), delete v, insert f: \textbf4.}
+\answer{\emph{divers} is closer.}
+\pyfile[nlp.py]{prog/nlp.py}
+\outfile{prog/nlp.out}
+\end{pyq}
+\begin{pyq}{Weather and Viterbi}{SVNIT Surat, CS-324 end-sem, May 2022, Q2(d)}{8 marks}
+\question{Start: Winter 0.6, Summer 0.3, Monsoon 0.1. Transitions from W: 0.6, 0.3, 0.1; from S: 0.4, 0.4, 0.2; from M: 0.1, 0.4, 0.5 (to W, S, M). $P(\text{Hot})$: 0.1, 0.7, 0.2; $P(\text{Rain})$: 0.1, 0.2, 0.7 (W, S, M). Best states for (Hot, Rain)?}
+\step{Hot: W $0.6\cdot0.1=0.06$; S $0.3\cdot0.7=0.21$; M $0.1\cdot0.2=0.02$.}
+\step{Rain: W: best from S: $0.21\cdot0.4\cdot0.1=0.0084$. S: from S: $0.21\cdot0.4\cdot0.2=0.0168$. M: from S: $0.21\cdot0.2\cdot0.7=\mathbf{0.0294}$.}
+\answer{Go back from the largest: \textbf{Summer, Monsoon}.}
+\end{pyq}

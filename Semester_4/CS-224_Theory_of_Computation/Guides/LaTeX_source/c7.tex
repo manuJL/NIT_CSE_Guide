@@ -1,0 +1,65 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+Real past questions, not solved in this book. The files are in \cc{Previous\_Year\_Papers\_Web/Other\_NITs/Sem\_4/}, folder \cc{CS-224\_Theory\_of\_Computation}. All questions of both Hamirpur papers are already solved in this book: do them again without looking.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.6cm}>{\raggedright\arraybackslash}p{5cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & DFA: number of 0s minus number of 1s is divisible by 3 (5 marks) & NITR\_CS2004\_Mid\_2026, Q2\\
+2 & DFA: positive decimal number divisible by 3 or 5 (5 marks) & NITR\_CS2004\_End\_2024, Q4(b)\\
+3 & Four NFAs, such as ``the last digit has appeared before'' (10 marks) & NITR\_CS2004\_End\_2023, Q1\\
+4 & NFA ``second last symbol is $b$'', then the DFA (4 marks) & NITR\_CS2004\_Mid\_2023, Q1(c)\\
+5 & Mealy machine with four states to Moore (4 marks) & NITR\_CS2004\_Mid\_2023, Q2(a)\\
+6 & $\{0^i1^j\mid i>j\}$ is not regular (3 marks) & NITR\_CS2004\_Mid\_2023, Q2(b)\\
+7 & Moore machine for even or odd number of 1s (3 marks) & NITT\_CSPC41\_Test\_2021\_a, Q6\\
+8 & DFA for $aa(ba)^*\mid abb^*$ (4 marks) & NITT\_CSPC41\_End\_2021, Q1(a)\\
+9 & Derivations and tree of 001222; ambiguous? (5 marks) & NITR\_CS2004\_End\_2025, Q1(b)\\
+10 & $S\to BSB\mid B\mid\e$, $B\to00\mid\e$ into CNF, and a PDA (5 marks) & NITR\_CS2004\_End\_2024, Q5(a)\\
+11 & CYK for $baba$ and $bbaa$ (4 marks) & NITT\_CSPC41\_End\_2021, Q5\\
+12 & $\{a^ib^jc^k\mid i<j<k\}$ is not context-free (5 marks) & NITD\_CSL251\_End\_2023, Q4(a)\\
+13 & CFG $S\to0S1\mid A$, \ $A\to1A0\mid S\mid\e$ to a PDA (4 marks) & NITD\_CSL251\_End\_2023, Q3(a)\\
+14 & TM for $a^nb^nc^n$; show $aabbcc$ (5 marks) & NITR\_CS2004\_End\_2025\_Autumn, Q8\\
+15 & TM for the 2's complement (5 marks) & NITR\_CS2004\_End\_2025, Q4(b)\\
+16 & TM: unary $x$ in, $3x$ out (5 marks) & NITR\_CS2004\_End\_2023, Q4(b)\\
+17 & How the universal TM encodes a machine (5 marks) & NITR\_CS2004\_End\_2022, Q4\\
+18 & ``$L(M)$ is regular'' is undecidable (5 marks) & NITR\_CS2004\_End\_2022, Q11\\
+\end{longtable}}
+
+\textbf{Hints and answers.} 1: three states, difference modulo 3; a 1 is the same as $-1=+2$. 2: 15 remainders, or pairs (mod 3, mod 5). 4: the DFA has 4 states. 6: choose $0^{n+1}1^n$ and pump \emph{down} ($i=0$). 9: not ambiguous: the next symbol always decides the rule; the language is $0^*1^*2^*$. 10: the language is all strings $0^{2k}$. 11: both strings are in the language. 12: choose $a^nb^{n+1}c^{n+2}$. 15: from the right, copy all 0s and the first 1, then reverse every other bit. 18: Rice's theorem gives the reason; the full proof is a reduction.
+
+\section{Summary on one page}
+\begin{multicols}{2}\small
+\textbf{Unit 1.} DFA: one next state. NFA: a set of next states. Same power. Subset construction: $\e$-closure, then move, then closure. Minimise: split groups or mark pairs. Moore: output in the state. Mealy: output on the arrow. Two-way DFA: no extra power.
+
+\textbf{Unit 2.} Operations: union, joining, star. Arden: $R=Q+RP\Rightarrow R=QP^*$. Pumping: $w=xyz$, $|xy|\le n$, $|y|\ge1$, all $xy^iz\in L$. It only disproves. Regular languages are closed under everything usual.
+
+\textbf{Unit 3.} Type 3: $A\to aB$. Type 2: $A\to\beta$. Type 1: right side not shorter. Type 0: free. Ambiguous: two parse trees for one string. Left recursion: $A\to A\alpha\mid\beta$ becomes $A\to\beta A'$, $A'\to\alpha A'\mid\e$.
+
+\textbf{Unit 4.} Clean: null, unit, useless. CNF: $A\to BC$ or $a$. GNF: $A\to a\gamma$. CYK works on CNF, time $n^3$. CFLs are closed under union, joining, star; not under intersection and complement.
+
+\textbf{Unit 5.} PDA = automaton + stack. Empty stack and final state are equal in power (non-deterministic). DPDA is weaker: $ww^R$ needs guessing. Grammar to PDA: replace variables, match terminals.
+
+\textbf{Unit 6.} TM reads, writes, moves. All variants are equal in power. Universal TM runs coded machines. Church: every step-by-step method can be done by a TM (not provable).
+
+\textbf{Unit 7.} Recursive: always halts. r.e.: yes-answers only. $L$ and $\overline L$ r.e.\ $\Rightarrow$ recursive. Undecidable: halting, non-trivial properties (Rice), PCP, ambiguity.
+
+\textbf{Unit 8.} Constants do not matter (speed-up, compression). Clearly more time or space helps (hierarchy). Gap, speed-up and union theorems hold for all Blum measures. P: find fast; NP: check fast; NP-complete: hardest in NP.
+\end{multicols}
+
+\section{Formula and method sheet}
+\begin{tabularx}{\linewidth}{@{}p{5.2cm}X@{}}\toprule
+\textbf{Item} & \textbf{Rule}\\\midrule
+DFA & $\delta:Q\times\Sigma\to Q$\\
+NFA & $\delta:Q\times(\Sigma\cup\{\e\})\to2^Q$; \ DFA has at most $2^n$ states\\
+Divisible by $k$ (binary) & from $r$ on bit $b$ to $(2r+b)\bmod k$\\
+Moore outputs, Mealy outputs & $n+1$; \ $n$\\
+Pumping, regular & $w=xyz$, \ $|xy|\le n$, \ $|y|\ge1$\\
+Pumping, context-free & $w=uvxyz$, \ $|vxy|\le n$, \ $|vy|\ge1$\\
+Steps in CNF, GNF & $2n-1$; \ $n$\\
+PDA & $\delta(q,a,X)\ni(p,\gamma)$\\
+TM & $\delta(q,X)=(p,Y,D)$, \ $D\in\{L,R\}$\\
+Code of a TM move & $0^i10^j10^k10^l10^m$\\
+Reduction & $A\le B$, $A$ undecidable $\Rightarrow$ $B$ undecidable\\
+Savitch & NSPACE$(f)\subseteq$ DSPACE$(f^2)$\\\bottomrule
+\end{tabularx}
+
+\textbf{Which machine is needed?} Count nothing, or only modulo $k$: finite automaton. One comparison, in nested order ($a^nb^n$, $wcw^R$): PDA. Two comparisons, or the same order ($a^nb^nc^n$, $ww$): Turing machine.

@@ -1,0 +1,45 @@
+% ===================== SOLVED PAST QUESTIONS: bending and torsion =====================
+\subsection{Solved past questions: bending and torsion}
+\begin{pyq}[label={q:som3}]{Hollow shaft: stresses at three radii and total twist}{Mid Feb 2024 Q1 \textbullet\ 6 marks}
+A hollow shaft, 6 m long, inner diameter 75 mm and outer diameter 100 mm, carries a torque of 10 kN\,m. Find the shear stress at the inner surface, at the middle of the wall and the maximum, and the total angle of twist. $G = 80$ GPa.
+\tcblower
+\asked{Find the shear stress at the inner surface, at the middle of the wall and at the outer surface (the maximum), and the total angle of twist.}
+\method{find $J$ of the hollow section, then use $\tau=Tr/J$ at the three radii and $\theta=TL/(GJ)$.}
+\step{Find the polar moment of inertia of the hollow section.}
+\begin{calc}
+J &= \dfrac{\pi}{32}(D^4-d^4) = \dfrac{\pi}{32}(100^4-75^4)\\
+J &= \dfrac{\pi}{32}(10^8-3.164\times10^7)\\
+J &= 6.711\times10^6\unit{mm^4}
+\end{calc}
+\step{Find the three radii. The wall is $50-37.5=12.5$ mm thick.}
+\begin{calc}
+r_{\text{inner}} &= \dfrac{75}{2} = 37.5\unit{mm}\\
+r_{\text{middle}} &= 37.5+\dfrac{12.5}{2} = 43.75\unit{mm}\\
+r_{\text{outer}} &= \dfrac{100}{2} = 50\unit{mm}
+\end{calc}
+\step{Change the torque to N\,mm, because all lengths are in mm.}
+\begin{calc}
+T &= 10\kNm = 10^7\unit{N\,mm}
+\end{calc}
+\step{Find the shear stress at each radius with $\tau=Tr/J$. The stress grows in proportion to $r$.}
+\begin{calc}
+\tau_{\text{inner}} &= \dfrac{10^7\times37.5}{6.711\times10^6} = 55.9\unit{N/mm^2}\\
+\tau_{\text{middle}} &= \dfrac{10^7\times43.75}{6.711\times10^6} = 65.2\unit{N/mm^2}\\
+\tau_{\text{outer}} &= \dfrac{10^7\times50}{6.711\times10^6} = 74.5\unit{N/mm^2}
+\end{calc}
+\step{Find the angle of twist in radians.}
+\begin{calc}
+\theta &= \dfrac{TL}{GJ} = \dfrac{10^7\times6000}{80\,000\times6.711\times10^6}\\
+\theta &= 0.1118\unit{rad}
+\end{calc}
+\step{Change radians to degrees.}
+\begin{calc}
+\theta &= 0.1118\times\dfrac{180}{\pi} = 6.40^\circ
+\end{calc}
+\ans{Inner surface $55.9\unit{MPa}$; middle of the wall $65.2\unit{MPa}$; maximum (outer) $74.5\unit{MPa}$; twist $0.112$ rad $= 6.40^\circ$.}
+\begin{traps}
+Using $J = \pi(D-d)^4/32$ & Subtract the fourth powers: $D^4 - d^4$.\\
+Middle of thickness at $r = 50-12.5$ & The wall is 12.5 mm thick; its middle is at $r = 37.5 + 6.25 = 43.75$ mm.\\
+\end{traps}
+\tip{Draw the small stress diagram across the wall (55.9 at the inside rising to 74.5 at the outside); it shows the examiner you know the linear variation.}
+\end{pyq}

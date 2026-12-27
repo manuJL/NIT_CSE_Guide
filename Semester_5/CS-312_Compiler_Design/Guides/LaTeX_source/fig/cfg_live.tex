@@ -1,0 +1,15 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\node[bx,align=left] (B1) at (0,0){\textcolor{gray!40!black}{\scriptsize\bfseries B1}\ \ 1: a = 1\\\phantom{\scriptsize\bfseries B0}\ \ 2: b = 2};
+\node[bx,align=left] (B2) at (0,-1.5){\textcolor{gray!40!black}{\scriptsize\bfseries B2}\ \ 3: c = a + b\\\phantom{\scriptsize\bfseries B0}\ \ 4: d = c $-$ a};
+\node[bx,align=left] (B3) at (-2.5,-3){\textcolor{gray!40!black}{\scriptsize\bfseries B3}\ \ 5: d = b + d};
+\node[bx,align=left] (B4) at (-2.5,-4.7){\textcolor{gray!40!black}{\scriptsize\bfseries B4}\ \ 6: d = a + b\\\phantom{\scriptsize\bfseries B0}\ \ 7: e = e + 1};
+\node[bx,align=left] (B5) at (2.5,-4.3){\textcolor{gray!40!black}{\scriptsize\bfseries B5}\ \ 8: b = a + b\\\phantom{\scriptsize\bfseries B0}\ \ 9: e = c $-$ a};
+\node[bx,align=left] (B6) at (2.5,-6){\textcolor{gray!40!black}{\scriptsize\bfseries B6}\ \ 10: a = b * d\\\phantom{\scriptsize\bfseries B0}\ \ 11: b = a $-$ d};
+\draw[->,thick] (B1) -- (B2);
+\draw[->,thick] (B2) -- (B3);
+\draw[->,thick] (B3) -- (B4);
+\draw[->,thick] (B3) -- (B5);
+\draw[->,thick] (B5) -- (B6);
+\draw[->,thick] (B4.west) to[out=150,in=190,looseness=1.7] (B3.west);
+\draw[->,thick] (B5.east) to[out=30,in=0,looseness=1.2] (B2.east);
+\end{tikzpicture}}{The flow graph of the question.}

@@ -1,0 +1,84 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 6 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 13 question papers of 4 NITs}
+
+\subsubsection*{Start here}
+A digital image is a table of numbers. This whole course is about simple operations on that table: change each number (enhancement), mix a number with its neighbours (filtering), store the table in fewer bits (compression), cut it into objects (segmentation), and give each object a name (pattern recognition).
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Matrices, probability, a little Fourier series, and simple programming.\\
+Leads to & Computer Vision, Machine Learning, Neural Networks, Robotics.\\
+Used in & Jobs: medical images, cameras, quality control. Security: face and fingerprint recognition. AI: image data must be cleaned and enlarged before training. Robotics: line following, object finding.\\
+Course books & Gonzalez and Woods, \emph{Digital Image Processing}; Low, \emph{Introductory Computer Vision and Image Processing}; Schalkoff, \emph{Pattern Recognition}.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1. It shows that about half of the marks are small calculations on a grid of numbers.
+\item Do each calculation with a pencil on a $4\times4$ image. A calculator with $\log$ is enough.
+\item For the theory, learn one picture and one sentence of reason for each filter: what does it do, and when do I need it?
+\item If you can, run the small Python program in Unit 2 on your own numbers. The lab CS-324 uses the same ideas.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. All numbers were checked with Python, and the photos were computed from a small test image that we drew. The marks are those printed in the papers. The steps are ours, not an official solution.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur, B.Tech.\ CSE, end-sem (CSD-323 May 2018; CS-323 May 2022, two papers; CS-323 May 2023) & 4 & 4 & 0\\
+NIT Hamirpur, MA-450, Mathematics and Computing (Dec 2023) & 1 & 1 & 0\\
+NIT Trichy, CSPE74 (2025: two class tests and one end-sem for each of two sections) & 6 & 6 & 0\\
+NIT Durgapur, CSE-715 (2023) & 1 & 0 & 1\\
+NIT Arunachal Pradesh, CS-404 \emph{Pattern Recognition and Image Processing} (2024) & 1 & 0 & 1\\\midrule
+\textbf{Total} & \textbf{13} & \textbf{11} & \textbf{2}\\\bottomrule
+\end{tabularx}
+
+The two scans were read with OCR. Several Hamirpur papers have hand-written tables; we read those numbers by eye.
+
+\watch{In the old scheme this course had the code \textbf{CS-323} (and CSD-323). In the new scheme CS-323 is Software Engineering. Four Hamirpur papers are just enough to see what is liked, but not enough to predict a paper. We have no Hamirpur mid-sem paper. The MA-450 paper belongs to another branch, so it has its own column.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. It comes from a keyword search, checked by hand for Hamirpur.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & sharpening with the Laplacian, thresholding, Huffman coding, compression numbers\\
+Mainly at NIT Hamirpur & \textbf{fundamental steps (3 of 4)}, histogram equalization (3 of 4), \textbf{Hough transform and edge linking (3 of 4; none elsewhere)}, entropy, features and texture, morphology, block truncation coding, arithmetic coding\\
+Asked elsewhere, rarely at Hamirpur & noise models and restoration, HSI colour, LZW by hand, Haar and Hadamard transforms, geometric rotation\\
+In your syllabus, but asked in no paper & fractal compression, MPEG and real-time transmission, motion in segmentation, syntactic pattern recognition, Bayesian parameter estimation\\\bottomrule
+\end{tabularx}
+
+\tip{Unit 6 (pattern recognition) has 9 hours in the syllabus, but only a few marks in the old Hamirpur papers: Bayes in 2018 and PCA in 2022. NIT Arunachal Pradesh asks it a lot. Learn Bayes, PCA and k-means by hand; the time is well used, because Machine Learning asks the same.}
+
+\subsection{Questions that come back}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7cm}>{\raggedright\arraybackslash}p{7.2cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Disadvantages of local edge linking; problem of $y=ax+b$ in the Hough transform (the same words) & CSD-323 May 2018, CS-323 May 2023 & \ref{q:hough2}\\
+Is a second histogram equalization useful? & CS-323 May 2022 (paper 345), CS-323 May 2023 & \ref{q:twice}\\
+Fundamental steps or blocks of image processing & CSD-323 May 2018, CS-323 May 2022 (paper 349) & \ref{q:steps}\\
+Huffman code and entropy & both papers of May 2022, MA-450 Dec 2023; entropy also in 2018 & \ref{q:huff}, \ref{q:huff2}\\
+4-, 8- and m-adjacency & CS-323 May 2022 (paper 349), MA-450 Dec 2023; also NIT Trichy 2025 & \ref{q:adj}\\
+Predictive coding of a row of pixels & CS-323 May 2022 (paper 345), MA-450 Dec 2023 & \ref{q:pred}\\
+\end{longtable}}
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item \textbf{Ten questions of 5 marks, all compulsory} (2022 and 2023); in 2018 six questions with 60 marks.
+\item One paper is mostly calculation (paper 345 of 2022), another one mostly theory (2023). Prepare both.
+\item Many questions come from the exercises of Gonzalez and Woods: baud rate, second equalization, the quantized line of 8 pixels, the subsets $S_1$ and $S_2$, the Laplacian proof.
+\item Printing errors happen. In May 2023 the data ``\{108, 139, \dots, 99\}'' was printed as ``5108, \dots, 996'', because the brackets became digits. State what you assume, and go on.
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+The rank uses all \textbf{five} Hamirpur papers of the subject (4 CSE + 1 MA). \Must: at least 3 of 5. \High: 2 of 5, or at least 5 papers in total. \Medium: the rest that was seen.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.4cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 5)} & \textbf{All (of 13)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}

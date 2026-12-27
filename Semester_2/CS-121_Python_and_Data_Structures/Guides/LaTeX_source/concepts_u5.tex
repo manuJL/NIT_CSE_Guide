@@ -1,0 +1,465 @@
+\clearpage
+\section{Unit 5: Regular expressions and class design}
+Two different tools: regular expressions describe \emph{patterns in text}; classes describe \emph{new kinds of objects}. The class part (5.2--5.7) is object-oriented programming (OOP).
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Topic} & \textbf{What you will be able to do} & \textbf{Likely marks}\\
+\midrule
+5.1 Regular expressions & write patterns; use match, search, findall, sub & 3--5\\
+5.2 Classes and objects & write a class with a constructor and methods & 5\\
+5.3 Composition vs inheritance & choose has-a or is-a & 3\\
+5.4 Inheritance, overriding, super & single, multilevel, hierarchical programs & 5\\
+5.5 Multiple inheritance, MRO & predict the method resolution order & 3--5\\
+5.6 Properties, encapsulation & private data with checked access & 3--5\\
+5.7 Decorators & write one; static and class methods & 3--5\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Regular expressions}
+\begin{idea}A regular expression is a pattern such as ``three digits, a hyphen, four digits''. The module \code{re} finds, checks, splits or replaces text that fits the pattern.\end{idea}
+\begin{life}A ``wanted'' poster that describes someone: anyone who fits the description matches.\end{life}
+\textbf{Small example first.}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Pattern} & \textbf{Matches} & \textbf{Does not match}\\
+\midrule
+\code{cat} & ``cat'', ``concatenate'' (inside) & ``Cat''\\
+\code{\textbackslash d\{3\}} & ``123'', ``x987y'' & ``12''\\
+\code{\^{}[A-Z]\textbackslash w*\$} & ``Python'', ``A1'' & ``python'', ``Py thon''\\
+\code{colou?r} & ``color'', ``colour'' & ``colouur''\\
+\code{(ab)+} & ``ab'', ``abab'' & ``ba''\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+\code{.} & any character except new line\\
+\code{\textbackslash d \textbackslash w \textbackslash s} & digit; word character (letter, digit, \code{\_}); whitespace. Capitals \code{\textbackslash D \textbackslash W \textbackslash S} mean ``not''\\
+\code{[aeiou]}, \code{[0-9a-f]}, \code{[\^{}x]} & character class; range; negated class\\
+\code{* + ?} & repeat 0 or more; 1 or more; 0 or 1 times\\
+\code{\{n\} \{m,n\}} & exactly $n$; from $m$ to $n$ times\\
+\code{\^{} \$ \textbackslash b} & start; end; word boundary\\
+\code{(\dots)} \code{|} & group (captured); alternative\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{pycode}{The main re functions}
+import re
+text = "Order 66 shipped on 2027-05-04; order 7 on 2027-05-10."
+print(re.findall(r"\d{4}-\d{2}-\d{2}", text))
+m = re.search(r"(\d{4})-(\d{2})-(\d{2})", text)
+print(m.group(), m.group(1), m.groups(), m.start())
+print(re.match(r"Order", text) is not None, re.match(r"order", text))
+print(re.findall(r"[Oo]rder (\d+)", text))
+print(re.sub(r"\d", "#", "Pin 4821"), re.split(r"\s*;\s*", "a ; b;c"))
+print(bool(re.fullmatch(r"[A-Za-z_]\w*", "total_2")), bool(re.fullmatch(r"[A-Za-z_]\w*", "2total")))
+pat = re.compile(r"\b\w+@\w+\.\w+\b")
+print(pat.findall("mail asha@nith.ac or ravi@gmail.com"))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+['2027-05-04', '2027-05-10']
+2027-05-04 2027 ('2027', '05', '04') 20
+True None
+['66', '7']
+Pin #### ['a', 'b', 'c']
+True False
+['asha@nith.ac', 'ravi@gmail.com']
+\end{pyout}
+\begin{traps}
+Forgetting the raw-string \code{r} & \code{"\textbackslash b"} becomes a backspace character\\
+\code{match} where \code{search} is needed & \code{match} only checks the start\\
+\code{findall} with groups returns the groups & \code{[Oo]rder (\textbackslash d+)} returns only the numbers\\
+\end{traps}
+\howasked{``Explain regular expressions with match, search, findall'' (5); validate a phone, e-mail, password, roll number (3).}
+\begin{fullmarks}{5 marks: ``Regular expressions in Python''}
+Definition; the symbol table (6--8 rows); the function table (\code{match}, \code{search}, \code{findall}, \code{sub}, \code{split}); one validation program with a good and a bad input.
+\end{fullmarks}
+\defs{\textbf{Regular expression:} a pattern describing a set of strings.\quad \textbf{Metacharacter:} a character with special meaning in a pattern (\code{. * + ? \^{} \$}).\quad \textbf{Group:} a part in brackets whose text can be extracted.}
+
+\subsection{Classes, objects, methods, init and self}
+\begin{idea}A \textbf{class} defines a new type: what data each object holds (\textbf{attributes}) and what it can do (\textbf{methods}). An \textbf{object} (instance) is one value of that type. \code{\_\_init\_\_} (the constructor) sets up a new object; \code{self} is the object a method is working on.\end{idea}
+\begin{life}A cookie cutter (class) and cookies (objects): same shape, each cookie with its own toppings.\end{life}
+\begin{center}
+\begin{tikzpicture}
+\node[draw=teal,fill=teal!6,rectangle split,rectangle split parts=3,align=left,font=\small] (c) at (0,0)
+ {\textbf{class Student}\nodepart{second}\code{name}, \code{marks}\nodepart{third}\code{average()}, \code{\_\_str\_\_()}};
+\node[obj,align=left] (s1) at (5.3,0.7) {s1: name="Asha"\\\phantom{s1: }marks=[90, 80]};
+\node[obj,align=left] (s2) at (5.3,-0.7) {s2: name="Ravi"\\\phantom{s2: }marks=[70, 75]};
+\draw[ptr,dashed] (s1.west)--(c.east); \draw[ptr,dashed] (s2.west)--(c.east);
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{A complete class}
+class Student:
+    school = "NITH"                         # class attribute (shared)
+    def __init__(self, name, marks):
+        self.name = name                    # instance attributes
+        self.marks = marks
+    def average(self):
+        return sum(self.marks) / len(self.marks)
+    def __str__(self):                      # used by print()
+        return f"{self.name}: {self.average():.1f}"
+
+s1 = Student("Asha", [90, 80])
+s2 = Student("Ravi", [70, 75])
+print(s1, "|", s2, "|", s1.school, Student.average(s2))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Asha: 85.0 | Ravi: 72.5 | NITH 72.5
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \textit{defines the class }\texttt{Student} & \\
+2 & 1 & \textit{defines the class }\texttt{Student} & \\
+3 & 2 & \textit{in Student():} \chg{\texttt{school\ =\ \textquotesingle{}NITH\textquotesingle{}}} & \\
+4 & 3 & \textit{defines the function }\texttt{\_\_init\_\_}\textit{; its body runs only when it is called} & \\
+5 & 6 & \textit{defines the function }\texttt{average}\textit{; its body runs only when it is called} & \\
+6 & 8 & \textit{defines the function }\texttt{\_\_str\_\_}\textit{; its body runs only when it is called} & \\
+7 & 8 & \textit{Student returns } \texttt{None} & \\
+8 & 1 & \textit{back from the call:} \textit{(no variables yet)} & \\
+9 & 11 & \textit{(no variables yet)} \textit{(calls \_\_init\_\_() now; this line finishes later)} & \\
+10 & 4 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}Student\ object\textgreater{}}, \texttt{name\ =\ \textquotesingle{}Asha\textquotesingle{}}, \texttt{marks\ =\ [90,\ 80]} & \\
+11 & 5 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}Student\ object\textgreater{}}, \texttt{name\ =\ \textquotesingle{}Asha\textquotesingle{}}, \texttt{marks\ =\ [90,\ 80]} & \\
+12 & 5 & \textit{\_\_init\_\_ returns } \texttt{None} & \\
+13 & 11 & \textit{back from the call:} \chg{\texttt{s1\ =\ \textless{}Student\ object\textgreater{}}} & \\
+14 & 12 & \texttt{s1\ =\ \textless{}Student\ object\textgreater{}} \textit{(calls \_\_init\_\_() now; this line finishes later)} & \\
+15 & 4 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}Student\ object\textgreater{}}, \texttt{name\ =\ \textquotesingle{}Ravi\textquotesingle{}}, \texttt{marks\ =\ [70,\ 75]} & \\
+16 & 5 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}Student\ object\textgreater{}}, \texttt{name\ =\ \textquotesingle{}Ravi\textquotesingle{}}, \texttt{marks\ =\ [70,\ 75]} & \\
+17 & 5 & \textit{\_\_init\_\_ returns } \texttt{None} & \\
+18 & 12 & \textit{back from the call:} \texttt{s1\ =\ \textless{}Student\ object\textgreater{}}, \chg{\texttt{s2\ =\ \textless{}Student\ object\textgreater{}}} & \\
+19 & 13 & \texttt{s1\ =\ \textless{}Student\ object\textgreater{}}, \texttt{s2\ =\ \textless{}Student\ object\textgreater{}} \textit{(calls average() now; this line finishes later)} & \\
+20 & 7 & \textit{in average():} \texttt{self\ =\ \textless{}Student\ object\textgreater{}} & \\
+21 & 7 & \textit{average returns } \texttt{72.5} & \\
+22 & 9 & \textit{in \_\_str\_\_():} \texttt{self\ =\ \textless{}Student\ object\textgreater{}} \textit{(calls average() now; this line finishes later)} & \\
+23 & 7 & \textit{in average():} \texttt{self\ =\ \textless{}Student\ object\textgreater{}} & \\
+24 & 7 & \textit{average returns } \texttt{85.0} & \\
+25 & 9 & \textit{\_\_str\_\_ returns } \texttt{\textquotesingle{}Asha:\ 85.0\textquotesingle{}} & \\
+26 & 13 & \textit{back from the call:} \texttt{s1\ =\ \textless{}Student\ object\textgreater{}}, \texttt{s2\ =\ \textless{}Student\ object\textgreater{}} & \texttt{Asha:\ 85.0\ |\ }\\
+27 & 9 & \textit{in \_\_str\_\_():} \texttt{self\ =\ \textless{}Student\ object\textgreater{}} \textit{(calls average() now; this line finishes later)} & \\
+28 & 7 & \textit{in average():} \texttt{self\ =\ \textless{}Student\ object\textgreater{}} & \\
+\multicolumn{4}{c}{\textit{\dots\ 1 more steps of the same pattern \dots}}\\
+30 & 9 & \textit{\_\_str\_\_ returns } \texttt{\textquotesingle{}Ravi:\ 72.5\textquotesingle{}} & \\
+31 & 13 & \textit{back from the call:} \texttt{s1\ =\ \textless{}Student\ object\textgreater{}}, \texttt{s2\ =\ \textless{}Student\ object\textgreater{}} & \texttt{Ravi:\ 72.5\ |\ NITH\ 72.5}\\
+\end{tracetab}
+\textbf{What \code{self} is.} \code{s1.average()} is turned into \code{Student.average(s1)}: the object before the dot becomes \code{self}. That is why every method's first parameter is \code{self}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Special method} & \textbf{Called when}\\
+\midrule
+\code{\_\_init\_\_} & an object is created\\
+\code{\_\_str\_\_} & \code{print(obj)} or \code{str(obj)}\\
+\code{\_\_len\_\_}, \code{\_\_eq\_\_}, \code{\_\_add\_\_} & \code{len(obj)}, \code{obj == other}, \code{obj + other} (operator overloading)\\
+\code{\_\_del\_\_} & the object is about to be destroyed\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{traps}
+\code{name = name} in \code{\_\_init\_\_} & creates a local variable; write \code{self.name = name}\\
+Defining a method without \code{self} & calling it on an object gives a \code{TypeError} (one argument too many)\\
+\end{traps}
+\howasked{``Write a class \dots{} with a constructor'' (5, MNITJ End 2023/2025); ``what are classes and objects?'' (2, BIT End 2022); fix-the-error (2).}
+\begin{fullmarks}{5 marks: ``Class and object with an example''}
+Definitions of class, object, attribute, method, constructor, \code{self}; the class diagram; a 12-line class with two objects; the output.
+\end{fullmarks}
+\defs{\textbf{Class:} a blueprint for objects.\quad \textbf{Object/instance:} a value built from a class.\quad \textbf{Constructor:} \code{\_\_init\_\_}, runs at creation.\quad \textbf{self:} the current object.}
+
+\subsection{Composition versus inheritance}
+\begin{idea}\textbf{Inheritance} expresses ``is-a'' (a Car \emph{is a} Vehicle). \textbf{Composition} expresses ``has-a'' (a Car \emph{has an} Engine): the object holds other objects as attributes and delegates work to them.\end{idea}
+\begin{life}A smartphone \emph{has} a camera, a battery and a screen (composition); a smartphone \emph{is a} phone (inheritance).\end{life}
+\begin{center}
+\begin{tikzpicture}[cls/.style={draw=teal,fill=teal!6,font=\small\sffamily,minimum width=16mm,minimum height=6mm}]
+\node[cls] (v) at (0,0.8) {Vehicle}; \node[cls] (c) at (0,-0.6) {Car};
+\draw[-{Triangle[open,length=2.5mm]},thick,teal!70!black] (c)--(v); \node[lbl] at (-1.3,0.1) {is-a};
+\node[cls] (e) at (3.4,-0.6) {Engine}; \draw[{Diamond[length=3mm]}-,thick,ideac] (c)--(e); \node[lbl] at (1.7,-0.3) {has-a};
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{Both in one program}
+class Engine:
+    def __init__(self, hp):
+        self.hp = hp
+    def start(self):
+        return f"{self.hp} hp engine started"
+class Vehicle:
+    wheels = 4
+class Car(Vehicle):                       # inheritance
+    def __init__(self, hp):
+        self.engine = Engine(hp)          # composition
+    def start(self):
+        return "Car: " + self.engine.start()   # delegation
+c = Car(110)
+print(c.start(), c.wheels, isinstance(c, Vehicle))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Car: 110 hp engine started 4 True
+\end{pyout}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Inheritance} & \textbf{Composition}\\
+\midrule
+Relation & is-a & has-a\\
+Coupling & tight & loose\\
+Change parts at run time & no & yes (swap the engine object)\\
+Rule of thumb & when the child truly is a special case & preferred in most other cases\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\howasked{``Differentiate composition and inheritance with examples'' (3--5).}
+\begin{fullmarks}{3 marks}
+Two definitions, the diagram, the table, and the program above.
+\end{fullmarks}
+\defs{\textbf{Composition:} building a class from objects of other classes.\quad \textbf{Delegation:} passing a request on to a contained object.}
+
+\subsection{Inheritance, overriding and super}
+\begin{idea}A \textbf{child} (derived) class inherits every attribute and method of its \textbf{parent} (base) class. It can \textbf{add} new ones and \textbf{override} (redefine) inherited ones. \code{super()} reaches the parent's version.\end{idea}
+\begin{life}Children inherit their parents' surname and habits, and add their own.\end{life}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Shape}\\
+\midrule
+single & A $\leftarrow$ B\\
+multilevel & A $\leftarrow$ B $\leftarrow$ C\\
+hierarchical & A $\leftarrow$ B and A $\leftarrow$ C\\
+multiple & A, B $\leftarrow$ C (Section 5.5)\\
+hybrid & a mix, e.g.\ the diamond A $\leftarrow$ B, C $\leftarrow$ D\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{pycode}{Single, multilevel and hierarchical, with overriding}
+class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return "..."
+    def intro(self):
+        return f"{self.name} says {self.speak()}"
+class Dog(Animal):                         # single
+    def speak(self):                       # override
+        return "Woof"
+class Puppy(Dog):                          # multilevel
+    def speak(self):
+        return super().speak() + " (tiny)" # extend the parent's version
+class Cat(Animal):                         # hierarchical: second child of Animal
+    def __init__(self, name, indoor):
+        super().__init__(name)             # reuse the parent's constructor
+        self.indoor = indoor
+    def speak(self):
+        return "Meow"
+for a in (Animal("Generic"), Dog("Rex"), Puppy("Bit"), Cat("Tom", True)):
+    print(a.intro())
+print(issubclass(Puppy, Animal), isinstance(Cat("x", False), Dog))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Generic says ...
+Rex says Woof
+Bit says Woof (tiny)
+Tom says Meow
+True False
+\end{pyout}
+\textbf{Polymorphism} is visible in the loop: the same call \code{a.intro()} runs a different \code{speak} for each class. Python has no method \emph{overloading} by parameter types; default arguments and \code{*args} are used instead.
+\begin{traps}
+Forgetting \code{super().\_\_init\_\_} in a child constructor & the parent's attributes are never set\\
+\end{traps}
+\howasked{``Multilevel inheritance with constructors'' (5, BIT End 2023); ``overriding versus overloading'' (3, NITKKR End 2019).}
+\begin{fullmarks}{5 marks: ``Types of inheritance''}
+The five types with small box-and-arrow drawings; one program (as above) with output; one line each on overriding and \code{super()}.
+\end{fullmarks}
+\defs{\textbf{Inheritance:} a class acquiring the members of another.\quad \textbf{Overriding:} a child redefining an inherited method.\quad \textbf{Polymorphism:} one interface, many implementations.}
+
+\subsection{Multiple inheritance and the method resolution order}
+\begin{idea}A class may have several parents: \code{class C(A, B)}. When a method is looked up, Python follows the \textbf{MRO}: the class itself, then its parents left to right, with every class appearing once and always before its own parents (the C3 rule). \code{super()} means ``the next class in the MRO''.\end{idea}
+\begin{life}Asking for advice: first yourself, then your mother, then your father, and only then the grandparents they share.\end{life}
+\begin{center}
+\begin{tikzpicture}[cls/.style={draw=teal,fill=teal!6,font=\small\sffamily,minimum width=12mm,minimum height=6mm},inh/.style={-{Triangle[open,length=2.5mm]},thick,teal!70!black}]
+\node[cls] (A) at (0,1.2) {A}; \node[cls] (B) at (-1.2,0) {B}; \node[cls] (C) at (1.2,0) {C}; \node[cls] (D) at (0,-1.2) {D};
+\draw[inh] (B)--(A); \draw[inh] (C)--(A); \draw[inh] (D)--(B); \draw[inh] (D)--(C);
+\node[lbl,anchor=west] at (2.2,0) {MRO of D: D $\rightarrow$ B $\rightarrow$ C $\rightarrow$ A $\rightarrow$ object};
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{Diamond inheritance with cooperative super()}
+class A:
+    def __init__(self):
+        print("A init")
+class B(A):
+    def __init__(self):
+        print("B init")
+        super().__init__()
+class C(A):
+    def __init__(self):
+        print("C init")
+        super().__init__()
+class D(B, C):
+    def __init__(self):
+        print("D init")
+        super().__init__()
+d = D()
+print([k.__name__ for k in D.mro()])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+D init
+B init
+C init
+A init
+['D', 'B', 'C', 'A', 'object']
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \textit{defines the class }\texttt{A} & \\
+2 & 1 & \textit{defines the class }\texttt{A} & \\
+3 & 2 & \textit{defines the function }\texttt{\_\_init\_\_}\textit{; its body runs only when it is called} & \\
+4 & 2 & \textit{A returns } \texttt{None} & \\
+5 & 1 & \textit{back from the call:} \textit{(no variables yet)} & \\
+6 & 4 & \textit{defines the class }\texttt{B} & \\
+7 & 4 & \textit{defines the class }\texttt{B} & \\
+8 & 5 & \textit{defines the function }\texttt{\_\_init\_\_}\textit{; its body runs only when it is called} & \\
+9 & 5 & \textit{B returns } \texttt{\textless{}cell\ at\ 0x7f06017bcfa0:\ empty\textgreater{}} & \\
+10 & 4 & \textit{back from the call:} \textit{(no variables yet)} & \\
+11 & 8 & \textit{defines the class }\texttt{C} & \\
+12 & 8 & \textit{defines the class }\texttt{C} & \\
+13 & 9 & \textit{defines the function }\texttt{\_\_init\_\_}\textit{; its body runs only when it is called} & \\
+14 & 9 & \textit{C returns } \texttt{\textless{}cell\ at\ 0x7f06017bd030:\ empty\textgreater{}} & \\
+15 & 8 & \textit{back from the call:} \textit{(no variables yet)} & \\
+16 & 12 & \textit{defines the class }\texttt{D} & \\
+17 & 12 & \textit{defines the class }\texttt{D} & \\
+18 & 13 & \textit{defines the function }\texttt{\_\_init\_\_}\textit{; its body runs only when it is called} & \\
+19 & 13 & \textit{D returns } \texttt{\textless{}cell\ at\ 0x7f06017bd060:\ empty\textgreater{}} & \\
+20 & 12 & \textit{back from the call:} \textit{(no variables yet)} & \\
+21 & 16 & \textit{(no variables yet)} \textit{(calls \_\_init\_\_() now; this line finishes later)} & \\
+22 & 14 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}D\ object\textgreater{}} & \texttt{D\ init}\\
+23 & 15 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}D\ object\textgreater{}} \textit{(calls \_\_init\_\_() now; this line finishes later)} & \\
+24 & 6 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}D\ object\textgreater{}} & \texttt{B\ init}\\
+25 & 7 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}D\ object\textgreater{}} \textit{(calls \_\_init\_\_() now; this line finishes later)} & \\
+26 & 10 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}D\ object\textgreater{}} & \texttt{C\ init}\\
+27 & 11 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}D\ object\textgreater{}} \textit{(calls \_\_init\_\_() now; this line finishes later)} & \\
+28 & 3 & \textit{in \_\_init\_\_():} \texttt{self\ =\ \textless{}D\ object\textgreater{}} & \texttt{A\ init}\\
+\multicolumn{4}{c}{\textit{\dots\ 9 more steps of the same pattern \dots}}\\
+38 & 17 & \texttt{d\ =\ \textless{}D\ object\textgreater{}} & \\
+39 & 17 & \texttt{d\ =\ \textless{}D\ object\textgreater{}} & \texttt{[\textquotesingle{}D\textquotesingle{},\ \textquotesingle{}B\textquotesingle{},\ \textquotesingle{}C\textquotesingle{},\ \textquotesingle{}A\textquotesingle{},\ \textquotesingle{}object\textquotesingle{}]}\\
+\end{tracetab}
+\begin{traps}
+Calling \code{A.\_\_init\_\_(self)} directly from both B and C & A would be initialised twice; \code{super()} avoids that\\
+\code{class D(A, B)} where B inherits from A & impossible MRO: \code{TypeError}\\
+\end{traps}
+\howasked{``Explain multiple inheritance and MRO with an example'' (5); output of a diamond program (3).}
+\begin{fullmarks}{5 marks}
+Definition; the diamond drawing; the program with output; the MRO list; the rule ``left to right, each class once, children before parents''.
+\end{fullmarks}
+\defs{\textbf{Multiple inheritance:} a class with more than one parent.\quad \textbf{MRO:} the order in which classes are searched for a method.}
+
+\subsection{Properties and encapsulation}
+\begin{idea}\textbf{Encapsulation} keeps an object's data behind its methods so it cannot be put into an invalid state. In Python a leading underscore \code{\_x} means ``internal''; a double underscore \code{\_\_x} is name-mangled to \code{\_Class\_\_x}. A \textbf{property} looks like an attribute but runs a getter and a setter that can check values.\end{idea}
+\begin{life}A bank teller: you cannot reach into the vault (private data); you ask the teller (methods), who checks the request.\end{life}
+\begin{pycode}{Property with a check; a read-only computed property}
+class Temperature:
+    def __init__(self, celsius):
+        self.celsius = celsius            # goes through the setter below
+    @property
+    def celsius(self):
+        return self._c
+    @celsius.setter
+    def celsius(self, value):
+        if value < -273.15:
+            raise ValueError("below absolute zero")
+        self._c = value
+    @property
+    def fahrenheit(self):                 # computed, read-only
+        return self._c * 9 / 5 + 32
+
+t = Temperature(25)
+t.celsius = 30
+print(t.celsius, t.fahrenheit)
+for bad in (-300,):
+    try:
+        t.celsius = bad
+    except ValueError as e:
+        print("Rejected:", e)
+try:
+    t.fahrenheit = 100
+except AttributeError as e:
+    print("AttributeError:", e)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+30 86.0
+Rejected: below absolute zero
+AttributeError: property 'fahrenheit' of 'Temperature' object has no setter
+\end{pyout}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Name form} & \textbf{Meaning}\\
+\midrule
+\code{x} & public\\
+\code{\_x} & protected by convention: ``please do not touch from outside''\\
+\code{\_\_x} & private by name mangling (\code{\_Class\_\_x})\\
+\code{\_\_x\_\_} & special (dunder) names used by Python itself\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{traps}
+Saving into \code{self.celsius} inside the setter & calls the setter again forever (\code{RecursionError})\\
+\end{traps}
+\howasked{``What is encapsulation? Explain properties'' (5); ``public and private members'' (3, BIT End 2022).}
+\begin{fullmarks}{5 marks}
+Definition of encapsulation; the name-form table; a class with a property and a validating setter; output including a rejected value.
+\end{fullmarks}
+\defs{\textbf{Encapsulation:} bundling data with the methods that guard it.\quad \textbf{Property:} a managed attribute with getter/setter functions.\quad \textbf{Name mangling:} \code{\_\_x} becomes \code{\_Class\_\_x}.}
+
+\subsection{Decorators, staticmethod and classmethod}
+\begin{idea}A \textbf{decorator} takes a function and returns a new function that adds behaviour around it. \code{@deco} above \code{def f} means \code{f = deco(f)}. \code{@staticmethod} and \code{@classmethod} are built-in decorators that change how a method receives its first argument.\end{idea}
+\begin{life}Gift wrapping: the gift (function) is unchanged; the wrapping adds something around it.\end{life}
+\begin{center}
+\begin{tikzpicture}
+\node[draw=ideac,fill=ideac!8,rounded corners,minimum width=6.5cm,minimum height=2.0cm] (w) at (0,0) {};
+\node[lbl,anchor=north west] at (w.north west) {\code{wrapper}: before $\rightarrow$ call $\rightarrow$ after};
+\node[draw=teal,fill=teal!8,rounded corners,minimum width=2.6cm,minimum height=0.8cm] at (0,-0.25) {\code{original f}};
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{A logging decorator, functools.wraps, static and class methods}
+import functools
+def log_calls(func):
+    @functools.wraps(func)                # keep the original name
+    def wrapper(*args, **kwargs):
+        print(f"calling {func.__name__}{args}")
+        result = func(*args, **kwargs)
+        print(f"{func.__name__} returned {result}")
+        return result
+    return wrapper
+
+@log_calls
+def add(a, b):
+    return a + b
+
+class Date:
+    def __init__(self, d, m, y):
+        self.d, self.m, self.y = d, m, y
+    @classmethod
+    def from_string(cls, s):               # alternative constructor
+        d, m, y = map(int, s.split("-"))
+        return cls(d, m, y)
+    @staticmethod
+    def is_leap(y):                        # helper, no self or cls
+        return y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
+
+add(2, 3)
+dt = Date.from_string("04-05-2027")
+print(add.__name__, dt.y, Date.is_leap(2028), Date.is_leap(2100))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+calling add(2, 3)
+add returned 5
+add 2027 True False
+\end{pyout}
+\begin{traps}
+Forgetting to \code{return wrapper} & the decorated name becomes \code{None}\\
+Forgetting to return the result inside \code{wrapper} & the decorated function always returns \code{None}\\
+\end{traps}
+\howasked{``What is a decorator? Write one'' (5); ``static versus class methods'' (3).}
+\begin{fullmarks}{5 marks}
+Definition; the equivalence \code{f = deco(f)}; a 6-line decorator with its output; a table of instance, class and static methods.
+\end{fullmarks}
+\defs{\textbf{Decorator:} a callable that takes a function and returns a modified one.\quad \textbf{classmethod:} receives the class as \code{cls}.\quad \textbf{staticmethod:} receives neither object nor class.}

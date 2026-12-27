@@ -1,0 +1,103 @@
+% ===================== CONCEPT: CAD/CAM and AM =====================
+\section{CAD/CAM, rapid and additive manufacturing}\label{sec:am}
+\idea{CAD means \emph{drawing} the part on a computer; CAM means the computer \emph{tells the machine} how to make it. Additive manufacturing (3D printing) builds the part from that drawing by adding thin layers, one on top of another, instead of cutting material away.}
+\life{A layered cake is additive: layer on layer. A sculptor cutting a statue from a stone block is subtractive.}
+
+\subsection{CAD and CAM}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily,n/.style={draw,thick,rounded corners,align=center,minimum height=0.95cm,inner sep=4pt}]
+\node[n,fill=blue!8] (a) at (0,0) {Idea and\\sketch}; \node[n,fill=blue!15] (b) at (2.7,0) {\textbf{CAD}\\3-D model}; \node[n,fill=blue!15] (c) at (5.6,0) {Analysis (CAE)\\strength, motion}; \node[n,fill=orange!20] (d) at (8.7,0) {\textbf{CAM}\\tool path}; \node[n,fill=orange!20] (e) at (11.4,0) {G-code\\program}; \node[n,fill=green!12] (f) at (14,0) {CNC machine\\makes part};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f}{\draw[load,black] (\x) -- (\y);} \draw[load,gray] (c.south) -- ++(0,-0.4) -| node[pos=0.25,below] {improve the design} (b.south);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & CAD (computer-aided design) & CAM (computer-aided manufacturing)\\
+\midrule
+Purpose & create, change, check the design & plan and control the making\\
+Output & drawings, 3-D models (wireframe, surface, solid) & tool paths, G-code and M-code for CNC machines\\
+Software & SolidWorks, CATIA, AutoCAD, FreeCAD & Mastercam, Fusion, NX CAM\\
+Benefits & fewer errors, quick changes, easy storage & accuracy, repeatability, less idle time\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{CNC} (computer numerical control): motors move the tool according to a program. Example line: ``G01 X50 Y20 F100'' means move in a straight line to the point (50, 20) at a feed of 100 mm/min.
+
+\subsection{Additive manufacturing (AM) and rapid prototyping}
+\textbf{Rapid prototyping} was the first use of layer-by-layer building: quick models to look at and test. When the same methods make final usable parts, we say \textbf{additive manufacturing}.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily,n/.style={draw,thick,rounded corners,align=center,fill=mainc!7,minimum height=1.2cm,inner sep=3pt,text width=1.75cm}]
+\foreach \i/\t in {0/{\textbf{1.} CAD model (3-D)},1/{\textbf{2.} STL file (surface as triangles)},2/{\textbf{3.} Slicing, supports, orientation},3/{\textbf{4.} Machine setup},4/{\textbf{5.} Build layer by layer},5/{\textbf{6.} Remove part and supports},6/{\textbf{7.} Finish: clean, sand, cure}}{\node[n] (n\i) at (\i*2.35,0) {\t};}
+\foreach \a/\b in {0/1,1/2,2/3,3/4,4/5,5/6}{\draw[load,black] (n\a) -- (n\b);}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Additive manufacturing} & \textbf{Subtractive (machining)}\\
+\midrule
+adds material in layers & removes material as chips\\
+little waste & much waste\\
+very complex and hollow shapes possible & tool must reach the surface\\
+no special tools or dies & cutters and fixtures needed\\
+slow for large numbers, size limited & fast for simple parts\\
+stair-step surface, fewer materials & smooth, accurate, nearly any material\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Fused deposition modelling (FDM)}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\draw[thick,fill=orange!25] (0,4.3) circle (0.65); \fill (0,4.3) circle (0.08); \draw[thick,fill=blue!15] (0,2.4) circle (0.65); \fill (0,2.4) circle (0.08);
+\draw[very thick,orange!80!black] (0.65,4.3) .. controls (3,4.7) .. (4.55,3.9) -- (4.55,2.6); \draw[very thick,blue!60!black] (0.65,2.4) .. controls (3.2,4.1) .. (5.25,3.9) -- (5.25,2.6);
+\draw[thick,fill=gray!30] (4.25,2.5) rectangle (4.85,3.4); \draw[thick,fill=gray!30] (4.95,2.5) rectangle (5.55,3.4); \draw[thick,fill=gray!60] (4.35,2.5) -- (4.75,2.5) -- (4.6,2.15) -- (4.5,2.15) -- cycle; \draw[thick,fill=gray!60] (5.05,2.5) -- (5.45,2.5) -- (5.3,2.15) -- (5.2,2.15) -- cycle;
+\foreach \y in {0.7,0.9,1.1,1.3,1.5,1.7}{\draw[fill=orange!50,rounded corners=1.5pt] (2.8,\y) rectangle (4.6,\y+0.2);} \draw[fill=orange!50,rounded corners=1.5pt] (2.8,1.9) rectangle (4.55,2.1); \draw[fill=orange!50,rounded corners=1.5pt] (4.6,1.7) rectangle (6.0,1.9); \foreach \y in {0.7,0.9,1.1,1.3,1.5}{\draw[fill=blue!25,rounded corners=1.5pt] (4.62,\y) rectangle (6.0,\y+0.2);}
+\draw[thick,fill=gray!40] (2.3,0.4) rectangle (6.5,0.7); \draw[load] (4.4,0.35) -- (4.4,-0.4) node[below] {platform goes down one layer}; \draw[{Latex}-{Latex},thick] (4.0,3.75) -- (3.2,3.75) node[left,fill=white,inner sep=1pt] {$x$--$y$};
+\foreach \a/\b/\c/\d/\t in {0/4.95/1.2/5.2/{spool of filament (ABS, PLA)},5.5/3.1/7.2/4.2/{heater melts the filament},4.65/2.25/7.2/3.3/{nozzle lays a thin bead},3.4/1.4/7.2/2.4/{part, layer on layer},5.6/1.1/7.2/1.5/{support material (second nozzle)},6.4/0.55/7.2/0.6/{build platform}}{\draw[gray!50!black] (\a,\b) -- (\c,\d) node[right] {\t};}
+\node[below] at (0,1.7) {support spool};
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item A thermoplastic wire (ABS, PLA) is pulled from a spool into the head.
+\item The heater melts it (PLA about $200^\circ$C, ABS about $230^\circ$C) and the nozzle presses out a thin strand.
+\item The computer moves the nozzle in the $x$--$y$ plane along the shape of the slice. The strand cools and sticks to the layer below.
+\item The platform goes down by one layer (about 0.1--0.3 mm), and the next slice is laid.
+\item A second nozzle lays \textbf{support material} under overhanging parts. It is broken off or dissolved afterwards.
+\end{enumerate}
+The papers call FDM ``liquid-based'' because the plastic is laid down molten. Many books list it as solid-based, because the raw material is a solid wire. Write the working principle and either name is safe.\par
+\textbf{Good:} cheap, simple, safe in an office, many colours. \textbf{Bad:} slow, visible layers, weak between layers.
+
+\subsection{Other processes and the stair-step effect}
+\begin{center}
+\begin{minipage}{0.6\linewidth}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Process & How a layer is made & Raw material\\
+\midrule
+SLA (stereolithography) & UV laser hardens liquid resin & liquid\\
+FDM & molten plastic bead & wire\\
+SLS / SLM & laser joins or melts powder & powder\\
+LOM & sheets are glued and cut & sheet\\
+Binder jetting & glue drops on powder & powder\\
+\bottomrule
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}{0.36\linewidth}\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\foreach \i in {0,...,5}{\draw[thick,fill=orange!30] (0,{\i*0.35}) rectangle ({3.2-\i*0.5},{\i*0.35+0.35});} \draw[very thick,blue!60!black,dashed] (3.45,0) -- (0.4,2.13); \node[blue!60!black,right] at (1.6,1.9) {wanted surface}; \node at (1.6,-0.3) {real part: steps};
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+\textbf{Stair-step effect:} a sloping or curved surface looks like a staircase because every layer has a thickness. Reduce it with thinner layers (or thin layers only where the slope is flat), a better build direction, and sanding or chemical smoothing.\par
+\textbf{Number.} A 30 mm high part with 0.2 mm layers needs 150 layers; with 0.1 mm layers 300, so the surface is smoother but the time is about double.\par
+\textbf{Uses of AM:} prototypes, medical implants and dental parts, light aircraft brackets, moulds, spare parts, buildings.
+\begin{fullmarks}{(4--5 marks) Steps of AM and FDM with sketch}
+Definition \mk{0.5}; flow chart of the steps \mk{1.5}; labelled FDM sketch \mk{1--1.5}; working in four or five steps \mk{1}; two advantages and two limits or uses \mk{0.5}.
+\end{fullmarks}
+\begin{traps}
+Forgetting the STL and slicing steps & They are the link between CAD and the machine, and carry marks.\\
+Drawing a laser in FDM & FDM uses a heated nozzle. The laser belongs to SLA and SLS.\\
+\end{traps}
+\howasked{FDM and AM steps: End May 2025 Q6(e), End Dec 2025 Q4(a), End May 2026 Q8, End Dec 2023 (according to the older guide, with the stair-step effect). CAD/CAM: in the syllabus, not asked yet.}

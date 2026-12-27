@@ -1,0 +1,25 @@
+
+\textbf{Numbers first.} 12 V across 2\ohm\ and 4\ohm\ in series: total 6\ohm, current $12/6 = 2$ A,
+drops $2\times2=4$ V and $2\times4=8$ V. The bigger resistor takes the bigger share of the voltage.
+9 A into 6\ohm\ and 3\ohm\ in parallel: the smaller resistor takes the bigger share of the current: 6 A in the
+3\ohm, 3 A in the 6\ohm.
+
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[V, invert, l=$V$] (0,2.5) to[R, l=$R_1$, v=$V_1$] (3,2.5) to[R, l=$R_2$, v=$V_2$] (3,0) -- (0,0);
+\node at (1.5,-0.6) {voltage divider (series)};
+\begin{scope}[xshift=7cm]
+\draw (0,0) to[I, l=$I$] (0,2.5) -- (4,2.5); \draw (2,2.5) to[R, l_=$R_1$, i>^=$I_1$] (2,0); \draw (4,2.5) to[R, l=$R_2$, i>^=$I_2$] (4,0) -- (0,0);
+\node at (2,-0.6) {current divider (parallel)};
+\end{scope}
+\end{circuitikz}\end{center}
+
+\keyf{R_s=R_1+R_2+\dots,\quad \frac1{R_p}=\frac1{R_1}+\frac1{R_2}+\dots,\quad V_1=V\frac{R_1}{R_1+R_2},\quad I_1=I\frac{R_2}{R_1+R_2}}
+
+\begin{fullmarks}{Derive the voltage- and current-divider rules (Mid May 2022 Q6, 6 marks)}
+\textbf{Voltage divider.} $R_1$ and $R_2$ in series across $V$ carry one current $I=\dfrac{V}{R_1+R_2}$ (KVL).\mk{1}\\
+So $V_1=IR_1=V\dfrac{R_1}{R_1+R_2}$ and $V_2=V\dfrac{R_2}{R_1+R_2}$.\mk{1}\\
+\textbf{Current divider.} $R_1$ and $R_2$ in parallel share one voltage $V=I\,\dfrac{R_1R_2}{R_1+R_2}$.\mk{1}\\
+So $I_1=\dfrac{V}{R_1}=I\dfrac{R_2}{R_1+R_2}$ and $I_2=I\dfrac{R_1}{R_1+R_2}$ (the \emph{other} resistor goes on top).\mk{1}\\
+Draw both circuits, then apply them to the given figure (2 marks).
+\end{fullmarks}
+

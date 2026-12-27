@@ -1,0 +1,14 @@
+\begin{qbox}{Superposition with a dependent source}{End Dec 2025 Q2, 5 marks}
+\asked{Find the current $I$ by superposition.}
+\begin{cir}\draw (0,2.6) to[R,l_=$2\,\Omega$,v^=$V_x$] (0,0); \draw (0,2.6) to[V,invert,l={$-4$ V}] (3.2,2.6) to[R,l=$3\,\Omega$,i>^=$I$] (6.6,2.6); \draw (3.2,0) to[R,l=$1\,\Omega$] (3.2,1.2) to[is=2 A] (3.2,2.6); \draw (6.6,0) to[dsr=$5V_x$] (6.6,2.6); \draw (0,0)--(6.6,0); \nd{3.2,2.6}{above}{T}\end{cir}
+\readas{the source is marked $-4$ V with $+$ on the right, so $V_T=V_x-4$. $I$ is the loop current through the 3\ohm\ and down through the dependent source.}
+\method{Keep the dependent source on in both steps. $I=\dfrac{V_T-5V_x}{3}$.}
+\step{\textbf{$-4$ V alone} (2 A open). $V_T=V_x-4$. KCL at T: $\dfrac{V_x}{2}+\dfrac{V_x-4-5V_x}{3}=0$, so $V_x=-1.6$ V.\mk{1.5}}
+\step{$I'=\dfrac{-5.6+8}{3}=0.8$ A.\mk{0.5}}
+\step{\textbf{2 A alone} ($-4$ V becomes a wire). $V_T=V_x$. KCL: $\dfrac{V_x}{2}+\dfrac{V_x-5V_x}{3}=2$, so $V_x=-2.4$ V.\mk{1.5}}
+\step{$I''=\dfrac{-2.4+12}{3}=3.2$ A.\mk{0.5}}
+\step{$I=0.8+3.2=4$ A.\mk{1}}
+\chk{with both sources $V_x=-4$ V and $V_T=-8$ V, so $I=(-8+20)/3=4$ A.}
+\ans{$I=4$ A.}
+\traps{Counting the 1\ohm\ in the KCL & it is in series with a current source and changes nothing\\ Switching off $5V_x$ & a dependent source stays on}
+\end{qbox}

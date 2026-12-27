@@ -1,0 +1,68 @@
+\section{Unit 3: Bayes and nearest neighbour}
+\subsection{Bayesian decision theory}
+\idea{Combine what you knew before (prior) with what you see now (likelihood). Choose the class that is then most probable, or the decision that costs least.}
+\keyf{P(\omega_i|x)=\frac{p(x|\omega_i)P(\omega_i)}{p(x)}\qquad R(\alpha_i|x)=\sum_j\lambda_{ij}P(\omega_j|x)}
+\textbf{Minimum error:} choose the largest posterior. \textbf{Minimum risk:} choose the smallest $R$; $\lambda_{ij}$ = cost of deciding $i$ when $j$ is true. For two classes: decide 1 if
+\keyf{\frac{p(x|\omega_1)}{p(x|\omega_2)}>\frac{(\lambda_{12}-\lambda_{22})P(\omega_2)}{(\lambda_{21}-\lambda_{11})P(\omega_1)}}
+\begin{wex}{cost changes the decision}
+$P(ill|x)=0.3$. Missing an illness costs 10, a needless treatment 1. $R(treat)=0.7\cdot1=0.7$; $R(send\;home)=0.3\cdot10=3$. Treat, although ``healthy'' is more probable.
+\end{wex}
+\subsection{Normal densities}
+\textbf{Same variance:} linear border. \textbf{Different covariance:} quadratic border (ellipse, parabola, hyperbola).
+\cfig{\begin{tikzpicture}\begin{axis}[width=10cm,height=4.2cm,domain=-1:9,samples=80,ymin=0,ymax=0.36,xlabel={$x$},ytick=\empty,legend style={font=\scriptsize,at={(1.02,0.7)},anchor=west}]
+\addplot[cbblue,very thick]{0.8*0.3989*exp(-(x-2)^2/2)};\addplot[trapred,very thick]{0.2*0.3989*exp(-(x-6)^2/2)};\addplot[ansgreen,dashed,thick]coordinates{(4.35,0)(4.35,0.36)};\addplot[gray,dotted,thick]coordinates{(4,0)(4,0.36)};\legend{class 1: prior 0.8,class 2: prior 0.2,border 4.35,equal priors: 4}\end{axis}\end{tikzpicture}}{Means 2 and 6, variance 1. The border moves away from the more frequent class}
+Border: $x=\dfrac{m_1+m_2}2+\dfrac{\sigma^2}{m_2-m_1}\ln\dfrac{P_1}{P_2}=4+\dfrac14\ln4=4.35$.
+\subsection{Learning the densities from data}
+\textbf{Supervised:} each training pattern has its class.
+\cmp{Point}{Parametric}{Non-parametric}{
+Idea & form known (normal), find its numbers & no form; let the data speak\\
+Methods & maximum likelihood, Bayesian estimation & histogram, Parzen window, k nearest neighbours\\
+Data & few are enough & many\\
+Danger & wrong form & memory, slow, window size\\}
+\textbf{Maximum likelihood for the normal:} $\hat\mu=\frac1n\sum x_i$, $\hat\sigma^2=\frac1n\sum(x_i-\hat\mu)^2$. (With $n-1$ the variance is unbiased.) Bayesian estimation treats $\mu$ as random, with an own prior.\par
+\textbf{Parzen:} fixed window $h$, count the points in it. \textbf{kNN:} fixed count $k$, let the window grow.
+\keyf{p(x)\approx\frac{k/n}{V}}
+\begin{wex}{Parzen and kNN density}
+Data 1, 2, 2.5, 6. At $x=2$, $h=1$ (from 1.5 to 2.5): 2 points: $p=\frac{2/4}{1}=0.5$. With $h=2$: 3 points: $p=\frac{3/4}2=0.375$. kNN with $k=2$: second nearest point at distance 0.5, so $V=1$: 0.5.
+\end{wex}
+$h$ small: spiky; $h$ large: too smooth.
+\subsection{Bayes and nearest-neighbour classifier}
+\textbf{Naive Bayes:} features independent inside a class: $P(\omega|x)\propto P(\omega)\prod P(x_i|\omega)$. If a count is 0, add 1 to all (Laplace).\par
+\textbf{kNN rule:} the $k$ nearest training points vote. With very many data the error of 1-NN is at most \emph{twice} the Bayes error (Cover and Hart). Limits: slow with much data, needs equal scales, fails in high dimensions, sensitive to useless features.
+\subsection{Classification by distance functions}
+\textbf{Minimum distance to the mean:} choose the nearest class mean. This is a linear decision function:
+\keyf{d_i(x)=x^Tm_i-\tfrac12m_i^Tm_i\quad\text{(largest wins)}}
+It is the Bayes classifier if the classes are normal, equally frequent, with covariance $\sigma^2I$. With different spread use the Mahalanobis distance. A class with several groups gets several prototypes.
+\begin{wex}{two means}
+$m_1=(1,1)$, $m_2=(5,3)$, $x=(3,1)$: $d_1=4-1=3$, $d_2=18-17=1$. Class 1. (Check: distances 2 and 2.83.)
+\end{wex}
+\traps{Forgetting the prior & a rare class needs strong evidence\\
+$p(x|\omega)$ is a probability & a density can be larger than 1\\
+Even $k$ with two classes & a tie is possible\\}
+
+\solved{3}
+\begin{pyq}{Spam}{NIT Arunachal Pradesh, CS 404 End 2024, Q3}{5 marks}
+\question{100 mails, 40 spam. $P(Buy|spam)=0.7$, $P(Buy|no\;spam)=0.2$. Classify a new mail with the word ``Buy''.}
+\step{Spam: $0.4\cdot0.7=0.28$. Not spam: $0.6\cdot0.2=0.12$. Sum 0.40.}
+\answer{$P(spam|Buy)=0.28/0.40=0.7$: spam.}
+\end{pyq}
+
+\begin{pyq}{Naive Bayes with a table}{NIT Patna, CS5439 Machine Learning, End 2022, Q8}{8 marks}
+\question{14 vehicles with colour, type, brand, stolen (8 yes, 6 no). Classify $<$Red, SUV, Tata$>$. Counted from the table: yes: Red 5, SUV 3, Tata 4; no: Red 1, SUV 2, Tata 2.}
+\step{Yes: $\frac8{14}\cdot\frac58\cdot\frac38\cdot\frac48=0.0670$.}
+\step{No: $\frac6{14}\cdot\frac16\cdot\frac26\cdot\frac26=0.0079$.}
+\answer{Stolen = yes, with probability $0.0670/(0.0670+0.0079)=89\%$.}
+\end{pyq}
+
+\begin{pyq}{k nearest neighbours}{NIT Patna, CS5439 Machine Learning, End 2022, Q10}{5 marks}
+\question{Weight, height, class of 11 people (U underweight, N normal): (50,167)U, (62,181)N, (69,176)N, (65,172)N, (66,175)N, (53,171)U, (55,178)U, (58,165)U, (75,169)N, (77,165)N, (48,171)U. Classify (60,171) with $k=3,4,5$.}
+\begin{center}\small\begin{tabular}{lrl@{\qquad}lrl}\toprule Point&Distance&Class&Point&Distance&Class\\\midrule(65,172)&5.10&N&(66,175)&7.21&N\\(58,165)&6.32&U&(55,178)&8.60&U\\(53,171)&7.00&U&(62,181)&10.20&N\\\bottomrule\end{tabular}\end{center}
+\step{$k=3$: N, U, U: underweight. $k=4$: 2 against 2: tie; the summed distance ($12.3<13.3$) says normal. $k=5$: 3 U, 2 N: underweight.}
+\end{pyq}
+
+\begin{pyq}{Instance-based learning and the limit of kNN}{NIT Hamirpur, CS-652 Machine Learning, Dec 2022, Q1}{4 + 6 marks}
+\question{What is instance-based learning? Difference to model-based learning? Main limitation of kNN? Use k-fold cross-validation to find $k$.}
+\step{Instance-based: store the examples, work only when a question comes (lazy): kNN. Model-based: learn a few numbers, then forget the data: logistic regression.}
+\step{Limitation: each question compares with all $n$ stored points in all dimensions; in high dimensions all distances become similar. Example: 1 million photos with 10\,000 pixels: $10^{10}$ operations per question.}
+\step{Cross-validation: divide the data into 5 parts; for each candidate $k=1,3,5,\dots$ train on 4 parts, test on the fifth, 5 times; take the $k$ with the smallest mean error. Test data stay untouched.}
+\end{pyq}

@@ -1,0 +1,48 @@
+\section{Unit 2: Basics of 5G}
+\subsection{Three kinds of service}
+\idea{4G was one road for everybody. 5G has three lanes: for much data, for fast and safe data, and for very many small devices.}
+\cfig{\begin{tikzpicture}[font=\footnotesize,scale=0.95]
+\fill[cblight](0,2.6)--(-3,-0.6)--(3,-0.6)--cycle;\draw[thick](0,2.6)--(-3,-0.6)--(3,-0.6)--cycle;
+\node[align=center]at(0,3.05){\textbf{eMBB}: much data};\node[align=center]at(-3.2,-1.05){\textbf{mMTC}: many devices};\node[align=center]at(3.2,-1.05){\textbf{URLLC}: fast and sure};
+\foreach\x/\y/\t in{0/1.75/4K video,-0.55/0.9/VR glasses,-1.6/-0.25/meters,1.4/-0.25/robots,1.0/0.6/cars,-0.1/0.2/smart city}{\fill[trapred](\x-0.62,\y)circle(1.4pt);\node[anchor=west,inner sep=2pt,font=\scriptsize]at(\x-0.62,\y){\t};}
+\end{tikzpicture}}{The triangle of use cases}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}XXX@{}}\toprule
+ & \textbf{eMBB} & \textbf{URLLC} & \textbf{mMTC}\\\midrule
+Long name & enhanced mobile broadband & ultra-reliable low latency communication & massive machine type communication\\
+Main number & 20/10 Gbit/s peak, 100/50 Mbit/s user & 1 ms on the radio, 99.999\% of small packets arrive & $10^6$ devices per km$^2$, battery about 10 years\\
+Packet & large & small, urgent & small, seldom\\
+How it is done & wide bands, massive MIMO, 256-QAM & short slots, mini-slots, no waiting for a grant, sending twice & narrow band, repetition, long sleep (NB-IoT, LTE-M)\\
+Examples & video, VR & robots, remote control & meters, farm sensors\\\bottomrule
+\end{tabularx}}
+
+\textbf{Conflict:} high reliability needs repetition, which costs time and rate; so one setting cannot serve all three. This is the reason for flexible frames (Unit 4) and slices.
+\begin{wex}{how near must the server be?}
+Light in fibre: about 200\,000 km/s. In 0.5 ms (one way of 1 ms) it goes 100 km. A server 1000 km away needs 10 ms for both ways, even with a perfect radio. So URLLC needs computing at the edge.
+\end{wex}
+\subsection{Device to device (D2D)}
+Two near phones talk directly on the \textbf{sidelink} (interface PC5); the base station may only give the permission. \textbf{Gains:} short way: less power, less delay; frequency used again; works without network (police, disaster); a phone can be a relay. \textbf{Kinds:} \emph{in-band} (mobile spectrum: underlay = same resources, overlay = own part) and \emph{out-band} (Wi-Fi, Bluetooth). \textbf{Problems:} interference to normal users, finding neighbours, security, payment.
+\subsection{Vehicle to everything (V2X)}
+\cfig{\begin{tikzpicture}[font=\footnotesize,b/.style={draw,thick,rounded corners,fill=cblight,minimum width=18mm,minimum height=7mm}]
+\node[b,fill=ideaorange!20](c)at(0,0){\textbf{car}};\node[b](v)at(-4,0){other car};\node[b](i)at(4,0){traffic light};\node[b](p)at(0,-1.5){walker};\node[b](n)at(0,1.5){base station};
+\draw[<->,thick](c)--node[above]{V2V}(v);\draw[<->,thick](c)--node[above]{V2I}(i);\draw[<->,thick](c)--node[right]{V2P}(p);\draw[<->,thick,cbblue](c)--node[right]{V2N (interface Uu)}(n);
+\end{tikzpicture}}{V2V, V2I and V2P use the direct sidelink; V2N goes through the network}
+Uses: warning of sudden braking, driving in a close group (platoon), sharing camera pictures, remote driving. Needs: delay 3 to 100 ms, high reliability, also outside coverage. LTE brought C-V2X in Release 14; NR V2X came in Release 16. The rival is 802.11p, based on Wi-Fi.
+\traps{``5G always means 1 ms'' & only for URLLC, and only on the radio part\\
+mMTC with high data rate & it is about the \emph{number} of devices\\
+``D2D needs no base station at all'' & usually it controls the frequencies\\}
+
+\solved{2}
+\begin{pyq}{Choose the service}{our own model question, not from a paper}{6 marks}
+\question{Which 5G service type fits: (a) 40\,000 water meters in a town, (b) a robot arm controlled by radio, (c) live video from a cricket stadium, (d) an ambulance that sends 4K video and is driven by remote control? Give the decisive number.}
+\step{(a) mMTC: number of devices and battery life; a few bytes per day.}
+\step{(b) URLLC: about 1 ms and 99.999\%. A late packet is a lost packet.}
+\step{(c) eMBB: many users $\times$ high rate in a small area.}
+\step{(d) Both: control by URLLC, video by eMBB, in two slices of one network.}
+\end{pyq}
+
+\begin{pyq}{Edge, fog and cloud}{NIT Hamirpur, CS-452 Next Generation Networks, Dec 2022, Q4(c)}{5 marks}
+\question{Explain cloud computing, edge computing and fog computing with their roles.}
+\begin{center}\small\begin{tabularx}{0.98\linewidth}{@{}lXXX@{}}\toprule&Edge&Fog&Cloud\\\midrule Place&device or base station&local nodes, routers&far data centre\\Delay&1 to 10 ms&10 to 50 ms&50 to 200 ms\\Power&small&medium&nearly unlimited\\Example&car brakes&traffic lights of a district&yearly statistics, training of AI\\\bottomrule\end{tabularx}\end{center}
+The delays are typical sizes, not standards. They work together: edge decides at once, fog collects and filters, cloud stores and learns.
+\end{pyq}

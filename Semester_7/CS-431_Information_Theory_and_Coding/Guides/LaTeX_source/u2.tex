@@ -1,0 +1,77 @@
+\section{Unit 2: Source codes and channel capacity}
+\subsection{Coding parameters}
+\keyf{L=\sum p_il_i\qquad\eta=\frac HL\qquad\text{redundancy}=1-\eta\qquad\text{Kraft: }\sum2^{-l_i}\le1}
+\textbf{Prefix code:} no word is the beginning of another one; so it can be read without gaps. Kraft's inequality says which lengths are possible: 1, 2, 3, 3 yes ($=1$); 1, 2, 2, 3 no ($>1$).
+\subsection{Huffman and Shannon-Fano}
+\textbf{Huffman:} join the two smallest probabilities, again and again; then write 0 and 1 at each fork. Best prefix code for single symbols.
+\cfig{\begin{tikzpicture}[font=\footnotesize,grow=right,level distance=20mm,level 1/.style={sibling distance=18mm},level 2/.style={sibling distance=9mm},level 3/.style={sibling distance=6mm},every node/.style={inner sep=2pt}]
+\node{1.0}child{node{0.6}child{node{0.4}child{node[right]{$d$ 0.2 : \texttt{110}\hspace{0pt}}edge from parent node[below]{}}child{node[right]{$c$ 0.2 : \texttt{111}}}}child{node[right]{$b$ 0.2 : \texttt{10}}}}child{node[right]{$a$ 0.4 : \texttt{0}}};
+\end{tikzpicture}}{Huffman for 0.4, 0.2, 0.2, 0.2: $L=0.4+2\cdot0.2+3\cdot0.4=2.0$, $H=1.92$, $\eta=96\%$}
+\textbf{Shannon-Fano:} sort; cut into two groups of nearly equal sum; 0 for the first, 1 for the second; repeat inside. Simple, sometimes longer than Huffman.\par
+\textbf{Better:} code blocks of $n$ symbols: $H\le L_n/n<H+\frac1n$.
+\subsection{Arithmetic coding}
+\idea{The whole message becomes one number between 0 and 1. Probable messages get a wide interval, and a wide interval needs few digits.}
+\begin{wex}{the message \emph{bac}}
+$a$: 0 to 0.5; $b$: 0.5 to 0.8; $c$: 0.8 to 1. After $b$: [0.5, 0.8). After $a$: first half of it: [0.5, 0.65). After $c$: last fifth: [0.62, 0.65). Send a number inside: $0.625=0.101_2$: code 101.
+\end{wex}
+\textbf{Shannon-Fano-Elias:} number of a symbol = $\bar F=$ (sum before) $+p/2$, written with $\lceil\log_2\frac1p\rceil+1$ bits.
+\subsection{Run length and Lempel-Ziv}
+\textbf{Run length:} WWWWWBBW $\to$ 5W 2B 1W. Good for fax and simple drawings.\par
+\textbf{LZ78:} read the shortest string that is not yet in the book; send (number of the known part, new letter). \textbf{LZW:} the book starts with all single letters; send only numbers. No probabilities needed. Used in GIF; ZIP and PNG use LZ77 + Huffman (Deflate).
+\subsection{Channel capacity}
+\keyf{C=\max_{p(x)}I(X;Y)}
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\foreach\s/\n in{0/BSC,4.6/BEC,9.2/Z channel}{\begin{scope}[xshift=\s cm]\node(a)at(0,1){0};\node(b)at(0,-0.6){1};\node(c)at(2.2,1){0};\node(d)at(2.2,-0.6){1};\node at(1.1,-1.3){\textbf{\n}};\end{scope}}
+\draw[->](0.2,1)--node[above]{$1-p$}(2,1);\draw[->](0.2,-0.6)--node[below]{$1-p$}(2,-0.6);\draw[->](0.2,0.9)--node[above,pos=0.2]{$p$}(2,-0.45);\draw[->](0.2,-0.5)--node[below,pos=0.2]{$p$}(2,0.85);
+\node(e)at(6.8,0.2){?};\draw[->](4.8,1)--node[above]{$1-\epsilon$}(6.6,1);\draw[->](4.8,-0.6)--node[below]{$1-\epsilon$}(6.6,-0.6);\draw[->](4.8,0.9)--node[below,pos=0.35]{$\epsilon$}(6.6,0.25);\draw[->](4.8,-0.5)--node[above,pos=0.35]{$\epsilon$}(6.6,0.15);
+\draw[->](9.4,1)--node[above]{1}(11.2,1);\draw[->](9.4,-0.6)--node[below]{$1-q$}(11.2,-0.6);\draw[->](9.4,-0.5)--node[above]{$q$}(11.2,0.85);
+\end{tikzpicture}}{Three standard channels}
+BSC: $C=1-H(p)$. BEC: $C=1-\epsilon$ ($\epsilon$ = lost). Symmetric channel: $C=\log_2M-H(\text{one row})$.
+\subsection{Audio and video standards}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.6cm}X@{}}\toprule
+\textbf{Kind} & \textbf{Standards} & \textbf{Method}\\\midrule
+Audio & MP3, AAC, Opus; FLAC (without loss) & leave out what the ear does not hear (masking), then Huffman or arithmetic coding\\
+Picture & JPEG; PNG (without loss) & $8\times8$ DCT, rounding, zigzag, run length, Huffman\\
+Video & MPEG-2, H.264/AVC, H.265/HEVC, AV1 & as pictures + movement: I frame (alone), P (from before), B (from both sides); arithmetic coding\\\bottomrule
+\end{tabularx}}
+
+\traps{Efficiency above 100\% & calculation error, $L\ge H$ always\\
+Huffman code is unique & the words can differ, $L$ is the same\\
+BEC: $C=1-H(\epsilon)$ & that is the BSC; BEC is $1-\epsilon$\\}
+
+\solved{2}
+\begin{pyq}{Huffman with pairs}{NIT Hamirpur, CS-722 Dec 2023, Q4}{10 marks}
+\question{$p=0.5, 0.3, 0.2$. Find the efficiency of the Huffman code if the symbols are taken two at a time.}
+\begin{center}\small\begin{tabular}{lrl@{\qquad}lrl@{\qquad}lrl}\toprule Pair&$p$&Code&Pair&$p$&Code&Pair&$p$&Code\\\midrule$x_1x_1$&0.25&10&$x_1x_3$&0.10&111&$x_2x_3$&0.06&0110\\$x_1x_2$&0.15&010&$x_3x_1$&0.10&110&$x_3x_2$&0.06&0001\\$x_2x_1$&0.15&001&$x_2x_2$&0.09&0000&$x_3x_3$&0.04&0111\\\bottomrule\end{tabular}\end{center}
+\step{$L=2\cdot0.25+3(0.15+0.15+0.1+0.1)+4(0.09+0.06+0.06+0.04)=0.5+1.5+1=3.0$ bits per pair.}
+\step{$H=1.4855$ per symbol, 2.971 per pair.}
+\answer{$\eta=2.971/3.0=99.03\%$. Single symbols (1, 00, 01) give $L=1.5$: also 99.03\%. So pairs do not help here.}
+\end{pyq}
+
+\begin{pyq}{Huffman for seven symbols}{NIT Hamirpur, EC-444 (ECE) May 2023, Q5}{7 marks}
+\question{0.37, 0.01, 0.33, 0.02, 0.16, 0.07, 0.04. Huffman code and efficiency?}
+\step{Joined sums: $0.01+0.02=0.03$; $+0.04=0.07$; $+0.07=0.14$; $+0.16=0.30$; $+0.33=0.63$; $+0.37=1$.}
+\step{Lengths: 0.37: 1, 0.33: 2, 0.16: 3, 0.07: 4, 0.04: 5, 0.02: 6, 0.01: 6.}
+\step{Quick way: $L$ = sum of all joined sums $=0.03+0.07+0.14+0.30+0.63+1=2.17$. $H=2.115$.}
+\answer{$\eta=97.5\%$.}
+\end{pyq}
+
+\begin{pyq}{Lempel-Ziv}{NIT Hamirpur, CS-722 May 2022, Q2}{5 + 5 marks}
+\question{(a) Encode \emph{aabaacabcab} with LZ coding. (b) Difference between Huffman and LZW, applications?}
+\step{(a) LZ78: $a\,|\,ab\,|\,aa\,|\,c\,|\,abc\,|\,ab$ gives (0,a) (1,b) (1,a) (0,c) (2,c) (2, end).}
+\step{LZW with start $a=1$, $b=2$, $c=3$: sends 1 1 2 4 3 5 8 2. New entries: 4 $aa$, 5 $ab$, 6 $ba$, 7 $aac$, 8 $ca$, 9 $abc$, 10 $cab$. Say which form you use.}
+\cmp{Point}{Huffman}{LZW}{
+Needs & probabilities, two passes or a table & nothing, learns while reading\\
+Code & fixed input, variable output & variable input, fixed output\\
+Uses & single symbols & repeated strings\\
+Applications & JPEG, MP3, last step of ZIP & GIF, old Unix compress\\}
+\end{pyq}
+
+\begin{pyq}{Capacity of four channels}{NIT Hamirpur, CS-722 Dec 2023, Q1(b) and May 2022, Q5(b); EC-444 May 2023, Q6 and May 2022, Q2(b)}{5, 2, 7 and 5 marks}
+\question{(a) Erasure channel with the drawn matrix $\begin{bmatrix}\epsilon&1-\epsilon&0\\0&1-\epsilon&\epsilon\end{bmatrix}$, $\epsilon=0.5$ and 0.3; best $\epsilon$? (b) BSC with $p=0.01$. (c) Z channel $\begin{bmatrix}1&0\\1/2&1/2\end{bmatrix}$. (d) $y=x\pm1$ mod 5, each with $\frac12$.}
+\step{(a) \emph{Look at the figure:} here $\epsilon$ is the probability of a \emph{correct} symbol, $1-\epsilon$ of an erasure. So $C=\epsilon$: 0.5 and 0.3 bit. Largest at $\epsilon=1$: 1 bit. (In the usual notation it is $1-\epsilon$.)}
+\step{(b) $C=1-H(0.01)=1-0.0808=0.919$ bit.}
+\step{(c) Let $P(x=1)=a$. $I=H\!\left(\frac a2\right)-a\cdot1$. Derivative 0: $\frac12\log_2\frac{1-a/2}{a/2}=1$, so $\frac{1-a/2}{a/2}=4$, $a=0.4$. $C=H(0.2)-0.4=0.722-0.4=\mathbf{0.322}$ bit.}
+\step{(d) Symmetric: $C=\log_25-1=1.322$ bits.}
+\end{pyq}

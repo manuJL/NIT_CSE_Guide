@@ -1,0 +1,12 @@
+\begin{qbox}{Three-node circuit: all branch currents}{Mid Oct 2024 Q1, 6 marks}
+\asked{Use nodal analysis to find the current in every resistor.}
+\begin{cir}\draw (0,0) to[is=5 A] (0,2.5)--(2,2.5) to[R,l=$3\,\Omega$] (5,2.5) to[R,l=$1\,\Omega$] (8,2.5); \draw (2,2.5) to[R,l=$10\,\Omega$] (2,0); \draw (5,2.5) to[R,l=$5\,\Omega$] (5,0); \draw (8,0) to[vsr=10 V] (8,2.5); \draw (0,0)--(8,0); \gnd{3.5,0} \nd{2,2.5}{above}{A} \nd{5,2.5}{above}{B}\end{cir}
+\step{KCL at A: $\dfrac{A}{10}+\dfrac{A-B}{3}=5$, so $13A-10B=150$.\mk{1.5}}
+\step{KCL at B: $\dfrac{B-A}{3}+\dfrac B5+\dfrac{B-10}{1}=0$, so $-5A+23B=150$.\mk{1.5}}
+\step{Solve: $A=\dfrac{1650}{83}=19.88$ V and $B=\dfrac{900}{83}=10.84$ V.\mk{1}}
+\step{Branch currents:
+\begin{align*}I_{10}&=19.88/10=1.99\text{ A down}\\I_3&=(19.88-10.84)/3=3.01\text{ A, A to B}\\I_5&=10.84/5=2.17\text{ A down}\\I_1&=(10.84-10)/1=0.84\text{ A, B to the source}.\end{align*}\mkd{2}}
+\chk{at A: $1.99+3.01=5$ A. Correct.}
+\ans{1.99 A, 3.01 A, 2.17 A and 0.84 A. The 10 V source is being charged.}
+\traps{Taking the 1\ohm\ current as $B/1$ & its far end is at 10 V, so use $(B-10)/1$}
+\end{qbox}

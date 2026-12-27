@@ -1,0 +1,40 @@
+\begin{pyq}{P07}{Charpit's method}{Mid 2023 (old) Q6, 5 marks}
+\question{Solve by Charpit's method: \ $2z+p^2+qy+2y^2=0$.}
+
+\what{a complete integral of a non-linear first-order PDE $f(x,y,z,p,q)=0$.}
+
+\method{Write $f$, compute $f_x,f_y,f_z,f_p,f_q$, write Charpit's auxiliary equations, pick the simplest pair to get $p$ (or $q$) with a new constant $a$, find the other from the PDE, then integrate $\dd z=p\dd x+q\dd y$.}
+
+\step{Let $f=2z+p^2+qy+2y^2$. Its partial derivatives:
+\[f_x=0,\quad f_y=q+4y,\quad f_z=2,\quad f_p=2p,\quad f_q=y .\] \mk{1 mark}}
+
+\step{Charpit's auxiliary equations:
+\[\frac{\dd p}{f_x+pf_z}=\frac{\dd q}{f_y+qf_z}=\frac{\dd z}{-pf_p-qf_q}=\frac{\dd x}{-f_p}=\frac{\dd y}{-f_q},\]
+which here read
+\[\frac{\dd p}{2p}=\frac{\dd q}{q+4y+2q}=\frac{\dd z}{-2p^2-qy}=\frac{\dd x}{-2p}=\frac{\dd y}{-y}. \] \mk{1 mark}}
+
+\step{Pick the simplest pair, the first and the fourth: $\dfrac{\dd p}{2p}=\dfrac{\dd x}{-2p}$, so $\dd p=-\dd x$ and
+\[p=a-x .\]}
+
+\step{Find $q$ from the PDE itself: $qy=-2z-(x-a)^2-2y^2$, so
+\[q=-\frac{2z+(x-a)^2+2y^2}{y}. \] \mk{1 mark}}
+
+\step{Put both into $\dd z=p\dd x+q\dd y$ and multiply through by $y^2$ to tidy:
+\[y^2\dd z+2yz\dd y=y^2(a-x)\dd x-y(x-a)^2\dd y-2y^3\dd y .\]}
+
+\step{Recognise each side as a full differential:
+$y^2\dd z+2yz\dd y=\dd(y^2z)$, \ $y^2(a-x)\dd x-y(x-a)^2\dd y=-\tfrac12\dd\big(y^2(x-a)^2\big)$, \ $2y^3\dd y=\tfrac12\dd(y^4)$.}
+
+\step{Integrate: $y^2z=-\tfrac12y^2(x-a)^2-\tfrac12y^4+\tfrac b2$. Multiply by 2. \mk{2 marks}}
+
+\ans{$y^2\big[(x-a)^2+y^2+2z\big]=b$, \ equivalently \ $z=\dfrac{b}{2y^2}-\dfrac{y^2}{2}-\dfrac{(x-a)^2}{2}$.}
+
+\verify{SymPy: $z=\frac{b}{y^2}-\frac{y^2}{2}-\frac{(x-a)^2}{2}$ (constant renamed) satisfies $2z+p^2+qy+2y^2=0$.}
+
+\traps{
+Wrong signs in the auxiliary equations & The $\dd z$, $\dd x$, $\dd y$ denominators carry minus signs: $-pf_p-qf_q$, $-f_p$, $-f_q$.\\
+Forgetting $qf_z$ in the $\dd q$ denominator & It is $f_y+qf_z=q+4y+2q$, not just $q+4y$.\\
+Integrating $\dd z=p\dd x+q\dd y$ term by term & $q$ depends on $z$ and $y$; you need the integrating factor $y^2$ to make it exact.\\
+}
+\tip{writing the five partial derivatives and the full auxiliary equations already earns about 2 of the 5 marks, even if the integration goes wrong.}
+\end{pyq}

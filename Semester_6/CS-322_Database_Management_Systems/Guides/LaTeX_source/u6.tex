@@ -1,0 +1,96 @@
+\section{Unit 6: Current trends}
+\subsection{Distributed databases}
+\idea{One logical database, stored on several computers (sites) that are joined by a network. The user sees one database and does not need to know where a row lives. This is called \textbf{transparency}.}
+\life{A bank with branches in Shimla and Hamirpur. Each branch keeps its own accounts, so most work stays local and fast. But a customer can use her account in both towns.}
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Advantages} & \textbf{Disadvantages}\\\midrule
+Data is near its users, so local queries are fast & Software is more complex and costs more\\
+If one site fails, the others go on working & Two-phase commit and distributed locks need many messages\\
+Easy to grow: add a site & More places to protect\\
+Each site can manage its own data (autonomy) & Copies must be kept equal\\\bottomrule
+\end{tabularx}
+
+\textbf{Homogeneous}: all sites use the same DBMS and know each other. \textbf{Heterogeneous} (federated): different DBMSs and schemas, joined by a layer of software.
+
+\needspace{9\baselineskip}
+\textbf{Fragmentation} cuts a table into parts.
+\begin{itemize}
+\item \emph{Horizontal}: some rows here, others there: $\sigma_{branch=\text{``Shimla''}}(account)$. Get the table back with a \textbf{union}.
+\item \emph{Vertical}: some columns here, others there. Each part keeps the key. Get the table back with a \textbf{join}.
+\item \emph{Mixed}: first one, then the other.
+\end{itemize}
+\textbf{Replication} stores copies at several sites. \emph{Full}: a copy everywhere; reading is fast and safe, updating is slow. \emph{Partial}: only important parts are copied. \emph{None}: each fragment is at one site only. \textbf{Allocation} is the decision where each fragment and each copy goes. The rule is simple: put data where it is used most; copy it if it is mostly read; do not copy it if it is mostly written.
+
+\cfig{\begin{tikzpicture}
+\node[ent,minimum width=30mm,minimum height=17mm,align=center] (a) at (0,0){\textbf{account}\\rows of Shimla\\rows of Hamirpur};
+\node[ent,align=center,fill=ansgreen!12] (b) at (6,1){site Shimla:\\rows of Shimla};\node[ent,align=center,fill=ideaorange!12] (c) at (6,-1){site Hamirpur:\\rows of Hamirpur};\node[ent,align=center,fill=ansgreen!12] (d) at (11,-1){copy of the\\Shimla rows};
+\draw[->,thick] (a)--node[card]{horizontal fragments}(b);\draw[->,thick] (a)--(c);\draw[->,thick,dashed] (b)--node[card]{replication}(d);\draw[<->,thick] (b)--(c);\draw (c)--(d);
+\end{tikzpicture}}{Fragmentation, allocation and replication. The Shimla rows are also kept at Hamirpur, so they survive a failure of the Shimla site.}
+
+\needspace{9\baselineskip}
+\textbf{Two-phase commit (2PC)} makes a transaction atomic over several sites. One site is the \emph{coordinator}.
+\begin{enumerate}
+\item \textbf{Prepare phase.} The coordinator asks: ``Can you commit?'' Each site writes its log and answers \emph{ready} or \emph{abort}.
+\item \textbf{Commit phase.} If \emph{all} answered ready, the coordinator writes \emph{commit} in its log and tells everybody to commit. If one said abort or did not answer in time, it tells everybody to abort.
+\end{enumerate}
+If a site fails after \emph{ready}, it asks the coordinator after its restart. If the coordinator fails after collecting the votes, the sites that said \emph{ready} must wait: this is the \textbf{blocking problem}. If the network is cut into two parts, the part without the coordinator acts as if the coordinator had failed, and the coordinator acts as if those sites had failed. The result is still correct, but some sites may have to wait.
+\howasked{Distributed databases are in five of the nine Hamirpur CSE papers, always as a short theory part. ``Explain two-phase commit protocol. How can network failure be handled?'' is in CSD-322 Advance DBMS, May 2018, Q3(b), 4 marks.}
+\watch{Two-phase \textbf{locking} controls concurrency in one or many sites. Two-phase \textbf{commit} makes several sites end a transaction in the same way. The two have nothing to do with each other.}
+
+\subsection{Parallel databases}
+\idea{Many processors and disks in one room work on the same query, to get \textbf{speed}.}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]
+\foreach \x/\t in {0/shared memory,5.4/shared disk,10.8/shared nothing}\node[font=\small\bfseries] at (\x+1.5,1){\t};
+\foreach \i in {0,1,2}{\node[gn] (a\i) at (\i*1.5,0){P};\node[gn] (b\i) at (5.4+\i*1.5,0){P};\node[gn] (c\i) at (10.8+\i*1.5,0){P};
+\node[cell,minimum width=8mm] (bm\i) at (5.4+\i*1.5,-1.1){M};\node[cell,minimum width=8mm] (cm\i) at (10.8+\i*1.5,-1.1){M};
+\node[cylinder,shape border rotate=90,draw,aspect=.3,minimum height=6mm,minimum width=8mm,fill=gray!15,font=\scriptsize] (ad\i) at (\i*1.5,-2.5){D};\node[cylinder,shape border rotate=90,draw,aspect=.3,minimum height=6mm,minimum width=8mm,fill=gray!15,font=\scriptsize] (bd\i) at (5.4+\i*1.5,-2.9){D};\node[cylinder,shape border rotate=90,draw,aspect=.3,minimum height=6mm,minimum width=8mm,fill=gray!15,font=\scriptsize] (cd\i) at (10.8+\i*1.5,-2.2){D};
+\draw (b\i)--(bm\i);\draw (bm\i)--(5.4+\i*1.5,-2.1);\draw (5.4+\i*1.5,-2.1)--(bd\i);\draw (c\i)--(cm\i)--(cd\i);}
+\node[cell,minimum width=38mm] (m) at (1.5,-1.3){common memory};\foreach \i in {0,1,2}{\draw (a\i)--(a\i |- m.north);\draw (ad\i)--(ad\i |- m.south);}
+\draw[very thick,cbteal] (5,-2.1)--(8.8,-2.1);\draw[very thick,cbteal] (10.4,.55)--(14.2,.55);\foreach \i in {0,1,2}\draw (c\i)--(c\i |- 0,.55);
+\end{tikzpicture}}{P processor, M memory, D disk. The green line is the network. ``Shared nothing'' grows best; ``shared memory'' communicates fastest but does not grow far.}
+
+Rows are spread over the disks in \emph{round robin} order, by \emph{hash} value, or by \emph{range}. \emph{Inter-query} parallelism runs different queries at once; \emph{intra-query} parallelism runs the parts of one query at once. \textbf{Speed-up}: the same job in less time with more machines. \textbf{Scale-up}: a bigger job in the same time with more machines.
+
+\cmp{Point}{Parallel}{Distributed}{
+Aim & speed & local data, availability\\Place & one machine room & sites far apart\\Network & very fast & slower, may fail\\Control & one administration & sites can be independent\\Shared memory? & possible & never\\}
+
+\subsection{Deductive, multimedia and real-time databases}
+\textbf{Deductive database} = facts + rules + an inference engine. It can \emph{derive} facts that nobody stored. The usual language is Datalog.
+\begin{code}[language={}]{Datalog: ancestors from parents}
+parent(ram, sita).   parent(sita, lav).            % facts
+ancestor(X, Y) :- parent(X, Y).                    % rule 1
+ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y).    % rule 2, recursive
+?- ancestor(ram, lav).                             % yes: derived, not stored
+\end{code}
+
+\textbf{Multimedia database} stores pictures, sound, video and documents. Problems: very large objects (BLOBs), streaming without gaps, and \emph{content-based} search: ``find pictures like this one'' by colour, shape or texture. Queries are answered by similarity, not by equality.
+
+\textbf{Real-time database}: a transaction has a \textbf{deadline}, and the data itself gets old. The temperature of a reactor from one minute ago may be useless. \emph{Hard} deadline: missing it is a disaster. \emph{Firm}: a late result has no value. \emph{Soft}: a late result is worth less. The scheduler takes the most urgent transaction first (earliest deadline first).
+
+\cmp{Point}{Distributed database}{Real-time database}{
+Main question & \emph{where} is the data? & is the answer \emph{in time}?\\
+Correct means & same result at all sites & right value before the deadline\\
+Main tools & fragmentation, replication, two-phase commit & priority scheduling, time limits, main memory\\
+Example & bank with many branches & air traffic control, stock trading\\}
+\howasked{``Differentiate the distributed database and real time database with suitable example'' (NIT Hamirpur, CS-312 set A, Nov 2022, Q5(b), 3 marks). ``Write short notes on Distributed, Parallel, Deductive and Multimedia databases'' (MA-313, Dec 2023, Q9, 6 marks).}
+
+\textbf{Not in the syllabus, but near it: NoSQL.} Document stores (MongoDB), key--value stores, column stores and graph databases give up fixed tables to grow over many machines. The \textbf{CAP theorem} says: when the network is cut into parts (P), a system must choose between consistency (C) and availability (A). The M.Tech.\ paper CS-606 of May 2018 is completely about this, and NIT Trichy asked for simple MongoDB operations in 2024.
+
+\solved{6}
+\begin{pyq}{Replication and allocation}{NIT Hamirpur, CSD-313 end-sem (Dual Degree), Dec 2020, Q6 (first part)}{part of 10 marks}
+\question{Explain with examples the replication and allocation techniques in distributed database management systems.}
+\step{Example: a college with campuses in Hamirpur (H) and Shimla (S) and a table \cc{student(roll, name, campus)}.}
+\step{Fragments: $student_H$ and $student_S$ (horizontal).}
+\step{Allocation without copies: $student_H$ at H, $student_S$ at S. Local work is fast, each update is done once. If S fails, its rows cannot be reached.}
+\step{Partial replication: $student_S$ is also kept at H. H can answer for S during a failure. Each change of a Shimla row must now be written twice.}
+\step{Full replication: both sites keep everything. All reading is local, but each change is sent to all sites. Good for a list of holidays that hardly ever changes.}
+\answer{Decide with the number of reads and writes: many reads and few writes, replicate; many writes, keep one copy near the writers. Copies are updated together (synchronous, always equal, slow) or later (asynchronous, fast, for a short time different).}
+\end{pyq}
+
+\begin{pyq}{Advantages, shared memory, applications}{NIT Hamirpur, CSD-313 end-sem, Dec 2019, Q2(b)}{5 marks}
+\question{What are the advantages of distributed databases? Are they different from shared memory architecture? List three applications where distributed databases may be deployed.}
+\step{Advantages: local speed, availability when a site fails, growth in small steps, local control.}
+\step{Yes, they are different. In a shared memory system all processors use the same memory in one machine. In a distributed database each site has its own memory, disk and DBMS, and the sites talk only through messages over a network.}
+\answer{Applications: (1) a bank with many branches, (2) railway or airline reservation, (3) an online shop with warehouses in several states. (Our examples; any three are fine.)}
+\end{pyq}

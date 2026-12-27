@@ -1,0 +1,370 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Foundations}
+\subsection{Distributed systems and their problems}
+\idea{A distributed system is a set of computers without common memory and without common clock that work together by messages.}
+\textbf{System types:} \emph{minicomputer model} (several users on each machine), \emph{workstation model} (one machine for each user, idle ones can be used), \emph{processor pool} (terminals ask for processors when needed). \textbf{Software:} client--server or peer-to-peer; a \emph{proxy server} stands between clients and servers, keeps copies and hides them.\par
+\textbf{Design issues:} no global knowledge, naming, scalability, compatibility, synchronisation, resource management, security, structure of the kernel; and \emph{transparency}: the user should not see where a thing is, that it has copies, that it moved, or that it failed.\par
+\textbf{Three fundamental models:} \emph{interaction} (synchronous: limits for time are known; asynchronous: no limits), \emph{failure} (what can go wrong), \emph{security} (who can attack).
+\cmp{Failure}{What happens}{How to hide it}{
+Crash, fail-stop & process stops (fail-stop: the others can notice it) & replace it, use copies\\
+Omission & a message is lost & acknowledge, send again\\
+Timing & too late (only in synchronous systems) & time limits, faster hardware\\
+Arbitrary (Byzantine) & wrong or malicious messages & checksums, signatures, voting\\}
+
+\subsection{Communication primitives}
+\textbf{Message passing:} SEND and RECEIVE. \emph{Blocking}: wait until the message is out (or received). \emph{Unreliable} SEND only puts it on the network; \emph{reliable} SEND repeats until it is acknowledged.\par
+\textbf{Remote procedure call (RPC):} looks like a normal function call. Steps: the client calls the \emph{stub}; the stub packs the parameters (\emph{marshalling}) into a common data format; the message goes over; the server stub unpacks and calls the real procedure; the result comes back in the same way. The \emph{binding server} tells where the procedure is.\par
+\textbf{If no answer comes:} \emph{at least once} (repeat; safe only if the operation can be repeated), \emph{at most once} (the server remembers request numbers and answers), \emph{exactly once} (the wish).
+
+\subsection{Two limits and two kinds of logical clock}
+\textbf{Limits:} (1) there is no global clock, so nobody can say which of two far events was first; (2) there is no shared memory, so nobody sees the whole state at one moment.\par
+\textbf{Happened before} ($\to$): $a\to b$ if $a$ is earlier in the same process, or $a$ is the sending and $b$ the receiving of one message, or by a chain. If neither $a\to b$ nor $b\to a$, they are \textbf{concurrent}.
+\keyf{\text{Lamport: }C=C+1;\ \text{on receive: }C=\max(C,t_m)+1}
+\keyf{\text{Vector: }V[i]=V[i]+1;\ \text{on receive, first: }V[k]=\max(V[k],t_m[k])\text{ for all }k}
+\F{clocks}
+\cmp{Point}{Lamport clock}{Vector clock}{
+Size & one number & $n$ numbers\\
+$a\to b$ gives & $C(a)<C(b)$ & $V(a)<V(b)$\\
+Backwards? & no: $C(a)<C(b)$ does not prove $a\to b$ & yes, so concurrency can be seen\\
+Use & total order with process number & causal order, debugging\\}
+
+\subsection{Physical clocks}
+\textbf{Cristian:} ask a time server, get $T$, set the clock to $T+RTT/2$. \textbf{Berkeley:} a coordinator asks all, takes the average and sends each one its \emph{correction}. \textbf{NTP:} servers in levels (strata), many exchanges, for the internet. With the four times $T_1$ (A sends), $T_2$ (B receives), $T_3$ (B sends), $T_4$ (A receives):
+\keyf{\text{offset}=\frac{(T_2-T_1)+(T_3-T_4)}{2}\qquad\text{delay}=(T_2-T_1)-(T_3-T_4)\qquad\text{accuracy}=\pm\frac{\text{delay}}2}
+Offset = how much B is ahead of A.
+
+\subsection{Order of messages}
+\cmp{Order}{Promise}{Method}{
+FIFO & messages of one sender in their order & sequence number per sender\\
+Causal & if $m_1$ could have caused $m_2$, all deliver $m_1$ first & vector clock: BSS (broadcast), SES\\
+Total & all deliver in the same order & sequencer (central) or ISIS (agreed number)\\}
+\life{In a group chat ``Yes, at 5!'' must not appear before ``Shall we meet?''. That is causal order.}
+\begin{algo}{BSS: causal broadcast (Birman, Schiper, Stephenson)}
+send at Pi:      V[i] = V[i] + 1;  broadcast (m, t = V)
+arrive at Pj:    wait until   t[i] = V[i] + 1        (it is the next message of Pi)
+                      and     t[k] <= V[k], k != i   (all that Pi had seen is here)
+                 then deliver m and set V[i] = t[i]
+\end{algo}
+
+\subsection{Global state, cuts, snapshot}
+A \textbf{global state} = the state of each process + the messages on the way. A \textbf{cut} takes a first part of each time line. It is \textbf{consistent} if no message is \emph{received before it is sent}: for each received message inside, its sending is inside too. A message sent but not received is fine; it is ``on the way''.
+\begin{algo}{Chandy-Lamport snapshot (channels keep the order)}
+starter:  record own state; send a MARKER on every outgoing channel
+on first MARKER (channel c):  record own state; state of c = empty;
+                              send MARKER on every outgoing channel
+on a later MARKER (channel c): state of c = messages that came on c
+                              after recording and before this marker
+\end{algo}
+\textbf{Always consistent?} Yes. Suppose $m$ is received before the receiver records, but sent after the sender recorded. The sender sent the marker before $m$ on the same channel, so the marker arrived first, and the receiver had already recorded. Contradiction.
+
+\subsection{Termination detection}
+A computation is finished if all processes are idle \emph{and no message is on the way}.\par
+\textbf{Huang's algorithm:} a controlling agent has weight 1. Each message carries a part of the sender's weight; an idle process that gets a message becomes active and takes the weight. When it becomes idle, it sends its weight back. \textbf{If the agent has weight 1 again, all is finished}, because the sum of all weights is always 1. \emph{Weak points:} a lost message or a crashed process loses weight, and the end is never seen; small fractions need care; the agent is a single point of failure.
+
+\solved{1}
+\begin{pyq}{Priorities for a bank}{NIT Hamirpur, CS-605 (M.Tech), May 2018, Q1; the same question with a university: CS-622, May 2022, Q1}{8 marks}\label{q:des}
+\question{Design a distributed system for a bank: the number of users is not known; new functions will be added; every transaction is critical; different views and authentication are needed. List the design challenges by priority.}
+\step{\textbf{Security:} log-in, rights for each role, encryption. Money is involved.}
+\step{\textbf{Failure handling and correctness:} transactions happen fully or not at all; copies, logs, recovery.}
+\step{\textbf{Scalability:} more servers without changing programs; caching; no central bottleneck.}
+\step{\textbf{Openness:} public interfaces, so that new services can be added.}
+\step{\textbf{Concurrency, heterogeneity, transparency:} many users on one account; phones and PCs; the user sees one bank.}
+\answer{Connect every challenge with one sentence of the case. The order must be justified, not only listed.}
+\end{pyq}
+\begin{pyq}{Failures of two services}{NIT Hamirpur, CSD-412 end-sem, Dec 2014, Q1(b)}{6 marks}
+\question{Service A: messages may be lost, duplicated or delayed; checksums apply only to headers. Service B: messages may be lost, delayed or delivered too fast for the recipient, but delivered ones have correct contents. Classify the failures; effect on validity and integrity? Is B reliable?}
+\step{\textbf{Validity} = every sent message arrives at last. \textbf{Integrity} = what arrives is what was sent, and only once.}
+\step{\textbf{A:} loss = omission failure, breaks validity. Damaged body (no checksum) and duplicates = arbitrary failure, break integrity.}
+\step{\textbf{B:} loss, and overflow at a slow receiver = omission failure, breaks validity. Integrity holds.}
+\step{Delay is \emph{no} failure in an asynchronous system, because no time limit was promised.}
+\answer{A breaks both. B breaks validity, so B is \emph{not} reliable (reliable = validity + integrity).}
+\end{pyq}
+\begin{pyq}{NTP with numbers}{NIT Hamirpur, CSD-412 supplementary, Jan 2015, Q3(a); CS-622, May 2022, Q3; CS-605, May 2018, Q3}{6 to 8 marks}\label{q:ntp}
+\question{(1) A sends at 02:31:13.430 (own clock), B receives at 02:31:33.460, B answers at 02:31:34.700, A receives at 02:31:14.725. Offset and accuracy? (2) May 2018: A's time 03:15:09.220, B receives 03:15:29.270, B sends 03:15:31.490, offset 20.013 s. When did A receive the answer?}
+\step{(1) $T_2-T_1=33.460-13.430=20.030$}
+\step{$T_3-T_4=34.700-14.725=19.975$}
+\step{offset $=(20.030+19.975)/2=20.0025$ s \qquad delay $=20.030-19.975=0.055$ s}
+\step{(2) $T_2-T_1=29.270-9.220=20.050$. From the formula: $T_3-T_4=2\cdot20.013-20.050=19.976$}
+\step{$T_4=31.490-19.976=11.514$ \qquad delay $=20.050-19.976=0.074$ s}
+\answer{(1) B is 20.0025 s ahead, accuracy $\pm0.0275$ s (May 2022: 35.700 and 15.725, the same result). (2) 03:15:11.514, accuracy $\pm0.037$ s.}
+\end{pyq}
+\begin{pyq}{Three computers with Lamport clocks}{NIT Hamirpur, CS-321 end-sem, May 2022, Q5; CSE-424(a), May 2022, Q5}{10 marks; 9 marks}\label{q:lam}
+\question{A sends M1 to B; C sends M2 to B; B receives M2 before M1; B sends M3 to C, then M4 to A; after M3, C sends M5 to A; after M5, A sends M6 to B; after M6, B sends M7 to A; the last message A receives is M4. All clocks start at 0. Give the time in each message and the final clocks.}
+\step{A sends M1: 1. \ C sends M2: 1.}
+\step{B receives M2: $\max(0,1)+1=2$; receives M1: $\max(2,1)+1=3$; sends M3: 4; sends M4: 5.}
+\step{C receives M3: $\max(1,4)+1=5$; sends M5: 6.}
+\step{A receives M5: 7; sends M6: 8. \ B receives M6: 9; sends M7: 10.}
+\step{A receives M7: 11; receives M4: $\max(11,5)+1=12$.}
+\answer{M1 to M7: 1, 1, 4, 5, 6, 8, 10. Final: A 12, B 10, C 6. Causal pair: send M1 $\to$ receive M1. An inconsistent cut: contains ``receive M3'' but not ``send M3''.}
+\end{pyq}
+\begin{pyq}{Causal order with BSS}{NIT Hamirpur, CSD-412 end-sem, Nov 2019, Q5}{5 marks}
+\question{Find the correct order of the messages m1 to m5 with BSS and the vector time stamps of the events.}
+\F{bss}
+\step{Vectors of the messages: m1 = (0,0,1,0), m2 = (0,1,1,0), m3 = (1,1,1,0), m4 = (1,1,1,1), m5 = (2,1,1,1).}
+\step{\textbf{P1, event a:} m2 arrives first. It needs one message of P3, but $V=(0,0,0,0)$: \emph{wait}. \textbf{Event b:} m1 arrives: deliver m1, then m2. Now $V=(0,1,1,0)$. Then c = (1,1,1,0), d = (1,1,1,1), e = (2,1,1,1).}
+\step{\textbf{P2:} f = (0,0,1,0), g = (0,1,1,0). At h, m5 waits (m3, m4 are missing). At i, m3 is delivered: (1,1,1,0). At j, m4 and then m5: (2,1,1,1).}
+\step{\textbf{P3:} at l, m3 waits (m2 is missing). At m, m2 and then m3: (1,1,1,0). At n, m5 waits. At o, m4 and then m5.}
+\step{\textbf{P4:} p, q, r: m1, m2, m3 in order; s = (1,1,1,1); t = (2,1,1,1).}
+\answer{Everywhere m1, m2, m3, m4, m5. In BSS only \emph{sending} counts up the own place.}
+\end{pyq}
+\begin{pyq}{Total order without a centre: ISIS}{NIT Hamirpur, CSD-412 end-sem, Nov 2019, Q2; also Dec 2014, Q3(b); CS-605, May 2018, Q6}{5 + 2 marks}\label{q:isis}
+\question{(a) Explain total ordering with the ISIS algorithm with an example. (b) Show that causally ordered messages are also FIFO ordered.}
+\step{(a) \textbf{Round 1:} the sender multicasts $m$. \textbf{Round 2:} each receiver proposes a number: 1 + the greatest number it has seen or proposed; $m$ waits in its queue. \textbf{Round 3:} the sender takes the \emph{greatest} proposal and tells it to all. Each receiver sorts its queue by the agreed number and delivers $m$ when it is at the front and agreed. (Equal numbers: compare process numbers.)}
+\step{Example (own numbers): the receivers propose 3, 5, 4 for $m$. Agreed: 5 for all.}
+\step{Compared with a central sequencer: more messages ($3n$ instead of about $n+1$) and slower, but no bottleneck and no single point of failure.}
+\step{(b) If P sends $m_1$ and then $m_2$, then $send(m_1)\to send(m_2)$ by the rule ``same process''. Causal order delivers $m_1$ before $m_2$ everywhere. This is FIFO.}
+\answer{(b) Causal is stronger than FIFO. Causal is \emph{not} total: concurrent messages may come in different orders.}
+\end{pyq}
+\begin{pyq}{A global state with markers}{NIT Hamirpur, CSD-412 end-sem, Nov 2019, Q3; the algorithm also Jan 2015, May 2018, May 2022}{4 marks}\label{q:snap}
+\question{Describe the global states of P1, P2, P3 and the channels.}
+\F{snap}
+\step{\textbf{Processes:} P1 records after a, b. P3 gets its first marker from P1 and records after h. P2 gets its first marker from P3 and records after e, f, g.}
+\step{\textbf{Channel P2 $\to$ P1:} m2 was sent (g) before P2 recorded, and arrives (d) after P1 recorded and before the marker of P2. So this channel contains \textbf{m2}.}
+\step{All other channels are empty. m1 and m3 were received before the recording.}
+\answer{P1 = \{a, b\}, P2 = \{e, f, g\}, P3 = \{h\}, channel P2 to P1 = \{m2\}. The events c, d, i are not part of the state. It is consistent.}
+\end{pyq}
+\begin{pyq}{The lattice of consistent states}{NIT Hamirpur, CSD-412 end-sem, Nov 2019, Q6; other figures Dec 2014, May 2018, 2019, May 2023}{4 marks}\label{q:lat}
+\question{Draw and label the lattice of consistent states (p1 state, p2 state), beginning with (0, 0).}
+\F{lat0}
+\step{Write the conditions from the arrows: P2 $\ge2$ needs P1 $\ge1$. \ P1 $\ge2$ needs P2 $\ge1$. \ P1 $\ge3$ needs P2 $\ge3$.}
+\step{List row by row: P1 = 0: P2 = 0, 1. \ P1 = 1: 0 to 4. \ P1 = 2: 1 to 4. \ P1 = 3: 3, 4.}
+\F{lat}
+\answer{13 consistent states. For example (0,2) is not allowed: P2 would have received a message that was never sent.}
+\end{pyq}
+
+\section{Unit 2: Mutual exclusion and deadlock}
+\subsection{Mutual exclusion}
+\idea{Only one process at a time may use a resource. Without shared memory there is no semaphore, only messages.}
+\textbf{Requirements:} \emph{safety} (at most one inside), \emph{liveness} (no deadlock, nobody waits for ever), \emph{fairness} (order of the requests).\par
+\textbf{Two families:} \emph{non-token} (ask the others and wait for permissions) and \emph{token} (only the owner of the one token may enter).
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}Xll@{}}\toprule\textbf{Algorithm} & \textbf{Idea} & \textbf{Messages} & \textbf{Delay}\\\midrule
+Lamport & all keep a queue sorted by time; REQUEST, REPLY, RELEASE & $3(N-1)$ & $T$\\
+Ricart--Agrawala & a REPLY is held back until the own use is over & $2(N-1)$ & $T$\\
+Maekawa & ask only a group of about $\sqrt N$; each two groups overlap & $3\sqrt N$ to $5\sqrt N$ & $2T$\\
+Suzuki--Kasami & shout for the token; it carries the waiting list & 0 or $N$ & $T$\\
+Raymond & the token moves along a tree & about $\log N$ & $T\log N/2$\\\bottomrule\end{tabularx}\end{center}}
+$N$ = number of sites, $T$ = time of one message, delay = time between one site leaving and the next entering, when many wait.
+
+\subsection{Distributed deadlock}
+In a \textbf{wait-for graph (WFG)} an arrow P $\to$ Q means: P waits for Q. A cycle is a deadlock if each process waits for \emph{all} its arrows (AND model). In the OR model we need a \emph{knot}: a group from which no way leads out.\par
+\textbf{Three strategies:} \emph{prevention} (get all at once; bad for distributed systems), \emph{avoidance} (safe states; needs a global state, too expensive), \textbf{detection} (used in practice). \textbf{Two demands on detection:} find every deadlock, and find no false ones. A \textbf{phantom deadlock} is reported although a resource was already free, because the news came late.
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}XX@{}}\toprule\textbf{Control} & \textbf{How} & \textbf{Good and bad}\\\midrule
+Centralised & one site has the whole WFG. Ho--Ramamoorthy: \emph{two-phase} (ask twice), \emph{one-phase} (compare a table of resources and a table of processes) & simple; busy centre; if it fails, all fails\\
+Distributed & \emph{path pushing} (Obermarck), \emph{edge chasing} (Chandy--Misra--Haas), \emph{diffusion} (OR model), \emph{global state} & no centre; harder to prove and to resolve\\
+Hierarchical & sites in a tree; each controller finds the deadlocks below it. Menasce--Muntz; Ho--Ramamoorthy (clusters) & good if most deadlocks are local\\\bottomrule\end{tabularx}\end{center}}
+\F{wfg}
+\textbf{Edge chasing:} a blocked P1 sends a \emph{probe} (starter, sender, receiver) along the arrows between sites. If a probe comes back to its starter, there is a cycle. At most $m(n-1)/2$ messages for $m$ processes on $n$ sites. \textbf{Resolution:} stop one process of the cycle (the youngest, the cheapest) and remove its old probes.
+
+\solved{2}
+\begin{pyq}{Who enters with Lamport's algorithm?}{NIT Hamirpur, CSD-412 end-sem, Nov 2019, Q4}{5 marks}
+\question{Requests (1, B) and (4, A). Show which process enters the critical section and when. What is the performance? How can it be optimised?}
+\F{lme}
+\step{Sorted queue at every site: (1, B), (4, A), because $1<4$. (If the times are equal, the smaller name wins.)}
+\step{\textbf{B enters} when it is first in its queue \emph{and} has a later message from A and from C: at the \emph{second} reply that reaches B.}
+\step{A has both replies too, but (1, B) is first in its queue. \textbf{A enters only after the RELEASE of B.}}
+\step{Boxes of the figure: the clock after each REQUEST: A $\max(4,1)+1=5$; B $\max(1,4)+1=5$; C 2, then 5.}
+\step{\textbf{Performance:} $3(N-1)$ messages, here 6 per entry; delay $T$.}
+\answer{First B, then A. \textbf{Optimisation:} if a site has already sent a request with a later time than the one it receives, this request serves as reply. Then $2(N-1)$ to $3(N-1)$ messages.}
+\end{pyq}
+\begin{pyq}{Maekawa against Ricart--Agrawala}{NIT Hamirpur, CS-622, May 2022, Q4; CS-605, May 2018, Q5; CSD-412, Jan 2015, Q4(b), Nov 2019, Q8(a); CS-610, Dec 2019, Q6}{7 marks}\label{q:mae}
+\question{Give Maekawa's algorithm. How is it better than Ricart--Agrawala? Does it suffer from deadlock?}
+\step{\textbf{Groups:} each site $i$ has a voting set $R_i$ with $K\approx\sqrt N$ members. Any two sets have a common member; $i$ is in $R_i$. Example for $N=7$, $K=3$: $R_1=\{1,2,3\}$, $R_2=\{2,4,6\}$, $R_3=\{3,5,6\}$, $R_4=\{1,4,5\}$, $R_5=\{2,5,7\}$, $R_6=\{1,6,7\}$, $R_7=\{3,4,7\}$.}
+\step{\textbf{Enter:} send REQUEST to $R_i$; each member gives its \emph{one} vote (REPLY) if it is free, else it puts the request in a queue. Enter with all votes. \textbf{Leave:} RELEASE to $R_i$; the members vote for the next.}
+\step{\textbf{Safe,} because the common member of two sets votes only once.}
+\step{\textbf{Better:} $3\sqrt N$ instead of $2(N-1)$ messages. For $N=100$: 30 against 198. But the delay is $2T$, not $T$.}
+\step{\textbf{Deadlock: yes.} Three sites each hold one vote and wait for the next one. \textbf{Repair:} send votes by time stamp; FAILED (``somebody older has my vote''), INQUIRE (``can you give it back?''), YIELD (``yes''). Then up to $5\sqrt N$ messages.}
+\answer{Fewer messages, longer delay, deadlock possible in the basic form. It does not keep the happened-before order; Ricart--Agrawala does.}
+\end{pyq}
+\begin{pyq}{Ricart--Agrawala}{NIT Hamirpur, CSD-412 end-sem, Dec 2014, Q4(b); CS-321, May 2023, Q4 and Q5(c)}{6 marks; 8 marks}
+\question{Give the algorithm. Does it satisfy the requests in happened-before order? Are safety and liveness met? How many messages?}
+\begin{algo}{Ricart-Agrawala at site i}
+want:     state = WANTED;  T = clock;  send REQUEST(T, i) to all others
+          wait for N-1 REPLYs;  state = HELD;  enter
+on REQUEST(Tj, j):
+          if state = HELD  or (state = WANTED and (T, i) < (Tj, j))
+               then keep it back
+               else send REPLY to j
+leave:    state = RELEASED;  send REPLY to all that were kept back
+\end{algo}
+\step{\textbf{Safety:} if $i$ and $j$ were both inside, each must have answered the other. But of two pairs $(T,i)$ one is smaller, and its owner does not answer.}
+\step{\textbf{Liveness:} the smallest waiting pair gets all answers; no cycle, because the pairs are totally ordered.}
+\step{\textbf{Happened-before:} a later request that knows of the earlier one has a greater Lamport time, so it comes later.}
+\answer{Yes, yes, yes; $2(N-1)$ messages. A crash of one site stops all.}
+\end{pyq}
+\begin{pyq}{Wait-for graph and a failing coordinator}{NIT Silchar, end-sem, Nov 2022, Q5}{10 marks}
+\question{Steps to construct the WFG for a distributed system? Three approaches of detection? How does centralised detection suffer when the coordinator fails? Use P1, P2, P3, R1, R2, R3 and two sites.}
+\step{\textbf{Steps:} (1) each site draws a local graph; (2) replace ``P waits for R, R is held by Q'' by P $\to$ Q; (3) join the local graphs; (4) look for a cycle.}
+\step{\textbf{Own example:} site 1: P1 holds R1 and wants R2, which P2 holds; P2 wants R3. Site 2: P3 holds R3 and wants R1. Local graph 1: P1 $\to$ P2 $\to$ P3. Local graph 2: P3 $\to$ P1. No local cycle, but together P1 $\to$ P2 $\to$ P3 $\to$ P1.}
+\step{Only the coordinator sees this cycle. If it fails, the deadlock stays for ever. Repairs: a second coordinator, an election, or a distributed algorithm.}
+\answer{Centralised, distributed, hierarchical.}
+\end{pyq}
+
+\section{Unit 3: Agreement and distributed file systems}
+\subsection{Agreement protocols}
+\idea{The healthy processors must decide the same, although some faulty ones send lies.}
+\textbf{System model:} $n$ processors, at most $m$ faulty, each can talk to each, the receiver knows the sender, messages arrive (synchronous). \emph{Oral} messages can be changed when passed on; \emph{signed} messages cannot.
+\cmp{Problem}{Who starts}{Result}{
+Byzantine agreement & one source with one value & all healthy: the same value; the source's value if the source is healthy\\
+Consensus & each with an own value & the same single value; if all had $v$, then $v$\\
+Interactive consistency & each with an own value & the same \emph{vector} of all values\\}
+\keyf{\text{oral messages: agreement is possible only if } n\ge3m+1,\text{ and it needs } m+1\text{ rounds}}
+\begin{algo}{Lamport-Shostak-Pease: OM(m)}
+OM(0):  the general sends his value to all; each uses it (nothing came: use 0)
+OM(m):  1. the general sends his value to all
+        2. each lieutenant acts as general in OM(m-1) and passes it to the others
+        3. each takes the majority of the values that it has
+\end{algo}
+\begin{wex}{four processors, one traitor}
+\F{byz}
+Left: L1 has 1 (from G), 1 (from L2), 0 (from L3): majority 1. L2 the same. \ Right: every lieutenant sees 1, 1, 0 in some order: majority 1 for all. They agree, although the general lied.\par
+\textbf{With three it fails:} L1 has only two values, 1 and 0, and cannot know who lies.
+\end{wex}
+\textbf{Dolev's algorithm} needs only a polynomial number of messages. \textbf{Applications:} fault-tolerant clock synchronisation; atomic commit in distributed databases (all commit or all abort); flight control; blockchains. \textbf{FLP theorem:} in an \emph{asynchronous} system no fixed algorithm can guarantee consensus if even one process may crash.
+
+\subsection{Distributed file systems}
+\textbf{Architecture:} file servers, clients with a cache, a name server. \textbf{Mechanisms:} \emph{mounting} (hang a remote tree into the own tree), \emph{caching}, \emph{hints} (information that may be old but helps), \emph{bulk transfer} (many blocks at once), \emph{encryption}.\par
+\textbf{Design issues:}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}X@{}}\toprule\textbf{Issue} & \textbf{Choices}\\\midrule
+Names & host:path; mounting; one global name space\\
+Cache place & in main memory (quick, works without a disk) or on the local disk (large, survives a crash)\\
+Writing & write-through (safe, slow); delayed write (quick, risk); write on close\\
+Consistency & the server tells the clients (callback) or the client asks (is my copy still valid?)\\
+Copies & more availability, but updates are harder\\
+Server & \emph{stateless}: remembers nothing, easy after a crash; \emph{stateful}: remembers open files, faster\\\bottomrule\end{tabularx}\end{center}}
+\textbf{Log structured file system:} memory is large, so most reads come from the cache and the disk mainly \emph{writes}. So collect all changes and write them in one long piece (\emph{segment}) at the end of a log: no seeks. An \emph{i-node map} finds the newest place of each i-node. A \emph{cleaner} copies the living blocks out of old segments and makes them free. After a crash read only the log after the last checkpoint.
+\begin{wex}{why the log is faster}
+Ten small writes, 10 ms seek and turn for each, 0.1 ms transfer each. Normal: $10\cdot10.1=101$ ms. Log: one seek and all transfers: $10+10\cdot0.1=11$ ms.
+\end{wex}
+
+\solved{3}
+\begin{pyq}{C, BG and IC}{NIT Hamirpur, CS-622, May 2022, Q6; CS-605, May 2018, Q7; CSD-412, Dec 2014 and Jan 2015, Q5(a)}{7 marks}\label{q:con}
+\question{Explain consensus (C), Byzantine generals (BG) and interactive consistency (IC) and their difference in termination, agreement and integrity. How can C be derived from IC and BG?}
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule & \textbf{C} & \textbf{BG} & \textbf{IC}\\\midrule Termination & \multicolumn{3}{l}{every correct process decides at some time}\\Agreement & same value & same value & same vector\\Integrity & if all correct ones & if the commander is correct: & if $p_i$ is correct: place $i$\\ & proposed $v$: $v$ & his value & of the vector is $v_i$\\\bottomrule\end{tabular}\end{center}
+\step{\textbf{IC from BG:} run BG $n$ times, each process is commander once. The $n$ results make the vector.}
+\step{\textbf{C from IC:} each process applies the same function to the same vector, for example \emph{majority}.}
+\step{\textbf{BG from C:} the commander sends his value to all; then all run C with what they received.}
+\answer{BG $\to$ IC $\to$ C $\to$ BG: a solution of one gives the others.}
+\end{pyq}
+\begin{pyq}{Why more than 3f}{NIT Hamirpur, CS-321 end-sem, May 2022, Q2}{8 marks}
+\question{A client sends a command to n servers. f may be malicious, and messages may be delayed without limit. Show that n $\ge$ 3f + 1 is needed.}
+\step{The client cannot wait for all: $f$ servers may never answer. So it must decide after $n-f$ answers.}
+\step{But the $f$ missing servers may only be \emph{slow} and honest. Then up to $f$ of the $n-f$ answers are lies.}
+\step{Honest answers: at least $n-2f$. They must be more than the lies: $n-2f>f$.}
+\answer{$n>3f$, so $n\ge3f+1$. With $n=3f$: $f$ honest against $f$ lying answers, no decision.}
+\end{pyq}
+\begin{pyq}{NFS and DFS}{NIT Hamirpur, CS-622, May 2022, Q7; CSD-412, Dec 2014, Q5(b), Jan 2015, Q5(b)}{7 marks}
+\question{Basic difference in architecture? Stateless and stateful? Use of caching in each?}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule\textbf{Point} & \textbf{NFS (up to version 3)} & \textbf{DFS (DCE, from AFS)}\\\midrule Name space & each client mounts as it likes & one global tree\\Server & stateless; each request is complete & stateful; knows who has a copy\\Unit in the cache & blocks & large pieces or whole files\\Still valid? & the client asks by time stamp, & the server calls back\\ & after 3 to 30 s & (tokens)\\After a server crash & the client simply repeats & the state must be built again\\Consistency & may be old for some seconds & like one computer\\\bottomrule\end{tabular}\end{center}
+\step{\textbf{Why not always strong consistency?} Every write must first inform all copies: more messages, slow over long lines, and it stops when a client cannot be reached.}
+\answer{NFS: simple and robust. DFS: fewer messages with many users and stronger consistency.}
+\end{pyq}
+
+\section{Unit 4: Shared memory and load}
+\subsection{Distributed shared memory (DSM)}
+\idea{Programs use normal memory addresses. If a page is not here, the system fetches it from another computer.}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}XX@{}}\toprule\textbf{Algorithm} & \textbf{How} & \textbf{Good and bad}\\\midrule
+Central server & one server does all reads and writes & simple; bottleneck\\
+Migration & the page moves to the user & good for one user; \emph{thrashing} if two use it\\
+Read replication & many read copies \emph{or} one writer; a write removes the copies & good for many reads; most used\\
+Full replication & many writers; a sequencer gives numbers to the writes & every write goes to all\\\bottomrule\end{tabularx}\end{center}}
+\textbf{Coherence:} what may a read return? \emph{Strict}: the last write (impossible without a global clock). \emph{Sequential}: all see one common order. \emph{Processor}: writes of one processor in order. \emph{Weak, release}: only correct at synchronisation points.\par
+\textbf{Protocols:} \emph{write-invalidate} (remove the other copies) and \emph{write-update} (send the new value to all).\par
+\textbf{Design issues:} \emph{page size} (large: fewer transfers, but \textbf{false sharing}: two programs use different data on the same page) and \emph{page replacement} (who keeps the last copy?).
+
+\subsection{Distributed scheduling}
+\idea{Move work from busy computers to idle ones.}
+\textbf{Load} is usually measured by the length of the CPU queue. \emph{Load sharing}: nobody idle while others wait. \emph{Load balancing}: all equally loaded (more transfers). \emph{Static}: fixed; \emph{dynamic}: looks at the present state; \emph{adaptive}: changes its own behaviour too.\par
+\textbf{Four components:} \emph{transfer policy} (when? threshold of the queue), \emph{selection policy} (which task? a new one is cheapest), \emph{location policy} (where to? polling), \emph{information policy} (when to collect data? on demand, periodic, on change).
+\cmp{Algorithm}{Who starts}{Behaviour}{
+Sender-initiated & a busy node looks for an idle one & good at low load; \textbf{unstable} at high load: all ask, nobody can help\\
+Receiver-initiated & an idle node looks for work & stable at high load; often moves running tasks\\
+Symmetrically initiated & both & good at low load, but also unstable at high load\\
+Adaptive (stable) & keeps lists: sender, receiver, OK & stops sender questions at high load\\}
+\textbf{Stability:} an algorithm is unstable if its own messages load the system, or if tasks are moved round and round without being worked on.\par
+\textbf{Selecting:} low load: sender-initiated. Very different load: receiver-initiated. Both: stable symmetric. \textbf{Requirements:} scalable, transparent for place, same result, heterogeneous machines, saves the state.\par
+\textbf{Task migration:} (1) \emph{state transfer}: stop the task, copy registers and address space; (2) \emph{unfreeze} it at the new place and send its messages on. Issues: moving the state, transparency for place, structure of the mechanism, performance.
+\begin{wex}{three ways to move a task of 64 MB}
+Network 100 MB/s; at once the task needs only 1 MB.\par
+\emph{Total copy:} the task stands still for $64/100=0.64$ s.\par
+\emph{Pre-copy:} copy while it runs; then only the changed pages, for example 2 MB: 0.02 s.\par
+\emph{Copy on reference:} move 1 MB: 0.01 s; later pages come when needed, so the old computer must stay alive.
+\end{wex}
+
+\solved{4}
+\begin{pyq}{A scheme for load balancing}{NIT Silchar, end-sem, Nov 2019, Q4}{10 marks}
+\question{Suggest a scheme to balance the load on a set of computers: (i) requirements met, (ii) suitable applications, (iii) how to measure load, (iv) how to monitor and choose the place for a new process (no migration), (v) what changes if processes can be migrated?}
+\step{(i) Shorter answer time, no idle machines, nothing visible for the user.}
+\step{(ii) Independent jobs that need much CPU and little data: compiling, rendering, simulation. Not: programs that use a local device.}
+\step{(iii) Length of the ready queue, averaged over some seconds. Accurate enough; a very exact number is old when it arrives.}
+\step{(iv) Threshold 3 (own choice). If the queue is longer, poll up to 5 random machines and send the new process to the first one below the threshold; else keep it.}
+\step{(v) Then idle machines can also ask for \emph{running} tasks (receiver-initiated). It repairs wrong first choices, but moving state costs time, so only long tasks should move.}
+\answer{Use the four words transfer, selection, location, information as headings.}
+\end{pyq}
+\begin{pyq}{Memory terms}{NIT Hamirpur, CSE-610 end-sem, May 2018, Q6}{4 marks}
+\question{Explain for distributed shared memory: coherence, write-invalidate, false sharing, thrashing.}
+\step{\textbf{Coherence:} rules for which value a read returns when there are copies. \textbf{Write-invalidate:} before a write all other copies are removed.}
+\step{\textbf{False sharing:} A uses $x$, B uses $y$, both lie on one page; the page jumps although nothing is shared. \textbf{Thrashing:} the page travels all the time and no work is done.}
+\answer{Help: smaller pages, put unrelated data on different pages, keep a page for a minimum time.}
+\end{pyq}
+
+\section{Unit 5: Failure recovery and fault tolerance}
+\subsection{Fault, error, failure}
+A \textbf{fault} (broken memory cell) causes an \textbf{error} (wrong value in the state), and this can cause a \textbf{failure} (wrong service). \textbf{Classes:} process failure, system failure (crash), storage failure, communication failure.
+\cmp{Recovery}{Idea}{Good and bad}{
+Forward & repair the state and go on & quick; only if the damage is known exactly (error correcting code)\\
+Backward & go back to an old good state & works for unknown errors; costs time and storage; money that is paid out does not come back\\}
+\textbf{Backward recovery:} \emph{operation-based}: a log on stable storage; \emph{undo} and \emph{redo}. \textbf{Write-ahead log rule:} first the log, then the data. \emph{State-based}: save the whole state (\textbf{checkpoint}); \emph{shadow pages}: change a copy, then switch.\par
+\textbf{Fault tolerance:} copies (\emph{redundancy}) and voting: with \emph{triple modular redundancy} three units vote and one may be wrong.
+
+\subsection{Recovery when processes talk to each other}
+\F{dom}
+\begin{itemize}
+\item \textbf{Orphan message:} received, but its sending was rolled back. Y fails and goes back to $y_3$; message m is then an orphan at X, so X must go back too.
+\item \textbf{Domino effect:} one rollback forces the next one, in the worst case back to the start.
+\item \textbf{Lost message:} sent, but its receiving was rolled back; nobody sends it again.
+\item \textbf{Livelock:} one failure causes endless rollbacks, because old messages still arrive.
+\end{itemize}
+\textbf{Consistent set of checkpoints} (recovery line): no orphan messages between them. \textbf{Strongly consistent:} also no lost messages; no message crosses the line.
+
+\section{Unit 6: Checkpointing}
+\cmp{Point}{Synchronous (Koo--Toueg)}{Asynchronous (Juang--Venkatesan)}{
+Checkpoints & all together, coordinated & each alone, plus a log of messages\\
+Normal work & extra messages, waiting & quick\\
+Recovery & simple: last checkpoint & must search a consistent set\\
+Domino effect & no & possible, reduced by the log\\}
+\begin{algo}{Koo-Toueg: synchronous checkpoint in two phases}
+phase 1:  the starter takes a TENTATIVE checkpoint and asks the processes
+          from which it has received messages since the last checkpoint;
+          they do the same and answer yes or no
+phase 2:  all yes: make the checkpoints PERMANENT      one no: throw them away
+between the phases no process sends normal messages
+\end{algo}
+\textbf{Why consistent?} Nobody sends between the phases, so no message can be received inside and sent outside the line. Each process keeps at most two checkpoints. Rollback works in the same two phases.\par
+\textbf{Juang--Venkatesan:} each process counts the messages that it sent to and received from each neighbour. After a failure all tell how many they have \emph{sent}. If I have received more than you now remember to have sent, the extra ones are orphans: I roll back until the numbers fit. Repeat for $N$ rounds.
+\begin{wex}{the counting rule}
+Y goes back to a state with 2 messages sent to X. X has received 3 from Y. $3>2$: X rolls back to the last event with at most 2 received.
+\end{wex}
+\textbf{Distributed databases:} transactions must not be stopped for a checkpoint. \emph{Son and Agrawala}: a global checkpoint number divides the transactions: those \emph{before} it are included, those \emph{after} it work on new versions. So the checkpoint is consistent while the database runs.\par
+\textbf{Replicated databases:} a site that comes back has old copies. (1) \emph{Message spoolers} on other sites keep the missed updates; or (2) \emph{copier transactions} fetch new copies; until then the old copies are marked as unreadable.
+
+\solved{5 and 6}
+\begin{pyq}{Fault tolerance and a damaged site}{NIT Silchar, end-sem, Nov 2022, Q1(b), (c)}{3 + 5 marks}
+\question{What is fault tolerance? Which types of failure exist? There are n sites; one is damaged or a message is not transferred. How will you recover the site?}
+\step{\textbf{Fault tolerance:} the service goes on, perhaps slower, although parts fail.}
+\step{\textbf{Types:} crash, omission, timing, response (wrong value), arbitrary.}
+\step{\textbf{Recovery of a site:} (1) notice it (no heartbeat); (2) the others work with their copies; (3) the site restarts, loads its last checkpoint and repeats the log; (4) it fetches the missed updates from spoolers or by copier transactions; (5) it joins again.}
+\step{\textbf{Lost message:} acknowledgement, time limit, send again, sequence numbers against duplicates.}
+\answer{Detect, replace, roll back, catch up, join.}
+\end{pyq}
+\begin{pyq}{Orphan message and domino effect}{SVNIT Surat, CS304 end-sem, May 2022, Q6(b)}{3 marks}
+\question{Explain with a diagram: (1) orphan message and domino effect, (2) lost message.}
+\step{Draw the picture of Unit 5. Y fails and goes back to $y_3$. The sending of m is forgotten, but X has received it: m is an \textbf{orphan}. X must go back to $x_3$.}
+\step{If Y must go back further, to $y_2$, the message from Y to X after $y_2$ is an orphan too, and X goes back to $x_2$, and so on: \textbf{domino effect}.}
+\step{\textbf{Lost:} the receiver goes back to a point before the receiving, the sender does not.}
+\answer{Orphan = received, never sent. Lost = sent, never received.}
+\end{pyq}
+\traps{Snapshot = a photo at one moment & It is a \emph{possible} state, perhaps never real at one moment.\\
+Offset $=T_2-T_1$ & That includes the travel time; use all four times.\\
+Marker rule for the first channel forgotten & Its state is empty.\\
+BSS counts receive events & It counts only broadcasts.\\
+$C(a)<C(b)$ means $a\to b$ & Only the other direction is true for Lamport clocks.\\}

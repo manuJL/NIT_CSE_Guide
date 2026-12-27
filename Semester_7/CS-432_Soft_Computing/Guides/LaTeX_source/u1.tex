@@ -1,0 +1,28 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: What is soft computing?}
+\cmp{Point}{Hard computing}{Soft computing}{
+Data & exact & unclear, noisy, incomplete\\
+Logic & true or false & degrees between 0 and 1\\
+Method & exact program, proof & learning, rules, random search\\
+Result & exact, the same each time & good enough, can differ\\
+Example & sorting, bank account & reading handwriting, parking a car\\}
+\textbf{Why?} Some models are unknown, some searches too large, and people think with words. The tools complete each other:
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}XX@{}}\toprule\textbf{Tool}&\textbf{Strong in}&\textbf{Weak in}\\\midrule
+Fuzzy logic & rules that people understand & does not learn by itself\\
+Neural network & learning from data & cannot explain itself\\
+Genetic algorithm & global search without derivative & slow, no guarantee\\\bottomrule\end{tabularx}}
+
+\subsection{A neuron}
+\keyf{y=f\Big(b+\sum_iw_ix_i\Big)}
+Activation functions: step; unipolar sigmoid $\frac1{1+e^{-\lambda x}}$ with $f'=\lambda f(1-f)$; bipolar sigmoid $\frac{1-e^{-\lambda x}}{1+e^{-\lambda x}}$ with $f'=\frac\lambda2(1+f)(1-f)$. \textbf{Learning rules:} Hebb $\Delta w=xy$; perceptron $\Delta w=\eta(t-y)x$; delta $\Delta w=\eta(t-y)f'(net)x$.\par
+\textbf{XOR problem:} no straight line separates (0,1),(1,0) from (0,0),(1,1). One neuron is not enough; two hidden neurons are: $x_1$ OR $x_2$, and NOT($x_1$ AND $x_2$), joined with AND.
+\subsection{Fuzzy inference system (FIS)}
+\idea{A person controls a shower with rules such as ``if the water is \emph{rather} cold, turn \emph{a little} to hot''. A FIS does the same in numbers.}
+\cfig{\begin{tikzpicture}[font=\footnotesize,b/.style={draw,thick,fill=cblight,rounded corners,minimum height=9mm,align=center,minimum width=24mm}]
+\node(i)at(-1.6,0){number};\node[b](a)at(0.9,0){fuzzify};\node[b](c)at(4.3,0){inference\\engine};\node[b](d)at(7.7,0){defuzzify};\node(o)at(10.2,0){number};\node[b](r)at(4.3,1.5){rules and\\membership functions};\draw[->,thick](i)--(a);\draw[->,thick](a)--(c);\draw[->,thick](c)--(d);\draw[->,thick](d)--(o);\draw[->,thick](r)--(c);
+\end{tikzpicture}}{Parts of a fuzzy inference system}
+\cmp{Point}{Mamdani}{Sugeno}{
+THEN part & fuzzy set (``speed is high'') & formula ($z=px+qy+r$) or constant\\
+Defuzzification & centroid of the joined area & weighted mean of the $z_i$\\
+Good for & knowledge of experts, easy to read & fast control, learning from data\\}

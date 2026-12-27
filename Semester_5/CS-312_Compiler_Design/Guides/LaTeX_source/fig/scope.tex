@@ -1,0 +1,4 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\foreach \n/\x/\t/\b in {m/0/main (level 0)/{x: integer\\y: integer},p/5/P (level 1)/{x: boolean\\a: boolean},q/10/Q (level 2)/{x: real\\y: real\\z: real}}{\node[bx,align=left,minimum width=2.6cm] (\n) at (\x,0){\b};\node[font=\scriptsize\bfseries] at (\x,.95){\t};}
+\draw[->,thick] (q)--(p) node[midway,above,font=\scriptsize]{outside};\draw[->,thick] (p)--(m) node[midway,above,font=\scriptsize]{outside};
+\end{tikzpicture}}{The search begins in the innermost table and follows the pointers to the outside.}

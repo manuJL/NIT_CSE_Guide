@@ -1,0 +1,12 @@
+\begin{qbox}{Norton equivalent with a dependent source}{Mid 2023 Q5, End Feb 2023 Q1b, 5 marks}
+\asked{Find the Norton equivalent between a and b.}
+\begin{cir}\draw (0,0) to[vs=18 V] (0,2.5) to[R,l=$6\,\Omega$] (3,2.5) to[R,l=$2\,\Omega$] (6.5,2.5) to[short,-o] (8,2.5) node[right]{a}; \draw (3,2.5) to[R,l_=$3\,\Omega$,v^=$v_o$] (3,0); \draw (6.5,2.5)--(6.5,4) to[dir=$0.25v_o$] (3,4)--(3,2.5); \draw (0,0)--(3,0) to[short,-o] (8,0) node[right]{b}; \nd{3,2.5}{above left}{X}\end{cir}
+\method{With a dependent source, use $R_N=V_{oc}/I_{sc}$.}
+\step{\textbf{Short a--b.} KCL at X: $\dfrac{v_o-18}{6}+\dfrac{v_o}{3}+\dfrac{v_o}{2}-0.25v_o=0$. So $0.75v_o=3$ and $v_o=4$ V.\mk{1.5}}
+\step{$I_{sc}=\dfrac{v_o}{2}-0.25v_o=0.25\times4=1$ A.\mk{1}}
+\step{\textbf{Open circuit.} At a: $\dfrac{v_o-V_a}{2}=0.25v_o$, so $V_a=0.5v_o$.\mk{1}}
+\step{The 2\ohm\ and the source then only circulate current between X and a. So $\dfrac{18-v_o}{6}=\dfrac{v_o}{3}$, $v_o=6$ V, and $V_{oc}=3$ V.\mk{1}}
+\step{$R_N=\dfrac{3}{1}=3$\ohm.\mk{0.5}}
+\ans{$I_N=1$ A (toward a), $R_N=3$\ohm.}
+\traps{Switching off the $0.25v_o$ source to get $R_N$ & it depends on $v_o$, so it stays}
+\end{qbox}

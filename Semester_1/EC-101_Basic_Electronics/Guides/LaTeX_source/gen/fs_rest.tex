@@ -1,0 +1,21 @@
+\subsubsection*{BJT and biasing}
+\tabw{P{0.3\linewidth}Y}{\textbf{Quantity} & \textbf{Formula}\\\midrule
+Currents & $I_E=I_B+I_C$;\quad $I_C=\beta I_B+I_{CEO}$;\quad $I_C=\alpha I_E+I_{CBO}$\\
+Gains & $\beta=\dfrac{\alpha}{1-\alpha}$;\quad $\alpha=\dfrac{\beta}{1+\beta}$;\quad $I_{CEO}=(1+\beta)I_{CBO}$\\[6pt]
+Load lines & DC: $V_{CC}$ to $V_{CC}/R_C$.\quad AC: $V_{CEQ}+I_{CQ}r_L$ to $I_{CQ}+V_{CEQ}/r_L$, $r_L=R_C\parallel R_L$\\
+Fixed bias & $I_B=\dfrac{V_{CC}-V_{BE}}{R_B}$;\quad $S=1+\beta$\\[8pt]
+Emitter bias & $I_B=\dfrac{V_{CC}-V_{BE}}{R_B+(1+\beta)R_E}$;\quad $S=\dfrac{(1+\beta)(1+R_B/R_E)}{(1+\beta)+R_B/R_E}$\\[10pt]
+Collector feedback & $I_B=\dfrac{V_{CC}-V_{BE}}{R_B+\beta(R_C+R_E)}$\\[8pt]
+Voltage divider & $V_{Th}=\dfrac{V_{CC}R_2}{R_1+R_2}$;\quad $R_{Th}=R_1\parallel R_2$;\quad $I_B=\dfrac{V_{Th}-V_{BE}}{R_{Th}+(1+\beta)R_E}$\\[8pt]
+Stability (general) & $S=\dfrac{1+\beta}{1-\beta\,dI_B/dI_C}$;\quad $\Delta I_C=S(I_{CO})\Delta I_{CO}+S(V_{BE})\Delta V_{BE}+S(\beta)\Delta\beta$\\}
+\subsubsection*{h-parameters (CE)}
+\tabw{P{0.3\linewidth}Y}{\textbf{Quantity} & \textbf{Formula}\\\midrule
+Equations & $V_i=h_{ie}I_i+h_{re}V_o$;\quad $I_o=h_{fe}I_i+h_{oe}V_o$\\
+Complete model & $A_i=\dfrac{h_{fe}}{1+h_{oe}R_L}$;\quad $Z_i=h_{ie}-h_{re}A_iR_L$;\quad $A_v=-\dfrac{A_iR_L}{Z_i}$;\quad $Z_o=\dfrac{1}{h_{oe}-\frac{h_{fe}h_{re}}{h_{ie}+R_s}}$\\[12pt]
+Approximate model & $Z_{in}=R_B\parallel h_{ie}$;\quad $Z_{out}=R_C$;\quad $A_v=-\dfrac{h_{fe}(R_C\parallel R_L)}{h_{ie}}$\\}
+\subsubsection*{FET}
+\tabw{P{0.3\linewidth}Y}{\textbf{Quantity} & \textbf{Formula}\\\midrule
+JFET, depletion MOSFET & $I_D=I_{DSS}\left(1-\dfrac{V_{GS}}{V_P}\right)^2$;\quad $g_m=\dfrac{2I_{DSS}}{|V_P|}\left(1-\dfrac{V_{GS}}{V_P}\right)$\\[8pt]
+Enhancement MOSFET & $I_D=k(V_{GS}-V_T)^2$ for $V_{DS}\ge V_{GS}-V_T$;\quad $g_m=2k(V_{GS}-V_T)$\\
+Bias & self: $V_{GS}=-I_DR_S$;\quad divider: $V_{GS}=V_G-I_DR_S$;\quad $V_{DS}=V_{DD}-I_D(R_D+R_S)$\\
+Amplifier (common source) & $A_v=-g_mR_D$;\quad $Z_i=R_G$;\quad $Z_o=R_D$\\}

@@ -1,0 +1,11 @@
+\begin{qbox}{Norton with dependent sources: a negative resistance}{End Jul 2021 Q1b, 5 marks}
+\asked{Find the Norton equivalent at x--y.}
+\begin{cir}\draw (0,0) to[vs=2 V] (0,2.5) to[R,l=$100\,\Omega$,i>^=$i$] (3,2.5); \draw (3,0) to[dsr=$V_{xy}$] (3,2.5); \draw (0,0)--(8,0) to[short,-o] (9.4,0) node[right]{y}; \draw (5.6,2.5) to[di=$6i$] (5.6,0); \draw (5.6,2.5)--(8,2.5) to[R,l=$30\,\Omega$] (8,0); \draw (8,2.5) to[short,-o] (9.4,2.5) node[right]{x};\end{cir}
+\step{Left loop: $i=\dfrac{2-V_{xy}}{100}$.\mk{1}}
+\step{Short x--y: $V_{xy}=0$, $i=0.02$ A. The $6i=0.12$ A flows down, so the short must bring it back up: $I_{sc}=-0.12$ A (x to y).\mk{1}}
+\step{Open circuit: $\dfrac{V_{xy}}{30}+6\times\dfrac{2-V_{xy}}{100}=0$.\mk{1}}
+\step{$V_{xy}(0.0333-0.06)=-0.12$, so $V_{oc}=4.5$ V.\mk{1}}
+\step{$R_N=\dfrac{4.5}{-0.12}=-37.5$\ohm.\mk{1}}
+\ans{$I_N=-0.12$ A (that is, 0.12 A toward y), $R_N=-37.5$\ohm.}
+\traps{Thinking a negative resistance must be an error & the dependent source feeds energy in, so $R_N$ can be negative. Say so in one line}
+\end{qbox}

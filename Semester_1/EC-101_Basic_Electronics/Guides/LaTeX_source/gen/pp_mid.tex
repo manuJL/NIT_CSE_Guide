@@ -1,0 +1,62 @@
+These papers are \emph{ours}, not old papers. They follow the real format. The numbers are new. Use a clock: 90 minutes, no notes.
+\begin{ppaper}{Practice paper A \quad (style of September 2026) \hfill 30 marks, 90 minutes}
+All questions are compulsory.
+\pqs{
+\item (a) True or false, with reason: ``The depletion layer of a heavily doped junction is wide.'' \M{1}\\
+(b) Explain the working of a PN junction in forward and reverse bias and draw the V--I characteristic. \M{4}
+\item (a) A diode has $I_0=5\ \mu$A at 300 K and $\eta=1$. Find the voltage for a forward current of 20 mA. \M{1}\\
+(b) A 12 V source feeds a silicon diode through 2 k$\Omega$. A 1 k$\Omega$ resistor is in parallel with the diode. Is the diode ON? Find $V_D$ and $I_D$. \M{4}
+\fig{\begin{circuitikz}[font=\small]\draw (0,2.4) to[R,l=2 k$\Omega$] (3,2.4)--(5,2.4) to[D*,l=Si] (5,0)--(0,0); \Batt{0}{2.4}{0}{12 V} \draw (3,2.4) to[R,l_=1 k$\Omega$,*-*] (3,0);\end{circuitikz}}
+\item One mark each. \M{5}\\
+(a) A silicon and a germanium diode are in \emph{series} with 2 k$\Omega$ across 10 V, both forward biased. Find the current.\\
+(b) Draw the symbol of an LED and name its bias.\\
+(c) What is the PIV of a bridge rectifier?\\
+(d) Give one use of a clamper.\\
+(e) Define ripple factor.
+\item (a) $E=15$ V, silicon diode $D_1$ and $R_1=2.2$ k$\Omega$ are in series with a second silicon diode $D_2$ to the return line. $R_2=1$ k$\Omega$ is in parallel with $D_2$. Find $I_1$ (supply), $I_2$ (in $R_2$) and $I_3$ (in $D_2$). \M{4}\\
+(b) How does drift current differ from diffusion current? \M{1}
+\item (a) A bridge of ideal diodes works from 230 V, 50 Hz through a 10:1 transformer into 100 $\Omega$. Find the DC output voltage, the PIV and the output frequency. \M{3}\\
+(b) A two-diode full-wave rectifier has 30 V rms from the centre tap to each end, diode resistance 20 $\Omega$ and load 480 $\Omega$. Find the mean and the rms load current. \M{2}
+\item (a) A Zener regulator has $V_s=18$ V, $R=500\ \Omega$, $R_L=1.5$ k$\Omega$, $V_Z=12$ V, $P_{ZM}=100$ mW. Find $V_L$, $V_R$, $I_Z$ and $P_Z$. \M{4}\\
+(b) State one difference between Zener and avalanche breakdown. \M{1}
+}
+\end{ppaper}
+\par\needspace{14\baselineskip}
+\begin{answerbox}\textbf{Answers to practice paper A}
+\tabw{lY}{\textbf{Q} & \textbf{Answer}\\\midrule
+1a & False. More ions per unit length means a \emph{narrow} layer, $W\propto1/\sqrt N$.\\
+1b & Follow \qp{D05}.\\
+2a & $V=0.02586\ln\left(\dfrac{20\text{ mA}}{5\ \mu\text{A}}+1\right)=0.02586\times8.294=0.215$ V.\\
+2b & Remove the diode: $12\times\frac13=4$ V, more than 0.7 V, so it is ON and $V_D=0.7$ V.\newline Current in 2 k$\Omega$: $(12-0.7)/2=5.65$ mA.\newline Current in 1 k$\Omega$: $0.7/1=0.7$ mA.\newline $I_D=5.65-0.7=4.95$ mA.\\
+3 & (a) $(10-0.7-0.3)/2=4.5$ mA. (b) Diode symbol with two arrows going out; forward bias. (c) $V_m$. (d) DC restoration in television. (e) rms value of the AC part divided by the DC value.\\
+4a & $D_2$ holds 0.7 V, so $I_2=0.7/1=0.7$ mA.\newline $I_1=(15-0.7-0.7)/2.2=6.18$ mA.\newline $I_3=6.18-0.7=5.48$ mA.\\
+4b & Drift needs an electric field. Diffusion needs a concentration difference.\\
+5a & $V_s=23$ V rms and $V_m=32.5$ V.\newline $V_{dc}=0.637\times32.5=20.7$ V.\newline PIV $=32.5$ V. Frequency $=100$ Hz.\\
+5b & $I_m=42.43/500=84.9$ mA.\newline $I_{dc}=0.637\times84.9=54.0$ mA.\newline $I_{rms}=84.9/\sqrt2=60$ mA.\\
+6a & Test: $18\times1.5/2.0=13.5$ V, above 12 V, so ON.\newline $V_L=12$ V and $V_R=6$ V.\newline $I_R=6/0.5=12$ mA and $I_L=12/1.5=8$ mA.\newline $I_Z=4$ mA and $P_Z=48$ mW (below 100 mW, safe).\\
+6b & Zener: heavy doping, strong field pulls electrons out, below about 5 V. Avalanche: light doping, collisions, above about 6 V.\\}
+\end{answerbox}
+\begin{ppaper}{Practice paper B \quad (style of October 2024 and 2025) \hfill 30 marks, 90 minutes}
+All questions are compulsory. Each carries 6 marks.
+\pqs{
+\item What are transition and diffusion capacitance? Explain the diode that is based on one of them. \M{6}
+\item A Zener regulator has $V_i=40$ V, $R=1$ k$\Omega$, $V_Z=10$ V and $I_{ZM}=24$ mA. Find the range of $R_L$ and $I_L$ that keeps $V_L$ at 10 V, and the wattage of the Zener. \M{6}
+\item The input of the circuit is a sine wave of 15 V peak. The diodes are ideal. Find the two clipping levels, sketch $v_o$, and find the largest current in $R$ in each half cycle. \M{6}
+\fig{\cktTwoClip{1 k$\Omega$}{8 V}{5 V}}
+\item (a) Explain a bridge rectifier and give its efficiency. \M{3}\\
+(b) A full-wave rectifier with ideal diodes gets a square wave of $\pm20$ V. Find its ripple factor and efficiency. \M{3}
+\item (a) A clamper has an ideal diode pointing down in series with a 3 V battery ($+$ on top). The input is a $\pm15$ V square wave. Sketch $v_o$. \M{3}\\
+(b) Derive the dynamic resistance of a diode and find it at 5 mA for $\eta=2$ at 300 K. \M{3}
+}
+\end{ppaper}
+\par\needspace{14\baselineskip}
+\begin{answerbox}\textbf{Answers to practice paper B}
+\tabw{lY}{\textbf{Q} & \textbf{Answer}\\\midrule
+1 & Follow \qp{D11}.\\
+2 & $I_R=(40-10)/1=30$ mA.\newline Smallest load: $I_{L(max)}=30$ mA, so $R_{L(min)}=10/30\text{ mA}=333\ \Omega$.\newline Largest load: $I_{L(min)}=30-24=6$ mA, so $R_{L(max)}=10/6\text{ mA}=1.67$ k$\Omega$.\newline $P_{ZM}=10\times24=240$ mW.\\
+3 & $v_o$ follows the input between $-5$ V and $+8$ V and is flat outside.\newline Positive peak: $(15-8)/1=7$ mA.\newline Negative peak: $(-15+5)/1=-10$ mA.\\
+4a & Follow \qp{R03}. $\eta_{max}=81.2\,\%$.\\
+4b & Both halves give $+20$ V, so the output is a steady 20 V. $V_{dc}=V_{rms}=20$ V, so $\gamma=0$ and $\eta=100\,\%$.\\
+5a & The diode conducts at $+15$ V and holds the output at $+3$ V. $V_C=15-3=12$ V. At $-15$ V the output is $-15-12=-27$ V. Square wave between $+3$ V and $-27$ V; swing 30 V.\\
+5b & $r_d=\eta V_T/I_D=2\times25.86/5=10.3\ \Omega$. Derivation: \qp{D06}.\\}
+\end{answerbox}

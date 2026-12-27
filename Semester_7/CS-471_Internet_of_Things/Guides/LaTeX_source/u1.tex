@@ -1,0 +1,79 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction}
+\subsection{What IoT is}
+\idea{Things with a sensor, a small computer and a network. They measure, tell, decide and act without a person at the keyboard.}
+\life{A water tank in a hostel: a sensor measures the level, a board sends it, a program sees ``full'' and switches the pump off. You see it on the phone.}
+\cfig{\begin{tikzpicture}[font=\footnotesize,b/.style={draw,thick,fill=cblight,minimum height=9mm,minimum width=19mm,align=center}]
+\node[b](s)at(0,0){sensor,\\actuator};\node[b](n)at(3,0){node:\\ADC, CPU, radio};\node[b](g)at(6.3,0){gateway};\node[b](c)at(9.2,0){cloud:\\store, analyse};\node[b](u)at(12.1,0){app, user};
+\draw[<->,thick](s)--(n);\draw[<->,thick,dashed](n)--node[above=4mm,font=\scriptsize]{Zigbee, LoRa}(g);\draw[<->,thick](g)--node[above,font=\scriptsize]{IP}(c);\draw[<->,thick](c)--(u);
+\end{tikzpicture}}{The way of the data. The gateway changes local radio into internet packets}
+\textbf{Benefits:} live knowledge, less energy and waste, repair before the break. \textbf{Challenges:} battery, security, many standards, amount of data, privacy, no network at the place, updates over ten years.
+\cmp{Point}{M2M}{IoT}{
+Connection & device to device, often one operator & everything by IP and the internet\\
+Focus & hardware, one task & data and services for many tasks\\
+System & closed & open interfaces, many makers\\
+Example & vending machine calls its owner by SMS & health band, phone, cloud, doctor\\}
+\textbf{Cyber-physical system (CPS):} computer and physical process in one closed control loop (robot, aeroplane). \textbf{WSN:} only the network of sensors; one part of IoT.
+\subsection{Layers}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{6.2cm}X@{}}\toprule
+\textbf{Layer} & \textbf{Task} & \textbf{Example}\\\midrule
+Perception & measure, move & sensor, motor, RFID\\
+Network & carry the data & Zigbee, Wi-Fi, LoRaWAN, 5G, gateway\\
+Middleware, processing & store, filter, decide & cloud, fog, database\\
+Application & use it & smart parking, health app\\
+Business & rules, money, reports & cost, privacy\\\bottomrule
+\end{tabularx}}
+
+The three-layer form is perception, network, application.
+\subsection{Components}
+\textbf{Digital signal processing in the node:} remove noise and send only what is new. \emph{Moving average} of 20, 21, 35, 20, 19 over three values: 25.3, 25.3, 24.7; the \emph{median} gives 21, 21, 20 and removes the wrong value 35 completely.\par
+\textbf{Data transmission:} send always, at fixed times, or only on change.
+\cmp{Channel}{Wired}{Wireless}{
+Good & sure, fast, brings power too & no cable, movable, cheap to install\\
+Bad & cable cost, fixed place & battery, interference, easy to listen to\\
+Use & machine in a factory (Ethernet, RS-485, CAN) & fields, meters, wearables\\}
+\textbf{Back-end analysis:} describe (what happened), diagnose (why), predict (what comes), prescribe (what to do).\par
+\textbf{Packaging:} against water and dust (IP67: dust-tight, 30 minutes at 1 m under water), heat, shocks; metal boxes stop radio; the sensor needs contact with air or water; battery must be reachable.
+\subsection{Power}
+\keyf{I_{avg}=\frac{I_{on}t_{on}+I_{sleep}t_{sleep}}{t_{on}+t_{sleep}}\qquad\text{life}=\frac{\text{capacity}}{I_{avg}}}
+The radio needs most of the energy. So: sleep long, send short, process locally. Extra energy: solar, vibration, heat (\emph{energy harvesting}).
+\traps{``IoT = sensor network'' & IoT also has internet, storage, application\\
+Forgetting the sleep current & over years it may decide the battery life\\
+``The gateway only forwards'' & it also translates, filters and protects\\}
+
+\solved{1}
+\begin{pyq}{M2M and IoT with a health band}{NIT Hamirpur, CS-744 (dual degree) May 2023, Q1}{5 marks}
+\question{Explain the benefits of an IoT approach over M2M with a health band as example. Compare the characteristics.}
+\step{M2M form: the band sends the pulse only to the phone app of the same maker. Useful, but closed.}
+\step{IoT form: band $\to$ phone (gateway) $\to$ cloud. Now the pulse is joined with sleep, weather and old values; the doctor gets a warning; an ambulance service can use the same data through an open interface.}
+\step{Add the comparison table: connection, focus, openness, scale, example.}
+\end{pyq}
+
+\begin{pyq}{Functional layers}{NIT Hamirpur, CS-744 May 2023, Q5; BIT Mesra, IT423 End 2022, Q1(b)}{5 and 3 marks}\label{q:layers}
+\question{Explain the functional layers and capabilities of an IoT solution with a diagram.}
+\step{Draw the figure ``way of the data'' and write the layer table below it.}
+\step{Add the capabilities that go through all layers: \textbf{security} (identity, encryption), \textbf{management} (updates, state of the battery), \textbf{quality} (delay, loss).}
+\end{pyq}
+
+\begin{pyq}{Parking lot: views of an IoT system}{NIT Hamirpur, CS-744 May 2023, Q6; similar NIT Patna, CS54117 Mid 2023, Q4}{5 marks each}
+\question{Explain deployment and operational view, resources, services, virtual entities and users with a parking lot.}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}X@{}}\toprule\textbf{Term}&\textbf{Parking lot}\\\midrule Physical entity&one parking place\\Virtual entity&its record: number 17, state ``free''\\Device&ultrasonic sensor with a node; display at the gate\\Resource&software on the node that gives the distance; database in the cloud\\Service&``list free places'', ``reserve place 17''\\Users&driver (app), guard, owner\\Deployment and operational view&20 sensors on LoRa or Zigbee, one gateway at the gate, cloud server, app; who runs and repairs each part\\\bottomrule\end{tabularx}}
+
+\step{Patna asks: CPS, M2M or IoT? IoT, because drivers, payment, maps and city data must work together through the internet. A barrier alone is a small CPS.}
+\end{pyq}
+
+\begin{pyq}{How long must the device sleep?}{BIT Mesra, CS534 End 2025, Q2(a)}{part of 5 marks}
+\question{Battery 2400 mAh for 5 years. Active 0.5 s per cycle with 80 mA, sleep current 0.015 mA. How long is the sleep?}
+\step{5 years = $5\cdot8760=43\,800$ h. Allowed: $2400/43\,800=0.05479$ mA.}
+\step{$\dfrac{0.5\cdot80+0.015\,t}{0.5+t}=0.05479$, so $t=\dfrac{40-0.0274}{0.05479-0.015}$.}
+\answer{$t\approx1004$ s: about 17 minutes. (Without losses of the battery.)}
+\end{pyq}
+
+\begin{pyq}{Average current of an ESP32; resolution}{NIT Patna, CS54117 Mid Oct 2026, Q2}{6 + 4 marks}
+\question{(i) 240 mA while sending, 40 mA with CPU only, 10 $\mu$A in deep sleep. Every 10 minutes it is awake for 1.8 s, of which 300 ms sending. Average current? (ii) Load cell of 50 kg with a 16-bit converter: resolution?}
+\step{(i) $0.3\cdot240+1.5\cdot40+598.2\cdot0.01=72+60+5.98=137.98$ mA\,s. Divide by 600 s: \textbf{0.23 mA}.}
+\step{With 2000 mAh (our addition): $2000/0.23=8700$ h, about 362 days.}
+\step{(ii) $50\,kg/2^{16}=0.763$ g.}
+\end{pyq}

@@ -1,0 +1,38 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real questions}
+CS-440, CS-728 and CSE-413b are NIT Hamirpur papers; BITM is BIT Mesra (not an NIT).
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{8.9cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & The whole paper, in 3 hours & \fp{CS-440_End_May_2023_no74}\\
+2 & KMP algorithm with an example (Q4a) & \fp{CS-440_End_May_2023_no74}\\
+3 & XML retrieval: challenges, vector space form (Q5a) & \fp{CS-440_End_May_2023_no74}\\
+4 & 9 dogs identified, 4 correct, 11 in the scene (Q1b) & \fp{CS-728_End_Dec_2020_MTech}\\
+5 & Porter and Krovetz stemmer on a given text (Q8) & \fp{CSE-413b_End_Dec_2014}\\
+6 & Zipf's law and Heaps' law (Q5) & \fp{CSE-413b_End_Dec_2014}\\
+7 & Order of a query with OR groups; x AND NOT y (Q1) & \fp{BITM_IT447_End_2023}\\
+8 & Permuterm keys for k*ng; front coding (Q2a) & \fp{BITM_IT447_End_2023}\\
+9 & Rocchio: she sells seashells (Q5a) & \fp{BITM_IT447_End_2023}\\
+10 & F1 and accuracy from a table 400, 4, 6, 10 (Q4a) & \fp{BITM_IT428_End_2023}\\
+11 & Precision at 25\% recall, interpolated at 33\% (Q4b) & \fp{BITM_IT428_End_2023}\\
+12 & What is in the frontier after parsing this page? (Q1b) & \fp{BITM_IT428_End_2023}\\
+13 & Kappa of two judges; MAP and R-precision (Q4) & \fp{BITM_AI317_End_2025}\\
+14 & Limits and politeness of crawlers (Q1b) & \fp{BITM_AI317_End_2025}\\
+\end{longtable}}
+\tip{Answers to check: No.~2: for the pattern ababc the failure function is 0, 0, 1, 2, 0. No.~4: precision 4/9, recall 4/11. No.~8: \cc{ng\$k*}. No.~10: $P=400/404$, $R=400/406$, $F_1=0.988$. No.~11: 25\% recall = 2nd relevant document, at place 2: precision 1; interpolated at 33\%: 3/9 = 0.33 at the 3rd, but 4/11 = 0.36 at the 4th, so 0.364. No.~13: kappa $=(0.333-0.5)/0.5=-0.33$; MAP 0.60 and 0.49; R-precision 0.5 and 0.25.}
+
+\section{Formula sheet and summary}
+\begin{enumerate}
+\item \textbf{Index:} term $\to$ sorted documents (+ positions). AND: two pointers, shortest list first.
+\item \textbf{Tolerant:} permuterm, k-grams, edit distance table, Jaccard, Soundex.
+\item $P$, $R$, $F_1=2PR/(P+R)$; $\kappa=(P(A)-P(E))/(1-P(E))$.
+\item \textbf{Normalized recall:} $1-(\sum r_i-\sum i)/(n(N-n))$.
+\item \textbf{tf-idf:} $tf\cdot\log(N/df)$; cosine.
+\item \textbf{Language model:} $\prod(\lambda P(t|d)+(1-\lambda)P(t|c))$.
+\item \textbf{LSI:} $A=U\Sigma V^T$, keep $k$; $q_k=\Sigma_k^{-1}U_k^Tq$.
+\item \textbf{BIM:} $\log\frac{p(1-u)}{u(1-p)}$; feedback with $+0.5$ and $+1$.
+\item \textbf{Rocchio:} $\alpha q+\beta\,\text{mean(relevant)}-\gamma\,\text{mean(others)}$; negative $\to0$.
+\item \textbf{Images:} colour, texture, shape; semantic gap. \textbf{Classification} has examples, \textbf{clustering} has none.
+\item \textbf{PageRank:} $(1-d)/N+d\sum PR(q)/L(q)$. Static + dynamic ranking.
+\item \textbf{Crawler:} frontier (priority + politeness), fetch, parse, seen?, filter.
+\end{enumerate}

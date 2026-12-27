@@ -1,0 +1,214 @@
+\clearpage
+\section{Unit 4: Three dimensions, projections, curves and surfaces}
+\idea{3D uses the same ideas with one more coordinate: points are $(x,y,z,1)$ and matrices are $4\times4$. A \textbf{projection} then changes the 3D world into a flat picture, as a camera does.}
+
+\subsection{How to show depth on a flat screen}
+Parallel projection; perspective projection; \textbf{depth cueing} (far lines are darker); showing only visible lines and surfaces; light, shading and shadows; exploded and cut-away views; stereo pictures (one picture for each eye).
+
+\subsection{3D transformations}
+\[T=\mthree{1&0&0&t_x\\0&1&0&t_y\\0&0&1&t_z\\0&0&0&1}\qquad S=\mthree{s_x&0&0&0\\0&s_y&0&0\\0&0&s_z&0\\0&0&0&1}\]
+\[R_z=\mthree{c&-s&0&0\\s&c&0&0\\0&0&1&0\\0&0&0&1}\quad R_x=\mthree{1&0&0&0\\0&c&-s&0\\0&s&c&0\\0&0&0&1}\quad R_y=\mthree{c&0&s&0\\0&1&0&0\\-s&0&c&0\\0&0&0&1}\qquad c=\cos\theta,\ s=\sin\theta\]
+In $R_y$ the minus sign is in the \emph{lower left} place. Reason: the order of the axes is $x\to y\to z\to x$, so $R_y$ turns $z$ towards $x$. We use a \textbf{right-handed} system; positive angles are anticlockwise when you look from the positive axis to the origin.
+
+\begin{wex}{Magnify four times about the fixed point (1, 1, 2)}
+$P'=F+4(P-F)$. For $P=(1,0,0)$: $x=1+4\cdot0=1$, \ $y=1+4(0-1)=-3$, \ $z=2+4(0-2)=-6$. Result $(1,-3,-6)$.
+
+As matrices: $T(1,1,2)\,S(4,4,4)\,T(-1,-1,-2)$. The last column is $(1-4,\ 1-4,\ 2-8)=(-3,-3,-6)$.
+\end{wex}
+
+\textbf{Reflection} in the plane $xy$: change the sign of $z$. \textbf{Reflection in any plane} $n_xx+n_yy+n_zz+d=0$ with a unit normal $\vec n$: $P'=P-2(\vec n\cdot P+d)\,\vec n$ (asked at Rourkela 2020 and 2024). \textbf{Shear} along $z$: $x'=x+az$, $y'=y+bz$.
+
+\textbf{Rotation about an axis parallel to a coordinate axis:} translate the axis onto the coordinate axis, rotate, translate back.
+
+\textbf{Rotation about any axis} through $P_1$ and $P_2$ (asked: 2022 twice, Surat 2016). Unit vector of the axis: $(a,b,c)=\frac{P_2-P_1}{|P_2-P_1|}$ and $d=\sqrt{b^2+c^2}$.
+\begin{enumerate}
+\item $T$: move $P_1$ to the origin.
+\item $R_x(\alpha)$ with $\cos\alpha=\frac cd$, $\sin\alpha=\frac bd$: turns the axis into the $xz$ plane.
+\item $R_y(\beta)$ with $\cos\beta=d$, $\sin\beta=-a$: turns the axis onto the $z$-axis.
+\item $R_z(\theta)$: the rotation that was wanted.
+\item Undo steps 3, 2, 1.
+\end{enumerate}
+\keyf{M=T^{-1}\,R_x(-\alpha)\,R_y(-\beta)\,R_z(\theta)\,R_y(\beta)\,R_x(\alpha)\,T}
+\cfig{\begin{tikzpicture}[scale=.9,every node/.style={font=\footnotesize,align=center},>=latex]
+\foreach\i/\n in{0/{axis moved to\\the origin},1/{after $R_x(\alpha)$:\\in the $xz$ plane},2/{after $R_y(\beta)$:\\on the $z$-axis},3/{$R_z(\theta)$,\\then go back}}{\begin{scope}[xshift=\i*4cm]\draw[->,gray](0,0)--(1.7,0)node[right]{$x$};\draw[->,gray](0,0)--(0,1.7)node[above]{$y$};\draw[->,gray](0,0)--(-1,-.8)node[left]{$z$};\node at(.3,-1.6){\n};\end{scope}}
+\draw[trapred,very thick,->](0,0)--(.8,1.2);\begin{scope}[xshift=4cm]\draw[trapred,very thick,->](0,0)--(.5,-.75);\end{scope}\begin{scope}[xshift=8cm]\draw[trapred,very thick,->](0,0)--(-.85,-.68);\end{scope}\begin{scope}[xshift=12cm]\draw[trapred,very thick,->](0,0)--(-.85,-.68);\draw[ideaorange,thick,->](-.1,-.55)arc(-60:200:.35);\end{scope}\end{tikzpicture}}{The red arrow is the rotation axis.}
+If $d=0$, the axis is already the $x$-axis, and $R_x(\alpha)$ is not needed. \textbf{Problems of 3D rotation} (asked in 2022): the order of rotations matters; after many multiplications rounding errors destroy the matrix; and with three angles one direction can be lost (\emph{gimbal lock}). \emph{Quaternions} avoid the last problem.
+
+\begin{wex}{Turn by $120^\circ$ about the axis from (0,0,0) to (1,1,1)}
+Here $a=b=c=\frac1{\sqrt3}$, $d=\sqrt{\frac23}$. The product of the five matrices is $\mthree{0&0&1\\1&0&0\\0&1&0}$. So $x\to y\to z\to x$: a cube turns about its diagonal and looks the same. (Checked by computer.)
+\end{wex}
+
+\subsection{Projections}
+\cfig{\begin{tikzpicture}[every node/.style={font=\footnotesize,align=center,draw=cbteal,fill=cblight,rounded corners=2pt,inner sep=3pt},level distance=1.25cm,edge from parent/.style={draw,gray},level 1/.style={sibling distance=9cm},level 2/.style={sibling distance=4.7cm},level 3/.style={sibling distance=2.3cm}]
+\node{planar projections}child{node{parallel}child{node{orthographic}child{node{multiview:\\top, front, side}}child{node{axonometric:\\isometric, \dots}}}child{node{oblique}child{node{cavalier}}child{node{cabinet}}}}child{node{perspective}child[sibling distance=2.4cm]{node{1-point}}child[sibling distance=2.4cm]{node{2-point}}child[sibling distance=2.4cm]{node{3-point}}};\end{tikzpicture}}{The projection family tree (``taxonomy'', asked in 2022).}
+
+\textbf{Orthographic:} the rays are parallel and hit the view plane at $90^\circ$. For the plane $z=0$ simply forget $z$. \emph{Isometric} means: all three axes are shortened by the same factor.
+
+\textbf{Oblique:} the rays are parallel but not at $90^\circ$. A point at depth $z$ moves sideways by $zL_1$ in the direction $\phi$:
+\keyf{x_p=x+z\,L_1\cos\phi,\qquad y_p=y+z\,L_1\sin\phi}
+\textbf{Cavalier:} $L_1=1$ (rays at $45^\circ$); depth keeps its full length, the object looks too thick. \textbf{Cabinet:} $L_1=\frac12$ (rays at $63.4^\circ$); depth is halved and looks more natural. Usual values of $\phi$: $30^\circ$ or $45^\circ$.
+\cfig{\begin{tikzpicture}[scale=1.25,every node/.style={font=\footnotesize}]
+\foreach\i/\l/\n in{0/1/{cavalier, $L_1=1$},1/.5/{cabinet, $L_1=\frac12$}}{\begin{scope}[xshift=\i*4cm]\pgfmathsetmacro\a{.866*\l}\pgfmathsetmacro\b{.5*\l}\draw[thick,cbblue,fill=cblight](0,0) rectangle(1,1);\draw[thick,cbblue](0,1)--(\a,1+\b)--(1+\a,1+\b)--(1,1)(1+\a,1+\b)--(1+\a,\b)--(1,0);\draw[dashed,cbblue](0,0)--(\a,\b)--(1+\a,\b)(\a,\b)--(\a,1+\b);\node at(.8,-.35){\n};\end{scope}}\end{tikzpicture}}{A unit cube with $\phi=30^\circ$.}
+
+\needspace{12\baselineskip}\textbf{Perspective:} all rays meet in the \textbf{centre of projection} (COP), as in an eye. Far things look smaller.
+\cfig{\begin{tikzpicture}[scale=1,every node/.style={font=\footnotesize},>=latex]
+\draw[->,gray](-3.3,0)--(5,0)node[right]{$z$};\fill[trapred](-2.5,0) circle(.08)node[below]{COP $(0,0,-d)$};\draw[thick,cbteal](0,-.3)--(0,2)node[above]{view plane $z=0$};
+\draw[trapred](-2.5,0)--(4,1.95);\fill[cbblue](4,1.95) circle(.08)node[right]{$(x,y,z)$};\draw[dashed](4,0)--(4,1.95);\fill[cbblue](0,.75) circle(.08)node[above left]{$x_p$};\node[left] at(4,.9){$x$};\draw[<->](-2.5,-.75)--(0,-.75)node[midway,below]{$d$};\draw[<->](0,-.75)--(4,-.75)node[midway,below]{$z$};\end{tikzpicture}}{Similar triangles give $\frac{x_p}{d}=\frac{x}{z+d}$.}
+\keyf{x_p=\frac{x}{1+z/d},\quad y_p=\frac{y}{1+z/d},\qquad M=\mthree{1&0&0&0\\0&1&0&0\\0&0&0&0\\0&0&\frac1d&1}}
+The last row makes $w=1+\frac zd$. After the multiplication we divide by $w$.
+
+\textbf{Vanishing point:} parallel lines that are not parallel to the view plane meet in one point of the picture. The vanishing points of the $x$, $y$ and $z$ directions are the \emph{principal} vanishing points. One principal axis cuts the plane: \textbf{1-point}; two: \textbf{2-point}; three: \textbf{3-point} perspective.
+
+\textbf{Perspective anomalies} (asked in 2014): (1) \emph{foreshortening}: far objects are smaller; (2) \emph{vanishing points}; (3) \emph{view confusion}: objects behind the COP appear upside down and mirrored; (4) \emph{topological distortion}: points in the plane through the COP parallel to the view plane go to infinity, so a line through this plane breaks into two pieces. Clipping with a front plane prevents (3) and (4).
+
+\subsection{Polygon surfaces}
+A surface is stored as many flat polygons, mostly triangles.
+\begin{itemize}
+\item \textbf{Three tables:} \emph{vertex table} ($V_1$: $x_1,y_1,z_1$), \emph{edge table} ($E_1$: $V_1,V_2$), \emph{surface table} ($S_1$: $E_1,E_2,E_3$). This is the most efficient of the simple methods: each point is stored once, a moved point is changed once, and each shared edge is drawn once. Attributes (colour, transparency) stand in a second table.
+\item \textbf{Two tables} (vertices and surfaces) are simpler, but shared edges are drawn twice. \textbf{One list per polygon} repeats all coordinates.
+\item \textbf{Mesh:} a \emph{triangle strip} with $n$ vertices has $n-2$ triangles. A \emph{quadrilateral mesh} with $n\times m$ vertices has $(n-1)(m-1)$ pieces.
+\end{itemize}
+\textbf{Plane equation:} $Ax+By+Cz+D=0$. Normal $\vec N=(A,B,C)=(V_2-V_1)\times(V_3-V_1)$, corners anticlockwise when seen from outside. Then $D=-\vec N\cdot V_1$. A point with $Ax+By+Cz+D<0$ is inside (behind) the surface; $>0$ is outside.
+
+\begin{wex}{Plane through (1,0,0), (0,1,0), (0,0,1)}
+$(V_2-V_1)\times(V_3-V_1)=(-1,1,0)\times(-1,0,1)=(1,1,1)$. $D=-1$. Plane: $x+y+z-1=0$. The origin gives $-1<0$, so it is behind the plane.
+\end{wex}
+
+\subsection{Curves: words you need}
+\textbf{Parametric curve:} $x$ and $y$ (and $z$) are functions of one number $u$ from 0 to 1. This allows loops and vertical tangents. \textbf{Control points} give the form. The polygon that joins them is the \textbf{control graph} (characteristic polygon). \textbf{Convex hull:} the shape of a rubber band around all control points. \textbf{Interpolation:} the curve passes \emph{through} the points. \textbf{Approximation:} the curve goes \emph{near} them. (The 2022 paper says ``extrapolation'' splines; it probably means approximation splines.)
+
+\textbf{Three ways to describe a spline} (``broader classification'', 2019): by its boundary conditions, by its characteristic matrix, by its blending functions.
+
+\textbf{Continuity} at the point where two curve pieces $P$ and $Q$ meet:
+
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+ & \textbf{Parametric (C)} & \textbf{Geometric (G)}\\\midrule
+order 0 & $C^0$: the pieces meet, $P(1)=Q(0)$ & $G^0$: the same as $C^0$\\
+order 1 & $C^1$: also $P'(1)=Q'(0)$, equal tangent vectors & $G^1$: the tangents have the same \emph{direction}; $P'(1)=k\,Q'(0)$, $k>0$\\
+order 2 & $C^2$: also $P''(1)=Q''(0)$ & $G^2$: also the same curvature\\\bottomrule
+\end{tabularx}
+
+\subsection{B\'ezier curves}
+\keyf{P(u)=\sum_{i=0}^nP_i\,B_{i,n}(u),\qquad B_{i,n}(u)=\binom niu^i(1-u)^{n-i}}
+For four points: $P(u)=(1-u)^3P_0+3u(1-u)^2P_1+3u^2(1-u)P_2+u^3P_3$.
+\[P(u)=\mthree{u^3&u^2&u&1}\mthree{-1&3&-3&1\\3&-6&3&0\\-3&3&0&0\\1&0&0&0}\mthree{P_0\\P_1\\P_2\\P_3}\]
+\textbf{Where does this come from?} (derivation, 2019; de Casteljau.) Go along each side of the control polygon by the fraction $u$, then join the new points and do it again. For three points: $A=(1-u)P_0+uP_1$, $B=(1-u)P_1+uP_2$, and $(1-u)A+uB=(1-u)^2P_0+2u(1-u)P_1+u^2P_2$. In the same way four points give the cubic formula.
+
+\subsection{B-spline curves}
+\keyf{P(u)=\sum_{i=0}^nP_i\,N_{i,k}(u),\qquad N_{i,k}(u)=\tfrac{u-t_i}{t_{i+k-1}-t_i}N_{i,k-1}(u)+\tfrac{t_{i+k}-u}{t_{i+k}-t_{i+1}}N_{i+1,k-1}(u)}
+$N_{i,1}(u)=1$ for $t_i\le u<t_{i+1}$ and 0 otherwise. A fraction $\frac00$ counts as 0. Here $k$ is the \textbf{order}; the degree is $k-1$. The numbers $t_i$ are \textbf{knots}; there are $n+k+1$ of them. \emph{Uniform}: equal distances (0,1,2,3,\dots). \emph{Open uniform}: end knots repeated $k$ times (0,0,0,1,2,2,2), and the curve goes through the end points. \emph{Non-uniform}: any distances.
+
+\textbf{Uniform cubic B-spline} for four neighbouring points, $0\le u\le1$:
+\[P(u)=\tfrac16\left[(1-u)^3P_0+(3u^3-6u^2+4)P_1+(-3u^3+3u^2+3u+1)P_2+u^3P_3\right]\]
+
+\cmp{Point}{B\'ezier}{B-spline}{Degree & fixed by the number of points: $n+1$ points give degree $n$ & chosen freely, usually 3\\Control & global: one point moves the whole curve & local: one point changes at most $k$ pieces\\End points & passes through first and last & only for open uniform knots\\Convex hull & inside the hull of all points & inside the hull of each $k$ neighbouring points (tighter)\\Joining pieces & conditions must be set by hand & $C^{k-2}$ automatically (simple knots)\\Relation & a special case of the B-spline & more general\\}
+
+\textbf{Surfaces.} Use two parameters and a grid of control points: $P(u,v)=\sum_j\sum_kP_{jk}\,B_{j,m}(v)\,B_{k,n}(u)$ for B\'ezier; the same with $N$ for B-spline. A bicubic patch has $4\times4=16$ control points. It passes through the four corner points. For a smooth joint of two patches the control points on both sides of the border must lie on straight lines with a constant ratio.
+
+\traps{Signs in $R_y$ & $-\sin\theta$ stands in the third row, first column.\\ Forgetting to divide by $w$ & After a perspective matrix always divide.\\ ``B\'ezier passes through all points'' & Only through the first and the last.\\ $C^1$ and $G^1$ mixed up & $C^1$: equal vectors. $G^1$: equal directions.\\ Order and degree & A cubic B-spline has the order $k=4$.\\}
+
+\solved{4}
+\begin{pyq}{Translation in 3D}{NIT Hamirpur, CS-314 end-sem, December 2022, Q2(a)}{half of 10 marks}
+\question{What are homogeneous coordinates and why are they needed? Translate $A(0,3,1)$, $B(3,3,2)$, $C(3,0,0)$, $D(0,0,0)$ by 1 in $x$, 1 in $y$, 2 in $z$.}
+\step{Use the explanation of Unit 3: add a fourth number $w=1$, so that translation is also a matrix product.}
+\[\mthree{1&0&0&1\\0&1&0&1\\0&0&1&2\\0&0&0&1}\mthree{0&3&3&0\\3&3&0&0\\1&2&0&0\\1&1&1&1}=\mthree{1&4&4&1\\4&4&1&1\\3&4&2&2\\1&1&1&1}\]
+\answer{$A'(1,4,3)$, $B'(4,4,4)$, $C'(4,1,2)$, $D'(1,1,2)$.}
+\end{pyq}
+
+\begin{pyq}{Perspective matrix, vanishing point, and a tetrahedron}{SVNIT Surat, CO306 mid-sem 2020, Q1(c); NIT Hamirpur, CSD-213 end-sem, December 2019, Q5(a)}{3; 5 marks}
+\question{(a) Derive the matrix for the view plane $xy$ and the COP at distance $d$ on the negative $z$-axis. Find the vanishing point. (b) Project the tetrahedron $A(1,0,0)$, $B(0,1,0)$, $C(0,0,1)$, $D(1,1,1)$ onto the $xy$ plane. The vanishing point is 5 units from the view plane.}
+\step{(a) Similar triangles: $x_p=\frac{x\,d}{z+d}$, $y_p=\frac{y\,d}{z+d}$. This is the matrix $M$ of the theory part.}
+\step{Vanishing point of lines parallel to $z$: let $z\to\infty$ in $\left(\frac x{1+z/d},\frac y{1+z/d}\right)\to(0,0)$ on the picture. If we keep $z$ in the matrix, $z'=\frac z{1+z/d}\to d$, so the point is $(0,0,d)$: at the distance $d$, opposite to the COP.}
+\step{(b) So $d=5$ and $w=1+\frac z5$. $A$, $B$: $w=1$. $C$, $D$: $w=1.2$.}
+\step{$A\to(1,0)$; $B\to(0,1)$; $C\to(0,0)$; $D\to\left(\frac1{1.2},\frac1{1.2}\right)=(0.833,\,0.833)$.}
+\answer{(a) $M$, vanishing point $(0,0,d)$. (b) $(1,0)$, $(0,1)$, $(0,0)$, $(0.833,0.833)$ with $z=0$. If your teacher puts the COP on the positive side, $z$ gets the opposite sign.}
+\end{pyq}
+
+\begin{pyq}{Rotated cube in perspective}{NIT Hamirpur, CS-213 supplementary, December 2014, Q10}{5 marks}
+\question{A unit cube at the origin is rotated about the $x$-axis by $45^\circ$ anticlockwise and projected on $z=0$ with the COP $(0,0,-10)$. Find the matrix.}
+\step{First rotation, then projection, with $d=10$ and $\cos45^\circ=\sin45^\circ=0.7071$:}
+\[M=\mthree{1&0&0&0\\0&1&0&0\\0&0&0&0\\0&0&0.1&1}\mthree{1&0&0&0\\0&0.7071&-0.7071&0\\0&0.7071&0.7071&0\\0&0&0&1}=\mthree{1&0&0&0\\0&0.7071&-0.7071&0\\0&0&0&0\\0&0.0707&0.0707&1}\]
+\step{Try some corners (cube from 0 to 1): $(1,1,0)$ gives $(1,0.7071)/1.0707=(0.934,0.660)$. $(1,1,1)$ gives $(1,0)/1.1414=(0.876,0)$.}
+\answer{The matrix $M$; divide the result by $w$.}
+\end{pyq}
+
+\begin{pyq}{Cabinet projection of a cube}{SVNIT Surat, CO306 mid-sem 2020, Q2(d). Hamirpur asks for the definition: CSD-314 (2022) Q5, CS-213 supplementary (2014) Q14(c)}{2 marks}
+\question{A unit cube with one corner at the origin is projected on the $xy$ plane, cabinet, $\phi=30^\circ$. Find the matrix and the corners.}
+\step{$L_1\cos30^\circ=0.433$, $L_1\sin30^\circ=0.25$ with $L_1=\frac12$.}
+\[M=\mthree{1&0&0.433&0\\0&1&0.25&0\\0&0&0&0\\0&0&0&1}\]
+\step{Front face ($z=0$) does not change: $(0,0)$, $(1,0)$, $(1,1)$, $(0,1)$.}
+\step{Back face ($z=1$): add $(0.433,0.25)$: $(0.433,0.25)$, $(1.433,0.25)$, $(1.433,1.25)$, $(0.433,1.25)$.}
+\answer{As above. The sketch is the cabinet cube in the theory part.}
+\end{pyq}
+
+\begin{pyq}{Parallel against perspective}{NIT Hamirpur, CSD-213 end-sem 2014, Q6(a); CSD-314 end-sem 2022, Q5; CS-314 end-sem 2023, Q5(a)}{5 marks}\label{q:proj}
+\question{What is projection? Differentiate parallel and perspective projection. What role does the vanishing point play?}
+\step{Projection maps 3D points to a 2D view plane along straight rays (projectors).}
+\cmp{Point}{Parallel}{Perspective}{Centre of projection & at infinity & at a finite distance\\Rays & parallel & meet in the COP\\Size & does not depend on the distance & far objects are smaller\\Parallel lines & stay parallel & may meet in a vanishing point\\Measuring & true lengths can be read (parallel to the plane) & not possible directly\\Look & less natural & natural, like a photo\\Use & engineering drawings, CAD & games, films, architecture\\Types & orthographic, oblique & 1-, 2-, 3-point\\}
+\step{The vanishing point shows depth: the eye sees that lines go away from the viewer. The number of principal vanishing points gives the name of the perspective.}
+\answer{Tree of types, table, two small sketches (parallel rays; rays through a COP).}
+\end{pyq}
+
+\begin{pyq}{B\'ezier curve from four points}{NIT Rourkela, CS3304 end-sem 2022 Q5, 2023 Q2 and 2024 Q7 (the same question three times)}{10 marks}
+\question{Give the blending functions for four control points. Draw the curve for $(2,2)$, $(8,6)$, $(12,0)$, $(14,5)$. What is the degree? Find the point at $u=0.5$.}
+\step{$B_0=(1-u)^3$, $B_1=3u(1-u)^2$, $B_2=3u^2(1-u)$, $B_3=u^3$. They are never negative and their sum is 1. Each one says how strongly its point pulls. At $u=0$ only $B_0$ works, at $u=1$ only $B_3$.}
+\step{At $u=0.5$ they are $\frac18,\frac38,\frac38,\frac18$.}
+\step{$x=\frac{2+24+36+14}8=9.5$. \quad $y=\frac{2+18+0+5}8=3.125$.}
+\begin{center}{\small\begin{tabular}{lrrrrr}\toprule$u$&0&0.25&0.5&0.75&1\\\midrule$x$&2&6.125&9.5&12.125&14\\$y$&2&3.453&3.125&2.984&5\\\bottomrule\end{tabular}}\end{center}
+\begin{center}\F{bez}\end{center}
+\answer{Four points: degree 3 (cubic). $P(0.5)=(9.5,\ 3.125)$.}
+\end{pyq}
+
+\begin{pyq}{Fast drawing with Taylor series (forward differences)}{NIT Rourkela, CS3304 end-sem 2022, Q6, and end-sem 2023, Q3}{10 marks}
+\question{Derive the drawing of a B\'ezier curve with a Taylor series. How does this reduce the work?}
+\step{Write the cubic as $p(u)=au^3+bu^2+cu+d$. A Taylor series gives the next point \emph{exactly}, because all derivatives after the third are 0: $p(u+\delta)=p+\delta p'+\frac{\delta^2}2p''+\frac{\delta^3}6p'''$.}
+\step{So keep three differences. At $u=0$: $\Delta=a\delta^3+b\delta^2+c\delta$, \ $\Delta^2=6a\delta^3+2b\delta^2$, \ $\Delta^3=6a\delta^3$ (constant).}
+\step{Loop: $p\leftarrow p+\Delta$; \ $\Delta\leftarrow\Delta+\Delta^2$; \ $\Delta^2\leftarrow\Delta^2+\Delta^3$.}
+\step{Example: $y$ of the last question. $c=3(6-2)=12$, $b=3(2-12+0)=-30$, $a=-2+18-0+5=21$, $\delta=0.25$. $\Delta=1.453$, $\Delta^2=-1.781$, $\Delta^3=1.969$.}
+\step{$y$: $2\to3.453\to3.125\to2.984\to5$. The same values as in the table.}
+\answer{Each new coordinate needs only 3 additions and no multiplication. The direct formula needs several multiplications for each point.}
+\end{pyq}
+
+\begin{pyq}{Properties of B\'ezier curves}{NIT Hamirpur, CS-213 supplementary 2014 Q9(b); CSD-213 end-sem 2014 Q5(b); CS-314 end-sem 2022 Q4(b) and 2023 Q5(b)}{about 3 to 5 marks}\label{q:bezprop}
+\question{What is a B\'ezier curve? Explain at least 4 properties with diagrams.}
+\step{\textbf{End points:} $P(0)=P_0$ and $P(1)=P_n$.}
+\step{\textbf{End tangents:} $P'(0)=n(P_1-P_0)$, $P'(1)=n(P_n-P_{n-1})$. The curve starts along the first side and ends along the last side.}
+\step{\textbf{Convex hull:} the blending functions are $\ge0$ and their sum is 1, so the curve stays inside the hull. It cannot swing far away.}
+\step{\textbf{Degree:} number of points minus one.}
+\step{\textbf{Affine invariance:} transform the control points and draw; the result is the same as drawing first and transforming all points.}
+\step{\textbf{Global control:} moving one point changes the whole curve (a weakness).}
+\step{\textbf{Symmetry} (points in reverse order give the same curve) and \textbf{variation diminishing} (a line cuts the curve no more often than it cuts the control polygon). \textbf{Closed curve:} make $P_0=P_n$.}
+\answer{Definition with formula, five properties, and one sketch with the control polygon.}
+\end{pyq}
+
+\begin{pyq}{Continuity conditions}{NIT Hamirpur, CS-314 end-sem 2023 Q5(b); CS-314 end-sem 2022 Q4(b); CSD-314 end-sem 2022 Q7}{5 marks}\label{q:cont}
+\question{Define $G^0$, $G^1$, $C^1$ and $C^2$ continuity. (The paper prints ``$c^1$'' for second order; it means $C^2$.) How do the conditions act at a connection point?}
+\step{Write the table from the theory part.}
+\step{Two cubic B\'ezier pieces $P_0..P_3$ and $Q_0..Q_3$: \ $G^0,C^0$: $Q_0=P_3$.}
+\step{$C^1$: $3(P_3-P_2)=3(Q_1-Q_0)$, so $Q_1=2P_3-P_2$: $P_3$ is the \emph{middle} of $P_2$ and $Q_1$.}
+\step{$G^1$: $P_2$, $P_3$, $Q_1$ lie on one line in this order; the distances may differ.}
+\begin{center}\begin{tikzpicture}[scale=.75,every node/.style={font=\footnotesize}]
+\foreach\i/\a/\b/\n in{0/1.3/-1/{$C^0$: a corner},1/1.6/.8/{$G^1$: same direction},2/.8/.4/{$C^1$: same vector}}{\begin{scope}[xshift=\i*6.2cm]\draw[cbteal,very thick](-1.6,-1.2)..controls(-1.4,-.2)and(-.8,-.4)..(0,0);\draw[ideaorange,very thick](0,0)..controls(\a,\b)and(1.8,.2)..(2.4,-1);\draw[gray,dashed](-.8,-.4)--(0,0)--(\a,\b);\fill[trapred](0,0) circle(.08)(-.8,-.4) circle(.06)(\a,\b) circle(.06);\node at(.4,-1.9){\n};\end{scope}}\end{tikzpicture}\end{center}
+\answer{0: they meet. 1: no corner. 2: the bending also fits, important for car bodies, camera paths and robot paths.}
+\end{pyq}
+
+\begin{pyq}{Changing one control point of a B-spline}{NIT Hamirpur, CS-213 supplementary, December 2014, Q4; properties: CSD-213 supplementary 2014, Q3(a); MA-213 (2023), C-4; CSD-314 (2022), Q7}{3 marks}
+\question{What happens when one control point of a B-spline curve is changed? Give reasons.}
+\step{Only a part of the curve changes: at most $k$ pieces (cubic: at most 4).}
+\step{Reason: $N_{i,k}(u)$ is 0 outside $t_i\le u<t_{i+k}$. So $P_i$ has no weight outside these $k$ knot intervals.}
+\step{Compare: $B_{i,n}(u)>0$ for all $0<u<1$ in a B\'ezier curve, so there everything moves.}
+\step{Other properties: sum of the $N_{i,k}$ is 1; convex hull of $k$ neighbours; degree does not depend on the number of points; $C^{k-2}$; affine invariance.}
+\step{Small example (our own) with the four points of the B\'ezier question: $P(0)=\frac{P_0+4P_1+P_2}6=(7.67,4.33)$, $P(1)=\frac{P_1+4P_2+P_3}6=(11.67,1.83)$. The curve does not pass through the control points.}
+\answer{Local control: only the neighbouring pieces change, and the continuity stays.}
+\end{pyq}
+
+\begin{pyq}{A closed quadratic B\'ezier; a Hermite curve}{NIT Rourkela, CS3304 end-sem 2024, Q8; end-sem 2022, Q4}{10 marks each}
+\question{(a) First and last control point of a quadratic B\'ezier curve are the same. What is the shape? (b) A cubic Hermite curve in the plane $x=10$: at $u=0$ $(10,2,2)$, $dz/dy=2$; at the middle $(10,6,6)$; at $u=1$ $(10,10,2)$, $dz/dy=-2$. Find the geometric and the algebraic coefficients.}
+\step{(a) $P(u)=(1-u)^2P_0+2u(1-u)P_1+u^2P_0=P_0+2u(1-u)(P_1-P_0)$.}
+\step{All points lie on the straight line from $P_0$ to $P_1$. The largest value of $2u(1-u)$ is $\frac12$. So the curve goes from $P_0$ to the \emph{middle} of $P_0P_1$ and back.}
+\step{(b) The paper prints ``$u=12$'' for the middle point; we read it as $u=\frac12$. Midpoint formula: $P(\frac12)=\frac12(P_0+P_1)+\frac18(P_0'-P_1')$.}
+\step{$y$: $6=6+\frac18(y_0'-y_1')$, so $y_0'=y_1'$. \quad $z$: $6=2+\frac18(z_0'-z_1')$, so $z_0'-z_1'=32$.}
+\step{$z_0'=2y_0'$ and $z_1'=-2y_1'$: $4y_0'=32$, $y_0'=y_1'=8$, $z_0'=16$, $z_1'=-16$.}
+\step{Algebraic: $a_3=2P_0-2P_1+P_0'+P_1'=(0,0,0)$; \ $a_2=-3P_0+3P_1-2P_0'-P_1'=(0,0,-16)$; \ $a_1=(0,8,16)$; \ $a_0=(10,2,2)$.}
+\answer{(a) A straight line piece that is travelled twice. (b) $P_0'=(0,8,16)$, $P_1'=(0,8,-16)$; $x=10$, $y=2+8u$, $z=2+16u-16u^2$. Check at $u=\frac12$: $(10,6,6)$.}
+\end{pyq}

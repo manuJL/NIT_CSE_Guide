@@ -1,0 +1,537 @@
+\mypart{C}{The final push}
+\section{Practice Paper 1}
+\begin{topic}{National Institute of Technology Hamirpur \quad Mid-Semester Examination (practice)}{90 minutes \textbullet{} 30 marks}
+\textbf{CS-121 Introduction to Python and Data Structures.} All questions are compulsory. Write programs in Python 3; show the output where asked.
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em,itemsep=6pt]
+\item (a) Differentiate between a compiler and an interpreter. How does Python execute a program? \hfill [3, CO1]\\
+(b) Which of the following are valid identifiers? Give reasons: \code{total\_marks}, \code{2ndYear}, \code{\_temp}, \code{class}, \code{roll-no}, \code{Name1}. \hfill [2, CO1]
+\item Predict the output, showing a trace table: \hfill [5, CO2]
+\begin{pycode}{Q2}
+x = 10
+total = 0
+while x > 0:
+    if x % 3 == 0:
+        x -= 1
+        continue
+    total += x
+    x -= 3
+print(total, x)
+print(7 // -2, 7 % -2, 2 ** 2 ** 3, not 0 and 5)
+\end{pycode}
+\item Write a program that reads a number and prints whether it is a perfect number (equal to the sum of its proper divisors, e.g.\ $28 = 1 + 2 + 4 + 7 + 14$). Then print all perfect numbers below 1000. \hfill [5, CO2]
+\item Explain exception handling in Python using \code{try}, \code{except}, \code{else}, \code{finally} and \code{raise}. Write a program that reads two numbers and prints their quotient, handling a zero divisor and a non-numeric input separately. \hfill [5, CO2]
+\item (a) What will this program print? Justify. \hfill [3, CO3]
+\begin{pycode}{Q5(a)}
+def update(a, b):
+    a = a * 2
+    b.append(a)
+    return a
+p = 4
+q = [1]
+r = update(p, q)
+print(p, q, r)
+\end{pycode}
+(b) Differentiate between local and global variables with an example. \hfill [2, CO3]
+\item (a) Given \code{s = "Data Structures"}, write the output of \code{s[5:9]}, \code{s[-4:]}, \code{s[::4]}, \code{s.lower().count("t")}, \code{s.split()[1][::-1]}. \hfill [3, CO3]\\
+(b) Write a recursive function to find the sum of digits of a number. \hfill [2, CO3]
+\end{enumerate}
+\end{topic}
+
+\subsection{Answers to Practice Paper 1}
+\textbf{Q1(a)} See Q4.1: definition of each, the five-row table, source $\rightarrow$ bytecode $\rightarrow$ PVM. \textbf{(b)} Valid: \code{total\_marks}, \code{\_temp}, \code{Name1}. Invalid: \code{2ndYear} (starts with a digit), \code{class} (keyword), \code{roll-no} (hyphen).
+
+\textbf{Q2.}
+\begin{pycode}{Q2, run}
+x = 10
+total = 0
+while x > 0:
+    if x % 3 == 0:
+        x -= 1
+        continue
+    total += x
+    x -= 3
+print(total, x)
+print(7 // -2, 7 % -2, 2 ** 2 ** 3, not 0 and 5)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+22 -2
+-4 -1 256 5
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{x\ =\ 10}} & \\
+2 & 2 & \texttt{x\ =\ 10}, \chg{\texttt{total\ =\ 0}} & \\
+3 & 3 & \texttt{x\ =\ 10}, \texttt{total\ =\ 0} & \\
+4 & 4 & \texttt{x\ =\ 10}, \texttt{total\ =\ 0} & \\
+5 & 7 & \texttt{x\ =\ 10}, \chg{\texttt{total\ =\ 10}} & \\
+6 & 8 & \chg{\texttt{x\ =\ 7}}, \texttt{total\ =\ 10} & \\
+7 & 3 & \texttt{x\ =\ 7}, \texttt{total\ =\ 10} & \\
+8 & 4 & \texttt{x\ =\ 7}, \texttt{total\ =\ 10} & \\
+9 & 7 & \texttt{x\ =\ 7}, \chg{\texttt{total\ =\ 17}} & \\
+10 & 8 & \chg{\texttt{x\ =\ 4}}, \texttt{total\ =\ 17} & \\
+11 & 3 & \texttt{x\ =\ 4}, \texttt{total\ =\ 17} & \\
+12 & 4 & \texttt{x\ =\ 4}, \texttt{total\ =\ 17} & \\
+13 & 7 & \texttt{x\ =\ 4}, \chg{\texttt{total\ =\ 21}} & \\
+14 & 8 & \chg{\texttt{x\ =\ 1}}, \texttt{total\ =\ 21} & \\
+15 & 3 & \texttt{x\ =\ 1}, \texttt{total\ =\ 21} & \\
+16 & 4 & \texttt{x\ =\ 1}, \texttt{total\ =\ 21} & \\
+17 & 7 & \texttt{x\ =\ 1}, \chg{\texttt{total\ =\ 22}} & \\
+18 & 8 & \chg{\texttt{x\ =\ -{}2}}, \texttt{total\ =\ 22} & \\
+19 & 3 & \texttt{x\ =\ -{}2}, \texttt{total\ =\ 22} & \\
+20 & 9 & \texttt{x\ =\ -{}2}, \texttt{total\ =\ 22} & \texttt{22\ -{}2}\\
+21 & 10 & \texttt{x\ =\ -{}2}, \texttt{total\ =\ 22} & \texttt{-{}4\ -{}1\ 256\ 5}\\
+\end{tracetab}
+\step{$x = 10$: not a multiple of 3, so \code{total} $= 10$, $x = 7$. $x = 7$: \code{total} $= 17$, $x = 4$. $x = 4$: \code{total} $= 21$, $x = 1$. $x = 1$: \code{total} $= 22$, $x = -2$; the loop stops.}
+\step{\code{7 // -2}: $-3.5$ rounded down is $-4$; then $7 = (-2)(-4) + r$ gives $r = -1$. \code{2 ** 2 ** 3} $= 2^{8} = 256$. \code{not 0} is \code{True}, and \code{True and 5} returns 5.}
+\ans{\code{22 -2} and \code{-4 -1 256 5}.}
+
+\textbf{Q3.}
+\begin{pycode}{Q3, answer}
+def is_perfect(n):
+    s = 0
+    for d in range(1, n // 2 + 1):     # proper divisors are at most n/2
+        if n % d == 0:
+            s += d
+    return n > 1 and s == n
+n = int(input("n: "))
+print(n, "is perfect" if is_perfect(n) else "is not perfect")
+print([k for k in range(1, 1000) if is_perfect(k)])
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+n: 28
+28 is perfect
+[6, 28, 496]
+\end{pyout}
+\ans{28 is perfect; the perfect numbers below 1000 are 6, 28 and 496.}
+
+\textbf{Q4.} Theory as in Q12.1 (definition, flow diagram, keyword table). Program:
+\begin{pycode}{Q4, answer}
+try:
+    a = float(input("a: "))
+    b = float(input("b: "))
+    if b == 0:
+        raise ZeroDivisionError("divisor is zero")
+except ZeroDivisionError as e:
+    print("Error:", e)
+except ValueError:
+    print("Error: please type numbers only")
+else:
+    print("Quotient:", a / b)
+finally:
+    print("Thank you")
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+a: 8
+b: 0
+Error: divisor is zero
+Thank you
+\end{pyout}
+\ans{Shown with the input 8 and 0. With 8 and 2 it prints \code{Quotient: 4.0} and \code{Thank you}.}
+
+\textbf{Q5(a).}
+\begin{pycode}{Q5(a), run}
+def update(a, b):
+    a = a * 2
+    b.append(a)
+    return a
+p = 4
+q = [1]
+r = update(p, q)
+print(p, q, r)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+4 [1, 8] 8
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \textit{defines the function }\texttt{update}\textit{; its body runs only when it is called} & \\
+2 & 5 & \chg{\texttt{p\ =\ 4}} & \\
+3 & 6 & \texttt{p\ =\ 4}, \chg{\texttt{q\ =\ [1]}} & \\
+4 & 7 & \texttt{p\ =\ 4}, \texttt{q\ =\ [1]} \textit{(calls update() now; this line finishes later)} & \\
+5 & 2 & \textit{in update():} \chg{\texttt{a\ =\ 8}}, \texttt{b\ =\ [1]} & \\
+6 & 3 & \textit{in update():} \texttt{a\ =\ 8}, \chg{\texttt{b\ =\ [1,\ 8]}} & \\
+7 & 4 & \textit{in update():} \texttt{a\ =\ 8}, \texttt{b\ =\ [1,\ 8]} & \\
+8 & 4 & \textit{update returns } \texttt{8} & \\
+9 & 7 & \textit{back from the call:} \texttt{p\ =\ 4}, \chg{\texttt{q\ =\ [1,\ 8]}}, \chg{\texttt{r\ =\ 8}} & \\
+10 & 8 & \texttt{p\ =\ 4}, \texttt{q\ =\ [1,\ 8]}, \texttt{r\ =\ 8} & \texttt{4\ [1,\ 8]\ 8}\\
+\end{tracetab}
+\ans{\code{4 [1, 8] 8}: \code{p} is unchanged (re-assignment of \code{a} is local), the list is changed through \code{b}, and 8 is returned. \textbf{(b)} See Q14.1.}
+
+\textbf{Q6.}
+\begin{pycode}{Q6, run}
+s = "Data Structures"
+print(s[5:9], s[-4:], s[::4], s.lower().count("t"), s.split()[1][::-1])
+def digit_sum(n):
+    if n < 10:
+        return n
+    return n % 10 + digit_sum(n // 10)
+print(digit_sum(9045))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Stru ures D ur 3 serutcurtS
+18
+\end{pyout}
+\ans{\code{Stru}, \code{ures}, \code{D ur} (indexes 0, 4, 8, 12 are \code{D}, a space, \code{u}, \code{r}), 3, \code{serutcurtS}; \code{digit\_sum(9045)} is 18.}
+
+\section{Practice Paper 2}
+\begin{topic}{National Institute of Technology Hamirpur \quad Mid-Semester Examination (practice)}{90 minutes \textbullet{} 30 marks}
+All questions are compulsory.
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.2em,itemsep=6pt]
+\item (a) Define an algorithm and list its properties. Draw a flowchart to find the factorial of $n$. \hfill [3, CO1]\\
+(b) Evaluate: \code{-17 \% 5}, \code{5 + 2 * 3 ** 2 // 4}, \code{True + 3 > 3 or 1/0}. \hfill [2, CO1]
+\item (a) Write a program to print Floyd's triangle of 4 rows (1 / 2 3 / 4 5 6 / 7 8 9 10). \hfill [3, CO2]\\
+(b) Explain \code{break}, \code{continue} and \code{pass} with one example each. \hfill [2, CO2]
+\item Predict the output: \hfill [5, CO2]
+\begin{pycode}{Q3}
+for i in range(3):
+    try:
+        print(10 // (1 - i), end=" ")
+    except ZeroDivisionError:
+        print("Z", end=" ")
+        continue
+    else:
+        print("E", end=" ")
+    finally:
+        print("F", end=" ")
+print()
+\end{pycode}
+\item (a) Write a function \code{count\_words(text)} that returns a dictionary of word frequencies, and show its output for \code{"to be or not to be"}. \hfill [3, CO3]\\
+(b) What is a \code{lambda} function? Use \code{map} and \code{filter} with \code{lambda} to make a list of the squares of the even numbers in \code{[1, 2, 3, 4, 5, 6]}. \hfill [2, CO3]
+\item Write a program that writes five student names and marks into a file \code{marks.txt} (one per line, ``name,marks''), then reads it back and prints the topper and the class average. \hfill [5, CO3]
+\item (a) Write a recursive function for the $n$-th Fibonacci number and draw the call tree for \code{fib(4)}. \hfill [3, CO3]\\
+(b) Explain the difference between \code{==} and \code{is} with an example. \hfill [2, CO3]
+\end{enumerate}
+\end{topic}
+
+\subsection{Answers to Practice Paper 2}
+\textbf{Q1(a)} Definition and five properties as in Q4.2; flowchart: Start $\rightarrow$ read $n$ $\rightarrow$ \code{f = 1, i = 1} $\rightarrow$ diamond ``$i \le n$?'' $\rightarrow$ yes: \code{f = f * i, i = i + 1}, back to the diamond; no: print \code{f} $\rightarrow$ Stop. \textbf{(b)}
+\begin{pycode}{Q1(b), check}
+print(-17 % 5, 5 + 2 * 3 ** 2 // 4, True + 3 > 3 or 1/0)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+3 9 True
+\end{pyout}
+\ans{$-17 \,\%\, 5 = 3$ because $-17 = 5 \times (-4) + 3$. Then $3^2 = 9$, $2 \times 9 = 18$, $18 /\!/ 4 = 4$, $5 + 4 = 9$. \code{True + 3} is 4, $4 > 3$ is \code{True}, so \code{or} stops there (short-circuit) and \code{1/0} is never evaluated.}
+
+\textbf{Q2(a).}
+\begin{pycode}{Q2(a), answer}
+n, k = 4, 1
+for row in range(1, n + 1):
+    for _ in range(row):
+        print(k, end=" ")
+        k += 1
+    print()
+\end{pycode}
+\begin{pyout}{Output (real run)}
+1 
+2 3 
+4 5 6 
+7 8 9 10 
+\end{pyout}
+\textbf{(b)} See the table in Section 10 and Q10.1.
+
+\textbf{Q3.}
+\begin{pycode}{Q3, run}
+for i in range(3):
+    try:
+        print(10 // (1 - i), end=" ")
+    except ZeroDivisionError:
+        print("Z", end=" ")
+        continue
+    else:
+        print("E", end=" ")
+    finally:
+        print("F", end=" ")
+print()
+\end{pycode}
+\begin{pyout}{Output (real run)}
+10 E F Z F -10 E F 
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{i\ =\ 0}} & \\
+2 & 2 & \texttt{i\ =\ 0} & \\
+3 & 3 & \texttt{i\ =\ 0} & \texttt{10\ }\\
+4 & 8 & \texttt{i\ =\ 0} & \texttt{E\ }\\
+5 & 10 & \texttt{i\ =\ 0} & \texttt{F\ }\\
+6 & 1 & \chg{\texttt{i\ =\ 1}} & \\
+7 & 2 & \texttt{i\ =\ 1} & \\
+8 & 3 & \texttt{i\ =\ 1} & \\
+9 & 4 & \texttt{i\ =\ 1} & \\
+10 & 5 & \texttt{i\ =\ 1} & \texttt{Z\ }\\
+11 & 6 & \texttt{i\ =\ 1} & \\
+12 & 10 & \texttt{i\ =\ 1} & \texttt{F\ }\\
+13 & 1 & \chg{\texttt{i\ =\ 2}} & \\
+14 & 2 & \texttt{i\ =\ 2} & \\
+15 & 3 & \texttt{i\ =\ 2} & \texttt{-{}10\ }\\
+16 & 8 & \texttt{i\ =\ 2} & \texttt{E\ }\\
+17 & 10 & \texttt{i\ =\ 2} & \texttt{F\ }\\
+18 & 1 & \texttt{i\ =\ 2} & \\
+19 & 11 & \texttt{i\ =\ 2} & \textit{(empty line)}\\
+\end{tracetab}
+\ans{\code{10 E F Z F -10 E F}. For $i = 1$ the divisor is 0: \code{Z} is printed, and although \code{continue} is reached, \code{finally} still prints \code{F} before the next round. For $i = 2$: $10 /\!/ (-1) = -10$.}
+
+\textbf{Q4.}
+\begin{pycode}{Q4, answer}
+def count_words(text):
+    freq = {}
+    for w in text.split():
+        freq[w] = freq.get(w, 0) + 1
+    return freq
+print(count_words("to be or not to be"))
+nums = [1, 2, 3, 4, 5, 6]
+print(list(map(lambda x: x * x, filter(lambda x: x % 2 == 0, nums))))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+{'to': 2, 'be': 2, 'or': 1, 'not': 1}
+[4, 16, 36]
+\end{pyout}
+\ans{\code{\{'to': 2, 'be': 2, 'or': 1, 'not': 1\}} and \code{[4, 16, 36]}. A \code{lambda} is a one-expression function without a name.}
+
+\textbf{Q5.}
+\begin{pycode}{Q5, answer}
+data = [("Asha", 78), ("Ravi", 91), ("Meena", 85), ("John", 66), ("Zoya", 88)]
+with open("marks.txt", "w") as f:
+    for name, m in data:
+        f.write(f"{name},{m}\n")
+
+best_name, best, total, count = "", -1, 0, 0
+with open("marks.txt") as f:
+    for line in f:
+        name, m = line.strip().split(",")
+        m = int(m)
+        total += m
+        count += 1
+        if m > best:
+            best_name, best = name, m
+print("Topper:", best_name, best)
+print("Average:", round(total / count, 2))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Topper: Ravi 91
+Average: 81.6
+\end{pyout}
+\ans{Topper Ravi with 91; average 81.6.}
+
+\textbf{Q6(a).}
+\begin{pycode}{Q6(a), answer}
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+print(fib(4))
+\end{pycode}
+\begin{pyout}{Output (real run)}
+3
+\end{pyout}
+\begin{center}
+\begin{forest}
+for tree={draw=teal!80!black,fill=teal!6,rounded corners=2pt,font=\ttfamily\small,s sep=4mm,l sep=5mm,edge={-{Stealth[length=1.6mm]},teal!70!black}}
+[fib(4)=3 [fib(3)=2 [fib(2)=1 [fib(1)=1] [fib(0)=0]] [fib(1)=1]] [fib(2)=1 [fib(1)=1] [fib(0)=0]]]
+\end{forest}
+\end{center}
+\ans{\code{fib(4)} is 3; the tree has 9 calls, and \code{fib(2)} is computed twice (the waste of plain recursion). \textbf{(b)} See Q17.3.}
+
+\section{Answer key to the similar-course mid-semester papers}
+Every question of the real mid-semester papers: the four other NITs' papers in \textsf{Previous\_Year\_Papers\_Web} and the three similar-course papers in \textsf{Similar\_Course\_Papers\_Web}. ``See Qx'' points to the full solution in this guide; ``End'' points to the End-Semester Guide (data-structure questions come first in some other NITs' courses).
+
+\begin{center}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.5\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+\textbf{Question} & \textbf{Short answer} & \textbf{Full solution}\\
+\midrule\endhead
+\multicolumn{3}{@{}l}{\textbf{BIT Mesra IT271 Mid, Monsoon 2022 (25 marks, 2 hours)}}\\
+1(a) problem, algorithm & a problem = given input, required output; algorithm = finite clear steps; example: largest of three & Q4.2\\
+1(b) What is Python; platforms & high-level interpreted language; bytecode runs on the PVM of any OS (Windows, Linux, macOS) & Q4.1\\
+2(a) string operations & concatenation \code{+}, repetition \code{*}, indexing, slicing, \code{in}, \code{len}, methods & Q17.1\\
+2(b) valid variables & \code{\_MY\_Var} valid; \code{4myvar} and \code{my-var} invalid & Q5.2\\
+3(a) decision making & \code{if}, \code{if-else}, \code{if-elif-else}, nested \code{if}, with flowchart & Section 8, Q8.1\\
+3(b) output of the while loop & \code{9} & Q9.1\\
+4(a) iterative statements & \code{while} and \code{for}, with flowcharts and examples & Section 9\\
+4(b) tuple and dictionary operations & indexing, slicing, \code{+}, \code{*}; dictionary add, update, \code{get}, \code{pop}, \code{del} & Q19.1, Q19.2\\
+5(a) function and call & named reusable block; a call runs it with arguments & Q13.1\\
+5(b) output with \code{*args} & \code{1 Result: 14} and \code{2 Result: 36} & Q13.1\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{BIT Mesra IT271 Mid, Spring 2023 (25 marks, 2 hours)}}\\
+1(a) algorithm, properties, building blocks & finite, definite, input, output, effective; sequence, selection, iteration & Q4.2\\
+1(b) bubble sort on 10 items & adjacent swaps, $n-1$ passes, $O(n^2)$ & End-Sem Guide, sorting\\
+2(a)(i) standard data types & int, float, complex, bool, str, list, tuple, dict, set, None & Section 5\\
+2(a)(ii) multi-line statement & a line continued with \code{\textbackslash} or inside brackets \code{( ) [ ] \{ \}} & Concepts 1.3\\
+2(b)(i) string slicing & \code{s[start:stop:step]}, examples & Q17.1\\
+2(b)(ii) palindrome program & compare \code{t} with \code{t[::-1]} & Q17.2\\
+3(a)(i)(ii) tuple vs list; advantages & table and four advantages & Section 19\\
+3(b)(i) dictionaries & key--value pairs, \code{\{\}}, \code{dict()} & Q19.2\\
+3(b)(ii) indexing and negative indexing in a tuple & \code{T[0]} first, \code{T[-1]} last & Q19.1\\
+4(a) six list methods & \code{append}, \code{insert}, \code{remove}, \code{pop}, \code{sort}, \code{reverse} (also \code{extend}, \code{index}, \code{count}) & Concepts 4.1\\
+4(b)(i) \code{tuple[1:3]} & \code{(786, 2.23)} & Q19.1\\
+4(b)(ii) tuple comparison & prints \code{(1, 2, 3, 4, 5)} & Q19.1\\
+5(a) \code{del} and \code{pop} on a dictionary & \code{pop} returns the value, \code{del} does not & Q19.2\\
+5(b)(i) \code{print(T+N)} & \code{('abcd', 786, 2.23, 'john', 70.2, 123, 'john')} (the paper's \code{N= =} is a misprint for \code{N =}) & Q19.1\\
+5(b)(ii) count lines, words, characters of a paragraph & split into lines and words & Q18.1\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{ISI Kolkata, Introduction to Programming and Data Structures, Mid 2023 (30 marks)}}\\
+1(a) \code{True or not True and not True} & \code{not} first, then \code{and}, then \code{or}: \code{True or False} prints \code{True} & Q7.2\\
+1(b) remove vowels from \code{'Toray'} & \code{Try} & below\\
+1(c) \code{i >> 2 + 1} with $i = -1$ & \code{+} binds tighter: \code{-1 >> 3} $= -1$, which is truthy, prints \code{True} & below\\
+1(d) XOR of 1 to 7 & \code{0} & below\\
+1(e) reverse-number function on 101 & returns \code{True}, and \code{True == 1}, prints \code{True} & Q9.3\\
+2(a) blank in the recursive digit program & \code{findStrictlyIncreasing(i + 1, string, n - 1)} & below\\
+2(b) blank in the second-largest program & \code{large == seclarge and ls[i] < large} (repair when the first two items were equal) & below\\
+3(a) \code{(A or B) or (not A and not B)} & by De Morgan the second part is \code{not (A or B)}, so it is $X$ or not $X$: always \code{True} & below\\
+3(b) \code{1 + n + \~{}n} & \code{\~{}n} $= -n - 1$, so the sum is 0 for every integer & below\\
+3(c) \code{m \% (n+1) == m \& n} for $n = 2^k - 1$ & $n$ is $k$ ones in binary; \code{m \& n} keeps the last $k$ bits, which is the remainder on division by $2^k$ & below\\
+4(a) purpose of the recursive function & recursive insertion sort; prints \code{1 4 9 16 25 36} & below\\
+4(b) print the characters column by column & loop over positions, then over strings & below\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{NIT Kurukshetra CSIC-104 Mid Term-I, 21 Feb 2025 (15 marks, 50 minutes)}}\\
+Q1 bank menu (D/W/S) with functions & three functions that return the new balance, a \code{while} menu & Q8.4\\
+Q2 vaccination status 205, employee 5 of 10 & employee 5 must be vaccinated; new status 237 & Q9.9\\
+Q3 password validation & prints \code{ABd1234@1} & Q17.4\\
+Q4 remove duplicates, keep order & \code{[12, 24, 35, 88, 120, 155]} & Q19.3\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{NIT Kurukshetra CSPE-22 Mid Term-I 2022 (fourth-semester elective, 15 marks)}}\\
+Q1 scope and lifetime; linear search & local variables live while the function runs, globals while the program runs; search with \code{for}/\code{else} & Q14.1, Q10.2\\
+Q2 sums of negatives and positives, average, numbers above average & loop with two sums; \code{sum(L)/len(L)} or \code{statistics.mean}; list comprehension & below\\
+Q3 list versus tuple & table: mutable or not, brackets, speed, use & Section 19\\
+Q4 \code{join}, \code{split}; why strings are immutable & methods table; \code{s[0] = 'x'} raises \code{TypeError}, a new string is made instead & Q17.1, Q17.3\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{NIT Arunachal Pradesh CS1201 Mid 2025 (30 marks, 2 hours; data structures first)}}\\
+Q1 I array access & $O(1)$ & End 11\\
+Q1 II singly linked list & (b) it needs extra memory for the pointer of each element & End 13\\
+Q1 III search in an unsorted array, worst case & $O(n)$ & End 12\\
+Q1 IV pointers per node, doubly linked list & 2 (previous and next) & End 13\\
+Q1 V advantage of a linked list & (b) efficient insertion and deletion & End 13\\
+Q1 VI what $O(n)$ means & time grows in proportion to the input size & End 11\\
+Q1 VII linked list instead of array & when the size changes often or many insertions/deletions happen in the middle & End 13\\
+Q1 VIII reverse traversal & each node has a \code{prev} pointer, so walk from the tail backwards & End 13\\
+Q1 IX linked list memory & nodes anywhere in memory, joined by pointers; an array is one contiguous block & End 13\\
+Q1 X array insertion cost & beginning $O(n)$, middle $O(n)$, end $O(1)$ (amortised for a Python list) & End 12\\
+Q2 time complexity, an $O(n^2)$ example; singly versus doubly linked & bubble sort / nested loops; comparison table & End 11, 13\\
+Q3 growing list of student names & a dynamic array (Python list) or a linked list; amortised $O(1)$ append & End 12\\
+Q4 train of carriages as a singly linked list & add at front $O(1)$, remove from back $O(n)$, print $O(n)$ & End 13\\
+Q5 sort student scores, give complexity & insertion or bubble sort, $O(n^2)$; or \code{sorted}, $O(n\log n)$ & End 12\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{NIT Delhi CSBB151 Data Structures Mid 2023 (25 marks, in C; the ideas are language-free)}}\\
+1(a) types of data structures & linear/non-linear (how operated), static/dynamic and contiguous/linked (how stored) & End 11\\
+1(b) ADT and its features & defined by operations, not implementation; encapsulation; several implementations & End 11\\
+2(a)(b) insert 35 at position $i$, then delete the next element & shift right from the end, place, $n+1$; shift left to delete & End 12\\
+3 binary search dry run on \code{23, 13, 7, \dots} & the list must be sorted first; then halve & End 12\\
+4(a) insertion in a doubly linked list & four pointer changes in the right order & End 13\\
+4(b) ways to implement a linked list & singly, doubly, circular; with node objects or with parallel arrays & End 13\\
+5(a) circular doubly linked list & last.next = head and head.prev = last & End 13\\
+5(b) advantages of an array over a linked list & $O(1)$ indexing, no pointer memory, cache-friendly & End 13\\
+6 hashing, collision, double hashing & key $\rightarrow$ index by a hash function; two keys, same index; second hash gives the step & End 6\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\subsection{Worked checks for the ISI paper}
+\begin{pycode}{ISI 1(b) to 1(d), 2 and 4(a), run}
+inp = 'Toray'
+print(''.join([i for i in inp if i not in 'aeiou']))
+i = -1
+print('True' if i >> 2 + 1 else 'False', i >> 3)
+ls = [1, 2, 3, 4, 5, 6, 7]
+result = ls[0]
+for k in range(1, len(ls)):
+    result ^= ls[k]
+print(result)
+
+def findStrictlyIncreasing(start, out, n):
+    if n == 0:
+        print(out, end=' ')
+        return
+    for d in range(start, 10):
+        findStrictlyIncreasing(d + 1, out + str(d), n - 1)
+findStrictlyIncreasing(0, '', 2)
+print()
+
+def second_largest(ls):
+    if ls[0] > ls[1]:
+        large, sec = ls[0], ls[1]
+    else:
+        large, sec = ls[1], ls[0]
+    for x in ls[2:]:
+        if x > large:
+            sec, large = large, x
+        elif x > sec and large != x:
+            sec = x
+        elif large == sec and x < large:
+            sec = x
+    return sec
+print(second_largest([5, 10, 5, 27, 100, 19]), second_largest([7, 7, 3, 5]))
+
+def function(ls, count):
+    if count <= 1:
+        return 0
+    function(ls, count - 1)
+    end = ls[count - 1]
+    j = count - 2
+    while j >= 0 and ls[j] > end:
+        ls[j + 1] = ls[j]
+        j = j - 1
+    ls[j + 1] = end
+ls = [25, 16, 9, 1, 4, 36]
+function(ls, len(ls))
+print(*ls)
+strings = ["IMRA", "AGET"]
+for pos in range(4):
+    for s in strings:
+        print(s[pos], end="")
+print()
+\end{pycode}
+\begin{pyout}{Output (real run)}
+Try
+True -1
+0
+01 02 03 04 05 06 07 08 09 12 13 14 15 16 17 18 19 23 24 25 26 27 28 29 34 35 36 37 38 39 45 46 47 48 49 56 57 58 59 67 68 69 78 79 89 
+27 5
+1 4 9 16 25 36
+IAMGREAT
+\end{pyout}
+The XOR result is 0 because $1 \oplus 2 \oplus 3 = 0$ and $4 \oplus 5 \oplus 6 \oplus 7 = 0$. For 4(b) the expected answer prints one character per line (I, A, M, G, \dots); the program above prints them on one line to save space.
+
+\begin{pycode}{NITKKR Mid 2022 Q2, sums and average}
+nums = [12, -5, 7, -3, 9]
+neg = sum(x for x in nums if x < 0)
+pos = sum(x for x in nums if x > 0)
+avg = sum(nums) / len(nums)
+print("negatives:", neg, "positives:", pos, "average:", avg)
+print("above average:", [x for x in nums if x > avg])
+\end{pycode}
+\begin{pyout}{Output (real run)}
+negatives: -8 positives: 28 average: 4.0
+above average: [12, 7, 9]
+\end{pyout}
+
+\section{Syntax sheet (the ``formula sheet'' for this course)}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}X@{}}
+\toprule
+\textbf{Fact} & \textbf{Remember}\\
+\midrule
+\code{a == b * (a // b) + a \% b} & \code{//} rounds towards $-\infty$; \code{\%} has the sign of the divisor\\
+\code{**} & right to left; binds tighter than unary minus: \code{-2**2} is $-4$\\
+precedence & \code{()} \code{**} unary \code{* / // \%} \code{+ -} comparisons \code{not} \code{and} \code{or}\\
+\code{x and y}, \code{x or y} & return an operand; stop early (short-circuit)\\
+false values & \code{0}, \code{0.0}, \code{""}, \code{[]}, \code{()}, \code{\{\}}, \code{set()}, \code{None}, \code{False}\\
+\code{range(a, b, s)} & \code{a} included, \code{b} excluded\\
+loop \code{else} & runs only if no \code{break}\\
+\code{input()} & always returns a \code{str}\\
+\code{print(*items, sep=" ", end="\textbackslash n")} & defaults\\
+f-string & \code{f"\{x:>8.2f\}"}: width 8, 2 decimals, right aligned\\
+\code{s[start:stop:step]} & stop excluded; \code{s[::-1]} reverses; slices never raise\\
+strings & immutable; methods return new strings\\
+\code{find} vs \code{index} & $-1$ vs \code{ValueError} when absent\\
+\code{def f(a, b=2, *args, k=0, **kw)} & positional, default, extra positional (tuple), keyword-only, extra keyword (dict)\\
+parameter passing & by object reference: mutation visible, re-assignment not\\
+mutable default argument & created once, shared by calls\\
+LEGB & Local, Enclosing, Global, Built-in; use \code{global x} to assign a global\\
+recursion & base case + smaller call; limit about 1000\\
+\code{try/except/else/finally} & else: no error; finally: always (even after \code{return})\\
+\code{raise E("msg")} & throw; user exceptions inherit from \code{Exception}\\
+file modes & \code{r} read, \code{w} erase and write, \code{a} append, \code{x} create\\
+\code{with open(p) as f:} & closes automatically\\
+\code{read()}, \code{readline()}, \code{readlines()} & string, one line, list of lines; \code{""} at end of file\\
+\code{lambda x: expr} & one-expression function; use with \code{map}, \code{filter}, \code{sorted(key=)}\\
+\code{==} vs \code{is} & equal value vs same object\\
+\bottomrule
+\end{tabularx}
+\end{center}

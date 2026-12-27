@@ -1,0 +1,142 @@
+\section{Unit 2: Assembly language programs and timing}
+\subsection{The parts of a program}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}X@{}}\toprule
+\textbf{Word} & \textbf{Meaning}\\\midrule
+Label & A name for an address, with a colon: \cc{NEXT:}. The assembler works out the address\\
+Mnemonic & The short name of the operation: \cc{MOV}, \cc{ADD}\\
+Operand & What it works on: \cc{A,B}\\
+Comment & After a semicolon; for people only\\
+Directive & An order to the assembler, not to the CPU: \cc{ORG 8000H} (start address), \cc{DB} (bytes), \cc{DW} (words), \cc{DS} (reserve space), \cc{EQU} (name for a number), \cc{END}\\
+Macro & A named group of instructions (\cc{MACRO} \dots\ \cc{ENDM}). The assembler copies it in at every use\\\bottomrule
+\end{tabularx}
+\cmp{Point}{Macro}{Subroutine}{Copies in memory & One for each use & Only one\\ CALL and RET & No & Yes\\ Speed & Faster & A little slower\\ Memory & More & Less\\}
+Many assemblers want a 0 in front of a hexadecimal number that begins with a letter: \cc{0F2H}. In exams \cc{F2H} is normal, and we write it so.
+
+\subsection{Patterns that solve most program questions}
+\begin{algo}{The loop over an array}
+LXI H, start     ; pointer
+MVI C, count     ; counter
+prepare the result register
+NEXT: use M      ; work with the current byte
+INX H            ; pointer to the next byte
+DCR C            ; counter down, sets Z
+JNZ NEXT         ; until the counter is 0
+store the result
+\end{algo}
+\begin{itemize}
+\item \textbf{Compare:} \cc{CMP M}, then \cc{JC} (A is smaller) or \cc{JNC} (A is larger or equal).
+\item \textbf{Sum larger than 8 bits:} count the carries in another register.
+\item \textbf{Clear bits:} \cc{ANI} with 0 at these places. \textbf{Set bits:} \cc{ORI} with 1. \textbf{Reverse bits:} \cc{XRI} with 1.
+\item \textbf{Clear A:} \cc{XRA A}, \cc{SUB A}, \cc{MVI A,00H} or \cc{ANI 00H}.
+\end{itemize}
+\watch{\cc{INX} and \cc{DCX} change no flags. To test a pair for zero: \cc{MOV A,D} then \cc{ORA E}.}
+
+\codefile[bcd.asm: BCD number to binary]{prog/bcd.asm}
+\outfile{prog/bcd.out}
+All programs of this book were run on a small 8085 simulator that we wrote for this purpose. The black boxes show what it printed.
+
+\subsection{Instruction cycle, machine cycle, T state}
+\idea{A T state is one clock period. A machine cycle is one trip to memory or a device (3 to 6 T states). An instruction cycle is all the machine cycles of one instruction.}
+\begin{tabular}{@{}lllll@{}}\toprule
+\textbf{Machine cycle} & \textbf{T states} & \textbf{IO/}\bb{M} & \textbf{S$_1$ S$_0$} & \textbf{Active signal}\\\midrule
+Opcode fetch & 4 (sometimes 6) & 0 & 1 1 & \bb{RD}\\ Memory read & 3 & 0 & 1 0 & \bb{RD}\\ Memory write & 3 & 0 & 0 1 & \bb{WR}\\ I/O read & 3 & 1 & 1 0 & \bb{RD}\\ I/O write & 3 & 1 & 0 1 & \bb{WR}\\ Interrupt acknowledge & 6 & 1 & 1 1 & \bb{INTA}\\\bottomrule
+\end{tabular}
+
+\begin{wex}{T states of some instructions}
+\cc{MOV A,B}: fetch only: 4. \quad \cc{MVI A,32H}: fetch + read: $4+3=7$.
+
+\cc{LDA 2050H}: fetch + 2 reads for the address + 1 read for the data: $4+3+3+3=13$.
+
+\cc{STA 9000H}: $4+3+3+3$ (last one is a write) $=13$. \quad \cc{INX H}: a fetch of 6.
+
+\cc{JNZ}: 10 if it jumps, 7 if not. \quad \cc{CALL}: $6+3+3+3+3=18$. \quad \cc{RET}: 10.
+\end{wex}
+\cfig{\resizebox{0.99\linewidth}{!}{\input{fig/t_mvi}}}{Timing diagram of \texttt{MVI A,32H}, stored at 2000H (3E 32)}
+\textbf{How to read it.} In $T_1$ the address goes out and ALE stores its low half. In $T_2$ \bb{RD} goes low. In $T_3$ the byte is on the data bus and the CPU takes it. In $T_4$ the CPU decodes.
+\cfig{\resizebox{0.99\linewidth}{!}{\input{fig/t_sta}}}{Timing diagram of \texttt{STA 9000H}, stored at 2000H (32 00 90): four machine cycles, 13 T states}
+
+\subsection{Delay by a loop}
+\keyf{\text{time}=\text{number of T states}\times\frac{1}{\text{clock frequency}}}
+A loop \cc{DCR C / JNZ} with count $N$ takes $14N-3$ T states: each round $4+10$, and the last \cc{JNZ} takes 7 and not 10.
+\codefile[delay1.asm: the longest delay with one register pair]{prog/delay1.asm}
+\outfile{prog/delay1.out}
+\howasked{``What maximum delay can be introduced using a register pair? The clock is 3 MHz.'' (NIT Rourkela, CS3005 mid-sem 2022 and mid-sem 2025.)}
+\watch{The clock inside the 8085 is \emph{half} the crystal frequency. A 6 MHz crystal gives 3 MHz.}
+
+\subsection{Solved questions for Unit 2}
+\begin{pyq}{Minimum of four bytes}{NIT Hamirpur, CS-212, December 2022, Q1}{5 marks}
+\question{Four bytes are stored from 8100H. Write an 8085 program to find the minimum. Data (H): F2, 05, 42, 35.}
+\step{Take the first byte as the smallest. Compare it with the next three. Exchange when the new one is not larger.}
+\end{pyq}
+\codefile[min.asm]{prog/min.asm}
+\outfile{prog/min.out}
+\begin{pyq}{Largest number in an array}{NIT Hamirpur, CS-212, December 2022, Q9}{5 marks}
+\question{Write an assembly language program in 8085 to find the largest number in a data array.}
+\step{Our choice of addresses: the number of bytes is at 9000H, the data follow, the result goes to 9100H.}
+\step{The only change from the last program is JNC in place of JC, and a start value of 0.}
+\end{pyq}
+\codefile[max.asm]{prog/max.asm}
+\outfile{prog/max.out}
+\begin{pyq}{Add ten bytes}{NIT Hamirpur, CS-214, December 2014, Q3(A)}{5 marks}
+\question{Write an assembly language program to add 10 data bytes. Data is stored from location C200. Store the result at C300H.}
+\step{Ten bytes can give up to $10\times255=2550$, which does not fit in 8 bits. So count the carries in B.}
+\end{pyq}
+\codefile[sum.asm]{prog/sum.asm}
+\outfile{prog/sum.out}
+\begin{pyq}{Reset the last four bits}{NIT Hamirpur, CS-214, supplementary, December 2014, Q1(B)}{3 marks}
+\question{Write a program to reset the last 4 bits of the number 32H. Store the result at C200H.}
+\step{AND with 0 clears a bit, AND with 1 keeps it. The mask is $1111\,0000=$ F0H.}
+\end{pyq}
+\codefile[mask.asm]{prog/mask.asm}
+\outfile{prog/mask.out}
+\begin{pyq}{Square roots with a lookup table}{NIT Hamirpur, CS-214, supplementary, December 2014, Q3(A)}{5 marks}
+\question{Write a program to find the square root of ten numbers stored in memory using a lookup table. Store the results in memory. Write suitable comments.}
+\step{Make a table before: at address 9500H $+n$ stands $\sqrt n$. For example 9551H (81 $=$ 51H) holds 9.}
+\step{Then the number itself is the low byte of the address. No calculation is needed.}
+\end{pyq}
+\codefile[sqrt.asm]{prog/sqrt.asm}
+\outfile{prog/sqrt.out}
+\begin{pyq}{Exact delay of two nested loops}{NIT Hamirpur, CS-212, November 2023, Q7. The same loops with B $=$ 80H: SVNIT Surat, CS202 test 2022, Q5}{5 marks}
+\question{Calculate the exact delay: MVI B,10H; LOOP2: MVI C,FFH; LOOP1: DCR C; JNZ LOOP1; DCR B; JNZ LOOP2.}
+\step{Inner loop with $N=$ FFH $=255$: $14\times255-3=3567$ T.}
+\step{One outer round without its JNZ: MVI C (7) $+\,3567+$ DCR B (4) $=3578$ T.}
+\step{B $=$ 10H $=16$ rounds: $16\times3578=57\,248$ T.}
+\step{The outer JNZ jumps 15 times and falls through once: $15\times10+7=157$ T.}
+\step{MVI B at the start: 7 T.}
+\[57\,248+157+7=57\,412\ \text{T states}\]
+\step{The paper gives no frequency. At 3 MHz: $57\,412/3\,000\,000\text{ s}=19.14$ ms. At 2 MHz: 28.71 ms. (Add 10 T if you count a RET.)}
+\answer{57\,412 T states; 19.14 ms at 3 MHz. The simulator gives the same number. For B $=$ 80H and 5 MHz (the Surat question): 459\,268 T, 91.85 ms.}
+\end{pyq}
+\begin{pyq}{Delay with a variable count}{NIT Hamirpur, CS-214, December 2014, Q3(B)}{5 marks}
+\question{MVI C,count; UP: DCR C; JNZ UP; RET. Calculate the delay.}
+\step{MVI: 7. Loop: $14N-3$. RET: 10. Here $N$ is the count (00H means 256).}
+\step{Total: $7+14N-3+10=14N+14$ T states.}
+\step{Example at 3 MHz with $N=$ FFH: $14\times255+14=3584$ T $=1.195$ ms.}
+\answer{$(14N+14)/f$ seconds, where $f$ is the clock frequency.}
+\end{pyq}
+\begin{pyq}{Rectangular wave, 60\% duty cycle, 1 kHz}{NIT Hamirpur, CSD-214, December 2019 (no227), Q4(b)}{5 marks}
+\question{Write a program to generate a rectangular wave of 60\% duty cycle (output 1 for 60\% and 0 for 40\%) and a frequency of 1 kHz. The 8085 works at 3 MHz.}
+\step{Period: $1/1000$ s $=1$ ms $=3000$ T states. High: 1800 T. Low: 1200 T.}
+\step{High part, from OUT to OUT: MVI C (7) $+(14N-3)+$ MVI A (7) $+$ OUT (10) $=14N+21$. For 1800: $N=127.07$, take $127=$ 7FH. This gives 1799 T.}
+\step{Low part has also JMP (10): $14N+31$. For 1200: $N=83.5$. Take $83=$ 53H, which gives 1193 T, and add a dummy MVI (7): exactly 1200 T.}
+\end{pyq}
+\codefile[wave.asm: bit 0 of port 02H is the wave]{prog/wave.asm}
+\outfile{prog/wave.out}
+\begin{pyq}{Read and write cycles}{NIT Hamirpur, CS-212, November 2023, Q3 (4 marks). Write cycle alone: CS-214 supplementary, 2014, Q5(B) (4 marks)}{4 marks}
+\question{With the help of a diagram explain the system timing cycles to read and write data from memory in 8085.}
+\begin{center}\resizebox{0.495\linewidth}{!}{\input{fig/t_rd}}\hfill\resizebox{0.495\linewidth}{!}{\input{fig/t_wr}}\end{center}
+\step{$T_1$: the address goes out, ALE is high for a short time, IO/\bb{M} is 0.}
+\step{$T_2$: read: \bb{RD} goes low and the CPU stops driving AD$_7$--AD$_0$. Write: the CPU puts the data on the bus and \bb{WR} goes low. READY is tested here.}
+\step{$T_3$: read: the CPU takes the data, \bb{RD} goes high. Write: \bb{WR} goes high and the memory has stored the data.}
+\answer{Two diagrams + three steps. The difference: in the write cycle the data follow the address at once, and come from the CPU.}
+\end{pyq}
+\begin{pyq}{Wait state and state transition diagram}{NIT Hamirpur, CS-212, November 2023, Q6}{5 marks}
+\question{What is the wait state of the 8085? Also draw its state transition diagram.}
+\step{A slow memory pulls READY to 0. The CPU tests READY in $T_2$. If it is 0, the CPU adds states $T_W$ and keeps all bus signals as they are. When READY is 1, it goes on with $T_3$.}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\foreach \n/\x in {1/0,2/3,3/7.5,4/10.5}\node[tn,minimum size=9mm] (t\n) at (\x,0){$T_\n$};\node[tn bad,minimum size=9mm] (w) at (5.2,-1.8){$T_W$};\node[tn,minimum size=9mm] (h) at (10.5,2){$T_{hold}$};\node[tn,minimum size=9mm] (hl) at (0,2){$T_{halt}$};
+\draw[->,thick] (t1)--(t2);\draw[->,thick] (t2)--node[above]{READY $=1$}(t3);\draw[->,thick] (t2)--node[below left]{READY $=0$}(w);\draw[->,thick] (w) edge[loop below] node{READY $=0$}(w);\draw[->,thick] (w)--node[below right]{READY $=1$}(t3);\draw[->,thick] (t3)--node[above]{fetch}(t4);\draw[->,thick] (t4)--node[right]{HOLD $=1$}(h);\draw[->,thick] (h) edge[loop right] node{HOLD $=1$}(h);\draw[->,thick] (h) to[bend right=12] node[above]{HOLD $=0$}(t1);
+\draw[->,thick] (t1)--node[left]{after HLT}(hl);\draw[->,thick] (hl) to[out=-45,in=45] node[right]{interrupt}(t1);\draw[->,thick] (t4) to[out=-110,in=-70,looseness=1.25] node[below]{next cycle}(t1);
+\end{tikzpicture}}{State transitions of the 8085 (simplified)}
+\answer{Definition + READY pin + diagram. Each wait state lasts one clock period.}
+\end{pyq}

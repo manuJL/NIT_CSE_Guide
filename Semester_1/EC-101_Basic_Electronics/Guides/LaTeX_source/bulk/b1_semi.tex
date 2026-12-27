@@ -1,0 +1,317 @@
+%%% c semi
+\idea{A semiconductor is a material whose number of free charge carriers we can control. That control (by adding impurities, heat, light or voltage) is what makes every diode and transistor in this course possible.}
+\subsection{Energy bands: why some materials conduct}
+\begin{topic}[Mid Feb 2020; End Jul 2022]{Energy bands}
+\oneline{Electrons in a solid can only have energies inside certain ranges called bands; a material conducts only if electrons can easily reach the conduction band.}
+\dailylife{Think of a two-floor building. People on the crowded ground floor (valence band) cannot move. People on the empty first floor (conduction band) can walk freely. The staircase between them is the energy gap $E_g$. A short staircase means many people get upstairs.}
+\fig[The gap decides everything: no gap, small gap, large gap.]{\figBands}
+\tabw{P{0.2\linewidth}P{0.2\linewidth}YY}{ & \textbf{Conductor} & \textbf{Semiconductor} & \textbf{Insulator}\\\midrule
+Energy gap $E_g$ & none, bands overlap & small: Si 1.12 eV, Ge 0.67--0.72 eV & large, above about 5 eV\\
+Free electrons at 300 K & very many & few, but controllable & almost none\\
+When heated & resistance rises & resistance falls & almost no change\\
+Examples & copper, silver & silicon, germanium, GaAs & glass, diamond, rubber\\}
+The unit \textbf{electron-volt} (eV) is the energy an electron gains when it moves through 1 V: $1\text{ eV}=1.6\times10^{-19}$ J.
+\end{topic}
+\subsection{Holes, doping, n-type and p-type}
+\begin{topic}[End Jul 2022; Mid Jan 2023; End Jun 2023]{Intrinsic and extrinsic semiconductors}
+\oneline{A pure (intrinsic) semiconductor has equal numbers of electrons and holes; doping (adding a tiny impurity) makes one kind far more numerous.}
+A \textbf{hole} is the empty place left in a bond when an electron escapes. A neighbouring bond electron can jump into it, so the empty place moves. We treat it as a particle with charge $+q$.
+\dailylife{In a full row of cinema seats nobody can move. If one person leaves, the neighbour shifts over, then the next one, and the \emph{empty seat} travels along the row. The empty seat is the hole.}
+\fig[Doping silicon with phosphorus (n-type) or boron (p-type).]{\figDoping}
+\tabw{lYY}{ & \textbf{n-type} & \textbf{p-type}\\\midrule
+Impurity added & pentavalent \textbf{donor}: P, As, Sb & trivalent \textbf{acceptor}: B, Al, Ga, In\\
+What it gives & one spare electron & one missing electron = a hole\\
+Majority carriers & electrons, $n\approx N_D$ & holes, $p\approx N_A$\\
+Minority carriers & holes, $p=n_i^2/N_D$ & electrons, $n=n_i^2/N_A$\\
+Total charge & zero (neutral) & zero (neutral)\\}
+\remember{Doped material is always electrically \textbf{neutral}. Each donor that gives away an electron is left behind as a fixed positive ion.}
+\end{topic}
+\subsection{Mobility, conductivity, drift and diffusion}
+\begin{topic}[End Paper 9 (undated); Mid 2023 (New); Mid Sep 2026]{How current flows inside a semiconductor}
+\oneline{Current flows for two different reasons: an electric field pushes carriers (drift), or carriers spread out from a crowded place (diffusion).}
+\dailylife{Drift: leaves carried along by the wind. Diffusion: the smell of cooking spreading through a still room.}
+\cb{\textbf{Small numbers first.} Take silicon with electron mobility $\mu_n=0.12$ m$^2$/Vs.
+\tab{lccc}{Field $E$ (V/m) & 100 & 1000 & 10\,000\\\midrule Drift speed $v=\mu_nE$ (m/s) & 12 & 120 & 1200\\}
+Ten times the field gives ten times the speed. The fixed ratio is the mobility.}
+\keyf{v=\mu E\qquad\qquad \sigma=q\,(n\mu_n+p\mu_p)\qquad\qquad \rho=\frac1\sigma\qquad\qquad J=\sigma E}
+\begin{symtab}
+$v$ & drift velocity (average speed due to the field) & m/s\\
+$\mu_n,\mu_p$ & mobility of electrons, holes: speed per unit field & m$^2$/Vs\\
+$n,p$ & number of free electrons, holes per unit volume & m$^{-3}$\\
+$\sigma,\ \rho$ & conductivity, resistivity & S/m, $\Omega$m\\
+$J$ & current density (current per unit area) & A/m$^2$\\
+$q$ & charge of an electron, $1.6\times10^{-19}$ & C\\
+\end{symtab}
+\textbf{Mass-action law:} in any semiconductor in equilibrium
+\keyf{n\,p=n_i^2}
+where $n_i$ is the intrinsic concentration (about $1.5\times10^{10}$ cm$^{-3}$ for Si and $2.5\times10^{13}$ cm$^{-3}$ for Ge at 300 K). If doping makes one carrier plentiful, the other becomes rare.
+\begin{traps}
+Mixing cm and m & $1\text{ m}^{-3}=10^{-6}\text{ cm}^{-3}$ and $1$ m$^2$/Vs $=10^4$ cm$^2$/Vs. Convert everything first.\\
+Using $\sigma=q(n+p)\mu$ & Electrons and holes have different mobilities, so each needs its own.\\
+\end{traps}
+\end{topic}
+%%% q S01
+\begin{tq}{S01}{Insulator, conductor and semiconductor compared by energy bands}{Mid Feb 2020}{Mid Feb 2020 Q1 (5)}
+\qtext{Compare insulators, conductors and semiconductors on the basis of energy-band diagrams.}
+\asked{You must draw the three band diagrams and use the size of the gap to explain why each material conducts well, a little or not at all.}
+\begin{steps}
+\item \textbf{Define the bands.} The \textbf{valence band} holds the electrons that form bonds. The \textbf{conduction band} holds free electrons that carry current. The \textbf{forbidden energy gap} $E_g$ is the energy needed to lift an electron from one to the other. \mk{1}
+\item \textbf{Draw the three diagrams} and mark $E_g$ on each. \fig{\figBands} \mk{1.5}
+\item \textbf{Conductor.} The two bands overlap, so free electrons exist without any extra energy. Conductivity is very high. Heating makes the atoms vibrate more and slows the electrons, so resistance rises.
+\item \textbf{Semiconductor.} The gap is about 1 eV. At 0 K the conduction band is empty and the material insulates. At room temperature some electrons gain enough heat energy to cross, and each one leaves a hole. Heating creates more carriers, so resistance falls. \mk{1.5}
+\item \textbf{Insulator.} The gap is above about 5 eV. Room-temperature heat energy (about 0.026 eV) cannot lift electrons across, so there are almost no free carriers. \mk{1}
+\end{steps}
+\answer{Conductor: bands overlap. Semiconductor: gap about 1 eV (Si 1.12 eV). Insulator: gap above about 5 eV. The smaller the gap, the more free carriers and the higher the conductivity.}
+\examtip{Write one value of $E_g$ on each diagram and give two examples of each material.}
+\end{tq}
+%%% q S02
+\begin{tq}{S02}{Formation of n-type and p-type semiconductors with band diagrams}{End Jul 2022}{End Jul 2022 QI, first half (about 5 of 10); Dec 2014 set B Q1a (3)}
+\qtext{Explain the formation of p and n type of semiconductors with detailed energy band diagrams.}
+\asked{You must explain what doping is, show what one impurity atom does in the crystal, and show the new energy level it creates in the band diagram.}
+\begin{steps}
+\item \textbf{Start with pure silicon.} Every Si atom has four outer electrons and shares them with four neighbours. A pure crystal is called \textbf{intrinsic}, and it has $n=p=n_i$. It conducts poorly.
+\item \textbf{Doping.} We add about one impurity atom per $10^6$ to $10^8$ silicon atoms. The result is an \textbf{extrinsic} semiconductor. \mk{1}
+\item \textbf{n-type.} A pentavalent atom such as phosphorus has five outer electrons. Four of them form bonds. The fifth is held very loosely (about 0.05 eV in Si) and becomes free at room temperature. The atom is called a \textbf{donor}. \mk{1}
+\item \textbf{p-type.} A trivalent atom such as boron has three outer electrons, so one bond is incomplete. This vacancy accepts an electron from a neighbouring bond, and a hole appears there. The atom is called an \textbf{acceptor}. \mk{1}
+\item Draw the bond pictures. \fig{\figDoping}
+\item \textbf{Band diagrams.} The donor level $E_D$ lies just \emph{below} the conduction band, so its electrons jump up easily. The acceptor level $E_A$ lies just \emph{above} the valence band, so valence electrons jump into it and leave holes behind. \fig{\figFermi} \mk{2}
+\end{steps}
+\answer{n-type: pentavalent donors, level $E_D$ just below $E_C$, majority electrons. p-type: trivalent acceptors, level $E_A$ just above $E_V$, majority holes. Both remain electrically neutral.}
+\begin{traps}
+Saying n-type material is negatively charged & The donor ion's positive charge balances the extra electron exactly.\\
+Drawing $E_D$ near the valence band & Donors must give electrons \emph{up} to the conduction band, so $E_D$ is close to $E_C$.\\
+\end{traps}
+\examtip{Silicon is the most used material: it is cheap, it has a small leakage current, it works up to about 150\,$^\circ$C, and it grows a perfect insulating oxide (SiO$_2$). This was a 1-mark part in 2014.}
+\end{tq}
+%%% q S03
+\begin{tq}{S03}{Fermi--Dirac function and the effect of impurities on the Fermi level}{Mid Feb 2020}{Mid Feb 2020 Q4 (5)}
+\qtext{What is the Fermi--Dirac probability function? Derive and discuss, with suitable diagrams, the effect of impurities on the Fermi level of a semiconductor.}
+\asked{You must state the function, explain what the Fermi level $E_F$ means, and show by a short derivation that donors raise $E_F$ and acceptors lower it.}
+\plain{The function answers one question: if there is a seat at energy $E$, what is the chance that an electron is sitting in it? The Fermi level is the energy at which that chance is exactly one half.}
+\begin{steps}
+\item \textbf{State the function.}
+\[f(E)=\frac{1}{1+e^{(E-E_F)/kT}}\]
+Here $f(E)$ is the probability that a level of energy $E$ is filled, $k$ is Boltzmann's constant and $T$ is the temperature in kelvin. \mk{1}
+\item \textbf{Meaning of $E_F$.} Put $E=E_F$. The exponent becomes 0, and $e^0=1$, so
+\[f(E_F)=\frac1{1+1}=\frac12 .\]
+At 0 K every level below $E_F$ is full and every level above it is empty. \mk{1}
+\item \textbf{Electron concentration.} Counting the electrons in the conduction band with this function gives
+\[n=N_C\,e^{-(E_C-E_F)/kT},\]
+where $N_C$ is the effective number of levels in the conduction band per unit volume.
+\item \textbf{n-type.} Here $n\approx N_D$ (the donor concentration). So
+\[N_D=N_C\,e^{-(E_C-E_F)/kT}.\]
+Take the natural logarithm of both sides and solve for $E_F$:
+\[E_F=E_C-kT\ln\frac{N_C}{N_D}.\]
+More donors make the logarithm smaller, so $E_F$ \textbf{moves up towards $E_C$}. \mk{1}
+\item \textbf{p-type.} The hole concentration is $p=N_V\,e^{-(E_F-E_V)/kT}$ and $p\approx N_A$. In the same way,
+\[E_F=E_V+kT\ln\frac{N_V}{N_A}.\]
+More acceptors move $E_F$ \textbf{down towards $E_V$}. \mk{1}
+\item \textbf{Diagram.} \fig{\figFermi} \mk{1}
+\item \textbf{Temperature.} On strong heating, electron--hole pairs created by heat outnumber the doping. The material then behaves as intrinsic and $E_F$ returns towards the middle of the gap.
+\end{steps}
+\answer{$f(E)=1/(1+e^{(E-E_F)/kT})$ with $f(E_F)=\frac12$. Donors: $E_F=E_C-kT\ln(N_C/N_D)$, so it rises. Acceptors: $E_F=E_V+kT\ln(N_V/N_A)$, so it falls. In the intrinsic case it is near mid-gap.}
+\end{tq}
+%%% q S04
+\begin{tq}{S04}{Hall effect}{Mid Jan 2021}{Mid Jan 2021 Q1, first part (7 with S05)}
+\qtext{Explain Hall's effect.}
+\asked{You must explain why a voltage appears across a current-carrying bar in a magnetic field, find its value, and list its uses.}
+\plain{Push cars down a road and let a strong side wind blow. The cars drift to one side and pile up there. In the bar the magnetic force is the side wind, and the pile-up of charge is the Hall voltage.}
+\fig[Current $I$ along the bar, field $B$ across it, Hall voltage between top and bottom faces (n-type bar shown).]{\figHall}
+\begin{steps}
+\item \textbf{Statement.} When a bar carrying current $I$ is placed in a magnetic field $B$ perpendicular to the current, a voltage $V_H$ appears across the bar, perpendicular to both. This is the \textbf{Hall effect}. \mk{1}
+\item \textbf{Force balance.} The magnetic force on a carrier is $qvB$. It pushes carriers to one face. The pile-up creates an electric field $E_H$ that pushes back. In the steady state the two are equal:
+\calc{qE_H&=qvB\\E_H&=vB} \mk{1}
+\item \textbf{Voltage across the height $d$.}
+\[V_H=E_Hd=vBd\]
+\item \textbf{Replace the speed.} The current density is $J=\rho_cv$, where $\rho_c=nq$ is the charge density. It is also $J=I/(wd)$ for a bar of width $w$ and height $d$. So
+\[v=\frac{I}{\rho_c\,wd}.\]
+\item \textbf{Result.}
+\[V_H=\frac{I}{\rho_c\,wd}\,Bd=\frac{BI}{\rho_c\,w}\]
+The \textbf{Hall coefficient} is
+\[R_H=\frac1{\rho_c}=\frac{V_H\,w}{BI}.\] \mk{1}
+\item \textbf{Uses.} The sign of $V_H$ tells whether the bar is n-type or p-type. Its size gives the carrier density, and then the mobility from $\mu=\sigma|R_H|$. Hall sensors also measure magnetic field and motor speed. \mk{0.5}
+\end{steps}
+\answer{$V_H=\dfrac{BI}{\rho_cw}$, $\ R_H=\dfrac{1}{\rho_c}=\dfrac{V_Hw}{BI}$. Its sign separates n-type from p-type.}
+\end{tq}
+%%% q S05
+\begin{tq}{S05}{Continuity equation and its significance}{End Paper 9 and 2 more}{Mid Jan 2021 Q1 (7 with S04); Mid May 2022 Q3 (6); End Paper 9 (undated) Q1a (5); Dec 2014 set A Q1b (6)}
+\qtext{Derive the continuity equation for a semiconductor and state its significance.}
+\asked{You must write an accounting equation for the holes inside a thin slab: how fast their number changes because of heat generation, recombination and current.}
+\plain{A water tank: the level changes by (rain falling in) $-$ (evaporation) $+$ (inflow $-$ outflow in the pipes). The slab is the tank and the holes are the water.}
+\fig[A slab of n-type material, area $A$ and thickness $dx$.]{\figSlab}
+\begin{steps}
+\item \textbf{Set up.} Let $p$ be the hole concentration, $p_0$ its equilibrium value and $\tau_p$ the average lifetime of a hole. The slab has volume $A\,dx$. \mk{0.5}
+\item \textbf{Holes lost by recombination.} Per unit volume and per second this is $\dfrac{p}{\tau_p}$.
+\item \textbf{Holes made by heat.} In equilibrium, generation equals recombination, so generation is $\dfrac{p_0}{\tau_p}$ per unit volume and per second. \mk{1}
+\item \textbf{Holes lost through current.} Current $I_p$ enters and $I_p+dI_p$ leaves. The extra charge leaving per second is $dI_p$, so the number of holes lost per second is $dI_p/q$. Per unit volume this is
+\[\frac{1}{qA}\frac{dI_p}{dx}=\frac1q\frac{\partial J_p}{\partial x},\qquad\text{because } J_p=\frac{I_p}{A}.\] \mk{1}
+\item \textbf{Add the three.} Rate of change = generation $-$ recombination $-$ net outflow:
+\keyf{\frac{\partial p}{\partial t}=-\frac{p-p_0}{\tau_p}-\frac1q\frac{\partial J_p}{\partial x}}
+This is the continuity equation for holes. \mk{1.5}
+\item \textbf{Put in the current.} The hole current has a drift part and a diffusion part:
+\[J_p=qp\mu_pE-qD_p\frac{\partial p}{\partial x}.\]
+Differentiating and substituting gives
+\[\frac{\partial p}{\partial t}=-\frac{p-p_0}{\tau_p}+D_p\frac{\partial^2p}{\partial x^2}-\mu_p\frac{\partial(pE)}{\partial x}.\]
+\item \textbf{Special case} (no field, steady state): the excess holes die away exponentially,
+\[p-p_0=(p-p_0)_{x=0}\;e^{-x/L_p},\qquad L_p=\sqrt{D_p\tau_p}\ \text{(diffusion length)}.\] \mk{1}
+\end{steps}
+\textbf{Significance.} It is the law of conservation of charge applied to carriers. It tells us how the carrier concentration changes with position and time, and the diode equation is derived from it.
+\answer{$\dfrac{\partial p}{\partial t}=-\dfrac{p-p_0}{\tau_p}-\dfrac1q\dfrac{\partial J_p}{\partial x}$. For electrons: $\dfrac{\partial n}{\partial t}=-\dfrac{n-n_0}{\tau_n}+\dfrac1q\dfrac{\partial J_n}{\partial x}$.}
+\begin{traps}
+Same sign for holes and electrons in the current term & Electrons carry $-q$, so their current term has a plus sign.\\
+Forgetting generation $p_0/\tau_p$ & Without it the equation would say that holes vanish even in equilibrium.\\
+\end{traps}
+\end{tq}
+%%% q S06
+\begin{tq}{S06}{Mobility, conductivity, and drift compared with diffusion}{Mid Sep 2026}{Mid Sep 2026 Q4b (1); Mid 2023 (New) Q1f (1); End Paper 9 (undated) Q1c (2)}
+\qtext{How is diffusion current different from drift current? What do you mean by mobility and conductivity of a semiconductor?}
+\asked{You must give the cause and the formula of each kind of current, and define two terms.}
+\tabw{lYY}{ & \textbf{Drift current} & \textbf{Diffusion current}\\\midrule
+Cause & an electric field $E$ & a difference in concentration\\
+Direction & along the force of the field & from high to low concentration\\
+Formula (electrons) & $J=qn\mu_nE$ & $J=qD_n\,dn/dx$\\
+Needs a voltage? & yes & no\\
+In a diode & dominant in reverse bias (minority carriers) & dominant in forward bias (majority carriers)\\}
+\textbf{Mobility} $\mu$ is the drift speed gained per unit electric field: $\mu=v/E$, in m$^2$/Vs.\par
+\textbf{Conductivity} $\sigma$ tells how easily the material carries current: $\sigma=q(n\mu_n+p\mu_p)$, in S/m. It is the inverse of resistivity.
+\answer{Drift is caused by a field, diffusion by a concentration difference. $\mu=v/E$ and $\sigma=q(n\mu_n+p\mu_p)$.}
+\examtip{The two are linked by Einstein's relation $D/\mu=kT/q=V_T\approx26$ mV at 300 K. Writing it impresses the examiner.}
+\end{tq}
+%%% q S07
+\begin{sq}{S07}{Holes and electrons in p-type germanium}{Mid Feb 2020}{Mid Feb 2020 Q3 (5)}
+\qtext{Find the concentration of holes and electrons in p-type germanium at 300 K if the conductivity is 100 $(\Omega\,\text{cm})^{-1}$. Assume that the conductivity due to electrons is negligible. The hole mobility is 1800 cm$^2$/Vs.}
+\asked{You must find $p$ from the conductivity and then $n$ from the mass-action law.}
+\given{$\sigma=100$ S/cm, $\mu_p=1800$ cm$^2$/Vs, $q=1.6\times10^{-19}$ C. For Ge at 300 K, $n_i=2.5\times10^{13}$ cm$^{-3}$ (a constant you must remember).}
+\method{$\sigma\approx qp\mu_p$ gives $p$, then $np=n_i^2$ gives $n$.}
+\begin{steps}
+\item Only holes matter, so $\sigma=qp\mu_p$. Solve for $p$:
+\[p=\frac{\sigma}{q\mu_p}\] \mk{1}
+\item Put in the numbers (everything is already in cm):
+\calc{p&=\frac{100}{1.6\times10^{-19}\times1800}\\&=3.47\times10^{17}\ \text{cm}^{-3}} \mk{2}
+\item Use the mass-action law for the electrons:
+\calc{n&=\frac{n_i^2}{p}\\&=\frac{(2.5\times10^{13})^2}{3.47\times10^{17}}\\&=1.8\times10^{9}\ \text{cm}^{-3}} \mk{2}
+\end{steps}
+\answer{$p=3.47\times10^{17}$ cm$^{-3}$ and $n=1.8\times10^{9}$ cm$^{-3}$. Holes are about $2\times10^8$ times more numerous, so neglecting electrons was right.}
+\begin{traps}
+Using $n_i$ of silicon & Ge has a smaller gap and a much larger $n_i$: $2.5\times10^{13}$ against $1.5\times10^{10}$ cm$^{-3}$.\\
+Writing $n=n_i-p$ & The law is a product, $np=n_i^2$, not a sum.\\
+\end{traps}
+\end{sq}
+%%% q S08
+\begin{sq}{S08}{Holes and electrons in p-type silicon}{End Jun 2023}{End Jun 2023 Q3b (2.5)}
+\qtext{Find the concentration of holes and electrons in p-type silicon at 300 K if the conductivity is 100 $(\Omega\,\text{cm})^{-1}$.}
+\asked{You must do the same as in S07, but for silicon. The paper gives no mobility, so you must state the value you assume.}
+\given{$\sigma=100$ S/cm. Assumed standard values for Si: $\mu_p=500$ cm$^2$/Vs and $n_i=1.5\times10^{10}$ cm$^{-3}$.}
+\method{$p=\sigma/(q\mu_p)$, then $n=n_i^2/p$.}
+\begin{steps}
+\item Find the holes:
+\calc{p&=\frac{100}{1.6\times10^{-19}\times500}\\&=1.25\times10^{18}\ \text{cm}^{-3}} \mk{1.5}
+\item Find the electrons:
+\calc{n&=\frac{(1.5\times10^{10})^2}{1.25\times10^{18}}\\&=180\ \text{cm}^{-3}} \mk{1}
+\end{steps}
+\answer{$p=1.25\times10^{18}$ cm$^{-3}$, $n=180$ cm$^{-3}$ (with $\mu_p=500$ cm$^2$/Vs assumed).}
+\examtip{Write ``assuming $\mu_p=500$ cm$^2$/Vs''. Another reasonable value (for example 480) is also accepted when it is stated.}
+\end{sq}
+%%% q S09
+\begin{sq}{S09}{Donor concentration from resistivity}{End Mar 2023}{End Mar 2023 Q1 (5)}
+\qtext{The resistivity of a uniformly doped n-type silicon sample is 0.5 $\Omega\,$cm. If the electron mobility is 1250 cm$^2$/Vs, find the donor impurity concentration $N_D$.}
+\asked{You must find how many donor atoms per cm$^3$ give this resistivity.}
+\given{$\rho=0.5\ \Omega$cm, $\mu_n=1250$ cm$^2$/Vs, $q=1.6\times10^{-19}$ C.}
+\method{In n-type material $n\approx N_D$ and holes are negligible, so $\rho=1/(qN_D\mu_n)$.}
+\begin{steps}
+\item Find the conductivity:
+\calc{\sigma&=\frac1\rho=\frac1{0.5}\\&=2\ \text{S/cm}} \mk{1}
+\item For n-type material, $\sigma=qN_D\mu_n$. Solve for $N_D$:
+\[N_D=\frac{\sigma}{q\mu_n}\] \mk{2}
+\item Put in the numbers:
+\calc{N_D&=\frac{2}{1.6\times10^{-19}\times1250}\\&=1.0\times10^{16}\ \text{cm}^{-3}} \mk{2}
+\end{steps}
+\answer{$N_D=10^{16}$ donor atoms per cm$^3$.}
+\end{sq}
+%%% q S10
+\begin{sq}{S10}{Germanium with both donors and acceptors}{End Jun 2023}{End Jun 2023 Q3a (2.5)}
+\qtext{A sample of germanium is doped with $10^{14}$ donor atoms/cm$^3$ and $7\times10^{13}$ acceptor atoms/cm$^3$. At the temperature of the sample the resistivity of pure germanium is 60 $\Omega\,$cm. If the applied electric field is 2 V/cm, find the total conduction current density.}
+\asked{You must find $n$ and $p$ when both dopants are present, then the conductivity, and then $J=\sigma E$.}
+\given{$N_D=10^{14}$, $N_A=7\times10^{13}$ cm$^{-3}$, $\rho_i=60\ \Omega$cm, $E=2$ V/cm. Assumed standard Ge mobilities: $\mu_n=3800$, $\mu_p=1800$ cm$^2$/Vs.}
+\method{Pure resistivity $\to n_i$; charge neutrality and $np=n_i^2\to n,p$; then $\sigma$ and $J$.}
+\begin{steps}
+\item \textbf{Intrinsic concentration.} In pure Ge, $n=p=n_i$, so $1/\rho_i=qn_i(\mu_n+\mu_p)$:
+\calc{n_i&=\frac{1}{60\times1.6\times10^{-19}\times5600}\\&=1.86\times10^{13}\ \text{cm}^{-3}} \mk{0.5}
+\item \textbf{Neutrality.} Acceptors cancel an equal number of donors:
+\calc{n-p&=N_D-N_A\\&=10^{14}-7\times10^{13}\\&=3\times10^{13}\ \text{cm}^{-3}}
+\item \textbf{Combine with $p=n_i^2/n$.} This gives a quadratic equation in $n$:
+\[n^2-(3\times10^{13})\,n-(1.86\times10^{13})^2=0\]
+The positive root is
+\[n=3.89\times10^{13}\ \text{cm}^{-3}.\] \mk{1}
+\item \textbf{Holes.}
+\calc{p&=n-3\times10^{13}\\&=8.9\times10^{12}\ \text{cm}^{-3}}
+\item \textbf{Conductivity.}
+\calc{\sigma&=q(n\mu_n+p\mu_p)\\&=1.6\times10^{-19}(3.89\times10^{13}\times3800+8.9\times10^{12}\times1800)\\&=0.0262\ \text{S/cm}} \mk{0.5}
+\item \textbf{Current density.}
+\calc{J&=\sigma E=0.0262\times2\\&=0.0524\ \text{A/cm}^2} \mk{0.5}
+\end{steps}
+\answer{$J\approx52.4$ mA/cm$^2$.}
+\begin{traps}
+Taking $n=N_D-N_A$ directly & Here $n_i$ is almost as large as the net doping, so the thermally made carriers cannot be ignored.\\
+\end{traps}
+\end{sq}
+%%% q S11
+\begin{sq}{S11}{Doping of a germanium bar in parts per $10^9$}{Mid Sep 2019}{Mid Sep 2019 Q1 (5)}
+\qtext{A bar of germanium has a length of 1 cm and cross-sectional area of 1 mm$^2$. At 300 K, $n_i=2.5\times10^{19}$ m$^{-3}$, the electron and hole mobilities are 0.38 and 0.18 m$^2$/Vs, and there are $4.4\times10^{28}$ Ge atoms/m$^3$. Determine the parts per $10^9$ of p-type doping that give a bar of 1 k$\Omega$. (Neglect the electrons.)}
+\asked{You must find how many acceptor atoms are needed for every $10^9$ germanium atoms.}
+\method{Resistance $\to$ conductivity $\to$ hole concentration $\to$ ratio to the number of atoms.}
+\begin{steps}
+\item \textbf{Convert units.} Length $L=10^{-2}$ m. Area $A=1$ mm$^2=10^{-6}$ m$^2$.
+\item \textbf{Conductivity from the resistance.} Since $R=\dfrac{L}{\sigma A}$,
+\calc{\sigma&=\frac{L}{RA}\\&=\frac{10^{-2}}{1000\times10^{-6}}\\&=10\ \text{S/m}} \mk{2}
+\item \textbf{Hole concentration.} Neglecting electrons, $\sigma=qp\mu_p$:
+\calc{p&=\frac{10}{1.6\times10^{-19}\times0.18}\\&=3.47\times10^{20}\ \text{m}^{-3}} \mk{1.5}
+\item \textbf{Compare with the number of atoms.} Each acceptor gives one hole, so $N_A\approx p$:
+\calc{\frac{N_A}{\text{Ge atoms}}&=\frac{3.47\times10^{20}}{4.4\times10^{28}}\\&=7.89\times10^{-9}} \mk{1.5}
+\end{steps}
+\answer{About 7.9 acceptor atoms per $10^9$ germanium atoms.}
+\remember{This is the magic of doping: eight foreign atoms in a thousand million set the resistance of the whole bar.}
+\end{sq}
+%%% q S12
+\begin{sq}{S12}{Intrinsic density and drift velocity in germanium}{Mid Jan 2023}{Mid Jan 2023 Q2 (4); Dec 2014 set A Q1a (4)}
+\qtext{The intrinsic resistivity of germanium at 300 K is 0.47 $\Omega$m. The electron and hole mobilities are 0.39 and 0.19 m$^2$/Vs. Calculate the density of electrons in the intrinsic material, and the drift velocity of holes and electrons for $E=10^4$ V/m.}
+\asked{You must find $n_i$ from the resistivity, and then two speeds from $v=\mu E$.}
+\method{$1/\rho=qn_i(\mu_n+\mu_p)$, then $v=\mu E$.}
+\begin{steps}
+\item In intrinsic material $n=p=n_i$, so
+\[n_i=\frac{1}{\rho\,q(\mu_n+\mu_p)}.\] \mk{1}
+\item Put in the numbers:
+\calc{n_i&=\frac{1}{0.47\times1.6\times10^{-19}\times(0.39+0.19)}\\&=2.29\times10^{19}\ \text{m}^{-3}} \mk{1}
+\item Electron drift velocity:
+\calc{v_n&=\mu_nE=0.39\times10^4\\&=3900\ \text{m/s}} \mk{1}
+\item Hole drift velocity:
+\calc{v_p&=\mu_pE=0.19\times10^4\\&=1900\ \text{m/s}} \mk{1}
+\end{steps}
+\answer{$n_i=2.29\times10^{19}$ m$^{-3}$, $v_n=3900$ m/s, $v_p=1900$ m/s.}
+\end{sq}
+%%% q S13
+\begin{sq}{S13}{Resistivity of silicon after adding phosphorus}{End Mar 2021}{End Mar 2021 QII(b) (6)}
+\qtext{The resistivity of pure silicon is 3000 $\Omega$m and the electron and hole mobilities are 0.12 and 0.045 m$^2$/Vs. Determine the resistivity of a specimen when $10^{19}$ atoms of phosphorus are added per m$^3$.}
+\asked{You must show how strongly a small amount of doping lowers the resistivity.}
+\method{Find $n_i$ to prove that thermal carriers are negligible; then $\rho=1/(qN_D\mu_n)$.}
+\begin{steps}
+\item Intrinsic concentration:
+\calc{n_i&=\frac1{\rho q(\mu_n+\mu_p)}\\&=\frac{1}{3000\times1.6\times10^{-19}\times0.165}\\&=1.26\times10^{16}\ \text{m}^{-3}} \mk{2}
+\item Phosphorus is a donor. $N_D=10^{19}$ is about 800 times $n_i$, so $n\approx10^{19}$ m$^{-3}$. \mk{1}
+\item Check the holes:
+\calc{p&=\frac{n_i^2}{n}=\frac{(1.26\times10^{16})^2}{10^{19}}\\&=1.6\times10^{13}\ \text{m}^{-3}\quad\text{(negligible)}} \mk{1}
+\item New resistivity:
+\calc{\rho&=\frac1{qn\mu_n}\\&=\frac1{1.6\times10^{-19}\times10^{19}\times0.12}\\&=5.2\ \Omega\text{m}} \mk{2}
+\end{steps}
+\answer{$\rho=5.2\ \Omega$m. The resistivity drops from 3000 to 5.2 $\Omega$m, almost 600 times.}
+\end{sq}
+%%% q S14
+\begin{tq}{S14}{One-mark reasons on semiconductors}{Mid Jan 2023, End Jun 2023}{Mid Jan 2023 Q1a, b, c (1 each); End Jun 2023 Q1a, b (1 each)}
+\asked{Each part needs a clear verdict and one sentence of reason.}
+\tabw{P{0.38\linewidth}Y}{\textbf{Question} & \textbf{Answer}\\\midrule
+Is the temperature coefficient of resistance of a semiconductor positive or negative? & \textbf{Negative.} Heating breaks bonds and makes many more free carriers. This outweighs the small drop in mobility, so resistance falls.\\
+Why is the mobility of holes smaller than that of electrons in Si? & A hole moves only when a \emph{bound} valence electron jumps from bond to bond. A free electron moves through the crystal directly. The effective mass of a hole is larger, so it moves more slowly.\\
+An n-type semiconductor is electrically negative. Comment. & \textbf{Wrong.} It is neutral. For every extra electron there is a fixed positive donor ion.\\
+A p-type semiconductor is electrically positive. Comment. & \textbf{Wrong.} It is neutral. For every hole there is a fixed negative acceptor ion.\\
+At what temperature does a semiconductor behave like an insulator, and why? & At \textbf{0 K}. No electron has the energy to cross the gap, so the conduction band is empty.\\}
+\end{tq}

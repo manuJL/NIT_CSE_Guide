@@ -1,0 +1,256 @@
+%%% c bjt1
+\idea{A transistor lets a tiny current control a large one. A finger on a water tap uses almost no force, yet it controls a strong stream. That is all an amplifier or a switch does.}
+\subsection{Construction and transistor action}
+\begin{topic}[End Jul 2022; needed for every BJT question]{Structure of a BJT}
+\oneline{A BJT has three doped layers (n--p--n or p--n--p). The thin middle layer, the base, controls the flow from emitter to collector.}
+\dailylife{The emitter is a crowd leaving a stadium, the base is a very narrow corridor, and the collector is a wide open gate with a strong wind blowing outwards. Almost everyone who enters the corridor is carried out through the gate. Only one or two in a hundred stop inside.}
+\fig[Current flow in an npn transistor in the active region. The arrows $I_E$, $I_B$, $I_C$ show conventional current.]{\figBJTstructure}
+\fig{\figBJTsymbols}
+\tabw{lYYY}{ & \textbf{Emitter} & \textbf{Base} & \textbf{Collector}\\\midrule
+Doping & heavy & very light & moderate\\
+Width & medium & very thin (about 1/150 of the total) & widest\\
+Job & sends carriers & controls them & collects them and gives off heat\\}
+\end{topic}
+\begin{topic}[End Dec 2023; Dec 2014]{Current relations}
+\oneline{The emitter current is the sum of the other two, and the collector takes nearly all of it.}
+\cb{\textbf{Numbers first.} Out of 100 electrons leaving the emitter, 99 reach the collector and 1 is lost in the base. So $\alpha=99/100=0.99$ and $\beta=99/1=99$. A small change in $\alpha$ makes a large change in $\beta$: for $\alpha=0.98$, $\beta=49$.}
+\keyf{I_E=I_B+I_C\qquad \alpha=\frac{I_C}{I_E}\qquad\beta=\frac{I_C}{I_B}\qquad\beta=\frac{\alpha}{1-\alpha}\qquad\alpha=\frac{\beta}{1+\beta}}
+\keyf{I_C=\alpha I_E+I_{CBO}\qquad\quad I_C=\beta I_B+I_{CEO}\qquad\quad I_{CEO}=(1+\beta)I_{CBO}=\frac{I_{CBO}}{1-\alpha}}
+\begin{symtab}
+$I_E,I_B,I_C$ & emitter, base and collector current & A\\
+$\alpha$ & common-base current gain, 0.95 to 0.998 & none\\
+$\beta$ (or $h_{FE}$) & common-emitter current gain, 20 to 500 & none\\
+$I_{CBO}$ (or $I_{CO}$) & leakage from collector to base with the emitter open & A\\
+$I_{CEO}$ & leakage from collector to emitter with the base open & A\\
+\end{symtab}
+\tabw{lYYY}{\textbf{Region} & \textbf{Base--emitter} & \textbf{Collector--base} & \textbf{Use}\\\midrule
+Active & forward & reverse & amplifier\\
+Saturation & forward & forward & closed switch, $V_{CE}\approx0.2$ V\\
+Cut-off & reverse & reverse & open switch, $I_C\approx0$\\
+Inverse active & reverse & forward & hardly used\\}
+\end{topic}
+%%% c bjt2
+\subsection{The three configurations}
+\begin{topic}[CC is in the syllabus but has not been asked directly]{Common base, common emitter, common collector}
+\oneline{The configuration is named after the terminal that is shared by the input and the output.}
+\tabw{lYYY}{ & \textbf{CB} & \textbf{CE} & \textbf{CC (emitter follower)}\\\midrule
+Input / output & emitter / collector & base / collector & base / emitter\\
+Input resistance & very low (20--100 $\Omega$) & medium (1--2 k$\Omega$) & very high (100 k$\Omega$ and more)\\
+Output resistance & very high & medium (tens of k$\Omega$) & very low (below 100 $\Omega$)\\
+Current gain & $\alpha<1$ & $\beta$, high & $1+\beta$, high\\
+Voltage gain & high & high & just below 1\\
+Phase shift & $0^\circ$ & $180^\circ$ & $0^\circ$\\
+Use & high-frequency amplifiers & general amplifiers & buffer, impedance matching\\}
+\cb{\begin{center}\begin{tabular}{@{}c@{\quad}c@{\quad}c@{}}\begin{adjustbox}{max width=0.36\linewidth}\figCBcircuit\end{adjustbox}&\begin{adjustbox}{max width=0.32\linewidth}\figCEcircuit\end{adjustbox}&\begin{adjustbox}{max width=0.24\linewidth}\figCCcircuit\end{adjustbox}\\\small CB&\small CE&\small CC\end{tabular}\end{center}
+\textbf{Common collector in more detail.} The output is taken from the emitter, which stays 0.7 V below the base. When the base rises by 1 V, the emitter also rises by almost 1 V. The emitter ``follows'' the base, so the voltage gain is about 1. The input current is only $1/(1+\beta)$ of the output current:
+\calc{\gamma&=\frac{I_E}{I_B}=1+\beta\\Z_i&\approx h_{ie}+(1+\beta)R_E}
+\textbf{Numbers.} With $\beta=100$, $h_{ie}=1$ k$\Omega$ and $R_E=1$ k$\Omega$, $Z_i\approx1+101=102$ k$\Omega$. A weak microphone can drive this easily. The same microphone could not drive 1 k$\Omega$ directly.}
+\end{topic}
+%%% q T01
+\begin{tq}{T01}{Working of a BJT using its current components}{End Jul 2022}{End Jul 2022 QII(a), first part}
+\qtext{Discuss the working, using current components, of a BJT with a valid diagram.}
+\asked{You must follow the carriers from the emitter to the collector and write the current equations.}
+\begin{steps}
+\item \textbf{Biasing for the active region.} The base--emitter junction is forward biased and the collector--base junction is reverse biased. \fig{\figBJTstructure} \mk{1}
+\item \textbf{Emitter.} The forward bias pushes a large number of electrons from the n$^+$ emitter into the base. A few holes also go from base to emitter: $I_E=I_{nE}+I_{pE}$, with $I_{nE}\gg I_{pE}$ because the emitter is heavily doped. \mk{1}
+\item \textbf{Base.} It is very thin and lightly doped, so only 1--2\,\% of the electrons recombine with holes there. This loss makes the small base current $I_B$. \mk{1}
+\item \textbf{Collector.} The remaining 98--99\,\% reach the collector junction. Its reverse-bias field pulls them into the collector. This gives $\alpha I_E$. A small leakage $I_{CBO}$ due to minority carriers is added:
+\[I_C=\alpha I_E+I_{CBO}\] \mk{1}
+\item \textbf{Total:} $I_E=I_B+I_C$. \mk{1}
+\end{steps}
+\answer{A forward-biased emitter injects carriers, the thin base loses only about 1\,\%, and the reverse-biased collector takes the rest: $I_C=\alpha I_E+I_{CBO}$ and $I_E=I_B+I_C$.}
+\end{tq}
+%%% q T02
+\begin{tq}{T02}{Common-base input and output characteristics, with the Early effect}{End 2026, Dec 2024 and 3 more}{End 2026 Q5 (5); End Apr/May 2025 Q5 (5); End Dec 2024 Q3a (5); End Paper 9 (undated) Q3a (5); End Jul 2022 QII(a), second part}
+\qtext{Explain the input and output characteristics of the common-base transistor configuration with the necessary equations. Also explain the effect of base-width modulation (Early effect) on the output characteristics.}
+\asked{You must draw the circuit and two families of curves, mark the three regions, and explain why the lines are not perfectly flat.}
+\begin{steps}
+\item \textbf{Circuit and equations.} The base is common. \fig{\figCBcircuit}
+\[I_C=\alpha I_E+I_{CBO},\qquad\alpha=\frac{I_C}{I_E}\Big|_{V_{CB}}\] \mk{1}
+\item \textbf{Input characteristic:} $I_E$ against $V_{BE}$ at constant $V_{CB}$. It looks like the curve of a forward diode with a knee at 0.7 V (Si). When $V_{CB}$ is larger, the curve moves slightly to the left. The input resistance $r_i=\Delta V_{BE}/\Delta I_E$ is only 20--100 $\Omega$. \mk{1}
+\item \textbf{Output characteristic:} $I_C$ against $V_{CB}$ at constant $I_E$. \fig{\figCBinput\quad\figCBoutput} \mk{1.5}
+\item \textbf{Regions.} \emph{Active:} the lines are almost flat and $I_C\approx\alpha I_E$. \emph{Cut-off:} $I_E=0$, so only $I_{CBO}$ flows. \emph{Saturation:} $V_{CB}$ slightly negative; both junctions are forward biased and $I_C$ falls quickly. \mk{0.5}
+\item \textbf{Early effect (base-width modulation).} A larger reverse voltage $V_{CB}$ widens the collector depletion region. It grows mostly into the lightly doped base, so the effective base becomes \emph{narrower}. Three results follow:
+\begin{itemize}
+\item There is less recombination, so $\alpha$ and $\beta$ rise slightly and the output lines slope gently upwards.
+\item The carrier gradient in the base is steeper, so $I_E$ rises for the same $V_{BE}$ and the input curve shifts left.
+\item At a very large voltage the base width becomes zero. This is \textbf{punch-through}, and the current is no longer controlled.
+\end{itemize} \mk{1}
+\end{steps}
+\answer{Input: diode-like, very low resistance. Output: nearly flat lines $I_C=\alpha I_E+I_{CBO}$. The Early effect narrows the base as $V_{CB}$ grows and gives the lines a slight upward slope.}
+\begin{traps}
+Starting the output curves at $V_{CB}=0$ & In CB, $I_C$ is already near $\alpha I_E$ at $V_{CB}=0$. It falls to zero only at a small negative $V_{CB}$.\\
+Labelling the output curves with $I_B$ & $I_B$ is for CE. In CB each line has a constant $I_E$.\\
+\end{traps}
+\examtip{Asked in five of the ten end-semester papers. Draw the output curves large, with at least four labelled lines and three named regions.}
+\end{tq}
+%%% q T03
+\begin{tq}{T03}{Common-emitter characteristics: procedure, regions, use as an amplifier}{End Dec 2025, End Mar 2023}{End Dec 2025 Q5 (5); End Mar 2023 Q4 (5)}
+\qtext{Explain the procedure to obtain the input and output characteristics of a BJT in CE configuration. Describe the significance of each region (cut-off, active, saturation) observed in the output characteristics. (2023: How can it be used as an amplifier?)}
+\asked{You must describe the measuring circuit, plot two families of curves and explain the regions.}
+\begin{steps}
+\item \textbf{Circuit.} Two variable supplies, a microammeter for $I_B$, a milliammeter for $I_C$ and two voltmeters. \fig{\figCEcircuit} \mk{1}
+\item \textbf{Input characteristic.} Fix $V_{CE}$ (for example 1 V). Raise $V_{BE}$ in small steps and note $I_B$. Repeat for $V_{CE}=10$ V. The curve is like a diode. A larger $V_{CE}$ shifts it to the right, because the base becomes narrower and there is less recombination. \mk{1}
+\item \textbf{Output characteristic.} Fix $I_B$ (for example 10 $\mu$A). Raise $V_{CE}$ from 0 and note $I_C$. Repeat for 20, 30, 40 $\mu$A. \fig{\figCEinput\quad\figCEoutput} \mk{1}
+\item \textbf{Regions.}
+\tabw{lYY}{\textbf{Region} & \textbf{Junctions} & \textbf{Meaning}\\\midrule
+Cut-off & both reverse & $I_B=0$ and only $I_{CEO}$ flows. The transistor is an open switch.\\
+Active & BE forward, CB reverse & $I_C=\beta I_B$, almost independent of $V_{CE}$. Used for amplifiers.\\
+Saturation & both forward & $V_{CE}\approx0.2$ V, $I_C$ is limited by $R_C$ and is less than $\beta I_B$. The transistor is a closed switch.\\} \mk{1.5}
+\item \textbf{Equations.} $I_C=\beta I_B+I_{CEO}$ and $\beta_{ac}=\Delta I_C/\Delta I_B$ at constant $V_{CE}$. \mk{0.5}
+\item \textbf{As an amplifier.} Set the operating point in the middle of the active region. A small AC signal changes $I_B$ by a few $\mu$A. $I_C$ changes $\beta$ times more, by mA. This change flows through $R_C$ and gives a large, inverted voltage change at the collector. Example: $\Delta I_B=10\ \mu$A, $\beta=100$, $R_C=2$ k$\Omega$ gives $\Delta I_C=1$ mA and $\Delta V_{CE}=2$ V.
+\end{steps}
+\answer{Input: $I_B$ against $V_{BE}$, a diode curve. Output: $I_C$ against $V_{CE}$ for fixed $I_B$, with cut-off (switch OFF), active (amplifier) and saturation (switch ON).}
+\end{tq}
+%%% q T04
+\begin{tq}{T04}{True or false, with reasons}{End Dec 2023}{End Dec 2023 Q1 (10 = 5 $\times$ 2)}
+\qtext{State whether the following statements are true or false. Also justify your answer.}
+\asked{Each part has 1 mark for the verdict and 1 mark for the reason.}
+\tabw{P{0.36\linewidth}P{0.1\linewidth}Y}{\textbf{Statement} & \textbf{Verdict} & \textbf{Reason}\\\midrule
+(a) In a PN junction diode the depletion region width decreases with an increase in reverse bias voltage. & \textbf{False} & Reverse bias pulls majority carriers away and uncovers more ions, so the width \emph{increases}, $W\propto\sqrt{V_{bi}+V_R}$.\\\addlinespace
+(b) The cut-off region of a BJT is defined by both the base--emitter and base--collector junctions being reverse biased. & \textbf{True} & No carriers are injected from the emitter, so only a leakage current flows, $I_C\approx I_{CBO}$.\\\addlinespace
+(c) The base current in a BJT is negligible compared to the collector and emitter currents. & \textbf{True} & The base is thin and lightly doped, so only 1--2\,\% of the carriers recombine there: $I_B=I_C/\beta$.\\\addlinespace
+(d) JFETs have a higher input impedance than MOSFETs. & \textbf{False} & The gate of a JFET is a reverse-biased junction (about $10^9\ \Omega$). The gate of a MOSFET is insulated by SiO$_2$ ($10^{12}$ to $10^{15}\ \Omega$).\\\addlinespace
+(e) The Early effect is primarily caused by variations in the base width of a BJT. & \textbf{True} & A larger collector voltage widens the collector depletion region into the base and makes the effective base narrower.\\}
+\examtip{Statement (a) came back in September 2026. Prepare these reversed forms too: ``In saturation $I_C=\beta I_B$'' (false, it is less); ``An enhancement MOSFET conducts at $V_{GS}=0$'' (false, there is no channel); ``Fixed bias is the most stable'' (false, $S=1+\beta$ is the worst); ``A CE amplifier inverts the signal'' (true).}
+\end{tq}
+%%% q T05
+\begin{sq}{T05}{Find $\alpha$, $I_E$, $I_B$ from two leakage currents}{End Dec 2023}{End Dec 2023 Q3a (6)}
+\qtext{An n-p-n transistor at room temperature has its emitter disconnected. A voltage of 5 V is applied between collector and base. With the collector positive, a current of 0.2 $\mu$A flows. When the base is disconnected and the same voltage is applied between collector and emitter, the current is found to be 20 $\mu$A. Find $\alpha$, $I_E$ and $I_B$ when the collector current is 1 mA.}
+\asked{You must recognise the two currents as $I_{CBO}$ and $I_{CEO}$, find $\alpha$ from their ratio, and then find the other currents.}
+\begin{steps}
+\item \textbf{Name the currents.} Emitter open: $I_{CBO}=0.2\ \mu$A. Base open: $I_{CEO}=20\ \mu$A. \mk{1}
+\item \textbf{Relation.}
+\[I_{CEO}=\frac{I_{CBO}}{1-\alpha}\] \mk{1}
+\item \textbf{Find $\alpha$.}
+\calc{1-\alpha&=\frac{0.2}{20}=0.01\\\alpha&=0.99} \mk{1.5}
+\item \textbf{Emitter current} from $I_C=\alpha I_E+I_{CBO}$:
+\calc{I_E&=\frac{I_C-I_{CBO}}{\alpha}\\&=\frac{1000-0.2}{0.99}\ \mu\text{A}\\&=1009.9\ \mu\text{A}} \mk{1.5}
+\item \textbf{Base current.}
+\calc{I_B&=I_E-I_C\\&=1009.9-1000\\&=9.9\ \mu\text{A}} \mk{1}
+\end{steps}
+\answer{$\alpha=0.99$, $I_E=1.01$ mA, $I_B=9.9\ \mu$A.}
+\begin{traps}
+Mixing up the two leakages & The third letter O means ``open'' for the terminal that is not named. CB\textbf{O}: emitter open. CE\textbf{O}: base open.\\
+\end{traps}
+\remember{Check with $\beta=99$: $I_B=(I_C-I_{CEO})/\beta=980/99=9.9\ \mu$A.}
+\end{sq}
+%%% q T06
+\begin{sq}{T06}{Power dissipated in a transistor}{End Dec 2023}{End Dec 2023 Q3b (4)}
+\qtext{For the circuit shown ($V_{BB}=+1$ V, $R_B=10$ k$\Omega$, $V_{CC}=+5$ V, $R_C=1$ k$\Omega$, $\beta=100$), find the power dissipated in the transistor.}
+\asked{You must find $I_C$ and $V_{CE}$ and multiply them.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,0) node[npn](Q){}; \draw (Q.C) to[R,l_=1 k$\Omega$] (0,2.8) node[above]{$+5$ V}; \draw (Q.E) node[ground]{}; \draw (-2.6,0) node[left]{$+1$ V} to[R,l=10 k$\Omega$,i>^=$I_B$] (Q.B);\end{circuitikz}}
+\begin{steps}
+\item Base current:
+\calc{I_B&=\frac{1-0.7}{10\text{ k}\Omega}\\&=30\ \mu\text{A}} \mk{1}
+\item Collector current:
+\calc{I_C&=100\times30\ \mu\text{A}\\&=3\ \text{mA}} \mk{1}
+\item Collector--emitter voltage:
+\calc{V_{CE}&=5-3\text{ mA}\times1\text{ k}\Omega\\&=2\ \text{V}}
+This is above 0.2 V, so the transistor is in the active region. \mk{1}
+\item Power:
+\calc{P&=V_{CE}I_C\\&=2\times3\text{ mA}\\&=6\ \text{mW}} \mk{1}
+\end{steps}
+\answer{$P=6$ mW. (The base adds only $0.7\times30\ \mu$A $=0.02$ mW.)}
+\end{sq}
+%%% q T07
+\begin{sq}{T07}{pnp transistor with grounded base}{End Mar 2023}{End Mar 2023 Q5 (5)}
+\qtext{For the silicon pnp transistor in the circuit (emitter to $+1.5$ V through 2.2 k$\Omega$, base grounded, collector to $-1.5$ V through 1 k$\Omega$), find $V_{EC}$, $I_B$, $I_C$ and $I_E$. Take $\beta=50$ and $V_{EB}=0.7$ V.}
+\asked{You must work from the emitter side, because the base voltage (0 V) is known.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,0) node[pnp](Q){}; \draw (0,2.6) node[above]{$+1.5$ V} to[R,l=2.2 k$\Omega$,i>^=$I_E$] (Q.E); \draw (Q.C) to[R,l=1 k$\Omega$,i>^=$I_C$] (0,-2.6) node[below]{$-1.5$ V}; \draw (Q.B)--++(-0.5,0) node[ground]{};\end{circuitikz}}
+\begin{steps}
+\item \textbf{Emitter voltage.} The base is at 0 V. In a pnp the emitter is 0.7 V \emph{above} the base: $V_E=0.7$ V. \mk{1}
+\item \textbf{Emitter current.}
+\calc{I_E&=\frac{1.5-0.7}{2.2\text{ k}\Omega}\\&=0.364\ \text{mA}} \mk{1}
+\item \textbf{Base and collector currents.}
+\calc{I_B&=\frac{I_E}{1+\beta}=\frac{0.364}{51}=7.13\ \mu\text{A}\\I_C&=\beta I_B=50\times7.13\ \mu\text{A}=0.357\ \text{mA}} \mk{1.5}
+\item \textbf{Collector voltage.}
+\calc{V_C&=-1.5+0.357\times1\\&=-1.14\ \text{V}} \mk{0.5}
+\item \textbf{Emitter--collector voltage.}
+\calc{V_{EC}&=V_E-V_C\\&=0.7-(-1.14)\\&=1.84\ \text{V}} \mk{1}
+\end{steps}
+\answer{$I_E=0.364$ mA, $I_C=0.357$ mA, $I_B=7.13\ \mu$A, $V_{EC}=1.84$ V (active region).}
+\end{sq}
+%%% q T08
+\begin{tq}{T08}{Short questions on transistors}{End Mar 2023, End Jun 2023}{End Jun 2023 Q1e (1); End Mar 2023 Q11c, d, e (1 each)}
+\asked{One mark each: a verdict and a reason.}
+\tabw{P{0.36\linewidth}Y}{\textbf{Question} & \textbf{Answer}\\\midrule
+Is a BJT a voltage or a current amplifier? Justify. & It is a \textbf{current-controlled} device: the small $I_B$ controls the large $I_C=\beta I_B$. So basically it is a current amplifier. With a resistor $R_C$ the current change becomes a voltage change, so the CE circuit also gives voltage gain.\\\addlinespace
+How does temperature affect the stability of the operating point? & When $T$ rises, $I_{CO}$ doubles every 10\,$^\circ$C, $V_{BE}$ falls by about 2 mV per $^\circ$C and $\beta$ rises. All three make $I_C$ larger, so the Q-point moves up towards saturation. More $I_C$ means more heat, and this can run away.\\\addlinespace
+Can two discrete diodes connected back to back work as a transistor? & \textbf{No.} A transistor needs one crystal with a very thin, lightly doped base, so that carriers can cross it. Two separate diodes have a metal wire and thick layers between them. All carriers recombine there, and no current reaches the ``collector''.\\\addlinespace
+A buffer needs a very high input resistance. Which device do you prefer? & A \textbf{MOSFET} (or JFET) in the common-drain circuit. Its gate takes almost no current, so its input resistance is $10^{9}$ to $10^{15}\ \Omega$. With BJTs, the emitter follower (CC) is the best choice.\\}
+\end{tq}
+%%% q T09
+\begin{tq}{T09}{DC load line and AC load line, with an example}{End Dec 2024, End 2026}{End Dec 2024 Q5b (5); End 2026 Q9c (3); Dec 2014 set B Q3b (3)}
+\qtext{Explain the terms DC load line and AC load line through an example. State the importance of the DC load line.}
+\asked{You must find the two end points of each line for one circuit, draw both, and say what they are used for.}
+\begin{steps}
+\item \textbf{DC load line.} For a CE circuit Kirchhoff's law in the output loop gives
+\[V_{CE}=V_{CC}-I_CR_C\quad\Rightarrow\quad I_C=-\frac{V_{CE}}{R_C}+\frac{V_{CC}}{R_C}.\]
+This is a straight line on the output characteristics with slope $-1/R_C$. \mk{1}
+\item \textbf{End points.} Put $I_C=0$: $V_{CE}=V_{CC}$ (cut-off). Put $V_{CE}=0$: $I_C=V_{CC}/R_C$ (saturation). \mk{0.5}
+\item \textbf{Q-point.} The point where the load line meets the curve of the actual $I_B$ is the operating point. \fig{\figLoadLine}
+\item \textbf{Example.} $V_{CC}=12$ V, $R_C=2$ k$\Omega$, and an external load $R_L=2$ k$\Omega$ joined through a capacitor. The DC end points are 12 V on the voltage axis and
+\[\frac{V_{CC}}{R_C}=\frac{12}{2}=6\ \text{mA}\]
+on the current axis. Choose Q in the middle: 6 V and 3 mA. \mk{1}
+\item \textbf{AC load line.} For the signal the capacitor is a short circuit, so $R_L$ comes in parallel with $R_C$:
+\calc{r_L&=\frac{2\times2}{2+2}\\&=1\ \text{k}\Omega}
+The AC line also passes through Q, but its slope is $-1/r_L$, which is steeper. \mk{1}
+\item \textbf{AC end points.}
+\calc{i_{C(max)}&=I_{CQ}+\frac{V_{CEQ}}{r_L}=3+\frac61=9\ \text{mA}\\v_{CE(max)}&=V_{CEQ}+I_{CQ}r_L=6+3\times1=9\ \text{V}} \mk{1}
+\item \textbf{Drawing.} \fig{\figACDC} \mk{0.5}
+\item \textbf{Importance.} The DC line shows every possible operating point and helps to place Q in the middle, so that the signal can swing equally both ways without distortion. The AC line gives the largest possible output swing. Here it is $\pm3$ V.
+\end{steps}
+\answer{DC line: slope $-1/R_C$, from $V_{CC}$ to $V_{CC}/R_C$. AC line: slope $-1/(R_C\parallel R_L)$, through the same Q-point, steeper.}
+\end{tq}
+%%% q T10
+\begin{sq}{T10}{$V_{CE(off)}$ and $I_{C(sat)}$ with two supplies}{End Dec 2025}{End Dec 2025 Q8 (5)}
+\qtext{Determine the value of $V_{CE(off)}$ and $I_{C(sat)}$ for the given circuit. ($V_{CC}=+12$ V, $V_{EE}=-12$ V, $R_C=750\ \Omega$, $R_E=1.5$ k$\Omega$, $R_B=100\ \Omega$ to ground, $\beta=200$.)}
+\asked{You must find the two end points of the DC load line.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,0) node[npn](Q){}; \draw (0,2.6) node[above]{$+12$ V} to[R,l=750 $\Omega$,i>^=$I_C$] (Q.C); \draw (Q.E) to[R,l=1.5 k$\Omega$,i>^=$I_E$] (0,-2.6) node[below]{$-12$ V}; \draw (Q.B)--(-1.8,0) to[R,l_=100 $\Omega$] (-1.8,-1.8) node[ground]{};\end{circuitikz}}
+\begin{steps}
+\item \textbf{Output loop.} Go from $+12$ V down to $-12$ V:
+\[V_{CC}-I_CR_C-V_{CE}-I_ER_E-V_{EE}=0,\qquad V_{EE}=-12\text{ V}\]
+With $I_E\approx I_C$ this is $24=V_{CE}+I_C(R_C+R_E)$. \mk{2}
+\item \textbf{Cut-off} ($I_C=0$):
+\calc{V_{CE(off)}&=12-(-12)\\&=24\ \text{V}} \mk{1.5}
+\item \textbf{Saturation} ($V_{CE}\approx0$):
+\calc{I_{C(sat)}&=\frac{24}{0.75+1.5}\ \text{mA}\\&=10.67\ \text{mA}} \mk{1.5}
+\end{steps}
+\answer{$V_{CE(off)}=24$ V, $I_{C(sat)}=10.67$ mA.}
+\begin{traps}
+Using only 12 V & The two supplies act together, because the emitter returns to $-12$ V and not to ground.\\
+Looking for a use of $\beta$ and $R_B$ & They decide the Q-point, not the end points of the line.\\
+\end{traps}
+\end{sq}
+%%% q T11
+\begin{tq}{T11}{Relation between $\alpha$ and $\beta$}{Dec 2014 set B}{Dec 2014 set B Q3a (3)}
+\qtext{What is the base current amplification factor $\beta$? Derive the relation between $\alpha$ and $\beta$.}
+\asked{You must define both and use $I_E=I_B+I_C$.}
+\begin{steps}
+\item $\beta=I_C/I_B$ is the ratio of collector current to base current in CE. $\alpha=I_C/I_E$ is the ratio of collector current to emitter current in CB. \mk{1}
+\item Start from $I_E=I_B+I_C$ and divide every term by $I_C$:
+\[\frac{I_E}{I_C}=\frac{I_B}{I_C}+1\quad\Rightarrow\quad\frac1\alpha=\frac1\beta+1\] \mk{1}
+\item Solve for each:
+\calc{\frac1\beta&=\frac{1-\alpha}\alpha\quad\Rightarrow\quad\beta=\frac{\alpha}{1-\alpha}\\\frac1\alpha&=\frac{1+\beta}\beta\quad\Rightarrow\quad\alpha=\frac\beta{1+\beta}} \mk{1}
+\end{steps}
+\answer{$\beta=\dfrac{\alpha}{1-\alpha}$ and $\alpha=\dfrac{\beta}{1+\beta}$. Example: $\alpha=0.98$ gives $\beta=49$.}
+\end{tq}
+%%% q T12
+\begin{sq}{T12}{Zener diode with an emitter follower}{End Mar 2023}{End Mar 2023 Q7 (5)}
+\qtext{Find $V_o$ and $I_E$ of the circuit shown. Take $\beta=50$ and $V_{BE}=0.7$ V. For the Zener diode $V_Z=6$ V, $R_Z=0$ and $I_s=10^{-16}$ A. Also identify the role of the circuit.}
+\asked{You must see that the Zener fixes the base voltage, and that the emitter follows it.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,0) node[npn](Q){}; \draw (Q.C)--(0,2.4); \draw (-2,2.4) to[R,l_=7.8 k$\Omega$] (-2,0)--(Q.B); \draw (-2,2.4)--(0,2.4)--(0,2.6) node[above]{$+15$ V}; \draw (-2,-2.2) node[ground]{} to[zzD*,l=6 V,-*] (-2,0); \draw (Q.E) to[R,l=4.7 k$\Omega$,i>^=$I_E$] (0,-2.2) node[ground]{}; \draw (0,-0.75) node[circ]{}--(1.4,-0.75) node[right]{$V_o$};\end{circuitikz}}
+\begin{steps}
+\item The Zener is in breakdown and holds the base at $V_B=6$ V. \mk{1}
+\item The emitter is one $V_{BE}$ lower:
+\calc{V_o&=V_Z-V_{BE}\\&=6-0.7\\&=5.3\ \text{V}} \mk{1.5}
+\item Emitter current:
+\calc{I_E&=\frac{5.3}{4.7\text{ k}\Omega}\\&=1.13\ \text{mA}} \mk{1}
+\item \textbf{Check that the Zener is ON.}
+\calc{I_B&=\frac{1.128}{51}=22.1\ \mu\text{A}\\I_R&=\frac{15-6}{7.8\text{ k}\Omega}=1.154\ \text{mA}\\I_Z&=1.154-0.022=1.13\ \text{mA}}
+It is positive, so the Zener is working. \mk{0.5}
+\item \textbf{Role.} It is a \textbf{series voltage regulator} (emitter-follower regulator). The output stays at 5.3 V even when the supply or the load changes, and the Zener needs to supply only the small base current. \mk{1}
+\end{steps}
+\answer{$V_o=5.3$ V, $I_E=1.13$ mA. The circuit is a transistor series voltage regulator.}
+\end{sq}

@@ -1,0 +1,46 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Information and entropy}
+\subsection{Noise}
+\textbf{Noise} = unwanted signal that changes the message. \emph{Internal:} thermal noise (moving electrons, power $kTB$), shot noise (single charges), flicker noise ($1/f$). \emph{External:} motors, lightning, the sun, other transmitters. Standard model: \textbf{AWGN}: added, equal at all frequencies (white), normally distributed.
+\subsection{Information}
+\idea{Information is surprise. ``The sun rose'' tells nothing; ``it snowed in May'' tells much.}
+\keyf{I(x)=-\log_2p(x)\text{ bits}\qquad H(X)=-\sum_ip_i\log_2p_i}
+Independent events add their information. \textbf{Entropy} $H$ = mean information per symbol = mean number of good yes/no questions.
+\begin{wex}{four animals}
+Cow $\frac12$, dog $\frac14$, cat $\frac18$, hen $\frac18$. $H=\frac12\cdot1+\frac14\cdot2+2\cdot\frac18\cdot3=1.75$ bits. Questions: ``cow?'', ``dog?'', ``cat?'': on average 1.75.
+\end{wex}
+\cfig{\begin{tikzpicture}\begin{axis}[width=7.4cm,height=4cm,domain=0.001:0.999,samples=80,xlabel={$p$},ylabel={$H(p)$},ymin=0,ymax=1.1,grid=major,grid style={gray!25}]\addplot[cbblue,very thick]{-x*ln(x)/ln(2)-(1-x)*ln(1-x)/ln(2)};\end{axis}\end{tikzpicture}}{Binary memoryless source: $H(p)=-p\log_2p-(1-p)\log_2(1-p)$. Largest at $p=0.5$: 1 bit}
+\textbf{Properties:} $0\le H\le\log_2M$; 0 if one symbol is certain; largest if all $M$ are equally probable; $H(X^n)=nH(X)$ for a memoryless source.
+\subsection{Two variables}
+\keyf{H(X,Y)=H(X)+H(Y|X)\qquad I(X;Y)=H(X)-H(X|Y)=H(X)+H(Y)-H(X,Y)\ge0}
+\cfig{\begin{tikzpicture}[font=\footnotesize]\draw[thick,fill=cblight,fill opacity=0.7](0,0)circle(1.5);\draw[thick,fill=ideaorange!25,fill opacity=0.6](1.9,0)circle(1.5);\node at(-0.7,0){$H(X|Y)$};\node at(0.95,0){$I(X;Y)$};\node at(2.6,0){$H(Y|X)$};\node at(-0.6,1.75){$H(X)$};\node at(2.5,1.75){$H(Y)$};\end{tikzpicture}}{$I(X;Y)$ is the part that both have in common: what the output tells about the input}
+\subsection{Shannon's theorems}
+\begin{enumerate}
+\item \textbf{Source coding:} the mean length $L$ of a uniquely decodable code satisfies $L\ge H$; with long blocks one can come as near to $H$ as one likes.
+\item \textbf{Channel coding:} for a rate $R<C$ codes exist with an error probability as small as one likes; for $R>C$ not.
+\item \textbf{Capacity of a band-limited channel with noise:} $C=B\log_2(1+S/N)$.
+\end{enumerate}
+\begin{wex}{telephone line}
+$B=3000$ Hz, $S/N=30$ dB $=1000$: $C=3000\log_2 1001=29.9$ kbit/s.
+\end{wex}
+\textbf{Shannon limit:} with unlimited bandwidth $E_b/N_0$ must be at least $\ln2=-1.59$ dB.
+\traps{$H$ in bits with $\ln$ & use $\log_2x=\ln x/\ln2$\\
+$S/N$ in dB inside the formula & $30$ dB $=1000$\\
+$H(X|Y)=H(Y|X)$ & only $I$ is symmetric\\}
+
+\solved{1}
+\begin{pyq}{Joint distribution}{NIT Hamirpur, CS-722 May 2022, Q1}{10 marks}
+\question{Joint probabilities, rows $y=a,b,c,d$, columns $x=a,b,c,d$. Find $H(X)$, $H(X,Y)$, $H(Y|X)$, $I(X;Y)$ and a lower bound for the capacity.}
+\begin{center}\small$\begin{array}{c|cccc|c}&a&b&c&d&p(y)\\\hline a&1/8&1/16&1/16&1/4&1/2\\b&1/16&1/8&1/16&0&1/4\\c&1/32&1/32&1/16&0&1/8\\d&1/32&1/32&1/16&0&1/8\\\hline p(x)&1/4&1/4&1/4&1/4&\end{array}$\end{center}
+\step{$H(X)=\log_24=2$ bits. $H(Y)=\frac12+\frac24+\frac38+\frac38=1.75$ bits.}
+\step{$H(X,Y)$: one $\frac14$ (0.5), two $\frac18$ (0.75), six $\frac1{16}$ (1.5), four $\frac1{32}$ (0.625): \textbf{3.375 bits}.}
+\step{$H(Y|X)=3.375-2=1.375$ bits. $I(X;Y)=2+1.75-3.375=\mathbf{0.375}$ bit.}
+\answer{$C=\max I(X;Y)\ge0.375$ bit per use, because this input is one of all possible inputs.}
+\end{pyq}
+
+\begin{pyq}{Entropy: limits, and a noisy binary system}{NIT Hamirpur, EC-444 (ECE) May 2022, Q1(b); May 2023, Q1}{5 and 7 marks}
+\question{(a) Show that $H\ge0$ and $H\le\log_2M$. (b) $P(0)=0.5$; a sent 0 becomes 1 with 0.1, a sent 1 becomes 0 with 0.2. Find $P(r_0)$, $P(r_1)$, $P(m_1|r_1)$ and the error probability.}
+\step{(a) $0<p\le1$, so $-\log_2p\ge0$ and every term is $\ge0$. For the maximum use Jensen ($\log$ is concave): $H=\sum p_i\log_2\frac1{p_i}\le\log_2\sum p_i\frac1{p_i}=\log_2M$, equal for $p_i=1/M$.}
+\step{(b) $P(r_0)=0.5\cdot0.9+0.5\cdot0.2=0.55$; $P(r_1)=0.45$.}
+\step{$P(m_1|r_1)=0.5\cdot0.8/0.45=0.889$. $P_e=0.5\cdot0.1+0.5\cdot0.2=0.15$.}
+\end{pyq}

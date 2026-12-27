@@ -1,0 +1,63 @@
+\subsection{Separation of variables: heat, wave and Laplace equations}\label{t:sepvar}
+\begin{topic}[End 2024, End 2025 (two parts); Mid 2020, End 2022 (old)]{Separation of variables: from zero}
+\begin{idea}Guess that the solution is a product $u=X(x)T(t)$. Substituting splits the PDE into two ODEs linked by one constant. The boundary conditions pick the allowed constants; adding the pieces (a Fourier series) fits the initial condition.\end{idea}
+
+\begin{life}A guitar string vibrates in ``modes'': fixed shapes $\sin\frac{n\pi x}{l}$ that just go up and down in time. Any pluck is a mixture of modes.\end{life}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+\draw[thick,fill=gray!20] (0,0) rectangle (6,0.5);
+\node at (3,0.25) {\small rod, temperature $u(x,t)$};
+\node[below] at (0,0) {$x=0$}; \node[below] at (6,0) {$x=l$};
+\node[left] at (0,0.25) {\small $u=0$}; \node[right] at (6,0.25) {\small $u=0$};
+\draw[main,very thick] (0,1.2) .. controls (2,2.6) and (4,2.6) .. (6,1.2);
+\draw[methc,thick] (0,1.2) .. controls (2,1.9) and (4,1.9) .. (6,1.2);
+\node[main] at (3,2.4) {\small $t=0$}; \node[methc] at (3,1.4) {\small later};
+\end{tikzpicture}
+
+{\small Heat: the profile keeps its shape $\sin\frac{\pi x}{l}$ but shrinks like $e^{-c^2\pi^2t/l^2}$.}
+\end{center}
+
+\textbf{Numbers first.} $u=\sin x\,e^{-t}$ solves $u_t=u_{xx}$: $u_t=-\sin x\,e^{-t}$ and $u_{xx}=-\sin x\,e^{-t}$. At $x=\frac\pi2$: $t=0$ gives $1$, $t=1$ gives $0.368$, $t=2$ gives $0.135$: steady decay.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule Equation & Solution with zero boundary values\\\midrule
+heat $u_t=c^2u_{xx}$ & $\sum b_n\sin\frac{n\pi x}{l}e^{-c^2n^2\pi^2t/l^2}$, \ $b_n=\frac2l\int_0^lf\sin\frac{n\pi x}l\dd x$\\
+wave $y_{tt}=c^2y_{xx}$ & $\sum\sin\frac{n\pi x}l\big(A_n\cos\frac{n\pi ct}l+B_n\sin\frac{n\pi ct}l\big)$\\
+Laplace $u_{xx}+u_{yy}=0$ on a rectangle & $\sum b_n\sin\frac{n\pi x}l\sinh\frac{n\pi y}l$ (zero on three sides)\\\bottomrule\end{tabularx}\end{center}
+
+\keyf{u=X(x)T(t)\ \Rightarrow\ \frac{X''}{X}=\frac{T'}{c^2T}=-\lambda^2;\quad X(0)=X(l)=0\Rightarrow\lambda=\frac{n\pi}{l}}
+
+\recognise{
+``separation of variables'' + heat & decaying exponential in $t$ (W01)\\
++ wave & $\cos$ and $\sin$ in $t$ (W02)\\
+Laplace on a rectangle & $\sin$ in the direction with two zero sides, $\sinh$ in the other (W03)\\
+insulated ends ($u_x=0$) & cosines and a constant term (W01(b))\\
+data already a single sine & read the coefficient directly, no integrals\\}
+
+\begin{recipe}
+\item Write $u=XT$, separate, introduce the constant.
+\item Discuss the three cases of the constant; keep the physical one.
+\item Apply the boundary conditions: allowed $\lambda_n$.
+\item Superpose; fit the initial (or last boundary) condition with Fourier coefficients.
+\end{recipe}
+
+\begin{remember}three cases, reasons for rejecting two, boundary conditions, series, coefficients.\end{remember}
+
+\asked{heat (End 2024, 7 marks; Mid 2020), wave (End 2025, 5 marks), Laplace (End 2025 and End 2022, 5 marks). Not in End 2026, which had classification instead.}
+
+\begin{fullmarks}[5--7 marks]Separation (1); three cases with reasons (2); boundary conditions (1); series (1); coefficients (1--2).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{heat equation with a two-term start}
+\question{Solve $u_t=2u_{xx}$, $0<x<\pi$, $u(0,t)=u(\pi,t)=0$, $u(x,0)=3\sin x+5\sin4x$.}
+\step{General: $u=\sum b_n\sin nx\,e^{-2n^2t}$.}
+\step{At $t=0$ match the sines: $b_1=3$, $b_4=5$, others $0$.}
+\ans{$u=3e^{-2t}\sin x+5e^{-32t}\sin4x$.}
+\end{example}
+\begin{example}{wave equation released from rest}
+\question{Solve $u_{tt}=4u_{xx}$, $0<x<\pi$, ends fixed, $u_t(x,0)=0$, $u(x,0)=2\sin x+\sin3x$.}
+\step{$c=2$, $l=\pi$: $u=\sum\sin nx(A_n\cos2nt+B_n\sin2nt)$; released from rest so $B_n=0$.}
+\ans{$u=2\sin x\cos2t+\sin3x\cos6t$.}
+\end{example}
+\fi

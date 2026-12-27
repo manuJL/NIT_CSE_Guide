@@ -1,0 +1,278 @@
+\section{Practice papers}\label{sec:practice}
+All numbers are new. Sit down with a clock: 90 minutes, 30 marks. The answers follow each paper.
+
+\subsection{Practice Paper 1 (February type)}
+\begin{prac}{ME-101 Mid-Semester practice \hfill 30 marks, 90 minutes}
+\textbf{Q1.} (a) Sketch the three common beam supports and show their reactions. [2] \ (b) Draw the stress--strain curves of a ductile and a brittle material on one diagram and write three differences. [3]\par
+\textbf{Q2.} Draw the SFD and BMD for the beam shown. Find the position and value of the maximum bending moment. [6]
+\begin{center}\begin{tikzpicture}[font=\small\sffamily,x=1.1cm]
+\draw[beam] (0,0) rectangle (8,0.18); \pinsupport{0,0} \rollersupport{8,0} \foreach \x in {0,0.25,...,4}{\draw[-{Latex[length=1.5mm]},red!70!black] (\x,0.75) -- (\x,0.2);} \draw[red!70!black,thick] (0,0.75) -- (4,0.75) node[midway,above] {3 kN/m}; \draw[load] (6,1.1) node[above] {6 kN} -- (6,0.2);
+\node[left] at (-0.2,0.1) {A}; \node[right] at (8.2,0.1) {B}; \node[below] at (4,0) {C}; \node[below] at (6,0) {D}; \draw[dim] (0,-0.8) -- (4,-0.8) node[midway,fill=white] {4 m}; \draw[dim] (4,-0.8) -- (6,-0.8) node[midway,fill=white] {2 m}; \draw[dim] (6,-0.8) -- (8,-0.8) node[midway,fill=white] {2 m};
+\end{tikzpicture}\end{center}
+\textbf{Q3.} The truss is pinned to a wall at C and D. DA $=4$ m, CB $=2$ m, the angles at A and D are $60^\circ$ and the load at A is 20 kN. Find the forces in all members. [6]
+\begin{center}\input{figs/truss_pr_cant_q.tex}\end{center}
+\textbf{Q4.} A section is a rectangle 3 m wide and 8 m high with a right triangle (base 4 m, height 6 m) joined to its right side, the right angle being at the bottom next to the rectangle. Find the centroid from the bottom-left corner. [4]\par
+\textbf{Q5.} State the assumptions of simple bending and derive $\dfrac MI=\dfrac\sigma y=\dfrac ER$. [5]\par
+\textbf{Q6.} A gas in a cylinder receives 40 kJ of heat and its internal energy rises by 25 kJ. (a) State the first law. (b) Find the work done and say who does it. (c) What is the work if the same rise of internal energy happens adiabatically? [4]
+\end{prac}
+\begin{answers}{Answers to Practice Paper 1}
+\textbf{Answer 1.} (a) A roller gives one vertical reaction. A hinge gives a vertical and a horizontal reaction. A fixed support gives two reactions and a moment. (b) A ductile material has a yield point, a large strain and necking. A brittle material has a nearly straight line, no yield point, and breaks suddenly. See \sect{stress}.
+
+\textbf{Answer 2.} Replace the UDL by one force at its middle.
+\begin{calc}
+\text{size} &= 3\times4 = 12\kN\quad\text{(at 2 m from A)}
+\end{calc}
+Take moments about A, then balance the vertical forces.
+\begin{calc}
+8R_B &= 12(2)+6(6)\\
+8R_B &= 24+36 = 60\\
+R_B &= \dfrac{60}{8} = 7.5\kN\\
+R_A &= (12+6)-7.5 = 10.5\kN
+\end{calc}
+Walk along the beam for the shear.
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+just right of A & $0+10.5$ & $+10.5$\\
+C (UDL passed) & $10.5-12$ & $-1.5$\\
+just right of D (6 kN load) & $-1.5-6$ & $-7.5$\\
+just left of B & $-7.5$ & $-7.5$\\
+\end{rowtab}
+The shear is zero inside the UDL. Find the place, then the maximum moment there.
+\begin{calc}
+x &= \dfrac{10.5}{3} = 3.5\unit{m}\text{ from A}\\
+M_{\max} &= 10.5(3.5)-3(3.5)\left(\tfrac{3.5}{2}\right)\\
+M_{\max} &= 36.75-18.375\\
+M_{\max} &= 18.375\kNm
+\end{calc}
+Find the moments at C and D for the diagram.
+\begin{calc}
+M_C &= 10.5(4)-12(2) = 18\kNm\\
+M_D &= 7.5(2) = 15\kNm\quad\text{(from the right)}
+\end{calc}
+\begin{center}\resizebox{0.72\linewidth}{!}{\input{figs/beam_pr_ss1.tex}}\end{center}
+
+\textbf{Answer 3.} Joint A: the load 20 kN, $F_{AB}$ (up and to the left at $60^\circ$) and $F_{AD}$ (to the left) act here. First the vertical, then the horizontal forces.
+\begin{calc}
+F_{AB}\sin60^\circ-20 &= 0\\
+F_{AB} &= \dfrac{20}{0.866} = 23.09\kN\quad\text{(tension)}\\
+-F_{AB}\cos60^\circ-F_{AD} &= 0\\
+F_{AD} &= -23.09(0.5) = -11.55\kN\quad\text{(compression)}
+\end{calc}
+Joint B: the known $F_{AB}$, and $F_{BD}$ and $F_{BC}$ act here. First the vertical, then the horizontal forces.
+\begin{calc}
+-23.09\sin60^\circ-F_{BD}\sin60^\circ &= 0\\
+F_{BD} &= -23.09\kN\quad\text{(compression)}\\
+23.09\cos60^\circ-F_{BD}\cos60^\circ-F_{BC} &= 0\\
+F_{BC} &= 11.547+11.547 = 23.09\kN\quad\text{(tension)}
+\end{calc}
+\begin{rowtab}{Member}{Force (kN)}{Nature}
+AB & $23.09$ & $\text{tension}$\\
+BC & $23.09$ & $\text{tension}$\\
+BD & $23.09$ & $\text{compression}$\\
+AD & $11.55$ & $\text{compression}$\\
+\end{rowtab}
+
+\textbf{Answer 4.} Find the area and the centroid of each piece. The triangle's centroid is one third of the base from its vertical side and one third of the height above its base.
+\begin{rowtabx}{Piece}{Area $A$ (m$^2$)}{$x$ (m)}{$y$ (m)}
+rectangle & $3\times8=24$ & $1.5$ & $4$\\
+triangle & $\tfrac12\times4\times6=12$ & $3+\tfrac43=4.333$ & $\tfrac63=2$\\
+\end{rowtabx}
+Divide the sum of $Ax$ and the sum of $Ay$ by the total area.
+\begin{calc}
+\bar x &= \dfrac{24(1.5)+12(4.333)}{24+12}\\
+\bar x &= \dfrac{36+52}{36} = 2.44\unit{m}\\
+\bar y &= \dfrac{24(4)+12(2)}{24+12}\\
+\bar y &= \dfrac{96+24}{36} = 3.33\unit{m}
+\end{calc}
+\textbf{Answer 5.} The derivation is in \sect{bending}. Marks: assumptions [2], strain $y/R$ [1], stress and neutral axis [1], moment and result [1].
+
+\textbf{Answer 6.} (a) The first law for a closed system is $Q=\Delta U+W$. (b) Solve it for the work.
+\begin{calc}
+W &= Q-\Delta U\\
+W &= 40-25 = +15\unit{kJ}\quad\text{(done \emph{by} the gas)}
+\end{calc}
+(c) Adiabatic means $Q=0$.
+\begin{calc}
+W &= 0-25 = -25\unit{kJ}
+\end{calc}
+The minus sign means that 25 kJ of work is done \emph{on} the gas.
+\end{answers}
+
+\subsection{Practice Paper 2 (February type)}
+\begin{prac}{ME-101 Mid-Semester practice \hfill 30 marks, 90 minutes}
+\textbf{Q1.} (a) Two forces have a resultant of 10 N when they act at $90^\circ$ and $\sqrt{148}$ N when they act at $60^\circ$. Find them. [2] \ (b) State the zeroth law and explain how it leads to temperature. [2]\par
+\textbf{Q2.} A simply supported beam AB of 6 m carries 4 kN at 1.5 m, a UDL of 2 kN/m from 2 m to 5 m, and 8 kN at 5 m (all from A). Draw the SFD and BMD. [6]\par
+\textbf{Q3.} For the roof truss (rafters at $30^\circ$, AG $=$ GF $=$ FE $=2$ m, web members at $60^\circ$) find the forces in BC, GC and GF. [6]
+\begin{center}\resizebox{0.66\linewidth}{!}{\input{figs/truss_pr_roof_q.tex}}\end{center}
+\textbf{Q4.} A stepped bar 300 mm long has two end parts of 30 mm diameter and a thinner middle part. It carries a pull of 40 kN. The stress must not exceed 125 N/mm$^2$ and the total elongation is 0.12 mm. $E=200$ GPa. Find the diameter and length of the middle part. [5]\par
+\textbf{Q5.} A hollow shaft has outer diameter 80 mm, inner diameter 50 mm and length 2 m. It carries a torque of 5 kN\,m; $G=80$ GPa. Find the shear stress at the outer and inner surfaces and the angle of twist. [5]\par
+\textbf{Q6.} (a) How does a composite differ from an alloy? [2] \ (b) Define toughness and resilience and show them on a curve. [2]
+\end{prac}
+\begin{answers}{Answers to Practice Paper 2}
+\textbf{Answer 1.} (a) Write $R^2=P^2+Q^2+2PQ\cos\theta$ for both angles and subtract.
+\begin{calc}
+P^2+Q^2 &= 100\\
+P^2+Q^2+PQ &= 148\\
+PQ &= 148-100 = 48
+\end{calc}
+Find the sum and the difference of the forces, then the forces.
+\begin{calc}
+(P+Q)^2 &= 100+2(48) = 196\\
+P+Q &= 14\\
+(P-Q)^2 &= 100-2(48) = 4\\
+P-Q &= 2\\
+P &= \dfrac{14+2}{2} = 8\N\\
+Q &= 14-8 = 6\N
+\end{calc}
+(b) The statement and its meaning are in \sect{thermo}.
+
+\textbf{Answer 2.} Replace the UDL by one force at its middle.
+\begin{calc}
+\text{size} &= 2\times3 = 6\kN\quad\text{(at 3.5 m from A)}
+\end{calc}
+Take moments about A, then balance the vertical forces.
+\begin{calc}
+6R_B &= 4(1.5)+6(3.5)+8(5)\\
+6R_B &= 6+21+40 = 67\\
+R_B &= \dfrac{67}{6} = 11.17\kN\\
+R_A &= (4+6+8)-11.17 = 6.83\kN
+\end{calc}
+Walk along the beam for the shear.
+\begin{rowtab}{Place}{Calculation}{Shear $V$ (kN)}
+just right of A & $0+6.83$ & $+6.83$\\
+just right of the 4 kN load & $6.83-4$ & $+2.83$\\
+just left of the 8 kN load (UDL passed) & $2.83-6$ & $-3.17$\\
+just right of the 8 kN load & $-3.17-8$ & $-11.17$\\
+\end{rowtab}
+The shear is zero inside the UDL, which starts at 2 m.
+\begin{calc}
+x &= 2+\dfrac{2.833}{2} = 3.417\unit{m}\text{ from A}
+\end{calc}
+Find the moments. The maximum is at the zero-shear point.
+\begin{rowtab}{Place}{Calculation}{Moment $M$ (kN\,m)}
+1.5 m & $6.833(1.5)$ & $10.25$\\
+2 m & $6.833(2)-4(0.5)$ & $11.67$\\
+3.417 m & $11.667+2.833(1.417)-2(1.417)\left(\tfrac{1.417}{2}\right)$ & $\mathbf{13.67}\text{ (maximum)}$\\
+5 m (from the right) & $11.167(1)$ & $11.17$\\
+\end{rowtab}
+\begin{center}\resizebox{0.72\linewidth}{!}{\input{figs/beam_pr_ss2.tex}}\end{center}
+
+\textbf{Answer 3.} Find the reactions with moments about A.
+\begin{calc}
+6R_E &= 10(1.5)+5(2)+10(4)\\
+6R_E &= 15+10+40 = 65\\
+R_E &= \dfrac{65}{6} = 10.83\kN\\
+R_A &= 25-10.83 = 14.17\kN
+\end{calc}
+Cut through BC, GC and GF and keep the left part. Moments about C (height 1.732 m) leave only $F_{GF}$.
+\begin{calc}
+-14.17(3)+10(1.5)+5(1)+1.732F_{GF} &= 0\\
+F_{GF} &= \dfrac{42.5-15-5}{1.732} = 12.99\kN\quad\text{(tension)}
+\end{calc}
+Moments about G leave only $F_{BC}$, with the arm $2\sin30^\circ=1$ m.
+\begin{calc}
+-14.17(2)+10(0.5)-F_{BC}(1) &= 0\\
+F_{BC} &= -28.33+5 = -23.33\kN\quad\text{(compression)}
+\end{calc}
+The vertical forces on the left part give $F_{GC}$.
+\begin{calc}
+14.17-10-5-23.33(0.5)+0.866F_{GC} &= 0\\
+0.866F_{GC} &= 12.5\\
+F_{GC} &= \dfrac{12.5}{0.866} = 14.43\kN\quad\text{(tension)}
+\end{calc}
+\textbf{Answer 4.} The thin part has the highest stress, so it gives the smallest area and the diameter.
+\begin{calc}
+A_d &= \dfrac{40\,000}{125} = 320\unit{mm^2}\\
+d &= \sqrt{\dfrac{4\times320}{\pi}} = 20.19\unit{mm}
+\end{calc}
+Find the area of the thick parts, then write the total elongation of all parts.
+\begin{calc}
+A_{30} &= \dfrac{\pi}{4}(30)^2 = 706.9\unit{mm^2}\\
+0.12 &= \dfrac{40\,000}{200\,000}\left(\dfrac{x}{320}+\dfrac{300-x}{706.9}\right)
+\end{calc}
+Divide by $0.2$, change the fractions to decimals, and solve.
+\begin{calc}
+0.6 &= \dfrac{x}{320}+\dfrac{300-x}{706.9}\\
+0.6 &= 0.003125x+0.42441-0.0014147x\\
+0.17559 &= 0.0017103x\\
+x &= \dfrac{0.17559}{0.0017103} = 102.7\unit{mm}
+\end{calc}
+\textbf{Answer 5.} Find the polar moment of inertia.
+\begin{calc}
+J &= \dfrac{\pi}{32}(80^4-50^4) = 3.408\times10^6\unit{mm^4}
+\end{calc}
+Find the stress at both surfaces with $\tau=Tr/J$ and $T=5\times10^6\unit{N\,mm}$.
+\begin{calc}
+\tau_{\text{outer}} &= \dfrac{5\times10^6\times40}{3.408\times10^6} = 58.7\unit{N/mm^2}\\
+\tau_{\text{inner}} &= \dfrac{5\times10^6\times25}{3.408\times10^6} = 36.7\unit{N/mm^2}
+\end{calc}
+Find the angle of twist, first in radians and then in degrees.
+\begin{calc}
+\theta &= \dfrac{TL}{GJ}\\
+\theta &= \dfrac{5\times10^6\times2000}{80\,000\times3.408\times10^6} = 0.0367\unit{rad}\\
+\theta &= 0.0367\times\dfrac{180}{\pi} = 2.10^\circ
+\end{calc}
+\textbf{Answer 6.} (a) An alloy is mixed at atomic level and is uniform. A composite has a separate reinforcement and matrix, and its properties depend on the direction. (b) Resilience is the energy stored up to the elastic limit (the small area under the straight part). Toughness is the energy absorbed up to fracture (the whole area).
+\end{answers}
+
+\subsection{Practice Paper 3 (September/October type)}
+\begin{prac}{ME-101 Mid-Semester practice \hfill 30 marks, 90 minutes}
+\textbf{Q1.} Define with an example: zeroth law, enthalpy, dryness fraction, quasi-static process, Hooke's law. [5]\par
+\textbf{Q2.} Find the heat needed to make 3 kg of steam at 8 bar and $220^\circ$C from water at $25^\circ$C. Take $c_{ps}=2.1$ kJ/kg\,K; at 8 bar $T_s=170.4^\circ$C, $h_g=2768.3$ kJ/kg. [4]\par
+\textbf{Q3.} An Otto cycle has compression ratio 9 and starts at 100 kPa, 300 K. Heat added is 1200 kJ/kg; $c_v=0.718$, $R=0.287$ kJ/kg\,K. Find all temperatures and pressures, the work, efficiency and MEP. [6]\par
+\textbf{Q4.} Three reversible engines work in series between 900 K and 300 K. Their works are in the ratio $3:2:1$. Find the two intermediate temperatures. [5]\par
+\textbf{Q5.} Derive the efficiency of the Diesel cycle with $P$--$V$ and $T$--$S$ diagrams. [5]\par
+\textbf{Q6.} Explain the working of CRDI with a neat sketch and give three advantages. [5]
+\end{prac}
+\begin{answers}{Answers to Practice Paper 3}
+\textbf{Answer 1.} One mark each; the definitions are in \sect{thermo}, \sect{steam} and \sect{stress}.
+
+\textbf{Answer 2.} The steam is superheated, because $220^\circ$C is above $170.4^\circ$C. Find its enthalpy.
+\begin{calc}
+h &= h_g+c_{ps}(T_{sup}-T_s)\\
+h &= 2768.3+2.1\times(220-170.4)\\
+h &= 2872.5\unit{kJ/kg}
+\end{calc}
+Subtract the enthalpy of the feed water and multiply by the mass.
+\begin{calc}
+h_w &= 4.187\times25 = 104.7\unit{kJ/kg}\\
+q &= 2872.5-104.7 = 2767.8\unit{kJ/kg}\\
+Q &= 3\times2767.8 = 8303\unit{kJ}
+\end{calc}
+\textbf{Answer 3.} Compression 1--2 is isentropic.
+\begin{calc}
+T_2 &= 300\times9^{0.4} = 722.5\unit{K}\\
+P_2 &= 100\times9^{1.4} = 2167\unit{kPa}
+\end{calc}
+Heat is added at constant volume.
+\begin{calc}
+T_3 &= 722.5+\dfrac{1200}{0.718} = 2393.8\unit{K}\\
+P_3 &= 2167\times\dfrac{2393.8}{722.5} = 7180\unit{kPa}
+\end{calc}
+Expansion 3--4 is isentropic with the same ratio.
+\begin{calc}
+T_4 &= \dfrac{2393.8}{9^{0.4}} = 994.0\unit{K}\\
+P_4 &= 100\times\dfrac{994.0}{300} = 331.3\unit{kPa}
+\end{calc}
+Find the heat rejected, the work and the efficiency.
+\begin{calc}
+q_{out} &= 0.718\times(994.0-300) = 498.3\unit{kJ/kg}\\
+w &= 1200-498.3 = 701.7\unit{kJ/kg}\\
+\eta &= \dfrac{701.7}{1200} = 0.585 = 58.5\%
+\end{calc}
+Find the starting volume, the swept volume and the MEP.
+\begin{calc}
+v_1 &= \dfrac{0.287\times300}{100} = 0.861\unit{m^3/kg}\\
+v_1-v_2 &= 0.861\times\left(1-\tfrac19\right) = 0.7653\unit{m^3/kg}\\
+\mathrm{MEP} &= \dfrac{701.7}{0.7653} = 917\unit{kPa}
+\end{calc}
+\textbf{Answer 4.} In a series of reversible engines the work is proportional to the temperature drop. Split the total drop into $3+2+1=6$ parts.
+\begin{calc}
+\text{total drop} &= 900-300 = 600\unit{K}\\
+\text{one part} &= \dfrac{600}{6} = 100\unit{K}\\
+T_2 &= 900-3\times100 = 600\unit{K}\\
+T_3 &= 600-2\times100 = 400\unit{K}
+\end{calc}
+\textbf{Answer 5.} The derivation is in \sect{diesel}. Marks: diagrams [1.5], heats [1], temperatures in terms of $T_1$ [1.5], result [1].
+
+\textbf{Answer 6.} See \sect{crdi} and \sol{engines3}.
+\end{answers}

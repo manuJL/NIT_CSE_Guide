@@ -1,0 +1,61 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+The file name gives the course code or institute, the exam and the year. Codes that start with CS, CSD or MA are NIT Hamirpur papers.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{10cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q4: types of features and their applications & \cc{CS-323\_End\_May\_2022\_no345}\\
+2 & Q2, Q10: compression ratio; threshold types; split and merge; Robinson masks & \cc{CS-323\_End\_May\_2022\_no349}\\
+3 & Q5, Q6: definitions; image acquisition & \cc{CS-323\_End\_May\_2023\_no46}\\
+4 & Q8, Q9, Q10: DFT properties; noise distributions; region-based segmentation & \cc{CS-323\_End\_May\_2023\_no46}\\
+5 & Q1(b): false contouring; brightness is not a simple function of intensity & \cc{CSD-323\_End\_May\_2018\_no212}\\
+6 & Q3(b): entropy of the $4\times4$ image with levels 5 to 30. \emph{Counts 1, 2, 3, 4, 3, 3; $H=2.48$ bits.} & \cc{CSD-323\_End\_May\_2018\_no212}\\
+7 & Q4(b): equalization and the ``flat'' histogram & \cc{CSD-323\_End\_May\_2018\_no212}\\
+8 & Q1: are $S_1$ and $S_2$ 4-, 8-, m-adjacent for $V=\{1\}$? \emph{Not 4-adjacent; 8- and m-adjacent, through the diagonal pair $p,q$.} & \cc{MA-450\_End\_Dec\_2023}\\
+9 & Q2(a): wavelength for 60 Hz. \emph{$3\times10^8/60=5\times10^6$ m $=5000$ km.} & \cc{MA-450\_End\_Dec\_2023}\\
+10 & Q9: Huffman for 10, 40, 6, 10, 4, 30. \emph{Average 2.2. With $a_2=1,\ a_6=00,\ a_1=011,\ a_4=0100,\ a_3=01010,\ a_5=01011$ the string 010100111100 is $a_3a_1a_2a_2a_6$.} & \cc{MA-450\_End\_Dec\_2023}\\
+11 & Q4, Q6, Q8: homomorphic filter; Wiener filter; Otsu & \cc{MA-450\_End\_Dec\_2023}\\
+12 & Q4(a): $4\times8$ image, counts 12, 4, 4, 12: entropy, Huffman. \emph{$H=1.81$; $L_{avg}=1.875$; $C=8/1.875=4.27$; efficiency 96.6\%.} & \cc{NITT\_CSPE74\_End\_2025a}\\
+13 & Q3(c): geometric, harmonic, contraharmonic ($Q=2$) mean of 20 25 30 / 40 10 55 / 100 120 150. \emph{43.8; 30.9; 119.2.} & \cc{NITT\_CSPE74\_End\_2025a}\\
+14 & Q(i): equalize counts 790, 1023, 830, 656, 329, 245, 122, 81 with $L=8$. \emph{1, 3, 5, 6, 6, 7, 7, 7.} & \cc{NITT\_CSPE74\_End\_2025b}\\
+15 & Q(e): 50 cameras, 1.49 Gbps to 8 Mbps. \emph{$C=186$; about 806 TB and 4.3 TB per day.} & \cc{NITT\_CSPE74\_End\_2025b}\\
+16 & Q9: LZW of 16 pixels (255 254 255 254 253 \dots). \emph{12 codes: 255 254 256 253 252 259 255 256 254 250 251 260.} & \cc{NITT\_CSPE74\_Test2\_2025a}\\
+17 & Huffman for 3003, 996, 2017, 1487, 2497. \emph{Lengths 2, 3, 2, 3, 2; $L_{avg}=2.248$; $H=2.227$; efficiency 99.1\%.} & \cc{NITDGP\_CSE715\_End\_2023}\\
+\end{longtable}}
+
+\clearpage
+\section{Formula sheet}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Topic} & \textbf{Formula}\\\midrule
+Storage & $M\times N\times k$ bits, $L=2^k$\\
+Image model & $f=i\cdot r$\\
+Stretching; negative & $s=(L-1)\frac{r-r_{min}}{r_{max}-r_{min}}$; $s=L-1-r$\\
+Equalization & $s_k=(L-1)\sum_{j\le k}n_j/n$\\
+Laplacian; sharpening & sum of 4 neighbours $-4f$; $g=f-\nabla^2f$\\
+High boost & $f+k(f-\bar f)$, $k>1$; frequency domain $(A-1)+H_{hp}$\\
+Butterworth; Gaussian & $1/[1+(D/D_0)^{2n}]$; $e^{-D^2/2D_0^2}$\\
+Wiener & $\hat F=\frac1H\frac{|H|^2}{|H|^2+K}G$\\
+Compression & $C=\text{before}/\text{after}$; $R=1-1/C$\\
+Entropy; average length & $-\sum p\log_2p$; $\sum p\,l$; efficiency $H/L_{avg}$\\
+BTC & $a=\bar x-\sigma\sqrt{q/(m-q)}$, $b=\bar x+\sigma\sqrt{(m-q)/q}$\\
+Gradient & $\sqrt{G_x^2+G_y^2}$, $\tan^{-1}(G_y/G_x)$\\
+Hough & $\rho=x\cos\theta+y\sin\theta$\\
+Otsu & maximize $P_1P_2(m_1-m_2)^2$\\
+Morphology & opening: erode, dilate; closing: dilate, erode; border: $A-(A\ominus B)$\\
+Bayes & posterior $\propto$ likelihood $\times$ prior\\\bottomrule
+\end{tabularx}
+
+\section{One-page summary}
+\begin{enumerate}
+\item \textbf{Basics:} sampling = places, quantization = values. Test the value in $V$ first, then the position. m-adjacency forbids a diagonal if a common 4-neighbour is in $V$.
+\item \textbf{Point operations:} stretch, negative, log, gamma. \textbf{Equalization:} running sum $\times(L-1)$; a second pass changes nothing.
+\item \textbf{Filters:} mean blurs; median kills salt and pepper; Laplacian sharpens; write the result into a new image.
+\item \textbf{Frequency:} low = slow changes, high = edges. The ideal filter rings, the Gaussian does not. Homomorphic: log, filter, exp.
+\item \textbf{Restoration:} $G=HF+N$; the inverse filter makes noise explode; Wiener does not.
+\item \textbf{Compression:} coding, inter-pixel, psychovisual redundancy. Huffman joins the two smallest; arithmetic coding narrows an interval; LZW builds a dictionary; predictive coding stores differences.
+\item \textbf{JPEG:} blocks, DCT, divide and round, zig-zag, Huffman. \textbf{MPEG:} I, P, B frames and motion vectors.
+\item \textbf{Edges:} first derivative has a peak, second has a zero crossing. \textbf{Hough:} points vote; use $\rho,\theta$ because of vertical lines.
+\item \textbf{Regions:} global, local, adaptive threshold; Otsu; region growing; split and merge.
+\item \textbf{Recognition:} features, classifier, decision. Bayes, minimum distance, k-means, PCA.
+\end{enumerate}
+\textbf{The day before the exam:} do one equalization, one Huffman tree, one filter with padding, one Hough table and one PCA with a clock. Then draw the diagram of the fundamental steps and the JPEG chain from memory.

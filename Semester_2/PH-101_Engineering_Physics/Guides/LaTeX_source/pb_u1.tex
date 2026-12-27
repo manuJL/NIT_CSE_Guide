@@ -1,0 +1,870 @@
+% Part B, Unit 1: Electrostatics and electrodynamics (shared by Mid-Sem and End-Sem guides)
+\section[Unit 1: Electromagnetism]{Unit 1: Electromagnetism (Gauss, Maxwell, EM waves, Poynting)}
+
+\idea{Electricity and magnetism are described completely by four rules, Maxwell's equations. Every question in this unit is one of these rules used in a particular situation: Gauss's law to find a field from charges, the Ampère--Maxwell law to fix a contradiction, all four together to predict light, and an energy balance (Poynting) to say where the energy goes.}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.30\linewidth}p{0.36\linewidth}p{0.24\linewidth}@{}}
+\toprule
+\textbf{Topic} & \textbf{What is asked most} & \textbf{Solved here}\\
+\midrule
+Gauss's law and dielectrics & field of a shell, cylinder, line; $\nabla\cdot\vec D=\rho_f$ & S1--S8, S26, S68\\
+Continuity and displacement current & Ampère's discrepancy (asked in 14 papers) & S9--S11\\
+Maxwell's equations & table of four laws, monopoles, Faraday & S12, S21, S22\\
+EM waves & wave equation, $c=1/\sqrt{\mu_0\eps_0}$, $n=\sqrt{\mu_r\eps_r}$ & S13--S18, S25\\
+Poynting & theorem (8--10 marks), laser intensity & S19, S20\\
+Vector tools & div, curl, Stokes, identities & S23, S24, S68\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%-------------------------------------------------------------------
+\subsection{Gauss's law and dielectrics}
+
+\begin{topic}{Gauss's law in one picture}{}
+\textbf{Flux} $\oint \vec E\cdot d\vec A$ counts the field lines that leave a closed surface (a ``bag''). Gauss's law says this count depends only on the charge inside the bag:
+\keyf{\oint \vec E\cdot d\vec A=\frac{Q_{\rm enc}}{\eps_0}\qquad\text{or, at a point,}\qquad \nabla\cdot\vec E=\frac{\rho}{\eps_0}}
+\textbf{Recipe for symmetric charge.} (1) Pick a Gaussian surface with the same shape as the charge (sphere, cylinder). (2) By symmetry $E$ has one size all over it, so the flux is $E\times(\text{area})$: $E\cdot4\pi r^2$ for a sphere, $E\cdot2\pi s\ell$ for a cylinder (the flat ends give nothing). (3) Find $Q_{\rm enc}$; if $\rho$ changes with distance, \textbf{add thin shells}: $dQ=\rho\,dV$ with $dV=4\pi r^2dr$ (sphere) or $dV=2\pi s\ell\,ds$ (cylinder). (4) Divide.
+
+\textbf{In a dielectric} the molecules stretch into small dipoles (polarisation $\vec P$, dipole moment per volume). The helper field $\vec D=\eps_0\vec E+\vec P$ only ``sees'' the \textbf{free} charge we put in: $\oint\vec D\cdot d\vec A=Q_{\rm free}$ and $\nabla\cdot\vec D=\rho_f$. In a linear material $\vec D=\eps_0\eps_r\vec E$.
+\end{topic}
+
+\begin{center}
+\figGaussShell\qquad\figGaussShellPlot
+\end{center}
+
+\begin{sq}{1}{Gauss's law: hollow shell with $\rho=k/r^2$}
+\qtext{A hollow spherical shell carries charge density $\rho=k/r^2$ in the region $a\le r\le b$. Find the electric field in the three regions (i) $r<a$, (ii) $a<r<b$, (iii) $r>b$. Plot $|E|$ against $r$.}
+\asked{You must find the electric field in three places (inside the hole, inside the charged layer, and outside the shell) and then sketch how it changes with $r$.}
+\method{Gaussian sphere of radius $r$ in each region; add thin shells to get $Q_{\rm enc}$ because $\rho$ changes with $r$.}
+\plain{The charge is spread through a thick shell, so the amount of charge ``seen'' depends on how far out you stand. Inside the hole you see none, inside the shell you see part, and outside you see all of it. For each case draw a sphere through your position and count the charge inside it.}
+\step{Choose a Gaussian sphere of radius $r$, centred on the shell. By symmetry $\vec E$ points straight out from the centre and has the same size everywhere on this sphere. So the flux is simply (field)$\times$(area):
+\[\text{flux}=E\times4\pi r^2.\] \mk{1}}
+\step{\textbf{Charge in one thin slice.} Take a thin spherical slice of radius $r'$ and thickness $dr'$. (We write $r'$ with a dash because $r$ is already the radius of the Gaussian sphere.) Its volume is (area)$\times$(thickness):
+\[dV=4\pi r'^2\,dr'.\]
+Its charge is (density)$\times$(volume), and the $r'^2$ cancels:
+\calc{dQ&=\rho\,dV\\&=\frac{k}{r'^2}\times4\pi r'^2\,dr'\\&=4\pi k\,dr'.}}
+\step{\textbf{Region (i), $r<a$.} The hole holds no charge, so $Q_{\rm enc}=0$. Gauss's law then gives $E=0$. \mk{1}}
+\step{\textbf{Region (ii), $a<r<b$.} The Gaussian sphere contains only the slices from $a$ up to $r$. Add them (integrate):
+\calc{Q_{\rm enc}&=\int_a^r4\pi k\,dr'\\&=4\pi k\,\big[r'\big]_a^r\\&=4\pi k(r-a).}
+Put this into Gauss's law:
+\[E\times4\pi r^2=\frac{4\pi k(r-a)}{\eps_0}.\]
+Divide both sides by $4\pi r^2$:
+\[E=\frac{k(r-a)}{\eps_0r^2}.\] \mk{1}}
+\step{\textbf{Region (iii), $r>b$.} Now all the slices from $a$ to $b$ are inside, so $Q_{\rm enc}=4\pi k(b-a)$. The same division gives
+\[E=\frac{k(b-a)}{\eps_0r^2}.\]
+From outside, the shell acts like a point charge at the centre. \mk{1}}
+\step{\textbf{Plot.} (See the graph above.)
+\pts{\item From $r=0$ to $r=a$ the field is zero.
+\item From $a$ onwards it rises from zero. (If the shell is thicker than its inner radius, $b>2a$, it reaches a highest value at $r=2a$ and starts to fall before $b$.)
+\item At $r=b$ its value is $\dfrac{k(b-a)}{\eps_0b^2}$.
+\item Beyond $b$ it falls as $1/r^2$.}
+The graph has no jump, because there is no charge sitting on a surface. \mk{1}}
+\textbf{Number check.} Take $k=1$, $a=1$, $b=2$ and $\eps_0=1$, so that the numbers are easy:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule Position & Working & $E$\\\midrule
+$r=1.5$ (inside the layer) & $(1.5-1)/1.5^2$ & $0.22$\\
+$r=2$ (outer edge) & $(2-1)/2^2$ & $0.25$\\
+$r=4$ (outside) & $(2-1)/4^2$ & $0.0625$\\\bottomrule\end{tabular}\end{center}
+The field rises and then falls, as the plot says.
+\ans{$E=0$ for $r<a$;\quad $E=\dfrac{k(r-a)}{\eps_0r^2}\,\hat r$ for $a<r<b$;\quad $E=\dfrac{k(b-a)}{\eps_0r^2}\,\hat r$ for $r>b$.}
+\begin{traps}
+Using $Q=\rho\times\frac43\pi(r^3-a^3)$ & $\rho$ is not constant, so you must add thin shells\\
+Starting the sum at $0$ instead of $a$ & the hole contains no charge\\
+Drawing a jump at $r=b$ & a jump needs a surface charge, and there is none here
+\end{traps}
+\tip{Write the sentence ``by symmetry $E$ is radial and constant on the Gaussian surface''. It carries a mark in every Gauss question.}
+\end{sq}
+
+\begin{sq}{2}{Gauss's law: neutral coaxial cable}
+\qtext{A long coaxial cable carries uniform volume charge density $\rho$ on the inner cylinder (radius $a$) and a uniform surface charge on the outer cylindrical shell (radius $b$), negative and of just the right size to make the cable neutral. Find $E$ for (i) $s<a$, (ii) $a<s<b$, (iii) $s>b$, and plot $|E|$ against $s$. [2+1+1+1]}
+\asked{You must find the field at a distance $s$ from the axis in three regions (inside the rod, between rod and shell, outside the cable) and draw the graph.}
+\method{Gaussian cylinder of radius $s$ and length $\ell$; flux $=E\cdot2\pi s\ell$.}
+\plain{The inner cylinder carries charge and the outer shell carries exactly the opposite amount. So a Gaussian cylinder outside the cable contains equal plus and minus charge, and the field there must be zero. That is why TV cables are built this way.}
+\step{Draw a Gaussian cylinder of radius $s$ and length $\ell$ around the axis. $\vec E$ points straight out from the axis, so it crosses only the curved side. The curved side has area (circumference)$\times$(length) $=2\pi s\ell$, so
+\[\text{flux}=E\times2\pi s\ell.\]}
+\step{\textbf{(i) Inside the rod, $s<a$.} The charge inside is (density)$\times$(volume of the small cylinder):
+\[Q_{\rm enc}=\rho\times\pi s^2\ell.\]
+Put it into Gauss's law:
+\[E\times2\pi s\ell=\frac{\rho\,\pi s^2\ell}{\eps_0}.\]
+Divide both sides by $2\pi s\ell$. The $\pi$, the $\ell$ and one $s$ cancel:
+\[E=\frac{\rho s}{2\eps_0}.\]
+This is a straight line that rises with $s$. \mk{2}}
+\step{\textbf{(ii) Between rod and shell, $a<s<b$.} Now the whole rod is inside, so the volume of charge stops at radius $a$:
+\[Q_{\rm enc}=\rho\times\pi a^2\ell.\]
+Gauss's law becomes
+\[E\times2\pi s\ell=\frac{\rho\,\pi a^2\ell}{\eps_0}.\]
+Divide by $2\pi s\ell$:
+\[E=\frac{\rho a^2}{2\eps_0s}.\]
+This falls as $1/s$. \mk{1}}
+\step{\textbf{(iii) Outside, $s>b$.} The Gaussian cylinder contains the positive rod and the equal negative shell. The total is $Q_{\rm enc}=0$, so $E=0$. \mk{1}}
+\step{\textbf{Plot.}
+\pts{\item From $0$ to $a$: a straight rise, up to the peak $\dfrac{\rho a}{2\eps_0}$ at $s=a$.
+\item From $a$ to $b$: a fall as $1/s$.
+\item At $s=b$: a sudden drop to zero. The surface charge on the outer shell causes this jump.
+\item Beyond $b$: zero.} \mk{1}}
+\ans{$E=\dfrac{\rho s}{2\eps_0}\hat s$ ($s<a$);\quad $E=\dfrac{\rho a^2}{2\eps_0 s}\hat s$ ($a<s<b$);\quad $E=0$ ($s>b$).}
+\begin{traps}
+Using the sphere area $4\pi s^2$ & this is a cylinder: the area is $2\pi s\ell$\\
+Non-zero field outside & the cable is neutral, so the enclosed charge is zero
+\end{traps}
+\tip{The plot is a mark: label the peak at $s=a$ and the drop to zero at $s=b$.}
+\end{sq}
+
+\begin{sq}{3}{Gauss's law: cylinder with $\rho=ks$}
+\qtext{A long cylinder carries volume charge density $\rho=ks$, where $s$ is the distance from the axis and $k$ a constant. Find the electric field inside the cylinder.}
+\asked{You must find how the field depends on $s$ inside a cylinder whose charge becomes denser as you move outwards.}
+\method{Gaussian cylinder; add thin tube-shaped slices, $dV=2\pi s'\ell\,ds'$.}
+\step{\textbf{Volume of one slice.} Because $\rho$ changes with distance, cut the cylinder into thin tubes. A tube of radius $s'$, thickness $ds'$ and length $\ell$ has the volume (circumference)$\times$(length)$\times$(thickness):
+\[dV=2\pi s'\ell\,ds'.\]}
+\step{\textbf{Charge inside radius $s$.} Multiply by the density $\rho=ks'$ and add all the tubes from the axis to $s$:
+\calc{Q_{\rm enc}&=\int_0^s(ks')(2\pi s'\ell)\,ds'\\
+&=2\pi k\ell\int_0^s s'^2\,ds'\w{constants come out}\\
+&=2\pi k\ell\left[\frac{s'^3}{3}\right]_0^s\\
+&=\frac{2\pi k\ell s^3}{3}.} \mk{1}}
+\step{\textbf{Gauss's law.} The flux through a Gaussian cylinder of radius $s$ is $E\times2\pi s\ell$, so
+\[E\times2\pi s\ell=\frac{2\pi k\ell s^3}{3\eps_0}.\] \mk{1}}
+\step{\textbf{Divide both sides by $2\pi s\ell$.} The $2\pi$, the $\ell$ and one $s$ cancel:
+\[E=\frac{ks^2}{3\eps_0}.\] \mk{1}}
+\ans{$\vec E=\dfrac{ks^2}{3\eps_0}\,\hat s$ (radially outward).}
+\begin{traps}
+$Q=\rho\pi s^2\ell$ & $\rho$ changes with $s$; that shortcut gives the wrong $ks^2/(2\eps_0)$\\
+Using a spherical slice $4\pi s^2ds$ & wrong shape: the slice is a tube
+\end{traps}
+\tip{Write $\int_0^s s'^2\,ds'=s^3/3$ clearly; it is the step that carries the mark.}
+\end{sq}
+
+\begin{sq}{4}{Field inside a uniformly charged sphere}
+\qtext{A charge $Q$ is spread uniformly inside a solid sphere of radius $R$. Using Gauss's law, find $E$ at distance $r<R$ from the centre.}
+\asked{You must find the field at a point inside the ball, at distance $r$ from the centre.}
+\method{Gaussian sphere of radius $r$; only the charge closer to the centre than $r$ counts.}
+\step{Draw a Gaussian sphere of radius $r$ inside the ball. By symmetry the field has the same size all over it, so the flux is $E\times4\pi r^2$.}
+\step{\textbf{Charge inside.} The charge is spread evenly, so the share inside equals the share of the volume:
+\calc{\frac{Q_{\rm enc}}{Q}&=\frac{\frac43\pi r^3}{\frac43\pi R^3}\\&=\frac{r^3}{R^3}.}
+Therefore $Q_{\rm enc}=Q\,\dfrac{r^3}{R^3}$. \mk{1}}
+\step{\textbf{Gauss's law:}
+\[E\times4\pi r^2=\frac{Q}{\eps_0}\,\frac{r^3}{R^3}.\]
+Divide both sides by $4\pi r^2$. Two of the three factors of $r$ cancel:
+\[E=\frac{Qr}{4\pi\eps_0R^3}.\] \mk{1}}
+\step{\textbf{Check at the surface.} Put $r=R$. The formula gives $E=\dfrac{Q}{4\pi\eps_0R^2}$, which is the familiar field just outside a charged ball. The two agree, as they should. \mk{1}}
+\step{\textbf{Number example.} Take $Q=2\ \mu$C, $R=0.10$ m, $r=0.05$ m, and use $\dfrac1{4\pi\eps_0}=8.99\times10^9$:
+\calc{E&=\frac{8.99\times10^9\times2\times10^{-6}\times0.05}{(0.10)^3}\\&=8.99\times10^5\ \text{V/m}.}}
+\ans{$E=\dfrac{Qr}{4\pi\eps_0R^3}$, growing in a straight line from the centre.}
+\begin{traps}
+Using all of $Q$ & only the charge inside radius $r$ counts
+\end{traps}
+\end{sq}
+
+\begin{center}\figLineCharge\end{center}
+
+\begin{sq}{5}{Line charge; $\vec D$ inside rubber insulation}
+\qtext{(a) Find $E$ at distance $s$ from an infinite straight wire carrying line charge $\lambda$; derive the integral form of Gauss's law. (b) What is electric displacement? Write the relation between $D$, $E$ and $P$. A wire with line charge $\lambda$ is covered by rubber insulation out to radius $a$: find $D$.}
+\asked{You must find the field of a long charged wire, define the electric displacement $\vec D$, and then find $\vec D$ both inside and outside the rubber.}
+\method{Gaussian cylinder around the wire. For $D$ use only the free charge.}
+\step{Draw a Gaussian cylinder of radius $s$ and length $\ell$ around the wire (see the figure). The field points straight out from the wire, so only the curved side has flux:
+\[\text{flux}=E\times2\pi s\ell.\]}
+\step{\textbf{(a)} The wire carries a charge $\lambda$ on every metre, so a length $\ell$ carries $\lambda\ell$. Gauss's law gives
+\[E\times2\pi s\ell=\frac{\lambda\ell}{\eps_0}.\]
+Divide both sides by $2\pi s\ell$. The $\ell$ cancels:
+\[E=\frac{\lambda}{2\pi\eps_0s}.\]
+(The general proof of Gauss's law is in S8.) \mk{2}}
+\step{\textbf{(b) Definition.} The electric displacement is
+\[\vec D=\eps_0\vec E+\vec P,\]
+where $\vec P$ is the dipole moment per unit volume of the material. Its flux through a closed surface equals the \emph{free} charge inside: $\oint\vec D\cdot d\vec A=Q_{\rm free}$. \mk{1}}
+\step{\textbf{$D$ of the covered wire.} The free charge enclosed is $\lambda\ell$, whether the Gaussian cylinder lies inside or outside the rubber. So
+\[D\times2\pi s\ell=\lambda\ell.\]
+Divide by $2\pi s\ell$:
+\[D=\frac{\lambda}{2\pi s}\qquad\text{for every }s.\] \mk{1}}
+\step{\textbf{$E$ is different in the two regions}, because $E=D/\eps$ and $\eps$ is different:
+\pts{\item inside the rubber ($s<a$): $E=\dfrac{\lambda}{2\pi\eps_0\eps_rs}$;
+\item outside the rubber ($s>a$): $E=\dfrac{\lambda}{2\pi\eps_0s}$.} \mk{1}}
+\ans{$E=\dfrac{\lambda}{2\pi\eps_0 s}$;\quad $\vec D=\eps_0\vec E+\vec P$;\quad $\vec D=\dfrac{\lambda}{2\pi s}\hat s$ both inside and outside the rubber.}
+\begin{traps}
+Putting $\eps_r$ into $D$ & $D$ depends only on the free charge; it is $E$ that changes
+\end{traps}
+\end{sq}
+
+\begin{sq}{6}{Charge density from $\vec D$}
+\qtext{If $\vec D=4x\,\hat i-10y^2\,\hat j+z^2\,\hat k$ C/m$^2$, find the charge density at the point $(1,2,3)$.}
+\asked{You must find the charge density $\rho$ at one given point from the displacement field $\vec D$.}
+\method{Maxwell's first equation $\rho=\nabla\cdot\vec D=\pd{D_x}{x}+\pd{D_y}{y}+\pd{D_z}{z}$.}
+\step{Write the rule first. Gauss's law in differential form says that the charge density equals the divergence of $\vec D$:
+\[\rho=\nabla\cdot\vec D=\pd{D_x}{x}+\pd{D_y}{y}+\pd{D_z}{z}.\] \mk{1}}
+\step{Differentiate each component with respect to its own variable, one per row:
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule Component & Derivative needed & Rule used & Result\\\midrule
+$D_x=4x$ & $\partial D_x/\partial x$ & derivative of $x$ is 1 & $4$\\
+$D_y=-10y^2$ & $\partial D_y/\partial y$ & derivative of $y^2$ is $2y$ & $-20y$\\
+$D_z=z^2$ & $\partial D_z/\partial z$ & derivative of $z^2$ is $2z$ & $2z$\\\bottomrule\end{tabular}\end{center} \mk{1}}
+\step{Add the three results: $\rho=4-20y+2z$. Now put in the point $(1,2,3)$, which means $y=2$ and $z=3$:
+\calc{\rho&=4-20(2)+2(3)\\&=4-40+6\\&=-30.} \mk{1}}
+\ans{$\rho=-30$ C/m$^3$ (negative charge at that point).}
+\begin{traps}
+$\partial(-10y^2)/\partial y=-10y$ & the derivative of $y^2$ is $2y$\\
+Giving a vector & divergence is a scalar
+\end{traps}
+\end{sq}
+
+\begin{sq}{7}{Point charge in a dielectric sphere}
+\qtext{$q=5\times10^{-9}$ C sits at the centre of a dielectric sphere of radius 5 cm with $\eps_r=5$. Find $D$, $E$ and the flux at the surface. ($\eps_0=8.85\times10^{-12}$ F/m)}
+\asked{You must find three numbers at the surface of the sphere ($r=0.05$ m): the displacement $D$, the field $E$ and the flux.}
+\method{$D=q/(4\pi r^2)$ (free charge only); $E=D/(\eps_0\eps_r)$; flux of $D$ equals $q$.}
+\step{\textbf{Area of the surface.} Convert first: $5$ cm $=0.05$ m.
+\calc{A&=4\pi r^2\\&=4\pi(0.05)^2\\&=0.03142\ \text{m}^2.}}
+\step{\textbf{Displacement.} $D$ depends only on the free charge $q$, so divide the charge by the area:
+\calc{D&=\frac qA=\frac{5\times10^{-9}}{0.03142}\\&=1.59\times10^{-7}\ \text{C/m}^2.}}
+\step{\textbf{Field just inside the surface.} In the dielectric $D=\eps_0\eps_rE$, so
+\calc{E&=\frac{D}{\eps_0\eps_r}\\&=\frac{1.59\times10^{-7}}{8.85\times10^{-12}\times5}\\&=3.60\times10^3\ \text{V/m}.}}
+\step{\textbf{Flux of $D$.} It equals the free charge enclosed, so $\Phi_D=5\times10^{-9}$ C.}
+\step{\textbf{Flux of $E$} (in case the examiner means this one), just inside the surface:
+\calc{\Phi_E&=\frac{q}{\eps_0\eps_r}\\&=\frac{5\times10^{-9}}{8.85\times10^{-12}\times5}\\&=113\ \text{V\,m}.}}
+\ans{$D=1.59\times10^{-7}$ C/m$^2$;\ $E=3.60\times10^3$ V/m;\ $\Phi_D=5\times10^{-9}$ C (flux of $E$ just inside $=113$ V\,m).}
+\begin{traps}
+Forgetting $\eps_r$ in $E$ & gives $1.8\times10^4$ V/m; the dielectric reduces $E$\\
+Leaving $r$ in cm & 5 cm $=0.05$ m
+\end{traps}
+\end{sq}
+
+\begin{sq}{8}{Gauss's law: integral form, differential form, and in a dielectric}
+\qtext{State and prove Gauss's law in integral form. From it, deduce the differential form $\nabla\cdot\vec D=\rho_f$. How is Gauss's law written inside a dielectric? Define $\vec D$, $\vec E$ and $\vec P$.}
+\asked{You must state and prove Gauss's law, turn it into its differential form, write it for a dielectric, and define $\vec D$, $\vec E$ and $\vec P$.}
+\method{Flux of a point charge $\to$ add charges $\to$ divergence theorem $\to$ ``true for every volume'' $\to$ split charge into free and bound.}
+\plain{Imagine a lamp inside a glass bag. However you shape the bag, all the light must cross it. In the same way every field line that starts on a charge must cross any closed surface around it, so the total flux depends only on the charge inside.}
+\step{\textbf{Statement.} The electric flux through any closed surface equals the enclosed charge divided by $\eps_0$:
+\[\oint\vec E\cdot d\vec A=\frac{Q_{\rm enc}}{\eps_0}.\] \mk{1}}
+\step{\textbf{Proof for one point charge $q$.} Draw a sphere of radius $r$ around it. Coulomb's law gives the field on the sphere, and we multiply it by the area:
+\calc{\text{flux}&=\frac{q}{4\pi\eps_0r^2}\times4\pi r^2\\&=\frac q{\eps_0}.}
+The $r^2$ has cancelled, so the flux is the same for every radius. Three remarks finish the proof:
+\pts{\item For any other closed shape around $q$, the same field lines cross it, so the flux is the same.
+\item A charge \emph{outside} sends lines in on one side and out on the other, so it adds nothing.
+\item For many charges, add their fluxes.} \mk{1}}
+\step{\textbf{Write the charge as a sum over the volume.} A small volume $dV$ holds the charge $\rho\,dV$, so
+\[Q_{\rm enc}=\int_V\rho\,dV.\]}
+\step{\textbf{Use the divergence theorem.} It turns a sum over a closed surface into a sum over the volume inside:
+\[\oint\vec E\cdot d\vec A=\int_V(\nabla\cdot\vec E)\,dV.\]
+Put both results into Gauss's law:
+\[\int_V(\nabla\cdot\vec E)\,dV=\int_V\frac{\rho}{\eps_0}\,dV.\] \mk{1}}
+\step{This is true for \emph{every} volume, even a tiny one around any point. So the two quantities being added must be equal at every point:
+\[\nabla\cdot\vec E=\frac{\rho}{\eps_0}.\] \mk{1}}
+\step{\textbf{In a dielectric} the total charge is free charge plus bound charge. The bound charge comes from the stretched molecules and is $\rho_b=-\nabla\cdot\vec P$. So
+\[\eps_0\nabla\cdot\vec E=\rho_f-\nabla\cdot\vec P.\]
+Move the $\vec P$ term to the left:
+\[\nabla\cdot(\eps_0\vec E+\vec P)=\rho_f.\]
+The bracket is called $\vec D$, so
+\[\nabla\cdot\vec D=\rho_f\qquad\text{and}\qquad\oint\vec D\cdot d\vec A=Q_{\rm free}.\] \mk{1}}
+\step{\textbf{For a linear dielectric} the polarisation is proportional to the field, $\vec P=\eps_0\chi_e\vec E$, where $\chi_e$ is the electric susceptibility. Then
+\calc{\vec D&=\eps_0\vec E+\eps_0\chi_e\vec E\\&=\eps_0(1+\chi_e)\vec E\\&=\eps_0\eps_r\vec E\w{because $\eps_r=1+\chi_e$}.} \mk{1}}
+\textbf{The three definitions:}
+\begin{center}\small\begin{tabular}{@{}lp{0.68\linewidth}@{}}\toprule Quantity & Definition\\\midrule
+$\vec E$ & force on a unit positive charge (V/m)\\
+$\vec P$ & electric dipole moment per unit volume of the material (C/m$^2$)\\
+$\vec D$ & $\eps_0\vec E+\vec P$; its flux equals the free charge enclosed (C/m$^2$)\\\bottomrule\end{tabular}\end{center}
+\ans{$\oint\vec E\cdot d\vec A=Q/\eps_0\ \Rightarrow\ \nabla\cdot\vec E=\rho/\eps_0$; in a dielectric $\nabla\cdot\vec D=\rho_f$ with $\vec D=\eps_0\vec E+\vec P=\eps\vec E$.}
+\begin{traps}
+Writing $\nabla\cdot\vec E=\rho_f/\eps_0$ in a dielectric & bound charges also produce $E$; only $D$ ignores them\\
+Skipping ``true for every volume'' & that sentence is the logical step that earns the mark
+\end{traps}
+\tip{Name the divergence theorem when you use it, and draw a closed surface with arrows leaving it.}
+\end{sq}
+
+\begin{sq}{26}{Neutral conductor with two cavities}
+\qtext{Two spherical cavities of radii $a$ and $b$ are hollowed out of a neutral conducting sphere of radius $R$. A point charge $q_a$ sits at the centre of one cavity and $q_b$ at the centre of the other. (i) Find $\sigma_a$, $\sigma_b$, $\sigma_R$. (ii) Field outside? (iii) Force on $q_a$ and $q_b$?}
+\asked{You must find the charge that collects on each metal surface, the field outside the sphere, and the force on each point charge.}
+\method{Inside metal $E=0$, so a Gaussian surface drawn in the metal encloses zero net charge.}
+\step{\textbf{Walls of the cavities.} Inside the metal $E=0$. Draw a Gaussian surface in the metal, just around cavity $a$. The flux through it is zero, so it encloses no net charge. It already contains $q_a$, so the wall must carry $-q_a$. Because $q_a$ is at the centre, this charge spreads evenly over the wall area $4\pi a^2$:
+\[\sigma_a=\frac{-q_a}{4\pi a^2}.\]
+The same argument for cavity $b$ gives
+\[\sigma_b=\frac{-q_b}{4\pi b^2}.\] \mk{2}}
+\step{\textbf{Outer surface.} The conductor as a whole is neutral. The cavity walls have taken $-q_a$ and $-q_b$, so $+(q_a+q_b)$ is left for the outer surface. The metal hides the cavities, so this charge spreads evenly over the area $4\pi R^2$:
+\[\sigma_R=\frac{q_a+q_b}{4\pi R^2}.\] \mk{1}}
+\step{\textbf{Field outside.} An evenly charged sphere acts from outside like a point charge at its centre:
+\[\vec E=\frac{q_a+q_b}{4\pi\eps_0r^2}\,\hat r.\] \mk{1}}
+\step{\textbf{Forces.} Each charge sits at the centre of an evenly charged spherical wall, and the field of such a wall is zero inside it. The metal blocks every other field. So the force on $q_a$ is zero, and the force on $q_b$ is zero. \mk{1}}
+\ans{$\sigma_a=-\dfrac{q_a}{4\pi a^2}$, $\sigma_b=-\dfrac{q_b}{4\pi b^2}$, $\sigma_R=\dfrac{q_a+q_b}{4\pi R^2}$; $E_{\rm out}=\dfrac{q_a+q_b}{4\pi\eps_0 r^2}$; zero force on both.}
+\begin{traps}
+``$q_a$ and $q_b$ repel each other'' & the conductor shields each cavity from the other
+\end{traps}
+\begin{center}\figCavities\end{center}
+\end{sq}
+
+%-------------------------------------------------------------------
+\subsection{Continuity, displacement current and Maxwell's equations}
+
+\begin{topic}{The idea behind displacement current}{asked in 14 papers}
+\textbf{Continuity} is ``charge cannot vanish'': current flowing out of a closed surface must lower the charge inside, $\nabla\cdot\vec J=-\partial\rho/\partial t$.
+\textbf{The problem:} the old Ampère law $\nabla\times\vec H=\vec J$ forces $\nabla\cdot\vec J=0$ (the divergence of a curl is always zero), so it breaks continuity whenever charge piles up, for example on a charging capacitor. In the figure, the loop $C$ sees current $I$ through the flat surface $S_1$ but none through the bag $S_2$, yet both surfaces have the same rim.
+\textbf{Maxwell's fix:} add the \textbf{displacement current density} $\partial\vec D/\partial t$: a changing electric field acts like a current.
+\keyf{\nabla\times\vec H=\vec J+\pd{\vec D}{t},\qquad I_d=\eps_0\frac{d\Phi_E}{dt}}
+\end{topic}
+
+\begin{center}\figAmpereCap\end{center}
+
+\begin{sq}{9}{Equation of continuity}
+\qtext{State and prove the equation of continuity (conservation of charge) and give its physical meaning. Show how it leads to displacement current.}
+\asked{You must derive the equation of continuity, $\nabla\cdot\vec J+\partial\rho/\partial t=0$, explain what it means, and show how it leads to displacement current.}
+\method{Outflow of current $=$ decrease of charge inside; then divergence theorem.}
+\plain{Charge is like water. If water leaves a tank through its walls, the level inside must fall by exactly that amount. The equation of continuity says the same for charge at every point.}
+\step{\textbf{Statement in words.} The current leaving a closed surface equals the rate at which the charge inside goes down:
+\[\oint\vec J\cdot d\vec A=-\frac{dQ}{dt}.\]
+Here $\vec J$ is the current per square metre. The minus sign says that outflow makes $Q$ smaller. \mk{1}}
+\step{\textbf{Write $Q$ as a volume sum}, $Q=\int\rho\,dV$. The surface does not move, so the time derivative acts only on $\rho$:
+\[\oint\vec J\cdot d\vec A=-\int\pd{\rho}{t}\,dV.\]}
+\step{\textbf{Use the divergence theorem} to turn the left side into a volume sum too:
+\[\int(\nabla\cdot\vec J)\,dV=-\int\pd{\rho}{t}\,dV.\]
+This is true for every volume, so the quantities inside must be equal at every point:
+\[\nabla\cdot\vec J=-\pd{\rho}{t}\qquad\Rightarrow\qquad\nabla\cdot\vec J+\pd{\rho}{t}=0.\] \mk{2}}
+\step{\textbf{Second way, from Maxwell's equations} (use this if the question says so). Start with the Ampère--Maxwell law and take the divergence of both sides:
+\[\nabla\cdot(\nabla\times\vec H)=\nabla\cdot\vec J+\nabla\cdot\pd{\vec D}{t}.\]
+The divergence of a curl is always zero, so the left side is 0. On the right, change the order of the space and time derivatives:
+\[0=\nabla\cdot\vec J+\pd{}{t}(\nabla\cdot\vec D).\]
+Gauss's law says $\nabla\cdot\vec D=\rho$, so
+\[0=\nabla\cdot\vec J+\pd{\rho}{t}.\] \mk{1}}
+\step{\textbf{Meaning.} Charge is conserved at every point: charge can leave a region only by crossing its boundary as a current. For a steady current nothing builds up, so $\nabla\cdot\vec J=0$.}
+\step{\textbf{Link with displacement current.} The old Ampère law $\nabla\times\vec H=\vec J$ gives $\nabla\cdot\vec J=0$ \emph{always}, even while charge is building up. That contradicts the equation of continuity, so Maxwell added the term $\partial\vec D/\partial t$ (S10). \mk{1}}
+\ans{$\nabla\cdot\vec J+\dfrac{\partial\rho}{\partial t}=0$ (integral form $\oint\vec J\cdot d\vec A=-dQ/dt$): charge is conserved.}
+\begin{traps}
+Sign: $\nabla\cdot\vec J=+\partial\rho/\partial t$ & outflow makes the charge inside decrease
+\end{traps}
+\end{sq}
+
+\begin{sq}{10}{Discrepancy in Ampère's law; displacement current}
+\qtext{What was the discrepancy in Ampère's law? How did Maxwell modify it? What is displacement current and what is its magnitude? Show with a charging capacitor that it keeps the current continuous.}
+\asked{You must show the contradiction in Ampère's law, show how Maxwell removed it, give the formula for displacement current, and check it on a charging capacitor.}
+\method{Divergence of $\nabla\times\vec H=\vec J$ $\to$ clash with continuity $\to$ add a term whose divergence is $\partial\rho/\partial t$.}
+\plain{Current flows in the wires of a charging capacitor but no charge crosses the gap. Amp\`ere's old law then gives two different answers for the same loop. Maxwell saw that the electric field in the gap is growing, and that this growing field has to count as a current.}
+\step{\textbf{The old (static) law} says that currents make magnetic fields:
+\[\oint\vec H\cdot d\vec l=I_{\rm enc}\qquad\text{or, at a point,}\qquad\nabla\times\vec H=\vec J.\] \mk{1}}
+\step{\textbf{The contradiction.} Take the divergence of both sides. The divergence of a curl is always zero, so the old law forces
+\[\nabla\cdot\vec J=0.\]
+But the equation of continuity (S9) says
+\[\nabla\cdot\vec J=-\pd{\rho}{t}.\]
+This is \emph{not} zero while charge builds up on capacitor plates. So for changing fields the old law breaks conservation of charge. The figure shows the same thing: surface $S_1$ gives the current $I$, surface $S_2$ gives $0$, although both belong to the same loop. \mk{1}}
+\step{\textbf{The fix.} Add an unknown term $\vec X$ to the law, $\nabla\times\vec H=\vec J+\vec X$, and find what it must be. Taking the divergence gives $0=\nabla\cdot\vec J+\nabla\cdot\vec X$. Use continuity for $\nabla\cdot\vec J$:
+\[\nabla\cdot\vec X=\pd{\rho}{t}.\]
+Now replace $\rho$ by Gauss's law, $\rho=\nabla\cdot\vec D$:
+\calc{\nabla\cdot\vec X&=\pd{}{t}(\nabla\cdot\vec D)\\&=\nabla\cdot\pd{\vec D}{t}.}
+So the simplest choice is $\vec X=\pd{\vec D}{t}$. \mk{1}}
+\step{\textbf{The Ampère--Maxwell law} is therefore
+\[\nabla\times\vec H=\vec J+\pd{\vec D}{t}.\]
+In integral form, with $I_c$ the ordinary (conduction) current,
+\[\oint\vec H\cdot d\vec l=I_c+\frac{d}{dt}\int\vec D\cdot d\vec A.\]}
+\step{\textbf{Check with a capacitor.} Between plates of area $A$ that carry the charge $q$ the field is $E=\dfrac{q}{\eps_0A}$. The displacement current in the gap is
+\calc{I_d&=\eps_0A\,\frac{dE}{dt}\\&=\eps_0A\times\frac1{\eps_0A}\frac{dq}{dt}\\&=\frac{dq}{dt}=I.}
+It equals the current in the wire, so the current is continuous. \mk{1}}
+\step{\textbf{Meaning.} A changing electric field makes a magnetic field, just as a changing magnetic field makes an electric field (Faraday). Together these two effects predict electromagnetic waves. \mk{1}}
+\ans{$\nabla\times\vec H=\vec J+\partial\vec D/\partial t$; displacement current $I_d=\eps_0\,d\Phi_E/dt=\eps_0A\,dE/dt$, equal to the conduction current in the wire.}
+\begin{traps}
+``Displacement current is moving charge'' & it is a changing electric field, not a flow of charge\\
+Writing $\partial\vec E/\partial t$ without $\eps_0$ & in vacuum $J_d=\eps_0\,\partial E/\partial t$ (units A/m$^2$)
+\end{traps}
+\tip{For 5 marks give five things, one mark each: static law, contradiction, fix, capacitor picture, ``this predicts EM waves''.}
+\end{sq}
+
+\begin{sq}{11}{Displacement current in a capacitor (numerical)}
+\qtext{A parallel-plate capacitor, plate area $0.01$ m$^2$, separation 1 mm, is connected to $V(t)=100\sin(100\pi t)$ V. Find the displacement current.}
+\asked{You must find the displacement current as a function of time, and its peak value.}
+\method{$I_d=C\,dV/dt$ with $C=\eps_0A/d$.}
+\plain{In a capacitor the displacement current is simply the charging current $dQ/dt$. Since $Q=CV$, it is $C$ times how fast the voltage changes.}
+\step{\textbf{Find the capacitance.} First convert the separation: $1$ mm $=10^{-3}$ m.
+\calc{C&=\frac{\eps_0A}{d}\\&=\frac{8.85\times10^{-12}\times0.01}{10^{-3}}\\&=8.85\times10^{-11}\ \text{F}.}}
+\step{\textbf{Find how fast the voltage changes.} The derivative of $\sin\omega t$ is $\omega\cos\omega t$, and here $\omega=100\pi$:
+\calc{\frac{dV}{dt}&=100\times100\pi\cos(100\pi t)\\&=3.14\times10^4\cos(100\pi t)\ \text{V/s}.}}
+\step{\textbf{Multiply the two:}
+\calc{I_d&=C\,\frac{dV}{dt}\\&=8.85\times10^{-11}\times3.14\times10^4\cos(100\pi t)\\&=2.78\times10^{-6}\cos(100\pi t)\ \text{A}.}
+The largest value of a cosine is 1, so the peak current is $2.78\times10^{-6}$ A $=2.78\ \mu$A.}
+\ans{$I_d=2.78\times10^{-6}\cos(100\pi t)$ A, peak $2.78\ \mu$A.}
+\begin{traps}
+$d$ left in mm & 1 mm $=10^{-3}$ m\\
+Forgetting the factor $100\pi$ & $\frac{d}{dt}\sin\omega t=\omega\cos\omega t$
+\end{traps}
+\end{sq}
+
+\begin{sq}{12}{Maxwell's equations and their meaning}
+\qtext{Write Maxwell's equations in differential and integral form and explain each. Which one shows that magnetic monopoles do not exist? State Faraday's law.}
+\asked{You must write Maxwell's four laws in both forms, say in words what each one means, and answer the short questions on magnetic monopoles and Faraday's law.}
+\method{A four-row table is the fastest full-marks answer.}
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\linewidth}p{0.17\linewidth}p{0.25\linewidth}p{0.32\linewidth}@{}}\toprule
+Name & Differential & Integral & Meaning\\\midrule
+Gauss (electric) & $\nabla\cdot\vec D=\rho$ & $\oint\vec D\cdot d\vec A=Q_{\rm free}$ & charges are the sources of $E$; lines start on $+$, end on $-$\\
+Gauss (magnetic) & $\nabla\cdot\vec B=0$ & $\oint\vec B\cdot d\vec A=0$ & \textbf{no magnetic monopoles}; $B$ lines are closed loops\\
+Faraday & $\nabla\times\vec E=-\pd{\vec B}{t}$ & $\oint\vec E\cdot d\vec l=-\dfrac{d\Phi_B}{dt}$ & a changing $B$ makes a curling $E$ (generators)\\
+Ampère--Maxwell & $\nabla\times\vec H=\vec J+\pd{\vec D}{t}$ & $\oint\vec H\cdot d\vec l=I+\dfrac{d\Phi_D}{dt}$ & currents and changing $E$ make a curling $B$\\\bottomrule
+\end{tabular}\end{center}
+\step{\textbf{Faraday's law in words:} the EMF induced in a loop equals minus the rate of change of magnetic flux through it. The minus sign is Lenz's law: the induced current opposes the change. \mk{1}}
+\step{\textbf{Why $\nabla\cdot\vec B=0$:} a $B$ line never starts or ends, so the flux into any closed surface equals the flux out; by the divergence theorem $\nabla\cdot\vec B=0$. Magnetic monopoles have never been found. \mk{1}}
+\step{Material relations: $\vec D=\eps\vec E$, $\vec B=\mu\vec H$, $\vec J=\sigma\vec E$. In free space: $\nabla\cdot\vec E=0$, $\nabla\cdot\vec B=0$, $\nabla\times\vec E=-\partial\vec B/\partial t$, $\nabla\times\vec B=\mu_0\eps_0\,\partial\vec E/\partial t$.}
+\ans{$\nabla\cdot\vec D=\rho$, $\nabla\cdot\vec B=0$ (no monopoles), $\nabla\times\vec E=-\partial\vec B/\partial t$, $\nabla\times\vec H=\vec J+\partial\vec D/\partial t$.}
+\begin{traps}
+Dropping the minus sign in Faraday's law & the minus sign is Lenz's law (energy conservation)\\
+Writing $\nabla\times\vec H=\vec J$ only & the exam wants Maxwell's extra term\\
+``A magnetic monopole exists'' & none has been found; $\nabla\cdot\vec B=0$
+\end{traps}
+\tip{If the question asks for ``physical significance'', one full sentence per law is enough. Always add the sentence ``no magnetic monopoles'' to the second law.}
+\end{sq}
+
+\begin{sq}{21}{Find $\vec J$ from $\vec B$; find a constant from $\nabla\cdot\vec B=0$}
+\qtext{(a) A steady current density $\vec J$ produces $\vec B=k_0(y\,\hat i-x\,\hat j)$ Wb/m$^2$. Find $\vec J$. (b) If $\vec D=6x\hat i-2y\hat j+2z\hat k$ and $\vec H=kx\hat i+10y\hat j-25z\hat k$ in a medium with $\mu=10^{-5}$ H/m, $\eps=4\times10^{-9}$ F/m, $\sigma=0$, $\rho=0$, find $k$.}
+\asked{In (a) you must find the current density from the magnetic field, which needs a curl. In (b) you must find one unknown constant, which needs a divergence.}
+\method{(a) Steady Ampère: $\vec J=(\nabla\times\vec B)/\mu_0$. (b) $\nabla\cdot\vec B=0$ with $\vec B=\mu\vec H$.}
+\step{\textbf{(a) Read off the components} of $\vec B$:
+\[B_x=k_0y,\qquad B_y=-k_0x,\qquad B_z=0.\]
+For a steady current, Ampère's law gives $\vec J=\dfrac1{\mu_0}\nabla\times\vec B$, so we need the curl.}
+\step{\textbf{Work out the curl, one component per row.} Remember that $B_x$ contains only $y$ and $B_y$ contains only $x$.
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule Component & Formula & First derivative & Second derivative & Result\\\midrule
+$x$ & $\dpd{B_z}{y}-\dpd{B_y}{z}$ & $0$ & $0$ & $0$\\[12pt]
+$y$ & $\dpd{B_x}{z}-\dpd{B_z}{x}$ & $0$ & $0$ & $0$\\[12pt]
+$z$ & $\dpd{B_y}{x}-\dpd{B_x}{y}$ & $-k_0$ & $k_0$ & $-k_0-k_0=-2k_0$\\\bottomrule\end{tabular}\end{center}
+Divide by $\mu_0$:
+\[\vec J=-\frac{2k_0}{\mu_0}\,\hat k\ \text{A/m}^2.\] \mk{2}}
+\step{\textbf{(b)} There are no magnetic monopoles, so $\nabla\cdot\vec B=0$. Since $\vec B=\mu\vec H$ and $\mu$ is a constant, also $\nabla\cdot\vec H=0$. The three derivatives are
+\calc{\pd{(kx)}{x}&=k,\\\pd{(10y)}{y}&=10,\\\pd{(-25z)}{z}&=-25.}
+Their sum must be zero:
+\calc{k+10-25&=0\\k&=15.} \mk{1}}
+\step{\textbf{A note on the data.} For the printed $\vec D$ the divergence is $6-2+2=6$, although the paper says $\rho=0$. The paper's data do not agree with each other there. The value of $k$ is safe, because it comes from $\nabla\cdot\vec B=0$, which is always true.}
+\ans{(a) $\vec J=-(2k_0/\mu_0)\,\hat k$;\quad (b) $k=15$.}
+\begin{traps}
+The two $z$-terms cancelling to zero & they add: $-k_0-k_0=-2k_0$\\
+Trying $\nabla\cdot\vec D=0$ for $k$ & $D$ does not contain $k$
+\end{traps}
+\end{sq}
+
+\begin{sq}{22}{Induced electric field from a changing $B$}
+\qtext{A uniform field $B(t)$, pointing up, fills a circular region of radius $R$. Find the induced electric field. What is its direction when $B$ increases?}
+\asked{You must find the induced electric field inside and outside the region that contains $B$, and say which way round it points.}
+\method{Faraday's law on a circular loop: $\oint\vec E\cdot d\vec l=-d\Phi_B/dt$.}
+\step{By symmetry the induced $\vec E$ runs round in circles about the centre, with the same size all the way round. On a circle of radius $r$ the left side of Faraday's law is
+\[\oint\vec E\cdot d\vec l=E\times2\pi r.\]
+Here we work with sizes only; the direction is found in the last step.}
+\step{\textbf{Inside, $r<R$.} The whole circle is filled with field, so the flux is $\Phi=B\times\pi r^2$. Its rate of change is $\pi r^2\,\dfrac{dB}{dt}$. Set the two sides equal:
+\[E\times2\pi r=\pi r^2\,\frac{dB}{dt}.\]
+Divide by $2\pi r$:
+\[E=\frac r2\,\frac{dB}{dt}.\] \mk{1}}
+\step{\textbf{Outside, $r>R$.} The field exists only up to $R$, so the flux stops at $\Phi=B\times\pi R^2$:
+\[E\times2\pi r=\pi R^2\,\frac{dB}{dt}.\]
+Divide by $2\pi r$:
+\[E=\frac{R^2}{2r}\,\frac{dB}{dt}.\] \mk{1}}
+\step{\textbf{Direction.} The upward flux is increasing. Lenz's law says the induced current must oppose this, so it must make a \emph{downward} field. By the right-hand rule such a current runs clockwise when seen from above, and $\vec E$ points the same way. \mk{1}}
+\ans{$E=\frac r2\frac{dB}{dt}$ inside, $E=\frac{R^2}{2r}\frac{dB}{dt}$ outside; clockwise seen from above.}
+\begin{traps}Using $\pi r^2$ for the flux outside & the field exists only up to $R$, so the flux stops growing at $\pi R^2B$\\
+Saying $E=0$ outside & there is no $B$ outside, but there is an induced $E$\end{traps}\begin{center}\figInducedE\end{center}
+\end{sq}
+
+\begin{sq}{75}{Magnetic field of a long wire with a changing current $I(t)$}
+\qtext{Find $\vec B$ at distance $r$ from a long straight wire carrying a time-varying current $I(t)$.}
+\asked{You must apply the Ampère--Maxwell law to a circle round the wire, and say when the simple answer is allowed.}
+\method{By symmetry $\vec B$ runs in circles round the wire. Use a circle of radius $r$ as the loop.}
+\step{Write the Ampère--Maxwell law:
+\[\oint\vec B\cdot d\vec l=\mu_0I_{\rm enc}+\mu_0\eps_0\frac{d\Phi_E}{dt}.\] \mk{1}}
+\step{\textbf{Left side.} On the circle $B$ has the same size everywhere and points along the path, so the left side is $B\times2\pi r$. \textbf{First term on the right.} The current passing through the circle is $I(t)$. \mk{1}}
+\step{\textbf{The displacement term.} A changing current also makes an electric field along the wire (Faraday), so $d\Phi_E/dt$ is not exactly zero. Suppose the current changes slowly: light crosses the distance $r$ in a time much shorter than the time in which $I$ changes. Then this term is extremely small and we drop it. This is called the \emph{quasi-static} approximation. \mk{1}}
+\step{What is left is
+\[B\times2\pi r=\mu_0I(t).\]
+Divide by $2\pi r$:
+\[B(r,t)=\frac{\mu_0I(t)}{2\pi r}.\]
+The direction comes from the right-hand rule: thumb along $I$, fingers along $\vec B$. \mk{1}}
+\step{\textbf{Number example.} For $I=5\sin(100\pi t)$ A the peak current is 5 A. At $r=2$ cm $=0.02$ m the peak field is
+\calc{B&=\frac{4\pi\times10^{-7}\times5}{2\pi\times0.02}\\&=5.0\times10^{-5}\ \text{T}.}
+This is about the size of the Earth's field.}
+\ans{$\vec B(r,t)=\dfrac{\mu_0I(t)}{2\pi r}\,\hat\phi$, valid when $I$ changes slowly. The field at every moment follows the current at that moment.}
+\begin{traps}
+Not mentioning the approximation & with $I(t)$ the question is testing whether you know the displacement term exists
+\end{traps}
+\end{sq}
+
+%-------------------------------------------------------------------
+\subsection{Electromagnetic waves}
+
+\begin{topic}{Why Maxwell's equations give light}{}
+A changing $E$ makes $B$ (Ampère--Maxwell) and a changing $B$ makes $E$ (Faraday). Each keeps re-creating the other, so the pair travels on its own: an \textbf{electromagnetic wave}. Taking the curl of one law and putting in the other gives a \textbf{wave equation}. Comparing it with the standard form $\nabla^2f=\frac1{v^2}\pd{^2f}{t^2}$ reads off the speed:
+\keyf{v=\frac1{\sqrt{\mu\eps}},\qquad c=\frac1{\sqrt{\mu_0\eps_0}}=3\times10^8\ \text{m/s},\qquad n=\frac cv=\sqrt{\mu_r\eps_r}}
+$\vec E$, $\vec B$ and the direction of travel $\vec k$ are all at right angles (transverse wave), with $E_0=cB_0$ and $E/H=\eta_0=\sqrt{\mu_0/\eps_0}\approx377\ \Omega$.
+\end{topic}
+
+\begin{center}\figEMWave\end{center}
+
+\begin{sq}{13}{Wave equation in free space; speed $c$; transverse nature}
+\qtext{Using Maxwell's equations obtain the wave equations for $\vec E$ and $\vec B$ in free space. Show the speed is $c=1/\sqrt{\mu_0\eps_0}$. Prove $\vec E$, $\vec B$, $\vec k$ are mutually perpendicular, find $E/B$ and the impedance of free space. In which medium do EM waves travel at the speed of light?}
+\asked{You must derive the wave equation for $\vec E$ and $\vec B$, read off the speed, prove that $\vec E$, $\vec B$ and the direction of travel are at right angles, and find $E/B$ and the impedance of free space.}
+\method{Take the curl of Faraday's law, simplify the left side with a standard identity, and replace the right side with the Ampère--Maxwell law.}
+\plain{We have two laws that each mix $\vec E$ and $\vec B$. We want one equation with only $\vec E$ in it. Taking the curl of the first law brings in $\nabla\times\vec B$, and the second law tells us what $\nabla\times\vec B$ is in terms of $\vec E$. That removes $\vec B$, exactly as you remove $y$ from two simultaneous equations.}
+\step{Write the four laws for empty space. There is no charge ($\rho=0$) and no current ($\vec J=0$):
+\calc{\nabla\cdot\vec E&=0&&(1)\\\nabla\cdot\vec B&=0&&(2)\\\nabla\times\vec E&=-\pd{\vec B}{t}&&(3)\\\nabla\times\vec B&=\mu_0\eps_0\pd{\vec E}{t}&&(4)} \mk{1}}
+\step{Take the curl of both sides of law (3), Faraday's law. Space and time derivatives may be done in either order, so the curl moves inside:
+\[\nabla\times(\nabla\times\vec E)=-\pd{}{t}(\nabla\times\vec B).\]}
+\step{\textbf{Simplify the left side} with the standard identity
+\[\nabla\times(\nabla\times\vec E)=\nabla(\nabla\cdot\vec E)-\nabla^2\vec E.\]
+Law (1) says $\nabla\cdot\vec E=0$, so the first term vanishes and only $-\nabla^2\vec E$ is left. ($\nabla^2$ means: add the second derivatives with respect to $x$, $y$ and $z$.)}
+\step{\textbf{Replace $\nabla\times\vec B$ on the right side} by law (4):
+\calc{-\nabla^2\vec E&=-\pd{}{t}\left(\mu_0\eps_0\pd{\vec E}{t}\right)\\
+\nabla^2\vec E&=\mu_0\eps_0\,\pd{^2\vec E}{t^2}.}
+Starting from law (4) instead of (3), and repeating the same moves, gives
+\[\nabla^2\vec B=\mu_0\eps_0\,\pd{^2\vec B}{t^2}.\] \mk{2}}
+\step{\textbf{Speed.} The standard wave equation is $\nabla^2f=\dfrac1{v^2}\pd{^2f}{t^2}$. Compare the number in front of the time derivative:
+\calc{\frac1{v^2}&=\mu_0\eps_0\\
+v&=\frac1{\sqrt{\mu_0\eps_0}}\\
+&=\frac1{\sqrt{4\pi\times10^{-7}\times8.85\times10^{-12}}}\\
+&=\frac1{\sqrt{1.112\times10^{-17}}}\\
+&=3.0\times10^8\ \text{m/s}=c.}
+This is the measured speed of light, so light is an electromagnetic wave. \mk{1}}
+\step{\textbf{Transverse nature.} Take a plane wave $\vec E=\vec E_0e^{i(\vec k\cdot\vec r-\omega t)}$, where $\vec k$ points along the direction of travel. Differentiating this exponential with respect to $x$ only multiplies it by $ik_x$, and the same happens for $y$ and $z$. So for such a wave $\nabla$ simply means ``multiply by $i\vec k$''. Law (1) becomes
+\[i\,\vec k\cdot\vec E=0.\]
+A zero dot product means a right angle, so $\vec k\perp\vec E$. In the same way law (2) gives $\vec k\cdot\vec B=0$, so $\vec k\perp\vec B$. \mk{1}}
+\step{\textbf{$\vec E$ and $\vec B$ are perpendicular to each other.} A time derivative multiplies the wave by $-i\omega$. So law (3) becomes
+\calc{i\vec k\times\vec E&=i\omega\vec B\\\vec B&=\frac{\vec k\times\vec E}{\omega}.}
+A cross product is at right angles to both of its parts, so $\vec B\perp\vec E$.}
+\step{\textbf{Ratio of the sizes.} Since $\vec k\perp\vec E$, the cross product has the size $kE_0$:
+\calc{B_0&=\frac{k}{\omega}E_0\\&=\frac{E_0}{c}\w{because $\omega/k=c$}\\\frac{E_0}{B_0}&=c.}}
+\step{\textbf{Impedance of free space} is the ratio of $E$ to $H$, and $H=B/\mu_0$:
+\calc{\eta_0&=\frac EH=\mu_0\,\frac EB\\&=\mu_0c\\&=4\pi\times10^{-7}\times3\times10^8\\&=377\ \Omega.}
+It can also be written $\eta_0=\sqrt{\mu_0/\eps_0}$. \textbf{Medium:} only in a vacuum ($\mu_r=\eps_r=1$) is the speed exactly $c$. \mk{1}}
+\ans{$\nabla^2\vec E=\mu_0\eps_0\,\partial^2\vec E/\partial t^2$; $v=1/\sqrt{\mu_0\eps_0}=3\times10^8$ m/s; $\vec E\perp\vec B\perp\vec k$; $E_0/B_0=c$; $\eta_0\approx377\ \Omega$; speed $c$ only in vacuum.}
+\begin{traps}
+Keeping $\nabla(\nabla\cdot\vec E)$ to the end & it is zero because there is no charge; write that sentence\\
+Writing $E/B=1/c$ & it is $E/B=c$, so $B$ is a very small number of tesla
+\end{traps}
+\tip{Draw $\vec E$ along $x$, $\vec B$ along $y$ and travel along $z$ (figure above). The drawing collects the ``transverse'' mark.}
+\end{sq}
+
+\begin{sq}{14}{Refractive index $n=\sqrt{\mu_r\eps_r}$ from Maxwell's equations}
+\qtext{Using Maxwell's equations for a non-conducting medium, obtain the refractive index in terms of its electric and magnetic parameters; show light is slower in a dielectric.}
+\asked{You must obtain the wave equation inside a non-conducting material, find the wave speed from it, and so find the refractive index $n=c/v$.}
+\method{Same as S13 with $\mu_0\to\mu$, $\eps_0\to\eps$.}
+\plain{This is the derivation of S13 once more, with $\mu_0\eps_0$ replaced by $\mu\eps$. The only new idea is at the end: refractive index means $c$ divided by the speed in the material.}
+\step{\textbf{Write the laws for the material.} It does not conduct, so $\sigma=0$ and there is no current. It has no free charge, so $\rho=0$. Also $\vec D=\eps\vec E$ and $\vec B=\mu\vec H$:
+\calc{\nabla\cdot\vec E&=0&&(1)\\\nabla\times\vec E&=-\mu\pd{\vec H}{t}&&(2)\\\nabla\times\vec H&=\eps\pd{\vec E}{t}&&(3)} \mk{1}}
+\step{\textbf{Take the curl of (2)}, and then use (3) to replace $\nabla\times\vec H$:
+\calc{\nabla\times(\nabla\times\vec E)&=-\mu\pd{}{t}(\nabla\times\vec H)\\&=-\mu\pd{}{t}\left(\eps\pd{\vec E}{t}\right)\\&=-\mu\eps\pd{^2\vec E}{t^2}.}}
+\step{\textbf{Simplify the left side} with $\nabla\times(\nabla\times\vec E)=\nabla(\nabla\cdot\vec E)-\nabla^2\vec E$. By (1) the first term is zero, so
+\calc{-\nabla^2\vec E&=-\mu\eps\pd{^2\vec E}{t^2}\\\nabla^2\vec E&=\mu\eps\pd{^2\vec E}{t^2}.}
+This is a wave equation. Comparing with $\nabla^2f=\dfrac1{v^2}\pd{^2f}{t^2}$ gives the speed $v=\dfrac1{\sqrt{\mu\eps}}$. \mk{2}}
+\step{\textbf{Refractive index} means $c$ divided by the speed in the material. Put in $\mu=\mu_r\mu_0$ and $\eps=\eps_r\eps_0$:
+\calc{n&=\frac cv\\&=\frac{\sqrt{\mu\eps}}{\sqrt{\mu_0\eps_0}}\\&=\sqrt{\mu_r\eps_r}.}
+Most transparent materials are non-magnetic ($\mu_r\approx1$), so $n\approx\sqrt{\eps_r}$. This is called Maxwell's relation. \mk{1}}
+\step{\textbf{Conclusion.} Every dielectric has $\eps_r>1$, so $n>1$ and $v=c/n$ is smaller than $c$. \textbf{Example:} glass with $\eps_r=2.25$:
+\calc{n&=\sqrt{2.25}=1.5\\v&=\frac{3\times10^8}{1.5}=2\times10^8\ \text{m/s}.} \mk{1}}
+\ans{$n=\sqrt{\mu_r\eps_r}\approx\sqrt{\eps_r}$;\ $v=c/\sqrt{\mu_r\eps_r}<c$: the speed depends on the electric and magnetic properties of the medium.}
+\begin{traps}
+$n=\mu_r\eps_r$ (no root) & $v$ depends on $1/\sqrt{\mu\eps}$\\
+Water: $\eps_r=80$ gives $n\approx9$ & 80 is the static value; at light frequencies $\eps_r\approx1.77$
+\end{traps}
+\tip{Write out the curl step even though it repeats S13. The marks [4+1] are for the derivation (4) and the conclusion $v<c$ (1).}
+\end{sq}
+
+\begin{sq}{15}{EM waves in a conducting medium (skin depth)}
+\qtext{Derive the wave equation for EM waves in a conducting medium and show how the amplitude varies with distance.}
+\asked{You must derive the wave equation inside a conductor and show that the amplitude of the wave falls exponentially with depth.}
+\method{Same moves as S13, but keep the current $\vec J=\sigma\vec E$ in the Ampère--Maxwell law.}
+\plain{In a metal the electric field of the wave pushes free electrons. They carry a current and heat the metal. That energy comes out of the wave, so the wave dies away as it goes deeper.}
+\step{In a conductor the field drives a current $\vec J=\sigma\vec E$, where $\sigma$ is the conductivity. There is no net charge, so $\rho=0$. The two curl laws are
+\calc{\nabla\times\vec E&=-\mu\pd{\vec H}{t}&&(1)\\\nabla\times\vec H&=\sigma\vec E+\eps\pd{\vec E}{t}&&(2)} \mk{1}}
+\step{\textbf{Take the curl of (1).} The left side becomes $-\nabla^2\vec E$, as in S13, because $\nabla\cdot\vec E=0$:
+\[-\nabla^2\vec E=-\mu\pd{}{t}(\nabla\times\vec H).\]
+Put (2) into the right side and cancel the minus signs:
+\calc{\nabla^2\vec E&=\mu\pd{}{t}\left(\sigma\vec E+\eps\pd{\vec E}{t}\right)\\&=\mu\sigma\pd{\vec E}{t}+\mu\eps\pd{^2\vec E}{t^2}.}
+The first term on the right is new. It works like friction. \mk{2}}
+\step{\textbf{Try a wave travelling along $z$:} $E=E_0e^{i(kz-\omega t)}$. Work out each derivative separately:
+\calc{\pd{^2E}{z^2}&=(ik)^2E=-k^2E\\\pd Et&=-i\omega E\\\pd{^2E}{t^2}&=(-i\omega)^2E=-\omega^2E.}
+Put these three into the wave equation and cancel $E$:
+\calc{-k^2&=-i\omega\mu\sigma-\mu\eps\omega^2\\k^2&=\mu\eps\omega^2+i\mu\sigma\omega.}
+The right side is a complex number, so $k$ is complex too. Write it as $k=\alpha+i\beta$.}
+\step{\textbf{Put $k=\alpha+i\beta$ back into the wave.} Because $i\times i\beta z=-\beta z$, the exponential splits into two factors:
+\[E=E_0\,e^{-\beta z}\,e^{i(\alpha z-\omega t)}.\]
+The second factor is an ordinary wave. The first factor says that the \textbf{amplitude falls exponentially with depth}. \mk{1}}
+\step{\textbf{Good conductor.} Here $\sigma$ is much larger than $\omega\eps$, so the first term of $k^2$ can be dropped:
+\calc{k^2&\approx i\mu\sigma\omega\\k&\approx\sqrt i\,\sqrt{\mu\sigma\omega}\\&=\frac{1+i}{\sqrt2}\sqrt{\mu\sigma\omega}\w{because $\big(\tfrac{1+i}{\sqrt2}\big)^2=i$}.}
+So the real and imaginary parts are equal: $\alpha=\beta=\sqrt{\dfrac{\omega\mu\sigma}{2}}$.}
+\step{\textbf{Skin depth} $\delta$ is the depth at which the amplitude has fallen to $1/e\approx37\%$. This happens when $\beta z=1$, so
+\keyf{\delta=\frac1\beta=\sqrt{\frac2{\omega\mu\sigma}}}
+In copper $\delta$ is $8.5$ mm at 60 Hz, but only $0.066$ mm at 1 MHz. High frequencies stay in the skin of the metal. \mk{1}}
+\begin{center}\figSkin\end{center}
+\ans{$\nabla^2\vec E=\mu\sigma\,\partial\vec E/\partial t+\mu\eps\,\partial^2\vec E/\partial t^2$; $E=E_0e^{-z/\delta}\cos(\omega t-z/\delta)$ with $\delta=\sqrt{2/(\omega\mu\sigma)}$.}
+\begin{traps}
+Dropping the $\sigma$ term & that term causes the loss; it is the point of the question\\
+$\delta=\sqrt{\omega\mu\sigma/2}$ & that is $\beta$; the skin depth is its reciprocal
+\end{traps}
+\end{sq}
+
+\begin{sq}{16}{Plane wave: find $\vec B$, $\avg S$ and $\avg u$}
+\qtext{In free space $\vec E=50\sin(\omega t-kz)\,\hat x$ V/m. Find $\vec B$, the average Poynting vector and the average energy density.}
+\asked{From the given electric field you must find the magnetic field (size and direction), the average power per square metre, and the average energy per cubic metre.}
+\method{Use $B_0=E_0/c$ for the size of $\vec B$. The direction of $\vec B$ is chosen so that $\vec E\times\vec B$ points along the direction of travel. Then use $\avg S=E_0^2/(2\mu_0c)$ and $\avg u=\frac12\eps_0E_0^2$.}
+\step{\textbf{Direction of travel.} In $\sin(\omega t-kz)$ the two terms have opposite signs. So the wave moves towards $+z$.}
+\step{\textbf{Direction of $\vec B$.} We need $\vec E\times\vec B$ along $\hat z$. Since $\vec E$ is along $\hat x$ and $\hat x\times\hat y=\hat z$, the magnetic field is along $\hat y$.}
+\step{\textbf{Size of $\vec B$:}
+\calc{B_0&=\frac{E_0}{c}\\&=\frac{50}{3\times10^8}\\&=1.67\times10^{-7}\ \text{T}.}
+$\vec B$ rises and falls in step with $\vec E$, so $\vec B=1.67\times10^{-7}\sin(\omega t-kz)\,\hat y$ T.}
+\step{\textbf{Average Poynting vector.} The factor $\frac12$ is the average of $\sin^2$ over a full cycle:
+\calc{\avg S&=\frac{E_0^2}{2\mu_0c}\\&=\frac{50^2}{2\times4\pi\times10^{-7}\times3\times10^8}\\&=\frac{2500}{754}\\&=3.32\ \text{W/m}^2.}}
+\step{\textbf{Average energy density} (electric and magnetic parts together):
+\calc{\avg u&=\frac12\eps_0E_0^2\\&=\frac12\times8.85\times10^{-12}\times2500\\&=1.11\times10^{-8}\ \text{J/m}^3.}}
+\step{\textbf{Check.} Energy moving at speed $c$ must give the intensity:
+\calc{c\,\avg u&=3\times10^8\times1.106\times10^{-8}\\&=3.32\ \text{W/m}^2.}
+This agrees with $\avg S$.}
+\ans{$\vec B=1.67\times10^{-7}\sin(\omega t-kz)\,\hat y$ T;\ $\avg S=3.32$ W/m$^2$ along $+z$;\ $\avg u=1.11\times10^{-8}$ J/m$^3$.}
+\begin{traps}
+No $\frac12$ in the average & the time average of $\sin^2$ is $\frac12$\\
+$\vec B$ along $\hat x$ & $\vec B$ is always perpendicular to $\vec E$
+\end{traps}
+\end{sq}
+
+\begin{sq}{17}{From $\vec E$ to $\vec B$ with Faraday's law}
+\qtext{$\vec E=E_0\cos(kz-\omega t)\,\hat x$ with $E_0=300$ V/m, $k=2\pi\times10^7$ m$^{-1}$, $\omega=6\times10^{15}$ rad/s. Using Maxwell's equations find $\vec B$ and $B_0$.}
+\asked{You must use Faraday's law to find the magnetic field as a function of $z$ and $t$, and then calculate its amplitude $B_0$.}
+\method{Use $\nabla\times\vec E=-\partial\vec B/\partial t$. Here $\vec E$ has only an $x$-component and depends only on $z$ and $t$. In the curl formula every term then vanishes except one: $\nabla\times\vec E=(\partial E_x/\partial z)\,\hat y$.}
+\step{\textbf{Differentiate $E_x$ with respect to $z$} (treat $t$ as a constant). The derivative of $\cos(kz-\omega t)$ is $-k\sin(kz-\omega t)$:
+\[\pd{E_x}z=-kE_0\sin(kz-\omega t).\]
+\textbf{Put it into Faraday's law}, $y$-component:
+\calc{-kE_0\sin(kz-\omega t)&=-\pd{B_y}t\\\pd{B_y}t&=kE_0\sin(kz-\omega t).} \mk{2}}
+\step{\textbf{Undo the time derivative} by integrating over $t$ (now $z$ is a constant). The integral of $\sin(kz-\omega t)$ over $t$ is $+\dfrac1\omega\cos(kz-\omega t)$; you can check this by differentiating it. So
+\[B_y=\frac{kE_0}{\omega}\cos(kz-\omega t).\]
+The constant of integration would be a steady field. There is none here, so it is zero. \mk{2}}
+\step{\textbf{Amplitude:}
+\calc{B_0&=\frac{kE_0}{\omega}\\&=\frac{2\pi\times10^7\times300}{6\times10^{15}}\\&=\frac{1.885\times10^{10}}{6\times10^{15}}\\&=3.14\times10^{-6}\ \text{T}.} \mk{1}}
+\step{\textbf{A note on the data.} The printed numbers give the speed
+\calc{\frac\omega k&=\frac{6\times10^{15}}{2\pi\times10^7}\\&=9.5\times10^7\ \text{m/s},}
+which is not $c$. So they do not fit free space exactly. If you assume $v=c$ instead, then $B_0=E_0/c=300/(3\times10^8)=1.0\times10^{-6}$ T. Write both results in the exam.}
+\ans{$\vec B=\dfrac{kE_0}{\omega}\cos(kz-\omega t)\,\hat y=3.14\times10^{-6}\cos(kz-\omega t)\,\hat y$ T.}
+\begin{traps}Integrating with respect to $z$ & Faraday's law has $\partial B/\partial t$, so undo the \emph{time} derivative\\
+Assuming $B_0=E_0/c$ without checking & the printed $\omega/k$ is not $c$; show both results\end{traps}
+\end{sq}
+
+\begin{sq}{18}{Wave in a lossless dielectric (numerical)}
+\qtext{A plane wave travels in a lossless dielectric with $\eps_r=3$, $\mu_r=1$, peak $E_0=6$ V/m. Find the speed, intrinsic impedance, $H_0$, $B_0$ and the peak Poynting vector.}
+\asked{You must find five quantities for a wave inside a dielectric: its speed, the intrinsic impedance, the amplitudes $H_0$ and $B_0$, and the peak Poynting vector.}
+\method{$v=c/\sqrt{\mu_r\eps_r}$, $\eta=\eta_0\sqrt{\mu_r/\eps_r}$, $H_0=E_0/\eta$, $B_0=\mu H_0$, $S=E_0H_0$.}
+\plain{Everything follows from one number, $\sqrt{\eps_r}=\sqrt3=1.732$: the speed and the impedance are both divided by it.}
+\step{\textbf{Speed:}
+\calc{v&=\frac{c}{\sqrt{\mu_r\eps_r}}\\&=\frac{3\times10^8}{\sqrt{1\times3}}\\&=1.73\times10^8\ \text{m/s}.}}
+\step{\textbf{Intrinsic impedance} (the ratio $E/H$ in this material). In vacuum it is $\eta_0=376.8\ \Omega$:
+\calc{\eta&=\eta_0\sqrt{\frac{\mu_r}{\eps_r}}\\&=\frac{376.8}{1.732}\\&=217.6\ \Omega.}}
+\step{\textbf{Peak magnetic field $H_0$:}
+\calc{H_0&=\frac{E_0}{\eta}\\&=\frac{6}{217.6}\\&=0.0276\ \text{A/m}.}}
+\step{\textbf{Peak flux density $B_0$.} The material is non-magnetic, so $\mu=\mu_0$:
+\calc{B_0&=\mu_0H_0\\&=4\pi\times10^{-7}\times0.0276\\&=3.46\times10^{-8}\ \text{T}.}
+Check: $E_0/v=6/(1.73\times10^8)=3.46\times10^{-8}$ T, the same.}
+\step{\textbf{Peak Poynting vector:}
+\calc{S_{\rm peak}&=E_0H_0\\&=6\times0.0276\\&=0.165\ \text{W/m}^2.}
+The average over time is half of this, $0.083$ W/m$^2$.}
+\ans{$v=1.73\times10^8$ m/s, $\eta=217.6\ \Omega$, $H_0=0.0276$ A/m, $B_0=3.46\times10^{-8}$ T, $S_{\rm peak}=0.165$ W/m$^2$.}
+\begin{traps}
+Using $\eta=377\ \Omega$ & that is vacuum; a dielectric lowers $\eta$\\
+$B_0=E_0/c$ & inside a medium $B_0=E_0/v$
+\end{traps}
+\end{sq}
+
+\begin{sq}{25}{Polarisation of an EM wave}
+\qtext{Describe the polarisation and direction of travel: (a) $E_x=3E_0\sin(\omega t-kz)$, $E_y=E_0\sin(\omega t-kz)$; (b) $E_x=E_0\sin(\omega t-kz)$, $E_y=E_0\cos(\omega t-kz)$.}
+\asked{For each wave you must say which way it travels and what shape the tip of $\vec E$ traces out.}
+\method{If $E_x$ and $E_y$ rise and fall together (in phase), the wave is linearly polarised. If they are $90^\circ$ apart and have equal amplitudes, it is circularly polarised. If they are $90^\circ$ apart with unequal amplitudes, it is elliptically polarised.}
+\step{\textbf{Direction of travel.} Both waves contain $(\omega t-kz)$. Opposite signs of $\omega t$ and $kz$ mean travel along $+z$.}
+\step{\textbf{(a)} Divide one component by the other. The sine cancels:
+\calc{\frac{E_y}{E_x}&=\frac{E_0\sin(\omega t-kz)}{3E_0\sin(\omega t-kz)}\\&=\frac13.}
+The ratio never changes, so the tip moves back and forth along a straight line. Its angle to the $x$-axis is $\tan^{-1}(1/3)=18.4^\circ$. The wave is \textbf{linearly polarised}. \mk{1}}
+\step{\textbf{(b)} Square both components and add them:
+\calc{E_x^2+E_y^2&=E_0^2\sin^2(\omega t-kz)+E_0^2\cos^2(\omega t-kz)\\&=E_0^2\w{because $\sin^2+\cos^2=1$}.}
+The length of $\vec E$ never changes, so the tip goes round a circle of radius $E_0$. The wave is \textbf{circularly polarised}. \mk{1}}
+\ans{Both move along $+z$; (a) linearly polarised at $18.4^\circ$ to $x$; (b) circularly polarised.}
+\begin{traps}Taking $(\omega t-kz)$ as travel along $-z$ & opposite signs of $\omega t$ and $kz$ mean travel along $+z$\\
+Calling (b) elliptical & it is a circle because the two amplitudes are equal\end{traps}
+\end{sq}
+
+%-------------------------------------------------------------------
+\subsection{Poynting's theorem and the Poynting vector}
+
+\begin{topic}{Energy flow in a field}{asked in 12 papers}
+Think of a bank account. The energy stored in the fields in a volume ($u=\frac12\eps E^2+\frac12\mu H^2$ per m$^3$) goes down for two reasons: energy \textbf{flows out} through the walls, and energy is \textbf{spent} pushing charges ($\vec J\cdot\vec E$, which becomes heat). The flow per m$^2$ per second is the \textbf{Poynting vector}
+\keyf{\vec S=\vec E\times\vec H\quad(\text{W/m}^2),\qquad -\frac{\partial u}{\partial t}=\nabla\cdot\vec S+\vec J\cdot\vec E}
+Its size is the intensity; its direction is the direction the energy travels.
+\end{topic}
+
+\begin{center}\figPoyntingVol\end{center}
+
+\begin{sq}{19}{Poynting's theorem and the Poynting vector}
+\qtext{State and derive Poynting's theorem (integral and differential form). Define the Poynting vector and explain each term. Show that its time average is the intensity and that the electric and magnetic energy densities in an EM wave are equal.}
+\asked{You must derive the energy balance of an electromagnetic field in differential and integral form, explain every term in words, and then prove two short facts about the average intensity and the energy densities.}
+\method{Dot Faraday's law with $\vec H$ and the Ampère--Maxwell law with $\vec E$, then subtract.}
+\plain{\textbf{Statement:} the rate at which the electromagnetic energy stored in a volume decreases equals the energy flowing out through its surface per second plus the work done per second on the charges inside. We prove it by building the quantity $\nabla\cdot(\vec E\times\vec H)$ from the two curl laws.}
+\step{Start from the two curl laws:
+\calc{\nabla\times\vec E&=-\mu\pd{\vec H}{t}&&(1)\\\nabla\times\vec H&=\vec J+\eps\pd{\vec E}{t}&&(2)} \mk{1}}
+\step{We want energy terms such as $H^2$ and $E^2$. So take the dot product of (1) with $\vec H$, and of (2) with $\vec E$:
+\calc{\vec H\cdot(\nabla\times\vec E)&=-\mu\,\vec H\cdot\pd{\vec H}{t}&&(3)\\\vec E\cdot(\nabla\times\vec H)&=\vec E\cdot\vec J+\eps\,\vec E\cdot\pd{\vec E}{t}&&(4)}}
+\step{\textbf{Subtract (4) from (3).} There is a standard identity for the left side:
+\[\nabla\cdot(\vec E\times\vec H)=\vec H\cdot(\nabla\times\vec E)-\vec E\cdot(\nabla\times\vec H).\]
+So the subtraction gives
+\[\nabla\cdot(\vec E\times\vec H)=-\mu\,\vec H\cdot\pd{\vec H}{t}-\eps\,\vec E\cdot\pd{\vec E}{t}-\vec J\cdot\vec E.\qquad(5)\] \mk{2}}
+\step{\textbf{Rewrite the time derivatives.} By the product rule the derivative of $H^2=\vec H\cdot\vec H$ is $2\vec H\cdot\partial\vec H/\partial t$. Therefore
+\calc{\mu\,\vec H\cdot\pd{\vec H}{t}&=\pd{}{t}\left(\tfrac12\mu H^2\right)\\\eps\,\vec E\cdot\pd{\vec E}{t}&=\pd{}{t}\left(\tfrac12\eps E^2\right).}}
+\step{\textbf{Give the two quantities names.} The energy stored in one cubic metre is $u=\frac12\eps E^2+\frac12\mu H^2$. The \textbf{Poynting vector} is $\vec S=\vec E\times\vec H$. Then (5) reads $\nabla\cdot\vec S=-\partial u/\partial t-\vec J\cdot\vec E$. Rearranged, this is the \textbf{differential form}:
+\keyf{\nabla\cdot\vec S+\pd ut=-\vec J\cdot\vec E} \mk{2}}
+\step{\textbf{Integral form.} Add this up over a volume $V$ (integrate). The divergence theorem turns the first term into the outflow through the surface $A$:
+\[\int_V\nabla\cdot\vec S\,dV=\oint_A\vec S\cdot d\vec A.\]
+Move the energy term to the left and the other two to the right:
+\keyf{-\frac{d}{dt}\int_V u\,dV=\oint_A\vec S\cdot d\vec A+\int_V\vec J\cdot\vec E\,dV} \mk{2}}
+\step{\textbf{Meaning of each term.}
+\pts{\item Left side: the rate at which the stored field energy goes down.
+\item First term on the right: the energy leaving through the surface each second.
+\item Second term on the right: the energy given to charges each second (heat in a resistor).}
+So the theorem is conservation of energy. The magnitude of $\vec S$ is the power per square metre (W/m$^2$), and its direction is the direction of energy flow. \mk{1}}
+\step{\textbf{The average of $S$ is the intensity.} In a plane wave
+\[S=E_0H_0\sin^2(\omega t-kz).\]
+The time average of $\sin^2$ is $\frac12$, and $H_0=\dfrac{B_0}{\mu_0}=\dfrac{E_0}{\mu_0c}$. So
+\calc{\avg S&=\frac12E_0H_0\\&=\frac{E_0^2}{2\mu_0c}.}
+This is the average power per unit area, which is what we call intensity. \mk{1}}
+\step{\textbf{Equal energy densities.} Start with the magnetic part and put in $B=E/c$ and $c^2=1/(\mu_0\eps_0)$:
+\calc{u_B&=\frac{B^2}{2\mu_0}\\&=\frac{E^2}{2\mu_0c^2}\\&=\frac{E^2}{2\mu_0}\times\mu_0\eps_0\\&=\frac12\eps_0E^2=u_E.} \mk{1}}
+\ans{$\vec S=\vec E\times\vec H$;\ $\nabla\cdot\vec S+\partial u/\partial t=-\vec J\cdot\vec E$;\ intensity $\avg S=\frac12E_0H_0$;\ $u_E=u_B$.}
+\begin{traps}
+Wrong sign on $\vec J\cdot\vec E$ & energy given to charges is a loss for the field\\
+$S=\vec E\cdot\vec H$ & $\vec S$ is a cross product, a vector along the direction of travel\\
+Giving only one form & papers ask for the integral form (4 marks) and the differential form (3 marks) separately
+\end{traps}
+\tip{Under the final equation, name each term in words: stored energy, outflow, heat. That is the ``physical interpretation'' mark.}
+\end{sq}
+
+\begin{sq}{20}{Poynting vector and laser intensity}
+\qtext{(a) What is the Poynting vector; what do its magnitude and direction signify? Find it for a 1 mm diameter, 2 mW laser beam. (b) A 3 mW, 624 nm laser makes a spot of radius 20 $\mu$m on the retina: intensity, peak $E$, photons per second.}
+\asked{You must explain what the Poynting vector tells us, and then use ``intensity is power divided by area'' to find the numbers for two laser beams.}
+\method{Use $I=P/(\pi r^2)$ for the intensity, $I=\frac12c\eps_0E_0^2$ for the peak field, and $N=P\lambda/(hc)$ for the number of photons per second.}
+\step{\textbf{Definition.} The Poynting vector is $\vec S=\vec E\times\vec H$. Its magnitude is the power crossing one square metre (the intensity). Its direction is the direction in which the energy flows.}
+\step{\textbf{(a) Area of the beam.} The diameter is 1 mm, so the radius is $0.5\times10^{-3}$ m:
+\calc{A&=\pi r^2\\&=\pi(0.5\times10^{-3})^2\\&=7.854\times10^{-7}\ \text{m}^2.}}
+\step{\textbf{(a) Poynting vector:}
+\calc{S&=\frac PA\\&=\frac{2\times10^{-3}}{7.854\times10^{-7}}\\&=2.55\times10^3\ \text{W/m}^2.}}
+\step{\textbf{(b) Intensity on the retina.} The spot radius is $20\times10^{-6}$ m:
+\calc{A&=\pi(20\times10^{-6})^2=1.257\times10^{-9}\ \text{m}^2\\I&=\frac{3\times10^{-3}}{1.257\times10^{-9}}\\&=2.39\times10^6\ \text{W/m}^2.}}
+\step{\textbf{(b) Peak electric field.} Solve $I=\frac12c\eps_0E_0^2$ for $E_0$:
+\calc{E_0&=\sqrt{\frac{2I}{c\eps_0}}\\&=\sqrt{\frac{2\times2.39\times10^6}{3\times10^8\times8.85\times10^{-12}}}\\&=\sqrt{1.80\times10^9}\\&=4.24\times10^4\ \text{V/m}.}}
+\step{\textbf{(b) Photons per second.} One photon has the energy $hc/\lambda$:
+\calc{\frac{hc}\lambda&=\frac{6.626\times10^{-34}\times3\times10^8}{624\times10^{-9}}=3.19\times10^{-19}\ \text{J}\\N&=\frac{P}{hc/\lambda}\\&=\frac{3\times10^{-3}}{3.19\times10^{-19}}\\&=9.42\times10^{15}\ \text{photons per second}.}}
+\ans{(a) $S=2.55$ kW/m$^2$ along the beam (magnitude $=$ intensity, direction $=$ energy flow); (b) $2.39\times10^6$ W/m$^2$, $4.24\times10^4$ V/m, $9.42\times10^{15}$ photons/s.}
+\begin{traps}
+Diameter used as radius & $r=d/2=0.5$ mm
+\end{traps}
+\tip{Quote the formula $S=P/A$ first. The words ``magnitude $=$ intensity, direction $=$ direction of energy flow'' carry a mark by themselves.}
+\end{sq}
+
+%-------------------------------------------------------------------
+\subsection{Vector tools}
+
+\begin{topic}{Divergence, curl, and the two big theorems}{}
+\textbf{Divergence} $\nabla\cdot\vec A=\pd{A_x}x+\pd{A_y}y+\pd{A_z}z$: how much a field spreads out from a point (a tap). \textbf{Curl}: how much it swirls round a point (a whirlpool),
+\[\nabla\times\vec A=\Big(\pd{A_z}y-\pd{A_y}z\Big)\hat i+\Big(\pd{A_x}z-\pd{A_z}x\Big)\hat j+\Big(\pd{A_y}x-\pd{A_x}y\Big)\hat k.\]
+\textbf{Divergence theorem}: $\oint\vec A\cdot d\vec a=\int(\nabla\cdot\vec A)\,d\tau$ (total outflow $=$ sum of all the little sources inside). \textbf{Stokes}: $\oint\vec A\cdot d\vec l=\int(\nabla\times\vec A)\cdot d\vec a$. A field with zero curl is \textbf{conservative}.
+\end{topic}
+
+\begin{sq}{23}{Divergence, curl, conservative fields, Stokes' theorem}
+\qtext{(a) Show $\nabla\cdot(\nabla\times\vec A)=0$ for $\vec A=xy\,\hat x+2yz\,\hat y+3zx\,\hat z$, and $\nabla\times\nabla f=0$ for $f=x^2y^3z^4$. (b) For $\vec A=3x\hat i-4y\hat j+9z\hat k$ find div and curl. (c) Is $\vec F=2xy\,\hat i+(x^2+2z)\,\hat j+y^2\,\hat k$ conservative? (d) Check Stokes' theorem on the unit square in the $yz$-plane for $v_y=2xz+3y^2$, $v_z=4yz^2$.}
+\asked{You must work out divergences and curls by partial differentiation, decide whether a given force field is conservative, and check Stokes' theorem by calculating both of its sides.}
+\method{Write the curl formula first. Then fill in a table with one row for each component, so that each partial derivative stands alone.}
+\plain{A partial derivative such as $\partial(3zx)/\partial x$ means: differentiate with respect to $x$ and treat every other letter as an ordinary number. Here $3z$ is the ``number'' in front of $x$, so the answer is $3z$. If the letter does not appear at all, as in $\partial(2yz)/\partial x$, the answer is 0. That is the only calculus this question needs.}
+\step{\textbf{(a) First field.} Read off the components: $A_x=xy$, $A_y=2yz$, $A_z=3zx$. The curl has three components. Each one is (first derivative) minus (second derivative):
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule Component & Formula & First derivative & Second derivative & First $-$ second\\\midrule
+$x$ & $\dpd{A_z}{y}-\dpd{A_y}{z}$ & $\dpd{(3zx)}{y}=0$ & $\dpd{(2yz)}{z}=2y$ & $0-2y=-2y$\\[12pt]
+$y$ & $\dpd{A_x}{z}-\dpd{A_z}{x}$ & $\dpd{(xy)}{z}=0$ & $\dpd{(3zx)}{x}=3z$ & $0-3z=-3z$\\[12pt]
+$z$ & $\dpd{A_y}{x}-\dpd{A_x}{y}$ & $\dpd{(2yz)}{x}=0$ & $\dpd{(xy)}{y}=x$ & $0-x=-x$\\\bottomrule\end{tabular}\end{center}
+So $\nabla\times\vec A=-2y\,\hat x-3z\,\hat y-x\,\hat z$.}
+\step{\textbf{(a) Divergence of that curl.} Differentiate each component with respect to its own variable:
+\calc{\pd{(-2y)}{x}&=0\w{there is no $x$ in $-2y$}\\\pd{(-3z)}{y}&=0\w{there is no $y$ in $-3z$}\\\pd{(-x)}{z}&=0\w{there is no $z$ in $-x$}.}
+The sum is $0+0+0=0$, so $\nabla\cdot(\nabla\times\vec A)=0$. \mk{2}}
+\step{\textbf{(a) Gradient of $f=x^2y^3z^4$.} The gradient is the vector made of the three partial derivatives. In each one, only one letter is allowed to change:
+\calc{\pd fx&=2x\,y^3z^4\\\pd fy&=3y^2\,x^2z^4\\\pd fz&=4z^3\,x^2y^3.}
+Call these three components $G_x$, $G_y$ and $G_z$.}
+\step{\textbf{(a) Curl of the gradient.} Use the same curl formula with $G$ in place of $A$:
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule Component & Formula & First derivative & Second derivative & First $-$ second\\\midrule
+$x$ & $\dpd{G_z}{y}-\dpd{G_y}{z}$ & $12x^2y^2z^3$ & $12x^2y^2z^3$ & $0$\\[12pt]
+$y$ & $\dpd{G_x}{z}-\dpd{G_z}{x}$ & $8xy^3z^3$ & $8xy^3z^3$ & $0$\\[12pt]
+$z$ & $\dpd{G_y}{x}-\dpd{G_x}{y}$ & $6xy^2z^4$ & $6xy^2z^4$ & $0$\\\bottomrule\end{tabular}\end{center}
+So $\nabla\times\nabla f=0$. The pairs are equal because it does not matter which letter you differentiate by first (``mixed partial derivatives are equal''). \mk{1}}
+\step{\textbf{(b) Divergence} of $\vec A=3x\hat i-4y\hat j+9z\hat k$:
+\calc{\pd{(3x)}{x}&=3\\\pd{(-4y)}{y}&=-4\\\pd{(9z)}{z}&=9.}
+Add them: $\nabla\cdot\vec A=3-4+9=8$.}
+\step{\textbf{(b) Curl.} The curl uses only ``cross'' derivatives, such as $\partial A_z/\partial y$. Here $A_x$ contains only $x$, $A_y$ only $y$ and $A_z$ only $z$. So every cross derivative is 0, and $\nabla\times\vec A=0$.}
+\step{\textbf{(c) Is $\vec F$ conservative?} A force field is conservative if its curl is zero everywhere. The components are $F_x=2xy$, $F_y=x^2+2z$, $F_z=y^2$:
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule Component & Formula & First derivative & Second derivative & First $-$ second\\\midrule
+$x$ & $\dpd{F_z}{y}-\dpd{F_y}{z}$ & $\dpd{(y^2)}{y}=2y$ & $\dpd{(x^2+2z)}{z}=2$ & $2y-2$\\[12pt]
+$y$ & $\dpd{F_x}{z}-\dpd{F_z}{x}$ & $\dpd{(2xy)}{z}=0$ & $\dpd{(y^2)}{x}=0$ & $0$\\[12pt]
+$z$ & $\dpd{F_y}{x}-\dpd{F_x}{y}$ & $\dpd{(x^2+2z)}{x}=2x$ & $\dpd{(2xy)}{y}=2x$ & $0$\\\bottomrule\end{tabular}\end{center}
+So $\nabla\times\vec F=(2y-2)\hat i$. This is not zero everywhere, so $\vec F$ is \textbf{not conservative} as printed. (If the $\hat j$ part were $x^2+2yz$, the second derivative in the first row would be $2y$. Then the curl would be zero and $\vec F$ would be conservative. It may be a misprint.) \mk{1}}
+\step{\textbf{(d) Surface side of Stokes' theorem.} The square lies in the plane $x=0$, and its normal points along $\hat i$. So only the $x$-component of the curl matters:
+\calc{(\nabla\times\vec v)_x&=\pd{v_z}{y}-\pd{v_y}{z}\\
+\pd{(4yz^2)}{y}&=4z^2\\
+\pd{(2xz+3y^2)}{z}&=2x\\
+(\nabla\times\vec v)_x&=4z^2-2x=4z^2\w{because $x=0$}.}
+Now add this up over the square, first along $y$ and then along $z$:
+\calc{\int_0^1\!\int_0^14z^2\,dy\,dz&=\int_0^14z^2\,dz\w{the $y$ integral gives 1}\\&=\left[\frac{4z^3}{3}\right]_0^1\\&=\frac43.}}
+\step{\textbf{(d) Line side.} Go round the four edges in the order shown in the figure. On the square $x=0$, so $v_y=3y^2$ and $v_z=4yz^2$.
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule Edge & What is fixed & Integral & Value\\\midrule
+(1) & $z=0$, $y$ from 0 to 1 & $\int_0^13y^2\,dy$ & $1$\\[4pt]
+(2) & $y=1$, $z$ from 0 to 1 & $\int_0^14z^2\,dz$ & $\frac43$\\[4pt]
+(3) & $z=1$, $y$ from 1 back to 0 & $\int_1^03y^2\,dy$ & $-1$\\[4pt]
+(4) & $y=0$, $z$ from 1 back to 0 & $\int_1^00\,dz$ & $0$\\\bottomrule\end{tabular}\end{center}
+The sum is
+\[1+\frac43-1+0=\frac43.\]
+Both sides equal $\frac43$, so Stokes' theorem checks. \mk{2}}
+\ans{(a) both zero; (b) div $=8$, curl $=0$; (c) not conservative; (d) both sides $=4/3$.}
+\begin{traps}
+Going round the square the wrong way & gives $-4/3$; use the right-hand rule with the normal
+\end{traps}
+\begin{center}\figStokesSquare\end{center}\tip{In part (d) write the four edges as (1), (2), (3), (4) as in the figure. Edge (1): $\int_0^13y^2dy=1$. Edge (2), at $y=1$: $\int_0^14z^2dz=\frac43$. Edge (3) goes backwards: $-1$. Edge (4), at $y=0$: $0$.}
+\end{sq}
+
+\begin{sq}{24}{Vector identities: $\nabla r^n$, $\nabla\cdot(\hat r/r^2)$, product rules}
+\qtext{(a) Show $\nabla r^n=nr^{n-2}\vec r$. (b) Calculate $\nabla\cdot(\hat r/r^2)$ and justify. (c) Prove $\int f(\nabla\times\vec A)\cdot d\vec a=\int[\vec A\times\nabla f]\cdot d\vec a+\oint f\vec A\cdot d\vec l$. (d) Prove $\int\vec B\cdot(\nabla\times\vec A)\,d\tau=\int\vec A\cdot(\nabla\times\vec B)\,d\tau+\oint(\vec A\times\vec B)\cdot d\vec a$.}
+\asked{You must find one gradient, find one divergence that hides a surprise at the origin, and prove two integral identities.}
+\method{For (a) use the chain rule. For (b) use the divergence formula in spherical coordinates and then check the flux. For (c) and (d) write a product rule, integrate it, and use Stokes' theorem or the divergence theorem.}
+\step{\textbf{(a) First differentiate $r$ itself.} The distance from the origin satisfies $r^2=x^2+y^2+z^2$. Differentiate both sides with respect to $x$ (keep $y$ and $z$ constant):
+\calc{2r\,\pd rx&=2x\\\pd rx&=\frac xr.}}
+\step{\textbf{(a) Use the chain rule on $r^n$:}
+\calc{\pd{(r^n)}{x}&=nr^{n-1}\times\pd rx\\&=nr^{n-1}\times\frac xr\\&=nr^{n-2}\,x.}
+The same steps with $y$ and $z$ give $nr^{n-2}\,y$ and $nr^{n-2}\,z$. Put the three components together:
+\calc{\nabla r^n&=nr^{n-2}(x\hat i+y\hat j+z\hat k)\\&=nr^{n-2}\,\vec r.} \mk{2}}
+\step{\textbf{(b) What spherical coordinates are.} Instead of $x,y,z$ we describe a point by its distance $r$ from the origin and two angles: $\theta$ (measured down from the $z$-axis) and $\phi$ (measured round the $z$-axis). They suit this question because the field $\hat r/r^2$ points straight out and its size depends only on $r$. For such a radial field $A_r\hat r$ the divergence formula is short:
+\[\nabla\cdot(A_r\hat r)=\frac1{r^2}\,\pd{}{r}\left(r^2A_r\right).\]
+The $r^2$ appears because the area of a sphere grows as $r^2$: what matters is the total flow (size$\times$area), not the size alone.}
+\step{\textbf{(b) Put in $A_r=1/r^2$:}
+\calc{\nabla\cdot\frac{\hat r}{r^2}&=\frac1{r^2}\,\pd{}{r}\left(r^2\times\frac1{r^2}\right)\\&=\frac1{r^2}\,\pd{(1)}{r}\\&=0\w{the derivative of a constant is 0}.}
+This is valid everywhere except at $r=0$, where $1/r^2$ is infinite. \mk{3}}
+\step{\textbf{(b) Why this cannot be the whole story.} Find the outflow through a sphere of radius $R$ round the origin:
+\[\text{flux}=\frac1{R^2}\times4\pi R^2=4\pi.\]
+It is not 0. The divergence theorem says the outflow must equal the sources inside. So all of the source ($4\pi$) sits at the single point $r=0$, where our formula does not apply. We write this as
+\[\nabla\cdot\frac{\hat r}{r^2}=4\pi\,\delta^3(\vec r).\]
+Here $\delta^3$ (the Dirac delta) is zero everywhere except at the origin, and its total over all space is 1. \mk{2}}
+\step{\textbf{(c)} Start from the product rule for a curl:
+\[\nabla\times(f\vec A)=f(\nabla\times\vec A)-\vec A\times\nabla f.\]
+Integrate every term over a surface:
+\[\int\nabla\times(f\vec A)\cdot d\vec a=\int f(\nabla\times\vec A)\cdot d\vec a-\int(\vec A\times\nabla f)\cdot d\vec a.\]
+Stokes' theorem turns the left side into $\oint f\vec A\cdot d\vec l$. Move the last term to the other side:
+\[\int f(\nabla\times\vec A)\cdot d\vec a=\int(\vec A\times\nabla f)\cdot d\vec a+\oint f\vec A\cdot d\vec l.\] \mk{1}}
+\step{\textbf{(d)} Start from the product rule for a divergence:
+\[\nabla\cdot(\vec A\times\vec B)=\vec B\cdot(\nabla\times\vec A)-\vec A\cdot(\nabla\times\vec B).\]
+Integrate over a volume. The divergence theorem turns the left side into a surface integral:
+\[\oint(\vec A\times\vec B)\cdot d\vec a=\int\vec B\cdot(\nabla\times\vec A)\,d\tau-\int\vec A\cdot(\nabla\times\vec B)\,d\tau.\]
+Move the last term across:
+\[\int\vec B\cdot(\nabla\times\vec A)\,d\tau=\int\vec A\cdot(\nabla\times\vec B)\,d\tau+\oint(\vec A\times\vec B)\cdot d\vec a.\] \mk{1}}
+\ans{(a) $\nabla r^n=nr^{n-2}\vec r$; (b) $4\pi\delta^3(\vec r)$, zero everywhere except at the origin; (c) and (d) follow from a product rule plus Stokes' theorem or the divergence theorem.}
+\begin{traps}
+Stopping at ``the divergence is 0'' in (b) & the flux through any sphere is $4\pi$, so the origin must be treated separately\\
+Sign of $\vec A\times\nabla f$ & $\nabla f\times\vec A=-\vec A\times\nabla f$
+\end{traps}
+\end{sq}
+
+\begin{sq}{68}{Short questions: flux, Gaussian surface, divergence theorem, unit vectors}
+\qtext{(1) Do charges outside contribute to the flux through a closed surface? (2) How does $E$ vary on a Gaussian surface? (3) State the divergence theorem and its meaning. (4) Express the spherical unit vectors in Cartesian ones for one-third of a full rotation in the reverse azimuthal direction.}
+\asked{You must answer three short theory questions about flux and divergence, and then write the spherical unit vectors for one particular angle.}
+\method{For (1) to (3) recall Gauss's law and the divergence theorem. For (4) put $\phi=-120^\circ$ into the standard formulas.}
+\step{\textbf{(1)} No. Every field line from an outside charge that enters the surface also leaves it. So its net flux is zero. (The outside charge does change $E$ at points on the surface, though.)}
+\step{\textbf{(2)} In general $E$ changes from point to point on a Gaussian surface. We \emph{choose} the surface so that, by symmetry, $E$ is constant on it and perpendicular to it. Then the flux is simply $\oint\vec E\cdot d\vec A=E\times A$.}
+\step{\textbf{(3)} The divergence theorem is
+\[\oint_S\vec A\cdot d\vec a=\int_V(\nabla\cdot\vec A)\,d\tau.\]
+Meaning: the total outflow through a closed surface equals the sum of all the sources inside it.}
+\step{\textbf{(4) What the unit vectors mean.} In spherical coordinates a point is given by its distance $r$, the angle $\theta$ down from the $z$-axis, and the angle $\phi$ round the $z$-axis (the azimuthal angle). The unit vectors $\hat r$, $\hat\theta$ and $\hat\phi$ point in the direction in which each of these increases. The standard formulas are
+\calc{\hat r&=\sin\theta\cos\phi\,\hat x+\sin\theta\sin\phi\,\hat y+\cos\theta\,\hat z\\\hat\theta&=\cos\theta\cos\phi\,\hat x+\cos\theta\sin\phi\,\hat y-\sin\theta\,\hat z\\\hat\phi&=-\sin\phi\,\hat x+\cos\phi\,\hat y.}}
+\step{\textbf{(4) The angle.} A full turn is $360^\circ$, so one-third of a turn is $120^\circ$. ``Reverse direction'' means a minus sign: $\phi=-120^\circ$. Then
+\calc{\cos(-120^\circ)&=-\tfrac12\\\sin(-120^\circ)&=-\tfrac{\sqrt3}2.}}
+\step{\textbf{(4) Put these two numbers in:}
+\calc{\hat r&=-\tfrac12\sin\theta\,\hat x-\tfrac{\sqrt3}2\sin\theta\,\hat y+\cos\theta\,\hat z\\\hat\theta&=-\tfrac12\cos\theta\,\hat x-\tfrac{\sqrt3}2\cos\theta\,\hat y-\sin\theta\,\hat z\\\hat\phi&=\tfrac{\sqrt3}2\,\hat x-\tfrac12\,\hat y.}}
+\ans{(1) No net flux; (2) constant only by our choice of a symmetric surface; (3) as above; (4) $\hat r=-\frac12\sin\theta\,\hat x-\frac{\sqrt3}2\sin\theta\,\hat y+\cos\theta\,\hat z$, $\hat\theta=-\frac12\cos\theta\,\hat x-\frac{\sqrt3}2\cos\theta\,\hat y-\sin\theta\,\hat z$, $\hat\phi=\frac{\sqrt3}2\hat x-\frac12\hat y$.}
+\begin{traps}Using $\phi=+120^\circ$ & ``reverse azimuthal direction'' means negative $\phi$\end{traps}
+\end{sq}
+
+\mem{Unit 1 in five lines: Gauss $\to$ symmetric surface and thin slices; continuity $\to$ charge conserved; Ampère fixed by $\partial\vec D/\partial t$; curl of Faraday $\to$ wave with $v=1/\sqrt{\mu\eps}$; Poynting $\to$ stored energy $=$ outflow $+$ heat.}

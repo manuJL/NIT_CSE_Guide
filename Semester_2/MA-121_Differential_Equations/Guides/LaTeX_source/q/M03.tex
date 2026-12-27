@@ -1,0 +1,28 @@
+\begin{pyq}{M03}{Monge's method with a factor giving $\dd z=0$}{End 2026 Q9, 5 marks}
+\question{Solve by Monge's method: $q(yq+z)\,r-p(2yq+z)\,s+yp^2\,t+p^2q=0$.}
+
+\what{the general solution.}
+
+\method{$R,S,T,V$ $\to$ factor the $\lambda$-equation $\to$ use one factor in Monge's second equation $\to$ intermediate integral $\to$ Lagrange.}
+
+\step{$R=q(yq+z)$, $S=-p(2yq+z)$, $T=yp^2$, $V=-p^2q$. \mk{0.5 mark}}
+
+\step{$\lambda$-equation $R\dd y^2-S\dd x\dd y+T\dd x^2=0$ factors as
+\[(p\dd x+q\dd y)\big(yp\dd x+(yq+z)\dd y\big)=0 .\]
+(Multiply out to check.) The first factor is $\dd z=0$; the second is $y\dd z+z\dd y=0$, i.e.\ $\dd(yz)=0$. \mk{1 mark}}
+
+\step{Take $p\dd x+q\dd y=0$ in $R\dd p\dd y+T\dd q\dd x-V\dd x\dd y=0$. With $\dd x=-\frac qp\dd y$ and dividing by $q\dd y$:
+\[(yq+z)\dd p-yp\dd q-pq\dd y=0 .\]
+Since $\dd z=0$ here, this says $\dd\Big(\dfrac{yq+z}{p}\Big)=0$. Intermediate integral: $yq+z=p\,f(z)$. \mk{1.5 marks}}
+
+\step{This is Lagrange's equation $-f(z)\,p+y\,q=-z$: $\dfrac{\dd x}{-f(z)}=\dfrac{\dd y}{y}=\dfrac{\dd z}{-z}$. From the last two, $yz=b$. From the first and last, $\dd x=\frac{f(z)}{z}\dd z$, so $x=F(z)+a$ with $F=\int\frac{f(z)}z\dd z$. \mk{1.5 marks}}
+
+\step{The general solution relates $a$ and $b$: $a=G(b)$. \mk{0.5 mark}}
+
+\ans{$x=F(z)+G(yz)$, with $F$ and $G$ arbitrary.}
+\verify{SymPy: $x=F(z)+G(yz)$ satisfies the PDE for several choices of $F$ and $G$.}
+\traps{
+Missing that $p\dd x+q\dd y=\dd z$ & This observation is what makes the factor easy.\\
+}
+\tip{in Monge questions, always try to read the factors of the $\lambda$-equation as exact differentials.}
+\end{pyq}

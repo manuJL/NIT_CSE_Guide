@@ -1,0 +1,42 @@
+\subsection{Charpit's method}\label{t:charpit}
+\begin{topic}[all three new-scheme ends; Mid 2023, End 2021 (old)]{Charpit's method: from zero}
+\begin{idea}For any $f(x,y,z,p,q)=0$ we look for a second relation containing a constant $a$. Then $p$ and $q$ become known functions, and $\dd z=p\dd x+q\dd y$ can be integrated. Charpit's auxiliary equations tell us where to find that second relation.\end{idea}
+
+\begin{life}You have one clue to a locked box (the PDE). Charpit's equations list places where a second clue may hide; you pick the easiest place.\end{life}
+
+\keyf{\frac{\dd p}{f_x+pf_z}=\frac{\dd q}{f_y+qf_z}=\frac{\dd z}{-pf_p-qf_q}=\frac{\dd x}{-f_p}=\frac{\dd y}{-f_q}}
+\symbols{$f_x,f_y,f_z,f_p,f_q$ & partial derivatives of $f$, treating $x,y,z,p,q$ as five independent letters\\ $a$, $b$ & the two constants of the complete integral\\}
+
+\textbf{Numbers first.} For $f=pxy+pq+qy-yz$ (End 2025): $f_x=py$, $f_z=-y$, so $f_x+pf_z=py-py=0$. A zero denominator means $\dd p=0$: $p=a$ at once.
+
+\recognise{
+$f_x+pf_z=0$ & $p=a$ (P09)\\
+$f_y+qf_z=0$ & $q=a$\\
+$x$ absent and $f$ depends on $z$ like $z^2(\dots)$ & compare $\frac{\dd p}{pf_z}$ and $\frac{\dd q}{qf_z}$: $q=ap$ (P08)\\
+$\frac{\dd q}{qf_z}=\frac{\dd z}{\dots}$ simplifies & e.g.\ $qz=a$ (P10)\\
+$\frac{\dd p}{\dots}=\frac{\dd x}{\dots}$ gives $\dd p=-\dd x$ & $p=a-x$ (P07)\\
+sums of fractions telescope & e.g.\ $p+q+x+y=a$ (P13)\\}
+
+\begin{recipe}
+\item Write $f$ and its five partial derivatives.
+\item Write the full auxiliary equations (this alone is worth marks).
+\item Pick the simplest pair; get $p$ or $q$ (or a relation) with a constant $a$.
+\item Use the PDE to get the other one.
+\item Integrate $\dd z=p\dd x+q\dd y$ (often after a substitution); add $b$.
+\end{recipe}
+
+\begin{remember}denominators: $f_x+pf_z$, $f_y+qf_z$, $-pf_p-qf_q$, $-f_p$, $-f_q$.\end{remember}
+
+\asked{End 2024 $z^2(p^2z^2+q^2)=1$; End 2025 $pxy+pq+qy=yz$; End 2026 $z^2(x^2p^2+q^2)=1$; Mid 2023 $2z+p^2+qy+2y^2=0$; End 2021 $2(pq+yp+qx)+x^2+y^2=0$. Charpit has come in every new-scheme end.}
+
+\begin{fullmarks}[5 marks]Partial derivatives (1); auxiliary equations (1); the chosen pair and the second relation (1); $p$, $q$ (1); integration to the complete integral (1).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{a Charpit-type equation solved faster by substitution}
+\question{Find a complete integral of $z^2(p^2+y^2q^2)=1$.}
+\step{Charpit works here, but a substitution is faster. Put $Y=\log y$: $yq=\pd zY$, so the equation is $z^2(p^2+Q^2)=1$ with $Q=\pd zY$.}
+\step{Now put $Z=\frac{z^2}2$: $\pd Zx=zp$, $\pd ZY=zQ$, so $\big(\pd Zx\big)^2+\big(\pd ZY\big)^2=1$, which is Form I: $Z=ax+\sqrt{1-a^2}\,Y+b$.}
+\ans{$\dfrac{z^2}{2}=ax+\sqrt{1-a^2}\,\log y+b$.}
+\end{example}
+\fi

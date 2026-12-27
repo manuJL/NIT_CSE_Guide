@@ -1,0 +1,48 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{10.4cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q3: bagging in detail; boosting; cascading with two uses & \cc{CS-652\_End\_Dec\_2022}\\
+2 & Q4(a): well-posed learning problem; need of machine learning & \cc{CS-652\_End\_Dec\_2022}\\
+3 & Q1(c): PCA of (4,11), (8,4), (13,5), (7,14). \emph{$\lambda=30.38,\,6.62$; projections $\pm(-4.31,\,3.74,\,5.69,\,-5.12)$.} & \cc{NITKKR\_CSIC301\_End\_2021}\\
+4 & Q3(a): k-means for 2, 4, 10, 12, 3, 20, 30, 11, 25 with centres 2 and 4. \emph{Final centres 7 and 25.} & \cc{NITKKR\_CSIC301\_End\_2021}\\
+5 & Q5(a): candidate elimination for EnjoySport & \cc{NITKKR\_CSIC301\_End\_2021}\\
+6 & Q2(a): 120 samples (80, 40), children 0.6 and 0.4 with entropy 0.6 and 0.9. \emph{Gain 0.198, Gini 0.444.} & \cc{NITDGP\_ECE715\_End\_2023}\\
+7 & Q1, Q2: logistic regression, sigmoid, softmax & \cc{NITDGP\_CSE710\_End\_2023}\\
+8 & Q5: decision tree for the Saturday table & \cc{NITDGP\_CSE710\_End\_2023}\\
+9 & Q4: LDA for two classes. \emph{Direction $(0.909,\,0.417)$.} & \cc{NITP\_CS54118\_End\_2025}\\
+10 & Q8: Naive Bayes for stolen cars, test (Red, SUV, Tata) & \cc{NITP\_CS5439\_End\_2022}\\
+11 & Q1: SARSA with six states & \cc{NITP\_CS54118\_End\_2023}\\
+12 & Q1: train a perceptron; Q2: Naive Bayes for golf & \cc{NITP\_CS54118\_Mid\_2023}\\
+13 & Q5: agglomerative clustering with Manhattan distance; silhouette score & \cc{NITT\_CSPC54\_End\_2024}\\
+14 & Q7: 1750 cats, 1250 dogs; 1678 and 1126 found. \emph{Accuracy 93.5\%, precision 93.1\%, recall 95.9\%.} & \cc{NITT\_CSPC54\_Test2\_2024}\\
+15 & Q4: Spearman correlation; box plot & \cc{NITT\_MLEA\_End\_2021}\\
+16 & Q3: ridge against ordinary least squares; Q2: MAE and RMSE & \cc{NITS\_CS431\_End\_2023}\\
+\end{longtable}}
+\clearpage
+\section{Formula sheet and one-page summary}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Topic} & \textbf{Formula}\\\midrule
+Entropy; gain; Gini & $-\sum p\log_2p$; $H(S)-\sum\frac{|S_v|}{|S|}H(S_v)$; $1-\sum p^2$\\
+Neuron; perceptron rule & $g(\mathbf w^T\mathbf x+b)$; $w\leftarrow w+\eta(t-y)x$\\
+Regression & $w_1=S_{xy}/S_{xx}$; $(X^TX)^{-1}X^T\mathbf y$; $w\leftarrow w-\eta\nabla J$\\
+Logistic & $1/(1+e^{-z})$; gradient $\sum(y-p)\mathbf x$\\
+Precision; recall; $F_1$ & $\frac{TP}{TP+FP}$; $\frac{TP}{TP+FN}$; $\frac{2TP}{2TP+FP+FN}$\\
+Naive Bayes; smoothing & $P(c)\prod P(x_j|c)$; $(\text{count}+1)/(n_c+V)$\\
+SVM & width $2/\|\mathbf w\|$; $\min\frac12\|\mathbf w\|^2+C\sum\xi$; RBF $e^{-\gamma\|\mathbf x-\mathbf z\|^2}$\\
+AdaBoost & $\alpha=\frac12\ln\frac{1-\varepsilon}\varepsilon$\\
+Q-learning & $Q+\alpha[r+\gamma\max Q'-Q]$\\
+PCA & eigenvectors of the covariance; kept share $\lambda_1/\sum\lambda$\\\bottomrule
+\end{tabularx}}
+
+\begin{enumerate}
+\item \textbf{Tree:} ask the question with the highest gain; prune. \textbf{kNN:} neighbours vote; scale the data.
+\item \textbf{Regression:} line with the smallest squared error. \textbf{Logistic:} line $+$ sigmoid $=$ probability.
+\item \textbf{Too simple} = bias; \textbf{too complex} = variance. Check with validation data.
+\item \textbf{Naive Bayes:} multiply prior and likelihoods. \textbf{SVM:} widest street, kernel for curved borders.
+\item \textbf{Bagging} lowers variance, \textbf{boosting} lowers bias.
+\item \textbf{k-means:} assign, average, repeat. \textbf{Hierarchical:} join the nearest; dendrogram.
+\item \textbf{PCA:} axis with the largest spread. \textbf{LSA:} the same idea for words and documents.
+\end{enumerate}
+\textbf{The day before the exam:} build the tennis tree, one Naive Bayes, one k-means, one PCA and one confusion matrix without looking.

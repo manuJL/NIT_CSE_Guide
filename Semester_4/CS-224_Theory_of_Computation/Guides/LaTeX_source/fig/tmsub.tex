@@ -1,0 +1,15 @@
+\begin{tikzpicture}[scale=1,every node/.append style={font=\footnotesize}]
+\node[tn,font=\footnotesize,minimum size=8mm] (q0) at (0,0){$q_0$};
+\node[tn,font=\footnotesize,minimum size=8mm] (q1) at (3.6,0){$q_1$};
+\node[tn,font=\footnotesize,minimum size=8mm] (q2) at (7.2,0){$q_2$};
+\node[tn,font=\footnotesize,minimum size=8mm] (q3) at (3.6,-2){$q_3$};
+\node[tn,font=\footnotesize,minimum size=8mm,double,double distance=1.1pt] (qf) at (3.6,2){$q_f$};
+\draw[->,thick] ([shift={(-0.95,0)}]q0.center)--(q0);
+\draw[->,thick] (q0) edge[loop above] node{0/0,R; 1/1,R} (q0);
+\draw[->,thick] (q0) to[] node[above]{$\sqcup/\sqcup$, L}(q1);
+\draw[->,thick] (q1) to[] node[above]{1/$\sqcup$, L}(q2);
+\draw[->,thick] (q2) edge[loop above] node{0/0,L; 1/1,L} (q2);
+\draw[->,thick] (q2) to[] node[below right]{$\sqcup/\sqcup$, R}(q3);
+\draw[->,thick] (q3) to[] node[below left]{1/$\sqcup$, R}(q0);
+\draw[->,thick] (q1) to[] node[right]{0/$\sqcup$, S}(qf);
+\end{tikzpicture}

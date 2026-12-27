@@ -1,0 +1,16 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\node[bx,align=center,inner sep=4pt,fill=ansgreen!18,draw=ansgreen] (f) at (0,0){URL frontier\\(queues)};
+\node[bx,align=center,inner sep=4pt] (g) at (3,0){fetch,\\DNS};
+\node[bx,align=center,inner sep=4pt] (p) at (5.7,0){parse};
+\node[bx,align=center,inner sep=4pt] (c) at (8.4,0){content\\seen?};
+\node[bx,align=center,inner sep=4pt] (l) at (11.2,0){filter, robots.txt,\\URL seen?};
+\node[bx,align=center,inner sep=4pt] (w) at (3,-1.6){web};
+\node[bx,align=center,inner sep=4pt] (x) at (8.4,-1.6){document store, index};
+\draw[->,thick] (f) -- (g);
+\draw[->,thick] (g) -- (p);
+\draw[->,thick] (p) -- (c);
+\draw[->,thick] (c) -- (l) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{new};
+\draw[->,thick] (w) -- (g);
+\draw[->,thick] (c) -- (x);
+\draw[->,thick] (l) to[out=110,in=70,looseness=.45] node[midway,fill=white,inner sep=1pt,font=\scriptsize]{new links} (f);
+\end{tikzpicture}}{The loop of a crawler.}

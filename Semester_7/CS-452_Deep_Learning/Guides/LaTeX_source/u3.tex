@@ -1,0 +1,86 @@
+\section{Unit 3: CNN, RNN and LSTM}
+\subsection{Convolutional networks}
+\idea{Move a small window (filter) over the picture. The same few weights look for the same pattern everywhere.}
+\life{You search for a word on a page with a small magnifying glass, always the same glass at each place.}
+\textbf{Three ideas:} local connections, shared weights, and (with pooling) small shifts do not matter. A layer: convolution $\to$ ReLU $\to$ pooling. At the end fully connected layers and softmax.
+\keyf{\text{output}=\left\lfloor\frac{N-F+2P}{S}\right\rfloor+1\qquad\text{parameters}=(F\cdot F\cdot D_{in}+1)\cdot K}
+$N$ = input width, $F$ = filter, $P$ = padding, $S$ = stride, $D_{in}$ = depth of the input, $K$ = number of filters (= depth of the output). ``Same'' padding: output $\lceil N/S\rceil$. Pooling has no parameters.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{1.4cm}X@{}}\toprule
+\textbf{Network} & \textbf{Year} & \textbf{New idea}\\\midrule
+LeNet-5 & 1998 & first useful CNN, handwritten digits\\
+AlexNet & 2012 & ReLU, dropout, GPU; won ImageNet\\
+VGG-16 & 2014 & only $3\times3$ filters, 16 layers; two $3\times3$ see as much as one $5\times5$ with fewer weights\\
+GoogLeNet (Inception) & 2014 & filters of several sizes side by side; $1\times1$ filters save work\\
+ResNet & 2015 & shortcut $y=F(x)+x$; the gradient flows; 152 layers\\\bottomrule
+\end{tabularx}}
+
+\textbf{Transfer learning:} take a network trained on ImageNet, keep its first layers (edges, textures), change and train only the last ones. Good with little data. \textbf{Visualising CNNs:} (1) show the filters of layer 1 (edges, colours); (2) show the activation maps; (3) saliency: gradient of the class with respect to each pixel; (4) cover parts of the picture and watch the score; (5) Grad-CAM: a heat map of the important region.
+\subsection{Recurrent networks}
+\idea{A network with memory: it reads one word after the other and keeps a state $h$.}
+\keyf{h_t=\tanh(W_{xh}x_t+W_{hh}h_{t-1}+b_h)\qquad y_t=W_{hy}h_t+b_y}
+\cfig{\begin{tikzpicture}[font=\footnotesize,n/.style={draw,thick,circle,minimum size=8mm,inner sep=0,fill=cblight}]
+\node[n](h)at(0,0){$h$};\draw[->,thick](0,-1.1)node[below]{$x$}--(h);\draw[->,thick](h)--(0,1.1)node[above]{$y$};\draw[->,thick](h)to[out=30,in=-30,looseness=6]node[right]{$W_{hh}$}(h);
+\node at(2.5,0){$=$};\foreach\i in{1,2,3}{\node[n](h\i)at(2.4+\i*2,0){$h_\i$};\draw[->,thick](2.4+\i*2,-1.1)node[below]{$x_\i$}--(h\i);\draw[->,thick](h\i)--(2.4+\i*2,1.1)node[above]{$y_\i$};}
+\draw[->,thick](3.2,0)node[left]{$h_0$}--(h1);\draw[->,thick](h1)--node[above]{$W_{hh}$}(h2);\draw[->,thick](h2)--node[above]{$W_{hh}$}(h3);
+\end{tikzpicture}}{A recurrent network and the same network unrolled in time. All steps share the same weights}
+\textbf{Kinds:} one to many (picture $\to$ sentence), many to one (sentence $\to$ mood), many to many (translation, tagging). \textbf{Bidirectional:} a second RNN reads from the end.\par
+\textbf{Back propagation through time (BPTT):} unroll, then use normal back propagation and add the gradients of all time steps. The gradient over many steps contains the product $\prod W_{hh}^T\,diag(1-h_t^2)$: factors below 1 make it \textbf{vanish}, above 1 \textbf{explode}. Cure: clip the gradient (explode); LSTM or GRU, ReLU, good initial values (vanish). \textbf{Truncated BPTT} goes back only a fixed number of steps.
+\subsection{LSTM and GRU}
+\idea{Add a second memory line, the cell state $c$, on which information can travel far. Gates (sigmoid, 0 to 1) decide what to forget, to write and to show.}
+\keyf{f_t=\sigma(W_f[h_{t-1},x_t]+b_f)\quad i_t=\sigma(W_i[h_{t-1},x_t]+b_i)\quad o_t=\sigma(W_o[h_{t-1},x_t]+b_o)}
+\keyf{\tilde c_t=\tanh(W_c[h_{t-1},x_t]+b_c)\quad c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t\quad h_t=o_t\odot\tanh(c_t)}
+Because $c_t$ is \emph{added to}, not multiplied by a matrix, the gradient survives while $f_t\approx1$.
+\begin{wex}{one step with single numbers}
+$c_{t-1}=2$, $f=0.5$, $i=1$, $\tilde c=0.8$, $o=0.5$. $c_t=0.5\cdot2+1\cdot0.8=1.8$. $h_t=0.5\cdot\tanh1.8=0.473$.
+\end{wex}
+\textbf{GRU:} only $h$; update gate $z$ and reset gate $r$: $h_t=(1-z)\odot h_{t-1}+z\odot\tilde h_t$, $\tilde h_t=\tanh(W[r\odot h_{t-1},x_t])$.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3cm}XXX@{}}\toprule
+ & \textbf{RNN} & \textbf{LSTM} & \textbf{GRU}\\\midrule
+States & $h$ & $h$ and $c$ & $h$\\
+Gates & 0 & 3 & 2\\
+Parameters ($n$ inputs, $m$ units) & $m(n+m+1)$ & $4m(n+m+1)$ & $3m(n+m+1)$\\
+Long memory & bad & best & good\\\bottomrule
+\end{tabularx}}
+
+\subsection{Packages}
+\textbf{PyTorch} (flexible, usual in research), \textbf{TensorFlow} with \textbf{Keras} (short code, phones). All give tensors, automatic gradients, GPU use, ready layers and trained models. In Keras: define layers, \cc{compile} (optimiser, loss), \cc{fit}, \cc{evaluate}, \cc{predict}.
+\traps{Forgetting the input depth in the parameters & $3\times3$ on RGB has 27 weights + 1 bias\\
+One output map per input channel & one map per \emph{filter}\\
+Turning the filter by 180 degrees & real convolution does, deep learning does not\\
+``RNN has other weights at each time'' & the same weights\\}
+
+\solved{3}
+\begin{pyq}{Output sizes and one convolution}{NIT Hamirpur, CS-661 (dual degree) May 2023, Q4(b), (c); CS-661 (M.Tech) May 2022, Q1(b)}{4, 3 and 5 marks}\label{q:conv}
+\question{(a) Input $39\times39\times3$. (i) 10 filters $3\times3$, stride 1, no padding; (ii) 5 filters $5\times5$, stride 2, ``same'' padding. (b) Input $200\times200\times128$, one filter $7\times7\times128$. (c) Calculate the output for the given picture and kernel.}
+\step{(a)(i) $(39-3)/1+1=37$: $37\times37\times10$.}
+\step{(ii) Same: $\lceil39/2\rceil=20$; check with $P=2$: $(39-5+4)/2+1=20$. $20\times20\times5$.}
+\step{(b) $200-7+1=194$: one filter gives $194\times194\times1$ (stride 1, no padding); $K$ filters give depth $K$.}
+\step{(c)}
+\begin{center}$\begin{bmatrix}1&3&5&2&4\\6&0&2&1&3\\6&3&1&3&6\\7&3&2&1&3\\5&3&0&0&2\end{bmatrix}\ast\begin{bmatrix}0.2&0.7&0.5\\-0.5&0.7&0.3\\0.7&-0.4&-0.6\end{bmatrix}=\begin{bmatrix}4.8&6.7&0.9\\4.1&2.7&5.2\\5.3&5.1&4.7\end{bmatrix}$\end{center}
+First value: $0.2+2.1+2.5\;-3+0+0.6\;+4.2-1.2-0.6=4.8$.
+\step{Why convolution and not full connection? $200\cdot200\cdot128=5.12$ million weights for a \emph{single} full unit, against $7\cdot7\cdot128+1=6273$ for one filter.}
+\end{pyq}
+
+\begin{pyq}{A complete table for a small CNN}{NIT Trichy, CSPE72 End 2025, Q5(a)}{3 marks}
+\question{Input $32\times32\times3$; padding 1, stride 1 for all convolutions. CONV3-8, Leaky ReLU, POOL-2, BATCHNORM, CONV3-16, Leaky ReLU, POOL-2, FLATTEN, FC-10. Give the output volume and the number of parameters.}
+\begin{center}\small\begin{tabular}{llr}\toprule Layer&Output&Parameters\\\midrule Input&$32\times32\times3$&0\\CONV3-8&$32\times32\times8$&$(27+1)\cdot8=224$\\Leaky ReLU&$32\times32\times8$&0\\POOL-2&$16\times16\times8$&0\\BATCHNORM&$16\times16\times8$&$2\cdot8=16$\\CONV3-16&$16\times16\times16$&$(72+1)\cdot16=1168$\\Leaky ReLU&$16\times16\times16$&0\\POOL-2&$8\times8\times16$&0\\FLATTEN&1024&0\\FC-10&10&$(1024+1)\cdot10=10\,250$\\\midrule&&11\,658\\\bottomrule\end{tabular}\end{center}
+Similar: IIT Patna 2018, Q6: $227\times227\times3$, 96 filters $11\times11$, stride 4: output $55\times55\times96$, 34\,944 parameters with bias; then $3\times3$ pooling with stride 2 (not given in the paper, assumed): $27\times27\times96$, no parameters.
+\end{pyq}
+
+\begin{pyq}{Work in an inception module}{IIT Patna, CS551 End 2019, Q5}{8 marks}
+\question{Input $28\times28\times256$. Branches: $1\times1$ (128); $1\times1$ (64) then $3\times3$ (192); $1\times1$ (64) then $5\times5$ (96); $3\times3$ max pooling then $1\times1$ (64). (a) Output size and number of multiplications? (b) The same without the three ``$1\times1$, 64'' blocks.}
+\step{Multiplications of one convolution: $28\cdot28\cdot K\cdot F^2\cdot D_{in}$.}
+\begin{center}\small\begin{tabular}{lr@{\qquad}lr}(a)&million&(b)&million\\\midrule$1\times1$, 128&25.7&$1\times1$, 128&25.7\\three times $1\times1$, 64&38.5&$3\times3$, 192 on 256&346.8\\$3\times3$, 192 on 64&86.7&$5\times5$, 96 on 256&481.7\\$5\times5$, 96 on 64&120.4&&\\\midrule&271.4&&854.2\end{tabular}\end{center}
+\answer{(a) $28\times28\times480$, 271 million. (b) Depth $128+192+96+256=672$, 854 million. The $1\times1$ filters save two thirds of the work.}
+\end{pyq}
+
+\begin{pyq}{RNN, LSTM and GRU}{NIT Hamirpur, CS-661 May 2023, Q1(a), Q4(a); May 2022, Q2(a)}{5, 3 and 5 marks}
+\question{Explain a simple RNN with a diagram and equations. Difference to a feed-forward network? How do LSTM and GRU work, which one is better when? Difference between $c$ and $h$?}
+\step{Draw the unrolled network, write the two RNN equations.}
+\step{Feed-forward: fixed input size, no memory, example picture classes. RNN: any length, state $h$, shared weights over time, example next word.}
+\step{Write the LSTM equations in words: forget, write, show. $c$ = long memory, changed only by adding and forgetting. $h$ = short memory and output, the filtered view of $c$.}
+\step{GRU: two gates, one state, 25\% fewer parameters. Choose GRU for small data, short sequences, little computing time; LSTM for long dependences and much data. In many tests both are nearly equal, so try both.}
+Number example (NIT Patna 2021): input 3, state 5, without bias: LSTM $4(5\cdot3+5\cdot5)=160$ weights.
+\end{pyq}

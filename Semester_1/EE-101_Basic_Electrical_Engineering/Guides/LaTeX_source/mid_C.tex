@@ -1,0 +1,113 @@
+\bookpart{C}{The final push}
+\section{Practice papers}
+Work closed-book, 90 minutes, 30 marks. The circuits are new, but the types are the ones predicted in Section 2.
+\needspace{16\baselineskip}\subsection{Practice Paper 1 (second-semester style)}
+\begin{paper}{EE-101 \quad Mid-Semester Practice Paper 1 \quad Time: 90 minutes \quad Marks: 30}
+\item Find the mesh currents $i_1$, $i_2$ and $i_3$.\mrk{6}
+\begin{cir}\draw (0,0) to[vs=24 V] (0,4.6)--(8,4.6) to[R,l=$2\,\Omega$] (8,2.4) to[R,l=$4\,\Omega$] (8,1.2); \draw (8,0) to[vsr=6 V] (8,1.2); \draw (4,4.6) to[R,l=$4\,\Omega$] (4,2.4) to[R,l=$2\,\Omega$] (4,0); \draw (4,2.4) to[I,l=1 A] (8,2.4); \draw (0,0)--(8,0); \mesh{1.8,2.3}{$i_1$} \mesh{6.2,3.6}{$i_2$} \mesh{6,1}{$i_3$}\end{cir}
+\item Find $V_1$ and $V_2$ by nodal analysis.\mrk{6}
+\begin{cir}\draw (0,0) to[vs=10 V] (0,2.4) to[R,l=$2\,\Omega$,v=$v_x$] (3,2.4) to[R,l=$2\,\Omega$] (6,2.4)--(8.4,2.4); \draw (3,2.4) to[R,l=$4\,\Omega$] (3,0); \draw (6,2.4) to[R,l=$4\,\Omega$] (6,0); \draw (8.4,0) to[dir=$0.5v_x$] (8.4,2.4); \draw (0,0)--(8.4,0); \nd{3,2.4}{above}{$V_1$} \nd{6,2.4}{above}{$V_2$}\end{cir}
+\item Find the Thevenin equivalent between a and b.\mrk{6}
+\begin{cir}\draw (0,0) to[vs=20 V] (0,2.4) to[R,l=$5\,\Omega$] (3,2.4) to[R,l=$2\,\Omega$] (6,2.4) to[short,-o] (7.6,2.4) node[right]{a}; \draw (3,2.4) to[R,l_=$10\,\Omega$,v^=$V_x$] (3,0); \draw (6,0) to[di=$0.1V_x$] (6,2.4); \draw (0,0)--(6,0) to[short,-o] (7.6,0) node[right]{b};\end{cir}
+\item A current rises steadily from 0 to 8 A in 2 s and is then $-4$ A for 2 s; this repeats. Find its average value, its rms value and the average power in 5\ohm.\mrk{6}
+\item A load of $8+j6$\ohm\ is on 230 V, 50 Hz. (a) Find the current, power factor, $P$ and $Q$. (b) Find the parallel capacitor that raises the power factor to 0.95 lagging.\mrk{3 + 3}
+\end{paper}
+\needspace{16\baselineskip}\subsection{Practice Paper 2 (first-semester style)}
+\begin{paper}{EE-101 \quad Mid-Semester Practice Paper 2 \quad Time: 90 minutes \quad Marks: 30}
+\item Find the three node voltages.\mrk{6}
+\begin{cir}\draw (0,0) to[is=4 A] (0,2.4)--(2.2,2.4) to[R,l=$3\,\Omega$] (5,2.4) to[vs=12 V] (8,2.4) to[R,l=$4\,\Omega$] (8,0)--(0,0); \draw (2.2,2.4) to[R,l=$6\,\Omega$] (2.2,0); \draw (5,2.4) to[R,l=$6\,\Omega$] (5,0); \nd{2.2,2.4}{above}{1} \nd{5,2.4}{above}{2} \nd{8,2.4}{above}{3}\end{cir}
+\item Find the three mesh currents.\mrk{6}
+\begin{cir}\draw (0,0) to[vs=20 V] (0,4.6)--(8,4.6) to[R,l=$6\,\Omega$] (8,2.4); \draw (8,0) to[dsr=$v_x$] (8,2.4); \draw (4,4.6) to[R,l=$4\,\Omega$,v=$v_x$] (4,2.4) to[R,l=$2\,\Omega$] (4,0); \draw (4,2.4) to[I,l=2 A] (8,2.4); \draw (0,0)--(8,0); \mesh{1.8,2.3}{$i_1$} \mesh{6.2,3.6}{$i_2$} \mesh{6,1}{$i_3$}\end{cir}
+\item Find $V_o$ by superposition.\mrk{6}
+\begin{cir}\draw (0,0) to[vs=16 V] (0,2.4) to[R,l=$4\,\Omega$] (2.8,2.4)--(4.6,2.4) to[R,l=$2\,\Omega$] (7.4,2.4)--(9.4,2.4); \draw (2.8,2.4) to[R,l=$4\,\Omega$] (2.8,0); \draw (4.6,0) to[isr=3 A] (4.6,2.4); \draw (7.4,2.4) to[R,l_=$4\,\Omega$,v^=$V_o$] (7.4,0); \draw (9.4,2.4) to[I,l=1 A] (9.4,0)--(0,0); \nd{2.8,2.4}{above}{A} \nd{7.4,2.4}{above}{B}\end{cir}
+\item Find the Norton equivalent between a and b.\mrk{6}
+\begin{cir}\draw (0,0) to[vs=24 V] (0,2.4) to[R,l=$4\,\Omega$] (3,2.4) to[R,l=$5\,\Omega$] (6,2.4) to[short,-o] (7.6,2.4) node[right]{a}; \draw (3,2.4) to[R,l=$12\,\Omega$] (3,0); \draw (6,0) to[is=2 A] (6,2.4); \draw (0,0)--(6,0) to[short,-o] (7.6,0) node[right]{b};\end{cir}
+\item (a) State and prove the maximum power transfer theorem, and show that the efficiency is 50\%. (b) 30 V feeds 6\ohm\ in series, then 3\ohm\ to ground; from their junction 4\ohm\ leads to a load $R_L$. Find $R_L$ for maximum power and that power.\mrk{4 + 2}
+\end{paper}
+\needspace{20\baselineskip}\subsection{Answers to Practice Paper 1}
+\begin{qbox}{Paper 1, solved}{}
+\textbf{Q1.} Source: $i_3-i_2=1$. Mesh 1: $24=4(i_1-i_2)+2(i_1-i_3)$. Supermesh: $2i_2+4i_3+6+2(i_3-i_1)+4(i_2-i_1)=0$.
+\step{Tidy: $6i_1-4i_2-2i_3=24$ and $-6i_1+6i_2+6i_3=-6$.}
+\step{Add: $2i_2+4i_3=18$. With $i_3=i_2+1$: $6i_2=14$.}
+\ans{$i_2=2.33$ A, $i_3=3.33$ A, $i_1=6.67$ A.}
+\textbf{Q2.} $v_x=10-V_1$.
+\step{Node 1: $\dfrac{V_1-10}{2}+\dfrac{V_1}{4}+\dfrac{V_1-V_2}{2}=0$, so $5V_1-2V_2=20$.}
+\step{Node 2: $\dfrac{V_2-V_1}{2}+\dfrac{V_2}{4}=0.5(10-V_1)$. The $V_1$ terms cancel: $0.75V_2=5$.}
+\ans{$V_2=6.67$ V, $V_1=6.67$ V. (No current flows in the middle 2\ohm.)}
+\textbf{Q3.}
+\step{Open circuit at a: $\dfrac{V_a-V_x}{2}=0.1V_x$, so $V_a=1.2V_x$.}
+\step{At x: $\dfrac{V_x-20}{5}+\dfrac{V_x}{10}=0.1V_x$, so $V_x=20$ V and $V_{Th}=24$ V.}
+\step{Short circuit: $\dfrac{V_x-20}{5}+\dfrac{V_x}{10}+\dfrac{V_x}{2}=0$, so $V_x=5$ V and $I_{sc}=2.5+0.5=3$ A.}
+\ans{$V_{Th}=24$ V, $R_{Th}=24/3=8$\ohm.}
+\textbf{Q4.}
+\step{Average: $\dfrac{\dfrac12\times8\times2-4\times2}{4}=0$.}
+\step{Mean square: $\dfrac{\dfrac13\times64\times2+16\times2}{4}=18.67$, so the rms value is 4.32 A.}
+\step{$P=18.67\times5=93.3$ W.}
+\ans{0 A, 4.32 A, 93.3 W.}
+\textbf{Q5.}
+\step{$Z=10$\ohm, so $I=23$ A. Power factor 0.8 lagging.}
+\step{$P=23^2\times8=4232$ W. $Q=23^2\times6=3174$ VAR.}
+\step{New angle: $\cos^{-1}0.95=18.19^\circ$. New $Q=4232\times0.3287=1391$ VAR.}
+\step{$Q_C=3174-1391=1783$ VAR.}
+\step{$C=\dfrac{1783}{314.16\times230^2}=107.3\,\mu$F.}
+\ans{23 A, 0.8 lagging, 4232 W, 3174 VAR; $C=107\,\mu$F.}
+\end{qbox}
+\needspace{20\baselineskip}\subsection{Answers to Practice Paper 2}
+\begin{qbox}{Paper 2, solved}{}
+\textbf{Q1.} Source: $V_3=V_2+12$.
+\step{Node 1: $\dfrac{V_1}{6}+\dfrac{V_1-V_2}{3}=4$, so $3V_1-2V_2=24$.}
+\step{Supernode 2--3: $\dfrac{V_2-V_1}{3}+\dfrac{V_2}{6}+\dfrac{V_2+12}{4}=0$, so $-4V_1+9V_2=-36$.}
+\ans{$V_1=7.58$ V, $V_2=-0.63$ V, $V_3=11.37$ V.}
+\textbf{Q2.} $v_x=4(i_1-i_2)$; $i_3-i_2=2$.
+\step{Mesh 1: $20=4(i_1-i_2)+2(i_1-i_3)$, so $6i_1-4i_2-2i_3=20$.}
+\step{Supermesh: $6i_2+4(i_1-i_2)+2(i_3-i_1)+4(i_2-i_1)=0$, so $-2i_1+6i_2+2i_3=0$.}
+\step{Put $i_3=i_2+2$: $6i_1-6i_2=24$ and $-2i_1+8i_2=-4$.}
+\ans{$i_1=4.67$ A, $i_2=0.67$ A, $i_3=2.67$ A ($v_x=16$ V).}
+\textbf{Q3.} With one source at a time (B is the top of $V_o$):
+\step{16 V alone: Thevenin to the left of A--B is 8 V behind $2+2=4$\ohm. $V_o'=8\times\dfrac{4}{8}=4$ V.}
+\step{3 A alone: $4\parallel4=2$\ohm\ beside $2+4=6$\ohm. Current to B $=3\times\dfrac28=0.75$ A, so $V_o''=3$ V.}
+\step{1 A alone: it draws from $4\parallel(2+2)=2$\ohm, so $V_o'''=-2$ V.}
+\ans{$V_o=4+3-2=5$ V.}
+\textbf{Q4.}
+\step{$R_N=5+(4\parallel12)=8$\ohm.}
+\step{Open circuit: the 2 A flows back through 5\ohm\ and $4\parallel12=3$\ohm. $V_{oc}=24\times\dfrac{12}{16}+2\times8=34$ V.}
+\ans{$I_N=34/8=4.25$ A, $R_N=8$\ohm.}
+\textbf{Q5.} (a) See the full-marks box in Section 11.
+\step{(b) $V_{Th}=30\times\dfrac39=10$ V and $R_{Th}=4+(6\parallel3)=6$\ohm.}
+\ans{$R_L=6$\ohm; $P_{\max}=\dfrac{10^2}{4\times6}=4.17$ W.}
+\end{qbox}
+
+\section{Answer key to all 14 mid-semester papers}
+Every question of every paper. ``Solved in'' gives the section of this book. Papers are listed newest first.
+\begin{keytab}{Mid Sep 2026}
+1 & $V_1=7.42$ V, $V_2=27.93$ V (with $6v_o$; with $5v_o$: 7.06, 25.41 V) & 7\\ 2 & $i_1=6$, $i_2=2.2$, $i_3=4.2$ A & 8\\ 3 & $V_o=10-3+1=8$ V & 9\\ 4 & $V_{Th}=9.6$ V, $R_{Th}=1.2$\ohm & 10\\ 5 & Maximum power transfer theorem; $R_L=R_{Th}$; efficiency 50\% & 11\end{keytab}
+\begin{keytab}{Mid 2026 (second semester, month not printed)}
+1 & 1.545 A, 0.545 A, 0.909 A & 8\\ 2 & $I_o=0.375$ A & 7\\ 3 & 3.67 V, 3.20\ohm & 10\\ 4 & rms 8.165 A, average $-2.5$ A, 666.7 W & 12\\ 5 & $70.71\angle30^\circ$ V; 22.51 A; 0 W; 1591.5 VAR & 13\end{keytab}
+\begin{keytab}{Mid Oct 2025}
+1 & $i=1$ A & 7\\ 2 & $2$, $-1$, $2$ A & 8\\ 3 & 0 W & 7\\ 4 & 50 V, 5\ohm & 10\\ 5 & Form factor 1.155, peak factor 1.732 & 12\end{keytab}
+\begin{keytab}{Mid Feb 2025}
+1 & 2.559, 1.823, $-3.135$ A & 8\\ 2 & $I_N=1$ A, $R_N=4$\ohm, load 0.444 A & 10\\ 3 & $11.47\angle-31.5^\circ$, $8.30\angle34.7^\circ$, $11.12\angle-74.6^\circ$ A & 14\\ 4 & 1.155 and 1.732 & 12\\ 5 & $i=2$ A & 7\\ 6 & 75.4 $\mu$F in series (paper: about 72.3 $\mu$F) & 14\end{keytab}
+\begin{keytab}{Mid Oct 2024}
+1 & 1.99, 3.01, 2.17, 0.84 A ($A=19.88$ V, $B=10.84$ V) & 7\\ 2 & 4.632, 1.474, 0.632 A & 8\\ 3 & $I_N=4.5$ A, $R_N=3$\ohm & 10\\ 4 & $R=4.22$\ohm, 2.90 W & 11\\ 5a & $8\angle150^\circ$ V (cosine reference) & 13\\ 5b & $10.66\cos(\omega t-30.95^\circ)$ V & 13\\ 5c & Form factor 1.155 & 12\end{keytab}
+\begin{keytab}{Mid 2024 (month not printed)}
+1 & $R_0=150$\ohm\ or 16.67\ohm & 11\\ 2 & 1.155 and 1.732 & 12\\ 3 & 4.8, 2.4, $-2.4$ V & 7\\ 4 & 254.6\ohm, 0.608 H & 14\\ 5 & $i_1=3.474$, $i_2=0.474$, $i_3=1.105$ A & 8\end{keytab}
+\begin{keytab}{Mid 2023 (month not printed)}
+1 & $V_1=40$ V, $V_o=60$ V & 7\\ 2 & 3.5, $-0.5$, 2.5 A & 8\\ 3 & $4.26+j4.93$\ohm & 14\\ 4 & 12 V & 9\\ 5 & $I_N=1$ A, $R_N=3$\ohm & 10\\ 6 & 1437 W & 14\end{keytab}
+\begin{keytab}{Mid May 2023 (month taken from the file name)}
+1 & 150\ohm\ or 16.67\ohm & 11\\ 2 & $0.540V_m$, $0.584V_m$ & 12\\ 3 & 254.6\ohm, 0.608 H & 14\\ 4 & 5 V/s; 99.66 V & 15\\ 5 & 10\ohm, 0.1 $\mu$F, 2251 Hz & 15\\ 6 & $v_o=173$ V & 8\end{keytab}
+\begin{keytab}{Mid Jan 2023}
+1a & EMF, voltage drop, potential difference & 4\\ 1b & Specifications & 4\\ 1c & 0.1 A from a to b & 9\\ 2a & 2 A (or 6 A) & 4\\ 2b & Thevenin's theorem: statement and proof & 10\\ 2c & 4.22\ohm & 11\\ 3a & 0.35 A & 7\\ 3b & 15.31 A; 4.50 A; 62.3 $\mu$F & 14\\ 4a & $16.93\angle27.64^\circ$\ohm; 14.17 A; 0.886 lag; 3014 W; 1578 VAR; 3402 VA & 14\\ 4b & Importance of power factor & 14\\ 4c & $37.74\angle-32.0^\circ$ A; OR: $R_{XY}=0.583$\ohm & 14; 5\end{keytab}
+\begin{keytab}{Mid May 2022 (any five of six)}
+1 & $-45$, $-50.71$, $-33.57$ V (current source, 15\ohm\ included); other reading $-7.19$, $-2.78$, 2.89 V & 7\\ 2 & 7.2 V, 2\ohm & 10\\ 3 & 3.035, 4.949, 3.989, 2.445\ohm & 5\\ 4 & $0.318V_m$, $0.5V_m$; 50 A, 3.33 ms & 12\\ 5 & 4.29 A & 9\\ 6 & 2, 1.2, 0.8 A; 4 V, 4.8 V; $V_s=8.8$ V & 4\end{keytab}
+\begin{keytab}{Mid Feb 2022 (set A)}
+1a & 3.467, 2.667, 0.667 A & 8\\ 1b & 3 V, 3\ohm, 0.2 A & 10\\ 2a & $13.42\angle19.14^\circ$ A; 0.945 leading; 1394 W & 14\\ 2b & 21.94 A; 0.6 lagging; 8664 W; 11\,552 VAR & 16\\ 3a & B--H curve; 11.57 A & 16\\ 3b & Equivalent circuit and phasor diagram & 16\\ 4a & Dynamometer wattmeter & 16\\ 4b & $1.8\times10^{-4}$ N\,m; $72^\circ$ & 16\\ 5 & Back EMF; induction and synchronous machine & 16\end{keytab}
+\begin{keytab}{Mid Feb 2022 (set B)}
+1 & 7.61, $-17.39$, 1.63 V & 7\\ 2 & 6.43 A & 6\\ 3 & 32.45 V; 0.872 lagging; 150 W; 84.4 VAR & 14\\ 4 & $R_L=3$\ohm; 0.75 W & 10, 11\\ 5 & AC generation; 4.90 A & 12\\ 6a & Series resonance & 15\\ 6b & $V_x=2$ V, $i_x=0.5$ A & 9\end{keytab}
+\begin{keytab}{Mid (undated)}
+1 & 57.71, 26.29, 50.29 V & 7\\ 2 & $2-1+1=2$ A & 9\\ 3a & 6.28\ohm & 5\\ 3b & $-1.5$ V; 2.944 V; 1.963 & 12\\ 4 & 5.13, 2.44, 3.22 A; 0.593 lagging; 381.8 W & 14\\ 5 & 166.7 V, 10\ohm & 10\end{keytab}
+\begin{keytab}{Mid Jan 2021}
+1 & 50.67\ohm & 5\\ 2 & $E/2$, $E/\sqrt3$, 1.155, 1.732 & 12\\ 3 & 10\ohm, 183.8 $\mu$F; 17.32\ohm, 31.83 mH; 2732 W & 14\\ 4a & Superposition theorem & 9\\ 4b & $I_N=30$ A, $R_N=3.75$\ohm; 6 A & 10\\ 5 & Q-factor; active and passive elements; AC generation & 4, 12\end{keytab}
+
+\clearpage
+\section{Formula sheet}
+\input{formulas_dcac}

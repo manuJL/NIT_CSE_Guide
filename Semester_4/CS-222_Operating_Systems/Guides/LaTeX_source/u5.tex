@@ -1,0 +1,215 @@
+\section{Unit 5: File systems}
+\subsection{Files and directories}
+\idea{A file is a named collection of bytes on a disk. The file system turns names into disk blocks, and checks who may use them.}
+
+The disk knows only numbered blocks (often 4 KB). Users want names such as \cc{notes.txt}. Everything in this unit is about the road from one to the other.
+
+A \textbf{file control block} (called an \emph{inode} on Linux) holds the size, owner, permissions, times and the places of the data blocks. The basic operations are create, open, read, write, seek, close and delete.
+
+\textbf{Access methods:} \emph{sequential} (one record after another, like a tape), \emph{direct} (jump to block $n$) and \emph{indexed} (find the record through an index).
+
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}X@{}}\toprule
+\textbf{Directory type} & \textbf{Meaning}\\\midrule
+Single-level & All files in one list. Two users cannot use the same name\\
+Two-level & One directory for each user\\
+Tree & Directories inside directories; the usual form\\
+Acyclic graph & A file may appear in two directories (links), but no circles\\
+General graph & Circles are allowed; needs garbage collection to delete safely\\\bottomrule
+\end{tabularx}
+
+\subsection{The general model: a file system in layers}
+Your syllabus uses the model from Madnick and Donovan's \emph{Operating Systems}. Each layer uses only the layer below it.
+
+\cfig{\begin{tikzpicture}[l/.style={bx,minimum width=4.6cm,minimum height=7.5mm},t/.style={font=\footnotesize,anchor=west,align=left}]
+\foreach \i/\n/\d in {0/Symbolic file system/{name $\to$ unique file number (uses the directory)},1/Basic file system/{file number $\to$ file description, brought to memory},2/Access control verification/{may this user do this operation?},3/Logical file system/{record number $\to$ byte number in the file},4/Physical file system/{byte number $\to$ block number on the disk},5/{Allocation strategy module}/{finds free blocks when the file grows},6/{Device strategy module}/{block number $\to$ track and sector; makes the I/O program},7/{I/O initiator, device handler}/{starts the device; handles its interrupt}}{\node[l] (a\i) at (0,-\i*1.05){\n};\node[t] at (2.7,-\i*1.05){\d};}
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/6,6/7}\draw[->,thick] (a\i)--(a\j);
+\end{tikzpicture}}{The layers and the work of each one}
+
+\begin{wex}{one read passes through all the layers}
+The statement is \cc{READ FILE(marks) RECORD(4)}. Records are 500 bytes, blocks are 1000 bytes, and the file starts at block 6 and is contiguous. Records and bytes count from 0.
+
+\textbf{Symbolic FS:} the directory says that \cc{marks} is file number 5.
+
+\textbf{Basic FS:} description 5 is brought into memory (start block 6, record size 500, access list).
+
+\textbf{Access control:} the user may read, so continue.
+
+\textbf{Logical FS:} record 4 starts at byte $4\times500=2000$.
+
+\textbf{Physical FS:} $2000\div1000=2$, so it is block 2 of the file, which is disk block $6+2=8$.
+
+\textbf{Device strategy module} and \textbf{I/O initiator:} make the request ``read block 8'' and start the disk. The \textbf{device handler} answers the interrupt when the data arrives.
+\end{wex}
+
+\subsection{Allocation of disk blocks}
+\cfig{\begin{tikzpicture}[b/.style={draw=cbblue,thick,minimum width=7mm,minimum height=6mm,font=\scriptsize},f/.style={b,fill=ansgreen!18}]
+\begin{scope}\foreach \i in {0,...,11}{\pgfmathtruncatemacro{\x}{mod(\i,4)}\pgfmathtruncatemacro{\y}{\i/4}\node[b,fill={\ifnum\i>3 \ifnum\i<8 ansgreen!18\else white\fi\else white\fi}] at (\x*0.72,-\y*0.65){\i};}
+\node[font=\footnotesize,align=center] at (1.1,-2.4){\textbf{Contiguous}\\start 4, length 4};\end{scope}
+\begin{scope}[xshift=4.9cm]\foreach \i in {0,...,11}{\pgfmathtruncatemacro{\x}{mod(\i,4)}\pgfmathtruncatemacro{\y}{\i/4}\node[b,fill={\ifnum\i=1 ansgreen!18\else\ifnum\i=6 ansgreen!18\else\ifnum\i=8 ansgreen!18\else\ifnum\i=11 ansgreen!18\else white\fi\fi\fi\fi}] (l\i) at (\x*0.72,-\y*0.65){\i};}
+\draw[->,thick,trapred] (l6) to[bend left=15](l1);\draw[->,thick,trapred] (l1) to[bend right=20](l8);\draw[->,thick,trapred] (l8) to[bend right=30](l11);
+\node[font=\footnotesize,align=center] at (1.1,-2.4){\textbf{Linked}\\start 6: 6, 1, 8, 11};\end{scope}
+\begin{scope}[xshift=9.8cm]\foreach \i in {0,...,11}{\pgfmathtruncatemacro{\x}{mod(\i,4)}\pgfmathtruncatemacro{\y}{\i/4}\node[b,fill={\ifnum\i=1 ansgreen!18\else\ifnum\i=6 ansgreen!18\else\ifnum\i=8 ansgreen!18\else\ifnum\i=11 ansgreen!18\else\ifnum\i=3 ideaorange!25\else white\fi\fi\fi\fi\fi}] (x\i) at (\x*0.72,-\y*0.65){\i};}
+\draw[->,thick,ideaorange!80!black] (x3.east)--++(0.5,0);\node[draw=ideaorange!80!black,thick,fill=ideaorange!10,font=\scriptsize,align=center] at (3.25,0){6\\1\\8\\11};
+\node[font=\footnotesize,align=center] at (1.1,-2.4){\textbf{Indexed}\\index block 3};\end{scope}
+\end{tikzpicture}}{Three ways to give blocks to a file of four blocks}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}\toprule
+\textbf{Point} & \textbf{Contiguous} & \textbf{Linked} & \textbf{Indexed}\\\midrule\endhead\bottomrule\endfoot
+Directory keeps & Start block and length & First and last block & Address of the index block\\
+Sequential reading & Very fast & Good & Good\\
+Direct access & Yes: start $+\ n$ & No: follow $n$ pointers & Yes: read entry $n$ of the index\\
+External fragmentation & Yes & No & No\\
+Growing the file & Hard & Easy & Easy, until the index is full\\
+Weak point & Must know the size at the start & One lost pointer loses the rest; pointer space & Small files still need a whole index block\\
+Used in & CD and DVD, tapes & FAT (all pointers kept in one table) & Unix inode\\
+\end{longtable}
+
+\begin{wex}{largest file with a Unix inode}
+Blocks are 4 KB and a block address is 4 bytes. So one block holds $4096\div4=1024$ addresses. The inode has 12 direct pointers, one single, one double and one triple indirect pointer.
+
+Direct: $12\times4\text{ KB}=48$ KB.
+
+Single indirect: $1024\times4\text{ KB}=4$ MB.
+
+Double indirect: $1024^2\times4\text{ KB}=4$ GB.
+
+Triple indirect: $1024^3\times4\text{ KB}=4$ TB.
+
+The largest file is a little more than 4 TB.
+\end{wex}
+
+\subsection{Free-space management}
+\begin{tabularx}{\linewidth}{@{}p{2.2cm}XX@{}}\toprule
+\textbf{Method} & \textbf{How it works} & \textbf{Good and bad}\\\midrule
+Bit vector & One bit per block: 1 = free, 0 = used & Easy to find free blocks side by side; the whole map should be in memory\\
+Linked list & Each free block points to the next free block & No extra space; slow to walk\\
+Grouping & The first free block holds the addresses of $n$ free blocks; the last of them points to the next such block & Many addresses found with one read\\
+Counting & Keep pairs (first free block, how many free blocks follow) & Short list when free blocks are in runs\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{the same free space in four ways}
+The free blocks are 2, 3, 4, 5, 8, 9, 10 and 13, on a disk of 16 blocks (0 to 15).
+
+\textbf{Bit vector:} \cc{0011 1100 1110 0100}
+
+\textbf{Linked list:} $2\to3\to4\to5\to8\to9\to10\to13$
+
+\textbf{Grouping} with 4 addresses in a block: block 2 holds (3, 4, 5, 8), and block 8 holds (9, 10, 13, end).
+
+\textbf{Counting:} (2, 4), (8, 3), (13, 1)
+\end{wex}
+
+\begin{wex}{size of a bit vector}
+A disk of 1 TB $=2^{40}$ bytes with 4 KB $=2^{12}$ byte blocks has $2^{28}$ blocks. It needs $2^{28}$ bits, which is $2^{25}$ bytes $=32$ MB.
+\end{wex}
+
+\subsection{How a disk works}
+\begin{center}
+\begin{minipage}{0.42\linewidth}\centering
+\begin{tikzpicture}
+\draw[thick,cbblue,fill=cblight] (0,0) circle (1.9);\foreach \r in {1.5,1.1,0.7}\draw[cbblue] (0,0) circle (\r);\fill[ansgreen!40] (20:1.1) arc (20:60:1.1)--(60:1.5) arc (60:20:1.5)--cycle;\foreach \a in {20,60,100,140,180,220,260,300,340}\draw[gray!60] (\a:0.7)--(\a:1.9);\fill (0,0) circle (0.15);
+\draw[line width=2pt,ideaorange!80!black] (3.0,1.6)--(1.35,0.4);\node[font=\footnotesize] at (3.1,1.85){arm and head};\node[font=\footnotesize,text=ansgreen] at (2.6,-0.2){sector};\draw[ansgreen] (2.2,0)--(1.1,0.75);\node[font=\footnotesize] at (0,-2.2){each ring is a track};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.54\linewidth}
+\textbf{Seek time:} the arm moves to the right track. \textbf{Rotational latency:} the disk turns until the sector is under the head. \textbf{Transfer time:} the data is read.
+
+The same track on all surfaces together is a \textbf{cylinder}. The average latency is half a turn. At 7200 turns per minute one turn takes $60\,000\div7200=8.33$ ms, so the average latency is 4.17 ms.
+\end{minipage}
+\end{center}
+
+\subsection{Disk scheduling}
+\idea{Many requests wait for the disk. Serve them in an order that moves the arm as little as possible, without forgetting anyone.}
+\life{A lift in a tall building. It does not run to each caller in the order of the calls. It goes up and serves everybody on the way, then comes down.}
+
+\begin{tabularx}{\linewidth}{@{}p{1.8cm}Xp{5.3cm}@{}}\toprule
+\textbf{Method} & \textbf{Rule} & \textbf{Comment}\\\midrule
+FCFS & In order of arrival & Fair, slow\\
+SSTF & Nearest request first & Fast; far requests may starve\\
+SCAN & Go to the \emph{end of the disk}, then turn back & Also called the elevator algorithm\\
+C-SCAN & Go to the end, jump to the other end, continue in the same direction & Waiting time is more equal\\
+LOOK & Like SCAN, but turn at the \emph{last request} & No useless travel to the end\\
+C-LOOK & Like C-SCAN, but jump from the last request to the first & Common in practice\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{all six on one queue}
+Head at 53, moving to larger numbers, cylinders 0 to 199, queue 98, 183, 37, 122, 14, 124, 65, 67. (This well-known data is from Silberschatz; MA-224 of May 2022 used it for SSTF.)
+
+\textbf{FCFS: 640}
+\FC{d_FCFS_m22}
+\textbf{SSTF: 236}
+\FC{d_SSTF_m22}
+\textbf{SCAN: 331}, because the arm goes on to cylinder 199 before it turns.
+\FC{d_SCAN_m22}
+\textbf{LOOK: 299}
+\FC{d_LOOK_m22}
+\textbf{C-SCAN: 382}, and \textbf{C-LOOK: 322}, when the return jump is counted.
+\FC{d_CLOOK_m22}
+\end{wex}
+
+\codefile[disk.cpp: Experiment 7 of your OS Lab]{prog/disk.cpp}
+\outfile{prog/disk.out}
+
+\traps{Using SCAN and stopping at the last request & That is LOOK. SCAN goes to cylinder 0 or to the last cylinder.\\
+Forgetting the start position & The first distance is from the head to the first request.\\
+Not saying the direction & If the paper does not give it, state your assumption.\\
+Silence about the return jump in C-SCAN and C-LOOK & Books differ. Write the total with the jump, and also say what it is without the jump.\\}
+
+\textbf{RAID} joins several disks. RAID 0 spreads the data (fast, no safety). RAID 1 keeps a copy on a second disk. RAID 5 spreads the data and parity over all disks, and survives the loss of any one. NIT Kurukshetra asked for RAID 0, 1, 10 and 01 (December 2022, Q6b).
+
+\subsection{Solved questions for Unit 5}
+\begin{pyq}{FCFS, SSTF, SCAN and C-LOOK}{NIT Hamirpur, CS-222 end-sem, May 2022 (no235), Q10}{4 marks}
+\question{A disk has 200 cylinders, 0 to 199. The arm is at cylinder 100, and the queue is 85, 175, 45, 145, 24, 15, 190. The arm should move towards the larger value. Calculate the seek (total movement) for FCFS, SSTF, SCAN and C-LOOK.}
+\step{FCFS follows the queue: $15+90+130+100+121+9+175=640$.}
+\step{SSTF: 100, 85, 45, 24, 15, 145, 175, 190. From 85 the nearest is 45 (40 away), since 145 is 60 away.}
+\[15+40+21+9+130+30+15=260\]
+\FC{d_SSTF_22a}
+\step{SCAN towards larger values: 100, 145, 175, 190, 199, 85, 45, 24, 15.}
+\[(199-100)+(199-15)=99+184=283\]
+\FC{d_SCAN_22a}
+\step{C-LOOK: 100, 145, 175, 190, jump to 15, then 24, 45, 85.}
+\[90+175+70=335\]
+\FC{d_CLOOK_22a}
+\answer{FCFS 640, SSTF 260, SCAN 283, C-LOOK 335 cylinders (160 if the return jump of 175 is not counted). The paper gives no time per cylinder, so the answer is in cylinders.}
+\end{pyq}
+
+\begin{pyq}{C-SCAN and LOOK on a large disk}{NIT Hamirpur, CS-222 end-sem, May 2022 (no236), Q10. NIT Kurukshetra used nearly the same queue in May 2019}{5 marks}
+\question{A disk drive has 5000 cylinders, 0 to 4999. It is serving cylinder 143, and the previous request was at 125. The queue is 86, 1470, 913, 1509, 1022, 1750, 130. Find the total distance for (a) C-SCAN and (b) LOOK.}
+\step{Find the direction. The arm came from 125 to 143, so it is moving to larger numbers.}
+\step{C-SCAN order: 143, 913, 1022, 1470, 1509, 1750, 4999, jump to 0, 86, 130.}
+\[(4999-143)+4999+(130-0)=4856+4999+130=9985\]
+\FC{d_CSCAN_22b}
+\step{LOOK order: 143, 913, 1022, 1470, 1509, 1750, 130, 86.}
+\[(1750-143)+(1750-86)=1607+1664=3271\]
+\FC{d_LOOK_22b}
+\answer{(a) C-SCAN: 9985 cylinders with the return jump, or 4986 without it. (b) LOOK: 3271 cylinders.}
+\end{pyq}
+
+\begin{pyq}{SSTF, SCAN and C-LOOK, direction not given}{NIT Hamirpur, CSD-222 end-sem, May 2018, Q9}{6 marks}
+\question{200 cylinders, 0 to 199. The last request was at track 100. The queue is 55, 58, 39, 18, 90, 160, 150, 38, 184. Find the seek for (a) SSTF, (b) SCAN, (c) C-LOOK.}
+\step{SSTF: 100, 90, 58, 55, 39, 38, 18, 150, 160, 184.}
+\[10+32+3+16+1+20+132+10+24=248\]
+\step{The direction is not given. We assume that the arm moves towards larger numbers, and say so.}
+\step{SCAN: 100, 150, 160, 184, 199, 90, 58, 55, 39, 38, 18. The distance is $99+181=280$.}
+\step{C-LOOK: 100, 150, 160, 184, jump to 18, 38, 39, 55, 58, 90. The distance is $84+166+72=322$.}
+\answer{SSTF 248, SCAN 280, C-LOOK 322 tracks. (If the arm first moves down: SCAN 284, C-LOOK 282.)}
+\end{pyq}
+
+\begin{pyq}{LOOK with the head at 53}{NIT Hamirpur, MA-224 end-sem, May 2023, Q9}{2 + 3 marks}
+\question{Describe the LOOK algorithm. The head is at 53 and moving towards larger numbers. The requests are 98, 183, 41, 122, 14, 124, 65, 67. Find the total head movement.}
+\step{LOOK serves requests in one direction, turns at the last request (not at the end of the disk), and serves the rest on the way back.}
+\step{Order: 53, 65, 67, 98, 122, 124, 183, 41, 14.}
+\[(183-53)+(183-14)=130+169=299\]
+\FC{d_LOOK_m23}
+\answer{299 cylinders.}
+\end{pyq}
+
+\begin{pyq}{Disk block allocation methods}{NIT Hamirpur, CS-222 end-sem, May 2022 (no235), Q8. Also NIT Delhi, CSBB203 end-sem 2023, Q3(a)}{6 marks}
+\question{Discuss the disk block allocation methods to files with suitable examples.}
+\step{Name the three methods: contiguous, linked and indexed.}
+\step{For each one draw the small picture with the blocks (see the figure above), and say what the directory keeps.}
+\step{Use one example for all. Our file has four blocks. Contiguous: blocks 4, 5, 6, 7. Linked: $6\to1\to8\to11$. Indexed: index block 3 holds 6, 1, 8, 11.}
+\step{Show the cost of reading the third block. Contiguous: 1 disk read (block $4+2=6$). Linked: 3 reads (6, 1, 8). Indexed: 2 reads (block 3, then block 8).}
+\step{Finish with the comparison table: direct access, fragmentation, growth.}
+\answer{Contiguous is fastest but suffers from external fragmentation. Linked has none, but no direct access. Indexed gives both, at the price of an index block.}
+\end{pyq}

@@ -1,0 +1,177 @@
+% ===================== CONCEPT: Machining =====================
+\section{Machining: cutting tool, lathe, drilling, milling, grinding}\label{sec:machining}
+\idea{Machining removes extra material as small pieces called \textbf{chips}, using a tool that is harder than the work. It is slower than casting or forging but gives accurate sizes and smooth surfaces.}
+\life{Sharpening a pencil: the pencil turns, the blade stays still and shavings (chips) come off. That is turning on a lathe.}
+
+\subsection{How a chip forms; orthogonal and oblique cutting}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\begin{scope}
+\fill[gray!25] (0,0) rectangle (6,1.2); \fill[gray!25] (0,1.2) rectangle (2.6,1.9); \draw[thick] (0,0) -- (6,0) (0,1.9) -- (2.1,1.9) (3.0,1.2) -- (6,1.2); \draw[thick,fill=red!20] (2.1,1.9) -- (3.0,1.2) -- (3.5,2.7) .. controls (3.6,3.2) .. (3.2,3.5) -- (2.3,3.1) .. controls (2.6,2.7) .. (2.1,1.9);
+\draw[dashed,red!70!black,thick] (2.1,1.9) -- (3.0,1.2); \draw[thick,fill=blue!15] (3.0,1.2) -- (3.6,3.1) -- (5.4,3.1) -- (5.4,1.65) -- cycle; \draw[dashed] (3.0,1.2) -- (3.0,3.3); \draw (3.0,2.6) arc (90:72:1.4); \node at (3.25,2.85) {$\alpha$}; \draw[dashed] (3,1.2) -- (5.6,1.2); \node at (4.7,1.32) {relief};
+\draw[load] (6.4,2.4) -- (5.5,2.4) node[pos=0,right] {tool moves}; \node at (4.6,2.5) {tool}; \node at (1.6,3.2) {chip}; \draw[dim] (0.5,1.2) -- (0.5,1.9) node[midway,right] {$t_0$}; \draw[gray!50!black] (2.5,1.55) -- (1.4,0.6) node[below] {shear plane}; \node at (4.4,0.5) {work};
+\end{scope}
+\begin{scope}[xshift=8.8cm,yshift=0.6cm]
+\draw[thick,fill=gray!20] (0,0) rectangle (2.4,1.6); \draw[line width=2pt,blue!60!black] (1.4,-0.2) -- (1.4,1.8); \draw[load] (2.9,0.8) -- (1.5,0.8); \draw (1.4,1.0) rectangle (1.6,0.8); \node[align=center] at (1.2,-0.8) {\textbf{Orthogonal}\\edge at $90^\circ$ to the motion};
+\begin{scope}[xshift=3.9cm]\draw[thick,fill=gray!20] (0,0) rectangle (2.4,1.6); \draw[line width=2pt,blue!60!black] (1.0,-0.2) -- (1.8,1.8); \draw[load] (2.9,0.8) -- (1.5,0.8); \node[align=center] at (1.2,-0.8) {\textbf{Oblique}\\edge at another angle};\end{scope}
+\node at (3.2,2.3) {seen from above};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & Orthogonal cutting & Oblique cutting\\
+\midrule
+Cutting edge & at $90^\circ$ to the cutting velocity & inclined, not $90^\circ$\\
+Cutting forces & two components (2-D) & three components (3-D)\\
+Chip & flows straight up the tool face, coils like a flat watch spring & flows sideways as a helix\\
+Tool life & shorter (heat on a shorter edge) & longer\\
+Examples & parting off, planing with a straight tool & most turning, milling, drilling\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Chip types:} continuous (ductile metal, high speed, good finish), discontinuous (brittle metal such as cast iron), continuous with built-up edge (ductile metal at low speed; metal sticks to the tool and spoils the finish).
+
+\subsection{Single-point cutting tool: three views and signature}\label{sec:tool}
+A single-point tool has one cutting tip (turning, boring, shaping). A drill or milling cutter is a \emph{multi-point} tool.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+% plan
+\begin{scope}
+\draw[thick,fill=blue!8] (0,0) -- (0,2.3) -- (0.75,4.2) .. controls (0.8,4.32) .. (0.95,4.3) -- (2.4,3.7) -- (2.4,0) -- cycle; \draw[thick,decorate,decoration={random steps,segment length=4pt,amplitude=1.2pt}] (0,0) -- (2.4,0);
+\draw[dashed] (0,2.3) -- (0,4.6); \draw (0,3.5) arc (90:68:1.2); \draw[gray!50!black] (0.2,3.35) -- (-0.9,3.9) node[left,align=right] {side cutting edge\\angle (SCEA)};
+\draw[dashed] (0.95,4.3) -- (3.2,4.3); \draw (2.2,4.3) arc (0:-22:1.3); \draw[gray!50!black] (2.25,4.05) -- (3.0,4.7) node[right,align=left] {end cutting edge\\angle (ECEA)};
+\draw[gray!50!black] (0.82,4.27) -- (0.5,5.0) node[above] {nose radius $r$}; \draw[gray!50!black] (0.4,3.3) -- (-0.9,2.7) node[left] {side cutting edge}; \draw[gray!50!black] (1.8,3.95) -- (3.0,3.5) node[right] {end cutting edge}; \node at (1.3,2.5) {face}; \node at (1.2,1.0) {shank}; \node at (1.2,-0.5) {\textbf{Plan (from above)}};
+\end{scope}
+% side view
+\begin{scope}[xshift=7.6cm,yshift=2.4cm]
+\draw[thick,fill=blue!8] (0,1.9) -- (0.45,0) -- (4.6,0) -- (4.6,1.5) -- (1.9,1.5) -- cycle; \draw[dashed] (0,1.9) -- (2.4,1.9); \draw (1.5,1.9) arc (0:-12:1.5); \draw[gray!50!black] (1.55,1.75) -- (2.3,2.5) node[right] {back rake $\alpha_b$}; \draw[dashed] (0,1.9) -- (0,-0.2); \draw (0,0.7) arc (-90:-77:1.2); \draw[gray!50!black] (0.12,0.65) -- (-0.7,0.3) node[left,align=right] {end relief\\(ERA)}; \node at (3.2,0.75) {shank}; \draw[gray!50!black] (0.25,0.9) -- (1.0,0.7) node[right] {end flank}; \node at (2.3,-0.45) {\textbf{Side view} (nose at the left)}; \draw[gray!50!black] (0,1.9) -- (-0.4,2.3) node[left] {nose};
+\end{scope}
+% front view
+\begin{scope}[xshift=8.2cm,yshift=-1.3cm]
+\draw[thick,fill=blue!8] (0,1.4) -- (0,0) -- (1.75,0) -- (2.2,1.95) -- cycle; \draw[dashed] (2.2,1.95) -- (0,1.95); \draw (0.8,1.95) arc (180:194:1.4); \draw[gray!50!black] (0.85,1.78) -- (0,2.4) node[left] {side rake $\alpha_s$}; \draw[dashed] (2.2,1.95) -- (2.2,-0.1); \draw (2.2,0.75) arc (-90:-103:1.2); \draw[gray!50!black] (2.08,0.72) -- (3.0,0.5) node[right] {side relief (SRA)}; \draw[gray!50!black] (2.2,1.95) -- (3.0,2.2) node[right] {side cutting edge here}; \node at (1.3,-0.45) {\textbf{Front view} (looking at the nose)};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}cl>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Order & Angle & Meaning and job & Seen in\\
+\midrule
+1 & Back rake $\alpha_b$ & slope of the face back from the nose along the shank; guides the chip & side view\\
+2 & Side rake $\alpha_s$ & slope of the face away from the side cutting edge; reduces cutting force & front view\\
+3 & End relief (ERA) & slope of the end flank; stops rubbing on the finished surface & side view\\
+4 & Side relief (SRA) & slope of the side flank; stops rubbing while feeding & front view\\
+5 & End cutting edge (ECEA) & keeps the end edge clear of the work & plan\\
+6 & Side cutting edge (SCEA) & makes the tool enter gradually, thinner chip & plan\\
+7 & Nose radius (NR) & strong tip, smooth surface & plan\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\remember{The \textbf{tool signature} (ASA system) is always written in this order: $\alpha_b$ -- $\alpha_s$ -- ERA -- SRA -- ECEA -- SCEA -- NR. Example: 8--14--6--6--6--15--1 means back rake $8^\circ$, side rake $14^\circ$, end relief $6^\circ$, side relief $6^\circ$, end cutting edge $6^\circ$, side cutting edge $15^\circ$, nose radius 1 mm. Memory line: \emph{rakes, reliefs, edges, radius}; end comes before side in the last two pairs.}
+\textbf{Effect of rake.} Large positive rake: sharp, low force, but a weak edge (for soft aluminium). Zero or negative rake: strong edge, more force (for carbide tools and hard work).
+
+\subsection{Turning on a lathe}
+In turning the \textbf{work rotates} and a single-point tool moves along or across it. Three settings matter: cutting speed $V$, feed $f$ (tool movement per turn) and depth of cut $d$.
+\boxedeq{V=\frac{\pi DN}{1000}\ \text{m/min},\qquad d=\frac{D_0-D_f}{2},\qquad t=\frac{L}{fN}\ \text{min}}
+\textbf{Number.} $D_0=50$ mm turned to $46$ mm over $L=200$ mm at $N=500$ rev/min, $f=0.2$ mm/rev.
+\begin{calc}
+V &= \dfrac{\pi\times50\times500}{1000} = 78.5\unit{m/min}\\
+d &= \dfrac{50-46}{2} = 2\unit{mm}\\
+t &= \dfrac{200}{0.2\times500} = 2\unit{min}
+\end{calc}
+
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\newcommand{\tool}[3]{\begin{scope}[shift={(#1,#2)},rotate=#3]\draw[thick,fill=blue!20] (0,0) -- (-0.18,-0.3) -- (-0.18,-0.9) -- (0.22,-0.9) -- (0.22,-0.2) -- cycle;\end{scope}}
+\newcommand{\chuck}{\draw[thick,fill=gray!50] (-0.35,0.1) rectangle (0,1.7);}
+\begin{scope}\chuck\draw[thick,fill=orange!15] (0,0.4) rectangle (1.2,1.4); \draw[thick,fill=orange!15] (1.2,0.55) rectangle (2.4,1.25); \draw[dash dot] (-0.5,0.9) -- (2.7,0.9); \tool{1.25}{0.52}{0} \draw[load] (1.9,-0.2) -- (1.3,-0.2); \node at (1,-0.75) {\textbf{Plain turning}};\end{scope}
+\begin{scope}[xshift=4.1cm]\chuck\draw[thick,fill=orange!15] (0,0.4) rectangle (2,1.4); \draw[dash dot] (-0.5,0.9) -- (2.6,0.9); \tool{2.05}{0.75}{25} \draw[load] (2.6,0.0) -- (2.6,0.8); \node at (1,-0.75) {\textbf{Facing} (flat end)};\end{scope}
+\begin{scope}[xshift=8.2cm]\chuck\draw[thick,fill=orange!15] (0,0.4) -- (2.3,0.7) -- (2.3,1.1) -- (0,1.4) -- cycle; \draw[dash dot] (-0.5,0.9) -- (2.7,0.9); \tool{1.3}{0.55}{0} \draw[load] (2.0,-0.05) -- (1.4,-0.15); \node at (1,-0.75) {\textbf{Taper turning}};\end{scope}
+\begin{scope}[xshift=12.3cm]\chuck\draw[thick,fill=orange!15] (0,0.4) rectangle (2.2,1.4); \draw[pattern=crosshatch] (0.7,0.4) rectangle (1.6,1.4); \draw[thick,fill=blue!20] (1.15,0.2) circle (0.2); \node at (1,-0.75) {\textbf{Knurling} (grip pattern)};\end{scope}
+\begin{scope}[yshift=-3.2cm]\chuck\draw[thick,fill=orange!15] (0,0.4) -- (1,0.4) -- (1,0.65) -- (1.3,0.65) -- (1.3,0.4) -- (2.2,0.4) -- (2.2,1.4) -- (1.3,1.4) -- (1.3,1.15) -- (1,1.15) -- (1,1.4) -- (0,1.4) -- cycle; \draw[dash dot] (-0.5,0.9) -- (2.6,0.9); \draw[thick,fill=blue!20] (1.03,0.62) rectangle (1.27,-0.3); \node at (1,-0.75) {\textbf{Grooving / parting}};\end{scope}
+\begin{scope}[xshift=4.1cm,yshift=-3.2cm]\chuck\draw[thick,fill=orange!15] (0,0.4) -- (1.9,0.4) -- (2.15,0.65) -- (2.15,1.15) -- (1.9,1.4) -- (0,1.4) -- cycle; \draw[dash dot] (-0.5,0.9) -- (2.6,0.9); \tool{2.05}{0.5}{45} \node at (1,-0.75) {\textbf{Chamfering}};\end{scope}
+\begin{scope}[xshift=8.2cm,yshift=-3.2cm]\chuck\draw[thick,fill=orange!15] (0,0.4) rectangle (2,1.4); \draw[thick,fill=white] (0.9,0.7) rectangle (2,1.1); \draw[thick,fill=blue!20] (0.85,0.9) -- (1.0,1.07) -- (2.9,1.07) -- (2.9,0.73) -- (1.0,0.73) -- cycle; \draw[load] (3.3,0.3) -- (2.5,0.3); \node at (1,-0.75) {\textbf{Drilling} (from tailstock)};\end{scope}
+\begin{scope}[xshift=12.3cm,yshift=-3.2cm]\chuck\draw[thick,fill=orange!15] (0,0.4) rectangle (2.2,1.4); \foreach \x in {0.9,1.05,...,2.1}{\draw (\x,0.4) -- (\x+0.08,1.4);} \tool{1.5}{0.38}{0} \node at (1,-0.75) {\textbf{Threading}};\end{scope}
+\end{tikzpicture}
+\end{center}
+\textbf{Step turning} makes two or more diameters; \textbf{boring} enlarges an existing hole from inside. \textbf{Main lathe parts:} bed, headstock (drives the chuck), tailstock (supports the free end, holds drills), carriage with tool post, lead screw (for threads).
+
+\subsection{Drilling and related operations}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\newcommand{\blk}{\draw[thick,fill=orange!15] (0,0) rectangle (1.8,1.7);}
+\begin{scope}\blk\fill[white] (0.65,0) rectangle (1.15,1.7); \draw[thick] (0.65,0) -- (0.65,1.7) (1.15,0) -- (1.15,1.7); \node[align=center] at (0.9,-0.55) {\textbf{Drilling}\\makes a hole};\end{scope}
+\begin{scope}[xshift=2.45cm]\blk\fill[white] (0.6,0) rectangle (1.2,1.7); \draw[thick] (0.6,0) -- (0.6,1.7) (1.2,0) -- (1.2,1.7); \draw[dashed] (0.66,0) -- (0.66,1.7) (1.14,0) -- (1.14,1.7); \node[align=center] at (0.9,-0.55) {\textbf{Reaming}\\exact size, smooth};\end{scope}
+\begin{scope}[xshift=4.9cm]\blk\fill[white] (0.35,0) rectangle (1.45,1.7); \draw[thick] (0.35,0) -- (0.35,1.7) (1.45,0) -- (1.45,1.7); \draw[dashed] (0.65,0) -- (0.65,1.7) (1.15,0) -- (1.15,1.7); \node[align=center] at (0.9,-0.55) {\textbf{Boring}\\enlarges a hole};\end{scope}
+\begin{scope}[xshift=7.35cm]\blk\fill[white] (0.65,0) rectangle (1.15,1.7) (0.35,1.0) rectangle (1.45,1.72); \draw[thick] (0.65,0) -- (0.65,1.0) -- (0.35,1.0) -- (0.35,1.7) (1.15,0) -- (1.15,1.0) -- (1.45,1.0) -- (1.45,1.7); \node[align=center] at (0.9,-0.55) {\textbf{Counterboring}\\seat for bolt head};\end{scope}
+\begin{scope}[xshift=9.8cm]\blk\fill[white] (0.65,0) rectangle (1.15,1.3) (0.65,1.29) -- (0.3,1.72) -- (1.5,1.72) -- (1.15,1.29) -- cycle; \draw[thick] (0.65,0) -- (0.65,1.3) -- (0.3,1.7) (1.15,0) -- (1.15,1.3) -- (1.5,1.7); \node[align=center] at (0.9,-0.55) {\textbf{Countersinking}\\cone for screw head};\end{scope}
+\begin{scope}[xshift=12.25cm]\blk\fill[white] (0.65,0) rectangle (1.15,1.7); \draw[thick,decorate,decoration={zigzag,segment length=4pt,amplitude=1.4pt}] (0.65,0) -- (0.65,1.7) (1.15,0) -- (1.15,1.7); \node[align=center] at (0.9,-0.55) {\textbf{Tapping}\\internal thread};\end{scope}
+\begin{scope}[xshift=14.7cm]\draw[thick,fill=orange!15] (0,0) -- (0,1.5) .. controls (0.2,1.8) .. (0.35,1.6) -- (0.35,1.45) -- (1.45,1.45) -- (1.45,1.6) .. controls (1.6,1.8) .. (1.8,1.5) -- (1.8,0) -- cycle; \fill[white] (0.65,0) rectangle (1.15,1.46); \draw[thick] (0.65,0) -- (0.65,1.45) (1.15,0) -- (1.15,1.45); \node[align=center] at (0.9,-0.55) {\textbf{Spot facing}\\flat seat};\end{scope}
+\end{tikzpicture}
+\end{center}
+In drilling the \textbf{tool rotates and moves down}; the work is still. A twist drill has two cutting edges and a point angle of usually $118^\circ$. \textbf{Trepanning} cuts only a ring, for very large holes.
+
+\subsection{Milling: up and down}
+In milling a \textbf{rotating cutter with many teeth} removes metal while the work is fed slowly past it. It makes flat faces, slots, keyways and gear teeth.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+% up milling: cutter clockwise rotation; work feeds to the right -> teeth at bottom move left (opposite)
+\begin{scope}
+\draw[thick,fill=gray!20] (-2.6,-1.3) -- (-2.6,-2.3) -- (3,-2.3) -- (3,-0.55) -- (1.18,-0.55) arc (-25:-90:1.3) -- cycle;
+\fill[red!35] (0,-1.3) .. controls (0.65,-1.27) and (1.05,-0.95) .. (1.18,-0.55) -- (1.6,-0.55) .. controls (1.3,-1.05) and (0.7,-1.3) .. (0,-1.3); \draw[thick,fill=blue!12] (0,0) circle (1.28); \foreach \a in {0,45,...,315}{\draw[thick,fill=blue!30] (\a:1.28) -- (\a+12:1.02) -- (\a+25:1.23) -- cycle;} \fill (0,0) circle (0.12);
+\draw[-{Latex},thick,blue!60!black] (130:0.75) arc (130:410:0.75); \draw[load] (3.0,-2.65) -- (1.4,-2.65) node[pos=0,right] {feed}; \draw[-{Latex},thick] (0.45,-1.85) -- (1.3,-1.6); \node[align=center] at (0.2,-3.4) {\textbf{Up (conventional) milling}\\teeth move against the feed\\chip: thin $\to$ thick}; 
+\end{scope}
+\begin{scope}[xshift=8.4cm]
+\draw[thick,fill=gray!20] (-2.6,-1.3) -- (-2.6,-2.3) -- (3,-2.3) -- (3,-0.55) -- (1.18,-0.55) arc (-25:-90:1.3) -- cycle;
+\fill[red!35] (0,-1.3) .. controls (0.65,-1.27) and (1.05,-0.95) .. (1.18,-0.55) -- (1.6,-0.55) .. controls (1.3,-1.05) and (0.7,-1.3) .. (0,-1.3); \draw[thick,fill=blue!12] (0,0) circle (1.28); \foreach \a in {0,45,...,315}{\draw[thick,fill=blue!30] (\a:1.28) -- (\a-12:1.02) -- (\a-25:1.23) -- cycle;} \fill (0,0) circle (0.12);
+\draw[-{Latex},thick,blue!60!black] (50:0.75) arc (50:-230:0.75); \draw[load] (3.0,-2.65) -- (1.4,-2.65) node[pos=0,right] {feed}; \draw[-{Latex},thick] (1.3,-1.6) -- (0.45,-1.85); \node[align=center] at (0.2,-3.4) {\textbf{Down (climb) milling}\\teeth move with the feed\\chip: thick $\to$ thin};
+\end{scope}
+\node[gray!50!black] at (4.3,-1.0) {red = one chip};
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Point & Up (conventional) milling & Down (climb) milling\\
+\midrule
+Tooth motion at the cut and feed & opposite directions & same direction\\
+Chip thickness & zero at entry, maximum at exit & maximum at entry, zero at exit\\
+Force on the work & lifts it from the table; strong clamps needed & presses it onto the table\\
+Rubbing, tool wear & tooth slides before it bites; more wear & less wear, longer life\\
+Surface finish & rougher & better\\
+Machine & any; safe with backlash (looseness) in the screw & needs a rigid machine without backlash\\
+Hard skin (castings) & suitable: tooth starts in clean metal & hard skin damages the teeth\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Grinding}
+Grinding uses a wheel made of thousands of hard \textbf{abrasive grains} (alumina for steel, silicon carbide for cast iron and brass, diamond for carbide) held by a \textbf{bond}. Each grain is a tiny cutting edge. It is a finishing process: very small depth of cut (about 0.01--0.05 mm), very smooth and accurate surface, and it can cut hardened steel.
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\begin{scope}\draw[thick,fill=brown!25] (1.2,1.5) circle (0.8); \fill (1.2,1.5) circle (0.08); \draw[->,thick] (1.2,1.5) ++(120:0.5) arc (120:-120:0.5); \draw[thick,fill=orange!15] (0,0.25) rectangle (3,0.68); \draw[thick,fill=gray!40] (-0.2,0) rectangle (3.2,0.25); \draw[load] (2.3,-0.25) -- (1.0,-0.25); \draw[load] (1.0,-0.4) -- (2.3,-0.4); \node at (1.5,-0.8) {\textbf{Surface grinding} (flat faces)};\end{scope}
+\begin{scope}[xshift=5.6cm]\draw[thick,fill=brown!25] (0.9,1.0) circle (0.9); \draw[thick,fill=orange!15] (2.25,1.0) circle (0.45); \draw[->,thick] (0.9,1.0) ++(100:0.55) arc (100:-100:0.55); \draw[->] (2.25,1.0) ++(90:0.25) arc (90:-100:0.25); \node at (1.4,-0.8) {\textbf{Cylindrical grinding} (shafts)};\end{scope}
+\begin{scope}[xshift=10.8cm]\draw[thick,fill=brown!25] (0.8,1.0) circle (0.85); \draw[thick,fill=orange!15] (1.95,0.85) circle (0.3); \draw[thick,fill=gray!40] (2.8,1.0) circle (0.55); \draw[thick,fill=blue!20] (1.75,0) -- (2.15,0) -- (2.15,0.5) -- (1.75,0.6) -- cycle; \node at (1.8,-0.8) {\textbf{Centreless grinding} (rods, no chuck)}; \node[above] at (0.8,1.85) {grinding wheel}; \node[above] at (3.0,1.55) {regulating wheel};\end{scope}
+\end{tikzpicture}
+\end{center}
+\textbf{Wheel terms:} \emph{grit} (grain size), \emph{grade} (how strongly the bond holds the grains), \emph{structure} (spacing). \emph{Glazing}: grains become blunt; \emph{loading}: chips fill the gaps; \emph{dressing}: sharpening the wheel with a diamond. Rule: hard work needs a soft wheel, so that blunt grains fall out and fresh ones appear.
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Operation & What rotates & What feeds & Tool & Shape made\\
+\midrule
+Turning & work & tool & single-point & cylinders, cones, threads\\
+Drilling & tool & tool & two-edge drill & holes\\
+Milling & tool & work & many teeth & flat faces, slots, gears\\
+Grinding & wheel & work or wheel & abrasive grains & fine finish on flat or round surfaces\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{traps}
+Writing the signature with nose radius first & Order: two rakes, two reliefs, two edge angles, nose radius last.\\
+Mixing side and end angles in the views & Side view shows back rake and end relief. Front view shows side rake and side relief.\\
+Calling a countersink a counterbore & Counter\emph{sink} is a cone; counter\emph{bore} is a flat-bottomed step.\\
+\end{traps}
+\howasked{Single-point tool: End May 2024 Q1, End Dec 2024 Q3(iv), End May 2025 Q6(c), End Dec 2025 Q4(b), End May 2026 Q6, and End Dec 2023 (according to the older guide), so in all six end-sems. Up and down milling: End May 2024 Q4, End May 2025 Q6(d), End Dec 2025 Q4(c). Machining sequence: End May 2024 Q3, End May 2026 Q8. Orthogonal and oblique: End Dec 2024 Q3(iv). Drilling operations: End Dec 2025 Q4(c). Grinding: not asked yet.}

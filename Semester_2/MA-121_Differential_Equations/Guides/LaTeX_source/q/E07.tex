@@ -1,0 +1,37 @@
+\begin{pyq}{E07}{Reduce to exact: integrating factor $x^h y^k$}{End 2024 Q1, 5 marks}
+\question{Check the exactness of $(y^2+2x^2y)\dd x-(2x^3-xy)\dd y=0$. If not, reduce it to exact and hence solve.}
+
+\what{the test, an integrating factor, the solution.}
+
+\method{None of the quick rules works $\to$ try the factor $x^hy^k$ and choose $h,k$ so that the multiplied equation is exact.}
+
+\step{$M=y^2+2x^2y$, $N=-(2x^3-xy)=-2x^3+xy$. Then $M_y=2y+2x^2$, $N_x=-6x^2+y$: \textbf{not exact}. \mk{1 mark}}
+
+\step{Why the quick rules fail: the equation is not homogeneous (degrees $2$ and $3$ are mixed); $(M_y-N_x)/N=\frac{8x^2+y}{-2x^3+xy}$ is not a function of $x$ alone; $(N_x-M_y)/M=\frac{-8x^2-y}{y^2+2x^2y}$ is not a function of $y$ alone. Each term of $M$ and $N$ is a power of $x$ times a power of $y$, so try $x^hy^k$.}
+
+\step{Multiply by $x^hy^k$:
+\[\underbrace{(x^hy^{k+2}+2x^{h+2}y^{k+1})}_{M_1}\dd x+\underbrace{(-2x^{h+3}y^k+x^{h+1}y^{k+1})}_{N_1}\dd y=0 .\]}
+
+\step{Differentiate:
+\[\pd{M_1}y=(k+2)x^hy^{k+1}+2(k+1)x^{h+2}y^k,\qquad \pd{N_1}x=-2(h+3)x^{h+2}y^k+(h+1)x^hy^{k+1}.\]}
+
+\step{For exactness the coefficients of the same power must agree:
+\[x^hy^{k+1}:\ k+2=h+1,\qquad x^{h+2}y^k:\ 2(k+1)=-2(h+3).\]
+That is $h-k=1$ and $h+k=-4$. Adding: $2h=-3$, so $h=-\frac32$ and $k=-\frac52$. \mk{2 marks}}
+
+\step{The factor is $x^{-3/2}y^{-5/2}$, and the multiplied equation is
+\[\big(x^{-3/2}y^{-1/2}+2x^{1/2}y^{-3/2}\big)\dd x+\big(-2x^{3/2}y^{-5/2}+x^{-1/2}y^{-3/2}\big)\dd y=0 .\]}
+
+\step{Integrate $M_1$ with respect to $x$ (power rule $\int x^n\dd x=\frac{x^{n+1}}{n+1}$):
+\[\int M_1\dd x=\frac{x^{-1/2}}{-1/2}y^{-1/2}+2\,\frac{x^{3/2}}{3/2}y^{-3/2}=-2x^{-1/2}y^{-1/2}+\tfrac43x^{3/2}y^{-3/2}.\]}
+
+\step{Every term of $N_1$ contains $x$, so nothing is added. Set equal to a constant. \mk{2 marks}}
+
+\ans{$\dfrac43\Big(\dfrac xy\Big)^{3/2}-\dfrac{2}{\sqrt{xy}}=c$, \ equivalently \ $\dfrac{2x^2-3y}{\sqrt x\,y^{3/2}}=C$.}
+\verify{$\partial_y\big(\tfrac43x^{3/2}y^{-3/2}-2x^{-1/2}y^{-1/2}\big)=-2x^{3/2}y^{-5/2}+x^{-1/2}y^{-3/2}=N_1$. (SymPy gives the same $h,k$ and solution.)}
+\traps{
+Comparing only one power & You need two equations for two unknowns $h,k$: compare both kinds of term.\\
+Losing the minus sign of $N$ & Then the system becomes $h-k=1$, $h+k=0$ and the factor fails.\\
+}
+\tip{if the paper says ``reduce to exact'' and no quick rule works, the factor $x^hy^k$ always settles it. Show the coefficient comparison clearly.}
+\end{pyq}

@@ -1,0 +1,21 @@
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Stack} & \textbf{Input} & \textbf{Action}\\\midrule
+\$ E & id $+$ id $*$ id \$ & E $\to$ T E$'$\\
+\$ E$'$ T & id $+$ id $*$ id \$ & T $\to$ F T$'$\\
+\$ E$'$ T$'$ F & id $+$ id $*$ id \$ & F $\to$ id\\
+\$ E$'$ T$'$ id & id $+$ id $*$ id \$ & match id\\
+\$ E$'$ T$'$ & $+$ id $*$ id \$ & T$'$ $\to$ $\varepsilon$\\
+\$ E$'$ & $+$ id $*$ id \$ & E$'$ $\to$ $+$ T E$'$\\
+\$ E$'$ T $+$ & $+$ id $*$ id \$ & match $+$\\
+\$ E$'$ T & id $*$ id \$ & T $\to$ F T$'$\\
+\$ E$'$ T$'$ F & id $*$ id \$ & F $\to$ id\\
+\$ E$'$ T$'$ id & id $*$ id \$ & match id\\
+\$ E$'$ T$'$ & $*$ id \$ & T$'$ $\to$ $*$ F T$'$\\
+\$ E$'$ T$'$ F $*$ & $*$ id \$ & match $*$\\
+\$ E$'$ T$'$ F & id \$ & F $\to$ id\\
+\$ E$'$ T$'$ id & id \$ & match id\\
+\$ E$'$ T$'$ & \$ & T$'$ $\to$ $\varepsilon$\\
+\$ E$'$ & \$ & E$'$ $\to$ $\varepsilon$\\
+\$ & \$ & accept\\
+\bottomrule\end{tabular}\end{center}

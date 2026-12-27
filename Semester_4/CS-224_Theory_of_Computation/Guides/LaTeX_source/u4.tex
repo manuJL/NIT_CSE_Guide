@@ -1,0 +1,83 @@
+\section{Unit 4: Simplification and normal forms}
+\subsection{Operations on context-free languages}
+Let $S_1$ and $S_2$ be the start symbols of $L_1$ and $L_2$, with different variables.
+
+\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{Operation} & \textbf{Closed?} & \textbf{Why}\\\midrule
+Union $L_1\cup L_2$ & Yes & $S\to S_1\mid S_2$\\
+Joining $L_1L_2$ & Yes & $S\to S_1S_2$\\
+Star $L_1^*$ & Yes & $S\to S_1S\mid\e$\\
+Intersection & \textbf{No} & $\{a^nb^nc^m\}\cap\{a^mb^nc^n\}=\{a^nb^nc^n\}$, not context-free\\
+Complement & \textbf{No} & Otherwise intersection would be closed (De Morgan)\\
+Intersection with a regular language & Yes & Run the PDA and the DFA together\\\bottomrule
+\end{tabularx}
+
+\subsection{Cleaning a grammar}
+\idea{Throw away what does no work. Do it in this order: null productions, unit productions, useless symbols.}
+\textbf{1. Null productions} $A\to\e$. Find all variables that can become $\e$ (nullable). For each rule, add copies with the nullable variables left out. Then delete all $\e$-rules. (If $\e$ is in the language, keep $S\to\e$ only.)
+
+\textbf{2. Unit productions} $A\to B$. For each pair with $A\Rightarrow^*B$, give $A$ all the non-unit rules of $B$. Then delete the unit rules.
+
+\textbf{3. Useless symbols.} (a) Remove variables that never reach a terminal string (not generating). (b) Then remove symbols that cannot be reached from $S$. The order (a), (b) matters.
+
+\begin{wex}{null productions}
+$S\to aAb\mid AB$, \ $A\to aA\mid\e$, \ $B\to b$. \quad Only $A$ is nullable.
+
+$S\to aAb$ gives also $ab$. $S\to AB$ gives also $B$. $A\to aA$ gives also $a$.
+
+Result: $S\to aAb\mid ab\mid AB\mid B$, \ $A\to aA\mid a$, \ $B\to b$. Now $S\to B$ is a unit rule; replace it by $S\to b$.
+\end{wex}
+
+\subsection{Chomsky normal form (CNF)}
+\keyf{\text{every rule is}\quad A\to BC\quad\text{or}\quad A\to a}
+Steps: clean the grammar. Replace a terminal inside a longer rule by a new variable. Cut long right sides into pairs with new variables. \textbf{Why?} A string of length $n$ then always needs exactly $2n-1$ steps, and the parse tree is binary.
+
+\subsection{Greibach normal form (GNF)}
+\keyf{\text{every rule is}\quad A\to a\,B_1B_2\dots B_k\qquad(k\ge0)}
+Every step produces one terminal, so a string of length $n$ needs $n$ steps. It is also the easiest form for building a PDA.
+
+Two tools: \textbf{substitution} (put the rules of a variable in its place) and \textbf{removing left recursion}: $A\to A\alpha\mid\beta$ becomes $A\to\beta\mid\beta C$, \ $C\to\alpha\mid\alpha C$ (this form has no $\e$).
+
+\subsection{CYK: is the string in the language?}
+The grammar must be in CNF. For every piece of the string, find all variables that can produce it. Start with pieces of length 1. For longer pieces try every cut into two. If $S$ is in the box of the whole string, the answer is yes. The time is of order $n^3$.
+
+\subsection{Solved questions for Unit 4}
+\begin{pyq}{Remove unit productions}{NIT Hamirpur, CS-223 end-sem, May 2023 (no208), Q4(a)}{5 marks}
+\question{$S\to AB$, \ $A\to a$, \ $B\to C\mid b$, \ $C\to D$, \ $D\to a$, \ $E\to a$. Remove the unit productions.}
+\step{Unit rules: $B\to C$ and $C\to D$. Unit pairs: $(B,C)$, $(C,D)$ and $(B,D)$.}
+\step{$D$ has the non-unit rule $D\to a$. Give it to $C$ and to $B$: $C\to a$, \ $B\to a\mid b$.}
+\step{Delete the unit rules: $S\to AB$, \ $A\to a$, \ $B\to a\mid b$, \ $C\to a$, \ $D\to a$, \ $E\to a$.}
+\step{Extra: $C$, $D$ and $E$ can no longer be reached from $S$, so they are useless.}
+\answer{$S\to AB$, \ $A\to a$, \ $B\to a\mid b$ (with $C,D,E\to a$ if only unit rules must go). The language is $\{aa,ab\}$.}
+\end{pyq}
+\begin{pyq}{Convert to Chomsky normal form}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q3(b)}{5 marks}
+\question{Convert the CFG with productions $E\to E+T\mid T$, \ $T\to a\mid(E)$ into Chomsky normal form.}
+\step{No null rules and no useless symbols. One unit rule: $E\to T$. Replace it: $E\to E+T\mid a\mid(E)$.}
+\step{New variables for terminals in long rules: $P\to+$, \ $L\to($, \ $R\to)$.}
+\[E\to EPT\mid a\mid LER\qquad T\to a\mid LER\]
+\step{Cut the rules with three variables: $X\to PT$ and $Y\to ER$.}
+\answer{$E\to EX\mid a\mid LY$; \ $T\to a\mid LY$; \ $X\to PT$; \ $Y\to ER$; \ $P\to+$; \ $L\to($; \ $R\to)$. Both grammars give the same strings up to length 8 (checked by program).}
+\end{pyq}
+\begin{pyq}{Convert to Greibach normal form}{NIT Rourkela, CS2004 end-sem, 2024 Q1(a) and 2025 Q2(b): the same grammar two years running}{5 marks}
+\question{Convert into Greibach normal form: $S\to AB$, \ $A\to BS\mid b$, \ $B\to SA\mid a$.}
+\step{Order $S<A<B$. A rule may start with a terminal or a later variable. $S\to AB$ and $A\to BS$ are fine. $B\to SA$ is not.}
+\step{Substitute $S$: $B\to ABA\mid a$. Substitute $A$: $B\to BSBA\mid bBA\mid a$.}
+\step{Remove the left recursion with a new variable $C$ ($\alpha=SBA$; $\beta=bBA$ or $a$):}
+\[B\to bBA\mid a\mid bBAC\mid aC\qquad C\to SBA\mid SBAC\]
+\step{Substitute back into $A\to BS\mid b$:}
+\[A\to bBAS\mid aS\mid bBACS\mid aCS\mid b\]
+\step{Then into $S\to AB$:}
+\[S\to bBASB\mid aSB\mid bBACSB\mid aCSB\mid bB\]
+\step{Then into $C$: write each of the five $S$ rules, followed by $BA$ and by $BAC$. This gives ten rules:}
+\begin{align*}C\to{}&bBASBBA\mid aSBBA\mid bBACSBBA\mid aCSBBA\mid bBBA\\&\mid bBASBBAC\mid aSBBAC\mid bBACSBBAC\mid aCSBBAC\mid bBBAC\end{align*}
+\answer{The rules for $S$, $A$, $B$, $C$ above. We checked by program that the language is the same up to length 9.}
+\end{pyq}
+\begin{pyq}{CYK algorithm}{NIT Rourkela, CS2004 end-sem, 2023, Q3(b)}{5 marks}
+\question{$S\to AB$, \ $A\to BB\mid a$, \ $B\to AB\mid b$. Can $aabb$ be derived? Use the CYK algorithm.}
+\step{Length 1: $a$ comes from $A$; $b$ comes from $B$.}
+\step{Length 2: $aa$ needs $AA$: no rule. $ab$ needs $AB$: $S$ and $B$. $bb$ needs $BB$: $A$.}
+\step{Fill the longer pieces with all cuts.}
+\begin{center}\small\input{fig/cyk_a}\end{center}
+\step{The box of the whole string has $A$ but not $S$.}
+\answer{No, $aabb$ is not in the language of $S$. (It can be derived from $A$: $A\Rightarrow BB$ with $B\Rightarrow^*aab$ and $B\Rightarrow b$.)}
+\end{pyq}

@@ -1,0 +1,59 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+The file name gives the course code or institute, the exam and the year. Codes that start with CS or CSD are NIT Hamirpur papers.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{10cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q1: explain the Unified process, advantages and disadvantages & \cc{CS-322\_End\_May\_2022\_no233}\\
+2 & Q7: configuration management tasks, role of the change control board & \cc{CS-322\_End\_May\_2022\_no233}\\
+3 & Q8, Q10: quality attributes; formal methods & \cc{CS-322\_End\_May\_2022\_no233}\\
+4 & Q2(a): OO analysis against OO design; coupling and cohesion in both styles & \cc{CS-322\_End\_May\_2023\_no193}\\
+5 & Q3: five coding errors with examples; refactoring & \cc{CS-322\_End\_May\_2023\_no193}\\
+6 & Q3(b): use-case diagram of online movie ticket booking & \cc{CS-601\_End\_Dec\_2019\_no31}\\
+7 & Q2(a): project manager; expert judgment & \cc{CS-601\_End\_Dec\_2019\_no31}\\
+8 & Q2: risk management; prototypes in requirement engineering & \cc{CS-612\_End\_Dec\_2019\_no24}\\
+9 & Q3, Q4: work breakdown structure; waterfall against V-model & \cc{CSD-423\_End\_May\_2018\_no232}\\
+10 & Q3, Q4: contracts; Gantt, slip, timeline and ball charts & \cc{CSD-423\_End\_May\_2022\_no129}\\
+11 & Q3(A): 200 KLOC, average experience, schedule not tight: effort, time, staff, productivity. \emph{Semi-detached: 1133.1 PM, 29.3 months, 38.7 people, 176.5 LOC per PM.} & \cc{NITKKR\_ITPC207\_End\_2019}\\
+12 & Q3: roots of a quadratic equation: boundary value and robust tests ($a,b,c$ from 0 to 100). \emph{13 and 19 tests.} & \cc{NITKKR\_SE\_End\_2024}\\
+13 & Q3: inputs 45, outputs 35, inquiries 15, files 6, interfaces 4, all factors 3; 30 lines per FP; semi-detached. \emph{538.21 FP, 16.15 KLOC, 67.6 PM, 10.9 months.} & \cc{NITP\_CS54116\_End\_2024} (mid-sem part)\\
+14 & Q2: network with 12 activities. \emph{29 person-months long; critical 2--5--6--9--11--12.} & \cc{NITP\_CS54116\_End\_2025} (mid-sem part)\\
+15 & Q1 (II): 640 bugs, three tests that find 50\% each; half of the repairs create a new bug. \emph{$640\times0.75^3=270$.} & \cc{NITP\_CS54116\_End\_2025} (end-sem part)\\
+16 & Q1 (V): twice the size, how much longer (organic)? \emph{$2^{0.399}=1.32$ times, so less than twice.} & \cc{NITP\_CS54116\_End\_2025} (end-sem part)\\
+17 & Q2: use case, class and sequence diagram for a road repair system & \cc{NITP\_CS54116\_End\_2024} (end-sem part)\\
+18 & Q4(A): 20 lakh development, ACT 25\%, life 10 years: total cost. \emph{$20+10\times0.25\times20=70$ lakh.} & \cc{NITKKR\_ITPC207\_End\_2021}\\
+\end{longtable}}
+
+\clearpage
+\section{Formula and method sheet}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Topic} & \textbf{Formula or method}\\\midrule
+Function points & $FP=UFP\,(0.65+0.01\sum F_i)$; average weights: inputs 4, outputs 5, inquiries 4, files 10, interfaces 7\\
+Basic COCOMO & $E=a(KLOC)^b$, $D=2.5E^d$, staff $=E/D$, productivity $=LOC/E$\\
+Constants & organic 2.4, 1.05, 0.38; semi-detached 3.0, 1.12, 0.35; embedded 3.6, 1.20, 0.32\\
+Critical path & ES = max EF before; LF = min LS after; float = LS $-$ ES; critical: float 0\\
+PERT & $(o+4m+p)/6$\\
+Risk exposure & probability $\times$ loss\\
+Cyclomatic complexity & $V(G)=E-N+2=P+1=$ regions\\
+Boundary value tests & $4n+1$; robust $6n+1$; worst case $5^n$\\
+Halstead & $V=N\log_2 n$; $D=\frac{n_1}{2}\cdot\frac{N_2}{n_2}$; $E=DV$\\
+Availability & $MTTF/(MTTF+MTTR)$\\
+Jelinski--Moranda; basic model & $\lambda=\phi(N-i)$; $\lambda=\lambda_0(1-\mu/\nu_0)$\\
+Maintenance & yearly cost $=ACT\times$ development cost\\\bottomrule
+\end{tabularx}
+
+\section{One-page summary}
+\begin{enumerate}
+\item \textbf{Process:} known needs $\to$ waterfall; unclear $\to$ prototype; large and risky $\to$ spiral; changing $\to$ agile. Name the fact in the story that decides.
+\item \textbf{SRS:} says what, not how. Correct, complete, unambiguous, consistent, verifiable.
+\item \textbf{Architecture:} module view, C\&C view, allocation view. Styles: pipe and filter, shared data, client--server, publish--subscribe, peer to peer.
+\item \textbf{Planning:} size $\to$ effort $\to$ time. COCOMO time uses the effort. The critical path is the longest path.
+\item \textbf{Configuration:} baseline, change request, change control board. \textbf{Risk:} identify, analyse, rank, plan, monitor.
+\item \textbf{Design:} low coupling (data is best, content is worst), high cohesion (functional is best, coincidental is worst).
+\item \textbf{UML:} use case, class, sequence, state, activity. Diamond at the whole, triangle at the parent.
+\item \textbf{Quality:} ISO 9001 gives a certificate; CMM gives a level: initial, repeatable, defined, managed, optimizing.
+\item \textbf{Testing:} black box = specification (classes, boundaries); white box = code (statements, branches, paths). A stub is called, a driver calls. Alpha at the developer, beta at the user.
+\item \textbf{Maintenance:} corrective, adaptive, perfective, preventive.
+\item \textbf{IPR:} patent 20 years; copyright life + 60 years, covers code; trademark and GI 10 years, renewable.
+\end{enumerate}
+\textbf{The day before the exam:} calculate one COCOMO, one function point, one CPM and one $V(G)$ question. Then draw one class diagram, one use-case diagram and one sequence diagram from memory. Last, read the tables for process models, coupling, cohesion, CMM and IPR.

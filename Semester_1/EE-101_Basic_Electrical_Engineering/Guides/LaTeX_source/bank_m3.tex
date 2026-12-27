@@ -1,0 +1,298 @@
+%% tri
+\begin{qbox}{Triangular wave: form factor and peak factor}{Mid Oct 2025 Q5, Mid Jan 2021 Q2, End 2024 Q4}
+\asked{Find the average value, rms value, form factor and peak factor of a triangular wave that rises from 0 to its peak and falls back to 0. (Oct 2025: peak 5 A, period 2 s. Jan 2021: peak $E$, with an equal negative half.)}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[wav,width=9.5cm,height=4cm,xlabel={$t$ (s)},ylabel={$i$ (A)},xmin=0,xmax=4.5,ymin=0,ymax=6.3,xtick={1,2,3,4},ytick={5}]\addplot coordinates{(0,0)(1,5)(2,0)(3,5)(4,0)};\end{axis}\end{tikzpicture}\end{fig}
+\method{Use areas: a straight ramp of height $h$ has area $\frac12hb$, and its square has area $\frac13h^2b$.}
+\step{Two ramps make one period: height 5 A, total width 2 s.\mk{0.5}}
+\step{Average: $I_{av}=\dfrac{\frac12\times5\times2}{2}=2.5$ A.\mk{1.5}}
+\step{rms: $I_{rms}=\sqrt{\dfrac{\frac13\times5^2\times2}{2}}=\dfrac{5}{\sqrt3}=2.887$ A.\mk{2}}
+\step{Form factor $=\dfrac{2.887}{2.5}=1.155$.\mk{1}}
+\step{Peak factor $=\dfrac{5}{2.887}=1.732$.\mk{1}}
+\ans{$I_{av}=2.5$ A, $I_{rms}=2.887$ A, form factor 1.155, peak factor 1.732. For a peak $E$: $E/2$ and $E/\sqrt3$; the two factors are the same.}
+\traps{Averaging the Jan 2021 wave over a full period & its negative half cancels the positive half; use half a period for the average\\ Using $1.11$ from memory & 1.11 belongs to the sine wave only}
+\tip{If the examiner wants integration: $i=5t$ on the first ramp, so $\int_0^1(5t)^2dt=\frac{25}{3}$. The same area.}
+\end{qbox}
+%% saw
+\begin{qbox}{Sawtooth 0 to 50, period 4 s (asked three times)}{Mid 2024 Q2, Mid Oct 2024 Q5c, Mid Feb 2025 Q4}
+\asked{Find the form factor (and the peak factor) of the sawtooth wave.}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[wav,width=9.5cm,height=4cm,xlabel={$t$ (s)},ylabel={$i$ (A)},xmin=0,xmax=9,ymin=0,ymax=62,xtick={4,8},ytick={50}]\addplot coordinates{(0,0)(4,50)(4,0)(8,50)(8,0)};\end{axis}\end{tikzpicture}\end{fig}
+\step{Equation of one ramp: $i=\dfrac{50}{4}t=12.5t$ for $0<t<4$.\mk{0.5}}
+\step{Average (thin slices added up):
+\[I_{av}=\frac14\int_0^4 12.5t\,dt=\frac14\times\frac{12.5\times4^2}{2}=25\text{ A}.\]\mk{1.5}}
+\step{Mean of the square:
+\[I_{rms}^2=\frac14\int_0^4(12.5t)^2dt=\frac14\times\frac{156.25\times4^3}{3}=833.3 .\]\mk{1.5}}
+\step{$I_{rms}=\sqrt{833.3}=28.87$ A.\mk{0.5}}
+\step{Form factor $=\dfrac{28.87}{25}=1.155$. Peak factor $=\dfrac{50}{28.87}=1.732$.\mk{1}}
+\ans{Form factor 1.155, peak factor 1.732.}
+\traps{Dividing by 8 s because two teeth are drawn & the period is one tooth, 4 s}
+\remline{Any straight ramp from 0 gives 1.155 and 1.732, whatever the peak or the period.}
+\end{qbox}
+%% m_2026_4
+\begin{qbox}{rms, average and power of a periodic current}{Mid 2026 Q4, 6 marks}
+\asked{The current $i=5t$ A for $0<t<2$ s and $i=-10$ A for $2<t<4$ s repeats every 4 s. Find its rms value, its average value, and the average power in a 10\ohm\ resistor.}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[wav,width=9.5cm,height=4.4cm,xlabel={$t$ (s)},ylabel={$i$ (A)},xmin=0,xmax=9,ymin=-13,ymax=14,xtick={2,4,6,8},ytick={-10,10}]\addplot coordinates{(0,0)(2,10)(2,-10)(4,-10)(4,0)(6,10)(6,-10)(8,-10)(8,0)};\end{axis}\end{tikzpicture}\end{fig}
+\step{Area of $i^2$, ramp: $\int_0^2(5t)^2dt=\dfrac{25\times2^3}{3}=66.67$.\mk{1.5}}
+\step{Area of $i^2$, flat part: $(-10)^2\times2=200$.\mk{1}}
+\step{$I_{rms}=\sqrt{\dfrac{66.67+200}{4}}=\sqrt{66.67}=8.165$ A.\mk{1}}
+\step{Average: $\dfrac{\frac12\times10\times2-10\times2}{4}=\dfrac{10-20}{4}=-2.5$ A.\mk{1}}
+\step{Power: $P=I_{rms}^2R=66.67\times10=666.7$ W.\mk{1.5}}
+\ans{$I_{rms}=8.165$ A, $I_{av}=-2.5$ A, $P=666.7$ W.}
+\traps{Finding power from the average current & heating depends on the square: always use rms\\ Taking the area of $-10$ squared as $-200$ & a square is positive}
+\end{qbox}
+%% m_may23_2
+\begin{qbox}{Clipped full-wave rectified sine}{Mid May 2023 Q2, 5 marks}
+\asked{Find the average and rms values of a full-wave rectified sine wave that is cut flat at $0.707V_m$.}
+\begin{fig}{The wave follows the sine up to $45^\circ$, stays flat to $135^\circ$, then follows the sine down.}\begin{tikzpicture}\begin{axis}[wav,width=10cm,height=4cm,xlabel={$\theta$},ylabel={$v$},xmin=0,xmax=390,ymin=0,ymax=1.15,xtick={45,135,180,360},xticklabels={$45^\circ$,$135^\circ$,$180^\circ$,$360^\circ$},ytick={0.707,1},yticklabels={$0.707V_m$,$V_m$}]\addplot[domain=0:360,samples=145]{min(abs(sin(x)),0.707)};\addplot[dashed,thin,gray,domain=0:360,samples=100]{abs(sin(x))};\end{axis}\end{tikzpicture}\end{fig}
+\step{The period is $\pi$. By symmetry: two sine pieces of $0$ to $\frac\pi4$, and one flat piece of width $\frac\pi2$.\mk{0.5}}
+\step{Area of one sine piece: $V_m\left[-\cos\theta\right]_0^{\pi/4}=V_m(1-0.707)=0.293V_m$.\mk{1}}
+\step{Area of the flat piece: $0.707V_m\times\frac\pi2=1.111V_m$.\mk{0.5}}
+\step{$V_{av}=\dfrac{2(0.293)+1.111}{\pi}V_m=0.540V_m$.\mk{0.5}}
+\step{Square of one sine piece: $V_m^2\left[\frac\theta2-\frac{\sin2\theta}{4}\right]_0^{\pi/4}=V_m^2(0.3927-0.25)=0.1427V_m^2$.\mk{1}}
+\step{Square of the flat piece: $0.5V_m^2\times\frac\pi2=0.7854V_m^2$.\mk{0.5}}
+\step{$V_{rms}=V_m\sqrt{\dfrac{2(0.1427)+0.7854}{\pi}}=0.584V_m$.\mk{1}}
+\ans{$V_{av}=0.540V_m$, $V_{rms}=0.584V_m$.}
+\end{qbox}
+%% m_und_3b
+\begin{qbox}{Ramp and negative step}{Mid (undated) Q3b, 3 marks}
+\asked{A voltage rises from 0 to 2 V in the first second and is $-4$ V in the next second; the period is 2 s. Find the average, the rms value and the form factor.}
+\step{Average: $\dfrac{\frac12\times2\times1-4\times1}{2}=-1.5$ V.\mk{1}}
+\step{rms: $\sqrt{\dfrac{\frac13\times2^2\times1+4^2\times1}{2}}=\sqrt{8.667}=2.944$ V.\mk{1}}
+\step{Form factor $=\dfrac{2.944}{1.5}=1.963$ (size of the average).\mk{1}}
+\ans{$V_{av}=-1.5$ V, $V_{rms}=2.944$ V, form factor 1.963.}
+\end{qbox}
+%% m_feb22b_5
+\begin{qbox}{AC generation; rms of a ramp and a step}{Mid Feb 2022 (set B) Q5, 3 + 2 marks}
+\asked{(a) Explain how a sinusoidal voltage is generated. (b) A current falls steadily from 0 to $-6$ A in the first half period, and is $+6$ A in the second half. Find its rms value.}
+\step{(a) Write the full-marks answer on AC generation from the start of this section.\mk{3}}
+\step{(b) Mean square: the ramp gives $\frac13\times6^2=12$ over its half; the step gives $6^2=36$ over its half.\mk{1}}
+\step{$I_{rms}=\sqrt{\dfrac{12+36}{2}}=\sqrt{24}=4.90$ A.\mk{1}}
+\ans{$I_{rms}=4.90$ A.}
+\end{qbox}
+%% m_may22_4
+\begin{qbox}{Half-wave rectified sine; values at an instant}{Mid May 2022 Q4, 3 + 3 marks}
+\asked{(a) Find the average and rms values of a half-wave rectified sine wave. (b) A 50 Hz current has a peak of 100 A. Find its value $\frac{1}{600}$ s after zero, and the time when it is 86.6 A.}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[wav,width=9.5cm,height=3.6cm,xlabel={$\theta$},ylabel={$v$},xmin=0,xmax=760,ymin=0,ymax=1.2,xtick={180,360,540,720},xticklabels={$\pi$,$2\pi$,$3\pi$,$4\pi$},ytick={1},yticklabels={$V_m$}]\addplot[domain=0:720,samples=200]{max(sin(x),0)};\end{axis}\end{tikzpicture}\end{fig}
+\step{(a) Average over $2\pi$: $\dfrac{1}{2\pi}\int_0^\pi V_m\sin\theta\,d\theta=\dfrac{2V_m}{2\pi}=0.318V_m$.\mk{1.5}}
+\step{rms: $\sqrt{\dfrac{1}{2\pi}\int_0^\pi V_m^2\sin^2\theta\,d\theta}=\sqrt{\dfrac{V_m^2}{2\pi}\times\dfrac\pi2}=\dfrac{V_m}{2}$.\mk{1.5}}
+\step{(b) $i=100\sin(100\pi t)$. At $\frac{1}{600}$ s the angle is $30^\circ$, so $i=50$ A.\mk{1.5}}
+\step{$\sin(100\pi t)=0.866$ means $60^\circ=\frac\pi3$, so $t=\frac{1}{300}$ s.\mk{1.5}}
+\ans{(a) $0.318V_m$ and $0.5V_m$. (b) 50 A; 3.33 ms.}
+\traps{Dividing by $\pi$ instead of $2\pi$ & the half-wave pattern repeats only after $2\pi$, with a silent half}
+\end{qbox}
+%% m_oct24_5
+\begin{qbox}{Sinusoids as phasors; adding two sinusoids}{Mid Oct 2024 Q5a--b, 4 marks}
+\asked{(a) Write $v=-8\sin(30t+60^\circ)$ V as a phasor. (b) Add $v_1=-10\sin(\omega t+30^\circ)$ and $v_2=20\cos(\omega t-45^\circ)$ using phasors.}
+\method{Turn every term into a cosine first: $-\sin x=\cos(x+90^\circ)$.}
+\step{(a) $v=8\cos(30t+150^\circ)$, so $\phas V=8\angle150^\circ$ V (peak value, cosine reference).\mk{1.5}}
+\step{(b) $v_1=10\cos(\omega t+120^\circ)$, so $\phas V_1=10\angle120^\circ=-5+j8.66$.\mk{0.5}}
+\step{$\phas V_2=20\angle-45^\circ=14.14-j14.14$.\mk{0.5}}
+\step{Sum: $9.14-j5.48$.\mk{0.5}}
+\step{Polar: $\sqrt{9.14^2+5.48^2}=10.66$; angle $-\tan^{-1}\dfrac{5.48}{9.14}=-30.95^\circ$.\mk{1}}
+\begin{fig}{}\begin{tikzpicture}[scale=0.16]\draw[-Stealth,gray] (-8,0)--(18,0) node[right]{\small real}; \draw[-Stealth,gray] (0,-15.5)--(0,11) node[above]{\small $j$}; \draw[ph,main] (0,0)--(-5,8.66) node[left]{$V_1$}; \draw[ph,ideac] (0,0)--(14.14,-14.14) node[right]{$V_2$}; \draw[ph,fullc] (0,0)--(9.14,-5.48) node[right]{$V_1+V_2$}; \draw[dashed,gray] (-5,8.66)--(9.14,-5.48)--(14.14,-14.14);\end{tikzpicture}\end{fig}
+\ans{(a) $8\angle150^\circ$ V. (b) $v_1+v_2=10.66\cos(\omega t-30.95^\circ)$ V.}
+\traps{Reading $-8\sin(\cdot)$ as $8\angle60^\circ$ & the minus sign is a $180^\circ$ turn and the sine is $90^\circ$ behind the cosine}
+\tip{State your reference (``cosine, peak values''). With a sine reference the answer to (a) is $8\angle-120^\circ$, which is equally right.}
+\end{qbox}
+%% m_2026_5
+\begin{qbox}{Phasor, current and power of a pure inductor}{Mid 2026 Q5, 6 marks}
+\asked{A 50 Hz sinusoidal voltage has a peak of 100 V and is 50 V at $t=0$. Write it as a phasor. It is applied to a pure 10 mH inductor: find the rms current, the active power and the reactive power.}
+\step{$v=100\sin(\omega t+\phi)$. At $t=0$: $\sin\phi=0.5$, so $\phi=30^\circ$.\mk{1}}
+\step{$\phas V=\dfrac{100}{\sqrt2}\angle30^\circ=70.71\angle30^\circ$ V (rms).\mk{1}}
+\step{$X_L=2\pi\times50\times0.01=3.142$\ohm.\mk{1}}
+\step{$I=\dfrac{70.71}{3.142}=22.51$ A, and it lags by $90^\circ$: $\phas I=22.51\angle-60^\circ$ A.\mk{1}}
+\step{$P=VI\cos90^\circ=0$.\mk{1}}
+\step{$Q=VI\sin90^\circ=70.71\times22.51=1591.5$ VAR.\mk{1}}
+\ans{$70.71\angle30^\circ$ V, 22.51 A, $P=0$, $Q=1591.5$ VAR.}
+\traps{Using the peak 100 V to get the rms current & rms with rms; $100/3.142=31.8$ A is the peak current}
+\end{qbox}
+%% m_jan23_4a
+\begin{qbox}{Series R--L circuit: everything}{Mid Jan 2023 Q4a, 3 marks}
+\asked{15\ohm\ and 25 mH are in series on 240 V, 50 Hz. Find the impedance, admittance, current, power factor and the three powers.}
+\step{$X_L=2\pi\times50\times0.025=7.854$\ohm.\mk{0.5}}
+\step{$\phas Z=15+j7.854=16.93\angle27.64^\circ$\ohm.\mk{0.5}}
+\step{$\phas Y=\dfrac1{\phas Z}=0.0591\angle-27.64^\circ$ S.\mk{0.5}}
+\step{$I=\dfrac{240}{16.93}=14.17$ A.\mk{0.5}}
+\step{Power factor $=\cos27.64^\circ=0.886$ lagging.\mk{0.25}}
+\step{$P=14.17^2\times15=3014$ W.\mk{0.25}}
+\step{$Q=14.17^2\times7.854=1578$ VAR.\mk{0.25}}
+\step{$S=240\times14.17=3402$ VA.\mk{0.25}}
+\ans{$16.93\angle27.64^\circ$\ohm, $0.0591\angle-27.64^\circ$ S, 14.17 A, 0.886 lagging, 3014 W, 1578 VAR, 3402 VA.}
+\end{qbox}
+%% m_jan23_4c
+\begin{qbox}{Two impedances in parallel}{Mid Jan 2023 Q4c, 2 marks}
+\asked{$10+j5$\ohm\ and $8+j6$\ohm\ are in parallel on 200 V. Find the total current and its phase angle.}
+\step{$\phas I_1=\dfrac{200}{10+j5}=16-j8$ A.\mk{0.5}}
+\step{$\phas I_2=\dfrac{200}{8+j6}=16-j12$ A.\mk{0.5}}
+\step{$\phas I=32-j20=37.74\angle-32.0^\circ$ A.\mk{1}}
+\ans{37.74 A, lagging by $32.0^\circ$ (power factor 0.848).}
+\end{qbox}
+%% m_jan21_3
+\begin{qbox}{Find the elements of two parallel branches}{Mid Jan 2021 Q3, 6 marks}
+\asked{An R--C branch and an R--L branch are in parallel on 200 V, 50 Hz. Each takes 10 A. The R--C current leads by $60^\circ$ and the R--L current lags by $30^\circ$. Find all the elements and the total power.}
+\step{Both impedances: $\dfrac{200}{10}=20$\ohm.\mk{0.5}}
+\step{R--C branch: $R_1=20\cos60^\circ=10$\ohm\ and $X_C=20\sin60^\circ=17.32$\ohm.\mk{1}}
+\step{$C=\dfrac{1}{2\pi\times50\times17.32}=183.8\,\mu$F.\mk{1}}
+\step{R--L branch: $R_2=20\cos30^\circ=17.32$\ohm\ and $X_L=20\sin30^\circ=10$\ohm.\mk{1}}
+\step{$L=\dfrac{10}{2\pi\times50}=31.83$ mH.\mk{1}}
+\step{$P=10^2\times10+10^2\times17.32=2732$ W.\mk{1.5}}
+\ans{10\ohm, 183.8 $\mu$F; 17.32\ohm, 31.83 mH; 2732 W.}
+\end{qbox}
+%% m_feb22a_2a
+\begin{qbox}{Coil in parallel with an R--C branch}{Mid Feb 2022 (set A) Q2a, 7 marks}
+\asked{A coil (9\ohm, 0.02 H) is in parallel with 4\ohm\ in series with 350 $\mu$F, on 110 V, 50 Hz. Find the branch currents, the total current, the power factor, and draw the phasor diagram.}
+\begin{cir}\draw (0,0) to[sV,l={110 V}] (0,2.8)--(6,2.8); \draw (3,2.8) to[R,l=$9\,\Omega$,i>_=$I_1$] (3,1.4) to[L,l=0.02 H] (3,0); \draw (6,2.8) to[R,l=$4\,\Omega$,i>_=$I_2$] (6,1.4) to[C,l=$350\,\mu$F] (6,0)--(0,0);\end{cir}
+\step{$X_L=314.16\times0.02=6.283$\ohm\ and $X_C=\dfrac{1}{314.16\times350\times10^{-6}}=9.095$\ohm.\mk{1}}
+\step{$\phas Z_1=9+j6.283=10.98\angle34.92^\circ$\ohm.\mk{0.5}}
+\step{$\phas Z_2=4-j9.095=9.935\angle-66.26^\circ$\ohm.\mk{0.5}}
+\step{$\phas I_1=\dfrac{110}{\phas Z_1}=10.02\angle-34.92^\circ$ A.\mk{1}}
+\step{$\phas I_2=\dfrac{110}{\phas Z_2}=11.07\angle66.26^\circ$ A.\mk{1}}
+\step{$\phas I=\phas I_1+\phas I_2=12.67+j4.40=13.42\angle19.14^\circ$ A.\mk{1}}
+\step{Power factor $=\cos19.14^\circ=0.945$ leading. $P=110\times13.42\times0.945=1394$ W.\mk{1}}
+\begin{fig}{Phasor diagram (1 mark)}\begin{tikzpicture}[scale=0.28]\draw[ph] (0,0)--(16,0) node[right]{$V$}; \draw[ph,main] (0,0)--(8.215,-5.736) node[below right]{$I_1$}; \draw[ph,ideac] (0,0)--(4.456,10.13) node[above]{$I_2$}; \draw[ph,fullc] (0,0)--(12.67,4.40) node[right]{$I$}; \draw[dashed,gray] (8.215,-5.736)--(12.67,4.40)--(4.456,10.13);\end{tikzpicture}\end{fig}
+\ans{10.02 A, 11.07 A; total $13.42\angle19.14^\circ$ A; power factor 0.945 leading; 1394 W.}
+\end{qbox}
+%% par200
+\begin{qbox}{Coil in parallel with an R--C branch (asked twice)}{Mid (undated) Q4, End Jul 2021 Q2a}
+\asked{A coil (10\ohm, 0.12 H) is in parallel with 20\ohm\ in series with 40 $\mu$F, on 200 V, 50 Hz. Find the currents, the power factor and the power, and draw the phasor diagram.}
+\begin{cir}\draw (0,0) to[sV,l={200 V}] (0,2.8)--(6,2.8); \draw (3,2.8) to[R,l=$10\,\Omega$,i>_=$I_1$] (3,1.4) to[L,l=0.12 H] (3,0); \draw (6,2.8) to[R,l=$20\,\Omega$,i>_=$I_2$] (6,1.4) to[C,l=$40\,\mu$F] (6,0)--(0,0);\end{cir}
+\step{$X_L=314.16\times0.12=37.70$\ohm\ and $X_C=\dfrac{1}{314.16\times40\times10^{-6}}=79.58$\ohm.\mk{1}}
+\step{$\phas Z_1=10+j37.70=39.00\angle75.14^\circ$\ohm.\mk{0.5}}
+\step{$\phas Z_2=20-j79.58=82.05\angle-75.89^\circ$\ohm.\mk{0.5}}
+\step{$\phas I_1=\dfrac{200}{\phas Z_1}=5.128\angle-75.14^\circ$ A.\mk{0.5}}
+\step{$\phas I_2=\dfrac{200}{\phas Z_2}=2.437\angle75.89^\circ$ A.\mk{0.5}}
+\step{$\phas I=1.909-j2.592=3.219\angle-53.64^\circ$ A.\mk{1}}
+\step{Power factor $=\cos53.64^\circ=0.593$ lagging.\mk{0.5}}
+\step{$P=200\times3.219\times0.593=381.8$ W. Total impedance $=\dfrac{200}{3.219}=62.1$\ohm.\mk{0.5}}
+\begin{fig}{Phasor diagram}\begin{tikzpicture}[scale=0.65]\draw[ph] (0,0)--(4.5,0) node[right]{$V$}; \draw[ph,main] (0,0)--(1.315,-4.956) node[below]{$I_1$}; \draw[ph,ideac] (0,0)--(0.594,2.364) node[above]{$I_2$}; \draw[ph,fullc] (0,0)--(1.909,-2.592) node[right]{$I$}; \draw[dashed,gray] (1.315,-4.956)--(1.909,-2.592)--(0.594,2.364);\end{tikzpicture}\end{fig}
+\ans{$I_1=5.13$ A, $I_2=2.44$ A, $I=3.22$ A lagging by $53.6^\circ$; power factor 0.593 lagging; 381.8 W.}
+\traps{Adding 5.13 and 2.44 & the currents are $151^\circ$ apart, so the total is \emph{smaller} than $I_1$}
+\end{qbox}
+%% m_feb22b_3
+\begin{qbox}{Series--parallel circuit with a known branch current}{Mid Feb 2022 (set B) Q3, 5 marks}
+\asked{$2+j3$\ohm\ is in series with a parallel pair: $5-j5$\ohm, carrying 2.5 A, and $4+j2$\ohm. Find the supply voltage, the power factor, $P$ and $Q$.}
+\begin{cir}\draw (0,0) node[left]{A} to[generic,l=$2+j3$,o-] (3,0)--(3,0.9) to[generic,l=$5-j5$,i>^={2.5 A}] (6.4,0.9)--(6.4,0) to[short,-o] (8,0) node[right]{B}; \draw (3,0)--(3,-0.9) to[generic,l_=$4+j2$,i>_=$I'$] (6.4,-0.9)--(6.4,0); \nd{3,0}{above left}{C} \nd{6.4,0}{above right}{D}\end{cir}
+\method{Start where you know the current. Take $2.5\angle0^\circ$ A as the reference.}
+\step{$\phas V_{CD}=2.5(5-j5)=17.68\angle-45^\circ$ V.\mk{1}}
+\step{$\phas I'=\dfrac{17.68\angle-45^\circ}{4+j2}=3.953\angle-71.57^\circ=1.25-j3.75$ A.\mk{1}}
+\step{Total current: $\phas I_T=3.75-j3.75=5.303\angle-45^\circ$ A.\mk{0.5}}
+\step{$\phas V_{AB}=\phas V_{CD}+(2+j3)\phas I_T=31.25-j8.75=32.45\angle-15.64^\circ$ V.\mk{1}}
+\step{Angle between $V$ and $I$: $-15.64-(-45)=29.36^\circ$. Power factor $=0.872$ lagging.\mk{0.5}}
+\step{$P=32.45\times5.303\times0.872=150$ W, and $Q=32.45\times5.303\times\sin29.36^\circ=84.4$ VAR.\mk{1}}
+\ans{32.45 V, 0.872 lagging, 150 W, 84.4 VAR.}
+\end{qbox}
+%% m_feb25_3
+\begin{qbox}{Series--parallel AC circuit}{Mid Feb 2025 Q3, 5 marks}
+\asked{$\phas Z_1=4+j6$ is in series with $\phas Z_2=10-j12$ and $\phas Z_3=6+j10$ in parallel, on 200 V. Find the three currents.}
+\step{$\phas Z_2+\phas Z_3=16-j2$ and $\phas Z_2\phas Z_3=(60+120)+j(100-72)=180+j28$.\mk{0.5}}
+\step{$\phas Z_{23}=\dfrac{180+j28}{16-j2}=10.86+j3.11$\ohm.\mk{1}}
+\step{$\phas Z=14.86+j9.11=17.43\angle31.5^\circ$\ohm.\mk{0.5}}
+\step{$\phas I_1=\dfrac{200}{\phas Z}=11.47\angle-31.5^\circ$ A.\mk{1}}
+\step{Voltage across the pair: $\phas V_{23}=\phas I_1\phas Z_{23}=129.6\angle-15.5^\circ$ V.\mk{0.5}}
+\step{$\phas I_2=\dfrac{\phas V_{23}}{10-j12}=8.30\angle34.7^\circ$ A.\mk{0.75}}
+\step{$\phas I_3=\dfrac{\phas V_{23}}{6+j10}=11.12\angle-74.6^\circ$ A.\mk{0.75}}
+\ans{$11.47\angle-31.5^\circ$ A, $8.30\angle34.7^\circ$ A, $11.12\angle-74.6^\circ$ A.}
+\end{qbox}
+%% m_2023_3
+\begin{qbox}{Equivalent impedance at a given frequency}{Mid 2023 Q3, 5 marks}
+\asked{Find the input impedance at $\omega=5$ rad/s.}
+\begin{cir}\draw (0,0) to[short,o-] (2,0)--(9.6,0); \draw (0,2.5) to[short,o-] (2,2.5) to[C,l=200 mF] (4.5,2.5) to[L,l=2 H] (7,2.5)--(9.6,2.5) to[C,l=500 mF] (9.6,0); \draw (2,2.5) to[R,l=$10\,\Omega$] (2,0); \draw (7,2.5) to[R,l=$6\,\Omega$] (7,0);\end{cir}
+\step{Reactances: 200 mF gives $-j\dfrac{1}{5\times0.2}=-j1$; 2 H gives $j10$; 500 mF gives $-j0.4$\ohm.\mk{1.5}}
+\step{$6\parallel(-j0.4)=0.0266-j0.398$\ohm.\mk{1}}
+\step{Add in series: $0.0266+j8.602$\ohm.\mk{1}}
+\step{Parallel with 10\ohm: $\phas Z=\dfrac{10(0.0266+j8.602)}{10.0266+j8.602}=4.255+j4.929$\ohm.\mk{1.5}}
+\ans{$\phas Z=4.26+j4.93=6.51\angle49.2^\circ$\ohm.}
+\end{qbox}
+%% m_2023_6
+\begin{qbox}{Wattmeter reading}{Mid 2023 Q6, 5 marks}
+\asked{A $120\angle30^\circ$ V (rms) source feeds $4-j2$\ohm\ in series with a parallel pair ($j9$\ohm\ and 12\ohm) through a wattmeter. Find its reading.}
+\method{The wattmeter shows $VI\cos\varphi$, where $\varphi$ is the angle of the load impedance. The source angle of $30^\circ$ does not matter.}
+\step{$j9\parallel12=\dfrac{j108}{12+j9}=4.32+j5.76$\ohm.\mk{1.5}}
+\step{$\phas Z=8.32+j3.76=9.13\angle24.32^\circ$\ohm.\mk{1}}
+\step{$I=\dfrac{120}{9.13}=13.14$ A.\mk{1}}
+\step{$W=120\times13.14\times\cos24.32^\circ=1437$ W.\mk{1.5}}
+\ans{The wattmeter reads 1437 W.}
+\traps{Using $30^\circ$ as the power-factor angle & it is only the starting angle of the source}
+\end{qbox}
+%% coil10u
+\begin{qbox}{Coil in series with 10 $\mu$F, equal voltages (asked twice)}{Mid 2024 Q4 (6 marks), Mid May 2023 Q3}
+\asked{A coil of power factor 0.8 is in series with a 10 $\mu$F capacitor at 50 Hz. The voltages across the coil and the capacitor are equal. Find the resistance and inductance of the coil.}
+\begin{fig}{}\begin{circuitikz}\draw (0,0) to[sV,l=50 Hz] (0,2) to[R,l=$R$] (2.5,2) to[L,l=$L$] (5,2) to[C,l=$10\,\mu$F] (5,0)--(0,0); \draw[<->,main] (0.4,2.9)--(4.7,2.9) node[midway,above]{coil};\end{circuitikz}\qquad\begin{tikzpicture}[scale=0.9]\draw[ph,main] (0,0)--(3.2,0) node[midway,below]{$R=254.6$}; \draw[ph,remc] (3.2,0)--(3.2,2.4) node[midway,right]{$X_L=191$}; \draw[ph] (0,0)--(3.2,2.4) node[midway,above,sloped]{$Z=318.3$};\end{tikzpicture}\end{fig}
+\method{Same current and equal voltages mean equal impedances: $Z_{coil}=X_C$.}
+\step{$X_C=\dfrac{1}{2\pi\times50\times10\times10^{-6}}=318.3$\ohm.\mk{1.5}}
+\step{So $Z_{coil}=318.3$\ohm.\mk{1}}
+\step{$R=Z\cos\varphi=318.3\times0.8=254.6$\ohm.\mk{1.5}}
+\step{$X_L=Z\sin\varphi=318.3\times0.6=191.0$\ohm.\mk{1}}
+\step{$L=\dfrac{191.0}{2\pi\times50}=0.608$ H.\mk{1}}
+\ans{$R=254.6$\ohm, $L=0.608$ H.}
+\traps{Setting $X_L=X_C$ & the \emph{whole coil} ($R$ and $L$) has the same voltage as the capacitor, not $L$ alone; this is not resonance}
+\end{qbox}
+%% m_jan23_3b
+\begin{qbox}{Capacitor to raise the power factor; why power factor matters}{Mid Jan 2023 Q3b, Q4b (3.5 + 2.5 marks)}
+\asked{A load takes 2.5 kW at 0.71 lagging from 230 V, 50 Hz. Find the load current, and the current and value of the capacitor that raises the power factor to 0.866 lagging. Also state the practical importance of the power factor (see the box above).}
+\step{$I_L=\dfrac{2500}{230\times0.71}=15.31$ A, lagging by $44.77^\circ$.\mk{1}}
+\step{$Q_C=2500(\tan44.77^\circ-\tan30^\circ)=2500(0.9918-0.5774)=1036$ VAR.\mk{1}}
+\step{$I_C=\dfrac{1036}{230}=4.50$ A.\mk{0.5}}
+\step{$C=\dfrac{4.50}{314.16\times230}=62.3\,\mu$F.\mk{1}}
+\begin{fig}{The capacitor current cancels part of the lagging current}\begin{tikzpicture}[scale=0.33]\draw[ph] (0,0)--(15,0) node[right]{$V$}; \draw[ph,ideac] (0,0)--(10.87,-10.78) node[below]{$I_L=15.31$ A}; \draw[ph,remc] (10.87,-10.78)--(10.87,-6.28) node[midway,right]{$I_C=4.50$ A}; \draw[ph,fullc] (0,0)--(10.87,-6.28) node[right]{$I=12.55$ A};\end{tikzpicture}\end{fig}
+\ans{$I_L=15.31$ A, $I_C=4.50$ A, $C=62.3\,\mu$F. The line current falls from 15.31 A to 12.55 A.}
+\traps{Using $\sin$ in place of $\tan$ & $P$ stays the same, so $Q=P\tan\varphi$}
+\end{qbox}
+%% m_feb25_6
+\begin{qbox}{Capacitor for unity power factor}{Mid Feb 2025 Q6, 5 marks}
+\asked{A 550 W load at 0.8 lagging is fed from 220 V, 50 Hz. Show that about $\frac{1}{44\pi}\times10^{-2}$ F makes the power factor unity.}
+\readas{the printed value fits a capacitor in \emph{series} with the load.}
+\step{$I=\dfrac{550}{220\times0.8}=3.125$ A.\mk{1}}
+\step{$Z=\dfrac{220}{3.125}=70.4$\ohm.\mk{1}}
+\step{$X_L=70.4\times0.6=42.24$\ohm.\mk{1}}
+\step{Unity power factor in series needs $X_C=X_L=42.24$\ohm.\mk{1}}
+\step{$C=\dfrac{1}{100\pi\times42.24}=75.4\,\mu$F.\mk{1}}
+\ans{$C=75.4\,\mu$F. The paper's value is 72.3 $\mu$F, which is ``about'' the same ($X_C$ rounded to 44\ohm). A capacitor in \emph{parallel} would need only $412.5/(314.16\times220^2)=27.1\,\mu$F.}
+\end{qbox}
+%% m_may23_5
+\begin{qbox}{Series resonance: find R, C and $f_0$}{Mid May 2023 Q5, 5 marks}
+\asked{At resonance a series RLC circuit takes 0.1 W from 1 V, and the voltage across the 0.05 H inductor is 70.71 V. The bandwidth is 200 rad/s. Find $R$, $C$ and the resonant frequency.}
+\step{$R=\dfrac{V^2}{P}=\dfrac{1}{0.1}=10$\ohm.\mk{1}}
+\step{$I_0=\dfrac{1}{10}=0.1$ A.\mk{0.5}}
+\step{$X_L=\dfrac{70.71}{0.1}=707.1$\ohm.\mk{1}}
+\step{$\omega_0=\dfrac{707.1}{0.05}=14\,142$ rad/s, so $f_0=2251$ Hz.\mk{1.5}}
+\step{$C=\dfrac{1}{\omega_0^2L}=0.1\,\mu$F.\mk{1}}
+\chk{$R/L=10/0.05=200$ rad/s, the given bandwidth.}
+\ans{$R=10$\ohm, $C=0.1\,\mu$F, $f_0=2251$ Hz.}
+\end{qbox}
+%% m_may23_4
+\begin{qbox}{RC transient with a charged capacitor}{Mid May 2023 Q4, 5 marks}
+\asked{100 V is switched on to 2 M\ohm\ in series with 5 $\mu$F. The capacitor already holds 50 V. Find the first rate of rise of its voltage, and the voltage after five time constants.}
+\readas{the polarity of the 50 V is not marked. It is taken the same way as the supply charges it.}
+\step{$\tau=RC=2\times10^6\times5\times10^{-6}=10$ s.\mk{1}}
+\step{$v_C=100+(50-100)e^{-t/10}=100-50e^{-t/10}$.\mk{1.5}}
+\step{First rate: $\dfrac{100-50}{10}=5$ V/s.\mk{1.5}}
+\step{At $5\tau$: $v_C=100-50e^{-5}=99.66$ V.\mk{1}}
+\ans{5 V/s and 99.66 V. (With the opposite polarity: 15 V/s and 98.99 V.)}
+\end{qbox}
+%% m_feb22a_2b
+\begin{qbox}{Balanced star load}{Mid Feb 2022 (set A) Q2b, 3 marks}
+\asked{A balanced star load of $6+j8$\ohm\ per phase is on 380 V, three-phase. Find the line current, power factor and the powers.}
+\step{$V_{ph}=\dfrac{380}{\sqrt3}=219.4$ V and $Z=\sqrt{6^2+8^2}=10$\ohm.\mk{0.5}}
+\step{$I_L=I_{ph}=21.94$ A. Power factor $=\frac{6}{10}=0.6$ lagging.\mk{1}}
+\step{$P=3\times21.94^2\times6=8664$ W.\mk{0.75}}
+\step{$Q=3\times21.94^2\times8=11\,552$ VAR.\mk{0.75}}
+\ans{21.94 A, 0.6 lagging, 8.66 kW, 11.55 kVAR, 14.44 kVA.}
+\end{qbox}
+%% m_feb22a_3a
+\begin{qbox}{B--H curve; iron ring}{Mid Feb 2022 (set A) Q3a, 3 + 3 marks}
+\asked{Explain the B--H curve. Then find the current for 2 mWb in a ring of length 5 m, area 25 cm$^2$, $\mu_r=550$, with 500 turns.}
+\step{B--H curve: draw the loop with $B_r$ and $H_c$ marked and explain it (End-Sem Guide or Concepts Book).\mk{3}}
+\step{$B=\dfrac{2\times10^{-3}}{25\times10^{-4}}=0.8$ T.\mk{0.75}}
+\step{$H=\dfrac{0.8}{4\pi\times10^{-7}\times550}=1157.5$ AT/m.\mk{0.75}}
+\step{$NI=1157.5\times5=5787$ AT.\mk{0.75}}
+\step{$I=\dfrac{5787}{500}=11.57$ A.\mk{0.75}}
+\ans{11.57 A.}
+\end{qbox}
+%% m_feb22a_4b
+\begin{qbox}{PMMC voltmeter: torque and deflection}{Mid Feb 2022 (set A) Q4b, 4 marks}
+\asked{A PMMC voltmeter has 12 k\ohm, 100 turns, a $4\times3$ cm coil, 0.06 T and a spring of $25\times10^{-7}$ N\,m per degree. Find the deflection at 300 V.}
+\step{$I=\dfrac{300}{12\,000}=25$ mA.\mk{1}}
+\step{$T_d=NBIA=100\times0.06\times0.025\times(0.04\times0.03)=1.8\times10^{-4}$ N\,m.\mk{1.5}}
+\step{$\theta=\dfrac{1.8\times10^{-4}}{25\times10^{-7}}=72^\circ$.\mk{1.5}}
+\ans{$T_d=1.8\times10^{-4}$ N\,m, $\theta=72^\circ$.}
+\end{qbox}

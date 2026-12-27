@@ -1,0 +1,31 @@
+\begin{pyq}{E11}{Reduce to exact: integrating factor depending on $y$ only}{End 2026 Q1, 5 marks}
+\question{Solve by reducing it to exact: $\;y(x+y+1)\dd x+x(x+3y+2)\dd y=0$.}
+
+\what{a suitable integrating factor and the solution.}
+
+\method{Test $\to$ try $(N_x-M_y)/M$ (function of $y$ only) $\to$ factor $e^{\int\dots\dd y}$ $\to$ exact.}
+
+\step{Expand: $M=xy+y^2+y$, $N=x^2+3xy+2x$.}
+
+\step{$M_y=x+2y+1$, $N_x=2x+3y+2$: not equal, so \textbf{not exact}. \mk{1 mark}}
+
+\step{$N_x-M_y=x+y+1$. Divide by $M=y(x+y+1)$:
+\[\frac{N_x-M_y}{M}=\frac{x+y+1}{y(x+y+1)}=\frac1y ,\]
+a function of $y$ only. \mk{1 mark}}
+
+\step{Integrating factor $e^{\int\frac1y\dd y}=e^{\log y}=y$.}
+
+\step{Multiply by $y$: $(xy^2+y^3+y^2)\dd x+(x^2y+3xy^2+2xy)\dd y=0$. Check: both cross-derivatives equal $2xy+3y^2+2y$. Exact. \mk{1 mark}}
+
+\step{$\displaystyle\int(xy^2+y^3+y^2)\dd x=\frac{x^2y^2}2+xy^3+xy^2$. All terms of the new $N$ contain $x$; nothing is added.}
+
+\step{Set equal to a constant and multiply by $2$. \mk{2 marks}}
+
+\ans{$x^2y^2+2xy^3+2xy^2=C$.}
+\verify{$u=x^2y^2+2xy^3+2xy^2$: $u_x=2xy^2+2y^3+2y^2=2(yM)$, $u_y=2x^2y+6xy^2+4xy=2(yN)$.}
+\traps{
+Trying $1/(Mx+Ny)$ & The equation is not homogeneous (it has the degree-1 terms $y$ and $2x$), so that rule does not apply.\\
+Cancelling $(x+y+1)$ wrongly & $M=y(x+y+1)$ exactly, so the cancellation leaves $1/y$.\\
+}
+\tip{End-sem Q1 has been ``reduce to exact'' every year. Try the four rules in this order: homogeneous, $f(xy)$-shape, $x$ only, $y$ only; then $x^hy^k$.}
+\end{pyq}

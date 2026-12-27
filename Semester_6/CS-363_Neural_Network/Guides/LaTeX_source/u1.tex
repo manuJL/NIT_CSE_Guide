@@ -1,0 +1,147 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: One neuron}
+\textbf{Biological neuron:} \emph{dendrites} receive signals, the \emph{cell body} (soma) adds them, the \emph{axon} sends a pulse if the sum is large enough, \emph{synapses} connect to the next cells; their strength changes when we learn.
+\cfig{\begin{tikzpicture}[scale=.88,transform shape]\foreach \i/\y in {1/1.2,2/0,3/-1.2}{\node (x\i) at (0,\y){$x_{\i}$};}\node[tn,minimum size=1.1cm] (s) at (3.6,0){$\sum$};\node[mod,minimum height=1cm] (f) at (6.2,0){$f(net)$};\foreach \i in {1,2,3}{\draw[->,thick] (x\i)--node[lab]{$w_{\i}$}(s);}\draw[->,thick] (3.6,1.6) node[above]{bias $b$}--(s);\draw[->,thick] (s)--node[above]{$net$}(f);\draw[->,thick] (f)--(8.2,0) node[right]{$y$};\end{tikzpicture}}{Artificial neuron: $net=\sum w_ix_i+b$, $y=f(net)$. Inputs = dendrites, weights = synapses, sum = cell body, output = axon.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+& \textbf{McCulloch--Pitts (1943)} & \textbf{Perceptron (Rosenblatt, 1958)}\\\midrule
+Inputs & 0 or 1 & any numbers\\
+Weights & fixed by the designer & learned\\
+Output & 1 if $net\ge\theta$, else 0 & sign or step of $net$\\
+AND (two inputs) & $w=(1,1)$, $\theta=2$ & found from examples\\
+OR; NOT & $w=(1,1)$, $\theta=1$; $w=-1$, $\theta=0$ & \\\bottomrule
+\end{tabularx}}
+
+\needspace{9\baselineskip}
+\textbf{Learning rules} (input $x$, target $t$, output $o$, learning rate $\eta$):
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule\textbf{Rule}&\textbf{Change $\Delta w$}&\textbf{Remark}\\\midrule
+Hebb&$\eta\,o\,x$&no target; ``cells that fire together wire together''\\
+Correlation&$\eta\,t\,x$&Hebb with the target\\
+Perceptron&$\eta\,(t-o)\,x$&step function; stops if classes are separable\\
+Adaline (Widrow--Hoff)&$\eta\,(t-net)\,x$&before the activation function\\
+Delta&$\eta\,(t-o)f'(net)\,x$&smooth $f$; leads to backpropagation\\
+Competitive&$\eta\,(x-w)$ for the winner&no target; self-organizing map\\\bottomrule\end{tabular}\end{center}
+\cfig{\begin{tikzpicture}[scale=.8]\foreach \s/\t in {0/{AND: one line is enough},7/{XOR: no line is possible}}{\begin{scope}[xshift=\s cm]\draw[->] (-.4,0)--(3,0) node[right]{$x_1$};\draw[->] (0,-.4)--(0,2.8) node[above]{$x_2$};\node[font=\small] at (1.4,-.8){\t};\end{scope}}\foreach \x/\y in {0/0,0/2,2/0}\draw[fill=white,thick] (\x,\y) circle(.14);\fill[cbblue] (2,2) circle(.15);\draw[trapred,thick] (.7,2.6)--(2.7,.6);\begin{scope}[xshift=7cm]\foreach \x/\y in {0/0,2/2}\draw[fill=white,thick] (\x,\y) circle(.14);\foreach \x/\y in {0/2,2/0}\fill[cbblue] (\x,\y) circle(.15);\end{scope}\end{tikzpicture}}{Full circles: output 1. A single perceptron can only draw one line. XOR needs a hidden layer.}
+
+\section{Unit 2: Backpropagation}
+\idea{Go forward to get the output. Compare with the target. Send the error backwards: each weight gets its share of the blame.}
+Error $E=\frac12\sum_k(t_k-y_k)^2$. \textbf{Gradient descent:} go a small step downhill: $w\leftarrow w-\eta\,\partial E/\partial w$. With the chain rule:
+\keyf{\delta_k=(t_k-y_k)\,f'(net_k),\qquad\delta_j=f'(net_j)\sum_k\delta_kw_{kj},\qquad\Delta w_{kj}=\eta\,\delta_k\,z_j,\quad\Delta v_{ji}=\eta\,\delta_j\,x_i}
+$x_i$ input, $z_j$ output of hidden neuron $j$, $v_{ji}$ weight from input $i$ to $j$, $w_{kj}$ weight from $j$ to output $k$. A bias is a weight with input 1.
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule\textbf{Activation}&\textbf{$f$}&\textbf{$f'$ from the output $y$}&\textbf{Range}\\\midrule
+Sigmoid&$1/(1+e^{-n})$&$y(1-y)$, at most 0.25&0 to 1\\
+Bipolar sigmoid&$2/(1+e^{-n})-1$&$\frac12(1-y^2)$&$-1$ to 1\\
+tanh&$\tanh n$&$1-y^2$&$-1$ to 1\\
+ReLU&$\max(0,n)$&1 or 0&0 to $\infty$\\
+Leaky ReLU&$\max(0.01n,n)$&1 or 0.01&all numbers\\
+Softmax&$e^{n_i}/\sum e^{n_j}$&&probabilities\\\bottomrule\end{tabular}\end{center}
+\begin{algo}{Training of a multilayer perceptron}
+choose small random weights
+repeat (one round over all examples = one epoch):
+    for each example or batch:
+        forward: outputs of all layers
+        backward: delta of the output layer, then of the hidden layers
+        change all weights with the old deltas
+until the error on the VALIDATION data does not become smaller any more
+test once with the test data, forward only
+\end{algo}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}\toprule
+\textbf{Kind} & \textbf{Weights change after} & \textbf{120,000 examples: changes per epoch}\\\midrule
+Batch (BGD) & all examples: smooth, slow & 1\\
+Stochastic (SGD) & each example: noisy, quick & 120,000\\
+Mini-batch & e.g. 240 examples: usual & 500\\\bottomrule
+\end{tabularx}}
+
+\textbf{Learning rate:} too large: jumps over the valley; too small: very slow; try 0.1, 0.01, 0.001. \textbf{Momentum:} keep a part (often 0.9) of the last step. \textbf{Vanishing gradient:} with sigmoid each layer multiplies the error by at most 0.25; after 10 layers less than $10^{-6}$ is left (for weights not larger than 1). Remedy: ReLU, good starting weights, batch normalization, shortcuts (ResNet).
+
+\section{Unit 3: Autoencoders and other classical networks}
+\textbf{Auto-associative network, autoencoder:} the target is the input itself. The narrow middle layer must keep the important things.
+\cfig{\begin{tikzpicture}[scale=.8,transform shape]\foreach \i in {0,1,2,3,4}{\node[tn,minimum size=.45cm] (a\i) at (0,\i*.62){};\node[tn,minimum size=.45cm] (c\i) at (6,\i*.62){};}\foreach \i in {0,1}{\node[tn new,minimum size=.45cm] (b\i) at (3,.93+\i*.62){};}\foreach \i in {0,...,4}\foreach \j in {0,1}{\draw[gray] (a\i)--(b\j);\draw[gray] (b\j)--(c\i);}\node at (0,-.55){input $x$};\node at (3,-.55){code $h$};\node at (6,-.55){output $\hat x\approx x$};\node at (1.5,3){encoder};\node at (4.5,3){decoder};\end{tikzpicture}}{Autoencoder. Loss: $\|x-\hat x\|^2$.}
+\textbf{PCA:} with linear units and squared error the code spans the same space as the first principal components. Non-linear units can do more.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Type} & \textbf{Extra idea}\\\midrule
+Undercomplete & code smaller than the input\\
+Sparse & the code may be large, but only few units are active: penalty $\lambda\sum|h_i|$ or $\beta\sum_jKL(\rho\|\hat\rho_j)$ ($\rho$ wanted, $\hat\rho_j$ measured mean activity)\\
+Denoising & input with noise, target without noise\\
+Contractive & penalty on $\|\partial h/\partial x\|^2$: a small change of the input shall not change the code\\
+Contrastive & pull codes of similar inputs together, push others apart: $L=y\,d^2+(1-y)\max(0,m-d)^2$ with distance $d$, margin $m$, $y=1$ for a similar pair\\
+Variational & code is a distribution; can produce new examples\\\bottomrule
+\end{tabularx}}
+
+(The syllabus says ``contrastive autoencoders''. Many books only have \emph{contractive} ones. Ask which is meant; know both.)
+
+\textbf{Radial basis function network (RBFN):} one hidden layer; unit $j$ measures the nearness to its centre $c_j$: $\varphi_j=e^{-\|x-c_j\|^2/2\sigma_j^2}$; output $y=\sum w_j\varphi_j$. Training: (1) centres: random examples or k-means; (2) spread: for example $\sigma=d_{max}/\sqrt{2M}$ ($d_{max}$ largest distance of the $M$ centres) or mean distance to the next centres; (3) weights: a linear problem, $W=\Phi^{+}T$ or delta rule.
+\cmp{Point}{MLP}{RBFN}{%
+Hidden unit & weighted sum, works on a whole half plane & distance, works only near its centre\\
+Hidden layers & one or more & one\\
+Training & everything by backpropagation, slow & two steps, quick\\}
+\textbf{Self-organizing map (Kohonen):} no targets. Neurons lie on a grid. For each $x$: find the \emph{winner} (smallest $\|x-w_j\|$); move the winner and its neighbours: $w\leftarrow w+\eta(x-w)$; make $\eta$ and the neighbourhood smaller with time. Similar inputs end near each other on the map. \textbf{Hopfield:} every neuron is connected to all others: $W=\sum_pX_pX_p^T$ with zero diagonal; the state runs down to a stored pattern: memory by content. \textbf{BAM:} two layers, pairs $(X,Y)$: $W=\sum X_pY_p^T$.
+
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\subsection{Solved questions for Units 1 to 3}
+\begin{pyq}{Neuron and its model}{NIT Hamirpur, EE-370, Nov 2023, Q1; EE-370, Dec 2022, Q1(a); EEO-316, Dec 2019, Q1 (Electrical open elective)}{5 + 5 marks}
+\question{(a) Explain the biological neuron and the model of McCulloch and Pitts. (b) Derive the delta rule for a single neuron.}
+\step{(a) Draw the neuron, name the four parts, draw the model next to it, make the table ``dendrite = input''. Give AND with $\theta=2$. Limits: only 0 and 1, no learning.}
+\step{(b) $E=\frac12(t-o)^2$, $o=f(net)$, $net=\sum w_ix_i$.}
+\step{Chain rule: $\dfrac{\partial E}{\partial w_i}=\dfrac{\partial E}{\partial o}\cdot\dfrac{\partial o}{\partial net}\cdot\dfrac{\partial net}{\partial w_i}=-(t-o)\cdot f'(net)\cdot x_i$.}
+\step{Downhill: $\Delta w_i=-\eta\,\partial E/\partial w_i=\eta\,(t-o)f'(net)\,x_i$.}
+\end{pyq}
+\begin{pyq}{Delta rule with numbers}{NIT Hamirpur, EE-370, Dec 2022, Q1(b) (Electrical open elective)}{5 marks}
+\question{$X_1=(1,-2,0,-1)$, $t=-1$; $X_2=(0,1.5,-0.5,-1)$, $t=-1$; $X_3=(-1,1,0.5,-1)$, $t=1$. $W=(1,-1,0,0.5)$, bipolar sigmoid, $\eta=0.1$. One iteration.}
+\step{$X_1$: $net=1+2+0-0.5=2.5$; $o=0.848$; $f'=\frac12(1-o^2)=0.140$. Factor $0.1(-1-0.848)0.140=-0.0259$. $W=(0.974,-0.948,0,0.526)$.}
+\step{$X_2$: $net=-1.948$; $o=-0.750$; $f'=0.218$; factor $-0.00545$. $W=(0.974,-0.956,0.003,0.531)$.}
+\step{$X_3$: $net=-2.460$; $o=-0.843$; $f'=0.145$; factor $+0.0267$.}
+\answer{$W=(0.947,\,-0.930,\,0.016,\,0.505)$.}
+\end{pyq}
+\begin{pyq}{One step of backpropagation}{NIT Hamirpur, EE-370, Dec 2020, Q1(b) and Nov 2023, Q2: the same figure (Electrical open elective)}{5 marks; 10 marks}
+\question{Find the new weights and biases. All neurons have the bipolar sigmoid, $\eta=0.25$, target 1.}
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]\node[tn] (x1) at (0,1.4){$X_1$};\node[tn] (x2) at (0,-1.4){$X_2$};\node[tn] (z1) at (4,1.4){$Z_1$};\node[tn] (z2) at (4,-1.4){$Z_2$};\node[tn] (y) at (8,0){$Y$};\draw[->] (-1.3,1.4) node[left]{0}--(x1);\draw[->] (-1.3,-1.4) node[left]{1}--(x2);\draw[->,thick] (x1)--node[lab]{0.6}(z1);\draw[->,thick] (x1)--node[lab,pos=.75]{$-0.3$}(z2);\draw[->,thick] (x2)--node[lab,pos=.75]{$-0.1$}(z1);\draw[->,thick] (x2)--node[lab]{0.4}(z2);\draw[->,thick] (z1)--node[lab]{0.4}(y);\draw[->,thick] (z2)--node[lab]{0.1}(y);\draw[->] (4,2.7) node[above]{bias 0.3}--(z1);\draw[->] (4,-2.7) node[below]{bias 0.5}--(z2);\draw[->] (8,1.4) node[above]{bias $-0.2$}--(y);\draw[->,thick] (y)--(9.5,0);\end{tikzpicture}}{Network of the question.}
+\step{Forward: $Z_1$: $0\cdot0.6+1\cdot(-0.1)+0.3=0.2$; $z_1=\frac2{1+e^{-0.2}}-1=0.0997$.}
+\step{$Z_2$: $0+0.4+0.5=0.9$; $z_2=0.4219$.}
+\step{$Y$: $0.4\cdot0.0997+0.1\cdot0.4219-0.2=-0.1179$; $y=-0.0589$.}
+\step{Backward: $\delta_y=(1+0.0589)\cdot\frac12(1-0.0589^2)=0.5276$.}
+\step{$\delta_1=0.5276\cdot0.4\cdot\frac12(1-0.0997^2)=0.1045$; \quad$\delta_2=0.5276\cdot0.1\cdot\frac12(1-0.4219^2)=0.0217$.}
+\step{To $Y$: $0.4+0.25\cdot0.5276\cdot0.0997=0.4131$; $0.1+0.25\cdot0.5276\cdot0.4219=0.1557$; bias $-0.2+0.25\cdot0.5276=-0.0681$.}
+\step{To $Z_1$: from $X_1$ 0.6 (input 0: no change); from $X_2$ $-0.1+0.25\cdot0.1045=-0.0739$; bias $0.3261$.}
+\step{To $Z_2$: from $X_1$ $-0.3$; from $X_2$ $0.4+0.25\cdot0.0217=0.4054$; bias $0.5054$.}
+\step{Check: with the new weights $y=0.025$, nearer to 1 than before.}
+\pyfile[bp.py]{prog/bp.py}
+\outfile{prog/bp.out}
+\end{pyq}
+\begin{pyq}{Why XOR is impossible for one neuron}{NIT Trichy, CSPE72 cycle test 1, Aug 2025, Q2 and end-sem, Nov 2025, Q1(a)}{3 marks; 2 marks}
+\question{Show it mathematically, for any weights and bias.}
+\step{Suppose output 1 means $w_1x_1+w_2x_2+b>0$. XOR needs:}
+\step{(0,0): $b\le0$. \quad(1,0): $w_1+b>0$. \quad(0,1): $w_2+b>0$. \quad(1,1): $w_1+w_2+b\le0$.}
+\step{Add the two middle ones: $w_1+w_2+2b>0$. Therefore $w_1+w_2+b>-b\ge0$. This contradicts the last one.}
+\end{pyq}
+\begin{pyq}{XOR with radial functions}{NIT Silchar, CS486 mid-sem, Oct 2023, Q3; theory: NIT Hamirpur, EE-370, 2020, Q2(a), 2023, Q3(a); EEO-316, 2019, Q2(b)}{6 marks; 5 marks}
+\question{Implement XOR with an RBF network. (Hamirpur: explain the network and how centres, spread and weights are found.)}
+\step{Theory: Unit 3. Centres $c_1=(1,1)$, $c_2=(0,0)$; $\varphi=e^{-\|x-c\|^2}$.}
+\begin{center}\small\begin{tabular}{@{}ccccc@{}}\toprule$x$&$\varphi_1$&$\varphi_2$&$\varphi_1+\varphi_2$&XOR\\\midrule(0,0)&0.135&1&1.135&0\\(0,1), (1,0)&0.368&0.368&0.736&1\\(1,1)&1&0.135&1.135&0\\\bottomrule\end{tabular}\end{center}
+\step{Output 1 if $\varphi_1+\varphi_2<0.95$: neuron with weights $-1,-1$ and bias $0.95$. A line is enough in the new space.}
+\end{pyq}
+\begin{pyq}{Kohonen: who wins?}{NIT Hamirpur, EEO-316, Dec 2019, Q4(a) (Electrical open elective); map and flow chart: EE-370, 2020, Q1(a), 2023, Q4(a)}{5 marks}
+\question{$W_1=(1,0.9,0.7,0.5,0.3)$, $W_2=(0.3,0.5,0.7,0.9,1)$, $X=(0,0.5,1,0.5,0)$, $\eta=0.25$. Winner and new weights?}
+\step{$d_1^2=1+0.16+0.09+0+0.09=1.34$. \quad$d_2^2=0.09+0+0.09+0.16+1=1.34$.}
+\step{\textbf{A tie!} Usual agreement: the unit with the smaller number wins: unit 1.}
+\step{$W_1+0.25(X-W_1)=(0.75,\,0.8,\,0.775,\,0.5,\,0.225)$.}
+\step{If you choose unit 2: $(0.225,\,0.5,\,0.775,\,0.8,\,0.75)$. Write that the distances are equal.}
+\end{pyq}
+\needspace{14\baselineskip}
+\begin{pyq}{Hopfield memory}{NIT Hamirpur, EE-370, Dec 2022, Q2(a) (Electrical open elective)}{5 marks}
+\question{Store $X_1=(1,1,1,1,1)$, $X_2=(1,-1,1,-1,1)$, $X_3=(-1,1,-1,1,-1)$. Recall for $X=(1,1,-1,1,1)$?}
+\step{$W=\sum X_pX_p^T$, diagonal zero: {\small$\begin{pmatrix}0&-1&3&-1&3\\-1&0&-1&3&-1\\3&-1&0&-1&3\\-1&3&-1&0&-1\\3&-1&3&-1&0\end{pmatrix}$}}
+\step{Change one neuron after the other, start with neuron 1. $net_1=-1-3-1+3=-2$: becomes $-1$. $net_2=4$: 1. $net_3=-2$: $-1$. $net_4=4$: 1. $net_5=-8$: $-1$.}
+\step{State $(-1,1,-1,1,-1)=X_3$. A second round changes nothing. Energy $-\frac12s^TWs$ went from 2 to $-18$.}
+\answer{Recall $X_3$ in the order 1 to 5.}
+\step{\textbf{Remark:} the input differs from $X_1$ in only one place. If neuron 3 is changed first, $net_3=4$ and we get $X_1$ (energy $-6$). Five neurons are too few for three patterns: reliable memory is about $0.14\,n$ patterns. State your order.}
+\end{pyq}
+\begin{pyq}{Associative memory corrects an error}{NIT Hamirpur, EE-370, Dec 2020, Q2(b) (Electrical open elective)}{5 marks}
+\question{Pairs: $X_1=(1,1,1,1,1,1)$, $Y_1=(1,1,1)$; $X_2=-X_1$, $Y_2=-Y_1$; $X_3=(1,1,-1,-1,1,1)$, $Y_3=(1,-1,1)$; $X_4=-X_3$, $Y_4=-Y_3$. Test with $(-1,1,1,1,1,1)$.}
+\step{$W=\sum X_pY_p^T$: rows 1, 2, 5, 6 are $(4,0,4)$; rows 3 and 4 are $(0,4,0)$.}
+\step{Probe: $X^TW=(-4+4+4+4,\;4+4,\;-4+4+4+4)=(8,8,8)$: $Y=(1,1,1)=Y_1$.}
+\step{Back: $WY_1=(8,8,4,4,8,8)$: $X=(1,1,1,1,1,1)=X_1$. The wrong first bit is repaired.}
+\end{pyq}

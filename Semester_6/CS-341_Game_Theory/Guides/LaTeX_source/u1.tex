@@ -1,0 +1,141 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Units 1 and 2: Solving games}
+\subsection{Games as tables}
+\begin{wex}{the Prisoner's Dilemma}
+Two partners in crime are asked separately. The numbers are the payoffs (more is better): first for player 1 (rows), then for player 2 (columns).
+\begin{center}\begin{tabular}{@{}l|cc@{}}&Cooperate&Defect\\\hline Cooperate&5, 5&2, 6\\Defect&6, 2&\textbf{4, 4}\end{tabular}\end{center}
+\step{If the other cooperates: defect gives $6>5$. If the other defects: defect gives $4>2$.}
+\step{Defect is always better: it is a \textbf{dominant strategy}. Both defect and get 4, although 5 was possible for both.}
+\end{wex}
+\begin{itemize}
+\item A \textbf{game} has players, strategies for each player, and payoffs. The table is the \emph{normal (strategic) form}. We can also write \emph{costs} instead of payoffs; then less is better.
+\item \textbf{Strictly dominated:} another strategy is better against \emph{everything}. \textbf{Weakly dominated:} never worse and at least once better. Delete dominated strategies again and again (\emph{iterated elimination}). With strict domination the order does not matter; with weak domination it can matter.
+\item \textbf{Rationalizable:} a strategy that is a best reply to some belief about what the other (also clever) player does. With two players this is what remains after deleting strictly dominated strategies.
+\end{itemize}
+\idea{\textbf{Nash equilibrium (NE):} nobody can improve by changing \emph{only his own} strategy. Method: in each column underline the best payoff of player 1, in each row the best payoff of player 2. A cell with two underlines is a pure NE.}
+
+\subsection{Mixed strategies}
+Sometimes there is no pure NE (rock--paper--scissors). Then players choose by chance. \textbf{Nash's theorem:} every game with finitely many players and strategies has at least one NE, perhaps mixed.
+\keyf{\text{My probabilities make the \emph{other} player indifferent between his strategies.}}
+\begin{wex}{meeting a friend}
+Both want to meet, but player 1 prefers cricket (C) and player 2 football (F): (C,C) $=(2,1)$, (F,F) $=(1,2)$, otherwise $(0,0)$.
+\step{Player 2 plays C with probability $q$. Player 1 gets $2q$ from C and $1-q$ from F. Equal: $q=1/3$.}
+\step{Player 1 plays C with $p$: player 2 gets $p$ from C and $2(1-p)$ from F. Equal: $p=2/3$.}
+\step{Payoff for each: $2q=2/3$. This is less than in both pure equilibria, because they often miss each other.}
+\end{wex}
+\textbf{Correlated equilibrium:} a public signal, for example a coin, tells the players what to do, and nobody wants to disobey. In the example: heads, both cricket; tails, both football. Each one gets $\frac12\cdot2+\frac12\cdot1=1.5$. It is easy to compute (linear program), while a NE is hard.
+
+\textbf{Learning in games:} \emph{best-response dynamics}: again and again one player changes to his best reply. This ends if the game has a \emph{potential} (a number that rises with each improvement), for example routing games. \emph{Fictitious play}: reply to the frequencies seen so far. \emph{No-regret learning}: the average play comes near to a correlated equilibrium.
+
+\subsection{Games with turns}
+\textbf{Extensive form} is a tree. A dotted line joins nodes that a player cannot distinguish (\emph{information set}). A \textbf{strategy} is a complete plan: one action for \emph{each} of my information sets.
+
+\textbf{Backward induction:} begin at the last decisions, write down the best action, go up. The result is a \textbf{subgame perfect equilibrium (SPE)}: a NE in every subgame. A NE that needs an empty threat (``if you do this, I will hurt both of us'') is not subgame perfect.
+
+\textbf{Mixed or behavioural:} a \emph{mixed} strategy throws a dice once and picks a whole plan. A \emph{behavioural} strategy throws a new dice at each information set. If a player never forgets (\emph{perfect recall}), both are equally strong (Kuhn's theorem).
+
+\subsection{Repeated games}
+The game is played again and again; a payoff tomorrow counts only $\delta$ times as much ($0<\delta<1$, \emph{discount factor}). $5$ for ever is worth $5+5\delta+5\delta^2+\dots=\dfrac{5}{1-\delta}$.
+
+\textbf{Known last round:} in the last round both defect; so also in the round before; and so on. Always defection. \textbf{No known end:} cooperation is possible with \emph{grim trigger} (cooperate until somebody defects once, then defect for ever) or \emph{tit for tat} (copy the last move of the other). The \textbf{folk theorem} says: with $\delta$ near 1 every payoff better than the punishment can be reached.
+
+\subsection{Bayesian games}
+A player does not know the \emph{type} of the other, only its probability. A strategy tells what each type does. \textbf{Bayesian Nash equilibrium:} each type maximizes its expected payoff.
+
+\subsection{Cooperative games}
+Players may form groups (\emph{coalitions}) and share money. The \textbf{characteristic function} $v(S)$ is what the group $S$ can earn alone.
+
+\textbf{Core:} all divisions $x$ with $\sum_ix_i=v(N)$ and $\sum_{i\in S}x_i\ge v(S)$ for every group: no group wants to leave. The core can be empty.
+
+\textbf{Shapley value:} the fair share: the average of what a player adds when all enter the room in random order.
+\keyf{\phi_i=\sum_{S\not\ni i}\frac{|S|!\,(n-|S|-1)!}{n!}\bigl[v(S\cup\{i\})-v(S)\bigr]}
+\begin{wex}[data from NIT Durgapur, CSE-726, 2023, Q5(b)]{$v(1)=10,\ v(2)=12,\ v(12)=23$}
+\step{Order 1, 2: player 1 adds 10, player 2 adds 13. Order 2, 1: player 2 adds 12, player 1 adds 11.}
+\step{Averages: $\phi_1=10.5$, $\phi_2=12.5$. Sum 23.}
+\end{wex}
+
+\subsection{Solved questions for Units 1 and 2}
+\begin{pyq}{Two traders: at the same time or one after the other}{NIT Hamirpur, CS-723 end-sem, Dec 2022, Q1}{20 marks}
+\question{Rows trader 1, columns trader 2. (A,A) $=(1,1)$, (A,P) $=(3,2)$, (P,A) $=(2,4)$, (P,P) $=(4,3)$. (a) Dominant strategy, NE? (b) Trader 1 moves first: subgame perfect NE. (c) Normal form of the sequential game, all NE. (d) NE that are not subgame perfect? (e) What is striking?}
+\step{(a) For trader 1 P is better in both columns ($2>1$, $4>3$): \textbf{dominant}. Trader 2 has none: against A she takes P ($2>1$), against P she takes A ($4>3$). NE: \textbf{(P, A)} with $(2,4)$.}
+\step{(b) Tree and backward induction:}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]\node[tn] (r) at (0,0){1};\node[tn] (a) at (-3,-1.2){2};\node[tn] (p) at (3,-1.2){2};\draw[very thick,cbblue] (r)--node[lab]{A}(a);\draw[gray] (r)--node[lab]{P}(p);\foreach \n/\x/\t/\l/\s in {a/-4.3/{1, 1}/A/gray,a/-1.7/{3, 2}/P/very thick,p/1.7/{2, 4}/A/very thick,p/4.3/{4, 3}/P/gray}{\node (z) at (\x,-2.5){\t};\draw[cbblue,\s] (\n)--node[lab]{\l}(z);}\end{tikzpicture}}{Thick: best choices. Trader 1 compares 3 (after A) with 2 (after P).}
+\step{SPE: trader 1 plays A; trader 2 plays ``P after A, A after P''. Payoffs $(3,2)$.}
+\step{(c) A plan of trader 2 has two letters: (answer to A, answer to P).}
+\begin{center}\begin{tabular}{@{}l|cccc@{}}&AA&AP&PA&PP\\\hline A&1, 1&1, 1&\textbf{3, 2}&3, 2\\P&\textbf{2, 4}&4, 3&2, 4&4, 3\end{tabular}\end{center}
+\step{Two pure NE: (A, PA) and (P, AA).}
+\step{(d) (P, AA) is not subgame perfect: it needs the threat ``I play A even after A''. If trader 1 really plays A, trader 2 prefers P. The threat is empty.}
+\answer{(e) Trader 1 now plays A, which was \emph{dominated} before, and gets 3 instead of 2. To move first and be seen is worth something (\emph{commitment}); trader 2 gets 2 instead of 4.}
+\end{pyq}
+\begin{pyq}{Two cars on a narrow road}{NIT Hamirpur, CS-723 end-sem, Dec 2022, Q4}{20 marks}
+\question{Straight (S), left (L), right (R). One goes straight, the other swerves: 3 and $-1$. Both left or both right: 0, 0. Otherwise a crash: $-4,-4$. (a) Matrix, (b) rationalizable strategies, (c) pure NE, (d) NE with Row pure and Column mixing, (e) NE with both mixing two strategies.}
+\begin{center}\begin{tabular}{@{}l|ccc@{}}&S&L&R\\\hline S&$-4,-4$&$\mathbf{3,-1}$&$\mathbf{3,-1}$\\L&$\mathbf{-1,3}$&0, 0&$-4,-4$\\R&$\mathbf{-1,3}$&$-4,-4$&0, 0\end{tabular}\end{center}
+\step{(b) S is the best reply to L; L and R are best replies to S. So all three are rationalizable.}
+\step{(c) The four bold cells: (S,L), (S,R), (L,S), (R,S).}
+\step{(d) Row plays S. Column gets $-1$ from L and from R, so she may mix them with any $p$. Row: S gives 3 for each $p$; L and R give at most 0. So Row S, Column L with $p$, R with $1-p$, for \emph{every} $0<p<1$.}
+\step{(e) Both use S and L. Column plays S with $q$. Row: S gives $-4q+3(1-q)$, L gives $-q$. Equal: $3-7q=-q$, so $q=1/2$. The game is symmetric: both play $\frac12$S $+\frac12$L.}
+\step{Check R: $\frac12(-1)+\frac12(-4)=-2.5$, less than $-0.5$. Good. The same works with S and R for both.}
+\end{pyq}
+\begin{pyq}{General battle of the sexes}{NIT Hamirpur, CS-713 end-sem, Dec 2019 (M.Tech paper), Q1}{6 marks}
+\question{(Up, Left) $=(B,a)$, (Down, Right) $=(A,b)$, the other two cells $(C,c)$; $A>B>C$, $a>b>c$. Pure and mixed NE?}
+\step{Pure: (Up, Left), because $B>C$ and $a>c$; (Down, Right), because $A>C$ and $b>c$.}
+\step{Column plays Left with $q$. Row is indifferent: $qB+(1-q)C=qC+(1-q)A$, so $q=\dfrac{A-C}{A+B-2C}$.}
+\step{Row plays Up with $p$. Column is indifferent: $pa+(1-p)c=pc+(1-p)b$, so $p=\dfrac{b-c}{a+b-2c}$.}
+\step{Check with $A=2,B=1,C=0$: $q=2/3$. Good: between 0 and 1 always.}
+\end{pyq}
+\begin{pyq}{Does she want to meet me?}{NIT Hamirpur, CS-713 end-sem, Dec 2019 (M.Tech paper), Q2}{8 marks}
+\question{Player 2 wants to meet player 1 or to avoid her, each with probability $\frac12$. Payoffs of player 1: 2 if both are at B, 1 if both at S, otherwise 0. Player 2 ``meet'': 1 at (B,B), 2 at (S,S), else 0. ``Avoid'': 2 at (B,S), 1 at (S,B), else 0. (a) Payoffs of player 1, (b) Bayesian NE, (c) no pure NE with S.}
+\step{(a) Pairs: (action of ``meet'', action of ``avoid'').}
+\begin{center}\begin{tabular}{@{}l|cccc@{}}&(B,B)&(B,S)&(S,B)&(S,S)\\\hline B&2&1&1&0\\S&0&$\frac12$&$\frac12$&1\end{tabular}\end{center}
+\step{(b) Suppose player 1 plays B. Then ``meet'' plays B ($1>0$), ``avoid'' plays S ($2>0$). Against (B,S) player 1 gets 1 from B and $\frac12$ from S: B is best. So \textbf{(B, (B,S))} is a Bayesian NE.}
+\step{(c) Suppose player 1 plays S. Then ``meet'' plays S and ``avoid'' plays B. Against (S,B): B gives 1, S only $\frac12$. She would change, so there is no such NE.}
+\end{pyq}
+\begin{pyq}{Fight or yield}{NIT Hamirpur, CS-713 end-sem, Dec 2019 (dual degree paper), Q3}{6 marks}
+\question{Person 2 is strong with probability $\alpha$. Yield: 0. Fight against one who yields: 1. Both fight: $(-1,1)$ if person 2 is strong, $(1,-1)$ if weak. Bayesian NE for $\alpha<\frac12$ and $\alpha>\frac12$?}
+\step{Strong person 2: fight gives 1 in every case. So she always fights.}
+\step{Person 1 fights: against the strong one $-1$; against the weak one $+1$ (whether he fights or yields). Expected: $-\alpha+(1-\alpha)=1-2\alpha$.}
+\step{$\alpha<\frac12$: this is positive. Person 1 fights; the weak one yields ($0>-1$).}
+\step{$\alpha>\frac12$: negative. Person 1 yields; then the weak one fights too ($1>0$).}
+\end{pyq}
+\begin{pyq}{A parliament}{NIT Hamirpur, CS-713 end-sem, Dec 2019 (M.Tech paper), Q3; same structure: second paper of Dec 2019, Q7}{9 marks}
+\question{Parties A, B, C, D have 45, 25, 15, 15 votes and share \$100 million if a bill gets 55 votes. (a) Shapley value. (b) Show that the core is empty. (c) Now 80\% is needed: show that the core is not empty.}
+\step{(a) Who wins? A with any one other party (70, 60, 60), or B, C, D together (55).}
+\step{A is \emph{pivotal} (turns losing into winning) if she enters second or third: first is too early, and when she is last, B, C, D have won already. Each place has probability $\frac14$, so $\phi_A=\frac12\cdot100=50$.}
+\step{B, C, D are equal in this game: $\phi=50/3=16.67$ each.}
+\step{(b) Core: $x_A+x_B\ge100$ and the total is 100, so $x_C=x_D=0$. In the same way $x_A+x_C\ge100$ gives $x_B=0$. Then $x_B+x_C+x_D=0$, but this group can get 100. Contradiction: the core is empty.}
+\step{(c) 80 votes: only ABC (85), ABD (85) and ABCD win. A and B are in every winning group (\emph{veto players}). Core: $x_A+x_B=100$, $x_A,x_B\ge0$, $x_C=x_D=0$. Test: every winning group contains A and B, so it gets 100. Not empty.}
+\step{\emph{Shareholders} (20, 30, 50 and a chairman who decides ties): the 50 wins with any other person, the three others win together. The same game: $\frac12$ for the 50, $\frac16$ for each other.}
+\end{pyq}
+\begin{pyq}{Shapley value for four players}{NIT Hamirpur, CS-713 end-sem, Dec 2019 (dual degree paper), Q4}{6 marks}
+\question{$v(1)=6$, $v(2)=12$, $v(3)=0$, $v(4)=18$, $v(12)=24$, $v(13)=48$, $v(14)=60$, $v(23)=12$, $v(24)=32$, $v(34)=38$, $v(123)=120$, $v(124)=89$, $v(134)=150$, $v(234)=179$, $v(1234)=240$.}
+\step{Weights for $n=4$: $|S|=0$: $\frac14$; 1: $\frac1{12}$; 2: $\frac1{12}$; 3: $\frac14$.}
+\step{Player 1 adds: to nobody 6; to 2, 3, 4: $12,\ 48,\ 42$; to 23, 24, 34: $108,\ 57,\ 112$; to 234: $61$.}
+\step{$\phi_1=\frac{6}{4}+\frac{12+48+42}{12}+\frac{108+57+112}{12}+\frac{61}4=1.5+8.5+23.083+15.25=48.33$.}
+\answer{In the same way $\phi_2=49.33$, $\phi_3=70.67$, $\phi_4=71.67$. Check: the sum is 240.}
+\end{pyq}
+\begin{pyq}{Grim trigger and tit for tat}{NIT Hamirpur, CS-713 end-sem, Dec 2019 (M.Tech paper), Q7}{9 marks}
+\question{Payoffs (C,C) 5,5; (C,D) 2,6; (D,C) 6,2; (D,D) 4,4. (a) For which $\delta$ does grim trigger support cooperation? (b) Tit for tat: for which $\delta$ has the row player no reason to deviate in stage 1? (c) Show that tit for tat is not subgame perfect.}
+\step{(a) Cooperate: $\frac5{1-\delta}$. Defect once, then punished for ever: $6+\frac{4\delta}{1-\delta}$.}
+\[5\ge6(1-\delta)+4\delta\quad\Rightarrow\quad\delta\ge\tfrac12\]
+\step{(b) Two ways to deviate. \emph{Defect for ever:} the other copies, so $6,4,4,\dots$: the same condition $\delta\ge\frac12$. \emph{Defect once, then cooperate:} $6,2$ instead of $5,5$, then back to normal: $5+5\delta\ge6+2\delta$, so $\delta\ge\frac13$. Both together: $\delta\ge\frac12$.}
+\step{(c) Look at the subgame after (D,C). Tit for tat says: row cooperates, column defects, then they alternate: $6,2,6,2,\dots$ for the column player. If she forgives instead, she gets $5,5,\dots$. To punish must be better: $6+2\delta\ge5+5\delta$, so $\delta\le\frac13$. This contradicts $\delta\ge\frac12$. So tit for tat is not a NE in this subgame.}
+\end{pyq}
+\begin{pyq}{Throw away money}{NIT Hamirpur, CS-713 end-sem, Dec 2019 (dual degree paper), Q2}{9 marks}
+\question{Player 1 first throws away 1 unit of his payoff (T) or not (N). Player 2 sees this. Then they play: (U,L) $=(4,2)$, (U,R) $=(1,1)$, (D,L) $=(1,1)$, (D,R) $=(2,4)$. (b) Strategic form, (c) eliminate dominated strategies.}
+\step{(b) Plans of player 2: (answer after N, answer after T).}
+\begin{center}\begin{tabular}{@{}l|cccc@{}}&LL&LR&RL&RR\\\hline NU&4, 2&4, 2&1, 1&1, 1\\ND&1, 1&1, 1&2, 4&2, 4\\TU&3, 2&0, 1&3, 2&0, 1\\TD&0, 1&1, 4&0, 1&1, 4\end{tabular}\end{center}
+\step{(c) TD gives at most 1; NU always at least 1: TD is weakly dominated. Delete it.}
+\step{Now R after T is weakly worse for player 2 than L: delete LR and RR. LL and RL remain.}
+\step{Now TU gives 3 for sure and ND at most 2: delete ND.}
+\step{Now LL is better than RL against NU: delete RL. Against LL player 1 takes NU ($4>3$).}
+\answer{Result: (NU, LL) with $(4,2)$. Player 1 never throws anything away, but the \emph{possibility} gives him his best equilibrium.}
+\pyfile[nash.py: pure equilibria and Shapley value]{prog/nash.py}
+\outfile{prog/nash.out}
+\end{pyq}
+\begin{pyq}{Imperfect recall}{NIT Hamirpur, CS-713 end-sem, Dec 2019 (M.Tech paper), Q4 and Q6}{6 + 6 marks}
+\question{(Q4) Player 1 chooses L or R; after L he chooses again but does not know that he has already chosen. L,L gives $(1,0)$; L,R gives $(100,100)$. After a first R, player 2 chooses U $(5,1)$ or D $(2,2)$. Compare the mixed and behavioural strategy. (Q6) Player 1 plays (B,r) with 0.4, (B,l) with 0.1, (A,l) with 0.5. Which behavioural strategy is equivalent?}
+\step{(Q4) Player 2 prefers D ($2>1$). \emph{Mixed:} a plan is always L (payoff 1) or always R (payoff 2). Best: R, payoff 2. The 100 can never be reached.}
+\step{\emph{Behavioural:} L with probability $p$, new at each node: $f(p)=p^2\cdot1+p(1-p)\cdot100+(1-p)\cdot2=-99p^2+98p+2$.}
+\step{$f'(p)=0$: $p=\frac{98}{198}=0.495$, $f=26.25$. Much better, because he forgets.}
+\step{(Q6) $P(A)=0.5$, $P(B)=0.5$. The later choice is reached only after A, and there the plan with A always has $l$. So: A with 0.5, then $l$ with probability 1. (What B-plans say about $l$, $r$ does not matter.)}
+\end{pyq}

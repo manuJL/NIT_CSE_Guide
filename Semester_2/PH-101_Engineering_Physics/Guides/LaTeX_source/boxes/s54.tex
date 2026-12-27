@@ -1,0 +1,29 @@
+\begin{sq}{54}{Triangular wave function}
+\qtext{$\Psi(x,0)=Ax/a$ for $0\le x\le a$, $A(b-x)/(b-a)$ for $a\le x\le b$, zero elsewhere. Normalise; sketch; most likely position; probability of being left of $a$ (cases $b=a$ and $b=2a$); $\avg x$.}
+\asked{You must normalise a triangular wave function, sketch it, and find the most likely position, one probability and the average position.}
+\method{The probability density is $\Psi^2$. Do every integral in two pieces, one to the left and one to the right of the peak.}
+\begin{center}\figTriangle\end{center}
+\step{\textbf{Normalise: left piece} (from 0 to $a$):
+\calc{\int_0^a\frac{A^2x^2}{a^2}\,dx&=\frac{A^2}{a^2}\left[\frac{x^3}3\right]_0^a\\&=\frac{A^2}{a^2}\times\frac{a^3}3\\&=\frac{A^2a}3.}
+\textbf{Right piece} (from $a$ to $b$):
+\calc{\int_a^b\frac{A^2(b-x)^2}{(b-a)^2}\,dx&=\frac{A^2}{(b-a)^2}\times\frac{(b-a)^3}3\\&=\frac{A^2(b-a)}3.}
+\textbf{Add the two and set the total equal to 1:}
+\calc{\frac{A^2a}3+\frac{A^2(b-a)}3&=1\\\frac{A^2b}3&=1\\A&=\sqrt{\frac3b}.} \mk{2}}
+\step{\textbf{Sketch:} a straight rise from 0 to the peak $A$ at $x=a$, then a straight fall to 0 at $x=b$. \textbf{Most likely position:} where $\Psi^2$ is largest, which is $x=a$. \mk{2}}
+\step{\textbf{Probability of being left of $a$.} This is just the left piece from step 1, with $A^2=3/b$:
+\calc{P&=\frac{A^2a}3\\&=\frac3b\times\frac a3\\&=\frac ab.}
+\pts{\item If $b=a$, then $P=1$: the whole triangle lies to the left.
+\item If $b=2a$, then $P=\frac12$: the triangle is symmetric.} \mk{2}}
+\step{\textbf{Average position: left piece.}
+\calc{\int_0^ax\times\frac{A^2x^2}{a^2}\,dx&=\frac{A^2}{a^2}\times\frac{a^4}4\\&=\frac{A^2a^2}4.}}
+\step{\textbf{Average position: right piece.} Put $y=b-x$, the distance from the right end. Then $x=b-y$, and $y$ runs from 0 to $b-a$:
+\calc{\frac{A^2}{(b-a)^2}\int_0^{b-a}(b-y)\,y^2\,dy&=\frac{A^2}{(b-a)^2}\left[\frac{by^3}3-\frac{y^4}4\right]_0^{b-a}\\&=A^2\left[\frac{b(b-a)}3-\frac{(b-a)^2}4\right].}}
+\step{\textbf{Average position: add the two pieces.} Bring everything to the denominator 12:
+\calc{\avg x&=\frac{A^2}{12}\Big[3a^2+4b(b-a)-3(b-a)^2\Big]\\&=\frac{A^2}{12}\Big[3a^2+4b^2-4ab-3b^2+6ab-3a^2\Big]\\&=\frac{A^2}{12}\,(b^2+2ab)\\&=\frac{3}{b}\times\frac{b(b+2a)}{12}\w{because $A^2=3/b$}\\&=\frac{2a+b}4.}
+Check: for $b=2a$ this gives $a$, the centre of the symmetric triangle. \mk{1}}
+\ans{$A=\sqrt{3/b}$; most likely at $x=a$; $P(x<a)=a/b$ (1 or $\frac12$); $\avg x=(2a+b)/4$.}
+\begin{traps}
+Integrating $\Psi$ instead of $\Psi^2$ & probability is always $|\Psi|^2$\\
+Confusing ``most likely'' with ``average'' & the peak is at $a$; the average is $(2a+b)/4$
+\end{traps}
+\end{sq}

@@ -1,0 +1,351 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Why parallel, and how much faster}
+\subsection{Why parallel computing?}
+\idea{Processors stopped getting much faster around 2005, because faster clocks produce too much heat (the \textbf{power wall}). The number of transistors still grew, so we got more cores.}
+\life{One cook needs 60 minutes for a meal. Two cooks do not need 30. They must wait for the same oven, and they must talk.}
+Other reasons: the problem does not fit into the memory of one machine; results are needed in time (tomorrow's weather must be ready today).
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\foreach \i in {0,1,2}\node[bx] (p\i) at (\i*1.5,1.3){CPU};\node[bx,minimum width=42mm,fill=ansgreen!12] (m) at (1.5,0){one shared memory};\foreach \i in {0,1,2}\draw[<->,thick] (p\i)--(p\i|-m.north);
+\foreach \i in {0,1,2}{\node[bx] (q\i) at (6+\i*2,1.7){CPU};\node[bx,fill=ansgreen!12] (n\i) at (6+\i*2,0.7){memory};\draw[<->,thick] (q\i)--(n\i);\draw[thick] (n\i)--(6+\i*2,-0.1);}
+\draw[line width=2pt,cbteal] (5.3,-0.1)--(10.7,-0.1);\node at (8,-0.45){network: messages};
+\end{tikzpicture}}{Left: shared memory (threads, OpenMP). Right: distributed memory (processes, MPI).}
+\cmp{Point}{Shared memory}{Distributed memory}{
+Communication & reading and writing the same variables & sending messages\\
+Danger & race conditions & deadlock, slow messages\\
+Size & one machine, up to some hundred cores & thousands of machines\\
+Data & seen by all & each process owns a part\\
+Tool & OpenMP, pthreads & MPI\\}
+\textbf{UMA} (uniform memory access): every core reaches all memory in the same time. \textbf{NUMA} (non-uniform): memory near the own processor is faster. Most big servers are NUMA. Real clusters are \emph{hybrid}: MPI between machines, OpenMP or a GPU inside.\par
+\textbf{Flynn's classes:} SISD (one instruction, one data: old PC), SIMD (one instruction, many data: vector units, GPUs nearly), MISD (rare), MIMD (many, many: multicore, cluster).\par
+\textbf{Supercomputers:} the TOP500 list orders machines by the LINPACK test. In November 2026 the first is LineShine (Shenzhen, China) with 2.198 exaflop/s, that is $2.198\cdot10^{18}$ calculations per second; then El Capitan, Frontier, Aurora (USA) and JUPITER (Germany). These five are the exascale machines of the list. The best Indian system on it is Shakti Cloud, rank 35. The numbers change every June and November.
+
+\subsection{Speedup, efficiency, Amdahl, Gustafson}
+\keyf{S=\frac{T_1}{T_p}\qquad E=\frac Sp\qquad\textbf{Amdahl: }S=\frac1{f+\frac{1-f}p}\ \le\ \frac1f}
+$f$ is the part of the work that must be done by one processor, one step after the other.
+\begin{wex}{10\% serial work}
+$f=0.1$.\par
+$p=2$: $1/(0.1+0.45)=1.82$. $\quad p=4$: $1/(0.1+0.225)=3.08$. $\quad p=8$: $4.71$.\par
+$p=64$: $8.77$. $\quad p=1000$: $9.91$.\par
+Never more than $1/0.1=10$. With 64 processors the efficiency is only $8.77/64=14\%$.
+\end{wex}
+\cfig{\begin{tikzpicture}\begin{axis}[width=9.5cm,height=5cm,xlabel={processors $p$},ylabel={speedup},xmode=log,log basis x=2,xtick={1,2,4,8,16,32,64,128,256},xticklabels={1,2,4,8,16,32,64,128,256},ymin=0,ymax=24,domain=1:256,samples=60,legend pos=north west,legend style={font=\scriptsize},tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[very thick,ansgreen]{1/(0.05+0.95/x)};\addplot[very thick,ideaorange]{1/(0.1+0.9/x)};\addplot[very thick,trapred]{1/(0.25+0.75/x)};\legend{$f=0.05$,$f=0.10$,$f=0.25$}\end{axis}\end{tikzpicture}}{Amdahl's law: each curve ends at the height $1/f$.}
+\textbf{Gustafson:} with more processors we usually solve a \emph{bigger} problem in the same time. Let $\alpha$ be the serial part of the time \emph{on the parallel machine}:
+\keyf{S=\alpha+p(1-\alpha)=p-\alpha(p-1)}
+For $\alpha=0.1$, $p=64$: $64-6.3=57.7$. No contradiction to Amdahl: the question is a different one.
+\cmp{Point}{Amdahl, strong scaling}{Gustafson, weak scaling}{
+Kept fixed & the whole problem & the work per processor\\
+Question & how much sooner? & how much more in the same time?\\
+Good result & time falls like $1/p$ & time stays constant\\}
+\textbf{Karp--Flatt:} from measured speedups we find the serial part: $e=\frac{1/S-1/p}{1-1/p}$. If $e$ grows with $p$, the reason is communication, not serial code.
+
+\solved{1}
+\begin{pyq}{How many processors for a speedup of 3?}{NIT Hamirpur, CS-613 Architecture of Large Systems, M.Tech, Nov 2023, Q1 (related course)}{2.5 + 2.5 marks}
+\question{(a) 20\% of a program cannot be parallel. How many processors give a speedup of 3? Is 5 possible? What do you infer? (b) Can an arbitrarily large problem be solved in a fixed time with unlimited processors?}
+\step{(a) $3=\dfrac1{0.2+0.8/p}$, so $0.2+\dfrac{0.8}p=\dfrac13$.}
+\step{$\dfrac{0.8}p=0.3333-0.2=0.1333$, so $p=6$.}
+\step{Speedup 5 needs $0.2+0.8/p=0.2$, so $0.8/p=0$: only with infinitely many processors. $5=1/f$ is the limit, never reached.}
+\step{(b) No, not in general. Gustafson's idea works only if the serial part does not grow with the problem and communication costs nothing. A real problem has a longest chain of steps that depend on each other (critical path); no number of processors makes it shorter. Also sending data takes time that grows with $p$.}
+\answer{6 processors; 5 is not reachable. The serial part, not the number of processors, decides.}
+\end{pyq}
+\begin{pyq}{Amdahl's law with a changing number of usable processors}{NIT Hamirpur, CSD-411 Advanced Computer Architecture, Dec 2014, extra question 2 (related course)}{extra credit}
+\question{F(i, p) is the part of the time in which exactly i of p processors are usable; the sum over i is 1. With i processors the application runs i times faster. Rewrite Amdahl's law.}
+\step{Let the old time be 1. The part $F(i,p)$ of it is now done $i$ times faster, so it takes $F(i,p)/i$.}
+\step{New time: $\sum_{i=1}^pF(i,p)/i$.}
+\answer{$S(p)=\dfrac1{\sum_{i=1}^pF(i,p)/i}$. Check: $F(1,p)=f$, $F(p,p)=1-f$, all others 0: the usual law.}
+\end{pyq}
+\begin{pyq}{Derive Gustafson's law}{NIT Hamirpur, CSD-411, supplementary exam, Dec 2014, extra question 2 (related course)}{extra credit}
+\question{Derive: speedup $= n-\alpha(n-1)$ for scalable workloads.}
+\step{Measure on the parallel machine with $n$ processors. Set its time to 1: serial part $\alpha$, parallel part $1-\alpha$.}
+\step{One processor alone would need for the same (large) work: $\alpha+n(1-\alpha)$, because the parallel part must be done $n$ times.}
+\step{Speedup $=\dfrac{\alpha+n(1-\alpha)}1=n-\alpha(n-1)$.}
+\answer{Here $\alpha$ must be the \emph{serial} part. The wording of the paper (``the fraction that is sped up'') does not fit its own formula; say this in your answer.}
+\end{pyq}
+\begin{pyq}{Superlinear speedup}{NIT Hamirpur, CS-613, Dec 2022, Q II(a) (related course)}{part of 5 marks}
+\question{What is superlinear speedup? Is it achievable?}
+\answer{It means $S>p$, for example 5 with 4 processors. In pure theory it is impossible, because one processor could imitate all $p$. In practice it happens: (1) \textbf{cache:} each processor has a smaller part of the data, which now fits into its fast cache; (2) \textbf{search:} one of the parallel branches finds the answer early and stops the others; (3) an unfair comparison with a bad serial program. So yes, for some problems and sizes.}
+\end{pyq}
+\begin{pyq}{A small matrix sum}{NIT Trichy, CSPC31 Computer Architecture, end-sem, Dec 2021, Q1(a) (related course)}{3 + 3 marks}
+\question{A product of 3 scalars (not parallel) and the sum of two 9 by 9 matrices (parallel). Speedup with 10 and with 40 processors? And with 20 by 20 matrices?}
+\step{Serial: 2 multiplications. Parallel: 81 additions. We count each operation as 1 time unit: $T_1=83$.}
+\step{10 processors: $T=2+81/10=10.1$, $S=83/10.1=8.2$. 40 processors: $T=2+81/40=4.03$, $S=20.6$.}
+\step{20 by 20: $T_1=402$. 10: $T=2+40=42$, $S=9.6$. 40: $T=2+10=12$, $S=33.5$.}
+\answer{8.2 and 20.6; then 9.6 and 33.5. The larger problem scales better. \textbf{Exact counting:} 81 does not divide by 10 or 40, so somebody does 9 or 3 additions: $83/11=7.5$ and $83/5=16.6$.}
+\end{pyq}
+
+\section{Unit 2: MPI and OpenMP}
+\subsection{The idea of MPI}
+\idea{The same program is started $p$ times. Each copy (\textbf{process}) has its own memory and its own number, the \textbf{rank} 0, 1, \dots, $p-1$. The rank decides who does what.}
+\textbf{Communicator:} a group of processes that may talk; \texttt{MPI\_COMM\_WORLD} contains all. The current standard is MPI 5.0 (June 2025); the basic functions have not changed for decades.
+\codefile[pi\_mpi.c: every process adds a part of the sum]{prog/pi_mpi.c}\outfile{prog/pi_mpi.out}
+\textbf{Compile and run:} \cc{mpicc pi\_mpi.c -o pi}, then \cc{mpirun -np 4 ./pi}.
+
+\subsection{Point-to-point communication}
+\cc{MPI\_Send(buffer, count, type, to, tag, comm)} and \cc{MPI\_Recv(buffer, count, type, from, tag, comm, status)}. The \emph{tag} is a number on the envelope.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Function} & \textbf{When does it return?}\\\midrule
+\texttt{MPI\_Ssend} (synchronous) & when the receiver has begun to receive\\
+\texttt{MPI\_Bsend} (buffered) & when the data is copied into a buffer that you gave\\
+\texttt{MPI\_Send} (standard) & when you may use the variable again; MPI decides whether it buffers\\
+\texttt{MPI\_Isend}, \texttt{MPI\_Irecv} & at once (non-blocking, ``asynchronous''); finish later with \texttt{MPI\_Wait}\\
+\texttt{MPI\_Sendrecv} & does both, without deadlock\\\bottomrule\end{tabularx}}
+
+\textbf{Deadlock:} A and B both \emph{send} first and wait for the other to receive. With small messages it may work by luck (they are buffered), with large ones it hangs. \textbf{Repairs:} one sends first and the other receives first; or \texttt{MPI\_Sendrecv}; or non-blocking calls:
+\codefile[ring.c]{prog/ring.c}\outfile{prog/ring.out}
+\textbf{Eager protocol} (small message): data is sent at once and kept at the receiver. \textbf{Rendezvous} (large message): first ask, then send. Between \texttt{MPI\_Isend} and \texttt{MPI\_Wait} we can calculate: \emph{overlap} hides the waiting time.
+
+\subsection{Collective communication}
+All processes of the communicator call the same function.
+\cfig{\begin{tikzpicture}[font=\scriptsize,c/.style={draw,minimum width=6.5mm,minimum height=4.5mm,inner sep=0pt}]
+\foreach \x/\t in {0/Broadcast,3.7/Scatter,7.4/Gather,11.1/{Reduce (+)}}\node[font=\small\bfseries] at (\x+1.1,0.7){\t};
+\foreach \r in {0,1,2,3}{\node[anchor=east] at (-0.1,-\r*0.52){P\r};\node[c,fill=ansgreen!15] at (2.1,-\r*0.52){A};\draw[->] (0.8,-0.8)--(1.65,-0.8);}
+\node[c,fill=ideaorange!25] at (0.35,0){A};
+\foreach \r/\l in {0/A,1/B,2/C,3/D}{\node[c,fill=ansgreen!15] at (6.4,-\r*0.52){\l};\node[c,fill=ideaorange!25] at (7.6,-\r*0.52){\l};\node[c,fill=ideaorange!25] at (11.3,-\r*0.52){\l};}
+\node[draw,fill=ideaorange!25,inner sep=2pt] at (4.1,0){A B C D};\draw[->] (5,-0.8)--(5.85,-0.8);\draw[->] (8.1,-0.8)--(8.9,-0.8);\node[draw,fill=ansgreen!15,inner sep=2pt] at (9.6,0){A B C D};
+\draw[->] (11.8,-0.8)--(12.6,-0.8);\node[draw,fill=ansgreen!15,inner sep=2pt] at (13.4,0){A+B+C+D};
+\end{tikzpicture}}{Orange = before, green = after. \texttt{Allgather} and \texttt{Allreduce} give the result to everybody; \texttt{Alltoall}: each sends a different part to each other one.}
+\textbf{Cost of one message:} $t_s+t_wm$ (start-up + words).\par
+\textbf{Broadcast with a binomial tree:} round 1: P0 to P4. Round 2: P0 to P2, P4 to P6. Round 3: 0 to 1, 2 to 3, 4 to 5, 6 to 7. The number of informed processes doubles, so $\log p$ rounds.
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\foreach \i in {0,...,7}\node[gn] (n\i) at (\i*1.5,0){\i};
+\draw[->,very thick,trapred] (n0) to[bend left=42] node[above]{1}(n4);\draw[->,very thick,ideaorange] (n0) to[bend left=32] node[above]{2}(n2);\draw[->,very thick,ideaorange] (n4) to[bend left=32] node[above]{2}(n6);
+\foreach \a/\b in {0/1,2/3,4/5,6/7}\draw[->,very thick,ansgreen] (n\a) to[bend right=35] node[below]{3}(n\b);
+\end{tikzpicture}}{Broadcast to 8 processes in 3 rounds.}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.3cm}@{}}\toprule
+\textbf{Operation} & \textbf{Usual algorithm} & \textbf{Time}\\\midrule
+Broadcast, reduce & binomial tree & $\log p\,(t_s+t_wm)$\\
+Scatter, gather & tree; each message is half as long as the one before & $t_s\log p+t_wm(p-1)$; $m$ = words per process\\
+Allgather & ring: pass on to the right, $p-1$ times & $(p-1)(t_s+t_wm)$\\
+Broadcast, long message & scatter, then allgather (recursive doubling) & about $2t_s\log p+2t_wm$\\\bottomrule\end{tabularx}}
+
+\begin{wex}{tree or scatter + allgather?}
+$p=16$, $t_s=2\,\mu$s, $t_w=0.001\,\mu$s per byte.\par
+\textbf{8 bytes.} Tree: $4\,(2+0.008)=8.0\,\mu$s. Scatter + allgather: $2\cdot4\cdot2+\dots=16.0\,\mu$s. The tree wins.\par
+\textbf{1 million bytes.} Tree: $4\,(2+1000)=4008\,\mu$s. Scatter + allgather: $16+2\cdot1000\cdot\frac{15}{16}=1891\,\mu$s. Now the other one wins.\par
+So an MPI library chooses the algorithm by the size of the message.
+\end{wex}
+
+\subsection{OpenMP}
+\idea{Write a normal program. Put a line before the loop. The compiler divides the loop among threads.}
+\codefile[omp.c]{prog/omp.c}\outfile{prog/omp.out}
+\textbf{Race condition:} \texttt{wrong++} means read, add, write. Two threads read the same old value and one addition is lost. Repairs: \texttt{reduction} (fast), \texttt{atomic}, \texttt{critical} (slow).\par
+\textbf{Clauses:} \texttt{private(x)} own copy; \texttt{shared(x)}; \texttt{schedule(static)} fixed blocks; \texttt{schedule(dynamic, k)} next $k$ rounds to whoever is free; \texttt{guided}: blocks get smaller; \texttt{nowait}: no waiting at the end; \texttt{collapse(2)}: two loops as one.\par
+\textbf{False sharing:} two threads change \emph{different} variables that lie in the same cache line. The line jumps between the cores and the program is slow, though it is correct. Cure: distance between the variables, or local sums.
+\traps{\texttt{MPI\_Send} always waits for the receiver & only \texttt{Ssend} is sure to wait; \texttt{Send} may buffer\\
+Only the root calls \texttt{MPI\_Bcast} & all processes must call it\\
+More threads are always faster & more than the number of cores usually costs time\\
+\texttt{private(x)} keeps the old value & it starts undefined; use \texttt{firstprivate}\\}
+
+\textbf{No paper asked MPI.} The next box shows how such a question could look.
+\begin{wex}{an exam-like question: parallel dot product}
+\textbf{Question:} write the MPI steps for $x\cdot y$ with $n$ numbers on $p$ processes and find the time.\par
+\textbf{Steps:} \texttt{MPI\_Scatter} of $x$; \texttt{MPI\_Scatter} of $y$; each process adds its $n/p$ products; \texttt{MPI\_Reduce} with \texttt{MPI\_SUM}.\par
+\textbf{Time:} calculation $2n/p$ operations. Scatter: $2\,[t_s\log p+t_w\frac np(p-1)]$. Reduce: $\log p\,(t_s+t_w)$.\par
+\textbf{Remark:} sending $2n$ numbers costs more than $2n$ simple operations. So this is useless if the data starts on one process. It is good if the data is \emph{already} distributed; then only the reduce remains.
+\end{wex}
+
+\section{Unit 3: Topology and routing}
+\subsection{Networks and their measures}
+\textbf{Topology} = which node is joined to which. \textbf{Direct:} each node has its own switch (mesh, torus, hypercube). \textbf{Indirect:} separate switches (fat tree, dragonfly, omega network).
+\begin{itemize}
+\item \textbf{Diameter:} longest shortest way (number of links). Small = fast in the worst case.
+\item \textbf{Degree:} links per node. Small and constant = cheap.
+\item \textbf{Bisection width:} fewest links to cut so that two equal halves result. Times link speed = \textbf{bisection bandwidth}. Large = good for all-to-all traffic.
+\item \textbf{Cost:} number of links.
+\end{itemize}
+
+{\small\begin{tabularx}{\linewidth}{@{}Xccccc@{}}\toprule
+\textbf{Network with $p$ nodes} & \textbf{Degree} & \textbf{Diameter} & \textbf{Bisection} & \textbf{Links} & \textbf{$p=64$: diam., bis.}\\\midrule
+Ring & 2 & $\lfloor p/2\rfloor$ & 2 & $p$ & 32, 2\\
+2D mesh $\sqrt p\times\sqrt p$ & 4 & $2(\sqrt p-1)$ & $\sqrt p$ & $2(p-\sqrt p)$ & 14, 8\\
+2D torus (even $\sqrt p$) & 4 & $\sqrt p$ & $2\sqrt p$ & $2p$ & 8, 16\\
+Hypercube & $\log p$ & $\log p$ & $p/2$ & $\frac p2\log p$ & 6, 32\\
+Fully connected & $p-1$ & 1 & $p^2/4$ & $p(p-1)/2$ & 1, 1024\\\bottomrule\end{tabularx}}
+
+\cfig{\begin{tikzpicture}[scale=0.95,every node/.style={font=\scriptsize}]
+\foreach \x in {0,1,2}\foreach \y in {0,1,2}\node[gn,minimum size=4mm] (m\x\y) at (\x,\y){};
+\foreach \x in {0,1,2}{\draw[ge] (m\x0)--(m\x1)--(m\x2);\draw[ge] (m0\x)--(m1\x)--(m2\x);}\node at (1,-0.6){2D mesh};
+\begin{scope}[xshift=4.2cm]\foreach \x in {0,1,2}\foreach \y in {0,1,2}\node[gn,minimum size=4mm] (t\x\y) at (\x,\y){};
+\foreach \x in {0,1,2}{\draw[ge] (t\x0)--(t\x1)--(t\x2);\draw[ge] (t0\x)--(t1\x)--(t2\x);\draw[gray,dashed] (t\x0) to[bend left=25](t\x2);\draw[gray,dashed] (t0\x) to[bend left=25](t2\x);}\node at (1,-0.6){torus (dashed: wrap-around)};\end{scope}
+\begin{scope}[xshift=9cm]
+\foreach \n/\x/\y in {000/0/0,001/1.7/0,010/0/1.7,011/1.7/1.7,100/0.8/0.6,101/2.5/0.6,110/0.8/2.3,111/2.5/2.3}\node[gn,minimum size=6mm] (h\n) at (\x,\y){\n};
+\foreach \a/\b in {000/001,000/010,001/011,010/011,100/101,100/110,101/111,110/111,000/100,001/101,010/110,011/111}\draw[ge] (h\a)--(h\b);\node at (1.2,-0.6){hypercube of dimension 3};\end{scope}
+\end{tikzpicture}}{In a hypercube two nodes are joined if their numbers differ in exactly one bit.}
+\textbf{Fat tree:} a tree of switches whose links get thicker toward the root, so that the root is no bottleneck; very common in clusters. \textbf{Dragonfly:} groups with many links inside and a few long links between groups; used in the newest large machines.
+
+\subsection{Communication cost and routing}
+\textbf{Store-and-forward:} each station receives the whole message and then sends it on: $t_s+l\,(t_h+t_wm)$ for $l$ links ($t_h$ = delay of one switch). \textbf{Cut-through} (wormhole): the message is cut into small pieces that follow each other: $t_s+l\,t_h+t_wm$. Then the distance matters little for long messages.\par
+\textbf{Static (deterministic) routing:} the way depends only on start and end. Mesh: \emph{XY routing}: first the row, then the column. Hypercube: \emph{e-cube}: change the differing bits in a fixed order.\par
+\textbf{Adaptive routing:} the switch looks at the traffic and may choose another way. Avoids full links and faults; harder; messages may overtake each other; deadlock must be excluded.\par
+\textbf{Deadlock in a network:} four messages wait in a circle, each holds a channel that the next one needs. XY routing excludes it because no message ever turns from column back to row. Other cure: \emph{virtual channels} (several buffers for one link).
+\begin{wex}{e-cube routing from 010 to 111}
+$010\oplus111=101$: bits 0 and 2 differ. (Bit 0 is the right one.)\par
+Lowest bit first: $010\to011$ (bit 0) $\to111$ (bit 2). Two links = number of ones in 101 (Hamming distance).
+\end{wex}
+
+\subsection{Mapping processes to processors}
+Neighbours in the program should be neighbours in the network. \textbf{Dilation:} the longest way that one edge of the program needs. \textbf{Congestion:} most program edges on one link.\par
+\textbf{Ring into a hypercube:} use the \textbf{Gray code} 000, 001, 011, 010, 110, 111, 101, 100. Neighbours differ in one bit, also last and first. Dilation 1.\par
+In MPI: \texttt{MPI\_Cart\_create} makes a grid of processes; with \texttt{reorder = 1} MPI may renumber them to fit the machine. \texttt{MPI\_Cart\_shift} gives the neighbours.
+
+\solved{3}
+\begin{pyq}{Bisection bandwidth and diameter}{NIT Hamirpur, CS-613, Dec 2019, Q5; Dec 2022, Q VIII(a), (b) (related course)}{5 marks; 3 marks each}
+\question{Define bisection bandwidth and network diameter.}
+\answer{\textbf{Bisection bandwidth:} cut the network into two halves with equal numbers of nodes so that as few links as possible are cut. The sum of the speeds of the cut links is the bisection bandwidth. It limits operations in which everybody sends to everybody. \textbf{Diameter:} for each pair of nodes take the shortest way; the longest of these is the diameter. It limits the worst waiting time. \textbf{Example} with 16 nodes and 1 GB/s per link: ring: diameter 8, bisection $2\cdot1=2$ GB/s. Hypercube: diameter 4, bisection $8\cdot1=8$ GB/s. Draw both cuts.}
+\end{pyq}
+\begin{pyq}{Three networks for 64 processors}{NIT Trichy, CSPC31 Computer Architecture, Dec 2021, Q6(a) (related course)}{4 marks}
+\question{3.3 GHz, base CPI 0.5. 0.2\% of the instructions make a remote reference that costs (100 + 10h) ns; h = number of hops to the remote memory and back. Find the worst cost for a ring, an 8 by 8 grid, and a hypercube, and the CPI.}
+\step{Longest distance: ring $64/2=32$; grid without wrap-around $7+7=14$; hypercube $\log64=6$.}
+\step{``And back'' doubles it: $h=64,\ 28,\ 12$.}
+\step{Cost: ring $100+640=740$ ns; grid $380$ ns; hypercube $220$ ns.}
+\step{In clock cycles ($\times3.3$): 2442; 1254; 726.}
+\step{CPI $=0.5+0.002\cdot$ cycles: ring $5.38$; grid $3.01$; hypercube $1.95$.}
+\answer{Base CPI 0.5 against 5.38, 3.01, 1.95: about 10.8, 6.0 and 3.9 times slower. If $h$ is read as one way only: 420, 240, 160 ns and CPI 3.27, 2.08, 1.56. Write down which reading you use.}
+\end{pyq}
+
+\section{Unit 4: Scalability and performance}
+\subsection{Scalability and isoefficiency}
+\idea{A parallel system is \textbf{scalable} if the efficiency stays the same when processors \emph{and} problem grow together.}
+\begin{wex}{adding n numbers on p processors}
+Each adds $n/p$ numbers, then the partial sums run up a tree: 1 unit for a message and 1 for an addition in each of the $\log p$ steps.
+\[T_p=\frac np+2\log p\qquad E=\frac{T_1}{pT_p}=\frac1{1+\frac{2p\log p}n}\]
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}rrrrrr@{}}\toprule $n$ & $p=1$ & $p=4$ & $p=8$ & $p=16$ & $p=32$\\\midrule 64 & 1.0 & \textbf{0.80} & 0.57 & 0.33 & 0.17\\192 & 1.0 & 0.92 & \textbf{0.80} & 0.60 & 0.38\\512 & 1.0 & 0.97 & 0.91 & \textbf{0.80} & 0.62\\\bottomrule\end{tabular}\par}\smallskip 
+Along a row the efficiency falls. Down a column it rises. To stay at 0.80, $n$ must grow like $8p\log p$: 64, 192, 512.
+\end{wex}
+\keyf{\text{Isoefficiency: } W=\frac E{1-E}\,T_o(W,p)\qquad T_o=pT_p-T_1\ \text{(overhead)}}
+Here $W=\Theta(p\log p)$. The slower this function grows, the more scalable the system. The best possible is $\Theta(p)$. $\Theta(p^3)$ is bad.\par
+\textbf{Sources of overhead:} communication, waiting (bad balance), extra work, serial parts.
+
+\subsection{Performance models}
+\cmp{Model}{Says}{Use}{
+$t_s+t_wm$ & start-up + size & first estimate of any message\\
+LogP & L latency, o overhead of the processor, g gap between messages, P processors & shows when the processor itself is busy with sending\\
+Roofline & speed $\le\min$(peak, memory bandwidth $\times$ operations per byte) & says if the memory or the processor is the limit\\}
+\begin{wex}{roofline}
+Peak 100 GFlop/s, memory 20 GB/s. A stencil does 0.5 operations per byte: at most $20\cdot0.5=10$ GFlop/s: \emph{memory bound}. A matrix product in blocks does 16 per byte: $20\cdot16=320$, so the limit is the peak, 100: \emph{compute bound}. For the first program a faster processor is useless.
+\end{wex}
+
+\subsection{Benchmarks, profiling, effect of the network}
+\textbf{Benchmarks:} HPL (dense linear equations, gives the TOP500), HPCG (sparse, limited by memory; the best machine reached 22 petaflop/s in November 2026, only 1\% of its HPL value), STREAM (memory speed), NAS (small kernels), ping-pong (latency and bandwidth between two processes).\par
+\textbf{Rules:} repeat, give median and spread; name machine, compiler, sizes; compare with the best \emph{serial} program; show strong and weak scaling.\par
+\textbf{Profile:} sums: which function takes how long (gprof, perf, mpiP). \textbf{Trace:} every event on a time line (Score-P with Vampir, Intel tools); shows \emph{who waits for whom}, but the files are large.\par
+\textbf{Method:} measure, find the most expensive place, form an idea, change \emph{one} thing, measure again.\par
+\textbf{Effect of the topology:} nearest-neighbour programs run well on a torus. A Fourier transform with all-to-all exchange needs a large bisection: on a ring with $p$ nodes, half of the data must pass through 2 links. The placement of the job (near or scattered nodes) changes the time between two equal runs.
+\traps{Speedup against the parallel program on one processor & use the best serial program, otherwise the result looks too good\\
+99\% parallel is nearly perfect & Amdahl: at most 100, also with a million cores\\
+High HPL means fast for my program & most programs are limited by memory or network\\}
+
+\section{Unit 5: Dividing the work}
+\subsection{Decomposition}
+\textbf{Domain (data) decomposition:} cut the data, each process works on its part. \textbf{Functional decomposition:} cut the tasks (atmosphere, ocean, ice). \textbf{Pipeline:} stations one after the other. Design in four steps (Foster): \emph{partition, communicate, agglomerate, map}.\par
+\textbf{Halo exchange:} a cell needs its neighbours. So each process keeps a copy of the border cells of its neighbours, the \emph{ghost} or \emph{halo} cells, and renews them in each step.
+\cfig{\begin{tikzpicture}[scale=0.42,every node/.style={font=\scriptsize}]
+\draw[thick] (0,0) rectangle (8,8);\foreach \y in {2,4,6}\draw[thick] (0,\y)--(8,\y);\fill[ideaorange!40] (0,4) rectangle (8,4.4);\fill[ideaorange!40] (0,5.6) rectangle (8,6);\node at (4,5){P1};\node at (4,7){P0};\node at (4,3){P2};\node at (4,1){P3};\node at (4,-0.8){strips: border $2n$};
+\begin{scope}[xshift=12cm]\draw[thick] (0,0) rectangle (8,8);\draw[thick] (0,4)--(8,4) (4,0)--(4,8);\foreach \x in {2,6}\draw[gray] (\x,0)--(\x,8);\foreach \y in {2,6}\draw[gray] (0,\y)--(8,\y);\fill[ideaorange!40] (2,2) rectangle (4,2.4);\fill[ideaorange!40] (2,3.6) rectangle (4,4);\fill[ideaorange!40] (2,2) rectangle (2.4,4);\fill[ideaorange!40] (3.6,2) rectangle (4,4);\node at (4,-0.8){squares: border $4n/\sqrt p$};\end{scope}
+\end{tikzpicture}}{Orange: cells that one inner process must send in each step.}
+\keyf{\text{communication-to-computation ratio: strips }\frac{2n}{n^2/p}=\frac{2p}n\qquad\text{squares }\frac{4n/\sqrt p}{n^2/p}=\frac{4\sqrt p}n}
+\begin{wex}{1024 by 1024 cells, 16 processes}
+Each process has $1024^2/16=65\,536$ cells.\par
+Strips: sends $2\cdot1024=2048$ cells; ratio $3.1\%$. Squares: sends $4\cdot256=1024$; ratio $1.6\%$.\par
+Squares send half as much, but need 4 messages in place of 2. With small $n$ and large $t_s$ strips can win.
+\end{wex}
+\textbf{Surface against volume:} work grows with the volume, communication with the surface. So larger parts have a better ratio. This is why weak scaling works.
+
+\subsection{Load balancing and adaptivity}
+The slowest process decides the time. \textbf{Imbalance} $=\frac{\text{largest time}}{\text{average time}}$; 1 is perfect.\par
+\textbf{Static} (before the run): \emph{block} (good for the cache), \emph{cyclic} (deal like cards; good if the work rises along the loop), \emph{block-cyclic} (compromise), \emph{graph partitioning} (METIS: equal parts, few cut edges).\par
+\textbf{Dynamic} (during the run): \emph{master and workers} (simple, the master can become a bottleneck), \emph{work stealing} (an idle process takes from a random busy one), \emph{diffusion} (give a little to neighbours that have less).
+\begin{wex}{block or cyclic?}
+Row $i$ costs $i$ units, 8 rows, 2 processes. Block: rows 1--4 cost 10, rows 5--8 cost 26. Time 26. Cyclic: 1, 3, 5, 7 cost 16; 2, 4, 6, 8 cost 20. Time 20. The best possible is $36/2=18$.
+\end{wex}
+\textbf{Adaptivity:} fine cells only where something happens (a storm, a crack): \emph{adaptive mesh refinement} (AMR). The load changes during the run, so parts must be distributed again. A \emph{space-filling curve} puts all cells in one line; cut the line into equal pieces; near cells mostly stay together.
+
+\subsection{Two case studies}
+\textbf{Weather:} the atmosphere is cut into columns: decomposition in length and width, \emph{not} in height, because rain and radiation connect the whole column. Each step: exchange halos, calculate wind and pressure (stencil), calculate physics in each column. Problems: grid lines meet at the poles (so modern models use other grids); clouds and day side cost more (balance); output of huge fields (Unit 6). A smaller grid distance by the factor 2 needs 4 times the columns and also half the time step: 8 times the work.\par
+\textbf{Material simulation} (molecular dynamics, for example LAMMPS or GROMACS): $N$ atoms; force between near atoms; Newton's law; new places. All pairs: $N^2$. With a cut-off distance and \emph{cell lists}: about $N$. Decomposition: by atoms (simple, much communication), by forces, or by \textbf{space} (each process owns a box, exchanges atoms near the wall; best for large systems). Atoms move, so boxes get unequal: move the walls. Long-range electric forces need a Fourier transform, which becomes the limit at many processes.
+
+\subsection{Extra: PRAM and parallel sorting}
+These are not named in your syllabus, but both Mesra papers ask PRAM. \textbf{PRAM:} an ideal machine; $p$ processors, one memory, each step costs 1. \textbf{EREW:} no common reading or writing. \textbf{CREW:} common reading. \textbf{CRCW:} also common writing; the rule: \emph{common} (all must write the same), \emph{arbitrary} (any one wins), \emph{priority} (lowest number wins).
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3.6cm}>{\raggedright\arraybackslash}Xp{3.4cm}@{}}\toprule
+\textbf{Parallel sort} & \textbf{Idea} & \textbf{Time with $n$ processors}\\\midrule
+Enumeration & count how many are smaller: this is the place ($n^2$ processors, CRCW) & $O(1)$\\
+Odd-even transposition & neighbours compare; odd and even pairs in turn & $O(n)$\\
+Bitonic merge & sort in rising and falling halves, then merge & $O(\log^2n)$\\
+Quicksort (hypercube) & split by a pivot, exchange halves & about $O(\log^2 n)$, depends on pivots\\\bottomrule\end{tabularx}}
+
+\solved{5}
+\begin{pyq}{Prefix sum with PRAM}{BIT Mesra, CS439 Parallel Computing, mid-sem, Sep 2024, Q3(b)}{3 marks}
+\question{Write the PRAM algorithm for the prefix sum of 4, 3, 8, 2, 9, 1, 0, 5, 6, 3.}
+\step{Idea: in round $k$ each element adds the value that stands $2^{k-1}$ places to the left. All processors work at the same time. For $n=10$ we need $\lceil\log10\rceil=4$ rounds.}
+\step{Algorithm: for $d=1,2,4,8$: for all $i>d$ in parallel: $a[i]:=a[i]+a[i-d]$ (read all old values first).}
+\step{Rounds:
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule start & 4 & 3 & 8 & 2 & 9 & 1 & 0 & 5 & 6 & 3\\\midrule $d=1$ & 4 & 7 & 11 & 10 & 11 & 10 & 1 & 5 & 11 & 9\\$d=2$ & 4 & 7 & 15 & 17 & 22 & 20 & 12 & 15 & 12 & 14\\$d=4$ & 4 & 7 & 15 & 17 & 26 & 27 & 27 & 32 & 34 & 34\\$d=8$ & 4 & 7 & 15 & 17 & 26 & 27 & 27 & 32 & 38 & 41\\\bottomrule\end{tabular}\par}\smallskip }
+\answer{4, 7, 15, 17, 26, 27, 27, 32, 38, 41. Time $O(\log n)$ with $n$ processors, work $O(n\log n)$. Model: CREW, because two processors may read the same cell.}
+\end{pyq}
+\begin{pyq}{Static scheduling: cyclic and block}{BIT Mesra, CS439, end-sem, Nov 2025, Q3(a)}{5 marks}
+\question{Describe static scheduling for UMA multiprocessors. Compare cyclic and block scheduling for load balancing and memory locality.}
+\step{\textbf{Static scheduling:} the assignment of loop rounds to processors is fixed before the loop. No cost during the run. Good if every round costs about the same.}
+\step{\textbf{Block:} processor $k$ gets rounds $k\frac np$ to $(k+1)\frac np-1$. Neighbouring data stays together: good cache use, little false sharing. Bad balance if the cost rises or falls.}
+\step{\textbf{Cyclic:} round $i$ goes to processor $i\bmod p$. Good balance for rising cost. Bad locality: neighbours belong to different processors, false sharing.}
+\step{\textbf{Example:} use our box above: 26 against 20 time units.}
+\answer{Regular loops: block. Triangular loops (Gauss): cyclic or block-cyclic, for example \texttt{schedule(static, 16)} in OpenMP.}
+\end{pyq}
+\begin{pyq}{Parallel matrix multiplication}{BIT Mesra, CS439, Nov 2025, Q4(a)}{5 marks}
+\question{Derive the time of sequential matrix multiplication. Explain how parallel work reduces it and what limits the ideal speedup.}
+\step{$c_{ij}=\sum_{k=1}^na_{ik}b_{kj}$. Three loops of length $n$: $n^3$ multiplications and $n^2(n-1)$ additions: $\Theta(n^3)$.}
+\step{All $n^2$ elements are independent. With $p\le n^2$ processors each calculates $n^2/p$ elements: time $\Theta(n^3/p)$.}
+\step{Communication on a grid of $\sqrt p\times\sqrt p$ processes (Cannon): each has blocks of $\frac n{\sqrt p}\times\frac n{\sqrt p}$ and shifts them $\sqrt p$ times: about $2\sqrt p\,(t_s+t_w\frac{n^2}p)$.}
+\step{$T_p\approx\dfrac{n^3}p+2\sqrt p\,t_s+2t_w\dfrac{n^2}{\sqrt p}$.}
+\answer{Limits: communication, memory bandwidth, waiting, serial set-up (Amdahl). For fixed $p$ the calculation $n^3/p$ grows faster than the communication $n^2/\sqrt p$, so large matrices come near to the ideal speedup.}
+\end{pyq}
+\begin{pyq}{Parallel Gaussian elimination}{BIT Mesra, CS439, Nov 2025, Q5(a)}{5 marks}
+\question{How can Gaussian elimination be parallelized? Discuss dependencies, synchronization, bottlenecks.}
+\step{Serial: for each column $k$: find the pivot row; for all rows $i>k$: $l=a_{ik}/a_{kk}$, row$_i$ := row$_i-l\cdot$row$_k$. Cost about $\frac23n^3$.}
+\step{\textbf{Dependency:} step $k+1$ needs the rows changed in step $k$. So the outer loop is serial. \textbf{Independent:} within step $k$ all rows $i$ can be changed at the same time.}
+\step{\textbf{Synchronization:} the pivot row must be ready and known to all (broadcast), then a barrier or the next broadcast.}
+\step{\textbf{Bottlenecks:} search for the pivot (a reduction over a column), broadcast in each of the $n$ steps, and less and less work toward the end.}
+\answer{Give the rows \emph{cyclically} to the processes, so that all have work until the end. Better: block-cyclic in two dimensions and blocks of columns (this is what LINPACK does). Pipelining: send the pivot row on and go on without a barrier.}
+\end{pyq}
+
+\section{Unit 6: Input/output, scheduling, one-sided communication, extreme scale}
+\subsection{Parallel input and output}
+\textbf{The bottleneck:} thousands of processes calculate, but few disks store. If all send their data to process 0, which writes, this is serial. If each writes its own file, there are 100\,000 files, and the metadata server (the ``address book'') is blocked.
+\cfig{\begin{tikzpicture}[every node/.style={font=\small},node distance=6mm]
+\node[bx] (c) {compute nodes};\node[bx,right=9mm of c,fill=ideaorange!15] (b) {burst buffer\\(fast flash)};\node[bx,right=9mm of b] (o) {storage servers};\node[bx,right=9mm of o,fill=ansgreen!12] (d) {disks: file in stripes\\1 2 3 4 1 2 3 4};\node[bx,below=5mm of o,fill=rempurple!10] (m) {metadata server: names, rights, places};
+\draw[<->,thick] (c)--(b);\draw[<->,thick] (b)--(o);\draw[<->,thick] (o)--(d);\draw[<->,thick,dashed] (c.south)|-(m);
+\end{tikzpicture}}{A parallel file system (for example Lustre). A file is cut into \textbf{stripes} on many disks, so many can write at once.}
+\textbf{MPI-IO:} \cc{MPI\_File\_open}, \cc{MPI\_File\_set\_view} (each process sees only its part), \cc{MPI\_File\_write\_at} (alone) or \cc{MPI\_File\_write\_all} (together).\par
+\needspace{9\baselineskip}
+\textbf{Two algorithms:}
+\begin{itemize}
+\item \textbf{Data sieving} (one process, many small pieces): read one large block, take out what you need. For writing: read, change, write back (with a lock).
+\item \textbf{Two-phase I/O} (collective): a few processes are chosen as \emph{aggregators}. Phase 1: all send their pieces to them over the fast network, in order. Phase 2: each aggregator writes one large, connected block.
+\end{itemize}
+\begin{wex}{why two-phase helps}
+A 4 by 4 matrix is stored row by row. Four processes own one \emph{column} each. Alone: each writes 4 separate numbers: 16 small accesses. Two-phase with 2 aggregators: after the exchange, A has rows 1--2 and B rows 3--4: 2 large accesses. A disk needs milliseconds for each new place, the network microseconds.
+\end{wex}
+\textbf{Checkpoint:} save the state regularly, so that a fault does not destroy days of work. Young's rule for the best distance: $\sqrt{2\,C\,M}$ with $C$ = time to save, $M$ = mean time between faults. Example: $C=5$ min, $M=24$ h $=1440$ min: $\sqrt{14\,400}=120$ minutes.
+
+\subsection{Job scheduling}
+A supercomputer is shared. A user hands in a job with number of nodes and time limit; the scheduler (for example Slurm) starts it. \textbf{First come first served} is fair but leaves holes. \textbf{Backfilling:} a small job may jump forward if it does not delay the \emph{first} waiting job (EASY backfilling). For this, honest time limits are important.
+\cfig{\begin{tikzpicture}[xscale=0.95,yscale=0.42,every node/.style={font=\small}]
+\draw[->] (0,0)--(9,0) node[right]{time};\draw[->] (0,0)--(0,5) node[above]{nodes};
+\draw[fill=cblight] (0,0) rectangle (4,3) node[midway]{A (running)};\draw[fill=ideaorange!25] (4,0) rectangle (8,4) node[midway,align=center]{B: first in queue,\\needs 4 nodes};\draw[fill=ansgreen!20] (0,3) rectangle (3,4) node[midway]{C (backfilled)};
+\end{tikzpicture}}{4 nodes. B must wait for A. C needs 1 node and ends before A, so it may start now without delaying B.}
+
+\subsection{RDMA, one-sided communication, NVM}
+\textbf{RDMA} (remote direct memory access): the network card writes directly into the memory of another machine. The other processor and operating system do nothing, and no copies are made. So latency is about a microsecond. Networks: InfiniBand, RoCE (over Ethernet), Slingshot.\par
+\textbf{One-sided MPI:} only one side calls. (1) \cc{MPI\_Win\_create}: everybody opens a piece of memory (\emph{window}). (2) \cc{MPI\_Put}, \cc{MPI\_Get}, \cc{MPI\_Accumulate}. (3) Synchronize: \cc{MPI\_Win\_fence} (all together) or \cc{MPI\_Win\_lock}/\cc{unlock} (one target).
+\cmp{Point}{Two-sided}{One-sided}{
+Who acts & sender and receiver & only the origin\\
+Good for & regular exchange & irregular access: ``I need element 4711 of process 9''\\
+Danger & deadlock & race: two \texttt{Put} to the same place\\}
+\textbf{NVM} (non-volatile memory): keeps data without power, is addressed like memory, slower than DRAM but much faster than a disk. Use: burst buffers, fast checkpoints, very large data. The best known product, Intel Optane, was given up in 2022; flash (NVMe) and new shared-memory links (CXL) take over a part of the role.
+
+\subsection{Extreme scale: problems and trends}
+\textbf{Exascale} = $10^{18}$ operations per second. \textbf{Problems:} (1) \emph{energy}: about 16 to 42 megawatts for the five exascale machines of the list; moving data costs more energy than calculating; (2) \emph{faults}: with 100\,000 parts something breaks every few hours or days; (3) \emph{memory wall}; (4) \emph{parallelism of a billion threads}; (5) I/O. \textbf{Trends:} graphic processors do most of the work in most of these machines; lower precision for AI and mixed precision for simulation; asynchronous tasks in place of barriers; algorithms that avoid communication; AI and simulation together.\par
+\textbf{GPU in five lines} (course outcome 4 names CUDA): thousands of small threads in blocks; all threads of a group (32) do the same instruction; own memory, data must be copied; good for equal work on much data, bad for many branches; a \emph{kernel} is the function that every thread runs.\par
+\textbf{Hadoop} (also named there): MapReduce over a distributed file system: \emph{map} works near the data, \emph{shuffle} sorts by key, \emph{reduce} joins. Good for huge text data, slow for simulations, because each step writes to disk.

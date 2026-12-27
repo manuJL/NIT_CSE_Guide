@@ -1,0 +1,208 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{conceptbook}\usepackage{multirow}
+\setcourse{Semester 4}{Pattern and Plan}
+\newenvironment{topics}{\tabularx{\linewidth}{@{}Xrrp{5.6cm}@{}}\toprule\textbf{Top topics over all NITs} & \textbf{All} & \textbf{Hamirpur} & \textbf{What Hamirpur likes}\\\midrule}{\\\bottomrule\endtabularx}
+\newcommand{\hs}[2]{\multirow[t]{#1}{5.6cm}{\raggedright #2}}
+\begin{document}
+\booktitle{What the exams ask, and how to prepare}{NIT Hamirpur B.Tech CSE \textbar\ January to May \textbar\ built from 187 different question papers}
+
+\subsubsection*{The answer first}
+\begin{enumerate}
+\item Start with \textbf{Theory of Computation} (4 credits). It needs the most practice. Do Operating Systems and Computer Organization together, then Microprocessor, then the elective.
+\item Learn these eight things before anything else: \textbf{CPU scheduling, page replacement, deadlock with Banker's algorithm, cache mapping, pipelining, DFA and NFA design, 8085 programs, 8085 interrupts.} They come in almost every set of papers.
+\item Hamirpur asks more \textbf{theory with diagrams} than the other NITs, and it repeats its own questions.
+\item As elective, \textbf{CS-242 Optimization Techniques} fits robotics and AI best.
+\end{enumerate}
+\toc
+
+\section{Courses, credits, difficulty}
+\begin{tabularx}{\linewidth}{@{}Xcclr@{}}\toprule
+\textbf{Course} & \textbf{Credits} & \textbf{Difficulty} & \textbf{When to start} & \textbf{Book}\\\midrule
+CS-224 Theory of Computation & 4 & hard & holiday before & 43 pages\\
+CS-222 Operating Systems & 3 & medium, long & holiday before & 65 pages\\
+CS-223 Computer Organization and Architecture & 3 & medium to hard & week 1 & 52 pages\\
+CS-221 Microprocessor and Interfacing & 3 & medium, much to remember & week 1 & 45 pages\\
+Elective I: CS-241, CS-242 or CS-243 & 3 & see Section 4 & week 1 & 21--22 pages\\
+CS-225 Microprocessor and Interfacing Lab & 1 & with CS-221 & week 1 & Section 6\\
+CS-226 Operating System Lab & 1 & with CS-222 & week 1 & Section 6\\
+CS-227 Computer Organization and Architecture Lab & 1 & Verilog may be new & holiday before & Section 6\\
+Institute elective (LA/CA) & 1 & easy & -- & no book\\\midrule
+\textbf{Total} & \textbf{20} & & &\\\bottomrule
+\end{tabularx}
+The difficulty is our own judgement. \textbf{Marks:} theory: 20\% continuous, 20\% mid-sem (30 marks, 1.5 hours), 60\% end-sem (50 marks, 3 hours). Labs: 60\% continuous, 40\% practical and viva. (Check it in week 1.)
+
+\section{The top topics of each course}
+The numbers count \textbf{papers} that contain the topic. The full tables are in the course books.
+\subsection{CS-222 Operating Systems: 46 papers, 5 from Hamirpur}
+\begin{topics}
+CPU scheduling numericals & 32 & 3 of 5 & \hs{6}{\textbf{Disk scheduling, deadlock and page replacement: all 5 papers.} Protection and access matrix: 3 of 5, but only 4 of the other 41. Not yet asked: threads, \texttt{fork}, real-time scheduling.}\\
+Deadlock & 29 & 5 of 5 &\\
+Paging, page tables, TLB & 26 & 4 of 5 &\\
+Page replacement & 25 & 5 of 5 &\\
+Virtual memory, thrashing & 24 & 2 of 5 &\\
+\emph{Hamirpur extra:} disk scheduling & 17 & 5 of 5 &
+\end{topics}
+\subsection{CS-223 Computer Organization and Architecture: 41 papers, 5 from Hamirpur}
+\begin{topics}
+Pipelining, speed-up & 24 & 5 of 5 & \hs{6}{\textbf{Pipelining and cache in all 5 papers}, for 9 or 10 marks with diagrams. Cache coherence and multiprocessors: 3 of 5, but only 3 of the other 36. Less floating point than Rourkela.}\\
+Cache performance, replacement & 22 & 5 of 5 &\\
+I/O: programmed, interrupt, DMA & 20 & 3 of 5 &\\
+Cache mapping & 19 & 4 of 5 &\\
+Addressing modes & 17 & 1 of 5 &\\
+\emph{Hamirpur extra:} coherence, multiprocessors & 6 & 3 of 5 &
+\end{topics}
+\subsection{CS-224 Theory of Computation: 38 papers, only 2 from Hamirpur}
+\begin{topics}
+Design of a DFA or NFA & 26 & 2 of 2 & \hs{7}{Two papers are \textbf{too few to see a pattern}. Both ask Mealy and Moore machines, the pumping lemma, PDA and Turing machine design, the Chomsky hierarchy and one large undecidability theorem.}\\
+Grammar for a language & 23 & 0 of 2 &\\
+Regular expressions & 21 & 1 of 2 &\\
+Pushdown automata & 19 & 2 of 2 &\\
+Pumping lemma (regular); Turing machines & 17 each & 2 of 2 &\\
+Ambiguity, parse trees & 17 & 1 of 2 &\\
+\emph{Hamirpur extra:} undecidability & 5 & 2 of 2 &
+\end{topics}
+\needspace{12\baselineskip}
+\subsection{CS-221 Microprocessor and Interfacing: 22 papers, 5 from Hamirpur}
+\begin{topics}
+8085 programs & 18 & 5 of 5 & \hs{6}{\textbf{A program and the interrupts in all 5 papers.} More block diagrams (8251, 8259, DMA) and comparisons than elsewhere. Fewer questions of the kind ``what is in register B now?''}\\
+Interrupts, SIM, RIM & 14 & 5 of 5 &\\
+Reading a program & 14 & 2 of 5 &\\
+Timing diagrams, T states & 13 & 3 of 5 &\\
+8255; instruction set & 12 each & 2; 4 of 5 &\\
+\emph{Hamirpur extra:} DMA & 7 & 4 of 5 &
+\end{topics}
+\subsection{CS-242 Optimization Techniques: 17 papers, 4 from Hamirpur (other courses)}
+\begin{topics}
+Simplex method & 10 & 3 of 4 & \hs{5}{None of the 4 papers is CS-242 itself: they are mathematics and M.Tech papers. Transportation, assignment and games are \textbf{not} in your syllabus.}\\
+Transportation (not in syllabus) & 10 & 3 of 4 &\\
+Assignment (not in syllabus) & 9 & 3 of 4 &\\
+Graphical method & 8 & 4 of 4 &\\
+Games (not in syllabus) & 8 & 3 of 4 &
+\end{topics}
+\subsection{CS-241 Data Communication: 19 papers, 2 from Hamirpur (2014)}
+\begin{topics}
+PCM, sampling & 14 & 2 of 2 & \hs{5}{\textbf{Too few papers.} The old course was about modulation: AM power, FM generation, delta modulation. Error control and capacity are in your syllabus and come often at Rourkela.}\\
+Amplitude modulation & 13 & 2 of 2 &\\
+Channel capacity & 12 & 0 of 2 &\\
+Signals, bit rate & 11 & 0 of 2 &\\
+ASK to QAM; FM; parity, checksum & 10 each & 2; 2; 0 &
+\end{topics}
+\needspace{12\baselineskip}
+\subsection{CS-243 Simulation and Modelling: 4 different papers, all from Hamirpur}
+\begin{topics}
+Single-server queue table & 4 & 4 of 4 & \hs{5}{No other NIT to compare. \textbf{40 of the 50 marks of 2020 were copied from 2019.} Units 5 and 6 (telephone system, operating system parts) were never asked.}\\
+Tests of random numbers & 4 & 4 of 4 &\\
+Distributions, random variates & 3 & 3 of 4 &\\
+Steps, verification, validation & 3 & 3 of 4 &\\
+Making random numbers & 2 & 2 of 4 &
+\end{topics}
+
+\section{What the exams have in common}
+\textbf{In all NITs:}
+\begin{itemize}
+\item Each course has a few \textbf{question types with small numbers} that come again and again: a Gantt chart, a page table, a cache address, a pipeline speed-up, a DFA, an 8085 delay. You can train them to full marks.
+\item Definitions come as comparisons: paging against segmentation, hardwired against microprogrammed, Mealy against Moore, 8085 against 8086.
+\end{itemize}
+\textbf{Where Hamirpur is different:}
+\begin{itemize}
+\item \textbf{More theory for large marks}, with a drawn diagram. Rourkela gives longer calculations. Kurukshetra repeats fixed questions.
+\item \textbf{It repeats itself.} Two Computer Organization papers of May 2023 share six questions. In Microprocessor, the traffic light and the minimum and maximum mode came in 2022 and in 2023. The Simulation paper of 2020 repeats 2019.
+\item \textbf{All questions are often compulsory.} So do not leave out a unit.
+\item The newer papers have mostly 50 marks, those of 2014 and 2018 have 60.
+\end{itemize}
+\watch{Limits of these counts. Hamirpur papers are few: 5, 5, 2 and 5 for the core courses. Many are from the older syllabus. Mid-sem papers of Hamirpur are rare. Scans were read with OCR software, so counts of other NITs can be off by one or two. In week 1, ask seniors for the newest mid and end papers.}
+\begin{pyq}{A trap worth knowing}{NIT Hamirpur, CS-725 (M.Tech), 2019, Q5; MA-311, 2023, Q1(a); CSD-311, supplementary, December 2014, Q7}{--}
+\question{Some printed questions are wrong.}
+\step{The function of CS-725 Q5 has no minimum as printed. The linear programme MA-311 Q1(a) has no feasible point. In CSD-311 Q7 the number sequence is missing.}
+\answer{If a question seems impossible, write why, state your assumption, and solve the corrected question.}
+\end{pyq}
+
+\section{Which elective?}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}XXX@{}}\toprule
+ & \textbf{CS-242 Optimization} & \textbf{CS-241 Data Communication} & \textbf{CS-243 Simulation}\\\midrule
+Leads to & machine learning, deep learning, robot motion planning and control & Computer Networks (semester 5), wireless systems, IoT & performance analysis, network simulators, operations research\\\addlinespace
+You need & calculus, matrices & sine waves, logarithms & probability, C++\\\addlinespace
+Papers & 17, but none is CS-242 itself & 19, of which 2 from Hamirpur (2014) & 4 different, all from Hamirpur (2014--2020)\\\addlinespace
+Exam & calculation & half theory, half small formulas & tables by hand; easy to train\\\addlinespace
+GATE CSE & little & some (error control, delay) & little\\\bottomrule
+\end{tabularx}
+\textbf{Our advice for robotics and AI: CS-242.} Gradient methods, constraints and Lagrange multipliers are used in machine learning (semester 6), deep learning (semester 7) and robot control.
+
+\textbf{Choose another one if:} you want to go to networks and security: CS-241. You like programming more than proofs, or you want the exam that is easiest to prepare from old papers: CS-243.
+
+\textbf{Before you decide,} ask three things: which elective really runs this year, who teaches it, and how the last end-sem looked. A choice is worth little if the course is not offered.
+
+\section{The plan}
+\subsection{The holiday before (December 2027, about three weeks)}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Week} & \textbf{What}\\\midrule
+1 & Theory of Computation Units 1 and 2: draw 15 DFAs and NFAs. Repeat sets, relations, proof by contradiction (semester 3).\\
+2 & Operating Systems Units 1 and 2: processes, scheduling. Linux: files, permissions, \texttt{ps}, \texttt{top}, simple shell scripts.\\
+3 & Binary and hexadecimal numbers, two's complement, flip-flops, adders (Digital Electronics). First steps in Verilog. If you take CS-242: derivatives, gradient, matrices.\\\bottomrule
+\end{tabularx}
+\subsection{Week by week}
+Week 1 is the first teaching week in January. The mid-sem usually comes at the end of February or in early March, the end-sem from late April. Move the rows when the calendar is published.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{1.5cm}@{}}\toprule
+ & \textbf{CS-224 TOC} & \textbf{CS-222 OS} & \textbf{CS-223 COA} & \textbf{CS-221 MPI} & \textbf{Elective}\\\midrule\endhead\bottomrule\endfoot
+1 & DFA, NFA & processes & system, performance & 8085 parts, pins & Unit 1\\
+2 & NFA to DFA, minimise & scheduling & instruction formats & instructions, flags & Unit 1\\
+3 & Mealy, Moore & scheduling sums & addressing modes & programs & Unit 2\\
+4 & regular expressions & critical section & Booth, division & loops, delay & Unit 2\\
+5 & pumping lemma & semaphores & floating point & timing diagrams & Unit 3\\
+6 & grammars, ambiguity & deadlock, Banker & processor, data path & interrupts & Unit 3\\
+7 & \multicolumn{5}{l}{\textbf{Revision: Units 1 to 3 of every course, one old paper each}}\\
+8 & \multicolumn{5}{l}{\textbf{Mid-sem} (30 marks, 1.5 hours)}\\
+9 & normal forms & memory, paging & control unit & serial I/O, 8251 & Unit 4\\
+10 & PDA & TLB, segments & microprogramming & 8255, 8155 & Unit 4\\
+11 & PDA and grammars & page replacement & I/O, DMA & 8259, 8257 & Unit 5\\
+12 & Turing machines & files, allocation & memory, cache & memory interfacing & Unit 5\\
+13 & undecidability & disk scheduling & cache mapping & keyboard, display & Unit 6\\
+14 & complexity, P and NP & security, networks & pipelining & 8086 & Unit 6\\
+15 & \multicolumn{5}{>{\raggedright\arraybackslash}p{13.5cm}}{\textbf{Gaps:} hazards and coherence (COA), access matrix (OS), minimum and maximum mode (MPI); lab exams}\\
+16--17 & \multicolumn{5}{l}{\textbf{The two weeks before the end-sem} (next table)}\\
+\end{longtable}}
+\textbf{Every week:} two evenings TOC, one evening for each other course, one evening for the lab programs. On Sunday solve three old questions without notes.
+\subsection{Two weeks before the end-sem}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Day} & \textbf{What}\\\midrule
+1--2 & TOC: design 10 machines (DFA, PDA, TM); write the pumping lemma proof twice; learn the undecidability theorems\\
+3--4 & OS: scheduling, page replacement, Banker, disk: two questions each with a clock; then the access matrix\\
+5--6 & COA: cache address, average access time, pipeline speed-up; draw pipeline, DMA and control unit from memory\\
+7--8 & MPI: six programs on paper; interrupt table; block diagrams of 8255, 8251, 8259, 8257\\
+9 & Elective: summary page, formula sheet, five old questions\\
+10--13 & One complete old Hamirpur paper each day, three hours: TOC, OS, COA, MPI. In the evening, correct it and repeat only the mistakes\\
+14 & Read the five summary pages. Sleep.\\\bottomrule
+\end{tabularx}
+Then, before each exam: the summary page, the formula sheet and your own list of mistakes. Nothing new on the last evening.
+\remember{In the exam: read everything first. Begin with a question that you know fully. Write each step: the 2022 Computer Organization paper says that answers without steps are not accepted. Draw a diagram for every theory question.}
+
+\clearpage
+\section{The three labs: what to practise}
+The lists follow the official syllabus. The teacher makes the final list at the start of the semester. We have no practical exam papers of these labs, so this page has no counts.
+
+\textbf{CS-225 Microprocessor and Interfacing Lab} (8085 kit or simulator)
+\begin{itemize}
+\item First: data transfer with \texttt{MOV}, \texttt{LDA}, \texttt{LDAX}; 8-bit addition with carry; 16-bit subtraction with borrow; one's and two's complement.
+\item Then: smallest and largest number, sum of a series, sorting, odd and even numbers, block transfer forwards and backwards, multiplication, square from a table, BCD packing and conversion, factorial.
+\item Interfacing: 8255 ports (learn the control word), 8251 with keyboard.
+\item Viva: which flags change, number of bytes and T states, difference of \texttt{LDA} and \texttt{LDAX}. The book of CS-221 has tested programs.
+\end{itemize}
+\textbf{CS-226 Operating System Lab} (Linux, C or C++)
+\begin{itemize}
+\item Commands: \texttt{ls}, \texttt{cp}, \texttt{ln}, \texttt{chmod}, \texttt{ps}, \texttt{top}, \texttt{df}, \texttt{free}, \texttt{ip addr}. Scripts: show user, shell, path, kernel, processor, memory, disks.
+\item Write yourself, from an empty file: FCFS, SJF, SRTF, priority, round robin (with waiting time and throughput); Banker's algorithm; first fit and best fit; FIFO, LRU and optimal page replacement; three disk methods (FCFS, SSTF, SCAN).
+\item \texttt{fork()} with child and grandchild; the parent waits with \texttt{wait()}, so the grandchild prints first.
+\item Viva: why does round robin with a very large quantum become FCFS? What is Belady's anomaly? Programs for Banker, page replacement, disk and \texttt{fork} are in the book of CS-222. So the lab is also preparation for the theory exam.
+\end{itemize}
+\textbf{CS-227 Computer Organization and Architecture Lab} (a hardware language such as Verilog, MIPS simulator, cache simulator)
+\begin{itemize}
+\item Adders: ripple carry, carry look-ahead, Wallace tree. Flip-flops, registers, counters, combinational multiplier, ALU, a finite state machine for a CPU, K-map.
+\item MIPS: factorial, registers and memory; compare the overflow with C and Python. (32-bit signed integers hold at most $12!$; Python integers grow.)
+\item ParaCache: direct, associative and set-associative cache with the same addresses; compare the hits.
+\item Free tools for home: Icarus Verilog with GTKWave, and MARS for MIPS. Ask which tools the lab uses.
+\item Viva: why is carry look-ahead faster? Blocking against non-blocking assignment.
+\end{itemize}
+\textbf{For all labs:} write the record on the same day (60\% of the marks are continuous). Before the practical, write each program once without looking.
+
+\textbf{Institute elective (LA/CA, 1 credit).} It has no fixed syllabus in the CSE document. Choose something you enjoy and attend regularly.
+\end{document}

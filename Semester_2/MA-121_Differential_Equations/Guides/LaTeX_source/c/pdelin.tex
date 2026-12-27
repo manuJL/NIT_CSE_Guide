@@ -1,0 +1,53 @@
+\subsection{Homogeneous linear PDEs with constant coefficients}\label{t:pdelin}
+\begin{topic}[End 2025, End 2026; Mid 2020, End 2022, End 2021 (old)]{$f(\D,\D')z=F(x,y)$, all terms of the same order: from zero}
+\begin{idea}This is the PDE version of CF + PI. With $\D=\partial_x$ and $\D'=\partial_y$, the auxiliary equation (put $\D=m$, $\D'=1$) gives slopes $m$; each slope gives an arbitrary function $\phi(y+mx)$. The PI rules copy the ODE ones with two variables.\end{idea}
+
+\begin{life}A wave shape that slides along the lines $y+mx=$ constant without changing: any shape $\phi$ works, so the CF contains arbitrary \emph{functions}, not just constants.\end{life}
+
+\textbf{Numbers first.} $z=\phi(y+2x)$ with $\phi(u)=u^2$: $z=(y+2x)^2$, $z_{xx}=8$, $z_{xy}=4$, $z_{yy}=2$. For $(\D^2-3\D\D'+2\D'^2)z$: $8-12+4=0$ \checkmark, because $m=2$ is a root of $m^2-3m+2=0$.
+
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule Situation & Rule\\\midrule
+roots $m_1\ne m_2$ & CF $=\phi_1(y+m_1x)+\phi_2(y+m_2x)$\\
+repeated root $m$ & CF $=\phi_1(y+mx)+x\,\phi_2(y+mx)$\\
+$e^{ax+by}$ & PI $=\frac{e^{ax+by}}{f(a,b)}$\\
+$\sin(ax+by)$, $\cos(ax+by)$ & $\D^2\to-a^2$, $\D\D'\to-ab$, $\D'^2\to-b^2$\\
+$F(ax+by)$ in general & $\frac{1}{f(a,b)}\iint F(u)\dd u\dd u$ (two-term second order)\\
+failure ($f(a,b)=0$) & $\frac{1}{\D-m\D'}F(y+mx)=x\,F(y+mx)$; for a double factor $\frac{x^2}{2}F$\\
+$x^my^n$ & expand $\frac1{f}$ in powers of $\frac{\D'}{\D}$\\
+anything else & $\frac{1}{\D-m\D'}F(x,y)=\int F(x,c-mx)\dd x$, then $c=y+mx$\\\bottomrule\end{tabularx}\end{center}
+
+\keyf{\text{auxiliary: }f(m,1)=0;\qquad \frac{1}{f(\D,\D')}e^{ax+by}=\frac{e^{ax+by}}{f(a,b)}}
+
+\recognise{
+all derivatives of the same order (only $r,s,t$) & homogeneous: this section (Q01, Q02, Q03, Q05, Q06, Q07)\\
+also $p$, $q$ or $z$ terms & non-homogeneous: next section (Q04)\\
+$\sin ax\cos by$ with a $\D\D'$ term & product-to-sum first (Q06)\\}
+
+\begin{recipe}
+\item Write $f(\D,\D')$; solve $f(m,1)=0$; write the CF.
+\item Split $F$; apply the matching rule to each piece; watch for zero.
+\item $z=\text{CF}+\text{PI}$.
+\end{recipe}
+
+\begin{remember}roots give $\phi(y+mx)$; a zero denominator means ``multiply by $x$''.\end{remember}
+
+\asked{End 2025 Q5(a), End 2026 Q8 (5 marks each); Mid 2020, End 2022 and End 2021 (old).}
+
+\begin{fullmarks}[5 marks]Auxiliary equation and CF (1--1.5); each PI with the substitution written (3); final $z$ (0.5).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{two PIs}
+\question{Solve $(\D^2-5\D\D'+6\D'^2)z=e^{x+y}+\sin(x-y)$.}
+\step{$m^2-5m+6=0$: $m=2,3$; CF $=\phi_1(y+2x)+\phi_2(y+3x)$.}
+\step{$e^{x+y}$: $f(1,1)=1-5+6=2$, PI $=\frac{e^{x+y}}2$.}
+\step{$\sin(x-y)$: $a=1$, $b=-1$: $-1-5(1)+6(-1)=-12$, PI $=-\frac{\sin(x-y)}{12}$.}
+\ans{$z=\phi_1(y+2x)+\phi_2(y+3x)+\dfrac{e^{x+y}}2-\dfrac{\sin(x-y)}{12}$.}
+\end{example}
+\begin{example}{a repeated root and a failure case}
+\question{Solve $(\D^2-4\D\D'+4\D'^2)z=e^{2x+y}$.}
+\step{$(m-2)^2=0$: CF $=\phi_1(y+2x)+x\phi_2(y+2x)$.}
+\step{$f(2,1)=4-8+4=0$; the operator is $(\D-2\D')^2$ and $e^{2x+y}$ is a function of $y+2x$, so PI $=\frac{x^2}{2}e^{2x+y}$.}
+\ans{$z=\phi_1(y+2x)+x\phi_2(y+2x)+\dfrac{x^2}{2}e^{2x+y}$.}
+\end{example}
+\fi

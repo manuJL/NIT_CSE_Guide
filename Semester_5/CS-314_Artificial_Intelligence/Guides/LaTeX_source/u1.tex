@@ -1,0 +1,65 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction to AI}
+\subsection{What AI is}
+\idea{AI is the study of making computers do things that, at the moment, people do better.}
+Four ways to define it (Russell and Norvig):
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule & \textbf{Like a human} & \textbf{Rational (the best possible)}\\\midrule\textbf{Thinking} & model of the mind & laws of thought: logic\\\textbf{Acting} & Turing test & rational agent (used in this course)\\\bottomrule\end{tabular}\end{center}
+\textbf{Typical AI problems:} everyday tasks (seeing, speaking, moving), formal tasks (chess, proofs), expert tasks (diagnosis, design). A surprise of history: the \emph{expert} tasks were easier for computers than the \emph{everyday} tasks.\par
+\textbf{An AI technique} uses knowledge in such a way that the knowledge is general, can be understood by people, can be changed easily, and helps to make the search smaller.
+\cmp{Point}{Ordinary program}{AI program}{
+Method & fixed steps (algorithm) & search and heuristics, or learned from data\\
+Knowledge & mixed with the control & separate from the control\\
+Answer & exact & often ``good enough''\\
+Change & rewrite the code & add rules or data\\}
+
+\subsection{Turing test and Chinese room}
+\textbf{Turing test (1950):} a judge writes messages to a person and to a machine. If the judge cannot say which is which, the machine passes. It tests \emph{behaviour} only. It needs language, knowledge, reasoning and learning.\par
+\textbf{Chinese room (Searle, 1980):} a man who knows no Chinese sits in a room. With a big rule book he answers Chinese letters perfectly. From outside he seems to understand; inside he only moves symbols. Searle's claim: passing the Turing test does not prove \emph{understanding}.
+
+\subsection{Kinds of AI}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}XX@{}}\toprule\textbf{Pair} & \textbf{First} & \textbf{Second}\\\midrule
+Strong / weak & a machine that really has a mind and general intelligence; does not exist & a machine that acts intelligently in one area: chess, translation, driving help\\
+Neat / scruffy & clean theory: logic, probability, proofs & many practical tricks and hand-made knowledge that work\\
+Symbolic / sub-symbolic & symbols and rules that people can read: Prolog, expert systems & numbers in networks: neural networks, swarms\\
+Knowledge-based / data-driven & experts write the knowledge & the system learns from examples\\\bottomrule\end{tabularx}\end{center}}
+\life{Learning a language: with a grammar book (symbolic, knowledge-based) or by living in the country (sub-symbolic, data-driven). Good systems use both.}
+
+\subsection{AI problems as P, NP, NP-hard, NP-complete}
+\begin{itemize}
+\item \textbf{P:} can be \emph{solved} in polynomial time (shortest path).
+\item \textbf{NP:} a given solution can be \emph{checked} in polynomial time (a Sudoku solution).
+\item \textbf{NP-hard:} at least as hard as every problem in NP. \textbf{NP-complete:} NP-hard \emph{and} in NP.
+\end{itemize}
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule\textbf{AI problem} & \textbf{Class}\\\midrule Satisfiability of a propositional formula & NP-complete (Cook, 1971)\\Constraint satisfaction, map colouring with 3 colours & NP-complete\\Travelling salesman: ``is there a tour shorter than $k$?'' & NP-complete; finding the best tour is NP-hard\\Shortest solution of the $n\times n$ sliding puzzle & NP-hard\\Chess on an $n\times n$ board & harder still (EXPTIME-complete)\\\bottomrule\end{tabular}\end{center}
+\remember{This is \emph{why} AI uses heuristics: no quick exact method is known for these problems, so we accept good answers or use knowledge to search less.}
+\traps{``NP means not polynomial'' & It means \emph{nondeterministic} polynomial: easy to check.\\
+``ChatGPT passes tests, so it is strong AI'' & Strong AI is a claim about a mind, not about good answers.\\}
+
+\solved{1}
+\begin{pyq}{Turing test and Chinese room}{NIT Hamirpur, CS-472(b) supplementary, Dec 2014, Q1(b); Turing test also Silchar 2019, 2023}{part of Q1}
+\question{Describe the objectives of the Chinese Room Test and the Turing Test.}
+\step{\textbf{Turing:} replace the unclear question ``Can machines think?'' by a test that can be done: can a judge tell the machine from a person by written conversation?}
+\step{\textbf{Chinese room:} show that such a test is not enough for \emph{understanding}. The man follows rules without knowing any meaning.}
+\step{Draw both rooms: judge -- wall -- (person, machine); and letter in -- man with rule book -- letter out.}
+\answer{Turing supports ``acting like a human is enough'' (weak AI). Searle argues against strong AI.}
+\end{pyq}
+\begin{pyq}{Science or engineering?}{NIT Hamirpur, CSE-413(d) end-sem, Dec 2019, Q1}{3 marks}
+\question{Is AI a science, or is it engineering? Or neither or both? Explain.}
+\step{\textbf{Science:} it asks how intelligence works; it makes models and tests them (psychology, brain science, logic).}
+\step{\textbf{Engineering:} it builds systems that solve real problems: robots, translators, route planners.}
+\answer{Both. The scientific goal is to understand intelligence, the engineering goal is to build useful systems. One helps the other.}
+\end{pyq}
+\begin{pyq}{Three representative problems and the challenges}{NIT Hamirpur, CSE-700 end-sem, May 2022, Q1(a)}{part of 10 marks}
+\question{What do you understand by AI? Describe 3 representative problems in AI. Using these problems, discuss the major challenges in AI.}
+\step{\textbf{Tic-tac-toe and chess:} the number of positions explodes (chess has about $10^{120}$ games, Shannon's estimate). Challenge: \emph{combinatorial explosion}, so we need heuristics.}
+\step{\textbf{Understanding a story:} ``Mary went shopping and found a red coat.'' Did she buy it? The text does not say. Challenge: \emph{common-sense knowledge}.}
+\step{\textbf{A self-driving car or a camera:} noise, bad light, a person who suddenly moves. Challenge: \emph{uncertainty} and quick reaction.}
+\answer{Explosion of possibilities, large and incomplete knowledge, uncertainty; and also explaining the decision.}
+\end{pyq}
+\begin{pyq}{AI for a problem of society}{NIT Hamirpur, CS-411 end-sem, 21 Nov 2023, Q1 and Q2 (COVID-19, global warming, ground water, natural disasters); 1 Dec 2023, Q1 (social networks, traffic)}{5 marks each}\label{q:essay}
+\question{How can AI help to deal with natural disasters without big losses? How will we use planning, learning, knowledge and reasoning?}
+\step{Use one frame for every question of this kind: \textbf{data -- learn -- know -- reason -- plan -- limits.}}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule\textbf{Step} & \textbf{Disasters} & \textbf{City traffic}\\\midrule
+Data & rain, river level, satellite pictures, earthquake sensors & cameras, phones, road sensors\\Learning & predict a flood from old floods & predict the traffic of the next 30 minutes\\Knowledge & map of villages, roads, shelters & road network, rules, hospitals\\Reasoning & which villages are in danger? how sure are we? (Bayes) & is it an accident or only rush hour?\\Planning & routes of boats and food (A*), order of rescue & green time of each signal, other routes\\Limits & missing data, wrong alarms, people must decide & private data, unfair routes\\\bottomrule\end{tabularx}\end{center}}
+\answer{Six short points with one real example each are better than two pages of general text.}
+\end{pyq}

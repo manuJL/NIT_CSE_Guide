@@ -1,0 +1,25 @@
+\begin{pyq}{H11}{Legendre's linear equation}{Mid 2025 Q4, 4 marks}
+\question{Solve $(1+x)^2\dfrac{\dd^2y}{\dd x^2}+(1+x)\dfrac{\dd y}{\dd x}+y=4\cos\big(\log(1+x)\big)$.}
+
+\what{the general solution.}
+
+\method{Legendre: the powers are of $(1+x)$, so put $1+x=e^z$ $\to$ constant coefficients $\to$ resonance rule for $\cos z$.}
+
+\step{Put $1+x=e^z$, $z=\log(1+x)$, $\theta=\od{}{z}$. Then $(1+x)y'=\theta y$ and $(1+x)^2y''=\theta(\theta-1)y$. \mk{1 mark}}
+
+\step{The equation becomes $\theta(\theta-1)y+\theta y+y=(\theta^2+1)y=4\cos z$.}
+
+\step{CF: $m=\pm i$, so $c_1\cos z+c_2\sin z$. \mk{1 mark}}
+
+\step{PI: $\theta^2=-1$ makes the denominator $0$ (resonance). Use the rule $\dfrac1{\theta^2+a^2}\cos az=\dfrac{z}{2a}\sin az$ with $a=1$:
+\[\text{PI}=4\cdot\frac z2\sin z=2z\sin z . \]\mk{1.5 marks}}
+
+\step{Back to $x$ with $z=\log(1+x)$. \mk{0.5 mark}}
+
+\ans{$y=c_1\cos\big(\log(1+x)\big)+c_2\sin\big(\log(1+x)\big)+2\log(1+x)\,\sin\big(\log(1+x)\big)$.}
+\verify{in $z$: $y=2z\sin z$, $y''=4\cos z-2z\sin z$, so $y''+y=4\cos z$.}
+\traps{
+Putting $x=e^z$ & The powers multiply $(1+x)$, so the substitution is $1+x=e^z$.\\
+}
+\tip{for $(a+bx)^n$ multipliers: $a+bx=e^z$, and each derivative brings a factor $b$: $(a+bx)y'=b\theta y$.}
+\end{pyq}

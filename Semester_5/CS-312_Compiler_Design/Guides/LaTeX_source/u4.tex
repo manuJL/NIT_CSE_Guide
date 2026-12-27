@@ -1,0 +1,75 @@
+\section{Unit 4: Symbol tables and error recovery}
+\subsection{What a symbol table holds}
+\idea{It is the notebook of the compiler: for each name, everything that is known about it.}
+\cmp{Kind of name}{Information}{Written by}{
+Variable & type, size, scope, address (offset) & semantic analysis\\
+Array & also the number and size of dimensions & semantic analysis\\
+Function & number and types of parameters, way of passing, return type & semantic analysis\\
+All names & the lexeme, line of declaration, lines of use & lexical analysis\\}
+\textbf{Operations:} \textsf{insert}(name, information), \textsf{lookup}(name), \textsf{set/get attribute}, \textsf{delete} or hide, \textsf{open scope}, \textsf{close scope}.\par
+\textbf{Good table:} quick lookup (names are looked up much more often than inserted), can grow, handles scopes, uses little space. Long names are kept in one big string array; the table holds only the start and the length.
+
+\subsection{Data structures for the table}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.1cm}XX@{}}\toprule
+\textbf{Structure} & \textbf{Insert} & \textbf{Lookup} & \textbf{Good} & \textbf{Bad}\\\midrule
+List, unsorted & $O(1)$ & $O(n)$ & very simple, least space & slow for big programs\\
+Array, sorted & $O(n)$ & $O(\log n)$ & binary search & moving entries at each insert\\
+Linked list, move to front & $O(1)$ & $O(n)$ & names used now are found quickly & still $O(n)$\\
+Binary search tree & $O(\log n)$ average & $O(\log n)$ average & sorted output, grows easily & $O(n)$ if names come in sorted order (AVL repairs this)\\
+Hash table & $O(1)$ average & $O(1)$ average & the fastest: used in practice & needs a good hash function; $O(n)$ in the worst case\\\bottomrule\end{tabularx}\end{center}}
+\F{hash}
+
+\subsection{Scope}
+\textbf{Rule of the nearest block:} a name means the declaration in the closest block around it. Two ways to store this:
+\begin{itemize}
+\item \textbf{A stack of tables:} one small table for each open block with a pointer to the block outside. Search from inside to outside. At the end of a block, take its table off.
+\item \textbf{One table with levels:} each entry has the nesting level. A new declaration goes to the front of its hash chain, so it hides the older one. At the end of the block, remove all entries of this level.
+\end{itemize}
+\codefile[symtab.cpp: a stack of hash tables]{prog/symtab.cpp}
+\outfile{prog/symtab.out}
+
+\subsection{Errors and how to go on}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+\textbf{Phase} & \textbf{Typical errors} & \textbf{Example}\\\midrule
+Lexical & strange character, number or string without end & \cc{int 2x;} \ \cc{x = 5\#3;}\\
+Syntax & missing \cc{;} or bracket, wrong order & \cc{a = b + ;}\\
+Semantic & name not declared or declared twice, wrong types, wrong number of arguments & \cc{int x = "abc";}\\
+Logical & not found by the compiler & an endless loop\\\bottomrule\end{tabularx}\end{center}}
+\textbf{Goals of the error handler:} tell the place clearly, continue quickly to find more errors, do not slow down correct programs.
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}XX@{}}\toprule
+\textbf{Strategy} & \textbf{How it works} & \textbf{Good and bad}\\\midrule
+Panic mode & skip tokens up to a safe one (\cc{;}, \cc{\}}) & simple, never loops; may miss errors in the skipped part\\
+Phrase level & a local repair: replace \cc{,} by \cc{;}, insert a missing \cc{;} & goes on well; can loop if it only inserts\\
+Error productions & put frequent mistakes into the grammar & exact messages; bigger grammar\\
+Global correction & find the least number of changes to a correct program & only theory: too slow\\\bottomrule\end{tabularx}\end{center}}
+\textbf{In an LL(1) parser (panic mode):} for each nonterminal $A$, the tokens in FOLLOW($A$) are \emph{synchronising tokens}. Empty cell: skip the token. Cell ``synch'': pop $A$. Wrong terminal on top: pop it and report ``missing''.\par
+\textbf{In an LR parser:} take states off the stack until one has a GOTO for a chosen nonterminal $A$ (statement, expression); push it; skip input up to a token in FOLLOW($A$). Or write a call to an error routine into each empty cell (phrase level). \textbf{Yacc:} the token \cc{error} in a rule, as in \cc{stmt : error ';'}.\par
+\textbf{Lexical errors:} delete the character, insert one, replace one, or exchange two neighbours.
+\traps{``The lexer finds the missing semicolon'' & It sees only words. The parser finds it.\\
+``The parser finds a wrong type'' & A type error is a semantic error.\\
+Hashing is always $O(1)$ & Only on average, with a good hash function.\\}
+
+\solved{4}
+\begin{pyq}{Symbol table: use, operations, data structures}{NIT Hamirpur: CS-313 end-sem, Dec 2022, Q1(b); Nov 2023, Q4(b); CSD-314 end-sem, 2019, Q4(b); 2020, Q4(b)}{5 marks; 4 marks; 2.5 marks}\label{q:sym}
+\question{How is a symbol table useful for the compiler? What are the basic operations? (2023: characteristics and data structures. 2019, 2020: compare the data structures.)}
+\step{\textbf{Use:} the lexer enters names; the semantic phase stores and checks types; the code generator reads addresses and sizes; the optimiser finds out about temporaries.}
+\step{\textbf{Operations:} insert, lookup, set and get attribute, open and close scope.}
+\step{\textbf{Characteristics:} fast lookup, can grow, supports scopes, little space.}
+\step{\textbf{Comparison:} give the table with list, sorted array, tree and hash table. Draw the hash table. End with: ``Most compilers use hashing, because lookup is by far the most frequent operation.''}
+\answer{Learn the table of this unit by heart. This question came in \textbf{all five} end-sem papers that we have.}
+\end{pyq}
+
+\begin{pyq}{Tree or hashing, and nested scopes}{NIT Hamirpur, CSD-314 end-sem, Dec 2014, Q4(a)}{8 marks}
+\question{Discuss a binary tree and hashing as data structures for the symbol table. Show how scope information is represented for: Main program \{ integer x, y; Procedure P: \{ boolean x, a; Procedure Q: \{ real x, y, z; \ldots\} \ldots\} \ldots\}}
+\step{\textbf{Tree:} each node has a name, its information and two pointers. For $n$ inserts and $e$ lookups the time is about $(n+e)\log n$. \textbf{Hashing:} about $(n+e)\cdot n/m$ with $m$ chains, so nearly constant for a big $m$, but it needs space for the $m$ list heads.}
+\F{scope}
+\step{While Q is compiled, all three tables are open. Searching \textsf{x} finds the real one in Q; \textsf{a} is found in P. After Q ends, its table is closed: \textsf{x} is now the boolean one in P, and \textsf{y} the integer one in main. The program \cc{symtab.cpp} does exactly this.}
+\answer{One table for each procedure, each with a pointer to the table outside it.}
+\end{pyq}
+
+\begin{pyq}{Error recovery strategies}{NIT Hamirpur, CSD-314 end-sem, Dec 2014, Q2(a), last part; also NIT Trichy, end-sem (no date), Q2(a)}{part of 6 marks}
+\question{Compare the top-down and the bottom-up approach to parsing. Which are the largest classes of grammars that they handle? Discuss error recovery strategies in parsers.}
+\step{Give the comparison table of Unit 1. Largest classes with one token of lookahead: LL(1) for top-down, LR(1) for bottom-up; every LL(1) grammar is LR(1).}
+\step{Name the four strategies with one sentence each. Then show one example: in \cc{a = b + ; c = d;} panic mode skips to \cc{;} and goes on with \cc{c = d;}.}
+\answer{Panic mode, phrase level, error productions, global correction.}
+\end{pyq}

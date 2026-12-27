@@ -1,0 +1,125 @@
+% ===================== CONCEPT: Trusses =====================
+\section{Trusses}\label{sec:truss}
+\idea{A truss is a frame made of straight bars joined at their ends by pins, so that every bar is either \textbf{pulled} (tension) or \textbf{pushed} (compression), never bent. Each joint is a tiny point in equilibrium, so at each joint the forces must add up to zero in the $x$ and $y$ directions. That is the whole method.}
+
+\life{Electricity pylons, railway bridges, roof frames of factory sheds and cranes are trusses. Triangles are used because a triangle cannot change its shape without changing the length of a side, so it is rigid.}
+
+\subsection{Assumptions (write these in any truss answer)}
+\begin{enumerate}[label=(\roman*)]
+\item The members are joined by frictionless pins, so a joint cannot transfer a moment.
+\item Loads and reactions act only at the joints.
+\item The weight of the members is neglected.
+\item Therefore each member carries only an axial force: tension or compression.
+\end{enumerate}
+
+\subsection{Perfect, deficient and redundant trusses}
+With $m$ members and $j$ joints, a plane truss is \textbf{perfect} (just rigid, and solvable by statics) when
+\boxedeq{m = 2j - 3}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Case & Name & Meaning\\
+\midrule
+$m = 2j-3$ & perfect & rigid, all forces found by equilibrium alone\\
+$m < 2j-3$ & deficient & collapses (it is a mechanism)\\
+$m > 2j-3$ & redundant & extra members, needs deformation analysis\\
+\bottomrule
+\end{tabular}
+\end{center}
+Example: a triangle has $j=3$, $m=3 = 2(3)-3$: perfect. A square of four bars has $j=4$, $m=4 < 5$: it folds. Add one diagonal ($m=5$) and it becomes perfect.
+
+\textbf{Counting check with the supports.} If the supports give $r$ reaction components, the truss can be solved when $m + r = 2j$. A pin gives 2, a roller gives 1. (This is how a truss fixed to a wall with two pins, $r=4$, is solved: $m = 2j-4$.)
+
+\subsection{Tension or compression?}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\draw[tmember] (0,0) -- (3,0);
+\node[joint] at (0,0) {}; \node[joint] at (3,0) {};
+\draw[-{Latex[length=2mm]},thick] (0.9,0.25) -- (0.25,0.25);
+\draw[-{Latex[length=2mm]},thick] (2.1,0.25) -- (2.75,0.25);
+\node[below,align=center] at (1.5,-0.2) {\textbf{Tension (T)}: the member pulls\\the joints towards itself};
+\end{scope}
+\begin{scope}[xshift=6.5cm]
+\draw[cmember] (0,0) -- (3,0);
+\node[joint] at (0,0) {}; \node[joint] at (3,0) {};
+\draw[-{Latex[length=2mm]},thick] (0.25,0.25) -- (0.9,0.25);
+\draw[-{Latex[length=2mm]},thick] (2.75,0.25) -- (2.1,0.25);
+\node[below,align=center] at (1.5,-0.2) {\textbf{Compression (C)}: the member\\pushes the joints away};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\remember{Assume every unknown member is in \textbf{tension} (draw its arrow pointing \emph{away} from the joint). If the answer comes out negative, the member is in \textbf{compression}. This removes all guessing.}
+In the answer diagrams of this book, \textcolor{tens}{\textbf{blue}} members are in tension, \textcolor{comp}{\textbf{red}} members are in compression and dashed grey members carry zero force.
+
+\subsection{Numbers first: the simplest truss}
+An equilateral triangle ABC with side 4 m stands on a pin at A and a roller at B. A 10 kN load hangs at the top joint C.
+\begin{center}
+\begin{minipage}{0.34\linewidth}\centering\resizebox{\linewidth}{!}{\input{figs/truss_ex_triangle_a.tex}}\end{minipage}\hfill
+\begin{minipage}{0.63\linewidth}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Step & Result\\
+\midrule
+Symmetry: each support takes half & $R_A = R_B = 5\kN$\\
+Joint A, vertical: $5 + F_{AC}\sin60^\circ = 0$ & $F_{AC} = -5.77$ (C)\\
+Joint A, horizontal: $F_{AB} + F_{AC}\cos60^\circ = 0$ & $F_{AB} = +2.89$ (T)\\
+Same at B by symmetry & $F_{BC} = 5.77$ (C)\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+The two sloping members are squeezed (they hold the load up like legs) and the bottom member is stretched (it stops the legs from spreading).
+
+\subsection{Method of joints (the recipe)}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Check the truss is perfect and find the support reactions from the whole truss ($\sum F_x=0$, $\sum F_y=0$, $\sum M=0$). For a cantilever truss fixed to a wall you can skip this and start from the free end.
+\item Choose a joint with \textbf{at most two unknown} member forces (often a support or the loaded tip).
+\item Draw the joint's free-body diagram with all unknown members in tension.
+\item Write $\sum F_x = 0$ and $\sum F_y = 0$. Use $\sin\theta$ and $\cos\theta$ of each member's angle.
+\item Move to the next joint that now has only two unknowns. Repeat.
+\item The last joint gives a free check: its equations must already be satisfied.
+\item Put the results in a table: Member | Force | Nature.
+\end{enumerate}
+
+\subsection{Method of sections}
+When only a few members are asked (``find the forces in BC, GC and GF''), cut the truss by an imaginary line through \textbf{at most three} members whose forces are unknown. Keep one side. Then:
+\begin{itemize}
+\item take moments about the point where two of the cut members meet; the third force is the only one left in the equation;
+\item use $\sum F_y = 0$ for the last one.
+\end{itemize}
+
+\subsection{Zero-force members (spot them first)}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\draw[member] (0,0) -- (2.2,0); \draw[member] (0,0) -- (0,1.8);
+\node[joint] at (0,0) {};
+\node[below,align=center,font=\scriptsize\sffamily] at (1.0,-0.2) {Rule 1: two members, not in a line,\\no load at the joint $\Rightarrow$ both are zero};
+\end{scope}
+\begin{scope}[xshift=6.5cm]
+\draw[member] (-1.5,0) -- (1.5,0); \draw[zmember] (0,0) -- (0.9,1.5);
+\node[joint] at (0,0) {};
+\node[below,align=center,font=\scriptsize\sffamily] at (0,-0.2) {Rule 2: three members, two in a line,\\no load at the joint $\Rightarrow$ the third is zero};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\life{Zero-force members are not useless: they stop long compressed members from buckling and they carry load when the load pattern changes.}
+
+\begin{traps}
+Forgetting the support reactions at a joint & A pin joint has $R_x$ and $R_y$ acting on it; leave them out and every answer is wrong.\\
+Mixing up $\sin$ and $\cos$ & Measure each angle from the horizontal; then horizontal part $= F\cos\theta$, vertical part $= F\sin\theta$.\\
+Changing the sign of a known force when you reuse it & Once a member is found to be $-12$ (C), use $-12$ at the next joint too, still drawn as tension.\\
+Starting at a joint with three unknowns & Two equations cannot give three unknowns. Pick a joint with two.\\
+\end{traps}
+
+\begin{fullmarks}{(how a 5--6 mark truss answer is marked)}
+\begin{enumerate}[label=(\arabic*)]
+\item \mk{0.5} Check $m = 2j-3$ (or $m+r=2j$) and state the assumptions.
+\item \mk{1} Reactions from the whole truss, with a free-body sketch.
+\item \mk{3} Joint-by-joint equations, each with its own small sketch and $\sum F_x$, $\sum F_y$.
+\item \mk{1} Final table of member forces with T or C, and a check at the last joint.
+\end{enumerate}
+\end{fullmarks}
+
+\howasked{A truss has appeared in every semester-2 mid-sem (Feb 2024 cantilever truss, Feb 2025 inclined roof truss by sections, Feb 2026 wall truss) and in four end-sems (Dec 2023, Dec 2024, Dec 2025, May 2026 with ``identify the zero-force members'').}

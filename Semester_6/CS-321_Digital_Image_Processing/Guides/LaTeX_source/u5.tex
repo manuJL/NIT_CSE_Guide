@@ -1,0 +1,50 @@
+\clearpage
+\section{Unit 5: Spatial operations and transformations}
+\subsection{Templates, windows and convolution}
+\idea{A \textbf{template} is a mask. If its weights are the same everywhere, the operation is \textbf{shift-invariant}. If the weights change with the place (for example stronger smoothing in dark corners), it is a \textbf{spatially dependent} template.}
+\textbf{Convolution} in two dimensions:
+\keyf{g(x,y)=(f*h)(x,y)=\sum_i\sum_jh(i,j)\,f(x-i,\,y-j)}
+\textbf{Correlation} has $f(x+i,y+j)$: the mask is not turned. Correlation is used to \emph{find} a pattern (template matching); convolution is used for filters.
+\begin{wex}{the difference in one dimension}
+$f=[0,0,1,0,0]$ and $w=[1,2,3]$ (centre 2).
+\step{Correlation: slide $w$ as it is. At the pixel left of the 1, the weight 3 lies on the 1. Result: $[0,3,2,1,0]$.}
+\step{Convolution: turn $w$ into $[3,2,1]$ first. Result: $[0,1,2,3,0]$.}
+\answer{Convolution with a single 1 (impulse) gives the mask itself. Correlation gives the turned mask.}
+\end{wex}
+\textbf{Properties of convolution:} $f*h=h*f$; $f*(g*h)=(f*g)*h$; $f*(g+h)=f*g+f*h$. So two small filters after each other are equal to one larger filter. A mask is \textbf{separable} if it is a column times a row; then a $k\times k$ mask costs $2k$ instead of $k^2$ multiplications for each pixel. Example: $\left[\begin{smallmatrix}1&2&1\\2&4&2\\1&2&1\end{smallmatrix}\right]=\left[\begin{smallmatrix}1\\2\\1\end{smallmatrix}\right][1\ 2\ 1]$.
+
+\textbf{Window operations} take a neighbourhood and give one number. It can be linear (mean) or not (median, max, local equalization). \textbf{Normalised cross-correlation} for template matching divides by the local brightness, so that a bright area does not win only because it is bright.
+
+\subsection{Two-dimensional geometric transformations}
+\idea{Point operations change the \emph{value} of a pixel. Geometric transformations change its \emph{place}.}
+With \textbf{homogeneous coordinates} $(x,y,1)$ every operation is one $3\times3$ matrix, and several operations are one product.
+\cfig{\begin{tikzpicture}[scale=.9]
+\foreach \x/\t in {0/original,3.2/translate,6.4/scale,9.6/rotate,12.8/shear}{\node[font=\scriptsize] at (\x+.6,-.55){\t};\draw[->,gray!60] (\x-.2,0)--(\x+2,0);\draw[->,gray!60] (\x,-.2)--(\x,2);}
+\draw[very thick,cbblue,fill=cblight] (0,0) rectangle (1,1);\draw[very thick,cbblue,fill=cblight] (3.8,.5) rectangle (4.8,1.5);\draw[very thick,cbblue,fill=cblight] (6.4,0) rectangle (8,.6);\draw[very thick,cbblue,fill=cblight,rotate around={30:(9.6,0)}] (9.6,0) rectangle (10.6,1);\draw[very thick,cbblue,fill=cblight] (12.8,0)--(13.8,0)--(14.4,1)--(13.4,1)--cycle;\end{tikzpicture}}{The basic transformations of a square.}
+\[\underbrace{\begin{bmatrix}1&0&t_x\\0&1&t_y\\0&0&1\end{bmatrix}}_{\text{translate}}\quad\underbrace{\begin{bmatrix}s_x&0&0\\0&s_y&0\\0&0&1\end{bmatrix}}_{\text{scale}}\quad\underbrace{\begin{bmatrix}\cos\theta&-\sin\theta&0\\\sin\theta&\cos\theta&0\\0&0&1\end{bmatrix}}_{\text{rotate, anticlockwise}}\quad\underbrace{\begin{bmatrix}1&k&0\\0&1&0\\0&0&1\end{bmatrix}}_{\text{shear in }x}\]
+\begin{itemize}
+\item \textbf{Rotation about a point $c$}: move $c$ to the origin, rotate, move back: $T(c)\,R(\theta)\,T(-c)$. The matrix on the right acts first.
+\item \textbf{Rigid}: translate and rotate; lengths stay. \textbf{Affine}: also scale and shear; parallel lines stay parallel. \textbf{Projective}: the last row is not $0,0,1$; it corrects a photo of a page taken from the side.
+\item \textbf{Inverse mapping:} for each pixel of the \emph{output}, compute where it came from, and interpolate there. Forward mapping leaves holes and double pixels.
+\item \textbf{Registration:} find the transformation between two images with known pairs of points (\emph{tie points}). An affine transformation has 6 unknowns, so 3 pairs are needed.
+\end{itemize}
+
+\solved{5}
+\begin{pyq}{Rotate a line clockwise}{NIT Trichy, CSPE74 Cycle Test I, Aug 2025, Q4}{2 marks}
+\question{A line $PQ$ with the end points $P(2,3)$ and $Q(7,8)$ is rotated about the origin by $30^\circ$ in clockwise direction. Determine the new end points.}
+\step{Clockwise means $\theta=-30^\circ$: $x'=x\cos30^\circ+y\sin30^\circ$ and $y'=-x\sin30^\circ+y\cos30^\circ$.}
+\step{$P$: $x'=2(0.866)+3(0.5)=3.23$; $y'=-2(0.5)+3(0.866)=1.60$.}
+\step{$Q$: $x'=7(0.866)+8(0.5)=10.06$; $y'=-7(0.5)+8(0.866)=3.43$.}
+\answer{$P'(3.23,\,1.60)$, $Q'(10.06,\,3.43)$. Check the length: before $\sqrt{5^2+5^2}=7.07$; after $\sqrt{6.83^2+1.83^2}=7.07$.}
+\end{pyq}
+\begin{pyq}{Image interpolation}{NIT Hamirpur, MA-450 end-sem, Dec 2023, Q2(b); ``grey level interpolation'' also in CS-323, May 2023, Q5(d)}{3 marks}
+\question{Define the concept of image interpolation. Explain grey level interpolation.}
+\step{After a geometric transformation the inverse mapping gives a place such as $(3.4,\,7.8)$. There is no pixel there. \textbf{Interpolation} estimates a value from the known neighbours.}
+\step{Name the three methods (Unit 1), give the small bilinear example, and say where it is used: zoom, shrink, rotate, lens correction.}
+\end{pyq}
+\begin{pyq}{Average, then Laplacian: does the order matter?}{NIT Trichy, CSPE74 end-sem, Nov 2025 (paper a), Q2(c)}{2 marks}
+\question{An averaging mask is applied to reduce noise, and then a Laplacian mask is applied to enhance small details. Would the result be the same if the order of these operations were reversed?}
+\step{Both are linear, shift-invariant masks, so both are convolutions.}
+\[(f*a)*l=f*(a*l)=f*(l*a)=(f*l)*a\]
+\answer{Yes, the result is the same (apart from rounding and the border). With a median filter instead of the average it would \emph{not} be the same, because the median is not linear.}
+\end{pyq}

@@ -1,0 +1,302 @@
+% Part B, Unit 3: Optical fibres
+\section{Unit 3: Fibre optics}
+
+\idea{Light going from a denser medium (glass, $n_1$) towards a less dense one ($n_2<n_1$) bends away from the normal. Beyond a certain angle, the \textbf{critical angle}, it cannot get out at all and is reflected completely: \textbf{total internal reflection (TIR)}. An optical fibre is a thin glass core wrapped in a cladding of slightly lower index, so light that enters within a small cone keeps bouncing by TIR along kilometres of fibre.}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.36\linewidth}p{0.2\linewidth}@{}}\toprule
+\textbf{Topic} & \textbf{What is asked most} & \textbf{Solved here}\\\midrule
+TIR, acceptance angle, NA & derive NA $=\sqrt{n_1^2-n_2^2}=n_1\sqrt{2\Delta}$ & S37, S47, S70\\
+Fibre numericals & $\theta_c$, $\theta_a$, NA from $n_1,n_2$ (in nearly every paper) & S38--S42\\
+Step vs graded index & why graded fibres are needed & S46\\
+Modes and V-number & $V=\frac{2\pi a}\lambda\text{NA}$, $M\approx V^2/2$ & S43\\
+Dispersion and losses & pulse spread, dB/km & S44, S45\\\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Structure, TIR, acceptance angle and numerical aperture}
+
+\begin{center}\figFibreStructure\end{center}
+\begin{center}\figFibreTIR\end{center}
+
+\begin{topic}{Key formulas of the unit}{}
+\begin{tabular}{@{}p{0.36\linewidth}p{0.56\linewidth}@{}}
+Critical angle (core--cladding) & $\sin\theta_c=n_2/n_1$\\
+Numerical aperture & $\text{NA}=n_0\sin\theta_a=\sqrt{n_1^2-n_2^2}\approx n_1\sqrt{2\Delta}$\\
+Fractional index difference & $\Delta=\dfrac{n_1-n_2}{n_1}$ (exactly $\frac{n_1^2-n_2^2}{2n_1^2}$)\\
+V-number; number of modes & $V=\dfrac{2\pi a}{\lambda}\text{NA}$;\ $M\approx V^2/2$ (step), $V^2/4$ (graded); single mode if $V<2.405$\\
+Intermodal dispersion & step: $\Delta t=\dfrac{Ln_1\Delta}{c}$;\ graded: $\Delta t\approx\dfrac{Ln_1\Delta^2}{8c}$;\ bit rate $B\approx\dfrac1{2\Delta t}$\\
+Attenuation & $\alpha\ (\text{dB/km})=\dfrac{10}{L}\log_{10}\dfrac{P_{\rm in}}{P_{\rm out}}$\\
+\end{tabular}
+\end{topic}
+
+\begin{sq}{47}{Total internal reflection and the critical angle}
+\qtext{Explain total internal reflection with a diagram and derive the relation between the critical angle and the refractive indices of core and cladding. Find the critical angle for a glass ($n=1.5$)--water ($n=1.33$) interface.}
+\asked{You must explain total internal reflection with a diagram, derive the formula for the critical angle, and calculate the angle for glass and water.}
+\method{Snell: $n_1\sin\theta_1=n_2\sin\theta_2$; at the critical angle the refracted ray grazes the surface ($\theta_2=90^\circ$).}
+\step{\textbf{Set the scene.} Light goes from a denser medium of index $n_1$ into a rarer one of index $n_2$, with $n_2<n_1$. Snell's law is
+\[n_1\sin\theta_1=n_2\sin\theta_2.\]
+Since $n_2$ is smaller, $\sin\theta_2$ must be larger. So the ray bends away from the normal and $\theta_2>\theta_1$. \mk{1}}
+\step{\textbf{The critical angle.} As $\theta_1$ grows, $\theta_2$ reaches $90^\circ$ first, and the ray then skims along the surface. The angle of incidence at which this happens is called the critical angle $\theta_c$. Put $\theta_1=\theta_c$ and $\theta_2=90^\circ$ into Snell's law:
+\calc{n_1\sin\theta_c&=n_2\sin90^\circ\\n_1\sin\theta_c&=n_2\w{because $\sin90^\circ=1$}\\\sin\theta_c&=\frac{n_2}{n_1}.} \mk{2}}
+\step{\textbf{Beyond the critical angle.} For $\theta_1>\theta_c$ Snell's law would need $\sin\theta_2>1$, which is impossible. So no light is refracted and all of it is reflected back. This is total internal reflection. It needs two conditions:
+\pts{\item the light goes from the denser to the rarer medium;
+\item the angle of incidence is greater than $\theta_c$.} \mk{1}}
+\step{\textbf{Glass to water:}
+\calc{\sin\theta_c&=\frac{n_2}{n_1}=\frac{1.33}{1.5}\\&=0.887\\\theta_c&=\sin^{-1}(0.887)\\&=62.5^\circ.} \mk{1}}
+\ans{$\sin\theta_c=n_2/n_1$; TIR needs dense$\to$rare and $\theta>\theta_c$; glass--water $\theta_c=62.5^\circ$.}
+\begin{traps}
+$\sin\theta_c=n_1/n_2$ & that is greater than 1; the smaller index goes on top\\
+Measuring $\theta$ from the surface & angles are measured from the normal
+\end{traps}
+\begin{center}\def\figscale{0.92}\figTIRthree\end{center}
+\end{sq}
+
+\begin{sq}{37}{Derive the acceptance angle and the numerical aperture}
+\qtext{Show the index profile of a step-index fibre. Prove $\sin\theta_a=\sqrt{n_1^2-n_2^2}/n_0$. What is the fractional refractive index change $\Delta$? Prove $\text{NA}=n_1\sqrt{2\Delta}$.}
+\asked{You must draw the index profile, derive the formula for the acceptance angle, define $\Delta$, and derive the short formula $\text{NA}=n_1\sqrt{2\Delta}$. This is the most repeated fibre derivation (12 papers).}
+\method{Use Snell's law where the light enters the fibre. Use the condition for total internal reflection at the wall between core and cladding. Join the two with $\cos\theta=\sqrt{1-\sin^2\theta}$.}
+\step{\textbf{Draw the figure above.} A ray enters the core from a medium of index $n_0$ at the angle $\theta_a$ to the axis. It refracts to the angle $\theta_r$ and meets the wall at the angle $\theta=90^\circ-\theta_r$, measured from the normal. The step-index profile is $n=n_1$ in the core and $n=n_2$ in the cladding (see the profile figure in S46). \mk{1}}
+\step{\textbf{Snell's law at the entry face:}
+\[n_0\sin\theta_a=n_1\sin\theta_r.\] \mk{1}}
+\step{\textbf{Condition at the wall.} The steepest ray that is still trapped meets the wall exactly at the critical angle, $\theta=\theta_c$. So $\theta_r=90^\circ-\theta_c$, and
+\calc{\sin\theta_r&=\sin(90^\circ-\theta_c)\\&=\cos\theta_c.} \mk{1}}
+\step{\textbf{Find $\cos\theta_c$.} From S47, $\sin\theta_c=n_2/n_1$. Therefore
+\calc{\cos\theta_c&=\sqrt{1-\sin^2\theta_c}\\&=\sqrt{1-\frac{n_2^2}{n_1^2}}\\&=\sqrt{\frac{n_1^2-n_2^2}{n_1^2}}\\&=\frac{\sqrt{n_1^2-n_2^2}}{n_1}.}}
+\step{\textbf{Put it into Snell's law.} The $n_1$ cancels:
+\calc{n_0\sin\theta_a&=n_1\times\frac{\sqrt{n_1^2-n_2^2}}{n_1}\\&=\sqrt{n_1^2-n_2^2}\\\sin\theta_a&=\frac{\sqrt{n_1^2-n_2^2}}{n_0}.}
+Any ray that enters at an angle smaller than $\theta_a$ is guided. \mk{1}}
+\step{\textbf{Numerical aperture} means light-gathering power. It is defined as
+\[\text{NA}=n_0\sin\theta_a=\sqrt{n_1^2-n_2^2}.\]
+In air $n_0=1$, so $\text{NA}=\sin\theta_a$.}
+\step{\textbf{Fractional index change.} It is the fractional drop of the index from core to cladding (about 0.01):
+\[\Delta=\frac{n_1-n_2}{n_1},\qquad\text{so}\qquad n_1-n_2=n_1\Delta.\]
+\textbf{Now write NA with $\Delta$.} Factorise the difference of squares. Because $n_2$ is almost equal to $n_1$, put $n_1+n_2\approx2n_1$:
+\calc{n_1^2-n_2^2&=(n_1+n_2)(n_1-n_2)\\&\approx2n_1\times n_1\Delta\\&=2n_1^2\Delta.}
+Take the square root:
+\[\text{NA}=n_1\sqrt{2\Delta}.\] \mk{2}}
+\ans{$\sin\theta_a=\sqrt{n_1^2-n_2^2}/n_0$;\quad $\Delta=(n_1-n_2)/n_1$;\quad $\text{NA}=\sqrt{n_1^2-n_2^2}=n_1\sqrt{2\Delta}$.}
+\begin{traps}
+Using $\theta_c$ at the entry face & at the entry face it is ordinary refraction; TIR happens at the wall\\
+Forgetting $n_1+n_2\approx2n_1$ & that approximation is how $n_1\sqrt{2\Delta}$ appears
+\end{traps}
+\tip{The \textbf{acceptance cone} is the cone of half-angle $\theta_a$ around the axis; all light entering inside it is guided. Draw it (figure below) when ``acceptance cone'' is asked.}
+\end{sq}
+
+\begin{center}\figAcceptCone\end{center}
+
+\subsection{Fibre numericals}
+
+\begin{sq}{38}{Core 1.46, cladding 1.44: $\theta_c$, $\theta_a$, NA}
+\qtext{In an optical fibre the core index is 1.46 and the cladding index is 1.44. Find (a) the critical angle, (b) the acceptance angle, (c) the numerical aperture.}
+\asked{You must find three numbers for one fibre: the critical angle, the acceptance angle and the numerical aperture.}
+\method{Use $\sin\theta_c=n_2/n_1$ and $\text{NA}=\sqrt{n_1^2-n_2^2}$. Then, in air, $\theta_a=\sin^{-1}(\text{NA})$. We find NA before $\theta_a$ because $\theta_a$ needs it.}
+\step{\textbf{(a) Critical angle:}
+\calc{\sin\theta_c&=\frac{n_2}{n_1}=\frac{1.44}{1.46}\\&=0.9863\\\theta_c&=\sin^{-1}(0.9863)\\&=80.5^\circ.} \mk{1}}
+\step{\textbf{(c) Numerical aperture:}
+\calc{\text{NA}&=\sqrt{n_1^2-n_2^2}\\&=\sqrt{1.46^2-1.44^2}\\&=\sqrt{2.1316-2.0736}\\&=\sqrt{0.0580}\\&=0.241.} \mk{1}}
+\step{\textbf{(b) Acceptance angle:}
+\calc{\theta_a&=\sin^{-1}(\text{NA})\\&=\sin^{-1}(0.241)\\&=13.9^\circ.}
+The full angle of the acceptance cone is twice this, $27.9^\circ$. \mk{1}}
+\ans{$\theta_c=80.5^\circ$, $\theta_a=13.9^\circ$, NA $=0.241$.}
+\begin{traps}
+Calculating NA as $n_1-n_2$ & NA $=\sqrt{n_1^2-n_2^2}$, a square root of a difference of squares
+\end{traps}
+\end{sq}
+
+\begin{sq}{39}{Core 1.6, cladding 1.3: critical angle and acceptance cone}
+\qtext{Core index 1.6, cladding 1.3: find the critical angle and the acceptance cone angle (also: derive NA $=n_1\sqrt{2\Delta}$, see S37).}
+\asked{You must find the critical angle and the full angle of the acceptance cone.}
+\method{$\sin\theta_c=n_2/n_1$, then NA $=\sqrt{n_1^2-n_2^2}=\sin\theta_a$, then double $\theta_a$ for the full cone.}
+\step{\textbf{Critical angle:}
+\calc{\sin\theta_c&=\frac{n_2}{n_1}=\frac{1.3}{1.6}\\&=0.8125\\\theta_c&=54.3^\circ.} \mk{1}}
+\step{\textbf{Numerical aperture and acceptance angle:}
+\calc{\text{NA}&=\sqrt{1.6^2-1.3^2}\\&=\sqrt{2.56-1.69}\\&=\sqrt{0.87}\\&=0.933\\\theta_a&=\sin^{-1}(0.933)\\&=68.9^\circ.} \mk{1}}
+\step{\textbf{Acceptance cone.} The cone opens by $\theta_a$ on each side of the axis, so its full angle is $2\theta_a=137.7^\circ$.}
+\step{\textbf{A warning about the short formula.} Here $\Delta=(1.6-1.3)/1.6=0.19$ is large. The formula $n_1\sqrt{2\Delta}$ would give $0.98$, which is only a rough value. Use the exact root.}
+\ans{$\theta_c=54.3^\circ$; $\theta_a=68.9^\circ$; cone full angle $137.7^\circ$.}
+\begin{traps}Giving $\theta_a$ as the cone angle & $\theta_a$ is the half-angle; the full cone is $2\theta_a$\end{traps}
+\end{sq}
+
+\begin{sq}{40}{Short NA numericals (1.48/1.39, 1.65/1.53, 1.48/1.46)}
+\qtext{(a) Acceptance angle for core 1.48, cladding 1.39. (b) Step-index fibre with core 1.65, cladding 1.53: NA and critical angle. (c) Core 1.48, cladding 1.46: estimate NA.}
+\asked{You must find the numerical aperture, the acceptance angle or the critical angle for three pairs of indices, using the same recipe each time.}
+\method{For each pair: square, subtract, take the root for NA; then $\theta_a=\sin^{-1}$NA and $\theta_c=\sin^{-1}(n_2/n_1)$.}
+\step{\textbf{(a) Core 1.48, cladding 1.39.}
+\calc{\text{NA}&=\sqrt{1.48^2-1.39^2}\\&=\sqrt{2.1904-1.9321}\\&=\sqrt{0.2583}\\&=0.508\\\theta_a&=\sin^{-1}(0.508)=30.6^\circ.}}
+\step{\textbf{(b) Core 1.65, cladding 1.53.}
+\calc{\text{NA}&=\sqrt{1.65^2-1.53^2}\\&=\sqrt{2.7225-2.3409}\\&=\sqrt{0.3816}\\&=0.618.}
+For the critical angle:
+\calc{\sin\theta_c&=\frac{1.53}{1.65}=0.9273\\\theta_c&=68.0^\circ.}}
+\step{\textbf{(c) Core 1.48, cladding 1.46.}
+\calc{\text{NA}&=\sqrt{1.48^2-1.46^2}\\&=\sqrt{2.1904-2.1316}\\&=\sqrt{0.0588}\\&=0.242.}}
+\textbf{All results together} (useful for checking your calculator work):
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule
+$n_1$, $n_2$ & NA & $\theta_a=\sin^{-1}(\text{NA})$ & $\theta_c=\sin^{-1}(n_2/n_1)$ & $\Delta$\\\midrule
+1.48, 1.39 & 0.508 & $30.6^\circ$ & $69.9^\circ$ & 0.061\\
+1.65, 1.53 & 0.618 & $38.2^\circ$ & $68.0^\circ$ & 0.073\\
+1.48, 1.46 & 0.242 & $14.0^\circ$ & $80.6^\circ$ & 0.014\\\bottomrule\end{tabular}\end{center}
+\ans{(a) $\theta_a=30.6^\circ$; (b) NA $=0.618$, $\theta_c=68.0^\circ$; (c) NA $=0.242$.}
+\begin{traps}Rounding $n^2$ too early & NA comes from a small difference; keep four decimals\end{traps}
+\end{sq}
+
+\begin{sq}{41}{Fibre from $n_1$ and $\Delta$}
+\qtext{Explain the acceptance angle and its relation to NA and how a glass fibre guides light. A fibre has core index 1.5 and $\Delta=0.0005$. Find the cladding index, critical angle, acceptance angle and NA. [3+3+1]}
+\asked{You must write the theory of the acceptance angle (given in S37) and then find four numbers for this fibre.}
+\method{$\Delta=(n_1-n_2)/n_1$ gives $n_2=n_1(1-\Delta)$; then the usual three formulas.}
+\step{\textbf{Cladding index.} Solve $\Delta=\dfrac{n_1-n_2}{n_1}$ for $n_2$, then put in the values:
+\calc{n_2&=n_1(1-\Delta)\\&=1.5\times(1-0.0005)\\&=1.5\times0.9995\\&=1.49925.} \mk{1}}
+\step{\textbf{Critical angle:}
+\calc{\sin\theta_c&=\frac{n_2}{n_1}=0.9995\\\theta_c&=\sin^{-1}(0.9995)\\&=88.2^\circ.} \mk{1}}
+\step{\textbf{Numerical aperture.} $\Delta$ is very small, so the short formula is accurate:
+\calc{\text{NA}&=n_1\sqrt{2\Delta}\\&=1.5\times\sqrt{0.001}\\&=1.5\times0.03162\\&=0.0474.}
+\textbf{Acceptance angle:}
+\calc{\theta_a&=\sin^{-1}(0.0474)\\&=2.72^\circ.} \mk{1}}
+\ans{$n_2=1.49925$, $\theta_c=88.2^\circ$, NA $=0.0474$, $\theta_a=2.72^\circ$.}
+\begin{traps}Treating $\Delta=0.0005$ as 0.0005\% & it is already a fraction, so $n_2=1.5\times0.9995$\end{traps}
+\end{sq}
+
+\begin{sq}{42}{Core and cladding indices from NA and $\Delta$}
+\qtext{NA $=0.22$ and $\Delta=0.012$: find the refractive indices of core and cladding.}
+\asked{You must use the two fibre formulas backwards to find the refractive indices $n_1$ and $n_2$.}
+\method{$\text{NA}=n_1\sqrt{2\Delta}$ gives $n_1$; then $n_2=n_1(1-\Delta)$.}
+\step{\textbf{Core index.} Solve $\text{NA}=n_1\sqrt{2\Delta}$ for $n_1$:
+\calc{n_1&=\frac{\text{NA}}{\sqrt{2\Delta}}\\&=\frac{0.22}{\sqrt{2\times0.012}}\\&=\frac{0.22}{\sqrt{0.024}}\\&=\frac{0.22}{0.1549}\\&=1.420.} \mk{2}}
+\step{\textbf{Cladding index:}
+\calc{n_2&=n_1(1-\Delta)\\&=1.420\times(1-0.012)\\&=1.420\times0.988\\&=1.403.} \mk{1}}
+\ans{$n_1=1.420$, $n_2=1.403$.}
+\begin{traps}Forgetting the 2 under the root & $\sqrt{2\times0.012}=0.155$, not $\sqrt{0.012}=0.110$\end{traps}
+\end{sq}
+
+\subsection{Step index and graded index fibres, modes, dispersion}
+
+\begin{center}\figIndexProfiles\end{center}
+
+\begin{sq}{46}{Step vs graded index; why graded fibres are needed; types of fibre}
+\qtext{What are the types of optical fibre? Differentiate step-index and graded-index fibres. What are the shortcomings of step-index fibre and how does graded-index fibre overcome them? Where are graded fibres preferred? How does intermodal dispersion restrict data speed?}
+\asked{You must compare the two kinds of fibre with diagrams and a table, explain intermodal dispersion, and say why and where graded fibres are used (5 marks).}
+\method{Different rays (modes) take paths of different length, so a pulse spreads and the bit rate is limited. A graded core makes the long paths faster, and this removes most of the spread.}
+\plain{Think of runners on a stadium track. In a step-index fibre all run at the same speed, so those on longer paths finish late. In a graded-index fibre the outer lanes are faster, so everyone finishes together.}
+\step{\textbf{Types of fibre.}
+\pts{\item By index profile: step-index and graded-index.
+\item By number of modes: single-mode (core about 8--10 $\mu$m, one path) and multimode (core 50--100 $\mu$m, many paths).
+\item By material: glass and plastic.} \mk{1}}
+\step{\textbf{Step-index fibre.} The core index has the constant value $n_1$ and drops suddenly to $n_2$ at the wall. Rays zig-zag by total internal reflection. A steep ray travels a longer path than a ray along the axis, but at the same speed $c/n_1$. So it arrives later. \mk{1}}
+\step{\textbf{The shortcoming: intermodal dispersion.} A short input pulse is shared among many modes that arrive at different times, so it spreads out (figure below). Neighbouring pulses then overlap and cannot be told apart. This limits how many pulses (bits) can be sent per second. For a step-index multimode fibre of length $L$ the spread is
+\[\Delta t=\frac{L\,n_1\Delta}{c}\approx50\ \text{ns for each km}.\] \mk{1}}
+\step{\textbf{How the graded-index fibre overcomes it.} Its core index is highest on the axis and falls smoothly to $n_2$ at the edge, roughly as a parabola. The rays bend gradually and follow curved paths. A ray that goes far from the axis has a longer path, but it travels in glass of lower index, where light is faster ($v=c/n$). The two effects balance, so all modes arrive almost together:
+\[\Delta t\approx\frac{L\,n_1\Delta^2}{8c}.\]
+This is several hundred times smaller than for a step-index fibre. \mk{1}}
+\step{\textbf{Where graded fibres are preferred.} They are used for multimode links of medium length and high data rate, such as local area networks, campus links and data centres. A single-mode fibre would need costly lasers and very precise joints there. \mk{1}}
+\begin{center}\small\begin{tabular}{@{}p{0.26\linewidth}p{0.33\linewidth}p{0.33\linewidth}@{}}\toprule
+ & Step index & Graded index\\\midrule
+Core index & constant $n_1$, sudden step & maximum on axis, falls smoothly\\
+Ray path & zig-zag (TIR) & curved (continuous refraction)\\
+Intermodal dispersion & large & small\\
+Bandwidth / data rate & low (multimode) & high\\
+Cost & cheaper, easy to make & costlier\\\bottomrule\end{tabular}\end{center}
+\ans{Graded-index fibres cut intermodal dispersion because outer rays travel faster through lower-index glass, so pulses stay short and much higher data rates are possible.}
+\tip{Draw both index profiles and both ray paths (figure above). Name the problem: \emph{intermodal dispersion}. That word is what the examiner looks for.}
+\end{sq}
+
+\begin{center}\figPulseSpread\end{center}
+
+\begin{sq}{43}{V-number and number of modes}
+\qtext{(a) Step-index fibre: $n_1=1.52$, core diameter 29 $\mu$m (the paper prints ``mm''), $\Delta=0.0007$, $\lambda=1.3\ \mu$m. Find the V-number and the number of modes. (b) Core diameter 40 $\mu$m, $n_1=1.461$, $n_2=1.456$, $\lambda=8500$ \AA: number of modes.}
+\asked{For each fibre you must find the V-number, a pure number that tells how many paths (modes) the light can take, and then the number of modes.}
+\method{Use $V=\dfrac{2\pi a}{\lambda}\,\text{NA}$, where $a$ is the core \emph{radius}. For a step-index fibre with many modes the number of modes is $M\approx V^2/2$.}
+\step{\textbf{(a) Numerical aperture and radius:}
+\calc{\text{NA}&=n_1\sqrt{2\Delta}\\&=1.52\times\sqrt{2\times0.0007}\\&=1.52\times0.03742\\&=0.0569.}
+The radius is half the diameter: $a=29/2=14.5\ \mu$m. \mk{1}}
+\step{\textbf{(a) V-number:}
+\calc{V&=\frac{2\pi a}{\lambda}\,\text{NA}\\&=\frac{2\pi\times14.5\times10^{-6}}{1.3\times10^{-6}}\times0.0569\\&=70.08\times0.0569\\&=3.99.}
+\textbf{(a) Number of modes:}
+\calc{M&\approx\frac{V^2}{2}\\&=\frac{3.99^2}{2}\\&=7.9\approx8.}
+Since $V$ is larger than 2.405, this is not a single-mode fibre. \mk{2}}
+\step{\textbf{(b) Numerical aperture:}
+\calc{\text{NA}&=\sqrt{1.461^2-1.456^2}\\&=\sqrt{2.134521-2.119936}\\&=\sqrt{0.014585}\\&=0.1208.}
+\textbf{(b) V-number.} Here $a=20\ \mu$m and $\lambda=8500$ \AA\ $=0.85\ \mu$m:
+\calc{V&=\frac{2\pi\times20\times10^{-6}}{0.85\times10^{-6}}\times0.1208\\&=147.8\times0.1208\\&=17.85.}
+\textbf{(b) Number of modes:}
+\calc{M&\approx\frac{17.85^2}{2}\\&=159.} \mk{2}}
+\ans{(a) $V\approx3.99$, about 8 modes; (b) $V\approx17.9$, about 159 modes.}
+\begin{traps}
+Using the diameter for $a$ & $a$ is the radius\\
+Taking 29 mm literally & a 29 mm core is impossible; it is a misprint for 29 $\mu$m
+\end{traps}
+\end{sq}
+
+\begin{sq}{44}{Intermodal dispersion and bit rate (graded fibre)}
+\qtext{A graded-index fibre has $n_1=1.487$ and $\Delta=1.71\%$. For a 5 km link, find the pulse broadening due to intermodal dispersion and the maximum bit rate.}
+\asked{You must find how much a pulse spreads in 5 km of graded fibre, and from it the highest bit rate.}
+\method{For a graded fibre with the best profile the spread is $\Delta t=\dfrac{Ln_1\Delta^2}{8c}$. Pulses must not overlap, and this gives the bit rate $B=\dfrac{1}{2\Delta t}$.}
+\step{\textbf{Pulse broadening.} Change the units first: $L=5$ km $=5000$ m and $\Delta=1.71\%=0.0171$.
+\calc{\Delta t&=\frac{L\,n_1\Delta^2}{8c}\\&=\frac{5000\times1.487\times(0.0171)^2}{8\times3\times10^8}\\&=\frac{2.174}{2.4\times10^9}\\&=9.06\times10^{-10}\ \text{s}=0.91\ \text{ns}.}
+This is $0.18$ ns for each kilometre. \mk{2}}
+\step{\textbf{Maximum bit rate:}
+\calc{B&=\frac1{2\Delta t}\\&=\frac{1}{2\times9.06\times10^{-10}}\\&=5.5\times10^8\ \text{bit/s}\approx550\ \text{Mb/s}.} \mk{2}}
+\step{\textbf{Compare with a step-index fibre} that has the same values:
+\calc{\Delta t&=\frac{L\,n_1\Delta}{c}\\&=\frac{5000\times1.487\times0.0171}{3\times10^8}\\&=4.24\times10^{-7}\ \text{s}=424\ \text{ns}\\B&=\frac1{2\times4.24\times10^{-7}}\approx1.2\ \text{Mb/s}.}
+So the graded fibre is several hundred times faster.
+
+\textbf{Another formula.} Some books use $\Delta t=Ln_1\Delta^2/(2c)$ for graded fibres. It gives 3.6 ns and 138 Mb/s. State which formula you use. \mk{1}}
+\ans{$\Delta t\approx0.91$ ns over 5 km; maximum bit rate about 550 Mb/s.}
+\begin{traps}Using the step-index formula & the fibre is graded, so $\Delta^2$ appears\\
+Leaving $\Delta$ as 1.71 & 1.71\% $=0.0171$\end{traps}
+\end{sq}
+
+\subsection{Losses in optical fibres}
+
+\begin{center}\figAttenuation\qquad\figBendLoss\end{center}
+
+\begin{sq}{45}{Attenuation: types of loss, windows, numerical}
+\qtext{What is attenuation? Discuss the main losses in optical fibres. Define the transparent window. How does light interact with matter (intensity versus distance)? Numerical: loss 0.5 dB/km, input 1 mW, length 15 km: output power?}
+\asked{You must explain why the signal gets weaker along a fibre (three kinds of loss), define the transparent windows, and calculate the power that comes out of one fibre.}
+\method{The loss in decibel is $\alpha L=10\log_{10}\dfrac{P_{\rm in}}{P_{\rm out}}$, where $\alpha$ is the loss in dB/km. Turned round, this is $P_{\rm out}=P_{\rm in}\times10^{-\alpha L/10}$.}
+\step{\textbf{Attenuation} is the loss of optical power as light travels along the fibre. It is measured in decibel per kilometre (dB/km). \textbf{Intensity and distance:} in any material the intensity falls exponentially (the Beer--Lambert law):
+\[I(x)=I_0\,e^{-\alpha' x},\]
+where $\alpha'$ is the attenuation coefficient of the material (per metre). \mk{1}}
+\step{\textbf{Absorption losses.} There are two kinds:
+\pts{\item \emph{intrinsic}: the glass itself absorbs ultraviolet and far-infrared light;
+\item \emph{extrinsic}: impurities absorb. The worst are OH$^-$ (water) ions, with a peak near 1.38 $\mu$m, and metal ions such as iron and copper.} \mk{1}}
+\step{\textbf{Scattering losses.} Tiny variations of density and composition are frozen into the glass and scatter the light (Rayleigh scattering). This loss varies as $1/\lambda^4$, so it is largest at short wavelengths. Defects and bubbles scatter light too. \mk{1}}
+\step{\textbf{Bending losses.} In a sharp curve (a macrobend) the ray meets the wall at less than $\theta_c$ and leaks out (figure). Tiny kinks from cabling (microbends) do the same. Joints between fibres (splices and connectors) also lose some light. \mk{1}}
+\step{\textbf{Transparent windows} are the ranges of wavelength with low loss that are used for communication:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule Window & Wavelength & Why it is used\\\midrule
+First & 850 nm & cheap sources and detectors\\Second & 1310 nm & very low dispersion\\Third & 1550 nm & lowest loss, about 0.2 dB/km\\\bottomrule\end{tabular}\end{center}}
+\step{\textbf{Numerical.} First find the total loss:
+\calc{\alpha L&=0.5\ \text{dB/km}\times15\ \text{km}\\&=7.5\ \text{dB}.}
+Then find the output power:
+\calc{P_{\rm out}&=P_{\rm in}\times10^{-7.5/10}\\&=1\ \text{mW}\times10^{-0.75}\\&=1\ \text{mW}\times0.178\\&=0.178\ \text{mW}.} \mk{1}}
+\ans{Attenuation $=$ power loss per km (dB/km); losses are absorption, scattering ($\propto1/\lambda^4$) and bending; windows at 850, 1310, 1550 nm; $P_{\rm out}=0.178$ mW.}
+\begin{traps}
+$P_{\rm out}=P_{\rm in}-7.5$ & dB is a logarithmic ratio, not milliwatts
+\end{traps}
+\end{sq}
+
+\begin{sq}{70}{Short fibre questions}
+\qtext{(1) Principle of light propagation; acceptance angle and cone. (2) Define refractive index, numerical aperture (what affects it?), critical propagation angle, modes, V-number, cut-off. (3) Structure of a fibre and index profiles. (4) How does the index vary in a graded core?}
+\asked{You must give a short definition, of one to three lines, for each fibre term.}
+\method{One definition, one symbol, one formula for each term.}
+\step{\textbf{Principle.} Light is guided by total internal reflection at the boundary between core and cladding. This needs $n_1>n_2$.}
+\step{\textbf{Acceptance angle} $\theta_a$ is the largest angle to the axis at which light can enter and still be guided. The \textbf{acceptance cone} is the cone of half-angle $\theta_a$ around the axis.}
+\step{\textbf{Refractive index} is the speed of light in vacuum divided by its speed in the medium: $n=c/v$.}
+\step{\textbf{Numerical aperture} measures how much light the fibre can gather:
+\[\text{NA}=\sin\theta_a=\sqrt{n_1^2-n_2^2}.\]
+It depends only on $n_1$ and $n_2$. A larger difference of index gives a larger NA. The size of the fibre does not matter.}
+\step{\textbf{Critical propagation angle} is the largest angle that a guided ray inside the core can make with the axis. It equals $90^\circ-\theta_c$.}
+\step{\textbf{Mode} means an allowed path (field pattern) by which light can travel in the fibre.}
+\step{\textbf{V-number} fixes how many modes fit into a core of radius $a$:
+\[V=\frac{2\pi a}{\lambda}\,\text{NA}.\]
+The fibre carries a single mode if $V<2.405$.}
+\step{\textbf{Cut-off wavelength} is the longest wavelength at which a given mode can still travel. For the second mode, put $V=2.405$ and solve for $\lambda$:
+\[\lambda_c=\frac{2\pi a\,\text{NA}}{2.405}.\]
+For wavelengths longer than $\lambda_c$ the fibre is single-mode.}
+\step{\textbf{Structure.} A fibre has a core (index $n_1$), a cladding of slightly lower index $n_2$, and a protective buffer jacket (figure in S37).}
+\step{\textbf{Graded profile.} The index is highest on the axis ($r=0$) and falls to $n_2$ at the edge ($r=a$):
+\[n(r)=n_1\sqrt{1-2\Delta\left(\frac ra\right)^2}.\]}
+\ans{See the definitions above; principle $=$ TIR; NA $=\sqrt{n_1^2-n_2^2}$.}
+\begin{traps}Saying NA depends on core diameter & it depends only on $n_1$ and $n_2$; the diameter decides the number of modes\end{traps}
+\end{sq}
+
+\begin{center}\figFibreLink\end{center}
+\mem{Unit 3 in four lines: $\sin\theta_c=n_2/n_1$; NA $=\sqrt{n_1^2-n_2^2}=n_1\sqrt{2\Delta}=\sin\theta_a$; $V=2\pi a\,\text{NA}/\lambda$, $M\approx V^2/2$; graded fibres beat step fibres because outer rays travel faster.}

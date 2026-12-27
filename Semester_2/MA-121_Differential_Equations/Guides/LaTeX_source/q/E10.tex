@@ -1,0 +1,30 @@
+\begin{pyq}{E10}{Find the parameter that makes it exact, then an initial value problem}{Mid 2026 Q2, 5 marks}
+\question{Consider $3x(axy-2)\dd x+(x^3+2ay)\dd y=0$, $x>0$, $a\in\mathbb R$. Find the value(s) of $a$ for which the equation is exact. For that value of $a$, find the solution that satisfies $y=2$ when $x=1$.}
+
+\what{(i) the value of $a$ from the exactness test; (ii) the general solution; (iii) the constant from $y(1)=2$.}
+
+\method{Write the test $M_y=N_x$ with $a$ inside and solve for $a$ $\to$ solve the exact equation $\to$ substitute $x=1$, $y=2$.}
+
+\step{Expand the parts: $M=3x(axy-2)=3ax^2y-6x$ and $N=x^3+2ay$.}
+
+\step{Differentiate:
+\[\pd My=3ax^2,\qquad \pd Nx=3x^2 .\]}
+
+\step{Exactness needs $3ax^2=3x^2$ for every $x>0$, so $a=1$. This is the only value. \mk{2 marks}}
+
+\step{With $a=1$: $M=3x^2y-6x$ and $N=x^3+2y$. Integrate $M$ with respect to $x$:
+\[\int(3x^2y-6x)\dd x=x^3y-3x^2 .\]}
+
+\step{The $x$-free term of $N$ is $2y$; $\int 2y\dd y=y^2$. So the general solution is
+\[x^3y-3x^2+y^2=c .\]\mk{2 marks}}
+
+\step{Use the condition $y=2$ at $x=1$: $\;1\cdot2-3\cdot1+2^2=2-3+4=3$, so $c=3$. \mk{1 mark}}
+
+\ans{$a=1$, and the required solution is $x^3y-3x^2+y^2=3$.}
+\verify{at $(1,2)$: $2-3+4=3$. And $u=x^3y-3x^2+y^2$ gives $u_x=3x^2y-6x=M$, $u_y=x^3+2y=N$.}
+\traps{
+Saying ``$a$ can be any number'' & $3ax^2=3x^2$ must hold for all $x$, which forces $a=1$.\\
+Leaving the answer as $\dots=c$ & An initial condition is given, so the examiner wants the number $c=3$.\\
+}
+\tip{``find $a$ so that it is exact'' is just the exactness test with an unknown. Write $M_y$, $N_x$, equate, solve.}
+\end{pyq}

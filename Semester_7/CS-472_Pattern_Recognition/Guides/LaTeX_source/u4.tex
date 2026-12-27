@@ -1,0 +1,64 @@
+\section{Unit 4: Template matching and applications}
+\subsection{Optimal path search}
+\idea{Two sequences may have different speed. Stretch them so that they fit as well as possible, and count what remains.}
+Put the unknown pattern on one axis, the template on the other. Each grid point has a cost. Find the cheapest path from start to end. \textbf{Bellman's principle:} a part of the best path is itself the best path to that point, so dynamic programming works:
+\keyf{D(i,j)=d(i,j)+\min\{D(i-1,j),\;D(i,j-1),\;D(i-1,j-1)\}}
+Conditions: fixed ends, never backwards, no jumps, not too far from the diagonal.\par
+\textbf{Dynamic time warping (DTW)} for speech; \textbf{edit distance} for words: costs 1 for insert, delete, change.
+\begin{wex}{edit distance}
+BEAUTY $\to$ BUTY: delete E, delete A: distance 2. A spell checker offers the word with the smallest distance.
+\end{wex}
+\begin{wex}{DTW table}
+Spoken $1,3,4,1$; template ``yes'' $1,3,3,4,1$; $d=|a-b|$.
+\begin{center}\small\begin{tabular}{r|rrrrr}&1&3&3&4&1\\\midrule1&\textbf{0}&2&4&7&7\\3&2&\textbf{0}&\textbf{0}&1&3\\4&5&1&1&\textbf{0}&3\\1&5&3&3&3&\textbf{0}\end{tabular}\end{center}
+Cost 0: the 3 was only spoken longer. A comparison place by place would fail.
+\end{wex}
+\pyfile[Recognise a word by DTW]{prog/dtw.py}
+\outfile{prog/dtw.txt}
+\subsection{Correlation}
+\idea{Slide a small picture (template) over the large one. Where they are most similar, there is the object.}
+Squared difference: $\sum(f-t)^2=\sum f^2+\sum t^2-2\sum ft$. If the brightness were the same everywhere, a large $\sum ft$ would be enough. It is not, so normalise:
+\keyf{c=\frac{\sum(f-\bar f)(t-\bar t)}{\sqrt{\sum(f-\bar f)^2\sum(t-\bar t)^2}}\qquad-1\le c\le1}
+\begin{wex}{one row}
+Row 2, 3, 9, 7, 3, 1; template 4, 8, 6. Place 1: $c=0.13$; place 2 (3, 9, 7): $c=0.98$; place 3: $-0.33$; place 4: $-0.65$. Found at place 2, although the values are not equal.
+\end{wex}
+$c$ ignores a change of brightness and contrast, but \emph{not} turning and size. \textbf{Faster:} search first in a small picture (pyramid), or use the Fourier transform.
+\subsection{Deformable templates}
+A hand, a face or a written 5 has no fixed form. Let the template bend and pay for it:
+\keyf{\min_\xi\;\underbrace{E_m(\xi)}_{\text{does not fit}}+\underbrace{E_d(\xi)}_{\text{bending}}}
+$\xi$ = numbers that describe the bending. Large penalty: stiff; small: anything fits. Example: \textbf{snake} (active contour) that shrinks around a cell in a medical picture. Needs a good start position.
+\subsection{Content-based retrieval and relevance feedback}
+``Find pictures like this one.'' Each picture $\to$ feature vector (colour histogram, texture, shape, or CNN features); search the nearest ones. \textbf{Semantic gap:} equal colours do not mean equal content (sunset and orange).\par
+\textbf{Relevance feedback:} the user marks good and bad results, the system moves the question. Rocchio:
+\keyf{q_{new}=\alpha q+\frac{\beta}{|R|}\sum_{r\in R}r-\frac{\gamma}{|N|}\sum_{n\in N}n}
+\cfig{\begin{tikzpicture}[font=\footnotesize,b/.style={draw,thick,fill=cblight,minimum height=8mm,minimum width=21mm,align=center}]
+\node[b](q)at(0,0){query picture};\node[b](f)at(3.2,0){features};\node[b](s)at(6.4,0){compare with\\database};\node[b](r)at(9.8,0){list of results};\node[b,fill=ideaorange!18](u)at(6.4,-1.5){user marks\\good and bad};\draw[->,thick](q)--(f);\draw[->,thick](f)--(s);\draw[->,thick](s)--(r);\draw[->,thick](r)|-(u);\draw[->,thick](u)-|node[below,pos=0.25]{new weights}(f);
+\end{tikzpicture}}{Retrieval with feedback}
+\begin{wex}{Rocchio}
+$q=(1,0,1)$; good (1,1,0), (0,1,1); bad (1,0,0); $\alpha=1,\beta=0.75,\gamma=0.25$. $q_{new}=(1,0,1)+0.75(0.5,1,0.5)-0.25(1,0,0)=(1.125,0.75,1.375)$. The second feature became important.
+\end{wex}
+\subsection{Applications}
+\textbf{Speech recognition:} sound $\to$ frames of 25 ms every 10 ms $\to$ 13 MFCC numbers per frame $\to$ classifier. \emph{Statistical:} hidden Markov model (states = parts of a sound) with Gaussian mixtures. \emph{Neural:} network gives the state probabilities, or one network from sound to text. DTW is enough for a few words of one speaker.\par
+\textbf{Image recognition (digits):} \emph{statistical:} PCA to 40 numbers + Bayes or kNN. \emph{Neural:} CNN on the pixels.
+\cmp{Point}{Statistical classifier}{Neural classifier}{
+Features & designed by people & learned\\
+Data & few & many\\
+Explain & probabilities, clear & difficult\\
+Assumption & form of the density & structure of the network\\}
+\traps{Plain correlation finds the object & it finds bright places; normalise\\
+DTW needs equal lengths & just not\\
+Template too stiff or too soft & balance both energies\\}
+
+\solved{4}
+\begin{pyq}{Correlation by hand}{NIT Hamirpur, Image Processing and Pattern Recognition (ECE, M.Tech), May 2022, Q4}{10 marks}
+\question{Perform the 2-D correlation of $F$ and $W$. The output has the size of the input.}
+\step{Put zeros around $F$. Lay $W$ on it with its centre on each pixel, multiply and add (do not turn $W$; turning would be convolution).}
+\begin{center}$F=\begin{bmatrix}2&3&3&6\\7&6&3&2\\0&6&5&5\\3&1&5&5\end{bmatrix}\quad W=\begin{bmatrix}1&3&1\\1&0&0\\1&1&1\end{bmatrix}\quad G=\begin{bmatrix}13&18&14&8\\15&32&40&34\\31&37&34&24\\6&26&27&25\end{bmatrix}$\end{center}
+\step{Example, row 2, column 2: $1\cdot2+3\cdot3+1\cdot3+1\cdot7+0+0+1\cdot0+1\cdot6+1\cdot5=32$.}
+\end{pyq}
+
+\begin{pyq}{Template matching for a word}{our own model question, not from a paper}{8 marks}
+\question{Which measures are used for template matching? Which one do you choose for (a) spoken digits, (b) a printed logo in a scanned letter, (c) a beating heart in ultrasound pictures?}
+\step{(a) DTW: speed differs. (b) Normalised correlation: form fixed, brightness differs. (c) Deformable template: form changes slowly; start from the last picture.}
+\step{Write one formula and one weakness for each: DTW costs $n\cdot m$ steps per template; correlation fails if turned; deformable needs a start.}
+\end{pyq}

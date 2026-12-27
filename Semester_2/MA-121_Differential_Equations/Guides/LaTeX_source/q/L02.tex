@@ -1,0 +1,38 @@
+\begin{pyq}{L02}{Proof: Laplace transform of a derivative}{Mid 2025 Q5(a), 2.5 marks}
+\question{Define the Laplace transform. Prove that if $f'(t)$ is continuous and $\Lap\{f(t)\}=F(s)$, then $\Lap\{f'(t)\}=sF(s)-f(0)$, provided that $\lim_{t\to\infty}e^{-st}f(t)=0$.}
+
+\what{the definition (about half a mark) and a short proof by integration by parts.}
+
+\method{Definition $\;\to\;$ write $\Lap\{f'\}$ as an integral $\;\to\;$ integrate by parts with $u=e^{-st}$, $\dd v=f'(t)\dd t$ $\;\to\;$ use the given limit at $\infty$ and the value $f(0)$ at $0$.}
+
+\step{\textbf{Definition.} For $f$ defined on $t\ge0$,
+\[\Lap\{f(t)\}=F(s)=\int_0^\infty e^{-st}f(t)\dd t. \] \mk{0.5 mark}}
+
+\step{Apply the definition to the function $f'(t)$:
+\[\Lap\{f'(t)\}=\int_0^\infty e^{-st}f'(t)\dd t .\]}
+
+\step{Integration by parts, $\int u\dd v=uv-\int v\dd u$, moves the derivative off $f$. Choose
+\[u=e^{-st}\ \Rightarrow\ \dd u=-s\,e^{-st}\dd t,\qquad \dd v=f'(t)\dd t\ \Rightarrow\ v=f(t).\]}
+
+\step{Substitute into the formula:
+\[\Lap\{f'(t)\}=\Big[e^{-st}f(t)\Big]_0^\infty-\int_0^\infty f(t)\,(-s\,e^{-st})\dd t
+=\Big[e^{-st}f(t)\Big]_0^\infty+s\int_0^\infty e^{-st}f(t)\dd t. \] \mk{1 mark}}
+
+\step{Evaluate the bracket. At the upper end the given condition says $e^{-st}f(t)\to 0$. At the lower end $e^{0}f(0)=f(0)$. So the bracket equals $0-f(0)=-f(0)$.}
+
+\step{The remaining integral is exactly $F(s)$ by the definition. Therefore
+\[\Lap\{f'(t)\}=sF(s)-f(0).\qquad\blacksquare \] \mk{1 mark}}
+
+\step{(Extra line, worth writing.) Applying the result twice gives $\Lap\{f''(t)\}=s^2F(s)-sf(0)-f'(0)$.}
+
+\ans{$\Lap\{f'(t)\}=\big[e^{-st}f(t)\big]_0^\infty+s\displaystyle\int_0^\infty e^{-st}f(t)\dd t=sF(s)-f(0)$.}
+
+\verify{take $f(t)=e^t$. Then $f'=e^t$, so $\Lap\{f'\}=\frac{1}{s-1}$. The formula gives $s\cdot\frac{1}{s-1}-1=\frac{1}{s-1}$. Same.}
+
+\traps{
+Wrong sign of $\dd u$ & $\frac{\dd}{\dd t}e^{-st}=-s\,e^{-st}$; the two minus signs cancel to give $+sF(s)$.\\
+Not mentioning the limit at $\infty$ & The question gives it so that you use it; say it in words.\\
+Skipping the definition & ``Define'' is part of the question and carries marks.\\
+}
+\tip{the integration-by-parts line and the bracket evaluation are the mark-carrying lines. Never merge them.}
+\end{pyq}

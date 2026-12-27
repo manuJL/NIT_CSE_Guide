@@ -1,0 +1,13 @@
+\begin{qbox}{Three meshes, three batteries}{End (undated) Q1b, 5 marks}
+\asked{Find all branch currents by mesh analysis.}
+\begin{cir}\draw (0,2.4) to[vs=50 V] (0,4.8) to[R,l=$15\,\Omega$] (4,4.8); \draw (8,4.8) to[vsr=100 V] (4,4.8); \draw (8,4.8) to[R,l=$15\,\Omega$] (8,2.4); \draw (4,4.8) to[R,l=$10\,\Omega$] (4,2.4); \draw (0,2.4) to[R,l=$10\,\Omega$] (4,2.4) to[R,l=$10\,\Omega$] (8,2.4)--(8,0) to[R,l_=$15\,\Omega$] (4,0); \draw (4,0) to[vsr=25 V] (0,0)--(0,2.4); \mesh{2.2,3.7}{$I_1$} \mesh{6.2,3.7}{$I_2$} \mesh{4,1.1}{$I_3$}\end{cir}
+\readas{drawn by hand; the longer plate is taken as $+$: 50 V top, 100 V left, 25 V left.}
+\step{Mesh 1: $35I_1-10I_2-10I_3=50$.\mk{1}}
+\step{Mesh 2: $-10I_1+35I_2-10I_3=-100$.\mk{1}}
+\step{Mesh 3: $-10I_1-10I_2+35I_3=25$.\mk{1}}
+\step{Add all three: $15(I_1+I_2+I_3)=-25$, so the sum is $s=-1.667$.\mk{0.5}}
+\step{Each equation is $45I-10s=$ right side. So $I_1=\dfrac{50-16.67}{45}=0.741$ A, $I_2=\dfrac{-100-16.67}{45}=-2.593$ A, $I_3=\dfrac{25-16.67}{45}=0.185$ A.\mk{1}}
+\step{Shared branches: middle vertical $I_1-I_2=3.33$ A down; lower left $I_3-I_1=-0.556$ A; lower right $I_3-I_2=2.78$ A to the right.\mk{0.5}}
+\ans{$I_1=0.741$ A, $I_2=-2.593$ A, $I_3=0.185$ A.}
+\traps{Reading battery signs carelessly & the longer plate is $+$; state it}
+\end{qbox}

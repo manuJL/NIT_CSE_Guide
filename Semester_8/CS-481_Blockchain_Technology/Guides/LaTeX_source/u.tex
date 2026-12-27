@@ -1,0 +1,370 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: The consensus problem}
+\subsection{What is a blockchain?}
+\idea{Each block contains transactions and the hash of the block before. Change one old letter and its hash changes. Then the next block does not fit any more, and so on to the end.}
+\life{A notebook with numbered pages, where each page begins with a fingerprint of the page before. A torn-out page is noticed at once.}
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\foreach \i/\h/\p in {1/0000c5\dots/0000\dots,2/00004e\dots/0000c5\dots,3/0000d3\dots/00004e\dots}{\node[bx,minimum width=34mm] (b\i) at (\i*4.7,0){\textbf{Block \i}\\previous: \p\\transactions\\nonce\\\textcolor{trapred}{hash: \h}};}
+\draw[->,very thick,cbteal] (b2.west)--(b1.east);\draw[->,very thick,cbteal] (b3.west)--(b2.east);
+\end{tikzpicture}}{Each arrow is a hash pointer to the block before.}
+\pyfile[chain.py: a tiny chain with proof of work]{prog/chain.py}\outfile{prog/chain.out}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}@{}}\toprule
+\textbf{Kind} & \textbf{Who may take part?} & \textbf{Consensus} & \textbf{Example}\\\midrule
+Public & everybody, without permission & PoW, PoS & Bitcoin, Ethereum\\
+Private & one organization decides & Raft, PBFT & inside one company\\
+Consortium & a group of organizations & Raft, BFT & Hyperledger Fabric between banks\\
+Hybrid & private data, public proof & mixed & hashes written to a public chain\\\bottomrule\end{tabularx}}
+
+\subsection{Agreement with liars: the Byzantine generals}
+\textbf{Problem:} several generals around a city must all attack or all retreat. They send messengers. Some generals are traitors and tell different things to different people.\par
+\textbf{Needed:} \emph{agreement} (all honest ones decide the same), \emph{validity} (if all honest ones want $v$, the result is $v$), \emph{termination} (they decide at some time).
+\keyf{\text{Without signatures: }n\ge3f+1\qquad f=\text{number of traitors}}
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\node[gn,minimum size=8mm] (a) at (0,1.5){A};\node[gn,minimum size=8mm] (b) at (-1.8,0){B};\node[gn,minimum size=8mm,fill=trapred!25] (c) at (1.8,0){C};
+\draw[->,thick] (a)--node[left]{attack}(b);\draw[->,thick] (a)--node[right]{attack}(c);\draw[->,thick,trapred] (c)--node[below]{``A said retreat''}(b);\node at (0,-1){case 1: C lies};
+\begin{scope}[xshift=7cm]\node[gn,minimum size=8mm,fill=trapred!25] (a) at (0,1.5){A};\node[gn,minimum size=8mm] (b) at (-1.8,0){B};\node[gn,minimum size=8mm] (c) at (1.8,0){C};
+\draw[->,thick,trapred] (a)--node[left]{attack}(b);\draw[->,thick,trapred] (a)--node[right]{retreat}(c);\draw[->,thick] (c)--node[below]{``A said retreat''}(b);\node at (0,-1){case 2: A lies};\end{scope}
+\end{tikzpicture}}{Three generals, one traitor: B hears the same in both cases, so B cannot know who lies. With four generals the majority helps.}
+\textbf{Why $3f+1$?} We may wait only for $n-f$ answers, because $f$ may be silent. Of these, $f$ can be lies. The honest ones must still be the majority: $n-2f>f$.\par
+\textbf{PBFT} (practical BFT): a leader proposes (\emph{pre-prepare}), all tell all (\emph{prepare}), $2f+1$ equal messages, again all to all (\emph{commit}), $2f+1$ again: done. About $n^2$ messages, so good for some dozens of nodes, not for thousands.\par
+\textbf{Only crashes, no lies:} Raft or Paxos with $n\ge2f+1$.
+
+\subsection{Asynchronous agreement}
+\textbf{Synchronous:} each message arrives within a known time. \textbf{Asynchronous:} it arrives at some time, nobody knows when. So a slow node and a dead node look the same.\par
+\textbf{FLP theorem} (Fischer, Lynch, Paterson 1985): in an asynchronous network no \emph{deterministic} protocol can guarantee agreement if even one node may crash. The way out is \textbf{randomness}.\par
+\textbf{Ben-Or's idea} (1983), one round for a yes/no decision, crash faults:
+\begin{algo}{one round}
+send my value; wait for $n-f$ values
+if more than $n/2$ say $v$: send PROPOSAL $v$, else send NOTHING FOUND
+wait for $n-f$ messages
+if more than $f$ propose $v$: decide $v$
+else if at least one proposes $v$: my value := $v$
+else my value := throw a coin
+\end{algo}
+\textbf{Analysis:} two different proposals in one round are impossible (two majorities would overlap). If the coins fall equal by chance, the next round decides. So it ends with probability 1. With private coins this can take very many rounds; with one \emph{common} coin only a constant expected number.
+\watch{The syllabus says ``AAP protocol'' without explaining the letters. We found no source that explains them; many colleges copy the same line. We take it as an \emph{asynchronous agreement protocol} and show Ben-Or. This is our assumption: ask your teacher which paper is meant.}
+
+\subsection{Nakamoto consensus}
+In an open network anybody can start a million nodes (\textbf{Sybil attack}). So ``one node, one vote'' fails. Nakamoto (2008): \textbf{one unit of computing work, one vote.}
+\begin{enumerate}
+\item New transactions are sent to all.
+\item Each miner collects them in a block and searches a nonce with a small hash.
+\item Who finds one sends the block to all. The others check it (quick).
+\item All build on the \textbf{longest chain}, exactly: the one with the most work.
+\end{enumerate}
+\textbf{Permission-less, nameless, peer-to-peer:} nobody asks for an entry; keys in place of names; no centre. \textbf{Difference to PBFT:} many nodes, but agreement is never final, only more and more probable.
+
+\solved{1}
+\begin{pyq}{How many nodes?}{IIT Patna, CS578 Blockchain Technology, end-term, 2022, Q1(f)}{2 marks}
+\question{At least how many nodes does Tendermint (Byzantine fault tolerant) need if 24 are faulty?}
+\answer{$3f+1=3\cdot24+1=\mathbf{73}$. The wrong choice 49 $=2f+1$ would be right for crash faults only.}
+\end{pyq}
+\begin{pyq}{A Raft log puzzle}{IIT Patna, CS578, 2022, Q5}{12 marks}
+\question{Five servers. T.N means entry N of term T. S1: 3.1, 4.1. S2: 3.1, 3.2. S3: 3.1, 5.1. S4: 3.1, 5.1, 5.2. S5: 3.1. A new leader will be chosen. (a) Could 5.1 have been executed already? (b) Can 3.2 still be committed? (c) Can 4.1?}
+\step{Rule 1: an entry is committed when a majority (3 of 5) has stored it. Rule 2: a server votes only for a candidate whose log is at least as new: first compare the last term, then the length.}
+\step{(a) 5.1 is only on S3 and S4: two servers. A leader deletes nothing of its own, and no newer term has overwritten it anywhere. So it was never on three servers: \textbf{no}.}
+\step{(b) 3.2 is only on S2. S2 (last term 3, length 2) can get votes from itself and S5 only. S1, S3, S4 have a newer last term. Two votes are not enough: \textbf{no}.}
+\step{(c) S1 has last term 4. It gets votes from S1, S2, S5: three. As leader it copies 4.1 to the others.}
+\answer{(a) no, (b) no, (c) \textbf{yes}: 4.1 is committed as soon as S1, as the new leader, also has an entry of its \emph{own} new term on a majority. (Raft does not count copies of old terms directly.)}
+\end{pyq}
+
+\section{Unit 2: Models, proof of work, proof of stake}
+\subsection{The Garay model (Bitcoin backbone)}
+\idea{A model tells exactly what the attacker can do. Then we can \emph{prove} properties and need not only hope.}
+Garay, Kiayias, Leonardos (2015). Assumptions: rounds; messages arrive within one round; a fixed number of parties; each may ask the hash function only $q$ times in a round; the attacker controls fewer than half of these questions.\par
+\textbf{Proof of work as a random oracle:} we treat the hash function as a perfect machine: for each new question it throws a fair dice; for an old question it gives the old answer. Then nobody can be smarter than trying. One try wins with probability $\text{target}/2^{256}$.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.8cm}@{}}\toprule
+\textbf{Property} & \textbf{In words} & \textbf{Gives}\\\midrule
+Common prefix ($k$) & two honest parties cut the last $k$ blocks; then one chain is the beginning of the other & \textbf{consistency} (safety, persistence)\\
+Chain quality ($\mu$) & among many blocks in a row, a certain part is from honest miners & \textbf{fairness}, no full censorship\\
+Chain growth ($\tau$) & the chain gets at least $\tau$ blocks per round & with quality: \textbf{liveness}\\\bottomrule\end{tabularx}}
+
+\textbf{Consistency:} what I have confirmed, nobody will see differently. \textbf{Liveness:} an honest transaction gets into the chain in the end. \textbf{Fairness:} who has 10\% of the power gets about 10\% of the blocks.\par
+\textbf{Asynchronous model} (Pass, Seeman, Shelat 2017): messages may be late by up to $\Delta$ rounds. Result: blocks must be rare compared with $\Delta$. If blocks come too fast, honest miners work on different ends and lose power. This is why Bitcoin takes 10 minutes.
+\watch{``RLA model'' is also not explained in the syllabus, and we found no definition. Ask your teacher. The asynchronous model above is the usual partner of the Garay model in books, but we do not claim that it is the RLA model.}
+\textbf{Selfish mining} (Eyal, Sirer 2014) breaks fairness: a big miner hides found blocks and publishes them only when others come near. The others waste work. In the worst case for the miner it pays above $1/3$ of the power: with 40\% it gets about 48\% of the blocks. So honest majority does \emph{not} mean full fairness.
+
+\subsection{Proof of stake and hybrid models}
+\idea{In place of electricity you put your own coins at risk. The chance to make the next block grows with your stake. Who cheats loses the stake (\textbf{slashing}).}
+\cmp{Point}{Proof of work}{Proof of stake}{
+Scarce thing & computing power, electricity & coins locked as deposit\\
+Block maker & who finds the nonce & chosen at random by stake\\
+Attack needs & more than 50\% of the power & 1/3 stops finality, 2/3 can finalize wrongly, but is slashed\\
+Energy & very high & small\\
+Special problem & concentration in mining pools & nothing at stake, long-range attack, rich get more\\
+Example & Bitcoin & Ethereum since September 2022, Cardano\\}
+\textbf{Nothing at stake:} at a fork a validator could sign both sides without cost. Cure: slashing. \textbf{Long-range attack:} old keys that hold no coins any more write a new history from far back. Cure: checkpoints that are never reversed.\par
+\textbf{Ethereum:} a slot every 12 s, 32 slots = 1 epoch. Votes of $2/3$ of the stake make a checkpoint \emph{justified}, then \emph{finalized}, normally after about 13 minutes. A validator needs at least 32 ETH and may hold up to 2048 (since 2025).\par
+\textbf{DPoS} (delegated): coin owners elect a small number of block makers. Fast, but less decentral.\par
+\textbf{Hybrid PoW + PoS:} miners make the blocks, stakers vote on them (Decred), or sign checkpoints over the chain. An attacker then needs both: power and coins. Price: more complex.
+
+\solved{2}
+\begin{pyq}{Rewards of a validator}{BIT Mesra, IT353 Blockchain Technology, end-sem, Apr 2025, Q2(a)}{2 + 3 marks}
+\question{1,000,000 coins staked in total, a validator has 25,000. Reward 10 coins per block, one block every 10 s. Its uptime is 96\% in 24 hours. Number of blocks? Expected reward?}
+\step{Blocks: $24\cdot3600/10=\mathbf{8640}$.}
+\step{Share: $25\,000/1\,000\,000=2.5\%$. With full uptime: $8640\cdot0.025=216$ blocks.}
+\step{With 96\%: $216\cdot0.96=207.36$ blocks.}
+\answer{$207.36\cdot10=\mathbf{2073.6}$ coins (expected value; the real number differs by luck). Assumption: missed blocks are lost. If others got them in proportion to their active stake, it would be 2075.7.}
+\end{pyq}
+
+\section{Unit 3: Cryptographic basics}
+\subsection{Hashing}
+A \textbf{hash function} makes a fixed-length fingerprint (SHA-256: 256 bits) of any data.
+\begin{itemize}
+\item \textbf{Preimage resistance:} from $H(x)$ you cannot find $x$.
+\item \textbf{Second preimage:} for given $x$ no other $x'$ with the same hash.
+\item \textbf{Collision resistance:} no pair at all. By the birthday effect about $2^{128}$ tries for 256 bits.
+\item \textbf{Hiding:} $H(r\|x)$ with a long random $r$ tells nothing about $x$. Use: commitment, like a closed envelope.
+\item \textbf{Puzzle friendly:} no better way than trying to find $x$ with $H(k\|x)$ in a target set. Use: mining.
+\end{itemize}
+MD5 (128 bits) and SHA-1 are broken: collisions are known. Bitcoin uses SHA-256 twice, Ethereum Keccak-256.\par
+\textbf{SHA-512 in six lines:} (1) add a 1, zeros and the length, so that blocks of 1024 bits result; (2) eight 64-bit registers with fixed start values; (3) from the 16 words of a block make 80 words; (4) 80 rounds mix the registers with one word and one constant each; (5) add the result to the registers from before; (6) after the last block the registers are the 512-bit hash.
+
+\subsection{Encryption and signatures}
+\cmp{Point}{Encryption}{Signature}{
+Goal & only the receiver can read & all can check who wrote it, and that nothing changed\\
+Used key & public key of the receiver & private key of the writer\\
+Checked with & private key of the receiver & public key of the writer\\}
+\textbf{Bitcoin and Ethereum do not encrypt transactions.} Everything is readable; only signatures are used. Symmetric encryption (AES) appears in wallets, to protect the key file.\par
+\textbf{Signing a transaction:} hash it; sign the hash with the private key; send transaction, signature and public key; each node checks (1) signature right? (2) does the public key fit the address? (3) are the coins unspent?
+
+\subsection{Elliptic curves}
+\idea{Points on a curve can be ``added''. From $d$ and $G$ it is easy to calculate $Q=dG$. From $Q$ and $G$ nobody knows how to find $d$ quickly: the \textbf{discrete logarithm problem}.}
+\keyf{y^2=x^3+ax+b\pmod P\quad x_3=\lambda^2-x_1-x_2\ \ y_3=\lambda(x_1-x_3)-y_1\quad\lambda=\begin{cases}\frac{y_2-y_1}{x_2-x_1}&\text{different}\\\frac{3x_1^2+a}{2y_1}&\text{same}\end{cases}}
+\cfig{\begin{tikzpicture}[scale=0.62]\begin{scope}
+\draw[->] (-2.6,0)--(3.6,0);\draw[->] (0,-3.4)--(0,3.6);
+\draw[thick,ansgreen,domain=-1.769:2.35,samples=140,variable=\x] plot ({\x},{0.75*sqrt(max(0,\x*\x*\x-2*\x+2))});\draw[thick,ansgreen,domain=-1.769:2.35,samples=140,variable=\x] plot ({\x},{-0.75*sqrt(max(0,\x*\x*\x-2*\x+2))});
+\coordinate (P) at (-1.5,0.954);\coordinate (Q) at (0,1.061);
+\end{scope}
+\draw[ideaorange,thick] (-2.4,0.89)--(3,1.275);\fill (P) circle(2.4pt) node[above left,font=\small]{$A$};\fill (Q) circle(2.4pt) node[above right,font=\small]{$B$};
+\fill (1.509,1.168) circle(2.4pt);\draw[dashed] (1.509,1.168)--(1.509,-1.168);\fill[trapred] (1.509,-1.168) circle(2.8pt) node[right,font=\small]{$A+B$};
+\end{tikzpicture}}{Adding: the line through $A$ and $B$ meets the curve a third time; mirror this point.}
+\begin{wex}{the curve $y^2=x^3+2x+2$ over $\mathbb Z_{17}$, $G=(5,1)$}
+\textbf{$2G$:} $\lambda=\dfrac{3\cdot25+2}{2\cdot1}=\dfrac{77}2$. Modulo 17: $77=9$, $2^{-1}=9$, so $\lambda=81=13$.\par
+$x=169-10=159=6$. $\ y=13(5-6)-1=-14=3$. So $2G=(6,3)$. Check: $3^2=9$; $216+12+2=230=9$. Right.\par
+Going on: $3G=(10,6)$, $4G=(3,1)$, $5G=(9,16)$, \dots, $19G=O$ (the ``zero''). The order is $n=19$.
+\end{wex}
+\begin{wex}{ECDSA with these small numbers}
+Private key $d=7$, public key $Q=7G=(0,6)$. Hash of the message $z=10$. Random $k=5$.\par
+\textbf{Sign:} $kG=(9,16)$, $r=9$. $k^{-1}=4\pmod{19}$. $s=4\,(10+9\cdot7)=292=7$. Signature $(9,7)$.\par
+\textbf{Check:} $s^{-1}=11$. $u_1=10\cdot11=15$, $u_2=9\cdot11=4$. $15G+4Q=(3,16)+(7,6)=(9,16)$. Its $x$ is $9=r$. Valid.
+\end{wex}
+\watch{Use $k$ twice, and everybody can calculate $d$ from the two signatures. This has really happened (a game console in 2010, some wallets).}
+Bitcoin's curve is secp256k1: $y^2=x^3+7$ with a 256-bit prime. A 256-bit curve is about as strong as RSA with 3072 bits. A large quantum computer would break both (Shor's algorithm); no such machine exists today.
+
+\solved{3}
+\begin{pyq}{Puzzle friendly but not hiding}{NIT Patna, CS6475 Blockchain Technology, mid-sem, 2022, Q1}{part of 6 marks}
+\question{H is hiding and puzzle friendly. $G(z)=H(z)\,\|\,z_{last}$, where $z_{last}$ is the last bit of z. Show: G is puzzle friendly but not hiding.}
+\step{\textbf{Not hiding:} the last bit of the output is the last bit of the input. Take the commitment $G(r\|x)$ with a secret $x$ that is 0 or 1. The last bit of the output is $x$. The secret is open.}
+\step{\textbf{Puzzle friendly:} suppose somebody finds, for given $k$ and target $y$, an $x$ with $G(k\|x)=y$ much faster than by trying. Let $y'$ be $y$ without its last bit. Then also $H(k\|x)=y'$, found equally fast.}
+\step{But $H$ is puzzle friendly: contradiction. The extra bit saves at most a factor 2 (try only $x$ with the right last bit), which is not essential.}
+\answer{So the two properties are independent: puzzle friendliness does not imply hiding.}
+\end{pyq}
+\begin{pyq}{RSA signature and its weakness}{NIT Patna, CS6475, mid-sem, 2022, Q4(ii)}{part of 6 marks}
+\question{$p=809$, $q=751$, $d=23$. Find e. Sign and check 100 and 50. Show that for $M=M_1M_2=5000$: $S=S_1S_2$.}
+\step{$n=809\cdot751=607\,559$. $\varphi=808\cdot750=606\,000$.}
+\step{$e=23^{-1}\bmod606\,000=\mathbf{158\,087}$. Check: $23\cdot158\,087=3\,636\,001=6\cdot606\,000+1$.}
+\step{$S_1=100^{23}\bmod n=223\,388$. Check $S_1^e=100$. $S_2=50^{23}\bmod n=5627$. Check $S_2^e=50$.}
+\step{$S=5000^{23}\bmod n=572\,264$ and $223\,388\cdot5627\bmod n=572\,264$. Equal, because $(M_1M_2)^d=M_1^dM_2^d$.}
+\answer{An attacker with two signatures gets a valid third one without the key. Cure: sign the \emph{hash} with padding, never the plain message.}
+\end{pyq}
+\begin{pyq}{Marbles}{NIT Patna, CS6475, end-sem, 2022, Q4(a)}{5 marks}
+\question{Your private key is (3, 15), the public key is (11, 15). How can a friend tell you his number of marbles secretly?}
+\step{Check the pair: $n=15=3\cdot5$, $\varphi=2\cdot4=8$, $3\cdot11=33=1\pmod8$. Right.}
+\step{The friend encrypts with your \emph{public} key: $c=m^{11}\bmod15$. Example $m=7$: $c=13$.}
+\step{You decrypt with the private key: $13^3=2197=7\pmod{15}$.}
+\answer{He sends $c=m^{11}\bmod15$; only you can read it. Limits: $m$ must be below 15; and such small numbers have no real security, because everybody can try all 15 values.}
+\end{pyq}
+
+\section{Unit 4: Bitcoin}
+\subsection{Transactions, wallets, Merkle tree}
+\textbf{UTXO} = unspent transaction output: a ``coin'' of any value with a lock. Bitcoin has no accounts. A transaction uses up whole old outputs (\emph{inputs}) and makes new \emph{outputs}. Inputs $-$ outputs = fee for the miner.\par
+\textbf{Address:} a short form (hash) of the public key. \textbf{Wallet:} stores \emph{keys}, not coins. \emph{Hot} wallet: connected to the internet, practical. \emph{Cold}: offline, safer. \emph{HD wallet}: all keys come from one secret of 12 to 24 words. Who has the words has the coins.\par
+\needspace{9\baselineskip}
+\textbf{Block header (80 bytes):} version, hash of the previous block, Merkle root, time, target, nonce.
+\cfig{\begin{tikzpicture}[level distance=9.5mm,level 1/.style={sibling distance=52mm},level 2/.style={sibling distance=26mm},every node/.style={bx,font=\small,inner sep=2.5pt},edge from parent/.style={draw,thick}]
+\node[fill=ideaorange!25]{root $=H(h_{12}\|h_{34})$}
+child{node[fill=ansgreen!25]{$h_{12}$}child{node{$h_1$}}child{node{$h_2$}}}
+child{node{$h_{34}$}child{node[fill=ideaorange!25]{$h_3$}}child{node[fill=ansgreen!25]{$h_4$}}};
+\end{tikzpicture}}{Merkle tree. To prove that transaction 3 is in the block, send only $h_4$ and $h_{12}$ (green).}
+With 4096 transactions a proof needs only $\log4096=12$ hashes. So a phone can check with headers only (SPV). If the number is odd, Bitcoin takes the last hash twice. \textbf{Ethereum} uses a \emph{Merkle Patricia trie}: a mixture of Merkle tree and dictionary tree, because it must also prove the \emph{current state} (balance of an account), not only a list. It has separate roots for state, transactions and receipts.
+
+\subsection{Mining and difficulty}
+\textbf{Rule:} $\text{SHA256}(\text{SHA256}(\text{header}))<\text{target}$. On average one block in 10 minutes. After 2016 blocks (about two weeks) the target is changed:
+\keyf{\text{new target}=\text{old target}\times\frac{\text{real time for 2016 blocks}}{14\text{ days}}\quad(\text{between }\tfrac14\text{ and }4)}
+\textbf{Example:} the blocks took 10 days. New target = $10/14=0.71$ of the old one, so mining is 1.4 times harder.\par
+\textbf{Reward:} 50 BTC at the beginning, halved every 210\,000 blocks; since April 2024 it is 3.125 BTC, next halving (1.5625) about April 2028. Sum: $210\,000\cdot50\cdot2=21$ million.
+
+\subsection{The mathematics of block times and double spending}
+Mining is a lottery without memory. So the time to the next block is \emph{exponential}, and the number of blocks in $t$ minutes is \emph{Poisson} with $\lambda=t/10$:
+\keyf{P(\text{at least one block in }t)=1-e^{-t/10}\qquad P(k\text{ blocks})=e^{-\lambda}\frac{\lambda^k}{k!}}
+\textbf{Double spending:} Mallory pays a shop, and secretly mines another chain in which she pays herself. When she has the goods and a longer chain, she publishes it.\par
+\textbf{Gambler's ruin:} from $z$ blocks behind she catches up with probability $(q/p)^z$ if $q<p$. With $q\ge50\%$ she always wins: \textbf{51\% attack}. She can then reverse her \emph{own} payments and block others. She can \emph{not} steal coins of others (no signature) or create extra coins (blocks would be invalid).\par
+With the blocks that she finds while the shop waits for $z$ confirmations (Nakamoto's formula, $\lambda=zq/p$): $P=1-\sum_{k=0}^z\frac{\lambda^ke^{-\lambda}}{k!}\left(1-(q/p)^{z-k}\right)$.
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}rrrrrrr@{}}\toprule $z$ & 0 & 1 & 2 & 3 & 6 & 10\\\midrule $q=0.1$ & 100\% & 20.5\% & 5.1\% & 1.3\% & 0.024\% & about 0\\$q=0.3$ & 100\% & 62.8\% & 44.6\% & 32.5\% & 13.2\% & 4.2\%\\\bottomrule\end{tabular}\par}\smallskip 
+This is the reason for the rule ``wait for 6 blocks''.
+
+\subsection{Forks and anonymity}
+\textbf{Accidental fork:} two miners find a block at almost the same time. Each half of the network works on its own. The next block decides; the shorter side is given up (\emph{stale}, often called orphan) and its transactions go back to the waiting room.
+\cfig{\begin{tikzpicture}[every node/.style={bx,font=\small},node distance=7mm]
+\node (a) {98};\node[right=of a] (b) {99};\node[above right=1mm and 9mm of b] (c) {100 A};\node[below right=1mm and 9mm of b,fill=gray!20] (d) {100 B};\node[right=of c,fill=ansgreen!20] (e) {101};\node[right=of e,fill=ansgreen!20] (f) {102};
+\draw[->] (b)--(a);\draw[->] (c)--(b);\draw[->] (d)--(b);\draw[->] (e)--(c);\draw[->] (f)--(e);\node[draw=none,fill=none,right=2mm of d]{stale: loses};
+\end{tikzpicture}}{Block 101 was built on A. Now all change to this chain.}
+\cmp{Point}{Soft fork}{Hard fork}{
+New rules are & stricter & looser or different\\
+Old nodes & still accept new blocks & reject new blocks\\
+Danger & small, if the majority of miners changes & two separate coins\\
+Example & SegWit 2017 & Bitcoin Cash 2017\\}
+\textbf{Anonymity:} Bitcoin is \emph{pseudonymous}. No names, but all payments are public for ever. Analysis: inputs of one transaction probably belong to one person; change addresses; exchanges know the names. Better: a new address for each payment, mixing (CoinJoin), or other systems (Zcash).\par
+\textbf{India} (December 2026): gains from ``virtual digital assets'' are taxed at 30\% (now Income-tax Act 2025), 1\% is withheld on transfers, and exchanges must register and report to the Financial Intelligence Unit. Coins are not legal tender.
+
+\solved{4}
+\begin{pyq}{How long should Bob wait?}{NIT Patna, CS6475, mid-sem, 2022, Q2 (part), Q3; end-sem, 2022, Q3(b)}{6 marks; 5 marks}
+\question{Constant hash power. (a) Probability of a block in the next 10 minutes? In the next 5? (b) For which x are 6 blocks (5 blocks) found within x minutes with 99\% confidence?}
+\step{(a) $1-e^{-1}=\mathbf{63.2\%}$. For 5 minutes: $1-e^{-0.5}=\mathbf{39.3\%}$. It does not matter how long we have waited already.}
+\step{(b) Number of blocks is Poisson with $\lambda=x/10$. We need $P(N\ge6)\ge0.99$, so $e^{-\lambda}\left(1+\lambda+\frac{\lambda^2}2+\dots+\frac{\lambda^5}{120}\right)\le0.01$.}
+\step{This has no simple solution; try values: $\lambda=12$: 0.0203. $\lambda=13$: 0.0107. $\lambda=13.11$: 0.0100.}
+\answer{6 blocks: $x\approx\mathbf{131}$ minutes. 5 blocks (sum up to $\lambda^4/24$): $\lambda=11.6$, $x\approx\mathbf{116}$ minutes. The average is only 60 and 50 minutes: certainty costs time.}
+\end{pyq}
+\begin{pyq}{A malicious internet provider}{NIT Patna, CS6475, mid-sem, 2022, Q2}{part of 6 marks}
+\question{A malicious ISP controls all connections of a user. Can it double-spend against this user? How much computing does it take?}
+\step{Yes. It cuts the user off from the real network (\emph{eclipse attack}). The user sees only what the ISP shows.}
+\step{If the user accepts payments with 0 confirmations: no computing is needed. The ISP hides the conflicting payment.}
+\step{If the user waits for $z$ confirmations, the ISP must mine $z$ valid blocks with the normal difficulty; signatures and work cannot be faked. With a part $a$ of the world's power this takes about $z\cdot10/a$ minutes. It need \emph{not} be faster than the network, because the user does not see the real chain.}
+\answer{Example $a=1\%$, $z=6$: 6000 minutes, about 4 days. The user can notice: blocks come 100 times too slowly. Cure: several independent connections.}
+\end{pyq}
+\begin{pyq}{Soft fork and hard fork}{BIT Mesra, IT353, Apr 2025, Q3(a)}{5 marks}
+\question{I: soft fork, new limit 1 MB (before: any size). II: hard fork, limit from 1 MB to 2 MB. Blocks of 0.9, 1.15, 1.8 and 2.1 MB. Which nodes accept?}
+\step{Each node checks with \emph{its own} rule. Nothing else matters.\par
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}lcccc@{}}\toprule & \multicolumn{2}{c}{I: soft fork} & \multicolumn{2}{c}{II: hard fork}\\Block & new ($\le1$) & old (any) & new ($\le2$) & old ($\le1$)\\\midrule 0.9 MB & accept & accept & accept & accept\\1.15 MB & reject & accept & accept & \textbf{reject}\\1.8 MB & reject & accept & accept & \textbf{reject}\\2.1 MB & reject & accept & reject & reject\\\bottomrule\end{tabular}\par}\smallskip }
+\answer{I: everything that new nodes accept is also accepted by old nodes: no lasting split, if most miners are new. II: blocks of 1.15 and 1.8 MB divide the network: permanent split until all change.}
+\end{pyq}
+\begin{pyq}{Choosing the coins}{BIT Mesra, IT353, Apr 2025, Q3(b)}{5 marks}
+\question{UTXOs 0.25, 0.4, 0.35 BTC. Send 0.8 BTC, fee 0.005 BTC. Which UTXOs? What happens to them?}
+\step{Needed: $0.8+0.005=0.805$.}
+\step{The best pair gives $0.4+0.35=0.75$: too little. So all three: 1.0.}
+\step{Change: $1.0-0.805=0.195$.}
+\answer{All three are spent completely and leave the UTXO set. Two new ones appear: 0.8 BTC for the receiver, 0.195 BTC for a change address of the sender. The 0.005 is no output; the miner takes it.}
+\end{pyq}
+
+\section{Unit 5: Ethereum, Solidity, attacks}
+\subsection{Ethereum and its virtual machine}
+\idea{Bitcoin is a shared cash book. Ethereum is a shared computer: programs (\textbf{smart contracts}) are stored in the chain, and all nodes run them with the same result.}
+\cmp{Point}{Bitcoin}{Ethereum}{
+State & UTXOs & accounts with balance\\
+Program & small script, no loops & Turing complete, limited by gas\\
+Block time & about 10 minutes & 12 seconds\\
+Consensus & proof of work & proof of stake\\}
+\textbf{Two kinds of accounts:} \emph{externally owned} (controlled by a key, in a wallet) and \emph{contract} (controlled by its code). Only the first kind can start a transaction.\par
+\textbf{EVM:} a stack machine with 256-bit words. Memories: \emph{stack} (up to 1024 values), \emph{memory} (during a call, cheap), \emph{storage} (stays, expensive).\par
+\textbf{Gas:} each instruction costs gas, so an endless loop ends when the gas is used up. Fee = used gas $\times$ (base fee + tip); the base fee is destroyed. Example: a simple transfer needs 21\,000 gas; at 2 gwei: 42\,000 gwei = 0.000042 ETH. If the gas runs out, all changes are taken back, but the fee is lost.\par
+\textbf{Ethash} was Ethereum's proof of work until 2022: it needed much \emph{memory} (a data set of some GB), so special chips had less advantage than with SHA-256.\par
+\textbf{DApp:} web page + wallet + contract. \textbf{Next change:} the upgrade ``Glamsterdam'' was on test networks in December 2026; the main network is planned for early 2027.
+
+\subsection{Solidity}
+\codefile[marks.sol: store students, find the best mark]{prog/marks.sol}
+\textbf{Words to know:} \texttt{mapping} (dictionary); \texttt{msg.sender} (who calls), \texttt{msg.value} (sent ether); \texttt{require} (if false: undo everything); \texttt{modifier} (check before a function); \texttt{event} (log for the web page); \texttt{payable} (may receive ether); \texttt{public/external/internal/private}.\par
+\texttt{view}: reads the state, does not change it. \texttt{pure}: neither reads nor changes. Called from outside they cost nothing; called inside a transaction they cost gas. \textbf{\texttt{private} is not secret:} everybody can read the storage of the chain.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Sending ether} & \textbf{Gas for the receiver} & \textbf{On failure}\\\midrule
+\texttt{transfer} & 2300 & reverts\\
+\texttt{send} & 2300 & returns \texttt{false}\\
+\texttt{call\{value: x\}("")} & all remaining (can be limited) & returns \texttt{false}: check it!\\\bottomrule\end{tabularx}}
+
+\textbf{Recommended: \texttt{call}}, with check and lock. The fixed 2300 gas can become too little when gas prices of instructions change. The compiler warns since version 0.8.31 that \texttt{transfer} and \texttt{send} are deprecated; in 0.9.0 (December 2026) they still exist.
+
+\subsection{Attacks on smart contracts}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+\textbf{Weakness} & \textbf{What goes wrong} & \textbf{Protection}\\\midrule
+Reentrancy & called contract calls back before the balance is written (The DAO, 2016) & check--effect--interaction, lock\\
+Integer overflow & 255 + 1 = 0 in 8 bits & built in since Solidity 0.8\\
+Access control & a function is open for all; Parity wallet 2017: open library with \texttt{delegatecall} & \texttt{onlyOwner}, tests, audit\\
+\texttt{tx.origin} & a bad contract in the middle uses the rights of the user & use \texttt{msg.sender}\\
+Order of transactions & others see the waiting transaction and go in front (front running) & commit and reveal, price limit\\
+Time stamp & the block maker can move it a little & no random numbers from it\\
+Price oracle & price from one small market is moved with a flash loan & several sources, average over time\\\bottomrule\end{tabularx}}
+
+\codefile[bank.sol: the mistake and the repair]{prog/bank.sol}
+
+\solved{5}
+\begin{pyq}{Reentrancy}{BIT Mesra, IT353, Apr 2025, Q4(b); also IIT Patna, CS578, 2022, Q2 (10 of 20 marks)}{5 marks}
+\question{Explain how a reentrancy attack occurs. How can developers prevent it? Support with Solidity.}
+\step{Sending ether to a contract runs code of that contract (\texttt{receive}). So \texttt{withdrawBad} gives the control to a stranger \emph{before} it has set the balance to 0.}
+\step{Example: the bank has 10 ether, the caller's balance is 1. The stranger's \texttt{receive} calls \texttt{withdrawBad} again. The balance is still 1, so 1 ether is sent again, and so on, until the bank is empty.}
+\step{Prevention: (1) order: \textbf{check, effect, interaction}: set the balance to 0 before sending; (2) a lock (\texttt{nonReentrant}); (3) let users fetch their money themselves; (4) audits and tools.}
+\answer{Write \texttt{withdraw} from the box above. If the call comes back in the middle, the balance is already 0 and \texttt{require(a > 0)} stops it; the lock stops it even earlier.}
+\end{pyq}
+\begin{pyq}{Checking a signature in a contract}{NIT Patna, CS6475, end-sem, 2022, Q3(a)}{5 marks}
+\question{Write a Solidity program for signature verification and explain the steps.}
+\codefile[verify.sol]{prog/verify.sol}
+\step{Outside the chain: the wallet hashes the message, puts the prefix in front, hashes again, and signs with the private key. Result: $r$, $s$ and $v$ ($v$ tells which of the possible points is meant).}
+\step{In the contract: make the same hash. \texttt{ecrecover} calculates the address of the signer from hash and signature.}
+\step{Compare with the expected address. \texttt{ecrecover} gives 0 for wrong input, so test for 0.}
+\answer{The prefix prevents that a signed text is a valid transaction. In real use add a counter, the contract address and the chain number to the message, so that nobody can use the signature twice.}
+\end{pyq}
+\textbf{Hyperledger Fabric in four lines} (asked at Mesra, not in your syllabus): a permissioned chain for companies. Parts can be exchanged: membership (certificates), ordering service (Raft, or Byzantine fault tolerant since version 3.0), database, contracts in Go, Java or JavaScript. Order of work: \emph{execute} (endorsing peers sign), \emph{order}, \emph{validate}. \emph{Channels} keep data of a group secret from other members.
+
+\section{Unit 6: Zero-knowledge proofs, SNARK, Zcash}
+\subsection{Zero-knowledge proofs}
+\idea{I convince you that I know a secret, and you learn nothing about it.}
+\life{Two balls, red and green, look the same to a colour-blind friend. He hides them behind his back, changes them or not, and shows them. I say if he changed them. After 20 right answers he believes that the colours differ (chance of luck: one in a million). He still does not know which one is red.}
+\textbf{Completeness:} a true statement convinces. \textbf{Soundness:} a false one fails (except for a tiny chance). \textbf{Zero knowledge:} the checker could have produced the whole conversation alone, so it contains no secret.
+\begin{wex}{Schnorr's protocol with small numbers}
+$p=23$, $g=2$ has order $11$. Secret $x=7$, public $y=2^7=13\pmod{23}$. ``I know $x$.''\par
+\begin{tabular}{@{}lll@{}}
+1. Commit: & random $r=5$, send $t=2^5=9$ &\\
+2. Challenge: & the checker sends $c=3$ &\\
+3. Answer: & $s=r+cx=5+21=26=4\pmod{11}$ &\\
+4. Check: & $g^s=2^4=16$; $\ t\,y^c=9\cdot13^3=16\pmod{23}$ & equal: accepted\\
+\end{tabular}\par
+\textbf{Soundness:} who can answer two challenges for the same $t$ knows $x$: for $c=8$, $s=6$: $x=\frac{4-6}{3-8}=7\pmod{11}$.\par
+\textbf{Zero knowledge:} choose $s$ and $c$ first, then $t=g^sy^{-c}$. This gives perfect conversations without $x$.
+\end{wex}
+\textbf{Fiat--Shamir:} replace the checker's challenge by a hash: $c=H(g,y,t)$. Now the proof is one message, \emph{non-interactive}. With a message inside the hash it becomes a signature (Schnorr signatures are in Bitcoin since 2021, ``Taproot'').
+
+\subsection{SNARK}
+\textbf{S}uccinct (short, quick to check) \textbf{N}on-interactive \textbf{AR}gument of \textbf{K}nowledge. ``Argument'': safe against attackers with limited computing power. With the letters \emph{zk} in front, also zero knowledge.
+\cfig{\begin{tikzpicture}[every node/.style={bx,font=\small},node distance=6mm]
+\node (a) {program};\node[right=of a] (b) {gates\\$+$ and $\times$};\node[right=of b] (c) {R1CS:\\$(a\cdot w)(b\cdot w)=c\cdot w$};\node[right=of c] (d) {polynomials\\(QAP)};\node[right=of d,fill=ansgreen!15] (e) {short proof};
+\foreach \x/\y in {a/b,b/c,c/d,d/e}\draw[->,thick] (\x)--(\y);\end{tikzpicture}}{From a program to a proof.}
+\begin{wex}{I know $x$ with $x^3+x+5=35$}
+The secret is $x=3$. Divide into steps with one multiplication each:\par
+$x\cdot x=a$ (9), $\quad a\cdot x=b$ (27), $\quad(b+x+5)\cdot1=35$.\par
+The list of values $w=(1,\,x,\,a,\,b)=(1,3,9,27)$ is the \textbf{witness}. All constraints together are the \textbf{R1CS} (rank-1 constraint system).\par
+\textbf{QAP idea:} pack all constraints into polynomials so that: all are true $\Leftrightarrow$ $A(z)B(z)-C(z)$ can be divided by $T(z)$ without rest. Two different polynomials of degree $D$ are equal at not more than $D$ places. So one test at a \emph{secret random} place is enough.
+\end{wex}
+\cmp{Point}{SNARK (Groth16)}{STARK}{
+Set-up & trusted, secret must be destroyed & no secret (transparent)\\
+Size of the proof & about 200 bytes & tens of kilobytes or more\\
+Based on & elliptic curves, pairings & hash functions\\
+Quantum computer & would break it & believed safe\\}
+Newer SNARKs (PLONK) need one set-up for all programs; Halo 2 (used in Zcash) needs none. \textbf{Rollups} use such proofs for speed: calculate thousands of transactions outside, and write one proof into the chain.
+
+\subsection{Pairing on elliptic curves}
+A pairing takes two curve points and gives a number (in another group) with the rule
+\keyf{e(aP,bQ)=e(P,Q)^{ab}}
+\textbf{Use:} we can check a \emph{product of hidden numbers}. Given $aP$, $bQ$ and $cP$: is $c=ab$? Test $e(aP,bQ)=e(cP,Q)$. We learn neither $a$ nor $b$. This is exactly the check $A\cdot B=C$ in a SNARK.
+\begin{wex}{toy numbers}
+$a=3$, $b=4$, $c=12$: $\ e(3P,4Q)=e(P,Q)^{12}$ and $e(12P,Q)=e(P,Q)^{12}$. Equal.\par
+\textbf{BLS signature:} key $d$, public $dG$, signature $S=d\,H(m)$. Check: $e(G,S)=e(dG,H(m))$. Signatures of thousands can be added to one; Ethereum's validators do this.
+\end{wex}
+Pairings need special curves (BLS12-381, BN254). Bitcoin's secp256k1 has no usable pairing.
+
+\subsection{Zcash}
+Zcash (2016) came from Bitcoin's code and adds \textbf{shielded} transfers: sender, receiver and amount are hidden, and a zero-knowledge proof shows that all is right. Transparent transfers like in Bitcoin also exist.
+\begin{itemize}
+\item \textbf{Note:} the coin. Only its \textbf{commitment} (closed envelope) is written into a Merkle tree.
+\item \textbf{Nullifier:} to spend a note, publish a number that is calculated from the note and the secret key. The same nullifier twice = double spending, rejected. Nobody can tell to which commitment it belongs.
+\item \textbf{The proof says:} ``my note is in the tree; I have its key; the nullifier is right; inputs = outputs.''
+\item \textbf{Viewing key:} lets, for example, a tax auditor see the payments without being able to spend.
+\end{itemize}
+\textbf{A lesson from 2026:} in May a mistake was found in the proof rules (circuit) of the main shielded pool, Orchard. It had existed since 2022 and could have allowed false coins that nobody sees. It was repaired within days; in July a new pool (Ironwood) opened, and Orchard was closed for new deposits. A counting rule (``turnstile'') makes sure that no more coins leave a pool than went in. So: hidden amounts also hide mistakes. The mathematics was right; the program was not.
+\traps{A blockchain stores the truth & it stores what was agreed; wrong input stays wrong\\
+Blockchain data are encrypted & normally all is public; only signatures protect\\
+51\% can steal all coins & no, only reverse own payments and block others\\
+Zero knowledge = encryption & encryption hides data; a proof convinces without showing it\\
+A smart contract can be repaired easily & its code is fixed; only planned upgrade ways help\\}

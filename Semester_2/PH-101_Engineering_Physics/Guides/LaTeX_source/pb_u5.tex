@@ -1,0 +1,360 @@
+% Part B, Unit 5 (second part): quantum free electrons, Fermi level, density of states, bands
+\section[Unit 5b: Fermi level and energy bands]{Unit 5b: Fermi level, density of states and energy bands}
+
+\idea{Quantum theory fixes Drude's model in two steps. First, electrons obey the Pauli principle: each state holds at most one electron (two with opposite spins), so at 0 K they fill states from the bottom up to the \textbf{Fermi energy} $E_F$, like water filling a tank. Second, the ions form a \emph{periodic} potential; electron waves that fit this period badly are reflected, which opens \textbf{gaps} in the allowed energies. Bands and gaps decide whether a solid is a metal, semiconductor or insulator.}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.36\linewidth}p{0.2\linewidth}@{}}\toprule
+\textbf{Topic} & \textbf{What is asked most} & \textbf{Solved here}\\\midrule
+Fermi--Dirac function & meaning, cases, plot, numericals & S66, S58\\
+Fermi energy, density of states & derive $g(E)$; $E_F$ of Ag/Cu & S60, S59\\
+Bloch, Kronig--Penney, E--k & assumptions, plot, limits & S64, S63, S72\\
+Effective mass & from band curvature & S62\\
+Semiconductors & Fermi level position, $n_i$ & S65, S73\\\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Fermi--Dirac distribution}
+
+\begin{center}\figFermiDirac\end{center}
+
+\begin{sq}{66}{Fermi--Dirac function: meaning, cases, plot}
+\qtext{Define the Fermi--Dirac distribution function and the Fermi energy. Find $f(E)$ at $T=0$ for $E<E_F$ and $E>E_F$, and at $T>0$ for $E=E_F$. Plot $f(E)$ at several temperatures and explain its significance. Show that the occupation probabilities of two states equally spaced above and below $E_F$ add to one.}
+\asked{You must define the Fermi--Dirac function and the Fermi energy, find its value in three cases, draw the graph, and prove a symmetry property.}
+\method{Put each case into $f(E)$ and look only at the exponent: is it $-\infty$, $+\infty$ or $0$?}
+\step{\textbf{Fermi--Dirac function.} It is the probability that a state of energy $E$ is occupied by an electron at temperature $T$:
+\keyf{f(E)=\frac{1}{e^{(E-E_F)/kT}+1}} \mk{1}}
+\step{\textbf{Fermi energy} $E_F$. At 0 K it is the energy of the highest filled state. At any higher temperature it is the energy at which the occupation probability is exactly $\frac12$. \mk{1}}
+\step{\textbf{The three cases:}
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule Case & Exponent $(E-E_F)/kT$ & $e^{\text{exponent}}$ & $f(E)$\\\midrule
+$T=0$, $E<E_F$ & $-\infty$ (negative number $\div$ 0) & $0$ & $\frac1{0+1}=1$ (full)\\[4pt]
+$T=0$, $E>E_F$ & $+\infty$ (positive number $\div$ 0) & $\infty$ & $0$ (empty)\\[4pt]
+$T>0$, $E=E_F$ & $0$ & $1$ & $\frac1{1+1}=\frac12$\\\bottomrule\end{tabular}\end{center} \mk{2}}
+\step{\textbf{Plot} (figure). At 0 K the graph is a sharp step. At higher $T$ the step is rounded over a width of a few $kT$ around $E_F$, because only electrons within about $kT$ of $E_F$ can be excited. All the curves pass through $\frac12$ at $E_F$. \mk{1}}
+\step{\textbf{Symmetry.} Take one state an energy $\Delta E$ above $E_F$ and one the same distance below. Write $x=\Delta E/kT$:
+\calc{f(E_F+\Delta E)&=\frac1{e^x+1}\\f(E_F-\Delta E)&=\frac1{e^{-x}+1}\\&=\frac{e^x}{1+e^x}\w{multiply top and bottom by $e^x$}.}
+Add the two:
+\calc{\frac1{e^x+1}+\frac{e^x}{e^x+1}&=\frac{1+e^x}{e^x+1}\\&=1.}
+So the chance that a state $\Delta E$ above $E_F$ is full equals the chance that a state $\Delta E$ below it is empty. \mk{2}}
+\ans{$f(E)=1/(e^{(E-E_F)/kT}+1)$; at 0 K $f=1$ below $E_F$, $0$ above; $f(E_F)=\frac12$ at any $T$; $f(E_F+\Delta)+f(E_F-\Delta)=1$.}
+\begin{traps}``At 0 K all electrons are at rest'' & they fill states up to $E_F$, which is several eV\\
+Drawing the curves so that they do not cross & all of them pass through $\frac12$ at $E_F$\end{traps}
+\end{sq}
+
+\begin{sq}{58}{Fermi--Dirac probability numericals}
+\qtext{(a) Probability of occupation at $2kT$ above $E_F$ at 300 K. (b) How many $kT$ above $E_F$ is the occupation 10\%? (c) Probability 0.05 eV above $E_F$ at 300 K. (d) At what temperature is there a 10\% chance that an electron in silver ($E_F=5.5$ eV) has energy 1\% above $E_F$?}
+\asked{You must calculate occupation probabilities from the Fermi--Dirac function, and also work backwards from a probability to an energy or a temperature.}
+\method{Write $x=(E-E_F)/kT$, so that $f=\dfrac1{e^x+1}$. Working backwards, $e^x=\dfrac1f-1$, so $x=\ln\left(\dfrac1f-1\right)$.}
+\step{\textbf{(a)} The state is $2kT$ above $E_F$, so $x=2$:
+\calc{f&=\frac1{e^2+1}\\&=\frac1{7.389+1}\\&=\frac1{8.389}\\&=0.119.} \mk{3}}
+\step{\textbf{(b)} Now $f=0.1$ is given. Work backwards:
+\calc{e^x&=\frac1{0.1}-1=9\\x&=\ln9\\&=2.20.}
+So the state lies at $E-E_F=2.2\,kT$ above the Fermi level. \mk{2}}
+\step{\textbf{(c)} First find $kT$ at 300 K, in electron-volts:
+\calc{kT&=8.617\times10^{-5}\times300\\&=0.02585\ \text{eV}.}
+Then $x$, and then $f$:
+\calc{x&=\frac{0.05}{0.02585}\\&=1.934\\f&=\frac1{e^{1.934}+1}\\&=\frac1{6.917+1}\\&=0.126.} \mk{3}}
+\step{\textbf{(d)} ``1\% above $E_F$'' means
+\calc{E-E_F&=0.01\times5.5\\&=0.055\ \text{eV}.}
+A 10\% chance needs $x=\ln9=2.197$, as in part (b). Solve $x=(E-E_F)/kT$ for $T$:
+\calc{T&=\frac{E-E_F}{k\,x}\\&=\frac{0.055}{8.617\times10^{-5}\times2.197}\\&=\frac{0.055}{1.893\times10^{-4}}\\&=290\ \text{K}.} \mk{3}}
+\ans{(a) 0.119; (b) $2.2\,kT$; (c) 0.126; (d) about 290 K.}
+\begin{traps}
+Using $k$ in J/K with energies in eV & use $k=8.617\times10^{-5}$ eV/K\\
+$f=e^{-x}$ & that is the Boltzmann approximation, only good for $x\gg1$
+\end{traps}
+\end{sq}
+
+\subsection{Density of states and Fermi energy}
+
+\begin{center}\figDOS\end{center}
+
+\begin{sq}{60}{Density of states in 3-D; Fermi energy from it}
+\qtext{What is the density of states? Derive it for electrons in a 3-D box and plot $g(E)$ against $E$ (and against $k$). Given $Z(E)=\dfrac1{4\pi^2}\left(\dfrac{8\pi^2ma^2}{h^2}\right)^{3/2}E^{1/2}$, derive the Fermi energy in terms of electron concentration. How is the Fermi energy in a semiconductor related to carrier concentration?}
+\asked{You must define the density of states, derive it by counting states in a box, draw its graph, and use it to obtain the formula for the Fermi energy.}
+\method{Count the allowed points $(n_x,n_y,n_z)$ inside one-eighth of a sphere, then differentiate the count.}
+\plain{Think of seats in a stadium. $g(E)$ says how many seats there are in the row at height $E$. It does not say who is sitting there; that is the job of $f(E)$. We first count all seats below height $E$, then ask how fast the count grows.}
+\step{\textbf{Definition.} $g(E)\,dE$ is the number of electron states per unit volume with energy between $E$ and $E+dE$. \mk{1}}
+\step{\textbf{Energies in a cube of side $a$.} Use the box formula once for each direction and add:
+\[E=\frac{h^2}{8ma^2}(n_x^2+n_y^2+n_z^2),\qquad n_x,n_y,n_z=1,2,3,\dots\]
+Write $n^2=n_x^2+n_y^2+n_z^2$, so that $E=\dfrac{h^2n^2}{8ma^2}$. Each set $(n_x,n_y,n_z)$ is one allowed state, drawn as one dot. There is one dot in every unit cube, so counting dots is the same as finding a volume. \mk{1}}
+\begin{center}\figOctant\end{center}
+\step{\textbf{Which dots have energy below $E$?} Solve for $n$:
+\[n=\left(\frac{8ma^2E}{h^2}\right)^{1/2}.\]
+The dots inside a sphere of this radius have less energy than $E$. Only positive numbers are allowed, and they fill $\frac18$ of the sphere. Each dot holds 2 electrons (spin up and spin down). So the number of states below $E$ is
+\calc{N(E)&=2\times\frac18\times\frac43\pi n^3\\&=\frac\pi3\,n^3\\&=\frac\pi3\left(\frac{8ma^2E}{h^2}\right)^{3/2}.} \mk{1}}
+\step{\textbf{How fast does the count grow with $E$?} Differentiate. The factor $E^{3/2}$ becomes $\frac32E^{1/2}$:
+\calc{\frac{dN}{dE}&=\frac\pi3\times\frac32\left(\frac{8ma^2}{h^2}\right)^{3/2}E^{1/2}\\&=\frac\pi2\left(\frac{8m}{h^2}\right)^{3/2}a^3\,E^{1/2}\w{$(a^2)^{3/2}=a^3$}.}
+Divide by the volume $a^3$:
+\keyf{g(E)=\frac{\pi}{2}\left(\frac{8m}{h^2}\right)^{3/2}E^{1/2}=\frac{4\pi(2m)^{3/2}}{h^3}\sqrt E}
+So $g(E)\propto\sqrt E$ (graph above). \mk{1}}
+\step{\textbf{In terms of $k$.} In a box $k=n\pi/a$, so $n=ka/\pi$. Put this into the count and divide by $a^3$:
+\calc{\frac{N}{a^3}&=\frac\pi3\times\frac{k^3}{\pi^3}\\&=\frac{k^3}{3\pi^2}.}
+Differentiate with respect to $k$:
+\[g(k)=\frac{k^2}{\pi^2}.\]
+Plotted against $k$, this is a parabola. \mk{1}}
+\step{\textbf{Fermi energy: count all the electrons.} At 0 K the $N$ electrons fill every state up to $E_F$. The given $Z(E)$ counts states \emph{without} spin, so put a factor 2 in front. The integral of $E^{1/2}$ is $\frac23E^{3/2}$:
+\calc{N&=2\int_0^{E_F}Z(E)\,dE\\&=2\times\frac{1}{4\pi^2}\left(\frac{8\pi^2ma^2}{h^2}\right)^{3/2}\int_0^{E_F}E^{1/2}\,dE\\&=\frac{1}{2\pi^2}\left(\frac{8\pi^2ma^2}{h^2}\right)^{3/2}\times\frac23E_F^{3/2}.} \mk{2}}
+\step{\textbf{Simplify.} Take $\pi^2$ and $a^2$ out of the bracket: $(\pi^2a^2)^{3/2}=\pi^3a^3$. Then
+\calc{N&=\frac{1}{3\pi^2}\times\pi^3a^3\left(\frac{8mE_F}{h^2}\right)^{3/2}\\\frac N{a^3}&=\frac\pi3\left(\frac{8mE_F}{h^2}\right)^{3/2}.}
+Call $n=N/a^3$ the number of electrons per m$^3$, and solve for $E_F$:
+\calc{\frac{3n}\pi&=\left(\frac{8mE_F}{h^2}\right)^{3/2}\\\left(\frac{3n}\pi\right)^{2/3}&=\frac{8mE_F}{h^2}.}
+\keyf{E_F=\frac{h^2}{8m}\left(\frac{3n}{\pi}\right)^{2/3}} \mk{3}}
+\step{\textbf{In a semiconductor} the number of electrons per m$^3$ in the conduction band is
+\[n=N_c\,e^{-(E_c-E_F)/kT}.\]
+Take the natural logarithm of both sides and solve for $E_F$:
+\calc{\ln\frac n{N_c}&=-\frac{E_c-E_F}{kT}\\E_F&=E_c-kT\ln\frac{N_c}{n}.}
+More electrons (n-type doping) push $E_F$ up towards $E_c$. For holes the same steps give $E_F=E_v+kT\ln(N_v/p)$, so more holes pull it down towards $E_v$. \mk{2}}
+\ans{$g(E)=\frac\pi2(8m/h^2)^{3/2}\sqrt E\propto\sqrt E$;\quad $E_F=\frac{h^2}{8m}(3n/\pi)^{2/3}$ in a metal;\quad $E_F=E_c-kT\ln(N_c/n)$ in a semiconductor.}
+\begin{traps}
+Forgetting the factor $\frac18$ & only positive $n_x,n_y,n_z$ are allowed\\
+Forgetting spin, or counting it twice & each dot holds two electrons; check whether the given $Z(E)$ already has the 2
+\end{traps}
+\end{sq}
+
+\begin{sq}{59}{Fermi energy of silver and copper}
+\qtext{(a) Silver: density 10.8 g/cc, atomic weight 108, one free electron per atom. (b) Copper: atomic weight 63.5, density 8.94 g/cm$^3$. (c) Silver (107.87, 10.49 g/cm$^3$) with two free electrons per atom: $n$ and $E_F$.}
+\asked{For each metal you must first find the number of free electrons per cubic metre from the density, and then the Fermi energy.}
+\method{Use $n=\dfrac{(\text{electrons per atom})\times\rho N_A}{M}$ in SI units ($\rho$ in kg/m$^3$, $M$ in kg/mol). Then use $E_F=\dfrac{h^2}{8m}\left(\dfrac{3n}{\pi}\right)^{2/3}$.}
+\step{\textbf{(a) Silver: electron concentration.} Change the units first: $10.8$ g/cc $=10800$ kg/m$^3$ and $108$ g $=0.108$ kg.
+\calc{n&=\frac{\rho N_A}{M}\\&=\frac{10800\times6.02\times10^{23}}{0.108}\\&=6.02\times10^{28}\ \text{m}^{-3}.} \mk{1}}
+\step{\textbf{The constant in front} is the same for every metal, so work it out once:
+\calc{\frac{h^2}{8m}&=\frac{(6.626\times10^{-34})^2}{8\times9.1\times10^{-31}}\\&=6.03\times10^{-38}\ \text{J\,m}^2.}
+\textbf{(a) Fermi energy of silver:}
+\calc{\frac{3n}\pi&=\frac{3\times6.02\times10^{28}}{\pi}=5.75\times10^{28}\\\left(\frac{3n}\pi\right)^{2/3}&=1.49\times10^{19}\\E_F&=6.03\times10^{-38}\times1.49\times10^{19}\\&=8.98\times10^{-19}\ \text{J}\\&=\frac{8.98\times10^{-19}}{1.6\times10^{-19}}=5.6\ \text{eV}.} \mk{2}}
+\step{\textbf{(b) Copper: electron concentration:}
+\calc{n&=\frac{8940\times6.02\times10^{23}}{0.0635}\\&=8.48\times10^{28}\ \text{m}^{-3}.}
+\textbf{Fermi energy:}
+\calc{\left(\frac{3n}\pi\right)^{2/3}&=(8.09\times10^{28})^{2/3}=1.87\times10^{19}\\E_F&=6.03\times10^{-38}\times1.87\times10^{19}\\&=1.13\times10^{-18}\ \text{J}=7.1\ \text{eV}.} \mk{3}}
+\step{\textbf{(c) Silver with two free electrons per atom.} Multiply by 2:
+\calc{n&=\frac{2\times10490\times6.02\times10^{23}}{0.10787}\\&=1.17\times10^{29}\ \text{m}^{-3}=1.17\times10^{23}\ \text{cm}^{-3}.}
+\textbf{Fermi energy:}
+\calc{\left(\frac{3n}\pi\right)^{2/3}&=(1.118\times10^{29})^{2/3}=2.32\times10^{19}\\E_F&=6.03\times10^{-38}\times2.32\times10^{19}\\&=1.40\times10^{-18}\ \text{J}=8.75\ \text{eV}.} \mk{3}}
+\ans{(a) $n=6.02\times10^{28}$ m$^{-3}$, $E_F\approx5.6$ eV; (b) $E_F\approx7.1$ eV; (c) $n=1.17\times10^{29}$ m$^{-3}$, $E_F\approx8.75$ eV.}
+\begin{traps}
+Using g/cc and g directly & convert: 10.8 g/cc $=10800$ kg/m$^3$, 108 g $=0.108$ kg
+\end{traps}
+\tip{Write $n$ on its own line with its unit. It carries a separate mark, and it lets the examiner follow you if the power $2/3$ goes wrong.}
+\end{sq}
+
+\subsection{Periodic potential, Bloch theorem, Kronig--Penney model}
+
+\begin{center}\figKPpotential\end{center}
+
+\begin{sq}{64}{Periodic potential and Bloch's theorem}
+\qtext{What is a periodic potential? State and explain Bloch's theorem. Describe the motion of an electron in a periodic potential and how it leads to band structure.}
+\asked{You must define a periodic potential, state Bloch's theorem and explain it, and say how it leads to energy bands.}
+\method{Write $V(x+a)=V(x)$ first. Then write $\psi_k=u_k(x)e^{ikx}$. Finally say what happens to the waves at $k=n\pi/a$.}
+\plain{A pattern of tiles on a floor repeats, so whatever you see in one tile you see in the next. In a crystal the potential repeats, so the electron's probability repeats too. The electron belongs to every atom equally.}
+\step{\textbf{Periodic potential.} The ions sit at the regular spacing $a$, so the potential that an electron feels repeats:
+\[V(x+a)=V(x).\] \mk{1}}
+\step{\textbf{Bloch's theorem.} In a periodic potential the solutions of the Schrödinger equation have the form
+\keyf{\psi_k(x)=u_k(x)\,e^{ikx},\qquad u_k(x+a)=u_k(x)}
+In words: a free-electron wave $e^{ikx}$ multiplied by a function $u_k$ that repeats with the lattice. \textbf{Equivalent form:} replace $x$ by $x+a$:
+\calc{\psi(x+a)&=u_k(x+a)\,e^{ik(x+a)}\\&=u_k(x)\,e^{ikx}\,e^{ika}\\&=e^{ika}\,\psi(x).} \mk{2}}
+\step{\textbf{Motion of the electron.} The factor $e^{ika}$ has size 1, so $|\psi(x+a)|^2=|\psi(x)|^2$. The probability is the same in every cell. The electron belongs to the whole crystal, not to one atom. \mk{1}}
+\step{\textbf{Band structure.} Waves with $k=n\pi/a$ are reflected by the lattice (Bragg reflection). Standing waves form, and at those values of $k$ the energy jumps. So the allowed energies are grouped into \textbf{bands}, separated by \textbf{forbidden gaps}. (The Kronig--Penney model in S63 shows this in detail.) \mk{1}}
+\ans{$V(x+a)=V(x)$; $\psi_k=u_k(x)e^{ikx}$ with $u_k$ periodic; reflections at $k=n\pi/a$ create allowed bands and forbidden gaps.}
+\begin{traps}Forgetting that $u_k$ is periodic & without $u_k(x+a)=u_k(x)$ the statement is not Bloch's theorem\end{traps}
+\end{sq}
+
+\begin{center}\figKPplot\end{center}
+
+\begin{sq}{63}{Kronig--Penney model}
+\qtext{Give the assumptions of the Kronig--Penney model; write the Schrödinger equation in each region; plot $P\frac{\sin\alpha a}{\alpha a}+\cos\alpha a$ against $\alpha a$; discuss the effect of $P$ and $\alpha$; find the limits $P\to\infty$ and $P\to0$; draw E against $k$. [1+2+1+1+1+1+1]}
+\asked{You must describe the model, write its two equations, explain its graph, and find the two limits. It is a 6 to 8 mark descriptive derivation.}
+\method{Two regions, two equations, one joining condition. Then read the graph.}
+\plain{An electron passes a regular row of walls. For some energies the waves reflected from the walls cancel and it travels freely (allowed band). For other energies the reflected waves add up and turn it back (forbidden gap).}
+\step{\textbf{Assumptions} (figure).
+\pts{\item The crystal is one-dimensional.
+\item The potential is a regular row of rectangular wells. In a well ($0<x<a$) $V=0$. In a barrier ($-b<x<0$) $V=V_0$. The pattern repeats after the distance $a+b$.
+\item Electrons do not interact with each other.} \mk{1}}
+\step{\textbf{Schrödinger equation in the well} ($V=0$):
+\[\frac{d^2\psi}{dx^2}+\alpha^2\psi=0,\qquad\alpha^2=\frac{2mE}{\hbar^2}.\]
+\textbf{Schrödinger equation in the barrier} ($V=V_0$, with $E<V_0$):
+\[\frac{d^2\psi}{dx^2}-\beta^2\psi=0,\qquad\beta^2=\frac{2m(V_0-E)}{\hbar^2}.\] \mk{2}}
+\step{\textbf{Join the two regions.} Use Bloch's form, and demand that $\psi$ and $d\psi/dx$ are continuous at the edges. This gives four equations with four unknown constants, and they have a solution only for certain energies. The full algebra is long, and the papers do not ask for it. For thin, high barriers ($b\to0$, $V_0\to\infty$, with $V_0b$ fixed) the condition becomes
+\keyf{P\,\frac{\sin\alpha a}{\alpha a}+\cos\alpha a=\cos ka,\qquad P=\frac{mV_0ba}{\hbar^2}}
+$P$ measures the strength of the barriers, that is, how strongly the electrons are bound. \mk{1}}
+\step{\textbf{Plot} (figure). Draw the left side against $\alpha a$. The right side, $\cos ka$, always lies between $-1$ and $+1$. So only those values of $\alpha a$ are allowed for which the left side is also between $-1$ and $+1$ (green strips). They are the \textbf{allowed bands}. All others are \textbf{forbidden gaps}. \mk{1}}
+\step{\textbf{Effect of $\alpha$ and $P$.} When $\alpha a$ (and so the energy) grows, the term $P\sin\alpha a/(\alpha a)$ shrinks. So the bands get wider and the gaps narrower. A larger $P$ makes the bands narrower. \mk{1}}
+\step{\textbf{Limit $P\to\infty$} (electrons tightly bound). The left side can stay finite only if
+\calc{\sin\alpha a&=0\\\alpha a&=n\pi\\\alpha&=\frac{n\pi}{a}.}
+Put this into $E=\hbar^2\alpha^2/2m$ and use $\hbar=h/2\pi$:
+\calc{E&=\frac{\hbar^2}{2m}\times\frac{n^2\pi^2}{a^2}\\&=\frac{n^2h^2}{8ma^2}.}
+These are sharp levels: the particle-in-a-box result.
+
+\textbf{Limit $P\to0$} (free electrons). The first term disappears:
+\calc{\cos\alpha a&=\cos ka\\\alpha&=k\\E&=\frac{\hbar^2k^2}{2m}.}
+This is a continuous parabola, with no gaps. \mk{2}}
+\step{\textbf{$E$--$k$ diagram} (figure in S72). It is this parabola broken into pieces, with gaps at $k=\pm n\pi/a$.}
+\ans{$P\frac{\sin\alpha a}{\alpha a}+\cos\alpha a=\cos ka$; allowed bands where the left side is between $-1$ and $1$; $P\to\infty$ gives box levels, $P\to0$ gives free electrons.}
+\begin{traps}Putting $P\to0$ for tightly bound electrons & $P$ is the strength of the barrier: $P\to0$ is a free electron\\
+Saying $\cos ka$ may be 3 & a cosine lies between $-1$ and $+1$; this is why gaps exist\end{traps}\tip{Even if you forget the algebra, the two Schr\"odinger equations, the final condition, the graph and the two limits give about 7 of the 8 marks.}
+\end{sq}
+
+\subsection{E--k diagram, effective mass and classification of solids}
+
+\begin{center}\figEk\qquad\figBandFormation\end{center}
+
+\begin{center}\figBandsClassify\end{center}
+
+\begin{sq}{72}{Energy bands: origin, classification, significance of the E--k diagram}
+\qtext{Discuss the formation of energy bands. Differentiate direct and indirect band gap semiconductors. Classify solids using the band picture. What is the significance of the E--k diagram?}
+\asked{You must explain how energy bands form, use them to classify solids, compare direct and indirect gaps, and say what an $E$--$k$ diagram tells us. Three figures help here.}
+\method{Atoms far apart have sharp levels. Atoms close together have bands. The size of the gap between bands decides the type of solid.}
+\step{\textbf{Formation.} A single atom has sharp levels. When $N$ atoms come close, their outer wave functions overlap. The Pauli principle forbids two electrons in the same state, so each level splits into $N$ levels that lie very close together. For $N\approx10^{23}$ they form a nearly continuous \textbf{band}. Gaps remain between the bands (figure). \mk{2}}
+\step{\textbf{Classification} (figure below):
+\begin{center}\small\begin{tabular}{@{}p{0.17\linewidth}p{0.44\linewidth}p{0.29\linewidth}@{}}\toprule Solid & Bands & Result\\\midrule
+Metal & the top band is partly filled, or two bands overlap & electrons move freely\\
+Semiconductor & full valence band, empty conduction band, small gap of about 1 eV (Si 1.1 eV, Ge 0.7 eV) & a few electrons cross at room temperature\\
+Insulator & the same, but a large gap (more than about 4 eV; diamond 5.5 eV) & almost no conduction\\\bottomrule\end{tabular}\end{center} \mk{2}}
+\step{\textbf{Direct and indirect gap.}
+\pts{\item \emph{Direct} (GaAs): the lowest point of the conduction band and the highest point of the valence band have the same $k$. An electron drops and emits a photon. Used for LEDs and lasers.
+\item \emph{Indirect} (Si, Ge): the two points have different $k$. A phonon (a lattice vibration) must supply the missing momentum, so the energy goes mainly into heat.} \mk{1}}
+\step{\textbf{Significance of the $E$--$k$ diagram.} It shows the allowed and the forbidden energies, the size of the gap, and whether the gap is direct or indirect. Its curvature gives the effective mass:
+\[m^*=\frac{\hbar^2}{d^2E/dk^2}.\]}
+\ans{Overlap of atomic levels splits them into bands; metals have partly filled/overlapping bands, semiconductors a small gap, insulators a large gap; direct gap = same $k$ (light emitters), indirect = different $k$.}
+\begin{center}\figDirectIndirect\end{center}\begin{traps}``Insulators have no conduction band'' & they have one, but it is empty and too far above the valence band\end{traps}
+\end{sq}
+
+\begin{center}\figEffMass\end{center}
+
+\begin{sq}{62}{Effective mass}
+\qtext{What is effective mass? Give its expression. Why is the carrier mass in a semiconductor different from the free electron mass? How can it be calculated from the band curvature? Numerical: $E=Ak^2$ with $A=10^{-39}$ J\,m$^2$: find $m^*$ and the energy of the electron.}
+\asked{You must explain what effective mass means, derive its formula from the energy band, and calculate it for one given band.}
+\method{Get the velocity from the slope of the band. Differentiate it to get the acceleration. Then compare with $a=F/m^*$.}
+\plain{Pushing a shopping trolley on a carpet feels different from pushing it on a smooth floor, although its mass is the same. An electron in a crystal feels your field \emph{and} the pull of all the ions. Instead of calculating the ions every time, we keep $F=ma$ and change the mass to a value $m^*$ that includes their effect.}
+\step{\textbf{Definition.} The effective mass $m^*$ is the mass that the electron \emph{appears} to have when it answers to an external force inside a crystal. It differs from the free mass because the periodic potential of the lattice also acts on the electron. \mk{1}}
+\step{\textbf{Velocity.} The electron moves with the speed of its wave packet, which is the slope of the $E$--$k$ curve divided by $\hbar$:
+\[v=\frac1\hbar\,\frac{dE}{dk}.\]}
+\step{\textbf{Force.} Momentum is $\hbar k$, and force is the rate of change of momentum:
+\[F=\hbar\,\frac{dk}{dt},\qquad\text{so}\qquad\frac{dk}{dt}=\frac F\hbar.\]}
+\step{\textbf{Acceleration} is the rate of change of $v$. Use the chain rule, because $E$ depends on $k$ and $k$ depends on $t$:
+\calc{a&=\frac{dv}{dt}\\&=\frac1\hbar\,\frac{d}{dk}\left(\frac{dE}{dk}\right)\times\frac{dk}{dt}\\&=\frac1\hbar\,\frac{d^2E}{dk^2}\times\frac F\hbar\\&=\frac{1}{\hbar^2}\,\frac{d^2E}{dk^2}\,F.}
+Compare with $a=F/m^*$:
+\keyf{m^*=\frac{\hbar^2}{d^2E/dk^2}} \mk{2}}
+\step{\textbf{From the curvature of the band} (figure):
+\pts{\item A sharply curved band (large $d^2E/dk^2$) means a light electron.
+\item A flat band means a heavy electron.
+\item At the bottom of a band $m^*$ is positive.
+\item Near the top $m^*$ is negative, and the missing electron there behaves like a positive hole.
+\item At the point in between, where the curvature is zero, $m^*$ becomes infinite.} \mk{2}}
+\step{\textbf{Numerical.} Differentiate $E=Ak^2$ twice:
+\calc{\frac{dE}{dk}&=2Ak\\\frac{d^2E}{dk^2}&=2A.}
+Put this into the formula:
+\calc{m^*&=\frac{\hbar^2}{2A}\\&=\frac{(1.055\times10^{-34})^2}{2\times10^{-39}}\\&=\frac{1.113\times10^{-68}}{2\times10^{-39}}\\&=5.56\times10^{-30}\ \text{kg}.}
+Compare with a free electron: $\dfrac{5.56\times10^{-30}}{9.1\times10^{-31}}=6.1$. So it is about 6.1 times heavier. \mk{2}}
+\step{\textbf{Energy.} It is $E=Ak^2=10^{-39}k^2$ joule. The paper gives no value of $k$, so leave it in this form. As an example, $k=10^{10}$ m$^{-1}$ would give
+\calc{E&=10^{-39}\times(10^{10})^2\\&=10^{-19}\ \text{J}=0.63\ \text{eV}.} \mk{1}}
+\ans{$m^*=\hbar^2/(d^2E/dk^2)$; for $E=Ak^2$, $m^*=\hbar^2/2A=5.56\times10^{-30}$ kg $\approx6.1\,m_e$, and $E=10^{-39}k^2$ J.}
+\begin{traps}
+Using $h$ instead of $\hbar$ & $\hbar=h/2\pi=1.055\times10^{-34}$ J\,s\\
+Using $dE/dk$ (slope) & slope gives velocity; the mass needs the second derivative
+\end{traps}
+\end{sq}
+
+\subsection{Semiconductor topics}
+
+
+\begin{sq}{65}{Semiconductor numericals: Fermi level position, $n_i$, hole concentration}
+\qtext{(a) Why are semiconductors preferred? If $m_e^*=2m_h^*$, find the position of the Fermi level in an intrinsic semiconductor relative to the centre of the gap at room temperature. (b) Intrinsic carrier concentration in Ge ($E_g=0.72$ eV, 300 K, $m^*=m_e$). (c) Si at 400 K, $E_F$ is 0.27 eV above $E_v$, $N_v=1.04\times10^{19}$ cm$^{-3}$ at 300 K: hole concentration.}
+\asked{You must say why semiconductors are preferred, and then do three calculations: the position of a Fermi level, an intrinsic carrier concentration, and a hole concentration.}
+\method{(a) Use $E_F=\text{mid-gap}+\frac34kT\ln(m_h^*/m_e^*)$. (b) Use $n_i=2(2\pi mkT/h^2)^{3/2}e^{-E_g/2kT}$. (c) Use $p=N_ve^{-(E_F-E_v)/kT}$, where $N_v$ varies as $T^{3/2}$.}
+\step{\textbf{(a) Why semiconductors are preferred.} Their conductivity can be controlled over a huge range by doping, light, temperature and electric fields. This makes diodes, transistors and solar cells possible.}
+\step{\textbf{(a) Fermi level.} For an intrinsic semiconductor
+\[E_F=\frac{E_c+E_v}2+\frac34kT\ln\frac{m_h^*}{m_e^*}.\]
+The first term is the centre of the gap. The second is the shift away from it. Since $m_e^*=2m_h^*$, the ratio $m_h^*/m_e^*$ is $\frac12$, and at room temperature $kT=0.0258$ eV:
+\calc{\text{shift}&=\frac34\times0.0258\times\ln(0.5)\\&=0.75\times0.0258\times(-0.693)\\&=-0.0134\ \text{eV}.}
+The minus sign means that $E_F$ lies 13.4 meV \emph{below} the centre of the gap. \mk{3}}
+\step{\textbf{(b) Germanium: the factor in front:}
+\calc{\frac{2\pi mkT}{h^2}&=\frac{2\pi\times9.1\times10^{-31}\times1.38\times10^{-23}\times300}{(6.626\times10^{-34})^2}\\&=5.39\times10^{16}\ \text{m}^{-2}\\2\times(5.39\times10^{16})^{3/2}&=2.50\times10^{25}\ \text{m}^{-3}.}
+\textbf{(b) The exponential}, in joules: $E_g=0.72\times1.6\times10^{-19}=1.152\times10^{-19}$ J and $kT=1.38\times10^{-23}\times300=4.14\times10^{-21}$ J.
+\calc{\frac{E_g}{2kT}&=\frac{1.152\times10^{-19}}{2\times4.14\times10^{-21}}=13.91\\e^{-13.91}&=9.1\times10^{-7}.}
+\textbf{(b) Multiply:}
+\calc{n_i&=2.50\times10^{25}\times9.1\times10^{-7}\\&=2.3\times10^{19}\ \text{m}^{-3}\\&=2.3\times10^{13}\ \text{cm}^{-3}.} \mk{3}}
+\step{\textbf{(c) Silicon at 400 K: scale $N_v$.} It varies as $T^{3/2}$:
+\calc{N_v(400)&=1.04\times10^{19}\times\left(\frac{400}{300}\right)^{3/2}\\&=1.04\times10^{19}\times1.540\\&=1.60\times10^{19}\ \text{cm}^{-3}.}
+\textbf{(c) The exponent:}
+\calc{kT&=8.617\times10^{-5}\times400=0.0345\ \text{eV}\\\frac{E_F-E_v}{kT}&=\frac{0.27}{0.0345}=7.83.}
+\textbf{(c) Hole concentration:}
+\calc{p&=N_v\,e^{-(E_F-E_v)/kT}\\&=1.60\times10^{19}\times e^{-7.83}\\&=1.60\times10^{19}\times3.98\times10^{-4}\\&=6.4\times10^{15}\ \text{cm}^{-3}.} \mk{3}}
+\ans{(a) 13.4 meV below the mid-gap; (b) $n_i\approx2.3\times10^{13}$ cm$^{-3}$; (c) $p\approx6.4\times10^{15}$ cm$^{-3}$.}
+\begin{traps}Writing $\ln(m_e^*/m_h^*)$ & the hole mass is on top; heavier electrons push $E_F$ \emph{down}\\
+Using $e^{-E_g/kT}$ in (b) & the exponent for $n_i$ has $2kT$\\
+Using $N_v$ at 300 K in (c) & scale it to 400 K with $(4/3)^{3/2}$\end{traps}
+\end{sq}
+
+\ifmid\else
+\begin{sq}{76}{p-n junction: built-in voltage and depletion width}
+\qtext{An abrupt silicon p-n diode has $N_D=6\times10^{16}$ cm$^{-3}$ and $N_A=2\times10^{16}$ cm$^{-3}$ at 300 K. Find the built-in voltage, the depletion width, and the widths on the n and p sides ($n_i=1.5\times10^{10}$ cm$^{-3}$, $\eps_r=11.8$).}
+\asked{You must find four numbers for the junction: the built-in voltage, the total width of the depletion region, and its width on each side. (This is from the older sister course CSS-112 and is not in the PH-101 syllabus.)}
+\method{Use $V_0=\dfrac{kT}{e}\ln\dfrac{N_AN_D}{n_i^2}$ for the voltage and $W=\sqrt{\dfrac{2\eps V_0}{e}\left(\dfrac1{N_A}+\dfrac1{N_D}\right)}$ for the width. The charge on both sides is equal, so $N_Dx_n=N_Ax_p$.}
+\step{\textbf{Built-in voltage.} At 300 K, $kT/e=0.0259$ V. First the ratio inside the logarithm:
+\calc{\frac{N_AN_D}{n_i^2}&=\frac{(2\times10^{16})(6\times10^{16})}{(1.5\times10^{10})^2}\\&=\frac{1.2\times10^{33}}{2.25\times10^{20}}\\&=5.33\times10^{12}.}
+Its natural logarithm is $29.3$, so
+\calc{V_0&=0.0259\times29.3\\&=0.759\ \text{V}.}}
+\step{\textbf{Permittivity of silicon:}
+\calc{\eps&=\eps_r\eps_0\\&=11.8\times8.85\times10^{-12}\\&=1.044\times10^{-10}\ \text{F/m}.}}
+\step{\textbf{Doping term.} Change cm$^{-3}$ to m$^{-3}$ (multiply by $10^6$): $N_A=2\times10^{22}$ and $N_D=6\times10^{22}$ m$^{-3}$.
+\calc{\frac1{N_A}+\frac1{N_D}&=5.0\times10^{-23}+1.67\times10^{-23}\\&=6.67\times10^{-23}\ \text{m}^3.}}
+\step{\textbf{Depletion width:}
+\calc{W&=\sqrt{\frac{2\times1.044\times10^{-10}\times0.759}{1.6\times10^{-19}}\times6.67\times10^{-23}}\\&=\sqrt{6.60\times10^{-14}}\\&=2.57\times10^{-7}\ \text{m}=0.257\ \mu\text{m}.}}
+\step{\textbf{Width on each side.} Equal charge means that the lightly doped side is wider. From $N_Dx_n=N_Ax_p$ and $x_n+x_p=W$:
+\calc{x_n&=W\,\frac{N_A}{N_A+N_D}\\&=0.257\times\frac28\\&=0.064\ \mu\text{m}\\x_p&=W-x_n\\&=0.257-0.064\\&=0.193\ \mu\text{m}.}}
+\ans{$V_0=0.759$ V; $W=0.257\ \mu$m; $x_n=0.064\ \mu$m; $x_p=0.193\ \mu$m.}
+\begin{traps}
+Using cm$^{-3}$ with $\eps$ in F/m & convert first: $1$ cm$^{-3}=10^6$ m$^{-3}$\\
+Making the heavily doped side wider & equal charge means the lightly doped side must be wider
+\end{traps}
+\end{sq}
+\begin{sq}{77}{Donors needed to raise the Fermi level}
+\qtext{What donor concentration raises the Fermi level of silicon to 0.45 eV above the intrinsic level at 300 K? ($E_g=1.12$ eV, $N_c=N_v=2.5\times10^{25}$ m$^{-3}$.)}
+\asked{You must find the donor concentration that puts the Fermi level at a given height.}
+\method{With $N_c=N_v$ the intrinsic level is at the middle of the gap. So $E_c-E_F=E_g/2-0.45$ eV. Then $N_D\approx n=N_ce^{-(E_c-E_F)/kT}$.}
+\step{\textbf{Distance from the conduction band to the Fermi level:}
+\calc{E_c-E_F&=\frac{E_g}2-0.45\\&=0.56-0.45\\&=0.11\ \text{eV}.}}
+\step{\textbf{The exponential.} At 300 K, $kT=0.0259$ eV:
+\calc{\frac{E_c-E_F}{kT}&=\frac{0.11}{0.0259}\\&=4.25\\e^{-4.25}&=0.0143.}}
+\step{\textbf{Donor concentration.} At room temperature nearly all the donors have given up their electron, so $N_D\approx n$:
+\calc{N_D&=N_c\,e^{-(E_c-E_F)/kT}\\&=2.5\times10^{25}\times0.0143\\&=3.6\times10^{23}\ \text{m}^{-3}\\&=3.6\times10^{17}\ \text{cm}^{-3}.}}
+\ans{$N_D\approx3.6\times10^{23}$ m$^{-3}$ ($3.6\times10^{17}$ per cm$^3$).}
+\begin{traps}
+Measuring 0.45 eV from the valence band & it is measured from the intrinsic level, which is at mid-gap
+\end{traps}
+\end{sq}
+\fi
+
+\begin{sq}{73}{Semiconductor short topics}
+\qtext{(1) Dopants for n- and p-type. (2) Fermi level in intrinsic, n- and p-type material and how it moves with doping. (3) Fermi level and band diagram of an unbiased p-n junction. (4) Which of two semiconductors with different gaps conducts more? (5) One method of band-gap measurement. (6) Metal--semiconductor contact: when is it rectifying? (7) Number of electrons per cm$^3$.}
+\asked{You must give seven short answers. Most of them need a labelled band diagram.}
+\step{\textbf{(1) Dopants.}
+\pts{\item \emph{n-type:} atoms with five outer electrons (P, As, Sb). They are called donors.
+\item \emph{p-type:} atoms with three outer electrons (B, Al, Ga, In). They are called acceptors.} \mk{1}}
+\step{\textbf{(2) Fermi level.} In a pure (intrinsic) semiconductor it is near the middle of the gap. Donors add electrons and push it up towards $E_c$. Acceptors add holes and pull it down towards $E_v$. More doping moves it further. \mk{3}}
+\begin{center}\def\figscale{0.95}\figDopingLevels\end{center}
+\step{\textbf{(3) Unbiased p-n junction.} Electrons flow from n to p until the Fermi level is \textbf{one straight horizontal line} through the whole crystal. The bands bend by $eV_0$ at the junction, where $V_0$ is the built-in voltage. \mk{2}}
+\begin{center}\figPNbands\end{center}
+\step{\textbf{(4) The one with the smaller gap conducts more.} The number of carriers is $n_i\propto e^{-E_g/2kT}$, so a small decrease of $E_g$ gives many more electrons. Example at 300 K: germanium ($0.7$ eV) has about $10^{13}$ per cm$^3$, silicon ($1.1$ eV) only about $10^{10}$. \mk{2}}
+\step{\textbf{(5) Band-gap measurement (four-probe method).}
+\pts{\item Press four sharp probes in a line on the crystal, a distance $s$ apart.
+\item Send a current $I$ through the outer two and measure the voltage $V$ between the inner two.
+\item Heat the crystal in an oven and repeat at many temperatures.
+\item The resistivity is $\rho=2\pi s\,V/I$.}
+In the intrinsic range $\rho=C\,e^{E_g/2kT}$. Take the logarithm of both sides:
+\[\ln\rho=\ln C+\frac{E_g}{2k}\times\frac1T.\]
+So a graph of $\ln\rho$ against $1/T$ is a straight line of slope $E_g/2k$, and
+\[E_g=2k\times\text{slope}.\] \mk{5}}
+\step{\textbf{(6) Metal--semiconductor contact.} Electrons cross over until the Fermi levels are level. For an n-type semiconductor:
+\pts{\item If the work function of the metal is \emph{larger}, electrons leave the semiconductor. An empty layer and a barrier (the Schottky barrier) form. Current flows easily one way only, so the contact is \textbf{rectifying}.
+\item If the work function of the metal is \emph{smaller}, there is no barrier, and the contact is \textbf{ohmic}.}
+For p-type material the rule is reversed. \mk{4}}
+\step{\textbf{(7) Electrons per cm$^3$:}
+\calc{n&=N_c\,e^{-(E_c-E_F)/kT}\\N_c&=2\left(\frac{2\pi m_e^*kT}{h^2}\right)^{3/2}.}
+For pure silicon at 300 K, $n_i\approx1.5\times10^{10}$ cm$^{-3}$. For doped n-type material $n\approx N_D$, the donor concentration. \mk{3}}
+\ans{Donors raise $E_F$, acceptors lower it, and in an unbiased junction $E_F$ is flat; smaller gap means more carriers; $E_g=2k\times$ slope of $\ln\rho$ against $1/T$; the n-type contact rectifies when the metal's work function is larger.}
+\begin{traps}
+Drawing $E_F$ with a step in an unbiased junction & in equilibrium it is always flat; only the bands bend\\
+Taking the slope as $E_g/k$ & there is a factor 2: the slope is $E_g/2k$
+\end{traps}
+\tip{Doping, junctions, contacts and band-gap measurement are not named in the current syllabus. Learn the two figures and move on.}
+\end{sq}

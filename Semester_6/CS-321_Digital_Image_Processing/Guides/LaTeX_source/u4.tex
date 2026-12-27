@@ -1,0 +1,153 @@
+\clearpage
+\section{Unit 4: Segmentation}
+\subsection{Detecting discontinuities}
+\idea{Segmentation divides the image into parts that belong together. There are two ways: look for \textbf{differences} (edges between the parts), or look for \textbf{similarity} (the areas themselves).}
+\textbf{Points, lines, edges} are found with masks whose weights add up to 0. In a flat area such a mask gives 0.
+\cfig{\begin{tikzpicture}[scale=.95,transform shape]\foreach \x/\t in {0/point,2.7/horizontal line,5.4/{$45^\circ$ line},8.1/{Sobel $G_x$},10.8/{Sobel $G_y$},13.5/{Prewitt $G_x$}}{\node[font=\scriptsize] at (\x+.6,-1.75){\t};}
+\px{{$-1$,$-1$,$-1$},{$-1$,8,$-1$},{$-1$,$-1$,$-1$}}\begin{scope}[xshift=2.7cm]\px{{$-1$,$-1$,$-1$},{2,2,2},{$-1$,$-1$,$-1$}}\end{scope}\begin{scope}[xshift=5.4cm]\px{{$-1$,$-1$,2},{$-1$,2,$-1$},{2,$-1$,$-1$}}\end{scope}\begin{scope}[xshift=8.1cm]\px{{$-1$,0,1},{$-2$,0,2},{$-1$,0,1}}\end{scope}\begin{scope}[xshift=10.8cm]\px{{$-1$,$-2$,$-1$},{0,0,0},{1,2,1}}\end{scope}\begin{scope}[xshift=13.5cm]\px{{$-1$,0,1},{$-1$,0,1},{$-1$,0,1}}\end{scope}\end{tikzpicture}}{Masks for points, lines and edges. $G_x$ finds vertical edges, $G_y$ horizontal ones.}
+
+\textbf{First derivative (gradient).} At an edge it has a peak.
+\keyf{|\nabla f|=\sqrt{G_x^2+G_y^2}\approx|G_x|+|G_y|,\qquad \alpha=\tan^{-1}\frac{G_y}{G_x}}
+The gradient points \emph{across} the edge. The edge itself runs at $\alpha\pm90^\circ$.
+\pic{sobel.pdf}{Sobel gradient.}
+
+\needspace{9\baselineskip}
+\textbf{Properties of the second derivative around an edge} (CSD-323, May 2018, Q3(a))
+\cfig{\begin{tikzpicture}[scale=.9]\foreach \y/\t in {2.9/gray level,1.5/first derivative,0/second derivative}{\draw[->,gray] (0,\y)--(7,\y);\node[left,font=\small] at (0,\y){\t};}
+\draw[very thick,cbblue] (0,2.95)--(2.5,2.95)--(4.5,3.95)--(7,3.95);\draw[very thick,cbblue] (0,1.5)--(2.5,1.5)--(2.5,2.2)--(4.5,2.2)--(4.5,1.5)--(7,1.5);\draw[very thick,cbblue] (0,0)--(2.4,0)--(2.5,.7)--(2.6,0)--(4.4,0)--(4.5,-.7)--(4.6,0)--(7,0);\draw[dashed,trapred] (2.5,.7)--(4.5,-.7);\fill[trapred] (3.5,0) circle(2pt) (4.8,-.45) node[right,font=\scriptsize]{zero crossing = middle of the edge};\end{tikzpicture}}{A ramp edge and its derivatives.}
+\begin{enumerate}
+\item It gives \textbf{two values} for each edge: one positive and one negative (a double line).
+\item The line between the two peaks crosses zero in the \textbf{middle of the edge} (zero crossing).
+\item Its \textbf{sign} tells whether we are on the dark side (positive) or on the bright side (negative).
+\item It is \textbf{very sensitive to noise}, and it does not give the direction.
+\end{enumerate}
+So one smooths first: \textbf{Laplacian of Gaussian} (LoG, Marr--Hildreth): blur, Laplacian, find the zero crossings.
+
+\textbf{Compass masks (Robinson, Kirsch).} Take one Sobel-like mask and turn it in steps of $45^\circ$. This gives 8 masks: N, NW, W, SW, S, SE, E, NE. The largest of the 8 answers is the edge strength, and the mask that gave it tells the direction. In Robinson's masks four of them are the negatives of the others, so only 4 must be computed.
+\cfig{\begin{tikzpicture}[scale=.92,transform shape]\foreach \x/\t in {0/{E ($0^\circ$)},2.8/{NE ($45^\circ$)},5.6/{N ($90^\circ$)},8.4/{NW ($135^\circ$)}}{\node[font=\scriptsize] at (\x+.6,-1.75){\t};}
+\px{{$-1$,0,1},{$-2$,0,2},{$-1$,0,1}}\begin{scope}[xshift=2.8cm]\px{{0,1,2},{$-1$,0,1},{$-2$,$-1$,0}}\end{scope}\begin{scope}[xshift=5.6cm]\px{{1,2,1},{0,0,0},{$-1$,$-2$,$-1$}}\end{scope}\begin{scope}[xshift=8.4cm]\px{{2,1,0},{1,0,$-1$},{0,$-1$,$-2$}}\end{scope}\node[font=\small,anchor=west] at (10.5,-.6){and their negatives};\end{tikzpicture}}{Robinson compass masks.}
+
+\textbf{Canny detector:} (1) smooth with a Gaussian; (2) gradient size and direction; (3) \emph{non-maximum suppression}: keep only the ridge, so that edges are one pixel thin; (4) \emph{double threshold}: strong and weak edges; (5) \emph{hysteresis}: keep a weak edge only if it touches a strong one.
+
+\subsection{Edge linking and the Hough transform}
+Edge pixels have gaps. \textbf{Local processing} joins two neighbouring edge pixels if their gradient size and angle are similar:
+\[\bigl||\nabla f(p)|-|\nabla f(q)|\bigr|\le E,\qquad|\alpha(p)-\alpha(q)|\le A\]
+\textbf{Hough transform (global processing).}
+\idea{Every point votes for all lines that could go through it. The line with the most votes wins.}
+A line is written with its distance $\rho$ from the origin and the angle $\theta$ of its normal:
+\keyf{x\cos\theta+y\sin\theta=\rho}
+(1) Make a table (\textbf{accumulator}) with $\theta$ in one direction and $\rho$ in the other. (2) For each edge point and each $\theta$ compute $\rho$ and add 1 to that cell. (3) The highest cell is the strongest line. The method also works for circles, with three unknowns: $(x-a)^2+(y-b)^2=r^2$.
+\cfig{\begin{tikzpicture}[scale=.95]\draw[->] (-.4,0)--(4,0)node[right]{$x$};\draw[->] (0,-.4)--(0,3)node[above]{$y$};\draw[very thick,cbblue] (-.2,2.85)--(3.6,.3);\foreach \x in {.5,1.5,2.7}{\fill[trapred] (\x,{2.72-.671*\x}) circle(2pt);}\draw[->,ansgreen,thick] (0,0)--(1.257,1.873)node[midway,right]{$\rho$};\draw (.7,0) arc(0:56:.7);\node at (.95,.4){$\theta$};
+\begin{scope}[xshift=7cm]\draw[->] (0,0)--(5,0)node[right]{$\theta$};\draw[->] (0,0)--(0,3)node[above]{$\rho$};\draw[thick,cbblue] plot[smooth,domain=0:4.6] (\x,{1.5+1.2*sin(\x*55)});\draw[thick,ideaorange] plot[smooth,domain=0:4.6] (\x,{1.98+.75*cos(\x*55+40)-.13});\draw[thick,ansgreen] plot[smooth,domain=0:4.6] (\x,{2.42-.35*\x+.2*sin(\x*90)});\node[font=\scriptsize] at (2.4,-.4){one curve for each point; the common crossing is the line};\end{scope}\end{tikzpicture}}{Left: a line and its $\rho,\theta$. Right: the idea of the parameter space (sketch).}
+
+\subsection{Thresholding}
+$g(x,y)=1$ if $f(x,y)>T$, else 0.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Kind} & \textbf{$T$ depends on} & \textbf{Use}\\\midrule
+Global & only the gray levels: one $T$ for all & even light, two clear peaks in the histogram\\
+Local & gray levels and the neighbourhood (mean, deviation) & texture, small contrast\\
+Dynamic (adaptive) & also the place $(x,y)$ & uneven light, for example a photo of a page\\\bottomrule
+\end{tabularx}}
+
+\textbf{Iterative global threshold:} (1) start with $T$ = average; (2) split into two groups; (3) compute their means $m_1,m_2$; (4) new $T=(m_1+m_2)/2$; (5) repeat until $T$ hardly changes.
+\begin{wex}{iterative threshold}
+Pixels: 10, 12, 14, 40, 44, 48. Start: $T=168/6=28$.
+\step{Groups: \{10, 12, 14\} with mean 12, and \{40, 44, 48\} with mean 44.}
+\step{New $T=(12+44)/2=28$. No change, so stop: $T=28$.}
+\end{wex}
+\textbf{Otsu's method.} Try every $k$. $P_1$ is the share of pixels up to $k$, $m_1$ and $m_2$ are the means of the two groups, and $m_G$ is the mean of all. Choose the $k$ with the largest \textbf{between-class variance}:
+\keyf{\sigma_B^2(k)=P_1P_2\,(m_1-m_2)^2=\frac{(m_G\,P_1-m)^2}{P_1(1-P_1)}}
+$m=\sum_{i\le k}i\,p_i$ is the running mean. The value $\eta=\sigma_B^2/\sigma_G^2$ (between 0 and 1) says how well the two groups are separated.
+
+\textbf{Optimal threshold.} If the two groups are Gaussian with prior probabilities $P_1,P_2$, the error is smallest where $P_1p_1(T)=P_2p_2(T)$ (solved below).
+
+\subsection{Region-based segmentation}
+\textbf{Region growing.} Start with a \emph{seed} pixel. Add each 4- or 8-neighbour whose difference from the region is small. Stop when nothing fits.
+
+\textbf{Split and merge.} $Q(R)$ is a rule such as ``max $-$ min $\le3$''. (1) If $Q(R)$ is false, split $R$ into four quarters (\emph{quadtree}). Repeat for each quarter. (2) Join two neighbours if $Q$ is true for both together.
+\cfig{\begin{tikzpicture}[scale=.62]\draw[thick] (0,0) rectangle (4,4);\fill[cbblue!30] (1,1) rectangle (3,2) (2,2) rectangle (3,3);\draw (2,0)--(2,4) (0,2)--(4,2);\draw (0,1)--(4,1) (1,0)--(1,2) (3,0)--(3,4) (2,3)--(4,3);\node[font=\footnotesize] at (1,3){$R_1$};\node[font=\scriptsize] at (2,-.5){split};
+\begin{scope}[xshift=7cm]\draw[thick] (0,0) rectangle (4,4);\fill[cbblue!30] (1,1) rectangle (3,2) (2,1.9) rectangle (3,3);\draw[thick] (1,1)--(3,1)--(3,3)--(2,3)--(2,2)--(1,2)--cycle;\node[font=\scriptsize] at (2,-.5){merge: 2 regions};\end{scope}
+\begin{scope}[xshift=15.5cm,yshift=3.4cm,scale=1.6,level distance=9mm,level 1/.style={sibling distance=14mm},level 2/.style={sibling distance=3.4mm},every node/.style={circle,draw,fill=cblight,inner sep=1.6pt}]\node{} child{node{}} child{node{} child{node{}} child{node{}} child{node{}} child{node{}}} child{node{} child{node{}} child{node{}} child{node{}} child{node{}}} child{node{} child{node{}} child{node{}} child{node{}} child{node{}}};\end{scope}\end{tikzpicture}}{Split and merge, and the quadtree: $R_1$ is uniform and is not split.}
+\textbf{Local, region and edge methods} can be combined: edges give the borders, and region growing fills them.
+
+\subsection{Morphology}
+The \textbf{structuring element} $B$ is a small shape that moves over the object $A$.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Operation} & \textbf{Rule: keep position $z$ if \dots} & \textbf{Effect}\\\midrule
+Erosion $A\ominus B$ & $B$ at $z$ fits \emph{completely} into $A$ & object shrinks, thin parts vanish\\
+Dilation $A\oplus B$ & (mirrored) $B$ at $z$ \emph{touches} $A$ & object grows, small holes close\\
+Opening & erosion, then dilation & removes small points and thin bridges\\
+Closing & dilation, then erosion & fills small holes and gaps\\
+Boundary $\beta(A)$ & $A-(A\ominus B)$ & the border of the object\\\bottomrule
+\end{tabularx}}
+
+\subsection{Motion and frequency techniques}
+\textbf{Motion.} Subtract two frames: $d(x,y)=1$ if $|f(x,y,t_i)-f(x,y,t_j)|>T$. The 1s show what moved. The \textbf{accumulative difference image} counts, over many frames, how often each pixel differs from a reference frame; it shows size, speed and direction, and it ignores single noise pixels. \textbf{In the frequency domain}, an object that moves with constant speed over a uniform background makes a peak in the Fourier transform of the projections, and its place is proportional to the speed.
+
+\textbf{Evaluating a segmentation.} Compare with an expert, pixel by pixel: TP, FP, FN, TN.
+\[\text{accuracy}=\frac{TP+TN}{\text{all}},\quad\text{precision}=\frac{TP}{TP+FP},\quad\text{recall}=\frac{TP}{TP+FN},\quad\text{Dice}=\frac{2TP}{2TP+FP+FN}\]
+
+\traps{``$G_x$ finds horizontal edges'' & $G_x$ measures changes in the $x$ direction, so it finds \emph{vertical} edges.\\
+Smoothing after the Laplacian & Smooth before; the second derivative makes noise stronger.\\
+One global threshold for uneven light & Use an adaptive one, or correct the light first.\\
+``Erosion then dilation = closing'' & It is opening.\\}
+
+\solved{4}
+\begin{pyq}{Hough transform with an accumulator}{NIT Hamirpur, CS-323 end-sem, May 2022 (paper 345), Q1}{5 marks}
+\question{Use the Hough transform to detect the strongest line in the binary image. Use $x\cos\theta+y\sin\theta=r$ with $\theta$ in steps of $45^\circ$ from $-45^\circ$ to $90^\circ$, and place the results in an accumulator array. (The image has $x$ and $y$ from $-3$ to 3; the pixels with value 1 are at $(x,y)=(2,-3),(-2,-1),(0,-1),(2,-1),(-1,0),(-3,2),(2,2)$.)}
+\step{For $\theta=0^\circ$: $r=x$. For $90^\circ$: $r=y$. For $45^\circ$: $r=0.707(x+y)$. For $-45^\circ$: $r=0.707(x-y)$.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrrr@{}}\toprule Point&$(2,-3)$&$(-2,-1)$&$(0,-1)$&$(2,-1)$&$(-1,0)$&$(-3,2)$&$(2,2)$\\\midrule $-45^\circ$&3.54&$-0.71$&0.71&2.12&$-0.71$&$-3.54$&0\\$0^\circ$&2&$-2$&0&2&$-1$&$-3$&2\\$45^\circ$&$\mathbf{-0.71}$&$-2.12$&$\mathbf{-0.71}$&0.71&$\mathbf{-0.71}$&$\mathbf{-0.71}$&2.83\\$90^\circ$&$-3$&$-1$&$-1$&$-1$&0&2&2\\\bottomrule\end{tabular}\end{center}
+\step{Accumulator (number of votes; empty cells are 0):}
+{\small\setlength{\tabcolsep}{3.4pt}\begin{center}\begin{tabular}{@{}l*{15}{c}@{}}\toprule $\theta\backslash r$&$-3.54$&$-3$&$-2.12$&$-2$&$-1$&$-0.71$&0&0.71&2&2.12&2.83&3.54\\\midrule $-45^\circ$&1&&&&&2&1&1&&1&&1\\$0^\circ$&&1&&1&1&&1&&3&&&\\$45^\circ$&&&1&&&\textbf4&&1&&&1&\\$90^\circ$&&1&&&3&&1&&2&&&\\\bottomrule\end{tabular}\end{center}}
+\answer{The largest cell is 4 at $\theta=45^\circ,\ r=-0.71$. The strongest line is $x\cos45^\circ+y\sin45^\circ=-0.707$, that is $x+y=-1$. It goes through $(2,-3),(0,-1),(-1,0),(-3,2)$.}
+\end{pyq}
+\begin{pyq}{Local edge linking, and the problem of $y=ax+b$}{NIT Hamirpur, CS-323 end-sem, May 2023, Q7; the same question in CSD-323, May 2018, Q5(a)}{5 marks}\label{q:hough2}
+\question{What are the disadvantages of the local processing technique for edge linking? In the Hough transform, what is the problem with using the line equation $y=ax+b$ for mapping to the $ab$-plane?}
+\step{\textbf{Local processing} looks only at a small window. (1) It cannot bridge a gap larger than the window. (2) It does not know the global shape, so it also joins noise. (3) Every edge pixel and all its neighbours must be compared: slow. (4) The result depends on the chosen limits $E$ and $A$.}
+\step{\textbf{The $ab$-plane.} One point $(x_i,y_i)$ becomes the line $b=-x_ia+y_i$, and points on one line meet in one point $(a,b)$. This is correct. The problem is that a \textbf{vertical line has slope $a=\infty$}. For steep lines $a$ is very large. So the table would need an infinite size.}
+\step{\textbf{Solution:} the normal form $x\cos\theta+y\sin\theta=\rho$. Now $-90^\circ\le\theta\le90^\circ$ and $|\rho|\le$ the diagonal of the image, so the table is finite. A vertical line is simply $\theta=0^\circ$. A point becomes a sine-like curve instead of a line.}
+\end{pyq}
+\begin{pyq}{Optimal threshold for two Gaussian regions}{NIT Hamirpur, CSD-323 end-sem, May 2018, Q4(a)}{5 marks}
+\question{Object $R_1$ and background $R_2$ have prior probabilities 0.3 and 0.7, means 2 and 10, and standard deviations 1 and 2. Compute the optimal threshold.}
+\step{At the best threshold both sides have the same probability: $P_1p_1(T)=P_2p_2(T)$.}
+\[\frac{0.3}{1}\,e^{-(T-2)^2/2}=\frac{0.7}{2}\,e^{-(T-10)^2/8}\]
+\step{Take the logarithm and multiply by 8:}
+\[8\ln\frac{0.3\cdot2}{0.7\cdot1}-4(T-2)^2+(T-10)^2=0\]
+\step{$8\ln0.857=-1.233$. Open the brackets: $-4T^2+16T-16+T^2-20T+100-1.233=0$.}
+\[-3T^2-4T+82.77=0\quad\Rightarrow\quad 3T^2+4T-82.77=0\]
+\[T=\frac{-4\pm\sqrt{16+993.2}}{6}=\frac{-4\pm31.77}{6}\]
+\step{$T=4.63$ or $T=-5.96$. Only 4.63 lies between the means.}
+\answer{$T\approx4.63$. It is nearer to the object mean 2, because the object has the smaller spread. (See the right curve in Unit 2.)}
+\end{pyq}
+\begin{pyq}{Erosion, dilation, boundary}{NIT Hamirpur, CS-323 end-sem, May 2022 (paper 349), Q9}{5 marks}
+\question{Explain erosion and dilation using image $A$ and the structuring element $B$ ($3\times3$). Extract the boundary of $A$ with the help of erosion and subtraction.}
+\cfig{\begin{tikzpicture}[scale=.36]
+\newcommand{\cel}[3]{\fill[#3] (#2,-#1) rectangle (#2+1,-#1-1);}
+\foreach \r in {0,...,4}{\foreach \c in {0,...,9}{\cel{\r}{\c}{cbblue!45}}}\foreach \r/\c in {0/3,1/3,0/9,1/9}{\cel{\r}{\c}{white}}\draw[gray,thin] (0,0) grid (10,-5);\node[font=\footnotesize] at (5,-5.8){$A$};
+\begin{scope}[xshift=12cm]\fill[ideaorange!50] (0,0) rectangle (3,-3);\draw[gray,thin] (0,0) grid (3,-3);\fill (1.5,-1.5) circle(4pt);\node[font=\footnotesize] at (1.5,-5.8){$B$};\end{scope}
+\begin{scope}[xshift=17cm]\foreach \r/\c in {1/1,1/5,1/6,1/7,2/1,2/5,2/6,2/7,3/1,3/2,3/3,3/4,3/5,3/6,3/7,3/8}{\cel{\r}{\c}{ansgreen!55}}\draw[gray,thin] (0,0) grid (10,-5);\node[font=\footnotesize] at (5,-5.8){$A\ominus B$};\end{scope}
+\begin{scope}[xshift=29cm]\foreach \r in {0,...,4}{\foreach \c in {0,...,9}{\cel{\r}{\c}{trapred!45}}}\foreach \r/\c in {0/3,1/3,0/9,1/9,1/1,1/5,1/6,1/7,2/1,2/5,2/6,2/7,3/1,3/2,3/3,3/4,3/5,3/6,3/7,3/8}{\cel{\r}{\c}{white}}\draw[gray,thin] (0,0) grid (10,-5);\node[font=\footnotesize] at (5,-5.8){$\beta(A)=A-(A\ominus B)$};\end{scope}
+\end{tikzpicture}}{Outside the grid there is background. The boundary is one pixel thick.}
+\step{\textbf{Erosion:} put the centre of $B$ on each pixel. Keep the pixel only if all 9 cells of $B$ lie on $A$. In row 2, for example, only the columns 2, 6, 7 and 8 survive, because the gap in column 4 and the one in column 10 are too near for the others.}
+\step{\textbf{Dilation:} keep a position if at least one cell of $B$ touches $A$. Here $A$ grows by one pixel on every side, and the gap in column 4 (one pixel wide) is closed.}
+\step{\textbf{Boundary:} subtract the eroded image from $A$. What remains are the pixels that touch the background.}
+\end{pyq}
+\begin{pyq}{Sobel gradient at three pixels}{NIT Hamirpur, MA-450 end-sem, Dec 2023, Q7}{5 marks}
+\question{Image rows: 0 0 1 3 2 / 2 3 6 0 3 / 5 4 2 5 7 / 1 2 0 4 4. Compute $(dI/dx,dI/dy)$, magnitude and angle with the Sobel filters at $A$ (row 2, column 2), $B$ (row 3, column 3), $C$ (row 3, column 4).}
+\step{$A$: window 0 0 1 / 2 3 6 / 5 4 2.}
+\[G_x=(1+2\cdot6+2)-(0+2\cdot2+5)=15-9=6,\qquad G_y=(5+2\cdot4+2)-(0+0+1)=14\]
+\step{$B$: window 3 6 0 / 4 2 5 / 2 0 4.}
+\[G_x=(0+10+4)-(3+8+2)=1,\qquad G_y=(2+0+4)-(3+12+0)=-9\]
+\step{$C$: window 6 0 3 / 2 5 7 / 0 4 4.}
+\[G_x=(3+14+4)-(6+4+0)=11,\qquad G_y=(0+8+4)-(6+0+3)=3\]
+\begin{center}\small\begin{tabular}{@{}lrrrr@{}}\toprule Pixel&$G_x$&$G_y$&$\sqrt{G_x^2+G_y^2}$&angle\\\midrule $A$&6&14&15.23&$66.8^\circ$\\$B$&1&$-9$&9.06&$-83.7^\circ$\\$C$&11&3&11.40&$15.3^\circ$\\\bottomrule\end{tabular}\end{center}
+\end{pyq}
+\begin{pyq}{Efficiency of a segmentation}{NIT Hamirpur, CS-323 end-sem, May 2022 (paper 345), Q10}{5 marks}
+\question{Contingency table: ROI present: expert present 8, expert absent 1. ROI absent: expert present 1, expert absent 1. What is the efficiency of the segmentation algorithm?}
+\step{TP $=8$ (both say yes), FP $=1$, FN $=1$, TN $=1$. All together 11.}
+\step{Efficiency (accuracy) $=\dfrac{TP+TN}{\text{all}}=\dfrac{8+1}{11}=0.818$.}
+\step{More detail: precision $=8/9=0.889$; recall (sensitivity) $=8/9=0.889$; specificity $=1/2=0.5$; Dice $=16/18=0.889$.}
+\answer{81.8\%. The specificity shows the weak side: half of the background was marked wrongly.}
+\end{pyq}

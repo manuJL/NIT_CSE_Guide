@@ -1,0 +1,39 @@
+\begin{pyq}{C03}{Clairaut's equation: general and singular solution}{Mid 2025 Q2(a), 2.5 marks}
+\question{Solve $y=px-\sqrt{1+p^2}$. Also find its singular solution.}
+
+\what{the family of straight lines (general solution) and the curve they all touch (singular solution).}
+
+\method{It is already $y=px+f(p)$ with $f(p)=-\sqrt{1+p^2}$ $\to$ general: replace $p$ by $c$ $\to$ singular: differentiate with respect to $c$ and eliminate $c$.}
+
+\step{Recognise Clairaut's form $y=px+f(p)$ with $f(p)=-\sqrt{1+p^2}$.}
+
+\step{General solution (replace $p$ by $c$):
+\[y=cx-\sqrt{1+c^2}. \]\mk{1 mark}}
+
+\step{Singular solution. Differentiate the general solution with respect to $c$ (treating $x,y$ as fixed) and set the result to zero:
+\[0=x-\frac{c}{\sqrt{1+c^2}}\quad\Longrightarrow\quad x=\frac{c}{\sqrt{1+c^2}} .\]}
+
+\step{Put this $x$ back: $y=\dfrac{c^2}{\sqrt{1+c^2}}-\sqrt{1+c^2}=\dfrac{c^2-(1+c^2)}{\sqrt{1+c^2}}=-\dfrac{1}{\sqrt{1+c^2}}$.}
+
+\step{Eliminate $c$ by squaring and adding:
+\[x^2+y^2=\frac{c^2}{1+c^2}+\frac{1}{1+c^2}=1 .\]\mk{1.5 marks}}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=6.2cm,height=6.2cm,axis equal image,xmin=-2.2,xmax=2.2,ymin=-2.2,ymax=1.2,xlabel=$x$,ylabel=$y$,xtick={-1,1},ytick={-1,1}]
+\foreach \c in {-2,-1,-0.5,0,0.5,1,2}{\addplot[domain=-2.2:2.2,gray,thin]{\c*x-sqrt(1+\c*\c)};}
+\addplot[main,very thick,domain=0:360,samples=80]({cos(x)},{sin(x)});
+\end{axis}
+\end{tikzpicture}
+
+{\small Grey: some lines $y=cx-\sqrt{1+c^2}$ of the general solution. Teal: the unit circle they all touch, the singular solution.}
+\end{center}
+
+\ans{General solution $y=cx-\sqrt{1+c^2}$; singular solution $x^2+y^2=1$.}
+\verify{on the circle take the point $(\frac{c}{\sqrt{1+c^2}},-\frac{1}{\sqrt{1+c^2}})$; the line $y=cx-\sqrt{1+c^2}$ passes through it with slope $c$, which equals the circle's slope there. So the circle satisfies the equation.}
+\traps{
+Squaring the original equation first & Not needed; it only adds extra work and sign worries.\\
+Giving $x^2+y^2=1$ as part of the general solution & It is a separate (singular) solution, not a member of the line family.\\
+}
+\tip{the singular solution of Clairaut's equation is always the envelope of the lines: differentiate in $c$, eliminate $c$.}
+\end{pyq}

@@ -1,0 +1,12 @@
+\begin{qbox}{Three-node analysis}{End Mar 2021 Q1B, 5 marks}
+\asked{Find the current in the 5\ohm\ resistor between A and C by nodal analysis.}
+\begin{cir}\draw (0,0) to[vs=10 V] (0,2.6) to[R,l=$2\,\Omega$] (2.6,2.6) to[R,l=$5\,\Omega$] (5.4,2.6) to[R,l=$2\,\Omega$] (8.2,2.6)--(10,2.6); \draw (2.6,2.6) to[R,l=$2\,\Omega$] (2.6,0); \draw (5.4,2.6) to[R,l=$4\,\Omega$] (5.4,0); \draw (8.2,2.6) to[R,l=$4\,\Omega$] (8.2,0); \draw (10,2.6) to[I,l=2 A] (10,0)--(0,0); \draw (2.6,2.6)--(2.6,4.1) to[R,l=$5\,\Omega$,i>^=$I$] (8.2,4.1)--(8.2,2.6); \nd{2.6,2.6}{below left}{A} \nd{5.4,2.6}{above}{B} \nd{8.2,2.6}{below left}{C}\end{cir}
+\step{A: $\dfrac{A-10}{2}+\dfrac A2+\dfrac{A-B}{5}+\dfrac{A-C}{5}=0$, so $7A-B-C=25$.\mk{1}}
+\step{B: $\dfrac{B-A}{5}+\dfrac B4+\dfrac{B-C}{2}=0$, so $-4A+19B-10C=0$.\mk{1}}
+\step{C: $\dfrac{C-A}{5}+\dfrac{C-B}{2}+\dfrac C4+2=0$, so $-4A-10B+19C=-40$.\mk{1}}
+\step{Subtract B from C: $-29B+29C=-40$, so $C=B-1.379$.\mk{0.5}}
+\step{Then $A=\dfrac{9B+13.79}{4}$. In the first: $15.75B+24.14-2B+1.379=25$, so $B=-0.038$ V, $C=-1.417$ V, $A=3.364$ V.\mk{0.5}}
+\step{$I=\dfrac{3.364+1.417}{5}=0.956$ A.\mk{1}}
+\ans{$I=0.956$ A from A to C.}
+\traps{Missing the 2 A at C & it leaves C, so add $+2$}
+\end{qbox}

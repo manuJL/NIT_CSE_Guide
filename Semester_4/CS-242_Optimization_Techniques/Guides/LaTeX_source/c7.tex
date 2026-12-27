@@ -1,0 +1,49 @@
+\bookpart{3}{Practice and revision}
+{\renewcommand{\needspace}[1]{}\section{Practice list}}
+Real past questions, not solved in this book. The files are in \cc{Previous\_Year\_Papers\_Web/}: folder \cc{CS-242\_Optimization\_Techniques} in \cc{NIT\_Hamirpur/Sem\_4/} and in \cc{Other\_NITs/Sem\_4/}.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.3cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Graphical: min $-2x_1-x_2$, \ $x_1+x_2\le5$, $2x_1+3x_2\le12$, $x_1\le4$ (5) & NITR\_MA3202\_End\_2021, Q1\\
+2 & Graphical: min $-x_1+2x_2$, \ $-x_1+3x_2\le10$, $x_1+x_2\le6$, $x_1-x_2\le2$ (5) & NITR\_MA4304\_End\_2026, Q4\\
+3 & Graphical: max $7x_1+3x_2$ with three constraints (5) & NITR\_MA4304\_End\_2025, Q2\\
+4 & Big M: min $4x_1+2x_2$, \ $3x_1+x_2\ge27$, $x_1+x_2\ge21$, $x_1+2x_2\ge30$ (10) & NITR\_MA3202\_End\_2025, Q1\\
+5 & Two phases: show that the problem is unbounded (10) & NITR\_MA3202\_End\_2026, Q1\\
+6 & Simplex: max $x_1+2x_2+x_3$ with three constraints (5) & NITP\_OR\_End\_2025, Q1(i)\\
+7 & Penalty (big M) method: min $5x+3y$ (5) & NITP\_OR\_Mid\_2025, Q6\\
+8 & Is $(3,0,1,0)$ optimal? Use duality (5) & NITR\_MA3202\_End\_2023, Q2\\
+9 & Write a problem with a free variable in standard form (5) & NITR\_MA4304\_End\_2026, Q3\\
+10 & Show that $(0,\sqrt2,\sqrt2)$ is a KKT point (10) & NITR\_MA4304\_End\_2026, Q6\\
+11 & Two steps of DFP for $x_1^2+0.5x_2^2+3$ from $(1,2)$ (10) & NITR\_MA4304\_End\_2025, Q7\\
+12 & Is $x_1^2x_2^2$ convex on the plane? On $x_2=3$? (5) & NITR\_MA4304\_Mid\_2026, Q1\\
+\end{longtable}}
+\textbf{Answers and hints.} 1: $(4,1)$, value $-9$. 2: $(2,0)$, value $-2$. 4: $(3,18)$, value 48. 7: the scan shows $2x+4y\le12$, $2x+2y=10$, $5x+2y\ge10$; then $(4,1)$, value 23. 9: put $x_3=u-v$ with $u,v\ge0$. 10: the first two constraints are active. 12: on the plane no; on the line $x_2=3$ it is $9x_1^2$: yes.
+
+\section{Summary on one page}
+\begin{multicols}{2}\small
+\textbf{Unit 1.} Design vector, objective, constraints. Active constraint: on its surface. Maximum of $f$ is minimum of $-f$.
+
+\textbf{Unit 2.} Gradient 0, then test $H$. Lagrange for equalities. KKT for inequalities: each constraint is active or has $\lambda=0$; $\lambda\ge0$.
+
+\textbf{Unit 3.} LP: the best point is a corner. Simplex: most negative column, smallest ratio. 0 in row $z$: alternative optimum. Dual: same value; its solution stands under the slack variables. Dual simplex: start with negative values. Search on a line: unimodal; golden section uses one old value again.
+
+\textbf{Unit 4.} Univariate, Hooke--Jeeves (explore, pattern), Powell (conjugate). Steepest descent: zigzag. Fletcher--Reeves: $n$ steps. Newton: one step for a quadratic function.
+
+\textbf{Unit 5.} SLP: tangents and simplex. Exterior penalty: from outside, $r$ grows. Interior: from inside, $r$ falls, no equalities.
+
+\textbf{Unit 6.} Annealing: worse points with $e^{-\Delta f/T}$. Genetic: selection, crossover, mutation. Swarm: own best and flock best.
+\end{multicols}
+\section{Formula sheet}
+\begin{tabularx}{\linewidth}{@{}p{4.6cm}X@{}}\toprule
+\textbf{Item} & \textbf{Formula}\\\midrule
+Test for two variables & $D_1=f_{11}$, \ $D_2=f_{11}f_{22}-f_{12}^2$\\
+KKT & $\nabla f+\sum\lambda_j\nabla g_j=0$, \ $\lambda_jg_j=0$, \ $\lambda_j\ge0$, \ $g_j\le0$\\
+Golden section & $x_1=a+0.382L$, \ $x_2=a+0.618L$, \ final $0.618^{n-1}L$\\
+Fibonacci & $x_1=a+\frac{F_{n-2}}{F_n}L$, \ $x_2=a+\frac{F_{n-1}}{F_n}L$, \ final $L/F_n$\\
+Newton, one variable & $x-f'/f''$\\
+Steepest descent & $X-\lambda\nabla f$, \ $\lambda=\frac{S^TS}{S^THS}$\\
+Fletcher--Reeves & $S_i=-\nabla f_i+\frac{|\nabla f_i|^2}{|\nabla f_{i-1}|^2}S_{i-1}$, \ $\lambda=-\frac{\nabla f^TS}{S^THS}$\\
+Newton, many variables & $X-H^{-1}\nabla f$\\
+Exterior, interior penalty & $f+r\sum\max(0,g)^2$; \ $f-r\sum\frac1g$ or $f-r\sum\ln(-g)$\\
+Annealing & $e^{-\Delta f/T}$\\
+Swarm & $v\leftarrow wv+c_1r_1(p-x)+c_2r_2(g-x)$\\\bottomrule
+\end{tabularx}

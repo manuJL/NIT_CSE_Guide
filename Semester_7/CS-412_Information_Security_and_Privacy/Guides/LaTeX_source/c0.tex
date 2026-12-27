@@ -1,0 +1,94 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 7 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 32 question papers of five NITs}
+
+\subsubsection*{Start here}
+Information security keeps data secret, unchanged and reachable, even when somebody attacks. This course has two halves. Units 1 to 4 are \textbf{cryptography}: old ciphers, the mathematics behind modern ciphers, secret-key ciphers and public-key ciphers. Units 5 and 6 are \textbf{security in use}: mail, web, wireless and login protocols, and finding intruders.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Division with remainder, matrices, binary and XOR; probability; Computer Networks (IP, TCP, HTTP, wireless LAN).\\
+Leads to & CS-414 (the lab of this course), CS-462 Cyber Security, CS-481 Blockchain Technology.\\
+Used in & Security jobs (penetration tester, analyst, security engineer), every web and app job, signed updates for robots and phones, payments. GATE: the present CSE syllabus has no network security section, so study it for the course and for work.\\
+Course books & \textbf{Stallings} (the unit list and many questions follow it); Stinson for the mathematics; Kaufman, Perlman and Speciner for protocols; Forouzan for simple explanations.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 to see what is really asked.
+\item Study one unit of Part 2 at a time. Do each calculation yourself on paper with a simple calculator.
+\item Do the solved questions with the answer covered.
+\item In the last two weeks use Part 3: practice list, formula sheet, summary.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. Every number was checked with a program. The marks are the ones printed in the papers. No official marking scheme is known, so we do not split them.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+
+{\small\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+\textbf{NIT Hamirpur, B.Tech CSE}: CSD-410 (Dec 2014, supplementary Dec 2014, Nov 2019), CS-422 (May 2023) & 4 & 2 & 2\\
+\textbf{NIT Hamirpur, other programmes}: MA-411 (Mathematics and Computing, Nov 2023), CS-741 (M.Tech, May 2022), CSE-733 (dual degree, wireless security, Dec 2022) & 3 & 3 & 0\\
+NIT Patna, Information Security (2021 to 2026) & 9 & 3 & 6\\
+NIT Trichy, Principles of Cryptography (2021 to 2025) & 7 & 7 & 0\\
+NIT Silchar, Cryptography and Security (2022 to 2024) & 5 & 0 & 5\\
+NIT Delhi, two security courses (2023) & 4 & 4 & 0\\\midrule
+\textbf{Total} & \textbf{32} & \textbf{19} & \textbf{13}\\\bottomrule
+\end{tabularx}}
+
+All papers, also the scans, were read by eye. The old codes were CSD-410 and CS-422; the course is now CS-412. The old papers fit the present unit list well.
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. We set it by hand after reading the papers. ``Ham.*'' means Hamirpur papers of other programmes.
+
+\F{topics}
+
+\subsection{What this tells you}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & classical ciphers by hand (20 of 32), DES and Feistel (19), RSA with small numbers (17), AES (12), Diffie--Hellman (11)\\
+Asked mainly at NIT Hamirpur & intrusion detection and honeypots, WEP and wireless, how a protocol answers an attack (SSL against replay and sniffing), Miller--Rabin and AKS, Keccak and the sponge, HMAC with a drawing\\
+Asked elsewhere, seldom at Hamirpur & S-DES by hand and elliptic curve numbers (Silchar), attacks on RSA and ElGamal (Trichy), security policy and risk (Patna), Kerberos (Silchar, Delhi)\\
+In your syllabus, but rarely or never asked & Baillie--PSW, Solovay--Strassen, cyclotomic and elliptic curve primality tests, IDEA, Blowfish, Blum Blum Shub, database, file and memory security, criminal and insider behaviour\\\bottomrule
+\end{tabularx}}
+
+\clearpage
+\subsection{Questions that come back}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}p{5.6cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+HMAC steps with a diagram, message below $2^{128}$ bits, digest of 512 bits (the same words) & \textbf{Hamirpur 2019 and 2023} & \ref{q:hmac}\\
+Playfair cipher with a keyword & Hamirpur 2019, 2023; Patna, Silchar, Trichy, Delhi & \ref{q:play}\\
+Rail fence cipher & Hamirpur 2019, 2023; Silchar 2022 & \ref{q:rail}\\
+Chinese remainder theorem with three or four congruences & Hamirpur 2019, 2023, MA-411 2023; Silchar, Delhi & \ref{q:crt}\\
+Miller--Rabin test & Hamirpur 2014, 2023; Silchar 2024 & \ref{q:mr29}, \ref{q:2047}\\
+Groups, rings and fields & Hamirpur supplementary 2014, 2023 & \ref{q:grp}\\
+Keccak and the sponge & Hamirpur, both papers of 2014 & \ref{q:keccak}\\
+Diffie--Hellman and its weakness & Hamirpur supp.\ 2014, 2019, MA-411 2023; Patna, Silchar & \ref{q:dh}, \ref{q:dh83}\\
+Host-based against network-based IDS & Hamirpur supp.\ 2014, 2019 & \ref{q:hids}\\
+WEP and IEEE 802.11 & Hamirpur supp.\ 2014, 2023, CS-741 2022 & \ref{q:wep}, \ref{q:wep23}\\
+SSL against replay, sniffing, man in the middle & CS-741 May 2022, CSE-733 Dec 2022 & \ref{q:sslthreat}\\
+RSA: intercepted $C=10$, $e=5$, $n=35$ & Hamirpur MA-411 2023; Trichy 2021, 2025; Patna 2022; Silchar 2022 & \ref{q:rsa35}\\
+RSA: $e=31$, $n=3599$, find the private key & Hamirpur MA-411 2023; Trichy 2021; Patna 2022 & \ref{q:rsa35}\\
+ElGamal with $q=71$, $a=7$, $Y_B=3$, $M=30$ & Hamirpur Dec 2014; Trichy 2021 & \ref{q:elg}\\
+Affine cipher ``ZEBBW'' & Hamirpur MA-411 2023; Patna 2026 & \ref{q:affine}\\
+\end{longtable}}
+\tip{Many of these come word for word from the exercises of Stallings and Forouzan. Doing the exercises of the chapters on number theory, RSA and key exchange is the best preparation.}
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item 3 hours, 50 marks (60 in 2014), \textbf{all questions compulsory}.
+\item 2019: ten small questions of 2 marks, then parts of 3 and 4 marks. 2023: five questions, each with parts of 2 to 8 marks. 2014: ten medium questions, more proofs.
+\item About half of the marks of 2019 and 2023 are small calculations: Hill, Playfair, rail fence, inverse, CRT, RSA, Diffie--Hellman. They are safe marks if you practised.
+\item The unit on intrusion detection gave one question in three of the four CSE papers.
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+\Must: 3 or more of the 4 CSE papers of Hamirpur, or 2 of them and at least 8 of all 32. \High: 2 of the 4 at Hamirpur, or many papers elsewhere. \Medium: the rest that was seen. Topics that were never asked still belong to the syllabus. With only four CSE papers the order is a hint, not a promise.
+
+{\small\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.2cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 4)} & \textbf{All (of 32)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}}

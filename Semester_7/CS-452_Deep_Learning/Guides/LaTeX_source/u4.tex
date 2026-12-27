@@ -1,0 +1,92 @@
+\section{Unit 4: Encoder-decoder, attention, applications}
+\subsection{Encoder-decoder}
+\idea{One network reads the input and packs it into a state (encoder). A second one unpacks it into the output (decoder).}
+\cfig{\begin{tikzpicture}[font=\footnotesize,n/.style={draw,thick,minimum width=11mm,minimum height=7mm,fill=cblight},m/.style={n,fill=ideaorange!15}]
+\foreach\i/\w in{0/I,1/drink,2/tea}{\node[n](e\i)at(\i*1.7,0){$h_\i$};\draw[->,thick](\i*1.7,-1)node[below]{\w}--(e\i);}\draw[->,thick](e0)--(e1);\draw[->,thick](e1)--(e2);
+\foreach\i/\w in{0/main,1/chai,2/peeta,3/hoon}{\node[m](d\i)at(6.4+\i*1.7,0){$s_\i$};\draw[->,thick](d\i)--(6.4+\i*1.7,1)node[above]{\w};}\draw[->,thick](d0)--(d1);\draw[->,thick](d1)--(d2);\draw[->,thick](d2)--(d3);
+\draw[->,very thick,trapred](e2)--node[above]{context $c$}(d0);
+\end{tikzpicture}}{Sequence to sequence. All information must pass through one vector $c$: a bottleneck for long sentences}
+\cmp{Point}{Seq2Seq}{Autoencoder}{
+Output & another sequence (translation, summary) & the input itself\\
+Labels & pairs needed & none: self-supervised\\
+Purpose & use the output & use the code in the middle: compression, noise removal\\}
+\textbf{Autoencoder:} $x\to code\to\hat x$, loss $\lVert x-\hat x\rVert^2$. \emph{Undercomplete}: small code. \emph{Denoising}: noisy input, clean target. \textbf{Variational (VAE):} the code is a distribution $(\mu,\sigma)$; loss = reconstruction + KL to the normal distribution; new pictures by sampling.
+\subsection{Attention}
+\idea{Do not squeeze all into one vector. At each output word look at \emph{all} input words and choose which ones matter now.}
+\keyf{e_{tj}=score(s_{t-1},h_j)\qquad\alpha_{tj}=\frac{e^{e_{tj}}}{\sum_ke^{e_{tk}}}\qquad c_t=\sum_j\alpha_{tj}h_j}
+\textbf{Scaled dot-product attention} with query, key, value:
+\keyf{Attention(Q,K,V)=softmax\!\left(\frac{QK^T}{\sqrt{d_k}}\right)V}
+\begin{wex}{three words}
+Query (1,0); keys (1,0), (0,1), (1,1); values 1, 2, 3; $d_k=2$. Scores $1/\sqrt2$, 0, $1/\sqrt2$ = 0.707, 0, 0.707. Softmax: 0.401, 0.198, 0.401. Output $0.401\cdot1+0.198\cdot2+0.401\cdot3=2.0$.
+\end{wex}
+\subsection{Transformer}
+Attention without recurrence: all words at the same time, so good for GPUs.
+\begin{itemize}
+\item \textbf{Input:} word vector + \textbf{position code} (sine and cosine), because attention alone does not know the order.
+\item \textbf{Encoder block:} multi-head self-attention $\to$ add and normalise $\to$ feed-forward $\to$ add and normalise.
+\item \textbf{Decoder block:} \emph{masked} self-attention (future words hidden), attention to the encoder, feed-forward.
+\item \textbf{Multi-head:} several attentions side by side with own $W^Q,W^K,W^V$; one may follow grammar, another meaning. The results are joined.
+\end{itemize}
+\subsection{Applications}
+\textbf{Sentiment classification:} words $\to$ embeddings $\to$ LSTM (many to one) or 1D-CNN or a trained transformer $\to$ sigmoid. Loss: binary cross-entropy.\par
+\textbf{Action recognition in videos:} (1) CNN per frame + LSTM over time; (2) 3D convolution over space and time; (3) \emph{two streams}: one CNN for the picture, one for the optical flow (movement); (4) video transformer.\par
+\textbf{Object detection:} two-stage (Faster R-CNN) or one-stage (YOLO, SSD).
+\keyf{IoU=\frac{\text{area of overlap}}{\text{area of union}}}
+\traps{``Attention weights are parameters'' & they are calculated new for each input\\
+Forgetting the position code & ``dog bites man'' = ``man bites dog''\\
+Accuracy for rare classes & use precision, recall, $F_1$\\}
+
+\solved{4}
+\begin{pyq}{Seq2Seq; judging an object detector}{NIT Hamirpur, CS-661 (dual degree) May 2023, Q2}{5 + 5 marks}
+\question{(a) What are Seq2Seq models? Difference to autoencoders? (b) How do you evaluate an object detection model? What is a good feature for object recognition?}
+\step{(a) Definition, figure and comparison table of this unit. Add: training with \emph{teacher forcing} (the right previous word is given), and attention as cure for the bottleneck.}
+\step{(b) A box is correct if class is right and $IoU\ge0.5$. Example (ours): two boxes $4\times4$, moved by 2 to the side: overlap 8, union 24, $IoU=0.33$: false.}
+\step{Count TP, FP, FN $\to$ precision and recall. Change the confidence limit $\to$ precision-recall curve; its area is the \textbf{average precision (AP)}. Mean over all classes = \textbf{mAP}. Also speed (pictures per second).}
+\step{A good feature is the same after moving, scaling, turning and change of light, but different for other objects; it survives partial covering. CNNs learn such features.}
+\end{pyq}
+
+\begin{pyq}{The transformer for translation}{NIT Hamirpur, CS-661 (M.Tech) May 2022, Q5}{10 marks}
+\question{Describe the transformer-based model for machine translation: input representation, multi-head attention, encoder-decoder blocks. Compare with recurrent and convolution models.}
+\cfig{\begin{tikzpicture}[font=\scriptsize,b/.style={draw,thick,fill=cblight,minimum width=31mm,minimum height=5mm,inner sep=1pt}]
+\node(x)at(0,-0.7){source words};\node[b](e0)at(0,0){embedding + position};\node[b](e1)at(0,0.9){multi-head self-attention};\node[b](e2)at(0,1.7){feed-forward};\node[draw,dashed,fit=(e1)(e2),inner sep=4pt,label=left:{$N\times$}]{};
+\node(y)at(6,-0.7){target words so far};\node[b](d0)at(6,0){embedding + position};\node[b](d1)at(6,0.9){masked self-attention};\node[b](d2)at(6,1.7){attention to the encoder};\node[b](d3)at(6,2.5){feed-forward};\node[b](d4)at(6,3.4){linear + softmax: next word};\node[draw,dashed,fit=(d1)(d3),inner sep=4pt,label=right:{$N\times$}]{};
+\foreach\a/\b in{x/e0,e0/e1,e1/e2,y/d0,d0/d1,d1/d2,d2/d3,d3/d4}\draw[->,thick](\a)--(\b);\draw[->,very thick,trapred](e2.east)--node[above]{keys, values}(d2.west);
+\end{tikzpicture}}{Transformer. After each box: add the input (shortcut) and normalise}
+\step{Explain the three uses of attention, and write the formula with $\sqrt{d_k}$ (it keeps the softmax away from saturation).}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}XXX@{}}\toprule
+ & \textbf{RNN} & \textbf{CNN} & \textbf{Transformer}\\\midrule
+Parallel in time & no & yes & yes\\
+Way between far words & $O(n)$ steps & several layers & 1 step\\
+Work per layer & $O(n\,d^2)$ & $O(k\,n\,d^2)$ & $O(n^2d)$: long texts are expensive\\
+Order of words & built in & local & needs position code\\\bottomrule
+\end{tabularx}}
+\end{pyq}
+
+\begin{pyq}{GAN and VAE}{NIT Hamirpur, CS-661 (dual degree) May 2023, Q1(b); NIT Trichy 2025, Q6 (compensation exam)}{5 and 4 marks}
+\question{What are GANs? Compare the variational autoencoder and GANs.}
+\step{Two networks play against each other. The \textbf{generator} makes false pictures from noise $z$; the \textbf{discriminator} says real or false. Like a forger and a detective.}
+\keyf{\min_G\max_D\;E_x[\log D(x)]+E_z[\log(1-D(G(z)))]}
+\cmp{Point}{VAE}{GAN}{
+Parts & encoder, decoder & generator, discriminator\\
+Loss & reconstruction + KL & the game above\\
+Pictures & a bit blurred & sharp\\
+Training & stable & difficult; mode collapse (always the same picture)\\
+Code of a given picture & yes, from the encoder & not directly\\}
+\end{pyq}
+
+\begin{pyq}{Design: sign language recognition}{NIT Hamirpur, CS-661 (M.Tech) May 2022, Q4}{10 marks}
+\question{Challenges of image problems for deep models? Propose a framework for sign language recognition: data, activation, kernels, layers, hyperparameters, and the right measure (accuracy, precision, recall, loss).}
+\step{Challenges: few labelled pictures, light, background, covered hands, different persons, computing time.}
+\step{Data: for example 26 letters, pictures $64\times64$, values divided by 255, classes one-hot; new data by small turns and shifts (no mirroring if it changes the sign). Split by \emph{person}: 70, 15, 15\%.}
+\step{Model: [conv $3\times3$, 32] $\to$ [64] $\to$ [128], each with batch normalisation, ReLU, pooling 2; then full layer 128 with dropout 0.5; softmax 26. For moving signs: this CNN per frame + LSTM.}
+\step{Training: cross-entropy, Adam with $\eta=0.001$, batch 32, early stopping. Better: start from a trained MobileNet or ResNet.}
+\step{Measure: classes equally frequent and errors equally bad: \textbf{accuracy}, together with the confusion matrix (which letters are mixed up?). If classes are uneven: precision, recall and $F_1$ per class. The loss value is only for training.}
+\end{pyq}
+
+\begin{pyq}{One-hot vectors}{NIT Hamirpur, CS-661 (dual degree) May 2023, Q3(a)}{5 marks}
+\question{What is a one-hot vector? How is it used in language processing?}
+\step{Vocabulary \{cat, dog, tea\}: cat = (1,0,0), dog = (0,1,0), tea = (0,0,1). One 1, the rest 0.}
+\step{Use: input of a network, target for the next word, sum of the vectors = bag of words.}
+\step{Weak points: as long as the vocabulary (50\,000), and all words are equally far apart: cat is not nearer to dog than to tea. Therefore an \textbf{embedding matrix} $E$: $E\cdot onehot$ picks one column, a short dense vector (word2vec, GloVe) in which similar words are near.}
+\end{pyq}

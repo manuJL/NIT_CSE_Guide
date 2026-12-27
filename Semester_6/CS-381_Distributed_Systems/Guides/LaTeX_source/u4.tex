@@ -1,0 +1,67 @@
+\section{Unit 4: Distributed shared memory and scheduling}
+\subsection{Distributed shared memory (DSM)}
+\idea{The computers have separate memories, but the software gives the program \emph{one} address space. If a page is not here, a page fault fetches it over the network, as virtual memory fetches it from the disk.}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]\node[draw,dashed,fill=cbblue!7,minimum width=11cm,minimum height=8mm] at (4.5,2){shared address space: pages 0, 1, 2, 3, \dots};\foreach \x/\n in {0.3/1,4.5/2,8.7/3}{\node[mod,minimum width=2.6cm] (n\n) at (\x,.6){node \n\\CPU, memory,\\mapping manager};\draw[<->] (n\n.north)--(\x,1.58);\draw (n\n.south)--(\x,-.6);}\draw[very thick] (-1,-.6)--(10,-.6);\node[font=\scriptsize] at (4.5,-.9){network};\end{tikzpicture}}{DSM.}
+\emph{Good:} no explicit messages, large memory, programs for multiprocessors run. \emph{Bad:} slow when many write to the same page.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Algorithm} & \textbf{How} & \textbf{Problem}\\\midrule
+Central server & all data at one server; each access is a message & bottleneck\\
+Migration & the page moves to the one who uses it & page flies back and forth (\emph{thrashing})\\
+Read replication & many read copies, one writer; before writing, invalidate the copies & many writes are expensive\\
+Full replication & many readers and many writers; a sequencer orders the writes & each write goes to all\\\bottomrule
+\end{tabularx}}
+
+\textbf{Coherence:} a read returns the value of the newest write. \emph{Write-invalidate:} before a write all other copies become invalid (good for many writes in a row). \emph{Write-update:} the new value goes to all copies (good when many read).
+
+\textbf{Consistency models}, from strict to weak: \emph{strict} (always the newest value; impossible in practice); \emph{sequential} (all see the \emph{same} order, and each process its own program order); \emph{causal}; \emph{weak, release and entry consistency} (values are exchanged only at locks).
+
+\textbf{Design issues:} \emph{granularity} (size of a page). Large pages: fewer transfers, but \textbf{false sharing}: two processes write to \emph{different} variables that lie on the same page, and the page moves for nothing. \textbf{Thrashing:} pages move all the time and nobody computes. Remedy: keep a page for a minimum time.
+
+\subsection{Load distribution}
+\emph{Load sharing:} no computer is idle while tasks wait at another. \emph{Load balancing:} all have about the same load (more transfers). A simple measure of load is the length of the CPU queue.
+
+\textbf{Four components:} \emph{transfer policy} (am I a sender or receiver? usually a threshold); \emph{selection policy} (which task? a new one is cheapest); \emph{location policy} (find a partner: ask a few by random, \emph{polling}); \emph{information policy} (when do I collect data: on demand, periodically, or when my state changes).
+\cmp{Point}{Sender-initiated}{Receiver-initiated}{%
+Who starts & the overloaded computer & the idle computer\\
+Good at & low and medium load & high load\\
+At high load & \textbf{unstable}: everybody asks, nobody is free & stable\\
+Tasks & new tasks, no migration needed & often half-finished tasks: expensive migration\\}
+\emph{Symmetrically initiated:} both. \emph{Adaptive (stable) algorithms:} remember from earlier answers who was sender, receiver or OK, and ask the right ones first. \textbf{Stability:} an algorithm must not increase the load by its own messages, and tasks must not wander for ever.
+
+\textbf{Requirements for load distributing:} scalability, location transparency, determinism (same result as at home), preemption (the owner of a computer has priority), heterogeneity.
+
+\subsection{Task migration}
+\emph{Steps:} (1) choose the task and the target; (2) stop (\emph{freeze}) it; (3) send state and address space; (4) forward messages that still arrive at the old place; (5) continue.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Address space} & \textbf{How} & \textbf{Effect}\\\midrule
+Total freezing & stop, send everything & simple; long stop\\
+Pretransfer & send while the task still runs, then again the changed pages & short stop, more data\\
+Transfer on reference & send only the state; pages follow when used & quick start; depends on the old computer\\\bottomrule
+\end{tabularx}}
+
+\traps{$L(a)<L(b)$ means $a$ caused $b$ & Only vector clocks can prove this.\\
+A cut is wrong if a message is on the way & A message on the way is fine. Wrong is: received but never sent.\\
+Phantom deadlock is a hard deadlock & It is a false alarm.\\
+FLP says consensus never works & It says: no \emph{guarantee} in an asynchronous system with a crash.\\}
+
+\solved{4}
+\begin{pyq}{Remote calls with one and two threads}{NIT Hamirpur, CSE-424(a) end-sem, May 2022, Q1}{6 marks}
+\question{Client: 5 ms to compute the arguments. Server: 10 ms per request. Operating system: 0.5 ms for each send or receive. Network: 3 ms per message. Marshalling or unmarshalling: 0.5 ms per message. Time for two requests (a) single-threaded, (b) with two threads on one processor?}
+\step{(a) Client before sending: $5+0.5+0.5=6$. Network 3. Server: $0.5+0.5+10+0.5+0.5=12$. Network 3. Client after receiving: $0.5+0.5=1$. Sum $=25$ ms. Two requests: \textbf{50 ms}.}
+\step{(b) While the first thread waits, the second prepares its call. Assumption: the server works on one request at a time.}
+\cfig{\begin{tikzpicture}[xscale=.33,yscale=.8]\foreach \a/\b/\y/\t/\c in {0/6/2/call 1/cbblue,6/12/2/call 2/trapred,9/21/1/server 1/cbblue,21/33/1/server 2/trapred,24/25/2//cbblue,36/37/2//trapred}{\draw[fill=\c!25] (\a,\y-.27) rectangle (\b,\y+.27);\node[font=\scriptsize] at ({(\a+\b)/2},\y){\t};}\draw[->] (6,1.73)--(9,1.27);\draw[->] (12,1.73)--(15,1.27);\draw[->] (21,1.27)--(24,1.73);\draw[->] (33,1.27)--(36,1.73);\draw[->] (0,.4)--(39,.4);\foreach \x in {0,6,9,12,21,24,33,37}{\draw (\x,.46)--(\x,.34) node[below,font=\scriptsize]{\x};}\node[left,font=\scriptsize] at (0,2){client};\node[left,font=\scriptsize] at (0,1){server};\end{tikzpicture}}{Time in ms. Request 2 arrives at 15 and waits until 21.}
+\answer{(b) \textbf{37 ms}. (If the server could work on both at once: $12+3+12+3+1=31$ ms. Write down your assumption.)}
+\end{pyq}
+\begin{pyq}{Throughput of a file server}{NIT Hamirpur, CSE-424(a) end-sem, May 2022, Q3}{8 marks}
+\question{Cache hit rate 80\%. CPU 5 ms per operation; a miss needs 15 ms of disk in addition. Requests per second if (i) single-threaded, (ii) two threads on one processor, (iii) two threads on two processors?}
+\step{(i) Average time: $0.8\cdot5+0.2\cdot20=8$ ms. Throughput $1000/8=$ \textbf{125 per second}.}
+\step{(ii) While one thread waits for the disk, the other uses the CPU. Each request needs 5 ms of the one CPU, so at most $1000/5=$ \textbf{200 per second}. (Disk: $0.2\cdot15=3$ ms per request, limit 333: not the bottleneck. Two threads: limit $2\cdot125=250$.)}
+\step{(iii) CPU limit $2\cdot200=400$; disk limit 333; two threads, each 8 ms per request: limit $2\cdot125=$ \textbf{250 per second}. The smallest limit counts.}
+\answer{125, at most 200, at most 250. These are upper limits: we assume that there is always work and the disk serves one request at a time.}
+\end{pyq}
+\begin{pyq}{Four terms of DSM}{NIT Hamirpur, CSE-610 end-sem, May 2018, Q6}{4 marks}
+\question{Explain briefly: coherence, write-invalidate, false sharing, thrashing.}
+\step{Use the bold terms above, with one example. \emph{False sharing:} $x$ and $y$ lie on one page; node 1 writes only $x$, node 2 writes only $y$; still the page is invalidated each time. If this happens all the time, we have \emph{thrashing}.}
+\end{pyq}

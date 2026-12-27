@@ -1,0 +1,48 @@
+\begin{pyq}{E01}{Reduce to exact: homogeneous equation}{Mid 2024 Q1, 5 marks $\cdot$ Mid 2020 (old) Q1(b), 3 marks}
+\question{Check the exactness of the differential equation
+\[(x^2y-2xy^2)\dd x-(x^3-3x^2y)\dd y=0.\]
+If it is not exact, reduce it to exact and hence solve. (Feb 2020 also asks: define an exact equation and write the condition.)}
+
+\what{test exactness, find an integrating factor (a multiplier that makes the equation exact), then solve.}
+
+\method{Exactness test $\;\to\;$ the equation is homogeneous, so the integrating factor is $\dfrac{1}{Mx+Ny}$ $\;\to\;$ multiply $\;\to\;$ solve as an exact equation.}
+
+\step{Read off the two parts. $M$ is everything in front of $\dd x$, and $N$ is everything in front of $\dd y$, \emph{including the minus sign}:
+\[M=x^2y-2xy^2,\qquad N=-(x^3-3x^2y)=-x^3+3x^2y.\]}
+
+\step{Test exactness. Differentiate $M$ with respect to $y$ (treat $x$ as a fixed number) and $N$ with respect to $x$ (treat $y$ as a fixed number):
+\[\pd{M}{y}=x^2-4xy,\qquad \pd{N}{x}=-3x^2+6xy.\]
+They are not equal, so the equation is \textbf{not exact}. \mk{1 mark}}
+
+\step{Look for a shortcut. Every term of $M$ and $N$ has total power $3$ ($x^2y$, $xy^2$, $x^3$, $x^2y$), so the equation is \textbf{homogeneous}. For a homogeneous equation the integrating factor is $1/(Mx+Ny)$, provided $Mx+Ny\neq 0$.}
+
+\step{Compute $Mx+Ny$:
+\[Mx+Ny=(x^3y-2x^2y^2)+(-x^3y+3x^2y^2)=x^2y^2 .\]
+So the integrating factor is $\dfrac{1}{x^2y^2}$. \mk{1 mark}}
+
+\step{Multiply the whole equation by $\dfrac{1}{x^2y^2}$ and simplify each part:
+\[\Big(\frac1y-\frac2x\Big)\dd x+\Big(-\frac{x}{y^2}+\frac3y\Big)\dd y=0 .\]
+Call the new parts $M_1=\frac1y-\frac2x$ and $N_1=-\frac{x}{y^2}+\frac3y$.}
+
+\step{Check that it is now exact (this line earns a mark):
+\[\pd{M_1}{y}=-\frac{1}{y^2},\qquad \pd{N_1}{x}=-\frac{1}{y^2}.\qquad\text{Equal, so exact.}\]}
+
+\step{Integrate $M_1$ with respect to $x$, keeping $y$ fixed. Integration here just adds up the small pieces $M_1\dd x$ as $x$ changes:
+\[\int M_1\dd x=\frac{x}{y}-2\log x .\]}
+
+\step{From $N_1$ keep only the terms that contain \emph{no} $x$ (the others were already produced in Step 7). Only $\frac3y$ qualifies:
+\[\int \frac3y\dd y=3\log y .\]}
+
+\step{Add the two results and set the sum equal to a constant $c$. \mk{2 marks}}
+
+\ans{$\dfrac{x}{y}-2\log x+3\log y=c$, \ that is, \ $\dfrac{x}{y}+\log\dfrac{y^3}{x^2}=c$.}
+
+\verify{differentiating $u=\frac{x}{y}-2\log x+3\log y$ gives $u_x=\frac1y-\frac2x=M_1$ and $u_y=-\frac{x}{y^2}+\frac3y=N_1$. (Also checked in SymPy.)}
+
+\traps{
+Forgetting the minus sign in front of $(x^3-3x^2y)$ & Then $N$ has the wrong sign, $Mx+Ny$ becomes $2x^3y-5x^2y^2$ and the factor is wrong.\\
+Using $1/(Mx-Ny)$ & That factor is for equations of the form $f(xy)\,y\dd x+g(xy)\,x\dd y=0$, not for homogeneous ones.\\
+Integrating the $-\frac{x}{y^2}$ term of $N_1$ too & It contains $x$, so it was already counted inside $\int M_1\dd x$; you would count it twice.\\
+}
+\tip{always write the exactness test twice: once to show the original is \emph{not} exact, and once to show the multiplied equation \emph{is} exact. Both lines carry marks.}
+\end{pyq}

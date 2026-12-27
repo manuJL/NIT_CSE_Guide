@@ -1,0 +1,230 @@
+\clearpage
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction, processes and requirements}
+\subsection{Problem domain and challenges}
+\idea{A student program is used by its author. \textbf{Industrial-strength software} is used by other people for real work. If it fails, money, time or lives are lost. This is why it needs engineering.}
+\life{Cooking for yourself needs no plan. Cooking for a wedding needs a menu, a budget, a list of helpers, tasting, and a timetable. The food is the same; the size changes everything.}
+
+\textbf{Software} is more than programs. It is the programs, the documents, the data, and the procedures to use them. \textbf{Software engineering} is the systematic, disciplined, measurable way to develop, operate and maintain software.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4cm}X@{}}\toprule
+\textbf{Characteristic of software} & \textbf{Meaning}\\\midrule
+It is developed, not manufactured & Making one more copy costs almost nothing. The cost is in design and testing.\\
+It does not wear out & Hardware rusts. Software becomes worse only through changes that bring new errors.\\
+It changes often & Users, laws and machines change, so the program must follow.\\
+Much of it is custom-built & Fewer ready parts are used than in electronics, although reuse is growing.\\\bottomrule
+\end{tabularx}}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Challenge} & \textbf{What is difficult} & \textbf{Usual answer}\\\midrule
+Scale & Methods for 1,000 lines fail for 1,000,000 lines. & split into modules; formal project management\\
+Quality & Few defects, although many people work on the code. & reviews and tests in every phase\\
+Productivity & Cost is mostly people's time (person-months). & tools, reuse, good estimates\\
+Consistency & Good results every time, not by luck. & a defined process, ISO and CMM\\
+Change & Requirements change during and after the project. & short iterations, loose coupling, version control\\\bottomrule
+\end{tabularx}}
+
+\textbf{The engineering approach} is this: separate the \emph{process} (how we work) from the \emph{product} (what we make). If we improve the process, every later product becomes better. The work is done in phases, and each phase ends with a review. Pressman draws it as layers: a \textbf{quality focus} at the bottom, then \textbf{process}, then \textbf{methods}, then \textbf{tools}.
+
+\howasked{``List the challenges faced in software engineering'', CS-322, May 2022 (paper 229), Q5(e), 2 marks. ``Why is software engineering said to be a layered technology?'', NIT Kurukshetra 2018.}
+
+\subsection{What a software process is}
+A \textbf{software process} is a set of activities, in an order, that turns a need into working software. Every process has four basic activities: \textbf{specification} (what?), \textbf{design and coding} (how?), \textbf{validation} (is it right?), and \textbf{evolution} (change it later).
+
+A good process is \emph{predictable} (it gives similar results each time), \emph{easy to test and maintain}, \emph{supports change}, and \emph{removes defects early}. The last point is about money: a wrong requirement that is found after delivery can cost many times more than one that is found during the requirements phase, because design, code and tests must all be redone.
+
+\textbf{Is the requirements phase compulsory?} (CS-601, Dec 2019, Q1(a).) Yes. Every project must know what is wanted. Only its \emph{form} changes. In waterfall it is one long phase with a document. In agile it is a small piece in every iteration. Without it, nobody can say whether the software is correct, because there is nothing to compare it with.
+
+\subsection{Process models}
+\textbf{Waterfall.} The phases follow each other. Each phase ends with a document that is checked and then frozen. The \emph{iterative} waterfall adds arrows back to earlier phases.
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]
+\foreach \i/\t/\d in {0/Feasibility/feasibility report,1/Requirements/SRS,2/Design/design document,3/{Coding, unit test}/tested modules,4/System testing/test report,5/Maintenance/new versions}{\node[bx,minimum width=30mm] (w\i) at (\i*2.05,-\i*.95){\t};\node[font=\scriptsize,text=ansgreen,anchor=west] at (\i*2.05+1.75,-\i*.95+.22){\d};}
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5}{\draw[->,thick] (w\i.east)-|(w\j.north);}
+\draw[->,dashed,trapred] (w4.west)-|node[lab,pos=.25]{errors go back}(w1.south);\draw[->,dashed,trapred] (w4.west)-|(w2.south);
+\end{tikzpicture}}{The iterative waterfall model. Green: what each phase delivers. Red: feedback when an error is found.}
+
+A phase has an \textbf{entry criterion} (when may we start?) and an \textbf{exit criterion} (when are we finished?). Example for design: entry = the SRS is signed; exit = the design document has passed its review. Without exit criteria, a team says ``99\% complete'' for months.
+
+\textbf{V-model.} It is a waterfall in which every design phase on the left has a test phase on the right. The tests are planned early.
+\cfig{\begin{tikzpicture}[scale=.86,transform shape]
+\foreach \i/\l/\r in {0/Requirements/Acceptance testing,1/System design/System testing,2/Architecture design/Integration testing,3/Module design/Unit testing}{\node[bx,minimum width=32mm] (l\i) at (\i*1.15,-\i*.95){\l};\node[bx,minimum width=34mm,fill=ansgreen!12,draw=ansgreen] (r\i) at (13-\i*1.15,-\i*.95){\r};\draw[<->,dashed,gray] (l\i)--node[lab]{plan the tests}(r\i);}
+\node[bx,fill=ideaorange!15,draw=ideaorange,minimum width=26mm] (c) at (6.5,-4.1){Coding};\draw[->,thick] (l3)|-(c);\draw[->,thick] (c)-|(r3);
+\end{tikzpicture}}{The V-model. Verification is on the left, validation is on the right.}
+
+\textbf{Prototyping.} Build a quick, cheap version, show it to the user, and improve it until the user agrees. Then write the real SRS and build the real system. A \emph{throw-away} prototype is discarded; an \emph{evolutionary} prototype grows into the product.
+
+\textbf{Incremental and iterative.} Deliver the software in pieces. The first piece has the most important functions. Each next piece adds more. \emph{Example:} a shop app delivers first search and cart, next payment, and then reviews.
+
+\textbf{Spiral (Boehm).} The project goes round four quarters again and again. Each round studies the biggest \textbf{risk}. It is called a \emph{meta-model}, because each round can use any other model inside it.
+\cfig{\begin{tikzpicture}[scale=.8]
+\draw[->,gray] (-4,0)--(4,0);\draw[->,gray] (0,-3)--(0,3);
+\draw[very thick,cbblue,domain=0:990,samples=200,smooth,variable=\t] plot ({(0.25+\t/420)*cos(180-\t)*1.12},{(0.25+\t/420)*sin(180-\t)*.92});
+\node[bx,align=center] at (-5,1.9){1. Set goals,\\find options};\node[bx,align=center,fill=trapred!10,draw=trapred] at (5,1.9){2. Study risks,\\build a prototype};\node[bx,align=center] at (5,-1.9){3. Develop\\and test};\node[bx,align=center] at (-5,-1.9){4. Review with customer,\\plan next round};
+\end{tikzpicture}}{The spiral model. The distance from the centre shows the cost so far.}
+
+\textbf{Rapid Application Development (RAD).} Several small teams build different parts at the same time in 60 to 90 days with ready components and code generators. It needs a system that can be split, enough people, and users who have time.
+
+\textbf{Unified Process (UP).} It is iterative, driven by use cases, centred on the architecture, and uses UML. It has four phases; \emph{each phase can contain several iterations}, and every iteration touches requirements, design, code and tests.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{Phase} & \textbf{Main work} & \textbf{Milestone at the end}\\\midrule
+Inception & Is it worth doing? Scope, first use cases, rough cost. & objectives agreed\\
+Elaboration & Understand most requirements. Build the core architecture. Remove the big risks. & architecture fixed\\
+Construction & Write and test the rest of the system. & first usable (beta) version\\
+Transition & Give it to the users, train them, repair faults. & product release\\\bottomrule
+\end{tabularx}}
+
+\textbf{Agile.} Agile teams work in very short cycles and value people, working software, cooperation with the customer, and reacting to change. In \textbf{Scrum} the list of all wishes is the \emph{product backlog}. A \emph{sprint} lasts one to four weeks. The \emph{product owner} orders the list, the \emph{Scrum master} removes obstacles, and the team meets for 15 minutes each day. At the end there is a review with the customer and a look back at the way of working. \textbf{Extreme Programming (XP)} adds pair programming, tests written before the code, and continuous integration.
+\cfig{\begin{tikzpicture}[scale=.95,transform shape]
+\node[bx] (a) at (0,0){Product\\backlog};\node[bx] (b) at (3,0){Sprint\\backlog};\node[bx,fill=ideaorange!12,draw=ideaorange,minimum width=26mm] (c) at (6.6,0){Sprint\\1 to 4 weeks};\node[bx,fill=ansgreen!12,draw=ansgreen] (d) at (10.6,0){Working\\increment};\node[bx] (e) at (13.7,0){Review and\\retrospective};
+\draw[->,thick] (a)--(b);\draw[->,thick] (b)--(c);\draw[->,thick] (c)--(d);\draw[->,thick] (d)--(e);\draw[->,thick] (c.60) to[out=80,in=100,looseness=3] node[above,font=\scriptsize]{daily meeting}(c.120);\draw[->,thick] (e.south)--++(0,-.7)-|node[lab,pos=.25]{next sprint}(a.south);
+\end{tikzpicture}}{One Scrum cycle.}
+
+{\small\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}\toprule
+\textbf{Model} & \textbf{Good} & \textbf{Bad} & \textbf{Choose it when}\\\midrule\endhead\bottomrule\endfoot
+Waterfall & simple, easy to manage, clear documents & change is expensive; the user sees the product late & requirements are known and stable\\
+V-model & tests planned early & as stiff as waterfall & safety matters, requirements are clear\\
+Prototype & user sees it early; fewer wrong requirements & user thinks the quick version is the product & requirements are unclear\\
+Incremental & useful early; small risk per piece & needs a good overall design & core functions are known, money or staff comes in steps\\
+Spiral & handles risk well & costly; needs risk experts & large, new, risky projects\\
+RAD & very fast & many people; system must be separable & short time, known domain\\
+Unified Process & iterative, strong design, covers all roles & heavy for small teams; needs trained people; many documents & large object-oriented systems\\
+Agile & accepts change, early value & weak documents; needs an active customer & small teams, changing needs\\
+\end{longtable}}
+
+\tip{A question that tells a story wants two sentences: \emph{which fact in the story} decides, and \emph{which model} follows. ``Requirements are thoroughly documented, and the team has built similar systems'' leads to waterfall. ``Unclear'' leads to a prototype. ``Large and risky'' leads to the spiral.}
+
+\textbf{Other processes.} Beside the development process, a company has a project management process, a configuration management process (Unit 2), an inspection process, and a process to improve the process itself.
+
+\subsection{Requirements}
+\idea{A \textbf{requirement} says what the system must do, or how well it must do it. It does not say how it is programmed.}
+\cmp{Point}{Functional requirement}{Non-functional requirement}{%
+Tells & a service of the system & a limit or a quality\\
+Example (cash machine) & The customer can withdraw money if the balance is enough. & An answer comes within 3 seconds in 95\% of cases.\\
+Test & do it and look at the result & measure a number\\
+Other words & feature, function & speed, reliability, security, usability, portability\\}
+
+\needspace{9\baselineskip}
+\textbf{The four steps of requirements engineering}
+\begin{enumerate}
+\item \textbf{Elicitation:} collect wishes with interviews, questionnaires, observation, meetings, prototypes and use cases.
+\item \textbf{Analysis:} find conflicts, gaps and wishes that are not possible. Model the problem with data flow diagrams, classes or use cases.
+\item \textbf{Specification:} write the SRS.
+\item \textbf{Validation:} check the SRS with the customer by reviews and checklists. After that, control every change.
+\end{enumerate}
+
+\textbf{SRS: Software Requirements Specification.} It is the agreement between customer and developer. It is called a \emph{black-box specification}, because it describes only what goes in and what comes out.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Quality} & \textbf{Meaning} & \textbf{Broken by}\\\midrule
+Correct & each requirement is really wanted & ``The library lends cars.''\\
+Complete & every input has a described result & nothing about a wrong password\\
+Unambiguous & only one meaning & ``The system shall be fast.''\\
+Verifiable & a cheap test can decide yes or no & ``The screen shall be pretty.''\\
+Consistent & no two requirements fight & ``Members may borrow 3 books'' and ``at most 2 books''\\
+Ranked & importance is marked & all wishes look equal\\
+Modifiable, traceable & numbered; each one is stated once & the same rule in four places\\\bottomrule
+\end{tabularx}}
+
+\textbf{Usual parts of an SRS} (IEEE 830 style): 1 Introduction (purpose, scope, words). 2 Overall description (users, limits, assumptions). 3 Specific requirements: external interfaces, functions, performance, design limits, quality. 4 Appendices and index.
+
+\textbf{Metrics for requirements} (the syllabus prints ``matrices''). Size: number of requirements, or function points (Unit 2). Quality: number of errors found in a review for each page; number of change requests for each month.
+
+\subsection{Use cases}
+A \textbf{use case} is a short story of how an \textbf{actor} (a person or another system) uses the system to reach one goal. It has a name, an actor, a precondition, a \textbf{main success scenario} in numbered steps, and \textbf{exceptions}.
+
+\begin{wex}{use case ``Withdraw cash''}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\textbf{Actor} & customer; the bank computer is a second actor\\
+\textbf{Precondition} & the card is in the machine and the PIN was accepted\\
+\textbf{Main scenario} & 1. The customer enters an amount.\\
+& 2. The system asks the bank whether the balance is enough.\\
+& 3. The bank says yes and subtracts the amount.\\
+& 4. The system gives the cash, a receipt, and the card.\\
+\textbf{Exceptions} & 2a. The balance is too low: show a message; the customer enters a smaller amount.\\
+& 4a. The machine is empty: cancel; the bank gives the amount back.\\
+\end{tabularx}
+\end{wex}
+In a \textbf{use-case diagram} the actors are stick figures and the use cases are ovals inside the system box. \cc{<<include>>} means ``always does this part too''. \cc{<<extend>>} means ``sometimes, under a condition, does this too''. Note the arrows: \emph{include} points to the part; \emph{extend} points to the base use case.
+
+\subsection{Problem analysis with a data flow diagram}
+A \textbf{data flow diagram (DFD)} shows how data moves. It has four symbols: a circle (process), an arrow (data flow), two parallel lines (data store), and a rectangle (person or system outside). It shows \emph{no order and no decisions}. Level 0, the \textbf{context diagram}, is one single circle. Level 1 opens that circle. The flows that enter and leave must stay the same; this is called \textbf{balancing}.
+
+A \textbf{data dictionary} explains every name in the DFD. Its signs are: $=$ consists of, $+$ and, $[a|b]$ either $a$ or $b$, $\{a\}$ repeated, $(a)$ optional. Example: \cc{bill = bill\_no + date + \{item + quantity + price\} + total}.
+
+\textbf{Limits of a DFD:} it shows no control (no loops, no conditions), and it does not say how a process works.
+
+\traps{A data flow from one store directly to another store & Data can only move through a process.\\
+A process with outputs but no inputs & It would have to make data out of nothing.\\
+A ``login?'' diamond in a DFD & Decisions belong to a flowchart, not to a DFD.\\
+Writing the design into the SRS (``use a hash table'') & The SRS says what, not how.\\}
+
+\solved{1}
+\begin{pyq}{Which process model, and why?}{NIT Hamirpur, CS-601 end-sem, Dec 2019, Q1(b)}{3 marks}
+\question{You are a project manager. Your job is to build an application that is quite similar to others your team has built, although this one is larger and more complex. Requirements have been thoroughly documented by the customer. What software process model would you choose and why?}
+\step{\textbf{Facts that decide.} The requirements are complete and written. The team knows the domain. Only the size is new.}
+\step{\textbf{Choice.} The (iterative) waterfall model. Its weak point is unclear or changing requirements, and that problem does not exist here. Its strong points are clear documents and milestones, which help in a large project.}
+\step{\textbf{The remaining risk} is size. We therefore deliver in increments: the core first, then more modules. Each increment is a small waterfall.}
+\answer{Iterative waterfall, delivered in increments, because the requirements are stable and known, and the larger size needs planned documents and reviews.}
+\end{pyq}
+\begin{pyq}{Phone software with ten years of patches}{NIT Hamirpur, CS-612 (M.Tech.) end-sem, Dec 2019, Q1}{10 marks}
+\question{You are developing a software system for a smart phone whose latest model will have some new cameras. Upgrades will be delivered so that security vulnerabilities can be patched quickly. You will have to provide patches for security and safety for the next 10 years. How does this affect your development process and the costs? Which model will you choose and why?}
+\step{\textbf{Effect on the process.} Maintenance is longer than development. So the code must be easy to change: low coupling, a camera module behind a fixed interface, and good documents.}
+\step{\textbf{Effect on tests.} A patch must be ready in days. So all tests must run automatically (regression tests), and the build and release must be automatic too.}
+\step{\textbf{Effect on versions.} Phones in the field will run different versions. Configuration management must be able to rebuild every old release.}
+\step{\textbf{Effect on cost.} Most of the money is spent after the first delivery: a security team, test phones, update servers, and libraries that need new versions. Money must be planned for ten years, and it must be in the price of the phone.}
+\step{\textbf{Model.} An incremental, agile model with continuous delivery. The cameras are new, so the first iterations are prototypes that reduce this risk. A risk review, as in the spiral model, starts every larger release.}
+\answer{Incremental (agile) development with automatic tests and strict version control. The cost moves from development to maintenance, so spend more on design and automation at the start.}
+\end{pyq}
+\begin{pyq}{Use cases for a social network}{NIT Hamirpur, CS-322 end-sem, May 2023, Q5(a)}{5 marks}
+\question{You need to develop a social networking website. First, the user should create an account. After that, the user can log in and change the profile picture. The registered user should also be able to search for a friend. Write the different use cases.}
+\step{Find the actors: a \emph{visitor} (no account yet) and a \emph{registered user}. Find the goals: create account, log in, change picture, search friend.}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]
+\draw[cbblue,thick] (1.7,-3) rectangle (11,2.7);\node[font=\small\bfseries,text=cbblue] at (6.3,2.4){Social network};
+\actor{0,1.3}{Visitor}{v}\actor{0,-1.5}{Registered\\user}{r}
+\node[uc] (a) at (4,1.5){Create account};\node[uc] (b) at (4,.1){Log in};\node[uc] (c) at (4.2,-1.2){Change profile\\picture};\node[uc] (d) at (4,-2.4){Search friend};\node[uc] (e) at (8.8,-.6){Check that user\\is logged in};\node[uc] (f) at (8.8,1.3){Reset password};
+\draw (.5,1.5)--(a);\draw (.5,-1.3)--(b.west);\draw (.5,-1.3)--(c.west);\draw (.5,-1.3)--(d.west);
+\draw[->,dashed] (c)--node[lab]{$\ll$include$\gg$}(e);\draw[->,dashed] (d)--node[lab]{$\ll$include$\gg$}(e);\draw[->,dashed] (f)--node[lab]{$\ll$extend$\gg$}(b);
+\end{tikzpicture}}{Use-case diagram. ``Reset password'' is our addition; say so in the exam.}
+\step{Describe them in words.}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.3cm}@{}}\toprule
+\textbf{Use case} & \textbf{Precondition} & \textbf{Main scenario} & \textbf{Exception}\\\midrule
+Create account & no account & 1 enter name, mail, password. 2 system checks them. 3 system saves the account and sends a mail. & mail already used: ask for another\\
+Log in & account exists & 1 enter mail and password. 2 system checks. 3 home page opens. & wrong password: message; lock after 5 tries\\
+Change picture & logged in & 1 choose a file. 2 system checks type and size. 3 new picture is shown. & file too large: ask again\\
+Search friend & logged in & 1 enter a name. 2 system lists the matches. 3 user opens a profile. & no match: show ``nobody found''\\\bottomrule
+\end{tabularx}}
+\end{pyq}
+\begin{pyq}{Can a program check that an SRS is complete?}{NIT Hamirpur, CS-322 end-sem, May 2023, Q5(b)}{5 marks}
+\question{Is it possible to have a system that can automatically verify completeness of an SRS document? Explain. Construct an example of an SRS that is inconsistent, incomplete and ambiguous.}
+\step{\textbf{Not in general.} Complete means that everything the customer wants is written. The wishes that are missing are only in people's heads. A program sees only the text, so it cannot know what is not there.}
+\step{\textbf{But partly.} A tool can check the \emph{form}: is every section filled, does every word have a definition, does every input have a described output, are there words such as ``fast'' or ``etc.''? If the SRS is written in a formal language, a tool can also check whether all input combinations are covered and whether two rules contradict each other.}
+\step{\textbf{Bad SRS for a library} (our own example).}
+\begin{enumerate}
+\item A member can borrow at most 3 books at a time.
+\item A final-year member can borrow 5 books at a time.
+\item The system shall quickly show the status of a book.
+\item When a book is late, the member pays a fine.
+\end{enumerate}
+\step{\textbf{Why it is bad.}}
+
+{\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Inconsistent & Rules 1 and 2 disagree about a final-year member.\\
+Ambiguous & ``Quickly'' (rule 3): one second or one minute? ``Status'': lent, lost, or on which shelf?\\
+Incomplete & Rule 4 gives no amount. Nothing says what happens if a book is lost.\\\bottomrule\end{tabularx}}
+
+\answer{Full completeness cannot be checked automatically, because the customer's real wishes are not in the document. Only the form and some contradictions can be checked.}
+\end{pyq}
+\begin{pyq}{Context diagram and DFD: supermarket prizes}{NIT Durgapur, CSO-741 end-sem, Nov 2023, Q4(a); also NIT Patna, Dec 2025}{8 marks}
+\question{A customer registers with details and gets a unique customer number. The number is shown at the time of purchase, and the value of the purchase is added to it. At the end of the year, surprise gifts go to the 10 customers with the highest purchase, and a gold coin goes to every customer whose purchase exceeded Rs.\ 10,000. The entries are reset on the last day of the year after the winners' lists are generated. Draw the context diagram and the data flow diagram.}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]
+\node[mod] (c) at (0,0){Customer};\node[mod] (s) at (0,-1.8){Sales clerk};\node[proc] (p) at (5.4,-.9){0\\Prize\\scheme};\node[mod] (m) at (10.8,-.9){Manager};
+\draw[->] (c)--node[lab]{details}(p.150);\draw[->] (p.120)to[bend right=18]node[lab,above]{customer number}(c.north east);\draw[->] (s)--node[lab,below]{number, purchase value}(p.215);\draw[->] (m)to[bend right=20]node[lab,above]{year-end request}(p);\draw[->] (p)to[bend right=20]node[lab,below]{gift list, coin list}(m);
+\end{tikzpicture}}{Level 0, the context diagram.}
+\cfig{\begin{tikzpicture}[scale=.88,transform shape]
+\node[mod] (c) at (0,0){Customer};\node[proc] (p1) at (4.2,0){1\\Register};\node[proc] (p2) at (4.2,-3){2\\Add\\purchase};\node[proc] (p3) at (11.3,-1.1){3\\Make\\lists};\node[proc] (p4) at (11.3,-3.9){4\\Reset};\node[mod] (s) at (0,-3){Sales clerk};\node[mod] (m) at (15.2,-1.1){Manager};
+\draw[thick] (6.4,-1.2)--(8.9,-1.2) (6.4,-1.8)--(8.9,-1.8);\node[font=\footnotesize] (d) at (7.65,-1.5){D1 customers};
+\draw[->] (c)to[bend left=12]node[lab,above]{details}(p1);\draw[->] (p1)to[bend left=12]node[lab,below]{number}(c);\draw[->] (p1)--node[lab]{new record}(7,-1.15);\draw[->] (s)--node[lab,below]{number, value}(p2);\draw[<->] (p2)--node[lab]{total}(7,-1.85);\draw[->] (8.95,-1.45)--node[lab]{totals}(p3);\draw[->] (p4)--node[lab]{total = 0}(8.4,-1.85);\draw[->] (p3)--node[lab]{lists done}(p4);\draw[->] (m)to[bend right=25]node[lab,above]{request}(p3);\draw[->] (p3)to[bend right=25]node[lab,below]{lists}(m);
+\end{tikzpicture}}{Level 1. The flows to Customer, Sales clerk and Manager are the same as in level 0 (balanced).}
+\end{pyq}

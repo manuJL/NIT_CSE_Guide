@@ -1,0 +1,123 @@
+% ===================== CONCEPT: Centre of gravity and centroid =====================
+\section{Centre of gravity and centroid}\label{sec:centroid}
+\idea{The \textbf{centre of gravity} (CG) is the single point where the whole weight of a body can be imagined to act. For a flat shape (an area) the same point is called the \textbf{centroid}. You find it by a weighted average: big pieces pull the average towards themselves.}
+
+\life{You can balance a ruler on one finger only at its middle: that is its CG. A cricket bat balances nearer the heavy blade, not at the middle of its length.}
+
+\subsection{Numbers first: two pieces}
+A 2 kg block sits at $x = 1$ m and a 6 kg block at $x = 5$ m. Where is their CG?
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Piece & Weight share $m$ & Position $x$ & $m\times x$\\
+\midrule
+1 & 2 & 1 & 2\\
+2 & 6 & 5 & 30\\
+\midrule
+Total & 8 & & 32\\
+\bottomrule
+\end{tabular}
+\qquad $\bar{x} = \dfrac{32}{8} = 4$ m (closer to the heavy block).
+\end{center}
+For areas, replace the masses by areas $A$; for solids of one material, use volumes $V$:
+\boxedeq{\bar{x} = \frac{\sum A_i x_i}{\sum A_i}, \qquad \bar{y} = \frac{\sum A_i y_i}{\sum A_i} \qquad\text{(use $V_i$ for solids)}}
+\begin{symtab}
+$A_i$ (or $V_i$) & area (or volume) of piece $i$ & m$^2$, mm$^2$ (m$^3$, mm$^3$)\\
+$x_i$, $y_i$ & centroid of piece $i$ from the chosen axes & m or mm\\
+$\bar{x}$, $\bar{y}$ & centroid of the whole shape & m or mm\\
+\end{symtab}
+
+\subsection{Centroids of standard shapes}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\draw[thick,fill=mainc!10] (0,0) rectangle (2,1.4);
+\fill (1,0.7) circle (1.5pt) node[right] {G};
+\draw[dim] (0,-0.25) -- (2,-0.25) node[midway,below] {$b$};
+\draw[dim] (2.25,0) -- (2.25,1.4) node[midway,right] {$h$};
+\node[align=center,font=\footnotesize\sffamily] at (1,-1) {Rectangle\\$b/2$, $h/2$};
+\end{scope}
+\begin{scope}[xshift=4.2cm]
+\draw[thick,fill=mainc!10] (0,0) -- (2,0) -- (0,1.8) -- cycle;
+\fill (0.667,0.6) circle (1.5pt) node[right] {G};
+\draw[dashed,gray] (0,0.6) -- (0.667,0.6);
+\draw[dim] (-0.25,0) -- (-0.25,0.6) node[midway,left] {$h/3$};
+\node[align=center,font=\footnotesize\sffamily] at (1,-1) {Triangle\\$h/3$ from the base};
+\end{scope}
+\begin{scope}[xshift=8.4cm]
+\draw[thick,fill=mainc!10] (0,0) arc (180:0:1.1) -- cycle;
+\fill (1.1,0.467) circle (1.5pt) node[right] {G};
+\draw[dim] (2.45,0) -- (2.45,0.467) node[midway,right] {$\frac{4r}{3\pi}$};
+\node[align=center,font=\footnotesize\sffamily] at (1.1,-1) {Semicircle\\$4r/3\pi$ from the diameter};
+\end{scope}
+\begin{scope}[xshift=1cm,yshift=-4cm]
+\draw[thick,fill=mainc!10] (0,0) -- (1,2) -- (2,0) -- cycle; \draw[thick] (1,0) ellipse (1 and 0.18);
+\fill (1,0.5) circle (1.5pt) node[right] {G};
+\node[align=center,font=\footnotesize\sffamily] at (1,-0.75) {Cone\\$h/4$ from the base};
+\end{scope}
+\begin{scope}[xshift=5.2cm,yshift=-4cm]
+\draw[thick,fill=mainc!10] (0,1.1) arc (180:360:1.1) -- cycle; \draw[thick] (1.1,1.1) ellipse (1.1 and 0.2);
+\fill (1.1,0.69) circle (1.5pt) node[right] {G};
+\node[align=center,font=\footnotesize\sffamily] at (1.1,-0.75) {Hemisphere\\$3r/8$ from the flat face};
+\end{scope}
+\begin{scope}[xshift=9.6cm,yshift=-4cm]
+\draw[thick,fill=mainc!10] (0,0) rectangle (1.4,2); \draw[thick] (0.7,2) ellipse (0.7 and 0.15); \draw[thick] (0.7,0) ellipse (0.7 and 0.15);
+\fill (0.7,1) circle (1.5pt) node[right] {G};
+\node[align=center,font=\footnotesize\sffamily] at (0.7,-0.75) {Cylinder\\$h/2$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Shape & Area or volume & Centroid & Measured from\\
+\midrule
+Rectangle $b\times h$ & $bh$ & $h/2$ & base\\
+Triangle (base $b$, height $h$) & $\frac12 bh$ & $h/3$ & base (and $b/3$ from the right-angle side)\\
+Circle, radius $r$ & $\pi r^2$ & centre & --\\
+Semicircle & $\frac12\pi r^2$ & $4r/3\pi = 0.424r$ & diameter\\
+Solid cone (height $h$) & $\frac13\pi r^2 h$ & $h/4$ & base\\
+Solid hemisphere & $\frac23\pi r^3$ & $3r/8$ & flat face\\
+Solid cylinder & $\pi r^2 h$ & $h/2$ & base\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Why the triangle's centroid is at $h/3$ (adding thin slices)}
+Cut the triangle into thin horizontal strips. Strips near the base are long; strips near the top are short. The ``weighted average height'' of all strips is lower than the middle, because the long strips at the bottom carry more area. Adding up all the strips (that is what integration does) gives exactly $h/3$ from the base. You may quote this result directly in the exam.
+
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Strip (triangle with $h=3$, base 3) & Height $y$ of the strip & Length (area share) & length $\times y$\\
+\midrule
+bottom & 0.5 & 2.5 & 1.25\\
+middle & 1.5 & 1.5 & 2.25\\
+top & 2.5 & 0.5 & 1.25\\
+\midrule
+total & & 4.5 & 4.75\\
+\bottomrule
+\end{tabular}
+\\[3pt] Three thick strips already give $\bar y = 4.75/4.5 = 1.06$, close to $h/3 = 1$. Thinner strips get closer.
+\end{center}
+
+\subsection{The recipe for a composite body}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item Choose axes (usually the bottom-left corner, or the axis of symmetry).
+\item Split the body into standard shapes. Number them and sketch each centroid.
+\item Make a table: piece, $A$ (or $V$), $x$, $y$, $Ax$, $Ay$.
+\item A hole or cut-out is a piece with a \textbf{negative} area.
+\item Divide the totals. If the body is symmetric about an axis, the centroid lies on it (no need to compute that coordinate).
+\end{enumerate}
+
+\begin{traps}
+Measuring each piece's centroid from its own base instead of the common axis & Every $x_i$, $y_i$ must be measured from the same origin.\\
+Using $h/3$ from the apex of a triangle & It is $h/3$ from the \emph{base} ($2h/3$ from the apex).\\
+Hemisphere's $3r/8$ from the curved bottom & It is $3r/8$ from the flat face.\\
+\end{traps}
+
+\begin{fullmarks}{(2 marks) Define centre of gravity and centroid}
+\textbf{Centre of gravity:} the point through which the resultant of the weights of all particles of a body acts, whatever the orientation of the body. \textbf{Centroid:} the geometric centre of an area (or volume); it coincides with the CG when the material is uniform. Example: the centroid of a triangle lies at one third of its height from the base. \mk{1 each}
+\end{fullmarks}
+
+\howasked{Mid Feb 2026 Q2: centroid of a concrete dam section (four pieces). End Dec 2025 Q5(a): CG of a cone on a cylinder on a hemisphere.}

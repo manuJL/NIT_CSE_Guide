@@ -1,0 +1,143 @@
+\bookpart{C}{The final push}
+\section{Practice papers}
+Closed book, 3 hours, 50 marks. The numbers are new; the types are the ones predicted in Section 2.
+\needspace{16\baselineskip}\subsection{Practice Paper 1 (format of End Dec 2025)}
+\begin{paper}{EE-101 \quad End-Semester Practice Paper 1 \quad Time: 3 hours \quad Marks: 50}
+\item Find $V_1$ and $V_2$ by nodal analysis.\mrk{5}
+\begin{cir}\draw (0,0) to[vs=20 V] (0,2.4) to[R,l=$4\,\Omega$] (3,2.4) to[R,l=$4\,\Omega$] (6,2.4)--(8.4,2.4); \draw (3,2.4) to[R,l=$8\,\Omega$,i>_=$i_x$] (3,0); \draw (6,2.4) to[R,l=$8\,\Omega$] (6,0); \draw (8.4,0) to[dir=$2i_x$] (8.4,2.4); \draw (0,0)--(8.4,0); \nd{3,2.4}{above}{$V_1$} \nd{6,2.4}{above}{$V_2$}\end{cir}
+\item Find the voltage $V_o$ across the 6\ohm\ resistor by superposition.\mrk{5}
+\begin{cir}\draw (0,0) to[vs=24 V] (0,2.4) to[R,l=$4\,\Omega$] (3,2.4) to[R,l=$3\,\Omega$] (6,2.4)--(8.4,2.4); \draw (3,2.4) to[R,l=$12\,\Omega$] (3,0); \draw (6,2.4) to[R,l_=$6\,\Omega$,v^=$V_o$] (6,0); \draw (8.4,0) to[isr=4 A] (8.4,2.4); \draw (0,0)--(8.4,0); \nd{3,2.4}{above}{A} \nd{6,2.4}{above}{B}\end{cir}
+\item $6+j8$\ohm\ and $8-j6$\ohm\ are in parallel on 200 V, 50 Hz. Find both currents, the total current, the power factor, $P$ and $Q$.\mrk{5}
+\item Derive the Q-factor and the half-power frequencies of a series RLC circuit.\mrk{5}
+\item Show that $I_L=\sqrt3I_{ph}$ in a balanced delta load, with a phasor diagram.\mrk{5}
+\item Draw and explain the B--H curve and hysteresis loop of a magnetic material.\mrk{5}
+\item (a) Draw the exact equivalent circuit of a transformer and its phasor diagram for a lagging load. (b) A 10 kVA, 2000/200 V transformer gives: open circuit (LV) 200 V, 1 A, 80 W; short circuit (HV) 80 V, 5 A, 200 W. Find the circuit elements and the full-load efficiency at 0.8 power factor.\mrk{6 + 4}
+\item (a) An iron ring of mean length 50 cm, area 5 cm$^2$ and $\mu_r=1500$ has a 1 mm gap and 400 turns. Find the current for 0.5 mWb. (b) Describe the construction of a DC machine with a labelled figure.\mrk{5 + 5}
+\end{paper}
+\needspace{16\baselineskip}\subsection{Practice Paper 2 (format of End May 2026)}
+\begin{paper}{EE-101 \quad End-Semester Practice Paper 2 \quad Time: 3 hours \quad Marks: 50 (5 each)}
+\item Find the three mesh currents.
+\begin{cir}\draw (0,0) to[vs=18 V] (0,4.6)--(8,4.6) to[R,l=$2\,\Omega$] (8,2.4) to[R,l=$4\,\Omega$] (8,0)--(0,0); \draw (4,4.6) to[R,l=$3\,\Omega$] (4,2.4) to[R,l=$3\,\Omega$] (4,0); \draw (4,2.4) to[I,l=2 A] (8,2.4); \mesh{1.8,2.3}{$i_1$} \mesh{6.2,3.6}{$i_2$} \mesh{6,1}{$i_3$}\end{cir}
+\item Find the Thevenin equivalent at a--b.
+\begin{cir}\draw (0,0) to[vs=12 V] (0,2.4) to[R,l=$4\,\Omega$] (3,2.4) to[R,l=$2\,\Omega$] (6,2.4) to[R,l=$8\,\Omega$] (6,0)--(0,0); \draw (3,2.4) to[R,l=$4\,\Omega$] (3,0); \draw (3,2.4)--(3,3.8) to[I,l=3 A] (6,3.8)--(6,2.4); \draw (6,2.4) to[short,-o] (7.6,2.4) node[right]{a}; \draw (6,0) to[short,-o] (7.6,0) node[right]{b};\end{cir}
+\item A voltage rises from 0 to 10 V in 1 s, stays at 10 V for 1 s and is zero for 2 s; this repeats. Find the average, rms value, form factor and peak factor.
+\item 8\ohm, 50 mH and 200 $\mu$F are in series on 230 V, 50 Hz. Find the current, power and power factor.
+\item A coil of 10\ohm\ and 0.02 H is in parallel with 2 $\mu$F. Find the resonant frequency, the impedance at resonance and the Q-factor.
+\item A balanced delta load of $12+j9$\ohm\ per phase is on 400 V. Find the phase current, line current, $P$ and $Q$. What is $P$ in star?
+\item A shell core ($\mu_r=2000$) has a centre limb of 20 cm and 9 cm$^2$ with a 1.5 mm gap and 500 turns; each outer path is 40 cm with 9 cm$^2$. Find the current for 0.9 mWb in the centre limb.
+\item Describe a PMMC instrument. A meter of 4\ohm\ has full scale at 10 mA. Find the shunt for 5 A and the multiplier for 100 V.
+\item Compare electric and magnetic circuits. State four similarities and two differences.
+\item Derive the EMF equation of a DC generator. A shunt generator gives 40 A at 220 V; armature 0.25\ohm, field 110\ohm. Find the generated EMF.
+\end{paper}
+\needspace{20\baselineskip}\subsection{Answers to Practice Paper 1}
+\begin{qbox}{Paper 1, solved}{}
+\textbf{Q1.} $i_x=V_1/8$, so $2i_x=V_1/4$.
+\step{Node 1: $\dfrac{V_1-20}{4}+\dfrac{V_1}{8}+\dfrac{V_1-V_2}{4}=0$, so $5V_1-2V_2=40$.}
+\step{Node 2: $\dfrac{V_2-V_1}{4}+\dfrac{V_2}{8}=\dfrac{V_1}{4}$, so $3V_2=4V_1$.}
+\ans{$V_1=17.14$ V, $V_2=22.86$ V.}
+\textbf{Q2.}
+\step{24 V alone: Thevenin left of the 3\ohm\ is $24\times\dfrac{12}{16}=18$ V behind 3\ohm. $V_o'=18\times\dfrac{6}{3+3+6}=9$ V.}
+\step{4 A alone: from B the left side is $3+(4\parallel12)=6$\ohm. $V_o''=4\times(6\parallel6)=12$ V.}
+\ans{$V_o=9+12=21$ V.}
+\textbf{Q3.}
+\step{$\phas I_1=\dfrac{200}{6+j8}=12-j16=20\angle-53.1^\circ$ A.}
+\step{$\phas I_2=\dfrac{200}{8-j6}=16+j12=20\angle36.9^\circ$ A.}
+\step{Total: $28-j4=28.28\angle-8.1^\circ$ A.}
+\ans{20 A, 20 A, 28.3 A; power factor 0.990 lagging; $P=200\times28=5600$ W; $Q=200\times4=800$ VAR.}
+\textbf{Q4.} Box in Section 11. \textbf{Q5.} Box in Section 12. \textbf{Q6.} Box in Section 13. \textbf{Q7a.} Boxes in Sections 14 and 15.\par
+\textbf{Q7b.}
+\step{Open circuit: $\cos\varphi_0=\dfrac{80}{200}=0.4$, $\sin\varphi_0=0.9165$. $R_0=\dfrac{200}{0.4}=500$\ohm, $X_0=\dfrac{200}{0.9165}=218$\ohm\ (LV).}
+\step{Short circuit: $Z=\dfrac{80}{5}=16$\ohm, $R_{01}=\dfrac{200}{25}=8$\ohm, $X_{01}=\sqrt{16^2-8^2}=13.86$\ohm\ (HV).}
+\step{Rated HV current is $\dfrac{10\,000}{2000}=5$ A, so 200 W is the full-load copper loss.}
+\step{$\eta=\dfrac{8000}{8000+80+200}=96.6\%$.}
+\ans{500\ohm, 218\ohm\ (LV); 8\ohm, 13.86\ohm\ (HV); 96.6\%.}
+\textbf{Q8a.}
+\step{$B=\dfrac{0.5\times10^{-3}}{5\times10^{-4}}=1$ T.}
+\step{Iron: $\dfrac{1}{4\pi\times10^{-7}\times1500}\times0.5=265$ AT. Gap: $\dfrac{1}{4\pi\times10^{-7}}\times0.001=796$ AT.}
+\ans{$I=\dfrac{1061}{400}=2.65$ A. Part (b): box in Section 16.}
+\end{qbox}
+\needspace{20\baselineskip}\subsection{Answers to Practice Paper 2}
+\begin{qbox}{Paper 2, Questions 1 to 5}{}
+\textbf{Q1.} $i_3-i_2=2$.
+\step{Mesh 1: $18=3(i_1-i_2)+3(i_1-i_3)$, so $2i_1-i_2-i_3=6$.}
+\step{Supermesh: $2i_2+4i_3+3(i_3-i_1)+3(i_2-i_1)=0$, so $-6i_1+5i_2+7i_3=0$.}
+\step{Put $i_3=i_2+2$: $i_1=i_2+4$ and $-6i_1+12i_2=-14$, so $6i_2=10$.}
+\ans{$i_1=5.67$ A, $i_2=1.67$ A, $i_3=3.67$ A.}
+\textbf{Q2.}
+\step{$R_{Th}=\big[(4\parallel4)+2\big]\parallel8=4\parallel8=2.67$\ohm.}
+\step{Left part: $12\times\dfrac48=6$ V behind 2\ohm. The 3 A beside 2\ohm\ adds 6 V in series. Total 12 V behind 4\ohm.}
+\ans{$V_{Th}=12\times\dfrac{8}{12}=8$ V, $R_{Th}=2.67$\ohm.}
+\textbf{Q3.}
+\step{Average: $\dfrac{5+10}{4}=3.75$ V. rms: $\sqrt{\dfrac{33.33+100}{4}}=5.77$ V.}
+\ans{3.75 V, 5.77 V, 1.54, 1.73.}
+\textbf{Q4.}
+\step{$X_L=15.71$\ohm, $X_C=15.92$\ohm, $Z=8.003$\ohm.}
+\ans{28.7 A; $28.74^2\times8=6608$ W; 0.9997 leading.}
+\textbf{Q5.}
+\step{$f_0=\dfrac{1}{2\pi}\sqrt{\dfrac{1}{0.02\times2\times10^{-6}}-\left(\dfrac{10}{0.02}\right)^2}=792$ Hz.}
+\step{$Z=\dfrac{0.02}{2\times10^{-6}\times10}=1000$\ohm. $Q=\dfrac{4975\times0.02}{10}=9.95$.}
+\ans{792 Hz, 1 k\ohm, 9.95.}
+\end{qbox}
+\begin{qbox}{Paper 2, Questions 6 to 10}{}
+\textbf{Q6.}
+\step{$Z=15$\ohm, $I_{ph}=26.67$ A, $I_L=46.19$ A.}
+\step{$P=3\times26.67^2\times12=25.6$ kW, $Q=3\times26.67^2\times9=19.2$ kVAR.}
+\ans{26.7 A, 46.2 A, 25.6 kW, 19.2 kVAR; in star $P=25.6/3=8.53$ kW.}
+\textbf{Q7.}
+\step{$B=1$ T. Centre iron: $397.9\times0.2=79.6$ AT. Gap: $795\,775\times0.0015=1193.7$ AT.}
+\step{Outer path: 0.5 T, $198.9\times0.4=79.6$ AT (one side only).}
+\ans{$NI=1353$ AT, $I=2.71$ A.}
+\textbf{Q8.} Construction: Section 17.
+\step{$V_m=4\times0.01=40$ mV. Shunt: $\dfrac{0.04}{4.99}=8.02$ m\ohm. Multiplier: $\dfrac{100}{0.01}-4=9996$\ohm.}
+\ans{8.02 m\ohm\ in parallel; 9996\ohm\ in series.}
+\textbf{Q9.} Table in Section 13. \textbf{Q10.} Derivation: Section 16.
+\step{$I_{sh}=2$ A, $I_a=42$ A.}
+\ans{$E_g=220+42\times0.25=230.5$ V.}
+\end{qbox}
+
+\section{Answer key to all 11 end-semester papers}
+Every question of every paper, newest first. ``Theory'' answers are the full-marks boxes in the section shown.
+\begin{keytab}{End May 2026}
+1 & 3.474, 1.105, 0.474 A & 5\\ 2 & $1.75-1.5=0.25$ A & 6\\ 3 & $-7.5$ mA; 26.5 mA & 9\\ 4 & 5281 W; 0.999 leading & 10\\ 5 & $Q=0.8$; 40\ohm & 11\\ 6 & 24.7 kW & 12\\ 7 & Electric and magnetic circuits compared & 13\\ 8 & PMMC instrument & 17\\ 9 & Equivalent circuit of a transformer & 14\\ 10 & DC machine: construction and working & 16\end{keytab}
+\begin{keytab}{End Dec 2025}
+1 & 1.25 A & 4\\ 2 & $0.8+3.2=4$ A & 6\\ 3 & 1 W; $2\angle90^\circ$ A & 10\\ 4 & Q-factor and half-power frequencies & 11\\ 5 & $V_L=\sqrt3V_{ph}$ & 12\\ 6 & Electric and magnetic circuits: similarities & 13\\ 7 & Equivalent circuit; lagging phasor diagram (10) & 14, 15\\ 8 & DC generator: construction and working (10) & 16\end{keytab}
+\begin{keytab}{End 2025 (month not printed)}
+1 & 1 A & 4\\ 2 & 3.5, $-0.5$, 2.5 A & 5\\ 3 & 42 V, 7\ohm & 7\\ 4 & 13\ohm, 0.114 H, 16\ohm, 0.630 lagging, 725 W & 10\\ 5 & 0.1 mWb & 13\\ 6 & Lagging phasor diagram & 15\\ 7 & DC machine & 16\\ 8 & PMMC galvanometer & 17\\ 9 & 3.75 A, 4.08 A, 1.089, 1.225 & 9\\ 10 & 12.99\ohm, 0.1315 H & 12\end{keytab}
+\begin{keytab}{End Dec 2024}
+1 & 12 V & 4\\ 2 & 3.5, $-0.5$, 2.5 A & 5\\ 3 & Maximum power transfer theorem & 8\\ 4 & 11.2 V & 6\\ 5 & 1.08 V & 9\\ 6 & 6.81 A at $-21.8^\circ$, $-141.8^\circ$, $98.2^\circ$ & 12\\ 7 & 0.996 lagging; 31.12 W; 2.94 VAR; 31.26 VA & 10\\ 8 & B--H curve; 15.98 A & 13\\ 9 & Equivalent circuit; phasor diagram & 14, 15\\ 10 & DC machine types; $7.2\times10^{-5}$ N\,m & 16, 17\end{keytab}
+\begin{keytab}{End 2024 (month not printed)}
+1 & 5.20 V & 6\\ 2 & 4.5, 0.75, $-7.5$ V & 4\\ 3 & 166.7 V, 10\ohm & 7\\ 4 & 1.155, 1.732 & 9\\ 5 & 34.64\ohm; 0.722; 3.33 kW & 12\\ 6 & 999.6 kHz; 0.0318; 31.8 kHz; 31.42 MHz (with 10\ohm: 31.8; 984.0; 1015.4 kHz) & 11\\ 7 & Attraction-type moving-iron instrument & 17\\ 8 & Lagging phasor diagram & 15\\ 9 & DC machine construction & 16\\ 10 & 450 AT; 4.5 A & 13\end{keytab}
+\begin{keytab}{End Dec 2023}
+1a & V--I relations of R, L, C & 10\\ 1b & 8.571 V, 1.429\ohm; 6 A & 7\\ 2a & Instantaneous power & 10\\ 2b & 190.5 V; 6.81 A; $2086+j834$ VA; 1113 VAR; 695 W & 12\\ 3a & B--H of three materials & 13\\ 3b & 4.00 A; 4.03 A & 13\\ 4a & Equivalent circuit & 14\\ 4b & 25\ohm; 1.538 A; 0.385 A; 153.8 V; 59.2 W; 1:3.162 & 14\\ 5a & $1.8\times10^{-6}$ N\,m & 17\\ 5b & Induction wattmeter & 17\end{keytab}
+\begin{keytab}{End Jun 2023}
+1 & 10, 4.93, 12.27 V & 4\\ 2 & 10 V, 3.33\ohm, 3 A & 7\\ 3 & 5.21\ohm, 531 $\mu$F & 12\\ 4 & 7.98 A & 13\\ 5 & 49.9 Hz; 25\ohm; 0.267 H; 34.2 V; 4 W & 10\\ 6 & Energy meter & 17\\ 7 & Moving-iron instrument & 17\\ 8 & Lagging phasor diagram & 15\\ 9 & DC machine & 16\end{keytab}
+\begin{keytab}{End Feb 2023}
+1a & 144 V & 5\\ 1b & 1 A, 3\ohm & 7\\ 2a & 4; 1000 pF; 8 & 11\\ 2b & 5.43 A; 9.53 A; 1.755 & 9\\ 3a & 34.64\ohm; 0.722; 3333 W & 12\\ 3c & 1138 AT; OR wiring systems & 13; 18\\ 4a & 243.6 V & 16\\ 4b & 0.75 m\ohm; 29\,997\ohm & 17\\ 4c & PMMC construction & 17\\ 5a & Transformer on no load and on load & 14\\ 5b & Magnetic circuit of a DC or AC machine & 16\end{keytab}
+\begin{keytab}{End Jul 2021}
+1a & $-14.12$ V; 2.82 A from C to B & 4\\ 1b & $-0.12$ A; $-37.5$\ohm & 7\\ 2a & 5.13, 2.44, 3.22 A; 0.593 lagging; 381.8 W & 10\\ 2b & 2251 Hz; 100 k\ohm; 141.4 & 11\\ 2c & 23.1 A; 0.8 lagging; 12.8 kW; 9.6 kVAR & 12\\ 3a & 3.5 A & 13\\ 3b & Equivalent circuit; capacitive phasor diagram & 14, 15\\ 4a & PMMC & 17\\ 4b & Deflecting, controlling, damping torque & 17\\ 5a & 506.2 V; 52 A & 16\\ 5b & Synchronous and asynchronous machines & 16\end{keytab}
+\begin{keytab}{End Mar 2021}
+1A & 15 V, 2\ohm; 3 A & 7\\ 1B & 0.956 A & 4\\ 2A & 11.97, 25.72, 30.56 A; 7010 W; 0.998 leading & 10\\ 2B & Resonance curves & 11\\ 3A & 2420 AT & 13\\ 3B & EMF equation; lagging phasor diagram & 14, 15\\ 4A & Energy meter & 17\\ 4B & 2.50 m\ohm; 16.66 k\ohm & 17\\ 5A & Induction motor & 16\\ 5B & 282.2 V & 16\end{keytab}
+\begin{keytab}{End (undated)}
+1a & 2 A, 4\ohm & 7\\ 1b & 0.741, $-2.593$, 0.185 A & 5\\ 2a & Star 2.25 A, 756.5 W; delta 6.74 A, 2270 W & 12\\ 2b & 45.0 Hz; 2 A; 400 W; 0.707; 63.7 Hz & 11\\ 2c & Active, reactive, apparent power & 10\\ 3a & 1153 AT; 1.70 A & 13\\ 3b & 461\ohm, 167\ohm; 5\ohm, 12\ohm & 15\\ 3c & Hysteresis loop & 13\\ 4a & Attraction-type moving iron & 17\\ 4b & Extending the range of meters & 17\\ 5a & 120.4 V; 11.15 and 3.72 mWb & 16\\ 5b & Slip and its importance & 16\end{keytab}
+
+\clearpage
+\section{Formula sheet}
+\subsection{Circuits and AC}
+\input{formulas_dcac}
+\subsection{Three-phase, magnetic, transformer, machines, instruments}
+\begin{center}\renewcommand{\arraystretch}{1.7}\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.69\linewidth}@{}}\toprule Topic & Formula\\\midrule\endhead
+Star, delta & star: $V_L=\sqrt3V_{ph}$, $I_L=I_{ph}$; \quad delta: $V_L=V_{ph}$, $I_L=\sqrt3I_{ph}$\\
+Three-phase power & $P=\sqrt3V_LI_L\cos\varphi=3I_{ph}^2R$, \quad $Q=\sqrt3V_LI_L\sin\varphi$\\
+Magnetic circuit & $H=\dfrac{NI}{l}$, \quad $B=\mu_0\mu_rH=\dfrac{\Phi}{A}$, \quad $S=\dfrac{l}{\mu_0\mu_rA}$, \quad $NI=\Phi S$\\
+Air gap & ampere-turns $=795\,775\,B\,l_g$\\
+Core losses & $P_h=\eta B_m^{1.6}fV$, \quad $P_e=K_eB_m^2f^2t^2V$\\
+Induction & $e=N\dfrac{d\Phi}{dt}$, \quad $L=\dfrac{N^2}{S}$, \quad $M=k\sqrt{L_1L_2}$, \quad $F=BIl$\\
+Transformer & $E=4.44fN\Phi_m$, \quad $K=\dfrac{N_2}{N_1}=\dfrac{V_2}{V_1}=\dfrac{I_1}{I_2}$, \quad $R_2'=\dfrac{R_2}{K^2}$\\
+Tests & OC: $R_0=\dfrac{V}{I_0\cos\varphi_0}$, $X_0=\dfrac{V}{I_0\sin\varphi_0}$; \quad SC: $R=\dfrac{W}{I^2}$, $Z=\dfrac VI$\\
+Efficiency & $\eta=\dfrac{xS\cos\varphi}{xS\cos\varphi+P_i+x^2P_{cu}}$; \quad best when $x^2P_{cu}=P_i$\\
+DC machine & $E=\dfrac{P\Phi ZN}{60A}$; \quad generator $E_g=V+I_aR_a$; \quad motor $E_b=V-I_aR_a$\\
+Induction motor & $N_s=\dfrac{120f}{P}$, \quad $s=\dfrac{N_s-N}{N_s}$, \quad rotor frequency $sf$\\
+Instruments & PMMC: $T_d=NBIA$, $\theta=\dfrac{NBA}{K}I$; \quad moving iron: $T_d=\frac12I^2\dfrac{dL}{d\theta}$\\
+Shunt, multiplier & $R_{sh}=\dfrac{I_mR_m}{I-I_m}$, \quad $R_{se}=\dfrac{V}{I_m}-R_m$\\\bottomrule
+\end{longtable}\end{center}

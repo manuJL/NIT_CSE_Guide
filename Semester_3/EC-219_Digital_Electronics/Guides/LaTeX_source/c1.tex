@@ -1,0 +1,261 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Numbers, codes and gates}
+\subsection{Number systems}
+\idea{A number is written with digits, and each place has a weight. In base $b$ the weights are $\dots, b^2, b, 1, b^{-1}, \dots$}
+\life{Money. The digit 5 is worth 5 rupees in the last place and 500 rupees two places to the left.}
+
+\begin{wex}{One number, four bases}
+Write 27 in binary, octal and hexadecimal.
+
+Divide by 2 again and again. Write the remainders from the last to the first.
+
+$27=13\cdot2+1$, \quad $13=6\cdot2+1$, \quad $6=3\cdot2+0$, \quad $3=1\cdot2+1$, \quad $1=0\cdot2+1$.
+
+So $27=(11011)_2$. For octal, group three bits from the right: $011\,011=(33)_8$. For hexadecimal, group four bits: $0001\,1011=(1B)_{16}$.
+\end{wex}
+
+\textbf{General rules.} \emph{To decimal:} digit times weight, then add. \emph{From decimal:} divide the whole part by the base and read the remainders upwards; multiply the fraction by the base and read the whole parts downwards. \emph{Between bases 2, 8, 16:} group bits, starting at the point. The largest number with $n$ bits is $2^n-1$.
+
+\subsection{Complements and signed numbers}
+\idea{A computer has no minus sign. It subtracts by adding a \emph{complement}.}
+\life{On a 12-hour clock, going back 3 hours is the same as going forward 9 hours. 9 is the complement of 3.}
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}\toprule
+\textbf{Complement} & \textbf{How to make it} & \textbf{Example}\\\midrule
+1's & turn every bit round & $0110\to1001$\\
+2's & 1's complement plus 1 & $0110\to1010$\\
+9's and 10's & each digit from 9; then plus 1 & $64\to35\to36$\\
+15's and 16's & each hex digit from F; then plus 1 & AF3B $\to$ 50C4 $\to$ 50C5\\\bottomrule
+\end{tabularx}
+
+\textbf{Subtraction $X-Y$ with 2's complement.} Add the 2's complement of $Y$ to $X$. If there is a carry out of the last place, drop it: the result is positive. If there is no carry, the result is negative; its size is the 2's complement of the sum.
+
+\begin{wex}[NIT Hamirpur, Feb 2015, Q1(iii)]{$(01011011)_2-(11111011)_2$, unsigned numbers}
+2's complement of $11111011$ is $00000101$.
+
+$01011011+00000101=01100000$. There is no carry, so the result is negative.
+
+2's complement of $01100000$ is $10100000=160$. Result: $-(10100000)_2=-160$. Check: $91-251=-160$.
+\end{wex}
+
+\textbf{Signed numbers with $n$ bits:} the range in 2's complement is $-2^{n-1}$ to $2^{n-1}-1$; for 8 bits $-128$ to $127$. \textbf{Overflow} has happened if two numbers of the same sign give a result of the other sign. In hardware: overflow = (carry into the sign place) $\oplus$ (carry out of it).
+
+\subsection{Codes}
+\begin{tabular}{@{}c|cccc@{\qquad}c|cccc@{}}\toprule
+ & \textbf{8421} & \textbf{Excess-3} & \textbf{2421} & \textbf{Gray} & & \textbf{8421} & \textbf{Excess-3} & \textbf{2421} & \textbf{Gray}\\\midrule
+0 & 0000 & 0011 & 0000 & 0000 & 5 & 0101 & 1000 & 1011 & 0111\\
+1 & 0001 & 0100 & 0001 & 0001 & 6 & 0110 & 1001 & 1100 & 0101\\
+2 & 0010 & 0101 & 0010 & 0011 & 7 & 0111 & 1010 & 1101 & 0100\\
+3 & 0011 & 0110 & 0011 & 0010 & 8 & 1000 & 1011 & 1110 & 1100\\
+4 & 0100 & 0111 & 0100 & 0110 & 9 & 1001 & 1100 & 1111 & 1101\\\bottomrule
+\end{tabular}
+
+\begin{itemize}
+\item \textbf{BCD (8421)} codes each decimal digit alone with 4 bits. Six codes (1010 to 1111) are not allowed. \textbf{BCD addition:} if the sum of one digit is above 9 or gives a carry, add 0110.
+\item \textbf{Excess-3} is BCD plus 3. It is \emph{self-complementing}: turning all bits round gives the 9's complement of the digit. 2421 has this property too.
+\item \textbf{Gray code:} neighbours differ in only one bit. So a turning sensor never shows a completely wrong value between two positions. It is called \emph{reflected}, because the list for $n$ bits is the list for $n-1$ bits, followed by its mirror image with a 1 in front.
+\end{itemize}
+
+\textbf{Binary to Gray:} keep the first bit; every next Gray bit is the XOR of two neighbouring binary bits. \textbf{Gray to binary:} keep the first bit; every next binary bit is the XOR of the binary bit \emph{just found} and the next Gray bit.
+
+\cfig{\begin{tikzpicture}[b/.style={cell,minimum size=6.5mm}]
+\foreach \v [count=\i] in {1,1,0,1,1}{\node[b](b\i) at (\i*1.3,0){\v};}\foreach \v [count=\i] in {1,0,1,1,0}{\node[b,fill=ideaorange!15](g\i) at (\i*1.3,-1.4){\v};}
+\draw[->](b1)--(g1);\foreach \i/\j in {1/2,2/3,3/4,4/5}{\draw[->](b\j)--(g\j);\draw[->,trapred](b\i)--(g\j);}\node[left] at (.8,0){binary 27};\node[left] at (.8,-1.4){Gray};\end{tikzpicture}}{Each Gray bit = the bit above it XOR the left neighbour of that bit.}
+
+\subsection{Error detection and correction}
+\textbf{Parity bit:} one extra bit makes the number of ones even (even parity) or odd (odd parity). It finds one wrong bit but cannot say which one.
+
+\textbf{Distance.} The \emph{Hamming distance} of two words is the number of different bits. If the smallest distance of a code is $d$, it can detect $d-1$ errors and correct $\lfloor(d-1)/2\rfloor$ errors.
+
+\textbf{Hamming code.} \idea{Several parity bits check different groups of places. The groups that fail add up to the number of the wrong place.}
+\begin{enumerate}
+\item Number the places from 1. Places 1, 2, 4, 8 are parity bits $P_1,P_2,P_4,P_8$. The data bits fill the other places.
+\item $P_1$ checks places 1, 3, 5, 7, 9, 11. $P_2$ checks 2, 3, 6, 7, 10, 11. $P_4$ checks 4, 5, 6, 7, 12. $P_8$ checks 8 to 15.
+\item For $m$ data bits you need $k$ parity bits with $2^k\ge m+k+1$. For 4 data bits $k=3$; for 7 or 8 data bits $k=4$.
+\item The receiver makes the same checks. Write the results as $C_8C_4C_2C_1$ (1 = wrong). This binary number is the wrong place; 0 means no error.
+\end{enumerate}
+
+\textbf{CRC} (cyclic redundancy check): the sender appends the remainder of a division, so that the receiver gets remainder 0. In this division, subtraction is XOR. See question \ref{q:crc}.
+
+\subsection{Boolean algebra and gates}
+\cfig{\F{gates}}{The gates. The small circle means NOT. NAND and NOR are \emph{universal}: every circuit can be built with NAND alone, or with NOR alone.}
+
+\begin{tabular}{@{}ll@{\qquad}ll@{}}\toprule
+\textbf{Law} & & \textbf{Law} &\\\midrule
+Identity & $A+0=A$, \ $A\cdot1=A$ & Absorption & $A+AB=A$, \ $A(A+B)=A$\\
+Null & $A+1=1$, \ $A\cdot0=0$ & & $A+A'B=A+B$\\
+Idempotent & $A+A=A$, \ $AA=A$ & De Morgan & $(AB)'=A'+B'$\\
+Complement & $A+A'=1$, \ $AA'=0$ & & $(A+B)'=A'B'$\\
+Distributive & $A+BC=(A+B)(A+C)$ & Consensus & $AB+A'C+BC=AB+A'C$\\\bottomrule
+\end{tabular}
+
+\textbf{Dual:} change AND and OR, and change 0 and 1. If a law is true, its dual is true. \textbf{Proof of De Morgan:} make a truth table with four rows, or show that $A'B'$ is the complement of $A+B$: their sum is 1 and their product is 0.
+
+\textbf{Canonical forms.} A \textbf{minterm} is a product that contains every variable once and is 1 in exactly one row. A \textbf{maxterm} is a sum that is 0 in exactly one row.
+
+\begin{tabular}{@{}ccc|c|ll@{}}\toprule
+$A$ & $B$ & $C$ & Row & Minterm (1 = plain, 0 = $'$) & Maxterm (0 = plain, 1 = $'$)\\\midrule
+0&0&0&0&$m_0=A'B'C'$&$M_0=A+B+C$\\
+0&0&1&1&$m_1=A'B'C$&$M_1=A+B+C'$\\
+0&1&0&2&$m_2=A'BC'$&$M_2=A+B'+C$\\
+0&1&1&3&$m_3=A'BC$&$M_3=A+B'+C'$\\
+1&0&0&4&$m_4=AB'C'$&$M_4=A'+B+C$\\
+1&0&1&5&$m_5=AB'C$&$M_5=A'+B+C'$\\
+1&1&0&6&$m_6=ABC'$&$M_6=A'+B'+C$\\
+1&1&1&7&$m_7=ABC$&$M_7=A'+B'+C'$\\\bottomrule
+\end{tabular}
+
+(This table was asked at NIT Hamirpur, EC-211, Dec 2022, Q2(b).) \quad \textbf{SOP} = sum of products, \textbf{POS} = product of sums. $\sm{1,3}=\prod M(0,2,4,5,6,7)$: the POS list contains the rows which are missing in the SOP list.
+
+\subsection{Logic families}
+\idea{A logic family is one way to build gates from transistors. Its data sheet says how fast it is, how much power it needs and how many gates it can drive.}
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}X@{}}\toprule
+\textbf{Parameter} & \textbf{Meaning}\\\midrule
+Fan-in & number of inputs of a gate\\
+Fan-out & number of inputs of the same family that one output can drive: the smaller of $I_{OL}/I_{IL}$ and $I_{OH}/I_{IH}$\\
+Propagation delay & time between a change at the input and the change at the output; mean of $t_{pHL}$ and $t_{pLH}$\\
+Power dissipation & power that one gate uses\\
+Noise margin & disturbing voltage that does no harm: $V_{OH}-V_{IH}$ and $V_{IL}-V_{OL}$\\
+Speed--power product & delay times power; a small value is good\\\bottomrule
+\end{tabularx}
+
+\begin{tabularx}{\linewidth}{@{}lcccl>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Family} & \textbf{Delay (ns)} & \textbf{Power (mW)} & \textbf{Fan-out} & \textbf{Basic gate} & \textbf{Known for}\\\midrule
+RTL & 25 & 12 & 5 & NOR & the oldest\\
+TTL (standard) & 10 & 10 & 10 & NAND & strong, long the usual family\\
+ECL & 2 & 25 & 25 & OR--NOR & fastest: transistors never saturate\\
+CMOS (4000 series) & 25 & 0.1 & 50 & NAND, NOR & almost no power when it does not switch\\\bottomrule
+\end{tabularx}
+
+These are the rounded values of older textbooks. Each book gives slightly different numbers, and modern CMOS is much faster. In the exam the \emph{order} matters: ECL is the fastest and hungriest; CMOS uses the least power and has the largest fan-out.
+
+\subsubsection*{CMOS gates}
+An \textbf{nMOS} transistor is a switch that closes when its gate is 1. A \textbf{pMOS} transistor closes when its gate is 0. A CMOS gate has a pMOS part to the supply (pull-up) and an nMOS part to ground (pull-down). Exactly one part conducts, so no steady current flows.
+
+\remember{nMOS part: series = AND, parallel = OR, and the output is the \emph{complement}. The pMOS part has the opposite arrangement: where nMOS is in series, pMOS is in parallel.}
+
+\traps{Dropping the carry in 2's complement but forgetting ``no carry = negative'' & Then complement the sum again and write a minus sign.\\
+Converting 27 as one number into BCD & BCD codes each digit: 0010 0111, not 11011.\\
+Hamming positions counted from 0 & They start at 1. Say in the answer from which side you count.\\
+$(AB)'=A'B'$ & Wrong. $(AB)'=A'+B'$.\\}
+
+\solved{1}
+\begin{pyq}{Conversions and codes}{NIT Hamirpur: EC-211 end-sem (CSE), Dec 2022, Q1; CSD-215 end-sem, Dec 2019, Q1(a), (b)}{10; 1 + 1 marks}
+\question{(a) Convert to decimal: $(4310)_5$, $(198)_{12}$, $(735)_8$, $(525)_6$. What is the largest number with 14 bits? (b) Write 27 in BCD, Excess-3, Gray, octal, hexadecimal. (c) $(ADD)_{16}+(DAD)_{16}$. (d) 7610 in Excess-3 and 2421 code.}
+\step{(a) $4\cdot125+3\cdot25+1\cdot5+0=580$. \ $1\cdot144+9\cdot12+8=260$. \ $7\cdot64+3\cdot8+5=477$. \ $5\cdot36+2\cdot6+5=197$.}
+\step{Largest number: $(11111111111111)_2=2^{14}-1=16383$.}
+\step{(b) BCD 0010 0111; Excess-3 0101 1010; Gray 10110; octal 33; hexadecimal 1B.}
+\step{(c) $D+D=26=1\cdot16+10$: write A, carry 1. \ $D+A+1=24=1\cdot16+8$: write 8, carry 1. \ $A+D+1=24$: write 8, carry 1. Result $(188A)_{16}$.}
+\step{(d) Excess-3: 1010 1001 0100 0011. \ 2421: 1101 1100 0001 0000.}
+\answer{See the steps. Show the weights in (a); they bring the marks.}
+\end{pyq}
+
+\begin{pyq}{Unknown base}{NIT Hamirpur: EC-211 end-sem (ECE), Dec 2022, Q1(a); EC-211 end-sem, Dec 2023, Q2(i)}{part of 10; part of 3 marks}
+\question{(a) The equation $x^2-11x+22=0$ has the solutions $x=3$ and $x=6$. What is the base? (b) $(292)_{10}=(204)_b$. Find $b$.}
+\step{(a) The sum of the solutions is the number written ``11'': $3+6=9=b+1$, so $b=8$.}
+\step{Check with the product, the number written ``22'': $3\cdot6=18=2b+2$, so $b=8$ again.}
+\step{(b) $2b^2+4=292$, so $b^2=144$ and $b=12$. A base is positive.}
+\answer{(a) base 8, (b) $b=12$.}
+\end{pyq}
+
+\begin{pyq}{A strange number system}{NIT Hamirpur, EC-211 end-sem, Dec 2023, Q1 and Q2(ii)}{3 marks each}
+\question{(a) A number system has the digits 0, 1, 2, A, B, C. Find $0ABC-C2B1$ and $0ABC+C2B1$. (b) Do the BCD subtraction $77-64$.}
+\step{(a) There are six digits, so the base is 6 and $A=3$, $B=4$, $C=5$.}
+\step{Sum, from the right: $5+1=6$: write 0, carry 1. \ $4+4+1=9=6+3$: write A, carry 1. \ $3+2+1=6$: write 0, carry 1. \ $0+5+1=6$: write 0, carry 1. Sum $=100A0$.}
+\step{Difference: the second number is larger, so calculate $C2B1-0ABC$ and add a minus sign.}
+\step{Units: $1-5$: borrow 6, $7-5=2$. \ Next: $4-1=3$ after the borrow; $3-4$: borrow 6, $9-4=5=C$. \ Next: $2-1=1$; $1-3$: borrow 6, $7-3=4=B$. \ Last: $5-1=4=B$. So the difference is $-(BBC2)_6$.}
+\step{Check in decimal: $0ABC=137$, $C2B1=1177$; $137-1177=-1040$, and $(BBC2)_6=4\cdot216+4\cdot36+5\cdot6+2=1040$.}
+\step{(b) Add the 10's complement of 64, which is 36. Units: $0111+0110=1101>9$; add $0110$: $1\,0011$. Tens: $0111+0011+1=1011>9$; add $0110$: $1\,0001$. Drop the last carry.}
+\answer{(a) Sum $100A0$, difference $-BBC2$ (as a 6's complement: $110B$). (b) $0001\,0011=13$.}
+\end{pyq}
+
+\begin{pyq}{Generate a Hamming code; correct a Hamming code}{NIT Hamirpur: CSD-215 end-sem, Dec 2014, Q1 (Feb 2015, Q3 is the same with 1000110); EC-211 end-sem (EE), Dec 2022, Q1(v). The word 0111110 also at NIT Kurukshetra, ITPC-10, May 2019}{3; 2 marks}\label{q:ham}
+\question{(a) Generate the Hamming code of 1110110 with odd parity. (b) Detect and correct the error in the even-parity Hamming word 0111110.}
+\step{(a) 7 data bits need 4 parity bits, because $2^4\ge7+4+1$. Put the data in the free places.}
+
+\begin{tabular}{@{}l|ccccccccccc@{}}\toprule
+Place & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11\\
+ & $P_1$ & $P_2$ & $D$ & $P_4$ & $D$ & $D$ & $D$ & $P_8$ & $D$ & $D$ & $D$\\\midrule
+Data & & & 1 & & 1 & 1 & 0 & & 1 & 1 & 0\\
+Code & \textbf{0} & \textbf{0} & 1 & \textbf{1} & 1 & 1 & 0 & \textbf{1} & 1 & 1 & 0\\\bottomrule
+\end{tabular}
+
+\step{$P_1$ with places 3, 5, 7, 9, 11: $1,1,0,1,0$ has three ones, already odd: $P_1=0$.}
+\step{$P_2$ with 3, 6, 7, 10, 11: $1,1,0,1,0$: three ones: $P_2=0$.}
+\step{$P_4$ with 5, 6, 7: $1,1,0$: two ones: $P_4=1$. \ $P_8$ with 9, 10, 11: $1,1,0$: $P_8=1$.}
+\step{(b) Places 1 to 7 are 0, 1, 1, 1, 1, 1, 0. Check 1 (places 1, 3, 5, 7): $0,1,1,0$: even, $C_1=0$. Check 2 (2, 3, 6, 7): $1,1,1,0$: odd, $C_2=1$. Check 4 (4, 5, 6, 7): $1,1,1,0$: odd, $C_4=1$.}
+\step{$C_4C_2C_1=110=6$: the bit in place 6 is wrong.}
+\answer{(a) 00111101110. For 1000110 the same way gives 11110001110. (b) Place 6 is wrong; the correct word is 0111100. (If you count the places from the right, place 6 is the second bit from the left and you get 0011110. Write down your choice.)}
+\end{pyq}
+
+\begin{pyq}{CRC}{NIT Hamirpur, EC-211 end-sem (EE), Dec 2020, Q1(ii); the same question at NIT Kurukshetra, CSPC-10, May 2018}{3 marks}\label{q:crc}
+\question{The bit stream 10011101 is sent with the standard CRC method. The generator is $x^3+1$. What is the actual bit string transmitted?}
+\step{$x^3+1$ is 1001. Its degree is 3, so append three zeros: 10011101\,000.}
+\step{Divide by 1001. Under each leading 1 write 1001 and XOR; under a leading 0 do nothing.}
+\begin{center}\ttfamily\small\begin{tabular}{@{}l@{}}
+10011101000\\
+1001\\
+00001101000\\
+~~~~1001\\
+00000100000\\
+~~~~~1001\\
+00000000100\\
+\end{tabular}\end{center}
+\step{The remainder is 100.}
+\answer{Transmitted: \textbf{10011101100}. The receiver divides it by 1001 and must get 0.}
+\end{pyq}
+
+\begin{pyq}{NAND and NOR gate in CMOS}{NIT Hamirpur: CSD-215 Dec 2014, Q7 (NOR) and Feb 2015, Q9 (NAND); EC-211: Dec 2020 (CSE) Q2(b), Dec 2022 (ECE) Q4(b), Dec 2023 Q5}{3 to 6 marks}\label{q:cmos}
+\question{Draw and explain the logic circuit of the NAND gate and the NOR gate in CMOS.}
+\begin{center}\begin{circuitikz}[scale=.78,transform shape]
+\begin{scope}
+\draw (0,3) node[pmos](p1){} (2.6,3) node[pmos](p2){} (1.3,.9) node[nmos](n1){} (1.3,-.7) node[nmos](n2){};
+\draw (p1.S)--(0,4)--(2.6,4)--(p2.S) (1.3,4)--(1.3,4.3) node[above]{$V_{DD}$};\draw (p1.D)--(0,1.95)--(2.6,1.95)--(p2.D) (1.3,1.95)--(n1.D) (n1.S)--(n2.D) (n2.S) node[ground]{};
+\draw (2.6,1.95)--(3.4,1.95) node[right]{$Y=(AB)'$};\node[left] at (p1.G){$A$};\node[left] at (p2.G){$B$};\node[left] at (n1.G){$A$};\node[left] at (n2.G){$B$};\node at (1.3,-2.3){NAND};\end{scope}
+\begin{scope}[xshift=8.6cm]
+\draw (1.3,3.4) node[pmos](p1){} (1.3,1.8) node[pmos](p2){} (0,-.4) node[nmos](n1){} (2.6,-.4) node[nmos](n2){};
+\draw (p1.S)--(1.3,4.3) node[above]{$V_{DD}$} (p1.D)--(p2.S) (p2.D)--(1.3,.75) (n1.D)--(0,.75)--(2.6,.75)--(n2.D) (n1.S)--(0,-1.3)--(2.6,-1.3)--(n2.S) (1.3,-1.3) node[ground]{};
+\draw (2.6,.75)--(3.4,.75) node[right]{$Y=(A+B)'$};\node[left] at (p1.G){$A$};\node[left] at (p2.G){$B$};\node[left] at (n1.G){$A$};\node[left] at (n2.G){$B$};\node at (1.3,-2.3){NOR};\end{scope}
+\end{circuitikz}\end{center}
+\step{NAND: the two nMOS are in series. Only if $A=B=1$ do both conduct and pull $Y$ to ground. If one input is 0, its pMOS conducts and pulls $Y$ to $V_{DD}$.}
+\step{NOR: the two nMOS are in parallel. If one input is 1, $Y$ is pulled to ground. Only for $A=B=0$ do both pMOS (in series) conduct, and $Y=1$.}
+
+\begin{center}\begin{tabular}{@{}cc|cc|cc@{}}\toprule $A$ & $B$ & \textbf{pMOS A, B} & \textbf{nMOS A, B} & \textbf{NAND} & \textbf{NOR}\\\midrule 0&0&on, on&off, off&1&1\\0&1&on, off&off, on&1&0\\1&0&off, on&on, off&1&0\\1&1&off, off&on, on&0&0\\\bottomrule\end{tabular}\end{center}
+\answer{Circuit, table with the state of all four transistors, and the sentence ``no path from supply to ground, so nearly no static power''. A three-input NAND has three nMOS in series and three pMOS in parallel (asked Dec 2020).}
+\end{pyq}
+
+\begin{pyq}{Read a CMOS circuit}{NIT Hamirpur, CSD-215 end-sem, Dec 2019, Q2(b)}{3 marks}
+\question{Find $Y(A,B,C)$. The pMOS part: $A$ and $B$ in series, and this branch in parallel with $C$. The nMOS part: $C$ in series with the parallel pair $A$, $B$.}
+\step{Look only at the nMOS part. $Y$ is 0 if there is a path to ground: $C$ AND ($A$ OR $B$).}
+\step{The output is the complement of this.}
+\answer{$Y=\big(C(A+B)\big)'=C'+A'B'$. The pMOS part says the same: a path to the supply exists if $C=0$, or if $A=0$ and $B=0$.}
+\end{pyq}
+
+\begin{pyq}{Logic families and the TTL NAND gate}{NIT Hamirpur: CSD-215 Dec 2014, Q14; Feb 2015, Q13; Dec 2019, Q4(a); EC-211 Dec 2023, Q13; TTL also at NIT Silchar, Nov 2019 and Oct 2023}{5 marks}\label{q:ttl}
+\question{Explain the characteristic parameters of digital logic families. Explain the circuit and working of a 3-input TTL NAND gate with totem-pole output.}
+\step{Parameters: write the table of this unit with one line each.}
+\begin{center}\begin{circuitikz}[scale=.8,transform shape]
+\draw[very thick] (0,0)--(1.2,0);\draw (.6,0) to[R,l=4k] (.6,3.9);\node at (1.05,.3){$T_1$};
+\foreach \x/\y/\n in {.1/-.5/A,.35/-.9/B,.6/-1.3/C}{\draw[-{Stealth}] (\x,0)--(\x-.2,-.42);\draw (\x-.2,-.42)--(\x-.2,\y)--(-1.2,\y) node[left]{$\n$};}
+\draw (1.1,0)--(1.4,-.4)--(2.1,-.4);
+\draw (2.1,-.4) node[npn,anchor=B](t2){};\node at (3.35,-.4){$T_2$};
+\draw (t2.C)--(t2.C |- 0,1.0) to[R,l=1.6k] (t2.C |- 0,3.9);\draw (t2.E)--(t2.E |- 0,-1.6) to[R,l_=1k] (t2.E |- 0,-3.4) node[ground]{};
+\draw (5,1.0) node[npn,anchor=B](t3){};\draw (t2.C |- 0,1.0)--(t3.B);\node[right] at (t3.east){$T_3$};
+\draw (t3.C) to[R,l_=130] (t3.C |- 0,3.9);\draw (t3.E) to[D] (t3.E |- 0,-.9) coordinate(y);
+\draw (5,-1.6) node[npn,anchor=B](t4){};\draw (t2.E |- 0,-1.6)--(t4.B);\node[right] at (t4.east){$T_4$};
+\draw (t4.C)--(y);\draw (t4.E)--(t4.E |- 0,-3.4) node[ground]{};\draw (y)--+(1.1,0) node[right]{$Y=(ABC)'$};
+\draw (.6,3.9)--(t3.C |- 0,3.9) (2.8,3.9)--(2.8,4.1) node[above]{$+5$ V};
+\end{circuitikz}\end{center}
+\step{\textbf{One or more inputs 0:} that emitter of $T_1$ conducts. The base of $T_1$ is only at about 0.9 V, too little to switch $T_2$ on. $T_2$ and $T_4$ are off. The collector of $T_2$ is high, so $T_3$ conducts and pulls $Y$ up: $Y=1$ (about 3.4 V).}
+\step{\textbf{All inputs 1:} current flows from $T_1$ through its collector into the base of $T_2$. $T_2$ and $T_4$ saturate, $T_3$ is off, and $Y=0$ (about 0.2 V).}
+\step{\textbf{Totem pole:} $T_3$ stands above $T_4$ like figures on a pole, and only one of them conducts at a time. Advantage: a low output resistance in both states, so load capacitance is charged quickly. The diode keeps $T_3$ surely off when $Y=0$. Disadvantage: two totem-pole outputs must not be joined.}
+\answer{Table of parameters, circuit, two cases, one sentence on the totem pole.}
+\end{pyq}
+
+\begin{pyq}{Fewest NAND gates}{NIT Hamirpur, CSD-215 end-sem, Dec 2019, Q1(c); the same type at NIT Rourkela, CS2001 mid-sem, Sep 2019 and 2025}{1 mark}
+\question{What is the minimum number of two-input NAND gates for $Y=AB'C$? Only $A$, $B$, $C$ are available, not $B'$.}
+\step{$N_1=(BC)'$. \ $N_2=(C\,N_1)'$. Because $C(BC)'=CB'$, we have $N_2=(B'C)'$.}
+\step{$N_3=(N_2N_2)'=B'C$. \ $N_4=(A\,N_3)'$. \ $N_5=(N_4N_4)'=AB'C$.}
+\answer{\textbf{5 gates}. We tried all circuits with 4 gates by computer: none gives $Y$. (Inverting $B$ first also gives 5: one for $B'$, two for each AND.)}
+\end{pyq}

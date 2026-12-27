@@ -1,0 +1,22 @@
+\begin{pyq}{L25}{Transform of $\int_t^\infty\frac{\cos x}{x}\dd x$}{End 2021 (old) Q5, 5 marks}
+\question{Find the Laplace transform of $\displaystyle\int_t^\infty\frac{\cos x}{x}\dd x$.}
+
+\what{$G(s)=\Lap\{g(t)\}$ where $g(t)=\int_t^\infty\frac{\cos x}x\dd x$.}
+
+\method{Differentiate $g$: $g'(t)=-\frac{\cos t}{t}$, so $tg'(t)=-\cos t$ $\to$ transform both sides with ``multiplication by $t$'' $\to$ integrate in $s$.}
+
+\step{By the fundamental theorem of calculus, $g'(t)=-\dfrac{\cos t}t$, hence $t\,g'(t)=-\cos t$. \mk{1 mark}}
+
+\step{Transform: $\Lap\{tg'(t)\}=-\od{}{s}\Lap\{g'\}=-\od{}{s}\big(sG(s)-g(0)\big)=-\od{}{s}\big(sG(s)\big)$ (the constant $g(0)$ disappears on differentiation). And $\Lap\{-\cos t\}=-\frac{s}{s^2+1}$. \mk{1.5 marks}}
+
+\step{So $\od{}{s}(sG)=\dfrac{s}{s^2+1}$, and integrating, $sG=\frac12\log(s^2+1)+C$. \mk{1 mark}}
+
+\step{As $s\to0$, $sG(s)\to\lim_{t\to\infty}g(t)=0$ (final value theorem), so $C=0$. \mk{1.5 marks}}
+
+\ans{$\Lap\Big\{\displaystyle\int_t^\infty\frac{\cos x}{x}\dd x\Big\}=\dfrac{\log(1+s^2)}{2s}$.}
+\verify{numerically at $s=2$: $\int_0^\infty e^{-2t}g(t)\dd t=0.40236$ and $\frac{\log5}{4}=0.40236$ (SymPy).}
+\traps{
+Using $\frac{F}{s}$ for $\int_t^\infty$ & That rule is for $\int_0^t$; the limits here are $t$ to $\infty$.\\
+}
+\tip{for an integral with a variable lower limit, differentiate first, then use multiplication by $t$.}
+\end{pyq}

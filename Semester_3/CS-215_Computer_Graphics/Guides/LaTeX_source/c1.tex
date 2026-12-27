@@ -1,0 +1,121 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Graphics systems and devices}
+\idea{A picture is stored as numbers in the \textbf{frame buffer}. The display hardware reads these numbers many times each second and turns them into light.}
+
+\subsection{Overview of a graphics system}
+\cfig{\begin{tikzpicture}[every node/.style={font=\small},b/.style={draw=cbteal,fill=cblight,rounded corners=2pt,minimum height=9mm,minimum width=2.3cm,align=center},>=latex]
+\node[b](a) at(0,0){application\\program};\node[b](g) at(3.1,0){graphics\\package};\node[b](d) at(6.2,0){display\\processor};\node[b](f) at(9.3,0){frame\\buffer};\node[b](v) at(12.4,0){video\\controller};\node[b](s) at(12.4,-1.7){monitor};\node[b](i) at(0,-1.7){input\\devices};
+\draw[->](a)--(g);\draw[->](g)--(d);\draw[->](d)--(f);\draw[->](f)--(v);\draw[->](v)--(s);\draw[->](i)--(a);\end{tikzpicture}}{The program calls the graphics package. The display processor changes shapes into pixels. The video controller reads the pixels.}
+\begin{itemize}
+\item \textbf{Applications:} CAD, games, films, simulation and training, charts, medical images, maps, user interfaces, education.
+\item \textbf{Pixel:} the smallest picture element that can be controlled. \textbf{Resolution:} number of pixels, for example $1920\times1080$; or pixels per inch.
+\item \textbf{Aspect ratio:} width divided by height. Some books use the opposite, so write your definition.
+\item \textbf{Bit depth:} bits per pixel. 24 bits (8 each for red, green, blue) give $2^{24}\approx16.7$ million colours.
+\item \textbf{Refresh rate:} how often per second the screen is drawn again, for example 60 Hz. \textbf{Frames per second} (fps): how many \emph{new} pictures per second the program makes. The two numbers can differ.
+\item \textbf{Persistence:} the time in which the light of the phosphor falls to one tenth. Low persistence needs a high refresh rate, or the picture flickers.
+\end{itemize}
+
+\subsection{The cathode ray tube (CRT)}
+\cfig{\begin{tikzpicture}[every node/.style={font=\footnotesize},>=latex]
+\draw[thick,cbblue](0,-.45)--(4.6,-.45)--(7.4,-1.8)--(7.4,1.8)--(4.6,.45)--(0,.45)--cycle;
+\draw[fill=gray!30](.2,-.25) rectangle(.55,.25);\draw[fill=cbteal!30](1,-.35) rectangle(1.2,-.1);\draw[fill=cbteal!30](1,.1) rectangle(1.2,.35);
+\draw[fill=ideaorange!30](1.9,.12) rectangle(2.7,.32);\draw[fill=ideaorange!30](1.9,-.32) rectangle(2.7,-.12);
+\draw[fill=rempurple!25](3.4,.5) rectangle(4.2,.8);\draw[fill=rempurple!25](3.4,-.8) rectangle(4.2,-.5);
+\draw[trapred,thick,->](.55,0)--(3.8,0)--(7.35,1.2);\draw[very thick,ansgreen](7.4,-1.8)--(7.4,1.8);
+\node at(.4,-.85){cathode};\node at(1.1,.8){control grid};\node at(2.3,-.85){focus};\node at(3.8,1.1){deflection coils};\node[right] at(7.5,0){phosphor screen};\node[trapred] at(6.4,.45){beam};\end{tikzpicture}}{Parts of a CRT. The control grid sets how many electrons pass, so it sets the brightness.}
+\textbf{How it works.} The heated cathode gives electrons. The control grid sets the strength of the beam. The focusing system makes it thin. The deflection system (coils or plates) bends it to the wanted point. The phosphor glows for a short time, so the picture must be refreshed.
+
+\needspace{9\baselineskip}\textbf{Colour CRT, two ways:}
+\cmp{Point}{Beam penetration}{Shadow mask}{Idea & two phosphor layers, red outside and green inside; fast electrons go deeper & three dots (red, green, blue) at each pixel, three electron guns, a metal mask with holes\\Colours & only four: red, orange, yellow, green & millions, by changing the three beam strengths\\Used with & random scan & raster scan (television, monitors)\\Cost & cheap, poorer pictures & more expensive, realistic pictures\\}
+
+\subsection{Raster scan and random scan}
+\cfig{\begin{tikzpicture}[scale=.8,every node/.style={font=\footnotesize},>=latex]
+\draw[thick](0,0) rectangle(5,3.2);
+\foreach\y in{2.9,2.3,1.7,1.1,.5}{\draw[cbteal,thick,->](.2,\y)--(4.8,\y-.15);}
+\foreach\y in{2.9,2.3,1.7,1.1}{\draw[trapred,dashed](4.8,\y-.15)--(.2,\y-.6);}
+\draw[ideaorange,dashed,thick,->](4.8,.35)--(.3,2.8);\node at(2.5,-.4){raster scan};
+\node[right,trapred] at(5.1,2.2){dashed red: horizontal retrace};\node[right,ideaorange] at(5.1,1.3){dashed orange: vertical retrace};
+\begin{scope}[xshift=12cm]\draw[thick](0,0) rectangle(4.4,3.2);\draw[cbteal,very thick,->](.8,.6)--(3.6,.6);\draw[cbteal,very thick,->](3.6,.6)--(2.2,2.7);\draw[cbteal,very thick,->](2.2,2.7)--(.8,.6);\node at(2.2,-.4){random scan};\end{scope}\end{tikzpicture}}{Raster: all rows are always drawn. Random: the beam draws only the lines of the picture.}
+\textbf{Retrace} is the way back of the beam with the beam switched off. \textbf{Horizontal retrace}: from the end of one row to the start of the next. \textbf{Vertical retrace}: from the last row back to the top corner. \textbf{Interlacing} draws first the even rows, then the odd rows. This reduces flicker at a low refresh rate.
+
+\cmp{Point}{Raster scan}{Random (vector) scan}{Beam & moves over the whole screen, row by row & moves only along the lines of the picture\\Memory & frame buffer: one value for each pixel & display list: a list of line commands\\Refresh & time does not depend on the picture & longer for a picture with many lines\\Lines & staircase edges & smooth lines\\Areas, photographs & very good & not suitable\\Examples & television, all modern monitors & old CAD displays, oscilloscopes\\}
+
+\subsection{Flat panels}
+\textbf{Emissive} displays make their own light: plasma, LED, OLED. \textbf{Non-emissive} displays change light from another source: LCD with a backlight.
+\cmp{Point}{Plasma panel}{LCD}{Principle & a voltage makes gas in a small cell glow (emissive) & a voltage turns liquid crystals, which then block or pass light between two polarisers (non-emissive)\\Good & bright, fast, wide viewing angle & thin, light, low power\\Weak & high power, heavy, image can burn in & needs a backlight, black is not fully black\\}
+
+\subsection{Look-up table}
+\idea{Do not store the full colour for each pixel. Store a small number, and look up the full colour in a table. It is like a paint shop: you say ``colour 57'', and the shop has the recipe.}
+With $b$ bits per pixel there are $2^b$ entries. With $w$ bits per entry we can choose from $2^w$ colours, but show only $2^b$ of them at the same time.
+
+\subsection{Sizes and times: four formulas}
+\keyf{\text{frame buffer bits}=\text{width}\cdot\text{height}\cdot\text{bits per pixel}}
+\keyf{\text{time per row}=\frac1{\text{refresh rate}\cdot\text{rows}},\qquad\text{time per pixel}=\frac1{\text{refresh rate}\cdot\text{rows}\cdot\text{columns}}}
+Loading time $=$ bits $\div$ transfer rate. These formulas ignore the retrace time, which is what the papers expect if no retrace time is given.
+
+\subsection{Input devices}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Logical type} & \textbf{Gives, and examples}\\\midrule
+Locator & one point $(x,y)$: mouse, joystick, trackball, touch screen\\
+Stroke & a row of points: tablet, mouse with the button pressed\\
+String & text: keyboard\\
+Valuator & one number: dial, slider\\
+Choice & one option: function keys, menu\\
+Pick & one part of the picture: light pen, mouse near an object\\\bottomrule
+\end{tabularx}
+
+The program can read in three \textbf{modes}: \emph{request} (the program waits), \emph{sample} (the program takes the present value), \emph{event} (the device puts its data in a queue).
+
+\subsection{Hard copy, display processors, software and standards}
+\textbf{Hard copy.} \emph{Impact} printers press a form on ink (dot matrix). \emph{Non-impact}: laser (a laser writes charge on a drum, toner sticks to it, heat fixes it), inkjet (small drops), thermal. A \emph{plotter} moves a pen and draws real lines, so it is a random-scan device on paper. \textbf{dpi} means dots per inch.
+
+\textbf{Display processor (graphics controller).} It frees the CPU. It changes lines, areas and letters into pixels, that is, it does the scan conversion. Today this is the GPU. It can store rows in short form: \emph{run-length encoding} writes $(\text{colour},\text{count})$; 100 white pixels need only one pair.
+
+\textbf{Graphical Kernel System (GKS).} GKS was the first international standard for 2D graphics (ISO, 1985). A program written for GKS can run on another machine. It has six output primitives: \emph{polyline, polymarker, fill area, text, cell array, generalized drawing primitive}. It knows the six logical input types above. It uses \emph{workstations} (an abstract device) and \emph{segments} (named groups of primitives that can be moved or deleted). PHIGS added 3D hierarchical models. Today OpenGL, Vulkan, Direct3D and WebGL are used.
+
+\textbf{OpenGL names} (asked at Surat): \cc{glutInit} starts the GLUT window library; \cc{glClearColor} sets the background colour; \cc{glClear} clears the buffers; \cc{glMatrixMode} chooses the matrix to change; \cc{glLoadIdentity} sets it to $I$; \cc{gluOrtho2D} sets the 2D window; \cc{glViewport} sets the viewport. These are old OpenGL functions. \cc{initGL} is not an OpenGL function, only a usual name for your own start function.
+
+\traps{Mixing bits and bytes & Write the unit in each line. 8 bits are 1 byte.\\ $8\times10$ inch at 100 ppi $=8000$ pixels & It is $(8\cdot100)\times(10\cdot100)=800\,000$ pixels.\\ ``Raster lines are smooth'' & Raster lines have stairs. Random-scan lines are smooth.\\ Refresh rate $=$ fps & Refresh belongs to the display; fps belongs to the program.\\}
+\howasked{Differences (random/raster, 2018), short notes (flat panel, emissive, 2022), characteristics of four display types (2023), or a storage calculation (Supp.\ 2014; every Rourkela mid-sem).}
+
+\solved{1}
+\begin{pyq}{Beam speed and printer data rate}{NIT Hamirpur, CS-213 supplementary, December 2014, Q2 and Q3}{3 + 3 marks}
+\question{(a) A raster display has $1024\times1024$ pixels, non-interlaced, screen width 35 cm, refresh rate 60 fps. Estimate the average speed of the beam across the screen. (b) A laser printer prints two pages ($9\times11$ inch) per second at 600 pixels per inch. How many bits per second does it need?}
+\step{(a) Rows drawn in one second: $60\cdot1024=61\,440$.}
+\step{Each row is 35 cm long. Speed $=61\,440\cdot0.35$ m $=21\,504$ m/s. (Retrace time is ignored. With retrace the real speed is a little higher.)}
+\step{(b) One page: $(9\cdot600)(11\cdot600)=5400\cdot6600=35\,640\,000$ dots.}
+\step{Black-and-white print needs 1 bit for each dot. Two pages: $71\,280\,000$ bits per second.}
+\answer{(a) About 21.5 km/s. (b) 71.28 Mbit/s, or 8.91 MB/s, with 1 bit per dot.}
+\end{pyq}
+
+\begin{pyq}{Frame buffer size and time for one row}{NIT Hamirpur, CS-213 supplementary 2014, Q11(b); SVNIT Surat, CO306 mid-sem 2020, Q2(a); NIT Rourkela, CS3304 mid-sem 2022, Q1 and Q3}{2 to 5 marks}
+\question{An RGB raster system uses an $8\times10$ inch screen with 100 pixels per inch. How many bytes does the frame buffer need for (a) 8 bits for each colour, (b) 6 bits per pixel (Surat), (c) 5 bits per pixel (Rourkela)? (d) $1280\times1024$ pixels, 60 frames per second: how long does one row take?}
+\step{Pixels: $800\cdot1000=800\,000$.}
+\step{(a) 24 bits $=3$ bytes for each pixel: $2\,400\,000$ bytes $=2400$ kB (or 2343.75 KiB, with 1 KiB $=1024$ bytes).}
+\step{(b) $800\,000\cdot6/8=600\,000$ bytes. \quad (c) $800\,000\cdot5/8=500\,000$ bytes.}
+\step{(d) $\frac1{60\cdot1024}$ s $=16.3$ microseconds.}
+\answer{2.4 MB, 0.6 MB, 0.5 MB, and 16.3 $\mu$s for each row.}
+\end{pyq}
+
+\begin{pyq}{Shades on an RGB monitor and the look-up table}{NIT Hamirpur, CSD-213 end-sem, December 2019, Q2(a)}{5 marks}
+\question{How are different shades of colour generated on RGB monitors? What is the need of a look-up table? Give the organisation of a look-up table with 12 bits per entry per colour and 8 bits per pixel in the frame buffer.}
+\step{Each pixel has a red, a green and a blue part. The strength of each part is set separately. The eye adds the three lights: red and green give yellow; all three give white.}
+\step{Direct storage of 36 bits for each pixel needs much memory. With a table, the pixel stores only an 8-bit index. Another use: changing one table entry changes this colour on the whole screen at once.}
+\step{8 bits give $2^8=256$ entries, numbers 0 to 255. Each entry has $3\cdot12=36$ bits.}
+\step{Size of the table: $256\cdot36=9216$ bits $=1152$ bytes. Possible colours: $2^{36}\approx6.9\cdot10^{10}$; at one time only 256.}
+\begin{center}\begin{tikzpicture}[every node/.style={font=\footnotesize},>=latex]
+\draw[step=.4,gray](0,0) grid(2,1.6);\fill[cbteal!50](.8,.8) rectangle(1.2,1.2);\node at(1,-.3){frame buffer, 8 bits per pixel};
+\node(n) at(3.6,1){index 57};\draw[->](1.2,1)--(n);
+\begin{scope}[xshift=6cm]\foreach\y/\t in{1.5/0,1/57,0/255}{\draw(0,\y-.2) rectangle(4.2,\y+.2);\draw(1.4,\y-.2)--(1.4,\y+.2)(2.8,\y-.2)--(2.8,\y+.2);\node[left] at(0,\y){\t};}\node at(2.1,.55){\dots};\node at(.7,1){R 12 bits};\node at(2.1,1){G 12 bits};\node at(3.5,1){B 12 bits};\draw[->](4.3,1)--(5.2,1) node[right,align=left]{three DACs,\\monitor};\end{scope}\draw[->](n)--(5.4,1);\end{tikzpicture}\end{center}
+\answer{256 entries of 36 bits: 256 colours at one time out of $2^{36}$.}
+\end{pyq}
+
+\begin{pyq}{Four display technologies}{NIT Hamirpur, CS-314 end-sem, November 2023, Q1(b); similar: 2018 Q3(a), 2022 Q1(b)}{5 marks}
+\question{What are input/output devices? List the characteristics of raster systems, vector systems, plasma panels and LCDs.}
+\step{Input devices bring data to the program (keyboard, mouse, tablet, scanner, touch screen). Output devices show or print the result (monitor, printer, plotter).}
+\step{\textbf{Raster:} beam covers all rows; frame buffer; good for filled areas and photographs; staircase lines; refresh time is constant.}
+\step{\textbf{Vector:} beam follows the lines; display list; smooth lines and high resolution; flicker when there are many lines; no shaded areas.}
+\step{\textbf{Plasma:} gas cells between glass plates; emissive; bright, fast, wide angle; high power.}
+\step{\textbf{LCD:} liquid crystals between polarisers; non-emissive, needs a backlight; thin, light, low power; contrast depends on the angle.}
+\answer{Give four short points for each type and the two sketches (raster rows, vector lines).}
+\end{pyq}

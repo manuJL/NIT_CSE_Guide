@@ -1,0 +1,300 @@
+% Concepts Book, Unit 2: Laser physics
+\section{Unit 2: Laser physics}
+
+\needspace{11\baselineskip}\subsection{Light and atoms: photons and energy levels}
+\oneline{An atom can hold only certain amounts of energy, and it moves between them by taking in or giving out one photon of exactly the right size.}
+\daily{A staircase. You can stand on step 1 or step 2 but not between them. To go up you need exactly one step's worth of energy; when you come down you give it back.}
+\numfirst The energy of a photon in electron-volts is $12400$ divided by the wavelength in \AA:
+\begin{center}\small\begin{tabular}{@{}lccc@{}}\toprule
+light & wavelength & photon energy & laser that uses it\\\midrule
+red & 6328 \AA & 1.96 eV & He-Ne\\
+deep red & 6943 \AA & 1.79 eV & ruby\\
+near infrared & 8700 \AA & 1.43 eV & GaAs diode\\
+far infrared & 106\,000 \AA & 0.117 eV & CO$_2$\\\bottomrule\end{tabular}\end{center}
+Long wavelength means small energy.
+\formulahead\keyf{E_2-E_1=h\nu=\frac{hc}{\lambda},\qquad \frac{N_2}{N_1}=e^{-(E_2-E_1)/kT}}
+\begin{symtab}
+$E_1,E_2$ & energies of the lower and upper level & J or eV\\
+$h$ & Planck's constant, $6.626\times10^{-34}$ & J\,s\\
+$\nu,\lambda$ & frequency and wavelength of the light & Hz, m\\
+$N_1,N_2$ & atoms per m$^3$ in the lower and upper level & m$^{-3}$\\
+$k,T$ & Boltzmann's constant, temperature & J/K, K
+\end{symtab}
+\textbf{The second formula (Boltzmann's law)} says how many atoms are upstairs in thermal equilibrium. For a 2 eV gap at 300 K, $kT=0.0259$ eV and $N_2/N_1=e^{-77}\approx10^{-34}$. Practically every atom is in the ground state.
+\begin{traps}
+Mixing eV and joule & 1 eV $=1.6\times10^{-19}$ J; divide joules by this to get eV\\
+Thinking that heating fills the upper level more than the lower & even at a huge temperature $N_2/N_1$ stays below 1
+\end{traps}
+\howasked{Photon energy (Mid Feb 2025), photons per second (End 2023 set B, Mid May 2023 set B), band gap from wavelength (End May 2026, Mid Feb 2026, Mid Sep 2019). See S29, S30, S49.}
+\begin{fullmarks}{2 marks: ``For a laser of 8000 \AA, what band gap is needed?''}
+\pts{\item $E_g=hc/\lambda=12400/8000=1.55$ eV (1).
+\item It must be a direct band gap, so that an electron can fall and give out a photon (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Absorption, spontaneous emission, stimulated emission}
+\oneline{Light and atoms meet in three ways: a photon is swallowed, a photon is released by itself, or a photon makes an excited atom release a twin photon.}
+\daily{Apples on a tree. Throwing an apple up into the branches is absorption. An apple falling by itself is spontaneous emission. A falling apple that knocks off another one, so that two fall together, is stimulated emission.}
+\begin{center}\figThreeProcesses\end{center}
+\numfirst Suppose 1000 photons per second pass through a gas and each photon has the same small chance (say 1 in 100 per group of atoms) of interacting, whether the atoms are up or down:
+\begin{center}\small\begin{tabular}{@{}cccc@{}}\toprule
+groups down ($N_1$) & groups up ($N_2$) & photons lost & photons gained\\\midrule
+10 & 1 & 100 & 10\\
+5 & 5 & 50 & 50\\
+1 & 10 & 10 & 100\\\bottomrule\end{tabular}\end{center}
+Only in the last row does the light grow. This is the whole idea of a laser.
+\formulahead\keyf{\text{absorption}=B_{12}\,\rho\,N_1,\qquad \text{spontaneous}=A_{21}N_2,\qquad \text{stimulated}=B_{21}\,\rho\,N_2}
+\begin{symtab}
+$\rho(\nu)$ & energy density of light per unit frequency & J\,s/m$^3$\\
+$A_{21}$ & chance per second that an excited atom drops by itself & s$^{-1}$\\
+$B_{12},B_{21}$ & strength of absorption, of stimulated emission & m$^3$\,J$^{-1}$\,s$^{-2}$
+\end{symtab}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+ & Spontaneous emission & Stimulated emission\\\midrule
+Trigger & none; random moment & a photon of the right energy\\
+Direction & any & same as the trigger photon\\
+Phase & random (incoherent) & same as the trigger photon (coherent)\\
+Amplifies light? & no & yes: one photon becomes two\\
+Found in & lamps, LEDs, the Sun & lasers\\\bottomrule\end{tabular}\end{center}
+\begin{traps}
+``Stimulated emission uses up the first photon'' & the first photon continues; two leave together\\
+``A photon of any energy can stimulate'' & it must have $h\nu=E_2-E_1$
+\end{traps}
+\howasked{Definitions and difference, 1 to 6 marks, in ten papers (for example End Jul 2022, End May 2024, Mid Oct 2025 set 2, Mid Feb 2026).}
+\begin{fullmarks}{3 marks: ``Distinguish spontaneous and stimulated emission''}
+\pts{\item Two small level diagrams (1).
+\item Spontaneous: the atom falls by itself after about $10^{-8}$ s, with random phase and direction (1).
+\item Stimulated: a photon with $h\nu=E_2-E_1$ makes it fall; the new photon has the same frequency, phase and direction, so light is amplified (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Einstein's coefficients}
+\oneline{Balancing the traffic up and down between two levels shows that absorption and stimulated emission are equally strong, and that spontaneous emission grows as the cube of the frequency.}
+\daily{A lift between two floors. In a steady state, as many people go up per minute as come down. Counting them tells you how fast each lift runs.}
+\numfirst How $A_{21}/B_{21}=8\pi h/\lambda^3$ changes with wavelength:
+\begin{center}\small\begin{tabular}{@{}lcc@{}}\toprule
+kind of light & $\lambda$ & $A_{21}/B_{21}$ (J\,s/m$^3$)\\\midrule
+microwave & 1 cm & $1.7\times10^{-26}$\\
+CO$_2$ laser & 10.6 $\mu$m & $1.4\times10^{-17}$\\
+red light & 0.70 $\mu$m & $4.9\times10^{-14}$\\
+X-ray & 1 \AA & $1.7\times10^{-2}$\\\bottomrule\end{tabular}\end{center}
+For X-rays spontaneous emission is enormously stronger. That is why the first amplifiers were for microwaves (masers) and X-ray lasers are very hard to build.
+\formulahead\keyf{B_{12}=B_{21},\qquad \frac{A_{21}}{B_{21}}=\frac{8\pi h\nu^3}{c^3},\qquad \frac{\text{stimulated}}{\text{spontaneous}}=\frac1{e^{h\nu/kT}-1}}
+The derivation, one move at a time, is the next box.
+\input{boxes/s27}
+\howasked{Derive the relations (many papers, 3 to 5 marks); find $B$ from $A$ (Mid Oct 2024 set 1); ratio for a lamp (Unit Test). See S27, S28.}
+\begin{fullmarks}{4 marks: ``Relation between Einstein's coefficients and its significance''}
+\pts{\item Equilibrium equation $B_{12}\rho N_1=A_{21}N_2+B_{21}\rho N_2$ (1).
+\item Solve for $\rho$ with $N_1/N_2=e^{h\nu/kT}$ (1).
+\item Compare with Planck's law: $B_{12}=B_{21}$, $A_{21}/B_{21}=8\pi h\nu^3/c^3$ (1).
+\item Meaning: inversion is needed for amplification; short-wavelength lasers are difficult (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Population inversion, pumping and metastable states}
+\oneline{A laser needs more atoms upstairs than downstairs, which never happens by itself, so energy must be pumped in and the atoms must be able to wait upstairs.}
+\daily{Filling a leaking bucket. The pump is the tap, spontaneous emission is the hole. With a big hole (life $10^{-8}$ s) the bucket never fills. With a tiny hole (life $10^{-3}$ s, a metastable level) it fills easily.}
+\begin{center}\figPopulation\end{center}
+\numfirst Pump $10^{20}$ atoms per second into a level. The number waiting there is (rate) $\times$ (life): with $10^{-8}$ s only $10^{12}$ atoms wait; with $3\times10^{-3}$ s there are $3\times10^{17}$. The metastable level holds 300\,000 times more.
+
+\textbf{Ways of pumping:} \textbf{optical} (a flash lamp: ruby), \textbf{electric discharge} (He-Ne, CO$_2$), \textbf{direct current} through a junction (diode laser), \textbf{chemical} (energy from a reaction, as in the HF laser).
+
+\textbf{Why two levels are not enough.} The pumping light has the same photon energy as the laser light. As the upper level fills, the pump knocks atoms down as often as up, because $B_{12}=B_{21}$. At best the two levels become equal.
+\begin{center}\figThreeFour\end{center}
+\begin{center}\small\begin{tabular}{@{}p{0.27\linewidth}p{0.32\linewidth}p{0.32\linewidth}@{}}\toprule
+ & Three-level laser & Four-level laser\\\midrule
+Lower laser level & the ground state (full) & a level above the ground (almost empty)\\
+Atoms to be pumped & more than half of all & a small fraction\\
+Pump power & very high & low\\
+Usual output & pulses & continuous\\
+Example & ruby & He-Ne, CO$_2$, Nd:YAG\\\bottomrule\end{tabular}\end{center}
+\begin{traps}
+``Inversion means all atoms are up'' & it only means $N_2>N_1$\\
+``Metastable means the lowest state'' & it is an excited state from which the drop is slow
+\end{traps}
+\howasked{Why inversion is needed (End Mar 2021); role of the metastable state (End Dec 2023, End Jun 2023); why two levels fail (Mid Feb 2025); three and four levels (Mid May 2023 set B, Mid Mar 2025). See S35.}
+\begin{fullmarks}{5 marks: ``Three- and four-level schemes; which is better?''}
+\pts{\item Two labelled diagrams (2).
+\item Three-level: laser ends on the crowded ground state, so over half the atoms must be lifted (1).
+\item Four-level: laser ends on an empty level, so a few atoms give inversion (1).
+\item Hence low threshold and continuous output: four-level is preferred (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Parts of a laser and how the light builds up}
+\oneline{Every laser has an active medium, a pump and two mirrors; the light grows on each pass and leaves through the mirror that lets a little through.}
+\daily{A singer, a microphone and a loudspeaker. A tiny sound goes round and round, growing each time, until it is a loud steady tone. The mirrors do this for light.}
+\begin{center}\figResonator\end{center}
+\numfirst Suppose light grows by 5\% on each pass and the mirrors lose 2\% per pass. After $n$ passes the light is $(1.05\times0.98)^n=1.029^n$ times stronger: 1.3 times after 10 passes, 17 times after 100. If the gain is only 1\%, then $1.01\times0.98=0.99$ and the light dies out. The gain at which growth just begins is the \textbf{threshold}.
+\formulahead\keyf{I(x)=I_0e^{\gamma x},\quad \gamma=\frac{(N_2-N_1)B_{21}h\nu}{c},\qquad L=\frac{n\lambda}{2}}
+\begin{symtab}
+$I_0,I(x)$ & intensity at the start and after a distance $x$ & W/m$^2$\\
+$\gamma$ & gain coefficient; positive only if $N_2>N_1$ & m$^{-1}$\\
+$L$ & distance between the mirrors & m\\
+$n$ & number of half-waves that fit between the mirrors & none
+\end{symtab}
+The second formula says that only waves that fit a whole number of half-waves between the mirrors survive. They are the \textbf{longitudinal modes}. A 1 m resonator holds about $3\times10^6$ half-waves of red light.
+
+\textbf{Derivation of the growth law in words.} Take a thin slice of thickness $dx$. The photons gained in it are proportional to the light already there ($I$), to the surplus of excited atoms ($N_2-N_1$) and to the thickness. So $dI=\gamma I\,dx$. When the growth of something is proportional to how much there already is, it grows exponentially, just like money at compound interest. Hence $I=I_0e^{\gamma x}$.
+\begin{traps}
+``Mirrors create the light'' & they only send it back; the active medium amplifies\\
+Both mirrors 100\% reflecting & then no beam could leave
+\end{traps}
+\howasked{Main components (Supp Jul 2023, Mid Feb 2025, Mid Feb 2020, Mid May 2023 set A); gain factor (End 2023 set B, 5 marks); number of modes (Unit Test). See S35, S69, S31.}
+\begin{fullmarks}{3 marks: ``Components of a laser''}
+\pts{\item Active medium: the atoms that are inverted and emit (1).
+\item Pump: the energy source that lifts them (1).
+\item Optical resonator: two parallel mirrors, one partly transparent, that send light back and forth so that it is amplified and becomes a narrow beam (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Coherence and the special properties of laser light}
+\oneline{Laser light is one colour, in step, in one direction and very concentrated.}
+\daily{A crowd walking in a street against soldiers marching in step. Ordinary light is the crowd; laser light is the march.}
+\begin{center}\figCoherence\end{center}
+\textbf{Coherence} means that the wave keeps a fixed, predictable phase.
+\begin{itemize}
+\item \textbf{Temporal coherence} (along the beam): if you know the phase now, you can predict it a time $\tau_c$ later. The distance travelled in that time is the \textbf{coherence length}.
+\item \textbf{Spatial coherence} (across the beam): all points across the beam are in step. This makes sharp interference fringes and lets the beam be focused to a tiny spot.
+\end{itemize}
+\numfirst Coherence length $L_c=c/\Delta\nu$:
+\begin{center}\small\begin{tabular}{@{}lcc@{}}\toprule
+source & spread of frequency $\Delta\nu$ & coherence length\\\midrule
+white light & $3\times10^{14}$ Hz & 1 $\mu$m\\
+ordinary He-Ne laser & $1.5\times10^9$ Hz & 0.2 m\\
+stabilised He-Ne laser & $10^6$ Hz & 300 m\\\bottomrule\end{tabular}\end{center}
+\formulahead\keyf{L_c=c\,\tau_c=\frac c{\Delta\nu},\qquad I=\frac PA}
+\begin{symtab}
+$\tau_c$ & coherence time & s\\
+$\Delta\nu$ & line width (spread of frequencies) & Hz\\
+$P,A$ & power of the beam, area it falls on & W, m$^2$
+\end{symtab}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Property & Laser & Ordinary lamp\\\midrule
+Monochromatic & one very narrow colour & many wavelengths\\
+Coherent & in step over cm to km & in step over micrometres\\
+Directional & spreads about 1 mm per metre & goes in all directions\\
+Intense & 2 mW on 1 mm: 2500 W/m$^2$ & 60 W bulb at 1 m: about 5 W/m$^2$\\\bottomrule\end{tabular}\end{center}
+\begin{traps}
+``Laser light is perfectly monochromatic'' & the line is very narrow but never of zero width, because the excited level has a finite life\\
+``Coherent means bright'' & it means in step
+\end{traps}
+\howasked{Characteristics (Mid Sep 2019, Unit Test, Mid Oct 2023 set B, Supp Jul 2023, End Dec 2023); coherence length (Mid Feb 2025). See S35, S69.}
+\begin{fullmarks}{4 marks: ``Characteristics of a laser''}
+Four headed points, one mark each, with a number: monochromatic (line width far below 1 \AA), coherent (coherence length of metres), directional (divergence about 1 milliradian), intense (all the power falls on a very small spot).
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Ruby laser (solid state, three-level)}
+\oneline{A flash lamp excites chromium ions in a pink ruby rod, which then give a short pulse of deep red light at 6943 \AA.}
+\daily{A camera flash that charges a rod instead of lighting a face. After each flash it must recharge.}
+\begin{center}\figRubySetup\end{center}\begin{center}\figRubyLevels\end{center}
+\textbf{Construction.} A rod of ruby (Al$_2$O$_3$ with about 0.05\% chromium) with polished, silvered ends. A xenon flash tube winds round it.
+
+\textbf{Working, in order.} \begin{enumerate}[nosep]
+\item The flash lifts Cr$^{3+}$ ions into two broad bands.
+\item They drop within $10^{-8}$ s to the metastable level, without light; the energy warms the rod.
+\item They wait there for about 3 ms and pile up.
+\item When more than half are up, one spontaneous photon starts an avalanche of stimulated emission at 6943 \AA.
+\end{enumerate}
+
+\textbf{Why pulses and spikes?} The laser ends on the crowded ground state. The avalanche empties the upper level faster than the flash can refill it, so the light stops, builds up again and stops again. Each flash gives a train of short spikes.
+\begin{center}\small\begin{tabular}{@{}ll@{\qquad}ll@{}}\toprule
+Type & solid state, three-level & Wavelength & 6943 \AA\ (red)\\
+Pump & xenon flash lamp & Output & pulses\\
+Active ion & Cr$^{3+}$ (Al$_2$O$_3$ is only the host) & Photon energy & 1.79 eV\\\bottomrule\end{tabular}\end{center}
+\begin{traps}
+``The aluminium oxide lases'' & it is only the host crystal\\
+``Green light comes out because green is absorbed'' & green and blue pump it; red comes out
+\end{traps}
+\howasked{End Jun 2023 (5 marks), Mid Feb 2020 (4 marks), Unit Test, Supp Jul 2023. See S34.}
+\begin{fullmarks}{5 marks}
+\pts{\item Diagram of the rod, flash tube and mirrors (1).
+\item Level diagram with $^4A_2$, $^4F_1$, $^4F_2$, $^2E$ (1).
+\item Pumping and fast drop (1).
+\item Stimulated emission at 6943 \AA\ (1).
+\item Pulsed because the lower level is the ground state (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{He-Ne laser (gas, four-level)}
+\oneline{A discharge excites helium, helium hands its energy to neon in collisions, and neon gives a steady red beam at 632.8 nm.}
+\daily{Two people putting boxes on a high shelf. The strong one (helium) lifts them and passes them to the one on the ladder (neon), who puts them exactly on the right shelf.}
+\begin{center}\figHeNeSetup\end{center}\begin{center}\figHeNeLevels\end{center}
+\numfirst How well do the levels match? He $2^1S$ is at 20.61 eV and Ne 3s at 20.66 eV. The difference, 0.05 eV, is about the energy of heat motion, so the transfer in a collision is easy. He $2^3S$ (19.82 eV) matches Ne 2s (19.78 eV) in the same way.
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Jump in neon & Wavelength & Kind\\\midrule
+3s $\to$ 2p & 632.8 nm & red, the usual line\\
+2s $\to$ 2p & 1.15 $\mu$m & infrared\\
+3s $\to$ 3p & 3.39 $\mu$m & infrared\\\bottomrule\end{tabular}\end{center}
+\textbf{Why ten helium atoms for one neon atom?} Helium catches the electrons' energy well, so there must be plenty of it. \textbf{Why a narrow tube?} Neon atoms in the 1s level can return to the ground only by touching the wall. In a wide tube they reach the wall too slowly, the lower levels stay full and the inversion is lost. \textbf{Why Brewster windows?} They let one polarisation pass with no reflection loss, so the beam is polarised.
+\begin{traps}
+``Helium emits the red light'' & neon does\\
+``632.8 nm is 2s to 2p'' & it is 3s to 2p; 2s to 2p is infrared
+\end{traps}
+\howasked{In 13 of the 33 papers. See S32.}
+\begin{fullmarks}{5 marks}
+\pts{\item Tube diagram: He and Ne about 10:1, 1 mm of mercury, DC discharge, two mirrors (1).
+\item Two-column level diagram with the transfer arrows (1).
+\item He excited, energy handed to Ne (1).
+\item 3s $\to$ 2p, 632.8 nm (1).
+\item 2p empties by spontaneous emission and 1s at the walls, so it runs continuously (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{CO$_2$ laser (molecular gas)}
+\oneline{Nitrogen, excited by a discharge, passes energy to the vibration of CO$_2$ molecules, which give a powerful infrared beam at 10.6 $\mu$m.}
+\daily{Three balls joined by two springs. They can breathe in and out, bend, or swing to one side. Each way of shaking has its own energy ladder.}
+\begin{center}\figCOtwoModes\end{center}\begin{center}\figCOtwoLevels\end{center}\begin{center}\figCOtwoSetup\end{center}
+\textbf{Reading the labels.} A level is written $(v_1v_2v_3)$: the number of energy steps in symmetric stretching, in bending, and in asymmetric stretching. So $(001)$ means one step of asymmetric stretching.
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+Gas & Job & How\\\midrule
+CO$_2$ & gives the laser light & $(001)\to(100)$: 10.6 $\mu$m; $(001)\to(020)$: 9.6 $\mu$m\\
+N$_2$ & fills the upper level & its first vibration has nearly the same energy as $(001)$ and lives long\\
+He & empties the lower levels, cools & many collisions; carries heat to the wall\\
+H$_2$O & helps to empty $(010)$ & collisions\\\bottomrule\end{tabular}\end{center}
+\numfirst Why infrared? A vibrational step is only 0.117 eV, so
+\calc{\lambda&=\frac{12400}{0.117}\ \text{\AA}\\&=106\,000\ \text{\AA}=10.6\ \mu\text{m}.}
+In He-Ne an \emph{electron} jumps through 1.96 eV, sixteen times more, so the light is visible.
+\begin{traps}
+``Glass windows are fine'' & glass absorbs 10.6 $\mu$m; ZnSe or NaCl is used\\
+``Nitrogen lases'' & it only stores and passes on energy
+\end{traps}
+\howasked{In ten papers, up to 7 marks with the split [2+2+2+1]. See S33.}
+\begin{fullmarks}{7 marks [2+2+2+1]}
+\pts{\item Three modes drawn and named (2).
+\item Level diagram with N$_2$ and CO$_2$ (2).
+\item Working: discharge, N$_2$ to $(001)$, laser lines 10.6 and 9.6 $\mu$m, relaxation (2).
+\item Roles of N$_2$ and He (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Semiconductor (diode) laser}
+\oneline{A strong forward current fills a thin junction with electrons and holes, which meet and give light; the polished ends of the crystal are the mirrors.}
+\daily{A narrow bridge with crowds pushed in from both sides. Where they meet, they pair off; each pair gives one photon.}
+\begin{center}\figDiodeLaser\end{center}\begin{center}\figDiodeBands\end{center}
+\textbf{Direct and indirect gap.} In GaAs an electron at the bottom of the conduction band is directly above a hole, so it can drop and give a photon. In silicon the bottom of the band is shifted sideways, and the electron needs a push from the lattice as well. The energy mostly becomes heat. So diode lasers use direct-gap materials.
+\begin{center}\figDirectIndirect\end{center}
+\numfirst Wavelengths from $\lambda(\text{\AA})=12400/E_g(\text{eV})$: 
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule Material & Band gap & Wavelength & Use\\\midrule
+GaAs & 1.42 eV & $12400/1.42\approx8700$ \AA\ $=0.87\ \mu$m & infrared diode laser\\
+InGaAsP & 0.95 eV & $12400/0.95\approx13\,000$ \AA\ $=1.3\ \mu$m & optical fibres\\
+InGaAsP & 0.80 eV & $12400/0.80=15\,500$ \AA\ $=1.55\ \mu$m & optical fibres\\
+GaN with In & about 2.7--3.4 eV & about 3650--4600 \AA & violet and blue\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Threshold.} At a small current the diode is only an LED (spontaneous emission). Above the threshold current the junction is inverted, stimulated emission wins, and the light output rises steeply.
+\begin{traps}
+``Silicon can be used'' & silicon has an indirect gap\\
+``A laser diode needs separate mirrors'' & the cleaved crystal faces reflect about 30\%, which is enough because the gain is very high
+\end{traps}
+\howasked{Difference from an ordinary diode (End Mar 2021, Mid Jan 2023, Mid Feb 2026); working (End Jul 2022); materials (three 1-mark questions). See S36.}
+\begin{fullmarks}{3 marks: ``Laser diode against an ordinary diode''}
+\pts{\item Material: direct gap (GaAs), not silicon (1).
+\item Doping: very heavy on both sides, run above a threshold current so that the junction is inverted (1).
+\item Ends cleaved and polished as mirrors; gives coherent light instead of only rectifying (1).}
+\end{fullmarks}
+
+\needspace{11\baselineskip}\subsection{Applications of lasers}
+\oneline{Each use depends on one special property: power, narrowness, coherence or a pure colour.}
+\begin{center}\small\begin{tabular}{@{}p{0.27\linewidth}p{0.36\linewidth}p{0.28\linewidth}@{}}\toprule
+Use & Which property & Common laser\\\midrule
+Cutting and welding metal & high intensity in a small spot & CO$_2$, fibre laser\\
+Eye and skin surgery & narrow beam, chosen wavelength & excimer, CO$_2$, argon\\
+Optical-fibre communication & narrow line, fast switching & InGaAsP diode\\
+Barcode reading, printing & narrow beam & diode, He-Ne\\
+Holography & long coherence length & He-Ne, argon\\
+Distance measurement (LIDAR) & short pulses, small spread & diode, Nd:YAG\\
+CD, DVD, Blu-ray & tiny focused spot & diode\\\bottomrule\end{tabular}\end{center}
+\howasked{``Two or four applications'' as part of longer questions (Mid Oct 2023 set B, Mid Oct 2024 set 1, End May 2026).}
+\mem{Unit 2 in one breath: inversion first ($B_{12}=B_{21}$), then mirrors. Ruby: flash, chromium, 694.3 nm, pulses. He-Ne: helium helps neon, 632.8 nm, steady. CO$_2$: nitrogen helps, 10.6 $\mu$m, powerful. Diode: direct gap, heavy doping, cleaved faces.}

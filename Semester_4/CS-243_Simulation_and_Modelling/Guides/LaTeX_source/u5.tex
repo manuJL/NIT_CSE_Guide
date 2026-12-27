@@ -1,0 +1,71 @@
+\section{Unit 5: Discrete event simulation}
+\idea{Keep a list of future events, sorted by time. Take the first one, jump the clock to it, change the state, plan new events, repeat.}
+\begin{pyq}{Words, world views and the event scheduling algorithm}{NIT Hamirpur, CSD-311, supplementary, December 2014, Q1(A), (D), Q2, Q3; FEL also in the main paper, Q1(A)}{5 marks}
+\question{Define four concepts of discrete event simulation. What is a world view? Explain the event scheduling algorithm with snapshots at clock $=t$ and clock $=t_1$.}
+\step{\textbf{Concepts:} system state, entity, event, \emph{event notice} (event with its time), \emph{future event list} (FEL: all notices sorted by time), activity, delay, clock.}
+\step{\textbf{World view:} the way the modeller looks at the system. \emph{Event scheduling}: which events come? \emph{Process interaction}: the life of one customer. \emph{Activity scanning}: at each small time step, which activity can start?}
+\cfig{\resizebox{0.98\linewidth}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=11mm}]
+\node[b] (a) at (0,0){1 take the first\\notice $(e,t_1)$\\from the FEL};\node[b] (b) at (3.7,0){2 clock $=t_1$};\node[b] (c) at (7.2,0){3 run event $e$:\\change the state};\node[b] (d) at (11,0){4 plan new events,\\put them in the FEL};\node[b] (e) at (14.9,0){5 update\\statistics};
+\foreach \u/\v in {a/b,b/c,c/d,d/e}\draw[->,thick] (\u)--(\v);\draw[->,thick] (e.south)-- ++(0,-0.7) -| (a.south);\end{tikzpicture}}}{The event scheduling loop}
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule Clock & State & FEL & Remark\\\midrule $t$ & $(5,1,6)$ & $(3,t_1),(1,t_2),(1,t_3),\dots$ & event 3 is next\\ $t_1$ & $(5,1,5)$ & $(1,t_2),(4,t^*),(1,t_3),\dots$ & new notice $(4,t^*)$ put in the right place\\\bottomrule\end{tabular}\end{center}
+\answer{Four concepts, three views, five steps, two snapshots.}
+\end{pyq}
+\textbf{Generation of arrivals (bootstrapping):} each arrival plans the next one: clock $+$ new random gap. So only one future arrival is in the list. \textbf{Resource seizing:} an entity that needs a server takes it (seize), holds it for the service time (delay) and gives it back (release); if none is free, it waits.
+\begin{pyq}{Six trucks, two loaders, one scale}{NIT Hamirpur, CSD-311, supplementary, December 2014, Q8}{10 marks}
+\question{Trucks are loaded (two loaders), weighed (one scale), travel and come back. FIFO. Loading: 10, 5, 5, 10, 15, 10, 10. Weighing: 12, 12, 12, 16, 12, 16. Travel: 60, 100, 40, 40, 80. At time 0 five trucks are at the loaders and one is at the scale. Stop at 64 minutes. Find the busy times and the utilizations.}
+\step{Start: T1 on the scale (until 12). T2 is loaded until 10, T3 until 5. T4, T5, T6 wait.}
+\begin{center}\small\begin{tabular}{@{}rlccccrr@{}}\toprule Clock & Event & \shortstack{Wait\\loader} & \shortstack{Loaders\\busy} & \shortstack{Wait\\scale} & \shortstack{Scale\\busy} & \shortstack{Sum\\loaders} & \shortstack{Sum\\scale}\\\midrule
+0&start&3&2&0&1&0&0\\5&T3 loaded&2&2&1&1&10&5\\10&T2, T4 loaded&0&2&3&1&20&10\\12&T1 weighed&0&2&2&1&24&12\\20&T5 loaded&0&1&3&1&40&20\\24&T3 weighed&0&1&2&1&44&24\\25&T6 loaded&0&0&3&1&45&25\\36&T2 weighed&0&0&2&1&45&36\\52&T4 weighed&0&0&1&1&45&52\\64&T5 weighed&0&0&0&1&45&64\\\bottomrule\end{tabular}\end{center}
+\step{Sum loaders: add (busy loaders) $\times$ (time to the next event). Example 12 to 20: $2\cdot8=16$, $24+16=40$.}
+\step{Loader utilization: $\frac{45/2}{64}=0.35$. Scale: $\frac{64}{64}=1.00$.}
+\answer{Loaders 45 minutes together, 0.35 each; scale 64 minutes, 1.00. The scale is the bottleneck: buy a second scale, not a loader.}
+\end{pyq}
+\codefile[queue.cpp]{prog/queue.cpp}
+\outfile{prog/queue.out}
+The first line repeats the grocery table. The second line agrees with the formula for M/M/1: this is a simple \emph{verification} of the program.
+\subsection{Telephone system and computer networks}
+\textbf{Telephone system.} State: busy lines, state of each telephone. Events: call arrives, call ends. A call is \emph{lost} if all lines are busy (no waiting), or \emph{blocked} if the other person is speaking. Measure: lost calls divided by all calls. For Poisson arrivals and $c$ lines there is a formula to test the program (Erlang B), with offered load $a=\lambda\times$ mean call time:
+\keyf{B(0)=1,\qquad B(c)=\frac{a\,B(c-1)}{c+a\,B(c-1)}}
+\begin{wex}{four lines}
+40 calls per hour, 3 minutes each: $a=40\cdot3/60=2$. $B(1)=\frac23=0.667$; $B(2)=\frac{2\cdot0.667}{2+2\cdot0.667}=0.400$; $B(3)=\frac{0.8}{3.8}=0.211$; $B(4)=\frac{0.421}{4.421}=0.095$. So 9.5\% of the calls are lost.
+\end{wex}
+\textbf{Computer network.} Entities: packets. Server: the link (service time $=$ size / rate). Queue: the buffer of the router; a full buffer loses packets. Events: packet arrives, transmission ends, packet reaches the next node. Measures: delay, loss, throughput.
+
+\section{Unit 6: Simulating an operating system; languages}
+\idea{An operating system is a queuing system: tasks are customers, processor and disk are servers.}
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}X@{}}\toprule
+\textbf{Part} & \textbf{In the simulation}\\\midrule
+Delayed calls & ``call this function in 5 ms'' $=$ an event notice in the FEL (time-outs, sleep)\\
+Policy & the rule for the next task: FIFO, shortest first, priority, round robin; keep it apart from the mechanism, so that it can be exchanged\\
+Priority queue & a heap: insert and take the most important in $O(\log n)$; used for the FEL and the ready list\\
+Task & entity with arrival, run time left, priority, state (ready, running, waiting)\\
+Counters & numbers that only grow: tasks finished, switches, lost packets\\
+Summary statistics & mean, variance, minimum, maximum\\
+Utilization & busy time / total time\\
+Occupancy & mean number in the queue $=\frac1T\sum(\text{number}\times\text{duration})$\\
+Distribution & a histogram: count values in classes\\
+Transit time & time of leaving minus time of entering\\\bottomrule
+\end{tabularx}
+
+The next program is our own example of these parts. The most important task runs; a new, more important one stops it.
+\codefile[os.cpp]{prog/os.cpp}
+\outfile{prog/os.out}
+Check by hand: B needs 4 units from 2 to 6: transit 4. C: 3 to 8: 5. D: 12 to 15: 3. A: 0 to 16: 16. Mean $=28/4=7$.
+\watch{A very important task can hold back the others for ever (starvation). Cure: raise the priority of waiting tasks (ageing).}
+\subsection{Simulation languages}
+\cmp{Tool}{Good}{Weak}{C++ & fast, everything possible & you write clock, FEL and statistics\\ GPSS & queues in a few lines & old, only for flows of customers\\ MATLAB, Simulink & continuous systems, plots & costs money, slow loops\\ Network simulators (ns-3, OMNeT++) & protocols are ready & long to learn\\}
+\textbf{GPSS} describes the life of a customer (transaction) as blocks. A shop with one counter, arrivals every $5\pm2$ minutes and service $4\pm1$ minutes (not run here: we have no GPSS system):
+\begin{code}[language={}]{A shop in GPSS (not run)}
+        GENERATE  5,2       ; arrival every 5 +- 2 minutes
+        QUEUE     LINE      ; statistics of the line begin
+        SEIZE     CLERK     ; take the server, or wait
+        DEPART    LINE      ; statistics of the line end
+        ADVANCE   4,1       ; service 4 +- 1 minutes
+        RELEASE   CLERK     ; give the server back
+        TERMINATE 1         ; leave the system
+        START     100       ; stop after 100 customers
+\end{code}
+\subsection{Analysis of the output}
+One run is one sample. Make $n$ independent runs (different seeds), take the mean $\bar Y$ and the standard deviation $S$:
+\keyf{\bar Y\pm t_{\alpha/2,\,n-1}\,\frac S{\sqrt n}}
+For a long-run value, throw away the beginning (\emph{warm-up}), because the empty start is not typical.

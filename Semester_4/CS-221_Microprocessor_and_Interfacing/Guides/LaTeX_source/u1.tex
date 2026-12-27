@@ -1,0 +1,126 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: The 8085 microprocessor}
+\subsection{What a microprocessor is}
+\idea{A microprocessor is a complete CPU on one chip: arithmetic, control and a few registers. Add memory and input/output, and you have a computer.}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}X@{}}\toprule
+\textbf{Year} & \textbf{Step in history}\\\midrule
+1971 & Intel 4004: 4 bits, made for a calculator\\
+1972, 1974 & 8008 and 8080: 8 bits\\
+1976 & \textbf{8085}: 8 bits, one 5 V supply, clock generator on the chip. Zilog Z-80: 8 bits, runs 8080 programs\\
+1978, 1979 & \textbf{8086}: 16 bits. 8088: the same inside, but 8 data lines. Motorola 68000\\
+1982--1989 & 80286; 80386 (32 bits); 80486 (with cache and floating point)\\
+1993 & Pentium: two integer pipelines, 64-bit data bus\\\bottomrule
+\end{tabularx}
+\textbf{Classification:} by word length (4, 8, 16, 32, 64 bits); by instruction set (RISC, CISC); by use (general purpose, microcontroller, signal processor).
+
+\cmp{Word}{Microprocessor}{Microcontroller}{On the chip & CPU only & CPU, memory, ports, timer\\ Example & 8085, 8086 & 8051, AVR, the chips in robots\\}
+
+\subsection{Architecture of the 8085}
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize},b/.style={bx,minimum height=8mm,minimum width=2cm}]
+\draw[line width=2.4pt,cbblue] (-0.8,0)--(13,0);\node[font=\footnotesize] at (11.6,0.25){internal data bus, 8 bits};
+\node[b] (a) at (0.2,-1.2){Accumulator\\A};\node[b] (t) at (2.6,-1.2){Temporary\\register};\node[b,fill=ansgreen!12] (alu) at (1.4,-2.7){ALU (8 bits)};\node[b] (f) at (4.2,-2.7){Flags};\node[b] (ir) at (5.4,-1.2){Instruction\\register, decoder};
+\node[b,minimum height=2.6cm] (r) at (8.6,-2){B \quad C\\D \quad E\\H \quad L\\SP (16 bits)\\PC (16 bits)};\node[b] (al) at (11.8,-1.2){Address latch,\\buffers};\node[b] (tc) at (5.4,-4.2){Timing and control};
+\node[b] (in) at (2,1.2){Interrupt control};\node[b] (se) at (6.4,1.2){Serial I/O control};
+\foreach \n in {a,t,ir,r}\draw[<->,thick] (\n.north)--(\n.north|-0,-0.05);\draw[<->,thick] (in.south)--(in.south|-0,0.05);\draw[<->,thick] (se.south)--(se.south|-0,0.05);
+\draw[->,thick] (a.south)--(a.south|-alu.north);\draw[->,thick] (t.south)--(t.south|-alu.north);\draw[->,thick] (alu)--(f);\draw[->,thick] (ir)--(tc);\draw[->,thick] (r.east|-al.west)--(al.west);
+\draw[->,thick] (al.south)--++(0,-1) node[below,align=center]{A$_{15}$--A$_8$ and\\AD$_7$--AD$_0$};\draw[->,thick] (tc.east)--++(1,0) node[right]{\bb{RD}, \bb{WR}, IO/\bb{M}, ALE, HLDA, \dots};
+\node[anchor=south] at (2,1.65){TRAP, RST 7.5, 6.5, 5.5, INTR, \bb{INTA}};\node[anchor=south] at (6.9,1.65){SID, SOD};
+\end{tikzpicture}}}{Block diagram of the 8085}
+
+\textbf{Registers.} A is the accumulator: one operand and the result of nearly every operation. B, C, D, E, H, L are 8-bit registers. In pairs (BC, DE, HL) they hold 16 bits. HL is special: \cc{M} in an instruction means ``the memory byte at the address in HL''. The \textbf{stack pointer} SP holds the address of the top of the stack. The \textbf{program counter} PC holds the address of the next instruction byte.
+
+\subsection{Pins and buses}
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}X@{}}\toprule
+\textbf{Group (40 pins)} & \textbf{Signals}\\\midrule
+Address bus (16 lines) & A$_{15}$--A$_8$, and AD$_7$--AD$_0$ at the start of a cycle. One direction: out. $2^{16}=64$ KB\\
+Data bus (8 lines) & AD$_7$--AD$_0$ in the rest of the cycle. Both directions\\
+Control and status & ALE, \bb{RD}, \bb{WR}, IO/\bb{M}, S$_1$, S$_0$\\
+Interrupts & TRAP, RST 7.5, RST 6.5, RST 5.5, INTR (in), \bb{INTA} (out)\\
+DMA & HOLD (in), HLDA (out)\\
+Others & READY, \bb{RESET IN}, RESET OUT, X$_1$, X$_2$ (crystal), CLK OUT, SID, SOD, V$_{CC}$ (+5 V), V$_{SS}$\\\bottomrule
+\end{tabularx}
+
+\textbf{Demultiplexing.} The same eight pins carry the low address first and the data later. This saves pins. When \textbf{ALE} (address latch enable) is high, a latch such as the 74LS373 stores the low address. After that the pins are free for data.
+\cfig{\begin{tikzpicture}[every node/.append style={font=\small}]
+\node[bx,minimum height=2.7cm,minimum width=1.9cm] (c) at (0,0){8085};\node[bx,fill=ansgreen!12,minimum height=1cm] (l) at (5,-0.1){latch 74LS373};
+\draw[->,line width=1.4pt] (0.95,1)--node[above,font=\footnotesize]{A$_{15}$--A$_8$}(9,1);\draw[->,line width=1.4pt] (0.95,-0.1)--node[above,font=\footnotesize,pos=0.3]{AD$_7$--AD$_0$}(l.west);\draw[->,line width=1.4pt] (l.east)--node[above,font=\footnotesize]{A$_7$--A$_0$}(9,-0.1);\draw[<->,line width=1.4pt] (2.9,-0.1)|-node[pos=0.75,above,font=\footnotesize]{D$_7$--D$_0$}(9,-1.7);\draw[->,thick] (0.95,-1.1)-|node[near start,above,font=\footnotesize]{ALE}(4.2,-0.6);
+\end{tikzpicture}}{Separating the low address from the data}
+
+\subsection{Flag register}
+\cfig{\begin{tikzpicture}\foreach \i/\t in {0/S,1/Z,2/--,3/AC,4/--,5/P,6/--,7/CY}{\draw[thick,cbblue,fill=cblight] (\i*1.2,0) rectangle (\i*1.2+1.2,0.7);\node[font=\small] at (\i*1.2+0.6,0.35){\t};\node[font=\footnotesize] at (\i*1.2+0.6,0.95){\pgfmathparse{int(7-\i)}D$_{\pgfmathresult}$};}\end{tikzpicture}}{Flag register of the 8085. Three bits are not used.}
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}X@{}}\toprule
+\textbf{Flag} & \textbf{It becomes 1 if}\\\midrule
+S (sign) & bit D$_7$ of the result is 1\\
+Z (zero) & the result is 00H\\
+AC (auxiliary carry) & a carry goes from bit 3 to bit 4 (used only by DAA)\\
+P (parity) & the result has an \emph{even} number of 1s\\
+CY (carry) & there is a carry out of bit 7, or a borrow in subtraction\\\bottomrule
+\end{tabularx}
+\begin{wex}{flags after adding 9BH and 75H}
+$1001\,1011+0111\,0101=1\ 0001\,0000$. So A $=$ 10H and a carry goes out: CY $=1$.
+
+Low halves: BH $+$ 5H $=$ 10H, so AC $=1$. The result is not zero: Z $=0$. Bit 7 is 0: S $=0$.
+
+The result has one 1, an odd number: P $=0$.
+\end{wex}
+
+\subsection{Instructions: length, groups, addressing}
+\begin{tabularx}{\linewidth}{@{}p{3.2cm}X p{3cm}@{}}\toprule
+\textbf{Group} & \textbf{Examples} & \textbf{Flags change?}\\\midrule
+Data transfer & MOV, MVI, LXI, LDA, STA, LHLD, SHLD, LDAX, STAX, XCHG & No\\
+Arithmetic & ADD, ADI, SUB, INR, DCR, INX, DCX, DAD, DAA & Yes (INX, DCX: none; DAD: only CY)\\
+Logical & ANA, ORA, XRA, CMP, CPI, RLC, RRC, RAL, RAR, CMA, STC & Yes (rotate: only CY; CMA: none)\\
+Branch & JMP, JZ, JNC, CALL, RET, RST n, PCHL & No\\
+Stack, I/O, control & PUSH, POP, XTHL, IN, OUT, EI, DI, SIM, RIM, HLT, NOP & No (POP PSW: all)\\\bottomrule
+\end{tabularx}
+
+\begin{tabularx}{\linewidth}{@{}p{3cm}p{3.1cm}X@{}}\toprule
+\textbf{Addressing mode} & \textbf{Example} & \textbf{Where is the data?}\\\midrule
+Immediate & \cc{MVI A,32H} & In the instruction\\
+Direct & \cc{LDA 2050H} & At the address in the instruction\\
+Register & \cc{MOV A,B} & In a register\\
+Register indirect & \cc{MOV A,M}, \cc{LDAX D} & In memory; a register pair holds the address\\
+Implied (implicit) & \cc{CMA}, \cc{RLC} & Fixed by the instruction, here A\\\bottomrule
+\end{tabularx}
+\watch{A 16-bit number is stored with the \emph{low} byte first. \cc{LDA 2050H} is stored as 3A 50 20.}
+
+\subsection{Solved questions for Unit 1}
+\begin{pyq}{Flag register}{NIT Hamirpur, CS-212, December 2022, Q5 (5 marks). Also CS-214, December 2014, Q1(A): flags of 8085, Z-80 and 8086 (7 marks)}{5 marks}
+\question{Give the format of the flag register in 8085. Explain each flag with a suitable example.}
+\step{Draw the 8-bit figure: S, Z, --, AC, --, P, --, CY.}
+\step{Give the table with the five conditions.}
+\step{Work out one addition that shows all flags, such as 9BH $+$ 75H above: CY $=1$, AC $=1$, S $=0$, Z $=0$, P $=0$.}
+\step{For the 2014 form add: Z-80 has S, Z, H (half carry), P/V (parity or overflow), N (last operation was a subtraction) and C. The 8086 has nine flags: the same five and T (trap), I (interrupt), D (direction), O (overflow).}
+\answer{Figure + table + one worked addition.}
+\end{pyq}
+\begin{pyq}{One-, two- and three-byte instructions}{NIT Hamirpur, CS-212, December 2022, Q3}{5 marks}
+\question{Explain 1 byte, 2 byte and 3 byte instructions along with suitable examples.}
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule Length & Contents & Example & Bytes in memory\\\midrule 1 & opcode & \texttt{MOV A,B} & 78\\ 2 & opcode, 8-bit data or port & \texttt{MVI A,32H} & 3E 32\\ 3 & opcode, low byte, high byte & \texttt{LDA 2050H} & 3A 50 20\\\bottomrule\end{tabular}\end{center}
+\step{Explain why: a register fits in the opcode (3 bits). An 8-bit number needs one more byte. An address needs two more.}
+\step{Each extra byte needs one more memory read, so 3 T states more.}
+\answer{Table + one sentence for each length.}
+\end{pyq}
+\begin{pyq}{Five small tasks}{NIT Hamirpur, CS-212, December 2022, Q10}{5 marks}
+\question{A $=$ AAH and CY $=0$. (i) Show A after RLC twice. (ii) Distinguish SIM and RIM. (iii) Load F2H in memory location 8000H using indirect addressing. (iv) List four categories of 8085 instructions that manipulate data. (v) Load the accumulator.}
+\step{(i) RLC moves every bit one place left; the top bit goes to bit 0 and to CY. $1010\,1010\to0101\,0101$ (55H, CY $=1$) $\to1010\,1010$ (AAH, CY $=0$).}
+\step{(ii) SIM \emph{sends} A to the interrupt masks and to the SOD pin. RIM \emph{reads} masks, waiting interrupts and the SID pin into A.}
+\step{(iii) \texttt{LXI H,8000H} then \texttt{MVI M,F2H}.}
+\step{(iv) Arithmetic, logical, rotate (shift), and compare instructions. (Data transfer only copies.)}
+\step{(v) The question is cut short in the paper. Three ways: \texttt{MVI A,32H}, \texttt{LDA 2050H}, \texttt{MOV A,M}.}
+\answer{(i) AAH with CY $=0$ after two rotations. Others as above.}
+\end{pyq}
+\begin{pyq}{Flags after ORA and CMP}{NIT Hamirpur, CS-212, November 2023, Q10(c)}{2 marks}
+\question{What will be the status of the flags after ORA C and CMP B? Describe the instructions with an example.}
+\step{ORA C: A $\leftarrow$ A OR C. CY and AC become 0; S, Z, P follow the result. Example: 3AH OR 45H $=$ 7FH $=0111\,1111$. Seven 1s: P $=0$, S $=0$, Z $=0$.}
+\step{CMP B: works out A $-$ B, changes only the flags; A stays. If A $<$ B: CY $=1$, Z $=0$. If A $=$ B: Z $=1$, CY $=0$. If A $>$ B: both 0.}
+\step{Example: A $=$ 30H, B $=$ 45H: CY $=1$, Z $=0$, S $=1$. A is still 30H.}
+\answer{Checked with an 8085 simulator program.}
+\end{pyq}
+\begin{pyq}{What is in A at the end?}{NIT Arunachal Pradesh, EC310A end-sem, 2024, Q5}{3 marks}
+\question{CY is 0 at first. Find A after: MVI A,07H; RLC; MOV B,A; RLC; RLC; ADD B; RRC.}
+\step{07H $\to$ RLC $\to$ 0EH. B $=$ 0EH.}
+\step{RLC $\to$ 1CH. RLC $\to$ 38H.}
+\step{ADD B: 38H $+$ 0EH $=$ 46H. (This is $7\times10=70$.)}
+\step{RRC: $0100\,0110\to0010\,0011=$ 23H.}
+\answer{A $=$ 23H (35 in decimal). The program is $x\times10/2$.}
+\end{pyq}

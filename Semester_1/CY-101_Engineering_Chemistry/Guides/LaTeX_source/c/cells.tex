@@ -1,0 +1,64 @@
+\section{Electrochemistry, batteries and fuel cells}\label{s:cells}
+\idea{Some metals give away electrons more easily than others. If we make the electrons travel through a wire on their way to the receiver, we get an electric current.}
+\life{Water flows from a high tank to a low tank, and a wheel in the pipe does work. Electrons flow from the anode to the cathode, and a bulb in the wire gives light. Voltage is the difference in height.}
+\subsection{Electrodes and cells}
+\textbf{Two words to learn.} Oxidation is loss of electrons. Reduction is gain of electrons.
+\remember{\textbf{An}ode = \textbf{Ox}idation, \textbf{Red}uction = \textbf{Cat}hode (``An Ox, Red Cat''). This is true for every cell.}
+\cmp{Point}{Galvanic cell}{Electrolytic cell}{Energy change & chemical $\to$ electrical & electrical $\to$ chemical\\ Reaction & happens by itself ($\Delta G<0$) & must be forced ($\Delta G>0$)\\ Anode & negative & positive\\ Cathode & positive & negative\\ Example & Daniell cell, battery in use & charging a battery, electroplating\\}
+\ifcon\textbf{Electrode potential} is the tendency of an electrode to take or give electrons, compared with the hydrogen electrode (0 V). At 25\,\si{\celsius} and 1 M it is the standard electrode potential $E^\circ$. Here are some reduction potentials in volts:
+\par\smallskip{\small\begin{tabular}{@{}lllllllll@{}}\toprule Li & Mg & Al & Zn & Fe & Sn & \ce{H2} & Cu & Ag\\\midrule $-3.04$ & $-2.37$ & $-1.66$ & $-0.76$ & $-0.44$ & $-0.14$ & 0.00 & $+0.34$ & $+0.80$\\\bottomrule\end{tabular}}\par\smallskip 
+\par A more negative value means that the metal gives electrons more easily, so it is the anode.
+\keyf{E^\circ_{\text{cell}}=E^\circ_{\text{cathode}}-E^\circ_{\text{anode}}}
+\begin{wex}{EMF of the Daniell cell}
+\step{\textbf{Choose the electrodes.} Zn ($-0.76$) is lower than Cu ($+0.34$), so Zn is the anode.}
+\step{\textbf{Subtract.}}
+\[ E^\circ=0.34-(-0.76)=1.10\ \text{V} \]
+\answer{1.10 V.}
+\end{wex}\fi
+\Q{B07}
+\subsection{The Nernst equation}
+\ifcon\textbf{Numbers first.} For the Daniell cell keep \ce{Cu^2+} at 1 M and change \ce{Zn^2+}:
+\par\smallskip{\small\begin{tabular}{@{}llll@{}}\toprule \ce{[Zn^2+]} (M) & 0.01 & 1 & 10\\\midrule $E$ (V) & 1.159 & 1.100 & 1.070\\\bottomrule\end{tabular}}\par\smallskip 
+\par More product (\ce{Zn^2+}) gives a lower voltage. The Nernst equation puts this into a formula.\fi
+\Q{B09}\Q{B08}
+\ifcon\begin{wex}{Daniell cell with dilute copper sulphate}
+\question{Find the EMF of \ce{Zn | Zn^2+(1 M) || Cu^2+(0.01 M) | Cu} at 25\,\si{\celsius}.}
+\step{\textbf{Reaction:} \ce{Zn + Cu^2+ -> Zn^2+ + Cu}, $n=2$, $Q=1/0.01=100$.}
+\step{\textbf{Use the Nernst equation.}}
+\[ E=1.10-\frac{0.0591}{2}\log100=1.10-0.0591=1.041\ \text{V} \]
+\answer{1.04 V.}
+\end{wex}
+\subsection{Concentration cells}
+A concentration cell has the \textbf{same metal and the same ion} on both sides, but at different concentrations. $E^\circ=0$, so only the difference in concentration gives a voltage.
+\cfig{\figConcCell}{Copper concentration cell.}
+The dilute side is the anode: copper dissolves there and its concentration rises. The concentrated side is the cathode.
+\keyf{E=\frac{0.0591}{n}\log\frac{c_2}{c_1}\quad(c_2>c_1,\ 25\,\si{\celsius})}
+\begin{wex}{a copper concentration cell}
+\question{Find the EMF when $c_1=0.01$ M and $c_2=0.1$ M.}
+\step{\textbf{Put in the numbers} with $n=2$:}
+\[ E=\frac{0.0591}{2}\log\frac{0.1}{0.01}=0.02955\times1=0.0296\ \text{V} \]
+\answer{0.0296 V, about 30 mV. The current stops when the two concentrations become equal.}
+\end{wex}\fi
+\subsection{Batteries}
+\Q{B01}\Q{B05}\Q{B02}\Q{B04}\Q{B03}
+\par\smallskip{\small\begin{tabularx}{\linewidth}{@{}lXXXl@{}}\toprule \textbf{Battery} & \textbf{Anode} & \textbf{Cathode} & \textbf{Electrolyte} & \textbf{Voltage}\\\midrule Dry cell & Zn & \ce{MnO2} & \ce{NH4Cl} + \ce{ZnCl2} paste & 1.5\\ Lead storage & Pb & \ce{PbO2} & dilute \ce{H2SO4} & 2.0\\ Ni--Cd & Cd & NiO(OH) & KOH & 1.2--1.4\\ Li-ion & \ce{Li_xC6} & \ce{LiCoO2} & \ce{LiPF6} in organic solvent & 3.7\\\bottomrule\end{tabularx}}\par\smallskip 
+\subsection{Fuel cells}
+\Q{B06}
+\ifnotmid\begin{topicbox}{Solid oxide fuel cell (SOFC)}{in the syllabus, never asked so far}
+\textbf{Idea.} The electrolyte is a hard ceramic. At high temperature \ce{O^2-} ions can move through it.
+\cfig{\figSOFC}{Solid oxide fuel cell.}
+\begin{align*}
+\text{Cathode:}\quad & \ce{O2 + 4e- -> 2O^2-}\\
+\text{Anode:}\quad & \ce{2H2 + 2O^2- -> 2H2O + 4e-}\\
+\text{Overall:}\quad & \ce{2H2 + O2 -> 2H2O}
+\end{align*}
+\textbf{Materials.} Electrolyte: zirconia with yttria, \ce{ZrO2 + Y2O3}. Anode: nickel with zirconia. Cathode: strontium-doped lanthanum manganite.\par
+\textbf{Merits.} No costly platinum; CO and natural gas can also be used as fuel; efficiency about 60\,\%, and up to 85\,\% if the waste heat is used. \textbf{Limits.} Works only at 650--1000\,\si{\celsius}; slow to start; the ceramic can crack. \textbf{Use:} power stations and backup power.
+\end{topicbox}\fi
+\ifcon\needspace{9\baselineskip}\subsection{How long should the answer be?}
+The solved boxes above are full-marks answers for the marks printed in the paper. Shorten or extend them like this:
+\par\smallskip{\small\begin{tabularx}{\linewidth}{@{}p{0.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule \textbf{Question} & \textbf{1--2 marks} & \textbf{3 marks} & \textbf{5 marks}\\\midrule
+\raggedright Any battery & electrodes, electrolyte, voltage & add both electrode reactions & diagram, construction, discharge, charge, uses\\
+\raggedright Hydrogen--oxygen fuel cell & definition and overall reaction & diagram and electrode reactions & add comparison with a galvanic cell and uses\\
+\raggedright Nernst equation & formula with symbols & numerical with all steps & derivation from $\Delta G$ and applications\\
+\bottomrule\end{tabularx}}\par\smallskip \fi

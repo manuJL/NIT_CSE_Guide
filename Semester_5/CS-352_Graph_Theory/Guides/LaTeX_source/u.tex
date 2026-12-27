@@ -1,0 +1,297 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Graphs, trees, cut sets, planar graphs}
+\subsection{Basic words}
+$G=(V,E)$ with $n$ vertices and $m$ edges. \textbf{Degree} = number of edge ends at a vertex. \textbf{Simple graph:} no loops, no double edges. A \emph{pseudograph} allows both.
+\keyf{\sum_v\deg(v)=2m\qquad\text{so the number of vertices with odd degree is even}}
+\cmp{Word}{Meaning}{Repeats}{
+Walk & a chain of edges & everything allowed\\
+Trail & walk & no edge twice\\
+Path & walk & no vertex twice\\
+Circuit & closed trail & vertices may repeat\\
+Cycle & closed path & only start = end\\}
+\textbf{Isomorphic:} the same graph with other names: a one-to-one map of vertices that keeps the edges. \emph{To disprove:} compare $n$, $m$, degrees, triangles. \emph{To prove:} write the map and check each edge.\par
+\textbf{Euler circuit} (uses every \emph{edge} once): exists if the graph is connected and all degrees are even. \textbf{Euler path:} exactly two odd vertices. \textbf{Hamiltonian circuit} (visits every \emph{vertex} once): no easy test is known (NP-complete).
+
+\subsection{Trees}
+\idea{A tree is a connected graph without cycles.} For a graph with $n$ vertices these say the same: connected without cycle; connected with $n-1$ edges; no cycle and $n-1$ edges; exactly one path between any two vertices.
+\begin{itemize}
+\item Each tree with $n\ge2$ has at least two leaves. Each edge is a bridge.
+\item \textbf{Metric:} $d(u,v)$ = length of the shortest path. \emph{Eccentricity} of $v$ = greatest distance from $v$. \emph{Radius} = smallest, \emph{diameter} = greatest eccentricity. \emph{Centre} = vertices with the smallest one. A tree has one or two centres.
+\end{itemize}
+\begin{wex}{centre of a tree}
+\F{metric}
+Eccentricities: a 3, b 2, c 2, d 3, e 3. Radius 2, diameter 3, centres b and c. Quick way: remove all leaves again and again until one or two vertices remain.
+\end{wex}
+
+\subsection{Spanning trees, fundamental circuits, cut sets}
+A \textbf{spanning tree} contains all vertices. The edges that are not in it are \textbf{chords}; together they are the \textbf{cotree}. There are $m-n+1$ chords (\emph{nullity}); $n-1$ is the \emph{rank}.\par
+\textbf{Fundamental circuit:} one chord + the tree path between its ends. \textbf{Cut set:} a smallest set of edges whose removal separates the graph. \textbf{Fundamental cut set:} contains exactly one tree edge.
+\begin{wex}{fundamental circuits and cut sets}
+\F{fund}
+\textbf{Circuits:} chord d: \{d, a, b, c\}. Chord e: \{e, a, b\}.\par
+\textbf{Cut sets:} tree edge a: \{a, d, e\} (separates vertex 1). Edge b: \{b, d, e\}. Edge c: \{c, d\}.\par
+Check: every circuit and every cut set have an \emph{even} number of common edges, for example \{d, a, b, c\} and \{a, d, e\}: a and d.
+\end{wex}
+\textbf{Cut vertex:} its removal separates the graph. A connected graph without cut vertex is \emph{non-separable} (a block). \textbf{Bridge:} an edge whose removal separates the graph.\par
+Vertex connectivity $\le$ edge connectivity $\le$ smallest degree.
+
+\subsection{Planar and dual graphs}
+\textbf{Planar:} can be drawn without crossing edges. A drawing divides the plane into \textbf{faces} (count the outside too).
+\keyf{n-m+f=2\quad\text{(Euler, connected)}\qquad m\le3n-6\quad(n\ge3)\qquad m\le2n-4\quad\text{(no triangle)}}
+$K_5$: $m=10>3\cdot5-6=9$, not planar. $K_{3,3}$: $m=9>2\cdot6-4=8$, not planar.\par
+\textbf{Kuratowski:} a graph is planar exactly if it has no subgraph that is $K_5$ or $K_{3,3}$ with extra vertices on the edges (\emph{homeomorphic}).
+\F{dual}
+\textbf{Dual $G^*$:} $n^*=f$, $m^*=m$, $f^*=n$. Circuits of $G$ become cut sets of $G^*$.
+
+\solved{1}
+\begin{pyq}{n edges give a cycle; number of graphs}{NIT Hamirpur, CSE-709 end-sem, Dec 2022, Q1(a), (b)}{part of 10 marks}
+\question{(a) Prove that every n-vertex graph with n edges contains a cycle. (b) How many simple labelled graphs with n vertices can be formed?}
+\step{(a) Suppose there is no cycle. Then each connected part is a tree.}
+\step{Let there be $k\ge1$ parts with $n_1,\dots,n_k$ vertices. A tree with $n_i$ vertices has $n_i-1$ edges.}
+\step{Total: $m=\sum(n_i-1)=n-k\le n-1$. But $m=n$. Contradiction.}
+\step{(b) There are $\binom n2=\frac{n(n-1)}2$ pairs. Each pair has an edge or not: 2 choices.}
+\answer{(b) $2^{n(n-1)/2}$. Check: $n=3$: $2^3=8$ graphs.}
+\end{pyq}
+\begin{pyq}{Can the domino tiles make one line?}{NIT Hamirpur, CSE-709 end-sem, Dec 2022, Q5}{10 marks}
+\question{Ten domino tiles: (1,2) (1,3) (1,4) (1,5) (2,3) (2,4) (2,5) (3,4) (3,5) (4,5). Can they be put in a connected series, so that touching numbers are equal?}
+\F{dom}
+\step{A series that uses each tile once is a trail that uses each edge once: an \textbf{Euler path}.}
+\step{Every vertex has degree 4: even. The graph is connected. So even an Euler \emph{circuit} exists.}
+\step{One solution: 1--2--3--4--5--1--3--5--2--4--1.}
+\step{As tiles: (1,2)(2,3)(3,4)(4,5)(5,1)(1,3)(3,5)(5,2)(2,4)(4,1).}
+\answer{Yes, and the last number is equal to the first, so the tiles can even make a ring.}
+\end{pyq}
+\begin{pyq}{Edges, faces, planarity}{BIT Mesra, CS307 end-sem, 2023, Q3(a), (b)}{2 + 2 marks}
+\question{(a) Six vertices with degrees 2, 2, 3, 4, 4, 5. How many edges? Could G be planar? How many faces? (b) Is a planar graph with 6 vertices, 10 edges, 5 faces possible?}
+\step{(a) Sum $=20$, so $m=10$. $3n-6=12\ge10$: the formula allows it. If it is planar and connected: $f=2-6+10=6$ faces.}
+\step{(b) $6-10+5=1\ne2$.}
+\answer{(a) 10 edges, planar is possible, then 6 faces. (b) Not for a connected graph. (With more parts $n-m+f=1+\text{parts}$, which is even greater.)}
+\end{pyq}
+\begin{pyq}{Cut vertices and bridges}{NIT Delhi, CSL 363 mid-sem, Oct 2023, Q3(b); end-sem, Dec 2023, Q5(c)}{3 marks; 5 marks}
+\question{(1) m = number of cut vertices, n = number of cut edges. Find m$^n$. (2) Explain: ``A bridge cannot be a part of a cycle.''}
+\F{cutv}
+\step{(1) Cut vertices: t, u, w, so $m=3$. Bridges: st and uw, so $n=2$. $m^n=9$.}
+\step{(2) Let the edge $ab$ be in a cycle. Remove it. The rest of the cycle is still a path from $a$ to $b$. So nothing is separated and $ab$ is no bridge.}
+\answer{9. The other direction is true too: an edge that is in no cycle is a bridge.}
+\end{pyq}
+
+\section{Unit 2: Colouring, covering, matching, digraphs}
+\subsection{Colouring}
+\textbf{Proper colouring:} neighbours have different colours. \textbf{Chromatic number} $\chi(G)$ = fewest colours.
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule\textbf{Graph} & $\chi$\\\midrule no edges & 1\\bipartite with an edge; trees; even cycles & 2\\odd cycles & 3\\complete graph $K_n$ & $n$\\wheel with an odd rim & 4\\planar graph & at most 4\\\bottomrule\end{tabular}\end{center}
+\textbf{How to prove $\chi=k$:} (1) show a colouring with $k$ colours; (2) show why $k-1$ are not enough (an edge needs 2, an odd cycle needs 3, a clique $K_r$ needs $r$). Always $\chi\le\Delta+1$ ($\Delta$ = greatest degree).\par
+\textbf{Chromatic partitioning:} the vertices of one colour are an \emph{independent set}.\par
+\textbf{Four colour theorem} (Appel and Haken, 1976, with a computer): every map in the plane needs at most four colours. The five colour theorem has a short proof.\par
+\textbf{Chromatic polynomial} $P_G(k)$ = number of proper colourings with $k$ colours.
+\keyf{K_n:\ k(k-1)\cdots(k-n+1)\qquad\text{tree: }k(k-1)^{n-1}\qquad\text{cycle: }(k-1)^n+(-1)^n(k-1)}
+\textbf{Delete and contract:} $P_G=P_{G-e}-P_{G/e}$.
+\begin{wex}{the cycle with 4 vertices}
+Remove one edge: a path, $k(k-1)^3$. Join its two ends: a triangle, $k(k-1)(k-2)$.\par
+$P(k)=k(k-1)^3-k(k-1)(k-2)$. For $k=3$: $3\cdot8-3\cdot2\cdot1=18$. For $k=2$: $2$.
+\end{wex}
+
+\subsection{Matching and covering}
+\textbf{Matching:} edges without common vertices. \emph{Maximal}: no edge can be added. \emph{Maximum}: the greatest possible. \emph{Perfect}: all vertices are used. \textbf{Vertex cover:} vertices that touch all edges. \textbf{Edge cover:} edges that touch all vertices. \textbf{Dominating set:} each vertex is in it or has a neighbour in it.
+\begin{itemize}
+\item \textbf{Hall:} in a bipartite graph all of $X$ can be matched exactly if each group $S\subseteq X$ has at least $|S|$ neighbours.
+\item \textbf{K\"onig:} in a bipartite graph the maximum matching and the minimum vertex cover have the same size.
+\item \textbf{Berge:} a matching is maximum exactly if there is no \emph{augmenting path} (starts and ends free; edges outside, inside, outside, \dots).
+\item Always: independence number + size of the minimum vertex cover $=n$.
+\end{itemize}
+
+\subsection{Directed graphs}
+Edges have a direction. In-degree and out-degree: $\sum d^-(v)=\sum d^+(v)=m$. \textbf{Types:} \emph{symmetric}, \emph{asymmetric}, \emph{complete}, \emph{tournament} (exactly one direction between each two; always has a directed Hamiltonian path), \emph{acyclic} (DAG).\par
+\textbf{Weakly connected:} connected if we forget the directions. \textbf{Strongly connected:} a directed path from each vertex to each other one.
+
+\solved{2}
+\begin{pyq}{Chromatic number}{NIT Hamirpur, CSE-709 end-sem, Dec 2022, Q1(c)}{part of 10 marks}
+\question{What is the chromatic number? Find it for the given graph (11 vertices, 18 edges).}
+\F{hersch}
+\step{Definition: the fewest colours so that neighbours differ.}
+\step{Begin with e = blue. All its neighbours (d, f, k) orange, their neighbours blue, and so on. No conflict comes.}
+\step{Blue: a, c, e, g, i. Orange: b, d, f, h, j, k. Check the four outer curves: d--a, d--c, a--b, c--b: always blue--orange.}
+\step{One colour is not enough, because there is an edge.}
+\answer{$\chi=2$: the graph is bipartite. (It is known as the Herschel graph. As it is bipartite with 11 vertices, an odd number, it has no Hamiltonian circuit.)}
+\end{pyq}
+\begin{pyq}{Three colours are needed}{NIT Delhi, CSL 363 end-sem, Dec 2023, Q3(a), (c)}{2 + 5 marks}
+\question{Find the chromatic number of the graph. Chromatic number of a null graph and of K$_n$?}
+\F{delhi}
+\step{v1, v2, v3 are a triangle: at least 3.}
+\step{A colouring with 3: v1, v4 / v2, v5 / v3, v6. All 10 edges are correct.}
+\answer{3. Null graph (no edges): 1. $K_n$: $n$, because each vertex is a neighbour of all others.}
+\end{pyq}
+
+\section{Unit 3: Digraphs, matrices, counting}
+\subsection{Euler digraphs and directed trees}
+\textbf{Euler digraph:} connected and in-degree = out-degree at every vertex. \textbf{Why?} Start anywhere and walk along unused edges. You can leave every vertex that you enter, so you can only get stuck at the start: a closed trail. If edges are left, begin at a vertex of the trail that has unused edges, and put the new trail in.\par
+\textbf{Arborescence} (rooted directed tree): one root with in-degree 0; all others have in-degree 1; the root reaches all.
+
+\subsection{Matrices}
+\begin{wex}{the matrices of one digraph}
+\F{dig}
+\textbf{Incidence matrix A} (rows vertices, columns e1 to e4; $+1$ = edge leaves, $-1$ = edge enters) and \textbf{circuit matrix B}:
+\[A=\begin{pmatrix}1&0&-1&1\\-1&1&0&0\\0&-1&1&-1\end{pmatrix}\qquad B=\begin{pmatrix}1&1&1&0\\0&0&1&1\\1&1&0&-1\end{pmatrix}\]
+Rows of $B$: the circuits e1 e2 e3; e3 e4; e1 e2 against e4. \textbf{Always $A\,B^T=0$.} Row 1 of A with row 1 of B: $1+0-1+0=0$.\par
+Only two rows of $B$ are independent: $m-n+1=2$ (row 3 = row 1 $-$ row 2).\par
+\textbf{Adjacency matrix:} \[X=\begin{pmatrix}0&1&1\\0&0&1\\1&0&0\end{pmatrix}\] $X^k$ counts the walks with $k$ edges.
+\end{wex}
+\textbf{Cut-set matrix C:} rows = cut sets, columns = edges. $C\,B^T=0$ (with directions) and rank $n-1$. \textbf{Undirected:} entries 0 and 1, calculations modulo 2.
+\cmp{Matrix}{Size}{Good for}{
+Adjacency & $n\times n$ & dense graphs, ``is there an edge?''\\
+Incidence & $n\times m$ & electric circuits, double edges\\
+Adjacency list & $n+2m$ entries & sparse graphs, BFS, DFS\\}
+\textbf{Number of spanning trees (Kirchhoff):} matrix $L$ = degrees on the diagonal $-$ adjacency; delete one row and its column; take the determinant. For digraphs use the in-degrees: the result counts the trees with the deleted vertex as root.
+\begin{wex}{directed trees with root 1 (graph above)}
+In-degrees: 2 has 1, 3 has 2. $\det\begin{pmatrix}1&-1\\0&2\end{pmatrix}=2$. They are \{e1, e2\} and \{e1, e4\}.
+\end{wex}
+
+\subsection{Enumeration}
+\textbf{Labelled} (the names count): simple graphs $2^{n(n-1)/2}$; with $m$ edges $\binom{n(n-1)/2}{m}$; \textbf{trees $n^{n-2}$} (Cayley): 1, 1, 3, 16, 125, \dots\par
+\textbf{Why Cayley? (Pr\"ufer code)} Remove the smallest leaf and write its neighbour; stop at two vertices. This gives a list of $n-2$ names, and each list belongs to exactly one tree: $n^{n-2}$ lists.\par
+\textbf{Unlabelled} (only the shape counts) trees with 1, 2, 3, \dots\ vertices: 1, 1, 1, 2, 3, 6, 11.
+\subsubsection*{P\'olya's theorem}
+\idea{Count patterns when some symmetries (rotations, renaming) make patterns equal.}
+\keyf{\text{number}=\frac1{|G|}\sum_{g\in G}k^{\,c(g)}}
+$G$ = the group of symmetries, $k$ = number of colours, $c(g)$ = number of cycles of $g$.
+\begin{wex}{necklace with 4 beads, 2 colours, only rotations}
+Turn by 0: 4 cycles, $2^4=16$. \ By $90^\circ$: 1 cycle, 2. \ By $180^\circ$: 2 cycles, 4. \ By $270^\circ$: 2.\par
+$(16+2+4+2)/4=6$ different necklaces.
+\end{wex}
+\begin{wex}{unlabelled graphs with 4 vertices}
+Objects: the 6 pairs. Colours: edge or no edge. Group: 24 renamings. Cycles on the pairs:\par
+1 identity: $x_1^6$. \ 9 of type $x_1^2x_2^2$. \ 8 of type $x_3^2$. \ 6 of type $x_2x_4$.\par
+Number: $(2^6+9\cdot2^4+8\cdot2^2+6\cdot2^2)/24=(64+144+32+24)/24=11$.\par
+By number of edges: put $1+x^i$ for $x_i$: \ $1+x+2x^2+3x^3+2x^4+x^5+x^6$.
+\end{wex}
+
+\solved{3}
+\begin{pyq}{Euler paths}{BIT Mesra, CS307 end-sem, 2023, Q1(b) and Q5(c)}{3 + 2 marks}
+\question{(1) Which of K$_4$, K$_{2,7}$, C$_7$ have an Euler path or an Euler circuit? (2) A digraph where every vertex has as many incoming as outgoing edges: show that an Euler path exists.}
+\step{(1) $K_4$: four vertices of degree 3: neither. \ $K_{2,7}$: two vertices of degree 7, seven of degree 2: exactly two odd ones: Euler path, no circuit. \ $C_7$: all degrees 2: circuit.}
+\step{(2) Use the proof ``walk until stuck'' of this unit. The word \emph{connected} must be added; without it the statement is false (two separate directed triangles).}
+\answer{None; path; circuit (and so also a path).}
+\end{pyq}
+\begin{pyq}{In-degree, out-degree, edges}{NIT Delhi, CSL 363 end-sem, Dec 2023, Q5(a)}{2 marks}
+\question{Derive the relationship between in-degree, out-degree and number of edges.}
+\step{Each directed edge has exactly one start and one end. It adds 1 to one out-degree and 1 to one in-degree.}
+\answer{$\sum d^+(v)=\sum d^-(v)=m$.}
+\end{pyq}
+
+\section{Unit 4: Search and spanning trees}
+\cmp{Search}{How}{Gives}{
+BFS & queue; level by level & fewest edges from the start; test for bipartite\\
+DFS & stack or recursion; discovery and finish times & cycles, topological order, strong components, bridges\\}
+Both need $O(n+m)$ with lists. DFS edges: \emph{tree, back, forward, cross}. A \textbf{back edge} means a cycle.\par
+\textbf{Topological sort} (only DAG): all edges go from left to right. DFS: write the vertices in \emph{falling} finish time. Or: again and again take a vertex with in-degree 0.\par
+\textbf{Strongly connected components (Kosaraju):} (1) DFS, note the finish times; (2) turn all edges round; (3) DFS in falling finish time; each tree is one component.
+\F{trav}
+\begin{wex}{Kosaraju on this graph}
+DFS from A in the order of the letters: A 1/12, B 2/11, C 3/10, D 4/9, E 5/8, F 6/7.\par
+Turned graph, start with A (12): from A we reach C, then B. Component \{A, B, C\}. Next D (9): F, E. Component \{D, E, F\}.
+\end{wex}
+\subsection{Minimum spanning tree (MST)}
+\idea{Cut property: for every division of the vertices into two groups, the cheapest edge between them belongs to an MST.} All algorithms use this again and again.
+\cmp{Algorithm}{Step}{Time}{
+Kruskal & take the cheapest edge that makes no cycle (union--find) & $O(m\log m)$\\
+Prim & take the cheapest edge from the tree to a new vertex & $O(m\log n)$ with a heap; $O(n^2)$ with a matrix\\}
+\solved{4}
+\begin{pyq}{Prim on a cost matrix}{NIT Hamirpur, CSE-709 end-sem, Dec 2022, Q4}{10 marks}
+\question{Find the minimum cost spanning tree with Prim's algorithm (0 = no edge).}
+\begin{center}\small\begin{tabular}{@{}l|rrrrrrrr@{}} & A & B & C & D & E & F & G & H\\\midrule A & 0 & 12 & 0 & 14 & 11 & 0 & 17 & 8\\B & 12 & 0 & 9 & 0 & 12 & 15 & 10 & 9\\C & 0 & 9 & 0 & 18 & 14 & 31 & 0 & 9\\D & 14 & 0 & 18 & 0 & 0 & 6 & 23 & 14\\E & 11 & 12 & 14 & 0 & 0 & 15 & 16 & 0\\F & 0 & 15 & 31 & 6 & 15 & 0 & 8 & 16\\G & 17 & 10 & 0 & 23 & 16 & 8 & 0 & 22\\H & 8 & 9 & 9 & 14 & 0 & 16 & 22 & 0\\\bottomrule\end{tabular}\end{center}
+\step{Start with A. Always take the smallest number in the rows of the tree and the columns outside.}
+\begin{center}\small\begin{tabular}{@{}rllr@{}}\toprule\textbf{Step} & \textbf{Tree so far} & \textbf{Cheapest edge} & \textbf{Sum}\\\midrule1 & A & A--H 8 & 8\\2 & A H & H--B 9 (or H--C 9) & 17\\3 & A H B & B--C 9 (or H--C 9) & 26\\4 & A H B C & B--G 10 & 36\\5 & A H B C G & G--F 8 & 44\\6 & A H B C G F & F--D 6 & 50\\7 & A H B C G F D & A--E 11 & 61\\\bottomrule\end{tabular}\end{center}
+\F{prim}
+\answer{Cost 61 with 7 edges. The three edges of weight 9 (HB, BC, HC) form a triangle; any two of them are correct.}
+\end{pyq}
+\begin{pyq}{Smallest and greatest edge}{BIT Mesra, CS307 end-sem, 2023, Q2(b)}{5 marks}
+\question{Connected graph, all weights different. Does the MST contain the smallest edge? The greatest edge?}
+\step{\textbf{Smallest: yes.} If not, add it. A cycle comes. Remove another edge of this cycle: it is heavier. The tree is now cheaper: contradiction.}
+\step{\textbf{Greatest: only if it is a bridge.} If it lies in a cycle, it is the heaviest edge of this cycle and is never needed. If it is a bridge, each spanning tree must contain it.}
+\answer{Yes; only as a bridge.}
+\end{pyq}
+
+\section{Unit 5: Shortest paths}
+\textbf{Relax} an edge $u\to v$ with weight $w$: if $d[u]+w<d[v]$, set $d[v]=d[u]+w$.
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}Xll@{}}\toprule\textbf{Algorithm} & \textbf{Idea} & \textbf{Weights} & \textbf{Time}\\\midrule
+Dijkstra & finish the nearest open vertex, relax its edges & $\ge0$ & $O(m\log n)$\\
+Bellman--Ford & relax all edges $n-1$ times; one more round finds negative cycles & any & $O(nm)$\\
+DAG & relax in topological order & any & $O(n+m)$\\
+Matrix product & $L^{(k)}=L^{(k-1)}\otimes W$ with (min, +); square it & any & $O(n^3\log n)$\\
+Floyd--Warshall & allow the middle vertices 1, \dots, $k$ & any & $O(n^3)$\\
+Johnson & new weights $\ge0$, then Dijkstra from each vertex & any & $O(nm\log n)$\\\bottomrule\end{tabularx}\end{center}}
+\textbf{Negative cycle:} the sum of its weights is below 0. Going round again and again makes the path cheaper and cheaper; then no shortest path exists.\par
+\textbf{Difference constraints:} $x_j-x_i\le b$ becomes an edge $i\to j$ with weight $b$. Add a start vertex with 0-edges to all. The shortest distances are a solution. A negative cycle means: no solution.
+\begin{wex}{three constraints}
+$x_1-x_2\le3$, \ $x_2-x_3\le-2$, \ $x_3-x_1\le1$. Edges: $2\to1$ (3), $3\to2$ ($-2$), $1\to3$ (1). Cycle: $3-2+1=2\ge0$: solvable.\par
+Distances: $x_3=0$, $x_2=\min(0,-2)=-2$, $x_1=\min(0,-2+3)=0$. Check: $2\le3$, \ $-2\le-2$, \ $0\le1$.
+\end{wex}
+\textbf{Johnson:} $h(v)$ = Bellman--Ford distance from a new start vertex; new weight $w'(u,v)=w(u,v)+h(u)-h(v)\ge0$. The shortest paths stay the same; at the end $d(u,v)=d'(u,v)-h(u)+h(v)$.\par
+\textbf{General framework:} all path problems have the same form; only two operations change.
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule\textbf{Along the path / between paths} & \textbf{Answers}\\\midrule + / min & shortest path\\and / or & is there a path? (Warshall)\\min / max & path with the greatest capacity\\$\times$ / + & number of paths (DAG)\\\bottomrule\end{tabular}\end{center}
+
+\solved{5}
+\begin{pyq}{Bellman--Ford}{NIT Hamirpur, CSE-709 end-sem, Dec 2022, Q2}{10 marks}
+\question{What are negative weight cycles? Why is Bellman--Ford not fit for them? Find the shortest paths from s. Verify the relaxation at each step.}
+\F{bf}
+\step{\textbf{Negative cycle:} sum of the weights below 0; no shortest path exists, so \emph{no} algorithm can give one. Bellman--Ford can only \emph{report} the cycle: a relaxation is still possible in round $n$.}
+\step{\textbf{Round 1}, edges from the vertices in the order 0, 1, 7, 4, 5, 2, 3:\par
+from 0: $d_1=5$, $d_7=8$, $d_4=9$.\par
+from 1: $d_3=5+15=20$, $d_2=5+12=17$; vertex 7: $5+4=9$, not better than 8.\par
+from 7: $d_2=8+7=15$, $d_5=8+6=14$.\par
+from 4: vertex 7: $9+5=14$, no; $d_5=9+4=13$; $d_6=9+20=29$.\par
+from 5: $d_2=13+1=14$; $d_6=13+13=26$.\par
+from 2: $d_3=14+3=17$; $d_6=14+11=25$.\par
+from 3: vertex 6: $17+9=26$, no.}
+\step{\textbf{Round 2:} no change, so we may stop. No negative cycle.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrrrr@{}}\toprule\textbf{Vertex} & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\midrule\textbf{Distance} & 0 & 5 & 14 & 17 & 9 & 13 & 25 & 8\\\textbf{Before it} & -- & 0 & 5 & 2 & 0 & 4 & 2 & 0\\\bottomrule\end{tabular}\end{center}
+\answer{For example to 6: 0--4--5--2--6 with $9+4+1+11=25$. In another order of the edges more rounds are needed, but never more than $n-1=7$. As all weights are positive, Dijkstra gives the same.}
+\end{pyq}
+\codefile[bellman.py: the same graph]{prog/bellman.py}
+\outfile{prog/bellman.out}
+\begin{pyq}{Floyd--Warshall}{NIT Hamirpur, CSE-709 end-sem, Dec 2022, Q3}{10 marks}
+\question{Find the shortest paths between all pairs with the Floyd--Warshall algorithm.}
+\F{fw}
+\step{\textbf{Rule:} $d_{ij}=\min(d_{ij},\ d_{ik}+d_{kj})$ for $k=1,2,3,4,5$. Row $k$ and column $k$ do not change in step $k$.}
+\[D^0=\begin{pmatrix}0&3&8&\infty&-4\\\infty&0&\infty&1&7\\\infty&4&0&\infty&\infty\\2&\infty&-5&0&\infty\\\infty&\infty&\infty&6&0\end{pmatrix}\quad D^1=\begin{pmatrix}0&3&8&\infty&-4\\\infty&0&\infty&1&7\\\infty&4&0&\infty&\infty\\2&\mathbf5&-5&0&\mathbf{-2}\\\infty&\infty&\infty&6&0\end{pmatrix}\]
+\[D^2=\begin{pmatrix}0&3&8&\mathbf4&-4\\\infty&0&\infty&1&7\\\infty&4&0&\mathbf5&\mathbf{11}\\2&5&-5&0&-2\\\infty&\infty&\infty&6&0\end{pmatrix}\quad D^3=\begin{pmatrix}0&3&8&4&-4\\\infty&0&\infty&1&7\\\infty&4&0&5&11\\2&\mathbf{-1}&-5&0&-2\\\infty&\infty&\infty&6&0\end{pmatrix}\]
+\[D^4=\begin{pmatrix}0&3&\mathbf{-1}&4&-4\\\mathbf3&0&\mathbf{-4}&1&\mathbf{-1}\\\mathbf7&4&0&5&\mathbf3\\2&-1&-5&0&-2\\\mathbf8&\mathbf5&\mathbf1&6&0\end{pmatrix}\quad D^5=\begin{pmatrix}0&\mathbf1&\mathbf{-3}&\mathbf2&-4\\3&0&-4&1&-1\\7&4&0&5&3\\2&-1&-5&0&-2\\8&5&1&6&0\end{pmatrix}\]
+\step{Examples: $D^1$: $4\to1\to2$: $2+3=5$. \ $D^3$: $4\to3\to2$: $-5+4=-1$. \ $D^5$: $1\to5\to4$: $-4+6=2$.}
+\answer{$D^5$. The diagonal has only zeros, so there is no negative cycle.}
+\end{pyq}
+
+\section{Unit 6: Network flow}
+\idea{How much water can go from source $s$ to sink $t$ through pipes with limits?}
+\textbf{Rules of a flow:} $0\le f(u,v)\le c(u,v)$; what enters a vertex also leaves it (except $s$, $t$).\par
+\textbf{Residual graph:} forward edge with the free capacity $c-f$, backward edge with $f$ (flow that can be taken back). \textbf{Augmenting path:} a path from $s$ to $t$ in it.
+\begin{algo}{Ford-Fulkerson}
+flow = 0 everywhere
+while there is an augmenting path p in the residual graph
+      b = smallest residual capacity on p
+      add b on forward edges, subtract b on backward edges
+\end{algo}
+\textbf{Edmonds--Karp:} choose the path with BFS: $O(nm^2)$. Ford--Fulkerson with integers: $O(m\,|f^*|)$.
+\keyf{\text{maximum flow}=\text{minimum cut}}
+A \textbf{cut} $(S,T)$ separates $s$ from $t$; its capacity is the sum of the edges from $S$ to $T$. \textbf{How to find it:} at the end, $S$ = all vertices that can still be reached from $s$ in the residual graph.
+\codefile[maxflow.py: Edmonds--Karp]{prog/maxflow.py}
+\outfile{prog/maxflow.out}
+\F{flow}
+Minimum cut: $S=\{s,a,b\}$. Edges out of $S$: $a\to c$ 8, $b\to c$ 2, $b\to t$ 7. Sum: $8+2+7=17$, the same as the flow.\par
+\textbf{Bipartite matching as flow:} new source $\to$ all left vertices, all right vertices $\to$ new sink, all capacities 1. The maximum flow is the size of the maximum matching.
+\begin{wex}{three people, three jobs}
+\F{match}
+P can do 1 and 2; Q only 1; R 2 and 3. First idea: P--1. Then Q is free, but job 1 is taken. Augmenting path: Q--1--P--2. Take Q--1 and P--2 instead. Then R--3. All three work.
+\end{wex}
+\textbf{Preflow--push (push--relabel):} no paths. Each vertex may hold too much water for a while (\emph{excess}) and has a height; $h(s)=n$, $h(t)=0$. \emph{Push:} send excess along a free edge to a vertex that is exactly 1 lower. \emph{Relabel:} if no push is possible, lift the vertex to 1 above its lowest neighbour with a free edge. End: no excess except at $s$ and $t$. General time $O(n^2m)$.\par
+\textbf{Lift-to-front (relabel-to-front):} keep the vertices in a list. Discharge the present vertex completely; if it was lifted, move it to the front and begin again from there. Time $O(n^3)$.\par
+\textbf{Special topics:} minimum cost flow, Steiner trees, travelling salesman, random graphs, community detection.
+\begin{pyq}{Residual graph}{NIT Delhi, CSL 363 mid-sem, Oct 2023, Q1(a)}{2 marks}
+\question{What is a residual graph? How is it formed?}
+\step{It shows for a present flow how much can still be changed on each edge.}
+\step{For each edge $u\to v$ with capacity $c$ and flow $f$: an edge $u\to v$ with $c-f$ (if $>0$) and an edge $v\to u$ with $f$ (if $>0$).}
+\answer{Example: 7/10 gives 3 forward and 7 backward. The backward edge repairs earlier bad decisions.}
+\end{pyq}
+\traps{Prim and Dijkstra mixed & Prim compares the \emph{edge}, Dijkstra the \emph{whole distance}.\\
+Dijkstra with negative weights & Not allowed; use Bellman--Ford.\\
+Floyd: the middle vertex in the inner loop & $k$ must be the \emph{outer} loop.\\
+Outer face forgotten & Euler's formula counts it.\\
+``Contains no $K_5$'' = planar & Also with extra vertices on the edges, and also $K_{3,3}$.\\}

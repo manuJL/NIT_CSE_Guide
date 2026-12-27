@@ -1,0 +1,94 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 6 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 40 question papers of 6 NITs}
+
+\subsubsection*{Start here}
+A database management system keeps data correct, safe and easy to find while many people use it at the same time. This course has two halves. The first half is \textbf{using} a database well: design (ER diagrams, normal forms) and queries (algebra, SQL). The second half is \textbf{how it works inside}: indexes, transactions, recovery.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Sets and relations (Discrete Structures), trees and hashing (Data Structures), and the idea of deadlock (Operating Systems).\\
+Leads to & Distributed Systems, Cloud Computing, Information Retrieval, data mining, and almost every software project.\\
+Used in & Jobs: SQL is asked in most software interviews. Security: access rights and SQL injection. AI: training data comes out of databases. Robotics: logs and maps. GATE CSE: Databases is a fixed part of the syllabus.\\
+Course books & Silberschatz, Korth and Sudarshan (many Hamirpur questions come from its exercises); Elmasri and Navathe; Date.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 to see what is really asked. It takes ten minutes.
+\item Study one unit of Part 2 at a time. Do the small example with a pencil first, and then read the rule.
+\item Type the SQL queries yourself. SQLite is free and needs no server.
+\item Do the solved questions with the answer covered. In the last two weeks use Part 3.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. The SQL was run in SQLite on small test tables, and the black boxes show the real output. Keys, normal forms, precedence graphs, trees and costs were checked by program. The marks are the ones printed in the papers. We do not split them into steps, because no official marking scheme is known.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur, B.Tech.\ CSE (Dec 2014 to Dec 2023; end-sem and supplementary) & 9 & 7 & 2\\
+NIT Kurukshetra (2018 to 2025) & 17 & 14 & 3\\
+NIT Trichy (2021 and 2024) & 5 & 5 & 0\\
+NIT Arunachal Pradesh (2014, 2015, 2025) & 4 & 0 & 4\\
+NIT Patna (2024 and 2025) & 3 & 0 & 3\\
+NIT Durgapur (2023) & 2 & 0 & 2\\\midrule
+\textbf{Total} & \textbf{40} & \textbf{26} & \textbf{14}\\\bottomrule
+\end{tabularx}
+
+Every scan was read with OCR software; the Hamirpur pages were also read by eye. OCR of phone photos misses words, so the counts for scans can be too low.
+
+\textbf{Read, but not counted:} seven more Hamirpur papers. MA-313 (Nov 2022 and Dec 2023) is for Mathematics and Computing, and MA-731 (Dec 2022) is the same paper for the M.Sc. CSD-322 (May 2018) is \emph{Advance DBMS} for B.Tech.\ CSE. CS-606 (May 2018) and CS-623 (May 2022, May 2023) are \emph{Advances in DBMS} for the M.Tech.\ and the Dual Degree.
+
+\watch{In the old scheme this course was CS-312, CS-313 or CSD-313 in \textbf{Semester 5}. It is now CS-322 in Semester 6. The code CSD-322 of May 2018 is \emph{another} course. All nine Hamirpur papers are end-sem or supplementary papers: we have \textbf{no Hamirpur mid-sem paper}. Some papers of 2020 were for two hours only.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. It comes from a keyword search, checked by hand for Hamirpur. It can be off by one or two for the other institutes.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & ER diagram, SQL queries, keys, functional dependencies, normal forms, serializability, locking\\
+Asked more at NIT Hamirpur than elsewhere & \textbf{B$^+$-tree by hand (5 of 9; almost nowhere else)}, distributed databases (5 of 9), indexes, deadlock with wait--die and wound--wait, views, checkpoints, GRANT and REVOKE, ``how many correct results''\\
+Asked elsewhere, rarely in the Hamirpur CSE papers & three-schema architecture (9 of 17 papers at Kurukshetra), relational calculus (11 papers, none at Hamirpur), lossless and dependency-preserving tests, triggers, embedded SQL\\
+In your syllabus, but rarely asked & shadow paging (one part in Advance DBMS 2018), deductive and multimedia databases (only in MA-313), query processing (one question in 2022), hashing (only as a short definition)\\\bottomrule
+\end{tabularx}
+
+\tip{A Hamirpur paper nearly always contains one ER question, one set of SQL or algebra queries, one normalisation problem, and one or two questions from transactions. These four alone are more than half of the marks.}
+
+\subsection{NIT Hamirpur repeats its own questions}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.3cm}>{\raggedright\arraybackslash}p{7.2cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+B$^+$-tree of 2, 3, 5, 7, 11, 17, 19, 23, 29, 31 with 4 pointers & CSD-313 Dec 2019, CS-312 Dec 2023 & \ref{q:bp}\\
+Transactions $T_1,T_2,T_3$ on $A$: how many correct results & CSD-313 Dec 2020, CS-312 set A Nov 2022 & \ref{q:six}\\
+Are $FD_1$ and $FD_2$ equivalent (the same sets) & CSD-313 Dec 2020, CS-312 set A Nov 2022 & \ref{q:eq}\\
+Schedules S1 and S2 with $X,Y,Z$ & CSD-313 Dec 2014, CSD-322 May 2018 & \ref{q:s14}\\
+Sports league ER diagram & CS-623 May 2022, CS-312 Nov 2023 (and four years at Kurukshetra) & \ref{q:team}\\
+Employee, works, company, manages: queries & CS-312 set A Nov 2022, CS-312 Dec 2023 (twice in one paper) & \ref{q:emp}\\
+Reasons for null values & CS-313 supplementary 2014, CS-312 Dec 2023 & S4\\
+Deferred database modification & CS-312 set B 2022, set A 2022, Nov 2023, CS-623 May 2022 & Unit 5\\
+Wait--die and wound--wait & CSD-313 2020, CS-312 set B 2022, Nov 2023, CS-623 May 2022 and May 2023 & \ref{q:wd}\\
+Lock manager & CS-312 Nov 2023, CS-623 May 2022 and May 2023 & Unit 5\\
+Grant and revoke & CS-312 set B 2022, Nov 2023 & Unit 2\\
+\end{longtable}}
+Questions also travel between institutes. The relation with $CH\fd G,\ A\fd BC,\dots$ is at NIT Hamirpur (2020), NIT Kurukshetra (2021) and NIT Trichy (2021). It was first a GATE question. The referential integrity question of 2014 is also at Kurukshetra and Trichy.
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item \textbf{5 to 10 questions, all compulsory}, 50 marks in 3 hours. You cannot leave out a unit.
+\item Many questions have \textbf{small data and exact steps}: a tree, a schedule, a set of dependencies. These can bring full marks.
+\item Queries are often wanted \textbf{both in SQL and in relational algebra}.
+\item Several questions are exercises from Silberschatz--Korth, with the same names (Perryridge, Brooklyn, First Bank Corporation) and the same numbers.
+\item NIT Kurukshetra repeats nearly the same paper from year to year, and asks more theory about architecture and normal forms. NIT Trichy asks multiple-choice questions and program code.
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+The rank uses the Hamirpur count (of 9) first, and the total second. \Must: at least 4 at Hamirpur. \High: 2 or 3 at Hamirpur, or at least 16 in total. \Medium: the rest of the syllabus that was seen.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.2cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 9)} & \textbf{All (of 40)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}

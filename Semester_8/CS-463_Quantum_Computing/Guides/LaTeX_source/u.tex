@@ -1,0 +1,282 @@
+\bookpart{2}{The concepts, unit by unit}
+\newcommand{\wires}[2]{\foreach \wy in {#1}\draw[thick] (0,\wy)--(#2,\wy);}
+\newcommand{\gate}[4][cblight]{\node[draw,thick,fill=#1,minimum size=6mm,inner sep=2pt,font=\small] at (#2,#3){#4};}
+\newcommand{\cx}[3]{\draw[thick] (#1,#2)--(#1,#3);\fill (#1,#2) circle(2.2pt);\draw[thick,fill=white] (#1,#3) circle(4.5pt);\draw[thick] ($(#1,#3)+(-4.5pt,0)$)--($(#1,#3)+(4.5pt,0)$) ($(#1,#3)+(0,-4.5pt)$)--($(#1,#3)+(0,4.5pt)$);}
+\newcommand{\meas}[2]{\node[draw,thick,fill=ideaorange!20,minimum size=6mm,font=\small] at (#1,#2){M};}
+\section{Unit 1: Information and computation}
+\subsection{Information, bits, systems}
+\textbf{Information} is what removes uncertainty. One \textbf{bit} answers one yes/no question with equal chances. Unequal chances give less: $H=-\sum p_i\log_2p_i$. Example: a coin with 90\% heads: $H=0.47$ bit.\par
+\textbf{Characteristics of a computational system:} how it represents information (states); which operations are allowed; how much time, memory and energy it needs; how it handles errors. ``Information is physical'' (Landauer): erasing one bit costs at least $kT\ln2$ of energy. Reversible operations have no such lower limit. \emph{Quantum gates are always reversible.}
+
+\subsection{Computability and algorithms}
+An \textbf{algorithm} is a finite list of exact steps. The \textbf{Turing machine} (tape, head, states) is the mathematical model. \textbf{Church--Turing thesis:} what can be calculated at all can be calculated by a Turing machine. \textbf{A quantum computer changes nothing here:} it cannot solve the halting problem. It can only be \emph{faster}.
+
+\subsection{Complexity}
+
+{\small\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{4.6cm}@{}}\toprule
+\textbf{Class} & \textbf{Problems that \dots} & \textbf{Example}\\\midrule
+P & are solved in polynomial time & sorting, shortest way\\
+BPP & the same with random numbers, error at most 1/3 & testing if two polynomials are equal\\
+NP & have a solution that is \emph{checked} in polynomial time & Sudoku, SAT, factoring\\
+NP-complete & are the hardest in NP & SAT, travelling salesman (yes/no)\\
+\textbf{BQP} & a \emph{quantum} computer solves in polynomial time, error at most 1/3 & \textbf{factoring}, simulation of molecules\\
+PSPACE & need polynomial memory & winning strategies in many games\\\bottomrule\end{tabularx}}
+
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\draw[thick,fill=gray!8] (0,0) ellipse (5.4 and 1.8);\draw[thick,fill=cblight] (-0.9,-0.1) ellipse (3.1 and 1.25);\draw[thick,fill=ansgreen!25,fill opacity=0.6] (1.6,-0.1) ellipse (2.7 and 0.95);\draw[thick,fill=white] (0.4,-0.1) ellipse (0.9 and 0.5);
+\node at (0.4,-0.1){P, BPP};\node at (-2.9,-0.1){NP};\node at (3.4,-0.1){BQP};\node at (0,1.5){PSPACE};\node[font=\scriptsize] at (1.05,0.55){factoring};\node[font=\scriptsize] at (-2.2,0.6){NP-complete};
+\end{tikzpicture}}{What most experts \emph{believe}. Proved is only P $\subseteq$ BPP $\subseteq$ BQP $\subseteq$ PSPACE. (Whether BPP lies in NP is open; the picture is simplified.)}
+\watch{``A quantum computer tries all solutions at once'' is wrong. A measurement gives only \emph{one} result. The art is to make wrong answers cancel. Nobody knows a fast quantum algorithm for NP-complete problems.}
+
+\solved{1}
+\begin{pyq}{The halting problem}{NIT Hamirpur, CS-223 Theory of Computation, end-sem, May 2023, Q5(b) (related course)}{5 marks}
+\question{Prove that the halting problem is unsolvable. Consequences?}
+\step{Suppose there is a program $H(P,x)$ that always says rightly if program $P$ stops on input $x$.}
+\step{Build $D(P)$: ask $H(P,P)$. If the answer is ``stops'', run for ever. If it is ``does not stop'', stop.}
+\step{Now run $D(D)$. If $D(D)$ stops, then $H$ said ``does not stop'': wrong. If it runs for ever, $H$ said ``stops'': wrong again.}
+\answer{Contradiction, so $H$ does not exist. \textbf{Consequences:} no program can find all endless loops, decide if two programs are equal, or find every virus. \textbf{Quantum remark:} a normal computer can simulate a quantum computer (slowly), so also a quantum computer cannot solve it.}
+\end{pyq}
+
+\section{Unit 2: Classical and quantum computation}
+\subsection{The qubit}
+\idea{A classical bit is a coin on the table: heads or tails. A qubit is described by \emph{two numbers} (amplitudes), one for 0 and one for 1. They can be negative or complex, and this makes them more than chances: they can \textbf{cancel}.}
+\keyf{\ket\psi=\alpha\ket0+\beta\ket1\qquad|\alpha|^2+|\beta|^2=1\qquad P(0)=|\alpha|^2,\ P(1)=|\beta|^2}
+\begin{wex}{the difference between chance and amplitude}
+Coin: toss twice. After the first and also after the second toss: 50\% heads.\par
+Qubit: apply $H$ to $\ket0$: $\frac1{\sqrt2}(\ket0+\ket1)$; measured now: 50\%. But apply $H$ a \emph{second time} without measuring:\par
+$\frac12\big[(\ket0+\ket1)+(\ket0-\ket1)\big]=\ket0$. Now it is 0 with 100\%. The two ways to 1 have amplitudes $+\frac12$ and $-\frac12$: they cancel. This is \textbf{interference}.
+\end{wex}
+\cmp{Point}{Classical}{Quantum}{
+Unit & bit: 0 or 1 & qubit: $\alpha\ket0+\beta\ket1$\\
+$n$ units need & $n$ bits to describe & $2^n$ complex numbers to describe\\
+Reading & harmless, repeatable & random, destroys the superposition\\
+Operations & AND, OR, NOT; not always reversible & unitary matrices, always reversible\\
+Copy & free & impossible for unknown states\\
+Errors & rare & often; correction is hard but possible\\}
+\textbf{Three ingredients:} \emph{superposition}, \emph{interference}, \emph{entanglement}.\par
+\textbf{Machines in December 2026:} about a hundred good qubits per machine (Quantinuum Helios: 98 ions; Google Willow: 105, IBM Nighthawk: 120 superconducting). Arrays with thousands of trapped atoms exist, but not yet as full computers. Up to 48 error-corrected ``logical'' qubits have calculated together. No independent proof of a \emph{useful} task beyond normal computers yet. \textbf{India:} the National Quantum Mission aims at 50 to 1000 qubits in eight years; a 120-qubit IBM machine is being installed in Amaravati.
+
+\subsection{What does it mean? The many-worlds view}
+The mathematics is clear, its \emph{meaning} is debated. What happens at a measurement?
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Interpretation} & \textbf{Answer}\\\midrule
+Copenhagen & the state ``collapses'' by chance to one result; do not ask what was before\\
+\textbf{Many worlds} (Everett 1957) & nothing collapses. All results happen, each in its own branch; the observer is also in several branches and sees one result in each\\
+Hidden variables (Bohm) & the result was fixed, but the hidden numbers act over any distance\\\bottomrule\end{tabularx}}
+
+\textbf{Deutsch's multiverse argument:} a quantum computer with 300 qubits handles $2^{300}$ amplitudes, more than there are atoms in the visible universe. ``Where is it calculated?'' His answer: in many universes that interfere. \textbf{Critics:} we never can read these results out; one can say as well that the state is one vector. All interpretations give the \emph{same} predictions, so no experiment so far decides.
+
+\section{Unit 3: Linear algebra, postulates, gates, error correction}
+\subsection{Dirac's notation}
+
+{\small\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{Sign} & \textbf{Name} & \textbf{Meaning}\\\midrule
+$\ket\psi$ & ket & column vector, e.g. $\ket0=\binom10$, $\ket1=\binom01$\\
+$\bra\psi$ & bra & row vector of the conjugates: $(\alpha^*\ \beta^*)$\\
+$\braket\phi\psi$ & inner product & a number; 0 = perpendicular (perfectly distinguishable)\\
+$\ket\phi\bra\psi$ & outer product & a matrix; $\ket0\bra0=\begin{pmatrix}1&0\\0&0\end{pmatrix}$ projects on $\ket0$\\
+$\ket a\ket b=\ket{ab}$ & tensor product & joined system\\\bottomrule\end{tabularx}}
+
+\begin{wex}{all signs in one example}
+$\ket\psi=\frac35\ket0+\frac{4i}5\ket1$. $\ \bra\psi=(\frac35\ \ {-\frac{4i}5})$. $\ \braket\psi\psi=\frac9{25}+\frac{16}{25}=1$. Good.\par
+$P(1)=|\braket1\psi|^2=\frac{16}{25}=64\%$.\par
+$\ket0\otimes\ket\psi=\left(\frac35,\ \frac{4i}5,\ 0,\ 0\right)^T$: each number of the first vector times the whole second vector.
+\end{wex}
+\textbf{Matrices:} \emph{Hermitian} $A=A^\dagger$ (real eigenvalues: measurable things). \emph{Unitary} $U^\dagger U=I$ (keeps lengths: movements).
+
+\subsection{The four postulates}
+\begin{enumerate}
+\item \textbf{State:} a closed system is described by a unit vector in a complex vector space (Hilbert space).
+\item \textbf{Change:} between two times the state is multiplied by a unitary matrix: $\ket{\psi'}=U\ket\psi$. (From Schr\"odinger's equation.)
+\item \textbf{Measurement:} operators $M_m$ with $\sum M_m^\dagger M_m=I$. Result $m$ comes with probability $\bra\psi M_m^\dagger M_m\ket\psi$; after it the state is $M_m\ket\psi$, made to length 1.
+\item \textbf{Joined systems:} the tensor product of the single spaces.
+\end{enumerate}
+\textbf{Consequence of 4:} $n$ qubits need $2^n$ amplitudes. A normal computer needs for 50 qubits already 16 petabytes (16 bytes each). This is the \emph{limitation of classical simulation}.\par
+\textbf{Entangled} = cannot be written as (state of A) $\otimes$ (state of B).
+\begin{wex}{is the Bell state a product?}
+Suppose $\frac1{\sqrt2}(\ket{00}+\ket{11})=(a\ket0+b\ket1)(c\ket0+d\ket1)$. Then $ad=0$ (no $\ket{01}$), so $a=0$ or $d=0$. But $ac\ne0$ and $bd\ne0$. Contradiction: \textbf{entangled}. Measure one qubit, and you know the other; before, neither has a value of its own.
+\end{wex}
+
+\subsection{Gates and circuits}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.1cm}p{3.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Gate} & \textbf{Matrix} & \textbf{Action}\\\midrule
+$X$ (NOT) & $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ & $\ket0\leftrightarrow\ket1$\\[2.5mm]
+$Z$ (phase) & $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ & $\ket1\to-\ket1$\\[2.5mm]
+$Y=iXZ$ & $\begin{pmatrix}0&-i\\i&0\end{pmatrix}$ & both\\[2.5mm]
+$H$ (Hadamard) & $\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ & $\ket0\to\ket+$, $\ket1\to\ket-$ with $\ket\pm=\frac{\ket0\pm\ket1}{\sqrt2}$\\[2.5mm]
+$S$, $T$ & phase $i$, phase $e^{i\pi/4}$ on $\ket1$ & $T^2=S$, $S^2=Z$\\
+CNOT & $4\times4$ & $\ket{a,b}\to\ket{a,a\oplus b}$: turns the target if the control is 1\\
+Toffoli & $8\times8$ & turns the third if the first two are 1; can do every classical logic\\\bottomrule\end{tabularx}}
+
+\needspace{9\baselineskip}
+\textbf{Universal:} $H$, $T$ and CNOT together can come as near as you like to every quantum calculation.
+\cfig{\begin{tikzpicture}\wires{0,-1}{5}\gate{1.2}{0}{$H$}\cx{2.5}{0}{-1}\meas{4}{0}\meas{4}{-1}\node[left] at (0,0){$\ket0$};\node[left] at (0,-1){$\ket0$};
+\node[font=\small,right] at (6,0){1. $\ket{00}$};\node[font=\small,right] at (6,-0.5){2. after $H$: $\frac1{\sqrt2}(\ket{00}+\ket{10})$};\node[font=\small,right] at (6,-1){3. after CNOT: $\frac1{\sqrt2}(\ket{00}+\ket{11})$};\end{tikzpicture}}{The most important circuit: it makes a Bell pair. Time goes from left to right.}
+
+\subsection{Error correction and fault tolerance}
+\textbf{Three difficulties:} we cannot copy; errors are continuous (small turns); measuring destroys. \textbf{Solution:} spread one qubit over several and measure only \emph{comparisons} (parities), never the value.
+\begin{wex}{the three-qubit bit-flip code}
+Encode: $\alpha\ket0+\beta\ket1\to\alpha\ket{000}+\beta\ket{111}$ (two CNOTs). This is \emph{not} copying: the qubits are entangled.\par
+Error $X$ on qubit 2: $\alpha\ket{010}+\beta\ket{101}$.\par
+Measure two parities: $q_1\oplus q_2$ and $q_2\oplus q_3$. Both terms give \textbf{1} and \textbf{1}. So $\alpha,\beta$ stay unknown and unharmed.\par
+\begin{tabular}{@{}lllll@{}}Result: & 00: no error & 10: qubit 1 & 11: qubit 2 & 01: qubit 3\end{tabular}\par
+Repair: $X$ on the named qubit. Error rate: $p\to3p^2-2p^3$; for $p=0.01$: $0.0003$.
+\end{wex}
+\textbf{Phase errors} ($Z$): the same code after $H$. \textbf{Shor's code} joins both: 9 qubits against any single error. \textbf{Surface code:} qubits on a chessboard, only neighbours talk; today's favourite.\par
+\textbf{Fault tolerant:} also the correction makes errors; build it so that one error never spreads to many. \textbf{Threshold theorem:} if the error per gate is below a limit (about 1\% for the surface code), larger codes make the total error as small as you like. Google showed this decrease in 2024. Price: hundreds of real qubits for one logical qubit.
+
+\solved{3}
+\begin{pyq}{Eigenvalues of a Hermitian matrix}{NIT Hamirpur, MA-111 Engineering Mathematics I, end-sem, Dec 2023, Q2 (related course)}{5 marks}
+\question{Prove that the eigenvalues of a Hermitian matrix are real.}
+\step{Let $A^\dagger=A$ and $A\ket v=\lambda\ket v$ with $\ket v\ne0$.}
+\step{Multiply by $\bra v$ from the left: $\bra vA\ket v=\lambda\braket vv$.}
+\step{Take the conjugate transpose of both sides: $\bra vA^\dagger\ket v=\lambda^*\braket vv$. As $A^\dagger=A$, the left sides are equal.}
+\step{So $(\lambda-\lambda^*)\braket vv=0$. Since $\braket vv>0$: $\lambda=\lambda^*$.}
+\answer{$\lambda$ is real. \textbf{Why it matters here:} the results of a measurement are eigenvalues of a Hermitian matrix, and a measuring device shows real numbers.}
+\end{pyq}
+
+\section{Unit 4: Basic quantum algorithms and Qiskit}
+\subsection{Oracle and phase kickback}
+\textbf{Oracle:} a black box for a function $f$: $U_f\ket x\ket y=\ket x\ket{y\oplus f(x)}$. We count how often we ask it.\par
+\textbf{The trick:} put the lower qubit into $\ket-$:
+\keyf{U_f\ket x\ket-=(-1)^{f(x)}\ket x\ket-}
+Reason: if $f(x)=1$, $\ket0-\ket1$ becomes $\ket1-\ket0$, that is a minus sign. The value of $f$ now sits in the \emph{sign} of $\ket x$.
+
+\subsection{Deutsch's algorithm}
+\textbf{Problem:} $f$ from \{0,1\} to \{0,1\}. Is it \emph{constant} ($f(0)=f(1)$) or \emph{balanced} (different)? Classical: 2 questions. Quantum: \textbf{1}.
+\cfig{\begin{tikzpicture}\wires{0,-1}{6}\node[left] at (0,0){$\ket0$};\node[left] at (0,-1){$\ket1$};\gate{1}{0}{$H$}\gate{1}{-1}{$H$}\node[draw,thick,fill=ansgreen!15,minimum width=9mm,minimum height=16mm] at (2.8,-0.5){$U_f$};\gate{4.4}{0}{$H$}\meas{5.5}{0}\node[right] at (6.1,0){0 = constant, 1 = balanced};\end{tikzpicture}}{Deutsch's circuit.}
+\begin{wex}{the calculation}
+Start: $\ket0\ket1$. After the $H$ gates: $\frac1{\sqrt2}(\ket0+\ket1)\ket-$.\par
+After $U_f$: $\frac1{\sqrt2}\left((-1)^{f(0)}\ket0+(-1)^{f(1)}\ket1\right)\ket-=\pm\frac1{\sqrt2}\left(\ket0+(-1)^{f(0)\oplus f(1)}\ket1\right)\ket-$.\par
+Constant: this is $\pm\ket+$; the last $H$ gives $\ket0$. Balanced: $\pm\ket-$; $H$ gives $\ket1$.
+\end{wex}
+\textbf{Deutsch--Jozsa:} the same with $n$ qubits, $f$ constant or exactly half 0, half 1. One question; result $00\dots0$ means constant. Classical, with certainty: $2^{n-1}+1$ questions.
+
+\subsection{Bernstein--Vazirani}
+\textbf{Problem:} $f(x)=s\cdot x$ (sum of $s_ix_i$ modulo 2). Find the hidden word $s$. Classical: $n$ questions (one bit each). Quantum: \textbf{1}.\par
+\textbf{Steps:} $H^{\otimes n}\ket{0\dots0}=\frac1{\sqrt N}\sum_x\ket x$. Oracle: $\frac1{\sqrt N}\sum_x(-1)^{s\cdot x}\ket x$. But this is exactly $H^{\otimes n}\ket s$. So $H^{\otimes n}$ again gives $\ket s$ with certainty.
+\pyfile[bv.py]{prog/bv.py}\outfile{prog/bv.out}
+
+\subsection{Simon's problem}
+\textbf{Problem:} $f(x)=f(y)$ exactly if $y=x$ or $y=x\oplus s$. Find $s$. Classical: about $2^{n/2}$ questions (search for a collision). Quantum: about $n$. This was the first exponential advantage of this kind, and it gave Shor the idea.\par
+\textbf{One run:} (1) $\frac1{\sqrt N}\sum_x\ket x\ket{f(x)}$; (2) measure the lower part: the upper is now $\frac1{\sqrt2}(\ket{x_0}+\ket{x_0\oplus s})$; (3) $H^{\otimes n}$: amplitude of $\ket y$ is proportional to $(-1)^{x_0\cdot y}\left(1+(-1)^{s\cdot y}\right)$. It is zero if $s\cdot y=1$. So we see only $y$ with $\boldsymbol{s\cdot y=0}$.\par
+Each run gives one linear equation; $n-1$ independent ones fix $s$.
+\begin{wex}{$n=3$}
+Three runs give $y=001$, $y=110$, $y=111$.\par
+Equations: $s_3=0$; $s_1\oplus s_2=0$; $s_1\oplus s_2\oplus s_3=0$ (nothing new). So $s=110$ (as $s\ne000$).
+\end{wex}
+
+\subsection{Circuits with Qiskit}
+\pyfile[bell.py]{prog/bell.py}\outfile{prog/bell.out}
+\textbf{Reading:} \texttt{QuantumCircuit(q, c)} qubits and classical bits; \texttt{h, x, z, cx, ccx} gates; \texttt{shots} repetitions. \textbf{Trap:} Qiskit writes qubit 0 on the \emph{right}: \texttt{'10'} means qubit 1 is 1. Most books write qubit 1 on the left. On a real machine the counts would also show some 01 and 10: noise.
+
+\section{Unit 5: Grover, BBBV, Shor}
+\subsection{Grover's search}
+\idea{One of $N$ boxes contains the prize. An oracle can test a box. Classical: $N/2$ tests on average. Grover: about $\sqrt N$.}
+\textbf{Repeat:} (1) \emph{oracle}: turn the sign of the target; (2) \emph{diffusion}: mirror all amplitudes at their average: $a\to2\bar a-a$.
+\cfig{\begin{tikzpicture}[yscale=1.1,every node/.style={font=\scriptsize}]
+\foreach \o/\t/\a/\b/\m in {0/start/0.5/0.5/0.5,4/{after the oracle}/0.5/-0.5/0.25,8/{after the mirror}/0/1/0.25}{\begin{scope}[xshift=\o cm]\draw (0,0)--(3,0);\foreach \i in {0,1,3}\fill[cbteal!60] (0.2+\i*0.7,0) rectangle (0.55+\i*0.7,\a);\fill[ideaorange] (1.6,0) rectangle (1.95,\b);\ifnum\o<8\draw[dashed,trapred] (0,\m)--(3,\m);\fi\node at (1.5,-0.85){\t};\end{scope}}
+\node[trapred] at (7.5,0.35){average};\end{tikzpicture}}{$N=4$: one round makes the amplitude of the target 1.}
+\begin{wex}{$N=4$}
+Amplitudes $\frac12,\frac12,\frac12,\frac12$. Oracle on the third: $\frac12,\frac12,-\frac12,\frac12$. Average: $\frac14$. Mirror: $2\cdot\frac14-\frac12=0$ and $2\cdot\frac14+\frac12=1$. Found with certainty after \emph{one} question.
+\end{wex}
+\textbf{Geometry:} each round turns the state by the angle $2\theta$ toward the target, with $\sin\theta=1/\sqrt N$. After $k$ rounds: $P=\sin^2((2k+1)\theta)$. Best: $k\approx\frac\pi4\sqrt N$.
+\pyfile[grover.py: chance of the target after each round]{prog/grover.py}\outfile{prog/grover.out}
+Too many rounds are \emph{bad}: with 8 boxes 2 rounds give 94.5\%, 3 only 33\%.\par
+\textbf{BBBV theorem} (Bennett, Bernstein, Brassard, Vazirani 1997): every quantum algorithm needs $\Omega(\sqrt N)$ questions for unordered search. \emph{Idea:} each question can change the state by only a little if the prize is moved to another box; summed over $T$ questions the difference is at most about $T/\sqrt N$; to tell the boxes apart it must be constant. So Grover is optimal, and blind search does not make NP easy: $\sqrt{2^n}=2^{n/2}$ is still exponential.\par
+\textbf{Applications:} SAT by trying, minimum of a list, collisions, counting solutions, attack on keys: AES-128 has only ``64-bit strength'' against Grover in theory, so use AES-256.
+
+\subsection{RSA and Shor's algorithm}
+\textbf{RSA:} $n=pq$, $ed=1\pmod{(p-1)(q-1)}$, $C=M^e$, $M=C^d\pmod n$. Safe as long as nobody can factor $n$.\par
+\needspace{9\baselineskip}
+\textbf{Shor (1994)} factors in about $O((\log n)^3)$ steps. Only the search for the \emph{period} is quantum:
+\begin{enumerate}
+\item Choose random $a<n$. If $\gcd(a,n)>1$: a factor is found by luck.
+\item \textbf{Quantum:} find the order $r$: the smallest $r$ with $a^r=1\pmod n$.
+\item If $r$ is odd or $a^{r/2}=-1\pmod n$: start again. (Success at least 1/2.)
+\item $\gcd(a^{r/2}-1,n)$ and $\gcd(a^{r/2}+1,n)$ are factors.
+\end{enumerate}
+\textbf{Why?} $a^r-1=(a^{r/2}-1)(a^{r/2}+1)$ is divisible by $n$, but neither bracket alone.
+\begin{wex}{factoring 15 with $a=7$}
+$7^x\bmod15$: 1, 7, 4, 13, \textbf{1}, 7, 4, 13, \dots\ The period is $r=4$: even. $7^2=4\ne-1$.\par
+$\gcd(4-1,15)=3$, $\ \gcd(4+1,15)=5$. So $15=3\cdot5$.\par
+\textbf{Quantum part:} 8 qubits hold all $x$ from 0 to 255 at once: $\frac1{16}\sum_x\ket x\ket{7^x\bmod15}$. Measure the lower part, for example 4: the upper keeps $x=2,6,10,\dots$ The start (2) is random and useless; the \emph{distance} 4 is what we want. The \textbf{quantum Fourier transform} makes distances visible: only $c=0,64,128,192$ appear, each with 25\%.\par
+$c/256$ is near $k/r$: $192/256=\frac34$, so $r=4$. ($64$: $\frac14$, good. $128$: $\frac12$ gives 2: test, fails, repeat. $0$: useless.) In general, continued fractions find $k/r$.
+\end{wex}
+\textbf{How far?} The best known classical method needs more than polynomial time. A 2025 estimate says: RSA with 2048 bits would need just under one million noisy qubits for less than a week; estimates of 2026 with other codes and assumptions go below 100\,000. Machines have about a hundred. So RSA is not broken, but the numbers fall.
+
+\solved{5}
+\begin{pyq}{Break a small RSA}{NIT Hamirpur, MA-411 (cryptography), B.Tech Mathematics and Computing, end-sem, Dec 2023, Q8(i) (related course)}{part of 5 marks}
+\question{You see the cipher text C = 10, sent to a user with e = 5, n = 35. What is the plaintext?}
+\step{Factor: $35=5\cdot7$. $\varphi=4\cdot6=24$.}
+\step{$d=5^{-1}\bmod24=5$, because $5\cdot5=25=1$.}
+\step{$M=10^5\bmod35$: $10^2=100=30$; $10^4=900=25$; $10^5=250=5$.}
+\answer{$M=\mathbf5$. Check: $5^5=3125=10\pmod{35}$. \textbf{With Shor (our addition):} take $a=3$: its order modulo 35 is 12; $3^6=729=29$; $\gcd(28,35)=7$, $\gcd(30,35)=5$. The same factors.}
+\end{pyq}
+
+\section{Unit 6: Quantum cryptography and information}
+\subsection{No-cloning theorem}
+\textbf{Statement:} there is no machine that copies an unknown qubit.\par
+\textbf{Proof:} suppose a unitary $U$ copies all states: $U\ket\psi\ket0=\ket\psi\ket\psi$ and $U\ket\phi\ket0=\ket\phi\ket\phi$. Take the inner product of both lines. Left: $U$ keeps it: $\braket\psi\phi$. Right: $\braket\psi\phi^2$. So $z=z^2$, that is $z=0$ or $z=1$: only equal or perpendicular states can be copied. \qed\par
+\textbf{Example:} CNOT copies $\ket0$ and $\ket1$. But from $\ket+\ket0$ it makes the Bell state, not $\ket+\ket+$.
+
+\subsection{Superdense coding}
+Alice and Bob share a Bell pair. Alice sends \textbf{one} qubit and transmits \textbf{two} bits.
+
+{\small\begin{tabularx}{\linewidth}{@{}lllX@{}}\toprule
+\textbf{Bits} & \textbf{Alice does} & \textbf{State} & \textbf{Bob: CNOT, then $H$, measures}\\\midrule
+00 & nothing & $\ket{00}+\ket{11}$ & 00\\
+01 & $X$ & $\ket{10}+\ket{01}$ & 01\\
+10 & $Z$ & $\ket{00}-\ket{11}$ & 10\\
+11 & $X$, then $Z$ & $\ket{01}-\ket{10}$ (sign without meaning) & 11\\\bottomrule\end{tabularx}}
+
+(Factor $\frac1{\sqrt2}$ left out. The first qubit belongs to Alice.) The four states are perpendicular, so Bob can tell them apart with certainty.
+
+\subsection{Teleportation}
+\idea{Alice has an unknown qubit $\ket\psi$. She can neither read nor copy it. With a shared Bell pair and \emph{two normal bits} the state appears at Bob. Her own is destroyed.}
+\cfig{\begin{tikzpicture}\wires{0,-1}{4}\wires{-2}{8.6}\node[left] at (0,0){$\ket\psi$};\node[left] at (0,-1){Alice};\node[left] at (0,-2){Bob};\draw[decorate,decoration={brace,mirror}] (-1.1,-0.8)--(-1.1,-2.2) node[midway,left,font=\small]{Bell pair};\cx{1.5}{0}{-1}\gate{2.8}{0}{$H$}\meas{4}{0}\meas{4}{-1}\gate[ansgreen!20]{5.8}{-2}{$X^b$}\gate[ansgreen!20]{7.2}{-2}{$Z^a$}\draw[thick,double,double distance=1.6pt] (4.3,0)--(7.2,0)--(7.2,-1.7);\draw[thick,double,double distance=1.6pt] (4.3,-1)--(5.8,-1)--(5.8,-1.7);\node[above,font=\small] at (5.8,0){bit $a$};\node[above,font=\small] at (5,-1){bit $b$};\node[right] at (8.6,-2){$\ket\psi$};\end{tikzpicture}}{Double lines are normal bits (telephone).}
+\begin{wex}{the calculation}
+Start: $(\alpha\ket0+\beta\ket1)\cdot\frac1{\sqrt2}(\ket{00}+\ket{11})$.\par
+CNOT: $\frac1{\sqrt2}\left[\alpha\ket0(\ket{00}+\ket{11})+\beta\ket1(\ket{10}+\ket{01})\right]$.\par
+$H$ on the first, sorted by Alice's two qubits:\par
+$\frac12\big[\ket{00}(\alpha\ket0+\beta\ket1)+\ket{01}(\alpha\ket1+\beta\ket0)+\ket{10}(\alpha\ket0-\beta\ket1)+\ket{11}(\alpha\ket1-\beta\ket0)\big]$.\par
+Alice measures $ab$, each with 25\%. Bob repairs: 00 nothing; 01 $X$; 10 $Z$; 11 first $X$, then $Z$.
+\end{wex}
+\textbf{Not faster than light:} without the two bits Bob has a random qubit. \textbf{No copy:} Alice's original is gone.
+
+\subsection{Quantum key distribution: BB84}
+\textbf{Bennett and Brassard 1984.} Two bases: $+$ ($\ket0,\ket1$) and $\times$ ($\ket+,\ket-$). Who measures in the wrong basis gets a random result and destroys the state.
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}lcccccccc@{}}\toprule
+Alice's bit & 0 & 1 & 1 & 0 & 1 & 0 & 0 & 1\\Alice's basis & $+$ & $\times$ & $+$ & $\times$ & $\times$ & $+$ & $\times$ & $+$\\Bob's basis & $+$ & $+$ & $+$ & $\times$ & $\times$ & $\times$ & $\times$ & $+$\\Bob's result & \textbf{0} & ? & \textbf{1} & \textbf{0} & \textbf{1} & ? & \textbf{0} & \textbf{1}\\Kept & 0 & & 1 & 0 & 1 & & 0 & 1\\\bottomrule\end{tabular}\par}\smallskip 
+\begin{enumerate}
+\item Alice sends random bits in random bases. Bob measures in random bases.
+\item On an open (but authenticated) line they compare the \emph{bases}, not the bits, and keep the equal ones (about half).
+\item They compare some of the kept bits. Too many errors: somebody was listening; stop.
+\item Repair errors and shorten the key by a hash (\emph{privacy amplification}).
+\end{enumerate}
+\textbf{Eve:} chooses the wrong basis in half of the cases; then Bob's result is wrong in half of these: \textbf{25\%} errors. With 72 compared bits she stays unseen with $0.75^{72}\approx10^{-9}$.\par
+\textbf{Limits:} QKD only makes keys; it still needs authentication; losses in fibre (some hundred km without trusted stations); real devices have weaknesses.
+
+\subsection{Post-quantum security}
+\cmp{Point}{Quantum key distribution}{Post-quantum cryptography}{
+Needs & special optical hardware & only new software\\
+Safe because of & laws of physics & problems believed hard also for quantum computers (lattices, hashes, codes)\\
+Use today & special lines & web browsers, messengers\\}
+\textbf{Broken by Shor:} RSA, Diffie--Hellman, elliptic curves. \textbf{Only weakened by Grover:} AES, SHA (take longer keys). \textbf{Standards} of NIST (August 2024): \textbf{ML-KEM} (FIPS 203, keys), \textbf{ML-DSA} (204) and \textbf{SLH-DSA} (205, signatures). The old methods are to be deprecated after 2030 and disallowed after 2035 (NIST IR 8547, October 2026). \textbf{Why hurry?} ``Store now, decrypt later'': what is recorded today can perhaps be opened in 15 years.
+
+\subsection{Quantum money and the bomb test}
+\textbf{Quantum money} (Wiesner, about 1970): a banknote has a serial number and 20 qubits, each randomly $\ket0,\ket1,\ket+$ or $\ket-$. Only the bank knows the list. The bank measures each qubit in the right basis. A forger cannot copy (no cloning). If he measures in random bases and makes a new note, each qubit passes with $\frac34$; all 20 with $0.75^{20}=0.3\%$. Problem: only the bank can check, and qubits do not live long.\par
+\textbf{Elitzur--Vaidman bomb test} (1993): a bomb explodes if a single photon touches it. Some bombs are duds. Can we find a good one \emph{without} touching it?
+\cfig{\begin{tikzpicture}[scale=0.95,every node/.style={font=\small}]
+\draw[->,thick] (-1.4,0)--(0,0);\draw[thick] (0,0)--(4,0)--(4,2);\draw[thick] (0,0)--(0,2)--(4,2);\draw[->,thick] (4,2)--(5.6,2) node[right]{C (always, if nothing is in the way)};\draw[->,thick] (4,2)--(4,3) node[right]{D (dark: never)};
+\foreach \x/\y in {0/0,4/2}\draw[very thick,cbteal] (\x-0.3,\y-0.3)--(\x+0.3,\y+0.3);\foreach \x/\y in {4/0,0/2}\draw[very thick,gray] (\x-0.3,\y-0.3)--(\x+0.3,\y+0.3);
+\node[circle,fill=trapred!30,draw,inner sep=2pt] at (2,0){bomb};\node at (-1.4,0.3){photon};\node at (0.75,0.45){50:50};
+\end{tikzpicture}}{Two half mirrors (blue), two full mirrors (grey). Without a bomb both ways interfere and D never clicks.}
+With a good bomb: 50\% the photon goes the lower way: explosion. 50\% the upper way; now there is no interference: at the last mirror 25\% C (nothing learned), \textbf{25\% D: the bomb is good, and no photon touched it}. By many weak steps (Zeno effect) the success can come near 100\%: with 100 steps 97.6\%.
+\traps{A qubit stores infinitely much & measured, it gives one bit\\
+Entanglement sends messages & no; both sides see only chance\\
+Grover makes search exponentially faster & only the square root\\
+$\ket+$ and a random bit are the same & no: $H$ makes $\ket+$ certainly 0\\
+QKD encrypts data & it only makes a shared key\\}

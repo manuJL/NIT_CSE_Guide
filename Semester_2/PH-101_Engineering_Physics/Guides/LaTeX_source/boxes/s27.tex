@@ -1,0 +1,32 @@
+\begin{sq}{27}{Absorption, spontaneous and stimulated emission; Einstein's relations}
+\qtext{Explain absorption, spontaneous and stimulated emission. Derive the relations between the Einstein coefficients and discuss their significance. What conditions must a photon meet for absorption or stimulated emission, which is more likely, and why is population inversion needed? Numerical: for $\lambda=7000$ \AA\ and $A=10^8$ s$^{-1}$ find $B$.}
+\asked{You must explain the three processes with sketches, derive the two relations between the Einstein coefficients, say what they mean, and calculate one value of $B$.}
+\method{Write the three rates; in thermal equilibrium upward rate $=$ downward rate; use Boltzmann's law for $N_1/N_2$; compare with Planck's law.}
+\plain{Picture balls on two shelves. Absorption lifts a ball to the upper shelf. A ball may fall by itself (spontaneous) or be knocked off by a passing ball (stimulated). In a steady state as many go up as come down each second. Einstein wrote that sentence as an equation.}
+\step{Draw the three two-level pictures (figure above) and write the three rates from the table. A photon can be absorbed, or can cause stimulated emission, only if its energy fits exactly: $h\nu=E_2-E_1$. \mk{2}}
+\step{\textbf{Equilibrium.} In a steady state the number of atoms going up each second equals the number coming down each second:
+\[\underbrace{B_{12}\,\rho\,N_1}_{\text{absorption}}=\underbrace{A_{21}N_2}_{\text{spontaneous}}+\underbrace{B_{21}\,\rho\,N_2}_{\text{stimulated}}.\] \mk{1}}
+\step{\textbf{Solve for $\rho$.} Bring the two $\rho$ terms together, take $\rho$ out, and divide:
+\calc{B_{12}\rho N_1-B_{21}\rho N_2&=A_{21}N_2\\\rho\,(B_{12}N_1-B_{21}N_2)&=A_{21}N_2\\\rho&=\frac{A_{21}N_2}{B_{12}N_1-B_{21}N_2}.}
+Divide the top and the bottom by $N_2$, and then by $B_{21}$:
+\calc{\rho&=\frac{A_{21}}{B_{12}\,(N_1/N_2)-B_{21}}\\&=\frac{A_{21}/B_{21}}{(B_{12}/B_{21})(N_1/N_2)-1}.}}
+\step{\textbf{Use Boltzmann's law.} It gives the share of atoms in each level at temperature $T$: $\dfrac{N_1}{N_2}=e^{h\nu/kT}$. So
+\[\rho(\nu)=\frac{A_{21}/B_{21}}{(B_{12}/B_{21})\,e^{h\nu/kT}-1}.\] \mk{1}}
+\step{\textbf{Compare with Planck's law} for black-body radiation:
+\[\rho(\nu)=\frac{8\pi h\nu^3/c^3}{e^{h\nu/kT}-1}.\]
+The two formulas must agree at every temperature. So the number in front of the exponential must be the same (it is 1 in Planck's law), and the tops must be the same: \mk{1}
+\keyf{\frac{B_{12}}{B_{21}}=1,\ \text{ so } B_{12}=B_{21};\qquad \frac{A_{21}}{B_{21}}=\frac{8\pi h\nu^3}{c^3}}}
+\step{\textbf{Significance.}
+\pts{\item $B_{12}=B_{21}$ means that a photon is equally likely to be absorbed by a ground-state atom as to stimulate an excited one. So the level with more atoms wins. Light is amplified only if $N_2>N_1$, which is called \textbf{population inversion}.
+\item $A_{21}/B_{21}\propto\nu^3$ means that spontaneous emission wins at high frequency. So lasers are harder to make for short wavelengths such as X-rays.} \mk{1}}
+\step{\textbf{Which is more likely in ordinary conditions?} Absorption, because normally $N_1$ is much larger than $N_2$ (Boltzmann). That is why population inversion must be created by pumping.}
+\step{\textbf{Numerical.} Convert first: $\lambda=7000$ \AA\ $=7\times10^{-7}$ m. Because $\nu/c=1/\lambda$, the second relation becomes $\dfrac AB=\dfrac{8\pi h}{\lambda^3}$. Solve for $B$:
+\calc{B&=\frac{A\lambda^3}{8\pi h}\\&=\frac{10^8\times(7\times10^{-7})^3}{8\pi\times6.626\times10^{-34}}\\&=\frac{3.43\times10^{-11}}{1.665\times10^{-32}}\\&=2.06\times10^{21}\ \text{m}^3\,\text{J}^{-1}\,\text{s}^{-2}.} \mk{2}}
+\ans{$B_{12}=B_{21}$ and $A_{21}/B_{21}=8\pi h\nu^3/c^3$; population inversion is needed because absorption and stimulated emission are equally likely per atom; $B=2.06\times10^{21}$ m$^3$J$^{-1}$s$^{-2}$.}
+\begin{traps}
+Writing Boltzmann as $N_2/N_1=e^{+h\nu/kT}$ & upper levels hold \emph{fewer} atoms: $N_2/N_1=e^{-h\nu/kT}$\\
+Using $\nu^3/c^3$ with $\lambda$ in \AA & convert to metres first; $\nu^3/c^3=1/\lambda^3$\\
+``Spontaneous emission is coherent'' & it has random phase and direction; only stimulated light is coherent
+\end{traps}
+\tip{For 4--5 marks, the two boxed relations and the sentence on population inversion carry most of the marks. Always draw the three small diagrams.}
+\end{sq}

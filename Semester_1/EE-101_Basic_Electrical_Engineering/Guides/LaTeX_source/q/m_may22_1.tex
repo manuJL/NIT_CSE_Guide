@@ -1,0 +1,16 @@
+\begin{qbox}{Three nodes with a dependent source}{Mid May 2022 Q1, 6 marks}
+\asked{Find the node voltages.}
+\begin{cir}\draw (0,0) to[vs=15 V] (0,1.4) to[R,l=$20\,\Omega$] (0,3) to[R,l=$5\,\Omega$] (4,3) to[R,l=$5\,\Omega$] (8,3); \draw (0,3)--(0,4.4) to[R,l=$10\,\Omega$,i>^=$i_o$] (8,4.4)--(8,3); \draw (0,4.4)--(0,5.6) to[I,l=3 A] (8,5.6)--(8,4.4); \draw (4,0) to[di=$4i_o$] (4,1.4) to[R,l=$5\,\Omega$] (4,3); \draw (8,1.4) to[vsr=10 V] (8,0); \draw (8,1.4) to[R,l_=$15\,\Omega$] (8,3); \draw (0,0)--(8,0); \gnd{2,0} \nd{0,3}{left}{1} \nd{4,3}{above}{2} \nd{8,3}{right}{3}\end{cir}
+\readas{both scans carry handwritten changes: an up-arrow inked over the $\pm$ of the $4i_o$ diamond, and a 15\ohm\ added beside the 10 V. These look like corrections announced in the hall (this is an inference). So $4i_o$ is solved here as a \emph{current} source with the 15\ohm\ included. The other reading is given at the end.}
+\step{Control: $i_o=\dfrac{V_1-V_3}{10}$, so $4i_o=0.4(V_1-V_3)$.\mk{0.5}}
+\step{Node 1:
+\begin{align*}\frac{V_1-15}{20}+\frac{V_1-V_2}{5}+\frac{V_1-V_3}{10}+3&=0\\7V_1-4V_2-2V_3&=-45 .\end{align*}\mkd{1.5}}
+\step{Node 2 (the current $4i_o$ enters through its 5\ohm):
+\begin{align*}\frac{V_2-V_1}{5}+\frac{V_2-V_3}{5}&=0.4(V_1-V_3)\\-3V_1+2V_2+V_3&=0 .\end{align*}\mkd{1.5}}
+\step{Node 3 (3 A enters; the source holds its branch at $-10$ V):
+\begin{align*}\frac{V_3-V_1}{10}+\frac{V_3-V_2}{5}+\frac{V_3+10}{15}&=3\\-3V_1-6V_2+11V_3&=70 .\end{align*}\mkd{1.5}}
+\step{Add twice node 2 to node 1: $V_1=-45$ V. Then node 2 gives $2V_2+V_3=-135$ and node 3 gives $-6V_2+11V_3=-65$. So $V_3=-33.57$ V and $V_2=-50.71$ V.\mk{1}}
+\ans{$V_1=-45$ V, $V_2=-50.71$ V, $V_3=-33.57$ V. If $4i_o$ is a \emph{voltage} source ($+$ on top): $-7.19$, $-2.78$ and $2.89$ V.}
+\tip{If a symbol is unclear in the hall, ask. If you cannot, state your assumption in one line and go on: the method marks are safe.}
+\traps{Not saying how the figure was read & with an unclear figure the examiner needs your assumption}
+\end{qbox}

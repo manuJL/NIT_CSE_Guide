@@ -1,0 +1,123 @@
+\section{Unit 4: Parsing}
+\textbf{Parsing} finds the tree of a sentence for a given grammar. It is a \emph{search}.
+\cmp{Point}{Top-down}{Bottom-up}{%
+Start & with S, down to the words & with the words, up to S\\
+Good & only trees with root S & only trees that fit the words\\
+Bad & tries things that do not fit the words; endless loop for left recursion (NP $\to$ NP PP) & builds parts that never become S\\}
+Both do the same work again and again, and an ambiguous sentence has many trees. The remedy is a table (\emph{dynamic programming}).
+
+\textbf{CYK} (bottom-up, $O(n^3)$): the grammar must be in \emph{Chomsky normal form}: only $A\to BC$ and $A\to a$. Cell (start, length) contains all symbols that produce this piece.
+
+\textbf{Earley} (top-down, any grammar): column $j$ contains states ``rule with a dot, start position''.
+\begin{algo}{Earley: three operations}
+Predictor: dot before a non-terminal B: add all rules of B with the dot at the beginning.
+Scanner:   dot before a word class that fits the next word: move the dot, put the state in the next column.
+Completer: dot at the end of B: in the column where B began, find states that wait for B; move their dot.
+Accept if "S -> alpha ." with start 0 is in the last column.
+\end{algo}
+\begin{wex}{Earley for ``she sleeps''}
+Grammar: S $\to$ NP VP, NP $\to$ Pron, VP $\to$ Verb.
+\step{Column 0: S $\to$ \textbullet\,NP VP [0]; predictor: NP $\to$ \textbullet\,Pron [0].}
+\step{Column 1, scanner ``she'': NP $\to$ Pron\,\textbullet\ [0]. Completer: S $\to$ NP\,\textbullet\,VP [0]. Predictor: VP $\to$ \textbullet\,Verb [1].}
+\step{Column 2, scanner ``sleeps'': VP $\to$ Verb\,\textbullet\ [1]. Completer: S $\to$ NP VP\,\textbullet\ [0]. Accept.}
+\end{wex}
+\textbf{Finite state parsing (chunking):} a chain of automata finds simple phrases ([the big dog] [has eaten]) without a full tree: quick, used for information extraction. \textbf{Probabilistic grammar (PCFG):} each rule has a probability; the probabilities of all rules with the same left side add up to 1. The probability of a tree is the product of its rules; take the best tree. \emph{Problems:} it ignores the words (``with a fork'' or ``with cheese''), ignores the surroundings, prefers small trees, and needs a treebank. Remedy: lexicalized grammars.
+
+\section{Unit 5: Meaning and text}
+\textbf{Named entities:} find names and give the type: person, place, organization, time, money. Tags B (begin), I (inside), O (outside): John/B-PER bought/O 5/O books/O from/O Pearson/B-ORG.
+
+\textbf{Meaning representation:} first-order logic: $\exists x\,\text{Restaurant}(x)\wedge\text{Near}(x,\text{station})$. \emph{Semantic analysis} attaches a meaning to each grammar rule (as an attribute grammar) and builds the meaning along the tree.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Thematic role} & \textbf{In ``Asha opened the door with a key for her friend''}\\\midrule
+Agent & Asha (does it on purpose)\\
+Theme, patient & the door (is changed)\\
+Instrument & a key\\
+Beneficiary & her friend\\
+\emph{others} & experiencer (``Asha is afraid''), source, goal (``from Delhi to Hamirpur''), location\\\bottomrule
+\end{tabularx}}
+
+\textbf{Relations of words:} synonymy (big, large), antonymy, hyponymy (dog is an animal), meronymy (wheel, car), \emph{homonymy} (same form, unrelated meanings: bat), \emph{polysemy} (related meanings: head of a body, of a department). \textbf{WordNet} is a dictionary of sets of synonyms (\emph{synsets}) with these relations.
+
+\textbf{Word sense disambiguation:} choose the right meaning. \emph{Lesk:} take the sense whose dictionary text shares most words with the sentence. \emph{Supervised:} Naive Bayes with the neighbour words. \emph{Simple base line:} the most frequent sense.
+
+\textbf{Discourse:} \emph{reference resolution}: whom does ``she'' mean? Clues: number, gender, nearness, subject first (Hobbs' algorithm walks through the trees). \emph{Coreference} finds all groups of expressions for the same thing; \emph{pronominal anaphora} only looks for the earlier partner of a pronoun. \emph{Coherence relations:} Result, Explanation (``Ram caught cold. He was in the rain.''), Elaboration, Parallel, Occasion.
+
+\section{Unit 6: Translation and search}
+\textbf{Machine translation, issues:} word order (English: subject--verb--object; Hindi: subject--object--verb), words with several meanings, idioms, gender and politeness, missing words, rare languages.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Way} & \textbf{Idea}\\\midrule
+Rule based & direct (word by word), transfer (change the tree), interlingua (common meaning)\\
+Statistical & $\hat e=\arg\max_eP(f|e)\,P(e)$: \emph{translation model} (from bilingual texts) $\times$ \emph{language model}; phrase based: translate groups of words\\
+Neural & encoder--decoder, attention, transformer\\\bottomrule
+\end{tabularx}}
+
+\textbf{BLEU:} share of the n-grams of the machine text that are in the human text (clipped), geometric mean for $n=1\dots4$, times a penalty for too short texts. \textbf{NIST:} rare n-grams count more. \textbf{METEOR:} also stems and synonyms, recall counts more. \textbf{ORANGE:} evaluates the metrics themselves: does the metric rank human translations above machine translations?
+\begin{wex}{BLEU with $n=1,2$}
+Human: ``the cat is on the mat'' (6 words). Machine: ``the cat the mat'' (4 words).
+\step{Words: all 4 are found: $p_1=4/4$. Pairs: the cat, \sout{cat the}, the mat: $p_2=2/3$.}
+\step{Penalty: $e^{1-6/4}=0.607$. BLEU $=0.607\cdot\sqrt{1\cdot2/3}=0.495$.}
+\end{wex}
+\textbf{Information retrieval:} a document is a vector of word weights.
+\keyf{w=tf\cdot\log\frac N{df},\qquad\cos(\mathbf d,\mathbf q)=\frac{\mathbf d\cdot\mathbf q}{|\mathbf d||\mathbf q|}}
+$tf$: how often in this document; $df$: number of documents that contain the word; $N$: all documents. Homonyms give wrong hits (less precision), synonyms hide good ones (less recall). \emph{Better queries:} stemming, adding synonyms, relevance feedback (Rocchio): the user marks good hits and the query moves towards them.
+\traps{Perplexity: more is better & Less is better.\\
+Stem and lemma are the same & A stem need not be a word (poni).\\
+Precision and recall mixed up & Precision: of what I \emph{found}. Recall: of what \emph{exists}.\\
+CYK with any grammar & First change it to Chomsky normal form.\\}
+
+\needspace{20\baselineskip}
+\needspace{20\baselineskip}
+\subsection{Solved questions for Units 4 to 6}
+\begin{pyq}{CYK}{NIT Trichy, CSPE73 cycle test II, Oct 2025 (section A), Q2}{10 marks}
+\question{$S\to AB\,|\,BC$; $A\to BA\,|\,a$; $B\to CC\,|\,b$; $C\to AB\,|\,a$. Is $baab\in L(G)$?}
+\cfig{\begin{tikzpicture}[xscale=1.7,yscale=.72]\foreach \i/\w in {0/b,1/a,2/a,3/b}{\node[font=\bfseries] at (\i+.5,-.4){\w};}\foreach \x/\y/\t in {0/0/B,1/0/{A, C},2/0/{A, C},3/0/B,0/1/{A, S},1/1/B,2/1/{C, S},0/2/{$\emptyset$},1/2/B,0/3/{$\emptyset$}}{\draw (\x,\y) rectangle (\x+1,\y+1);\node at (\x+.5,\y+.5){\t};}\foreach \y/\t in {0/1,1/2,2/3,3/4}{\node[left,font=\scriptsize] at (0,\y+.5){length \t};}\end{tikzpicture}}{Cell $(i,l)$: symbols for the $l$ letters that begin at letter $i$.}
+\step{Length 2: ``ba'' $=B\cdot\{A,C\}$: $BA$ gives $A$, $BC$ gives $S$. ``aa'' $=\{A,C\}\{A,C\}$: $CC$ gives $B$. ``ab'': $AB$ gives $S$ and $C$.}
+\step{Length 3: ``baa'': $B\cdot B$ or $\{A,S\}\{A,C\}$: no rule. ``aab'': $\{A,C\}\{C,S\}$: $CC$ gives $B$.}
+\step{Length 4: $B\cdot B$; $\{A,S\}\{C,S\}$; $\emptyset\cdot B$: no rule. The top cell is empty.}
+\answer{$S$ is not in the top cell: $baab\notin L(G)$.}
+\end{pyq}
+\begin{pyq}{Two trees with probabilities}{SVNIT Surat, CS-324 end-sem, May 2022, Q4(c); PCFG also NIT Hamirpur, CS-712, Nov 2023, Q3}{6 marks; 5 marks}
+\question{Explain probabilistic parsing and its problems. ``astronomers saw stars with ears'': S$\to$NP VP 1; VP$\to$V NP 0.7; VP$\to$VP PP 0.3; PP$\to$P NP 1; NP$\to$NP PP 0.4; NP: astronomers 0.1, ears 0.18, saw 0.04, stars 0.18, telescope 0.1; P$\to$with 1; V$\to$saw 1.}
+\step{Theory and problems: see Unit 4.}
+\step{Tree 1, ``stars with ears'' is one NP: $1\cdot0.1\cdot0.7\cdot1\cdot0.4\cdot0.18\cdot1\cdot1\cdot0.18=0.000907$.}
+\step{Tree 2, ``saw \dots with ears'' (VP PP): $1\cdot0.1\cdot0.3\cdot0.7\cdot1\cdot0.18\cdot1\cdot1\cdot0.18=0.000680$.}
+\answer{Tree 1 is better. Probability of the sentence: the sum, $0.00159$.}
+\end{pyq}
+\begin{pyq}{Kappa: do two professors agree?}{NIT Hamirpur, CS-653 end-sem, Dec 2020, Q5(b)}{6 marks}
+\question{Two professors rate 25 candidates as Accept, Waiting list or Reject (table in the paper). Measure the agreement with kappa.}
+\step{Count the pairs:}
+\begin{center}\small\begin{tabular}{@{}l|ccc|c@{}}A $\backslash$ B&Accept&Waiting&Reject&Sum\\\hline Accept&\textbf4&1&1&6\\Waiting&6&\textbf2&2&10\\Reject&3&0&\textbf6&9\\\hline Sum&13&3&9&25\end{tabular}\end{center}
+\step{Observed agreement: $p_o=(4+2+6)/25=0.48$.}
+\step{By chance: $p_e=\frac{6\cdot13+10\cdot3+9\cdot9}{25^2}=\frac{189}{625}=0.302$.}
+\step{$\kappa=\dfrac{p_o-p_e}{1-p_e}=\dfrac{0.178}{0.698}=0.255$.}
+\answer{Only weak agreement (0 is chance, 1 is perfect; above about 0.8 is good). We cannot trust the ratings much.}
+\end{pyq}
+\begin{pyq}{Metrics}{NIT Hamirpur, CS-653 end-sem, Dec 2020, Q4(a)}{5 marks}
+\question{Explain precision, recall, F-measure, accuracy, BLEU.}
+\step{A name finder marks 80 names, 60 are correct; the text contains 100 names. \emph{(our own numbers)}}
+\step{Precision $=60/80=0.75$. Recall $=60/100=0.6$. $F=\frac{2\cdot0.75\cdot0.6}{1.35}=0.667$.}
+\step{Accuracy $=$ correct decisions / all; useless here, because most words are no names. BLEU: see the example in Unit 6.}
+\end{pyq}
+\begin{pyq}{Classify a film review}{NIT Trichy, CSPE73 end-sem, Nov 2025, Q5(b)}{10 marks}
+\question{Comedy: ``fun couple love love'', ``couple fly fast fun fun''. Action: ``fast furious shoot'', ``furious shoot shoot fun'', ``fly fast shoot love''. Test: ``fast couple shoot fly''. Naive Bayes?}
+\step{Priors 2/5 and 3/5. Words: comedy 9, action 11. Vocabulary $V=7$. Add-1 smoothing.}
+\step{Comedy: $\frac25\cdot\frac{2}{16}\cdot\frac{3}{16}\cdot\frac{1}{16}\cdot\frac{2}{16}=7.3\times10^{-5}$.}
+\step{Action: $\frac35\cdot\frac{3}{18}\cdot\frac{1}{18}\cdot\frac{5}{18}\cdot\frac{2}{18}=17.1\times10^{-5}$.}
+\answer{\textbf{Action}.}
+\end{pyq}
+\begin{pyq}{tf--idf and cosine}{NIT Trichy, CSPE73 end-sem, Nov 2025, Q4(a)}{10 marks}
+\question{1 million documents; $df$: auto 5000, best 50,000, car 10,000, insurance 1000. Document 1: ``car insurance auto insurance''. Document 2: ``best car insurance''. Cosine similarity with tf--idf?}
+\step{idf $=\log_{10}(N/df)$: auto 2.301, best 1.301, car 2, insurance 3.}
+\step{(auto, best, car, insurance): $\mathbf d_1=(2.301,\,0,\,2,\,2\cdot3)$, $\mathbf d_2=(0,\,1.301,\,2,\,3)$.}
+\step{Product: $4+18=22$. Lengths: 6.730 and 3.833. Cosine $=22/25.80=0.853$.}
+\step{(With $1+\log_{10}tf$ instead of $tf$ we get 0.827. Write which version you use.)}
+\end{pyq}
+\begin{pyq}{Pragmatics in a chatbot}{NIT Hamirpur, CS-712 end-sem, Nov 2023, Q6}{5 marks}
+\question{How does pragmatic analysis help a chatbot? Handle presupposition, implicature and deixis; name the challenges.}
+\step{\emph{Presupposition} (what is taken as known): ``Why was my order cancelled \emph{again}?'' It was cancelled before. The bot checks this in the data before it answers.}
+\step{\emph{Implicature} (what is meant, not said): ``It is cold here'' may mean ``close the window''. The bot looks for the intention (intent classifier) and asks if it is not sure.}
+\step{\emph{Deixis} (words that depend on the situation): ``Send \emph{this} to \emph{me tomorrow}''. The bot needs the speaker, date, place and the last messages (dialogue state).}
+\step{\emph{Challenges:} irony, culture, long conversations, missing world knowledge, few labelled examples, difficult evaluation.}
+\end{pyq}

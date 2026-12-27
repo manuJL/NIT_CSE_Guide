@@ -1,0 +1,90 @@
+\section{Unit 5: Interfacing memory and devices}
+\subsection{Memory chips and address decoding}
+\idea{The low address lines choose a byte inside the chip. The high lines go to a decoder that chooses the chip.}
+\life{The room number tells you the floor (decoder) and the door (inside).}
+\keyf{\text{a chip with } 2^n \text{ bytes needs } n \text{ address lines:}\quad 1\text{K}\to10,\ \ 2\text{K}\to11,\ \ 4\text{K}\to12,\ \ 8\text{K}\to13}
+\begin{enumerate}
+\item Count the address lines of the chip.
+\item Write the start address in binary. The lines above the chip lines must have these fixed values.
+\item Connect them to a decoder (74LS138: three inputs, eight outputs, active low).
+\item \bb{RD} goes to \bb{OE}, \bb{WR} to \bb{WE} (only RAM). IO/\bb{M} must be 0.
+\end{enumerate}
+\textbf{Full decoding} uses all high lines: each byte has one address. \textbf{Partial decoding} leaves some free: cheaper, but each byte has several addresses (``mirror'' or ``foldback'' addresses). With $k$ free lines there are $2^k$.
+
+\cmp{Point}{Static RAM}{Dynamic RAM}{One bit & Flip-flop, 6 transistors & 1 transistor and a capacitor\\ Refresh & Not needed & Every few milliseconds (typically 2 to 64 ms for all rows)\\ Speed & Faster & Slower\\ Size, price & Less per chip, expensive & More per chip, cheap\\ Address & All lines at once & Row, then column, on the same pins (\bb{RAS}, \bb{CAS})\\ Use & Small boards, cache & Main memory\\}
+\textbf{Refresh:} the capacitor loses its charge, so each row must be read and written back in time. A refresh counter gives the row numbers. It can be done in one burst or spread evenly.
+\begin{wex}{time between two refreshes}
+128 rows, all in 2 ms, spread evenly: $2\text{ ms}/128=15.6\ \mu$s. So one row every 15.6 $\mu$s.
+\end{wex}
+
+\subsection{LED and seven-segment display}
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\small}]
+\draw[line width=4pt,trapred!80] (0.1,2)--node[above=1pt,black]{a}(0.9,2);\draw[line width=4pt,trapred!80] (1,1.9)--node[right=1pt,black]{b}(1,1.1);\draw[line width=4pt,trapred!80] (1,0.9)--node[right=1pt,black]{c}(1,0.1);\draw[line width=4pt,trapred!80] (0.1,0)--node[below=1pt,black]{d}(0.9,0);\draw[line width=4pt,trapred!80] (0,0.9)--node[left=1pt,black]{e}(0,0.1);\draw[line width=4pt,trapred!80] (0,1.9)--node[left=1pt,black]{f}(0,1.1);\draw[line width=4pt,trapred!80] (0.1,1)--node[above=1pt,black]{g}(0.9,1);
+\node[anchor=west,align=left] at (2.6,1){Bits: dp g f e d c b a (common cathode: 1 $=$ on)\\[2pt] 0: $0011\,1111=$ 3FH \qquad 1: 06H \qquad 2: 5BH \qquad 3: 4FH\\ 4: 66H \quad 5: 6DH \quad 6: 7DH \quad 7: 07H \quad 8: 7FH \quad 9: 6FH\\[2pt] Common anode: take the complement (0: C0H).};
+\end{tikzpicture}}}{Seven-segment display and its codes}
+Every LED needs a resistor of about 220 to 330 ohm. For many digits use \emph{multiplexing}: all digits share the segment lines and are switched on one after the other, so fast that the eye sees them all.
+
+\subsection{Keyboard}
+In a matrix, 16 keys need only $4+4=8$ lines. \textbf{Scan:} put one row to 0, read the columns. A column that is 0 shows the pressed key. \textbf{Debounce:} the contact jumps for a few milliseconds, so wait about 20 ms and read again. The chip \textbf{8279} does scanning, debouncing and display by itself.
+
+\subsection{Printer and converters}
+\textbf{Printer (parallel):} the CPU tests BUSY, puts out a character, and gives a short \bb{STROBE} pulse. The printer answers \bb{ACK}.
+
+\textbf{D/A converter:} makes a voltage from a number. For 8 bits and full scale $V_{ref}$:
+\keyf{V_{out}=V_{ref}\times\frac{N}{256},\qquad \text{one step}=\frac{V_{ref}}{256}}
+\textbf{A/D converter:} makes a number from a voltage. Steps with a program: send START (SOC), wait for the end of conversion (EOC, by test or by interrupt), switch on the output (OE), and read.
+\begin{wex}{D/A and A/D with 8 bits}
+$V_{ref}=5$ V. One step: $5/256=19.5$ mV. The number 80H $=128$ gives $5\times128/256=2.5$ V.
+
+A successive approximation converter with 8 bits needs about 8 steps, one for each bit. A flash converter needs 1 step but $2^8-1=255$ comparators.
+\end{wex}
+Counting a port from 00H to FFH and starting again gives a \emph{saw-tooth} wave at the D/A output. Changing between 00H and FFH gives a square wave.
+
+\subsection{Solved questions for Unit 5}
+\begin{pyq}{Two 2K RAM chips}{NIT Hamirpur, CS-214, supplementary, December 2014, Q3(B)}{5 marks}
+\question{Explain memory interfacing and interface two 2K byte RAMs with an 8085.}
+\step{$2$K $=2^{11}$: lines A$_{10}$--A$_0$ go to both chips.}
+\step{We choose the start address 8000H (the paper leaves it open). Chip 1: 8000H--87FFH. Chip 2: 8800H--8FFFH.}
+\begin{center}\small\begin{tabular}{@{}lccccc l@{}}\toprule Chip & A$_{15}$ & A$_{14}$ & A$_{13}$ & A$_{12}$ & A$_{11}$ & A$_{10}$--A$_0$\\\midrule 1 & 1 & 0 & 0 & 0 & 0 & 000H to 7FFH\\ 2 & 1 & 0 & 0 & 0 & 1 & 000H to 7FFH\\\bottomrule\end{tabular}\end{center}
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\node[bx,minimum height=4.6cm,minimum width=2cm] (c) at (0,0){8085\\with latch};\node[bx,fill=ideaorange!15,minimum height=3cm,minimum width=2.2cm] (d) at (5,-0.8){74LS138};\node[bx,fill=ansgreen!12,minimum height=1.7cm,minimum width=2.2cm] (r1) at (10.6,1.4){RAM 1\\2K $\times$ 8};\node[bx,fill=ansgreen!12,minimum height=1.7cm,minimum width=2.2cm] (r2) at (10.6,-1.4){RAM 2\\2K $\times$ 8};
+\foreach \y/\t/\u in {0.4/A$_{13}$ A$_{12}$ A$_{11}$/C B A,-0.4/A$_{15}$/G1,-1.2/A$_{14}$/\bb{G2A},-2/{IO/\bb{M}}/\bb{G2B}}{\draw[->,thick] (1,\y)--node[above]{\t}(3.9,\y);\node[anchor=west,font=\scriptsize] at (3.9,\y){\u};}
+\draw[->,line width=1.5pt,cbblue] (1,2)--node[above]{A$_{10}$--A$_0$, D$_7$--D$_0$, \bb{RD}, \bb{WR}}(9.5,2);\draw[->,line width=1.5pt,cbblue] (8.7,2)|-(9.5,-0.9);
+\draw[->,thick] (6.1,-0.3)--node[above]{\bb{Y0}}(7.6,-0.3)|-(9.5,1)node[pos=0.75,above]{\bb{CS}};\draw[->,thick] (6.1,-1.8)--node[above]{\bb{Y1}}(9.5,-1.8)node[pos=0.85,above]{\bb{CS}};
+\end{tikzpicture}}}{Two 2K RAM chips from 8000H to 8FFFH}
+\answer{RAM 1: 8000H--87FFH, RAM 2: 8800H--8FFFH, full decoding.}
+\end{pyq}
+\begin{pyq}{RAM and EPROM at given addresses}{NIT Rourkela, CS3005 end-sem, 2019, Q1(a)}{5 marks}
+\question{Interface two 8 KB RAM chips and one 8 KB EPROM chip with the 8085 using a 74LS138, so that the starting addresses are 6000H, 8000H and 0000H respectively.}
+\step{$8$K $=2^{13}$: A$_{12}$--A$_0$ go to the chips. A$_{15}$A$_{14}$A$_{13}$ go to C, B, A of the decoder.}
+\begin{center}\small\begin{tabular}{@{}lccll@{}}\toprule Chip & Start & A$_{15}$A$_{14}$A$_{13}$ & Output & Range\\\midrule EPROM & 0000H & 000 & \bb{Y0} & 0000H--1FFFH\\ RAM 1 & 6000H & 011 & \bb{Y3} & 6000H--7FFFH\\ RAM 2 & 8000H & 100 & \bb{Y4} & 8000H--9FFFH\\\bottomrule\end{tabular}\end{center}
+\step{Enable: G1 $=$ +5 V, \bb{G2A} $=$ \bb{G2B} $=$ IO/\bb{M}. \bb{RD} to all three, \bb{WR} only to the RAMs.}
+\answer{\bb{Y0}, \bb{Y3}, \bb{Y4}. The EPROM must be at 0000H, because the 8085 starts there after reset.}
+\end{pyq}
+\begin{pyq}{4$\times$4 keyboard and seven-segment display}{NIT Hamirpur, CSD-214, December 2019 (no227), Q4(a)}{5 marks}
+\question{How do you interface a 4$\times$4 keyboard and a 7-segment LED display to the 8085?}
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\node[bx,minimum height=3.4cm,minimum width=1.6cm] (c) at (0,0){8085};\node[bx,fill=ideaorange!15,minimum height=3.4cm,minimum width=2.4cm] (p) at (4,0){8255\\ports 00H--03H};\draw[<->,line width=1.5pt] (c)--node[above]{bus}(p);
+\node[bx,fill=ansgreen!12] (s) at (9,1.3){7-segment display};\draw[->,line width=1.5pt] (5.2,1.3)--node[above]{port A}(s.west);
+\foreach \r in {0,...,3}\draw[thick] (7.4,-0.2-\r*0.5)--(11.4,-0.2-\r*0.5);\foreach \k in {0,...,3}{\draw[thick] (8+\k*0.9,0.1)--(8+\k*0.9,-2.6);\foreach \r in {0,...,3}\fill[trapred] (8+\k*0.9,-0.2-\r*0.5) circle (2pt);}
+\draw[->,line width=1.2pt] (5.2,-0.9)--(7.4,-0.9);\draw[->,line width=1.2pt] (9.3,-2.6)|-(5.2,-3)node[pos=0.75,below]{columns to PC$_7$--PC$_4$, each with a resistor to +5 V}|-(4.9,-1.7);
+\node[anchor=south,font=\scriptsize] at (6.3,-0.9){PC$_3$--PC$_0$: rows};\end{tikzpicture}}}{Keyboard and display on one 8255}
+\step{Control word: A output, C upper input, C lower output, mode 0: $1000\,1000=$ 88H.}
+\step{Scan the rows, find the column, make the key number, take the code from a table at 9000H, send it to port A.}
+\step{Row $r$ and column $c$ give the key $4r+c$. In a real circuit add a 20 ms delay against bouncing.}
+\end{pyq}
+\codefile[keys.asm]{prog/keys.asm}
+\outfile{prog/keys.out}
+\begin{pyq}{Traffic light controller}{NIT Hamirpur, CS-212, December 2022, Q2 (5 marks) and November 2023, Q5 (5 marks)}{5 marks}
+\question{Write an assembly program to control traffic lights. Give a block diagram of the interfacing with the 8085 for a crossroad.}
+\cfig{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\node[bx,minimum height=1.8cm,minimum width=1.6cm] (c) at (0,0){8085};\node[bx,fill=ideaorange!15,minimum height=1.8cm,minimum width=1.8cm] (p) at (3.4,0){8255\\port A};\node[bx,minimum height=1.8cm] (d) at (6.8,0){drivers\\(transistors\\or relays)};\draw[<->,line width=1.5pt] (c)--node[above]{bus}(p);\draw[->,line width=1.5pt] (p)--node[above]{6 lines}(d);
+\foreach \y/\t in {0.75/North--south,-0.75/East--west}{\draw[->,thick] (d.east|-0,\y)--(9.3,\y);\foreach \x/\q in {9.6/red,10.1/yellow,10.6/green!70!black}\fill[\q!80] (\x,\y) circle (5pt);\node[anchor=west] at (11,\y){\t};}
+\end{tikzpicture}}}{Traffic light at a crossroad}
+\step{Our bit plan for port A: D$_0$ NS green, D$_1$ NS yellow, D$_2$ NS red, D$_3$ EW green, D$_4$ EW yellow, D$_5$ EW red.}
+\begin{center}\small\begin{tabular}{@{}lll l@{}}\toprule North--south & East--west & Bits D$_5\dots$D$_0$ & Code, time units\\\midrule green & red & 100001 & 21H, 20\\ yellow & red & 100010 & 22H, 4\\ red & green & 001100 & 0CH, 20\\ red & yellow & 010100 & 14H, 4\\\bottomrule\end{tabular}\end{center}
+\step{Store the pairs (code, time) from 9000H: 21 14 22 04 0C 14 14 04. (The time 20 is 14H.)}
+\end{pyq}
+\codefile[traffic.asm]{prog/traffic.asm}
+\outfile{prog/traffic.out}
+\tip{This answer is worth learning: the question came in 2022 and in 2023. A table of patterns makes the program short, and a change of the times needs no new code.}

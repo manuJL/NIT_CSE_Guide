@@ -1,0 +1,136 @@
+\section{Unit 3: Syntax-directed translation and intermediate code}
+\subsection{Attributes and rules}
+\idea{Give each grammar symbol a value (an \textbf{attribute}) and each production a small rule that calculates it. Parsing then also translates.}
+\life{In an office each person fills in one field of a form and passes it on. At the end the boss holds the finished form.}
+\textbf{Syntax-directed definition (SDD):} grammar + attributes + rules, without saying \emph{when} they run. \textbf{Syntax-directed translation scheme (SDT):} the actions stand in braces \emph{at a fixed place} in the right side.
+\cmp{Point}{Synthesized attribute}{Inherited attribute}{
+Value comes from & the children & the parent or the brothers\\
+Direction in the tree & up & down or sideways\\
+Example & \textsf{E.val}, the value of an expression & \textsf{L.type}, the type in \cc{int a, b}\\}
+\begin{wex}{an annotated (decorated) parse tree for 9 + 2 * 3}
+Rules: E $\to$ E$_1$ + T \{E.val = E$_1$.val + T.val\}, \ T $\to$ T$_1$ * F \{T.val = T$_1$.val $\times$ F.val\}, \ F $\to$ digit \{F.val = digit\}; single rules copy the value. The red numbers are the \textsf{val} attributes.
+\begin{center}\F{sdt95}\end{center}
+\end{wex}
+\cmp{Point}{S-attributed}{L-attributed}{
+Attributes & only synthesized & synthesized, and inherited from the parent or from brothers on the \emph{left}\\
+Actions stand & at the end of the right side & anywhere in it\\
+Evaluation & bottom-up, during LR parsing & one walk, depth first, left to right; fits LL parsing\\
+Relation & every S-attributed definition is L-attributed & the reverse is not true\\}
+\textbf{Dependency graph:} one node for each attribute; an arrow from $b$ to $c$ if $b$ is needed for $c$. Evaluate in topological order. If there is a cycle, evaluation is impossible.
+\begin{wex}{int a, b with an inherited attribute}
+D $\to$ T L \{L.type = T.type\}; \quad T $\to$ int \{T.type = integer\};\par
+L $\to$ L$_1$ , id \{L$_1$.type = L.type; addtype(id, L.type)\}; \quad L $\to$ id \{addtype(id, L.type)\}
+\F{depgraph}
+\end{wex}
+\textbf{Bottom-up evaluation:} keep a second stack \textsf{val} beside the state stack. When E $\to$ E + T is reduced, E$_1$.val is at \textsf{val[top$-$2]} and T.val at \textsf{val[top]}; write the sum to the new top. \textbf{Inherited attributes:} L.type is not yet on the stack as an attribute of L, but T.type lies \emph{just below} L, so the action can read it there. If the place is not fixed, add a marker M $\to$ \eps\ that copies the value.
+
+\textbf{Translation with a top-down parser:} remove the left recursion \emph{together with the actions}. E $\to$ E + T \{print +\} becomes E $\to$ T R, \ R $\to$ + T \{print +\} R \textbar\ \eps. This prints the postfix form.
+
+\subsection{Forms of intermediate code}
+\begin{wex}[past paper]{a = b * --c + b * --c in all forms}
+\textbf{Postfix:} \cc{a b c uminus * b c uminus * + =} \quad (operands first, operator after them, no brackets)\par
+\textbf{Three-address code:}\quad\cc{t1 = uminus c}, \ \cc{t2 = b * t1}, \ \cc{t3 = uminus c}, \ \cc{t4 = b * t3}, \ \cc{t5 = t2 + t4}, \ \cc{a = t5}
+\begin{center}{\F{ast_bc}\hspace{1cm}\F{dag_bc}}\end{center}
+{\small Left: syntax tree (every use has its own node; \emph{um} = unary minus). Right: DAG (the common part exists once).}
+\end{wex}
+\textbf{Parse tree and syntax tree:} the parse tree shows every nonterminal and every bracket. The \textbf{(abstract) syntax tree} has only operators inside and operands at the leaves.\par
+\textbf{Three-address code (TAC):} at most one operator on the right side. Forms: \cc{x = y op z}, \ \cc{x = op y}, \ \cc{x = y}, \ \cc{goto L}, \ \cc{if x < y goto L}, \ \cc{param x}, \ \cc{call p, n}, \ \cc{x = y[i]}, \ \cc{x[i] = y}, \ \cc{x = \&y}, \ \cc{x = *y}.
+
+\subsection{Quadruples, triples, indirect triples}
+{\small\begin{center}\begin{tabular}[t]{@{}clccc@{}}\multicolumn{5}{c}{\textbf{Quadruples}}\\\toprule & \textbf{op} & \textbf{arg1} & \textbf{arg2} & \textbf{result}\\\midrule
+0 & uminus & c & & t1\\1 & * & b & t1 & t2\\2 & uminus & c & & t3\\3 & * & b & t3 & t4\\4 & + & t2 & t4 & t5\\5 & = & t5 & & a\\\bottomrule\end{tabular}\hspace{6mm}
+\begin{tabular}[t]{@{}clcc@{}}\multicolumn{4}{c}{\textbf{Triples}}\\\toprule & \textbf{op} & \textbf{arg1} & \textbf{arg2}\\\midrule
+0 & uminus & c &\\1 & * & b & (0)\\2 & uminus & c &\\3 & * & b & (2)\\4 & + & (1) & (3)\\5 & = & a & (4)\\\bottomrule\end{tabular}\hspace{6mm}
+\begin{tabular}[t]{@{}cc@{}}\multicolumn{2}{c}{\textbf{Indirect: list}}\\\toprule \textbf{place} & \textbf{triple}\\\midrule 35 & (0)\\36 & (1)\\37 & (2)\\38 & (3)\\39 & (4)\\40 & (5)\\\bottomrule\end{tabular}\end{center}}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3cm}XXX@{}}\toprule
+\textbf{Point} & \textbf{Quadruple} & \textbf{Triple} & \textbf{Indirect triple}\\\midrule
+Fields & 4 & 3 & 3 + a list of pointers\\
+Result named by & a temporary name & its line number & its line number\\
+Moving code (optimiser) & easy & hard: the numbers change & easy: only the list changes\\
+Space & most & least & a little more than triples\\\bottomrule\end{tabularx}\end{center}}
+\codefile[tac.y: a Yacc (Bison) program that writes the quadruples itself]{prog/tac.y}
+\outfile{prog/tac.out}
+
+\subsection{Translating assignments, arrays, conditions and loops}
+\textbf{Assignment:} E.place is the name that holds the value, E.code the instructions. For E $\to$ E$_1$ + E$_2$: E.place = newtemp(); E.code = E$_1$.code, E$_2$.code, \cc{E.place = E1.place + E2.place}.\par
+\textbf{Array, row by row:} $a[i][j]$ has the address
+\keyf{\text{base}+(i\cdot n_2+j)\cdot w}
+where $n_2$ is the number of columns and $w$ the bytes per element (counting from 0). With $n_2=20$, $w=4$: $a[2][3]$ stands at base + $(2\cdot20+3)\cdot4$ = base + 172.\par
+\textbf{Conditions} are translated into jumps (short circuit). In \cc{A || B}: if A is true, jump to the true part at once. In \cc{A \&\& B}: if A is false, jump to the false part at once.\par
+\textbf{While loop:}\par
+\begin{code}{while (i < n) do S}
+L1: if i >= n goto L2
+    ... code of S ...
+    goto L1
+L2:
+\end{code}
+\textbf{Backpatching:} a one-pass compiler does not know the target of a forward jump. It writes \cc{goto \_}, puts the line number into a list (\textsf{truelist}, \textsf{falselist}, \textsf{nextlist}), and fills in the target later.
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule\textbf{Function} & \textbf{What it does}\\\midrule makelist(i) & new list with line i\\merge(p, q) & joins two lists\\backpatch(p, L) & writes the target L into all lines of the list p\\\bottomrule\end{tabular}\end{center}
+
+\subsection{Type checking}
+The checker gives each expression a type and compares it with the rules of the language. \textbf{Static:} during compilation; \textbf{dynamic:} at run time. \textbf{Coercion:} an automatic conversion, for example int $\to$ float in \cc{x + 2}.
+\traps{Unary minus forgotten & \cc{b * -c} needs two instructions: first \cc{t1 = uminus c}.\\
+\cc{\^{}} from left to right & Power is right associative: $c\uparrow d\uparrow e=c\uparrow(d\uparrow e)$.\\
+Names t1, t2 in triples & Triples have only line numbers in brackets.\\
+SDD and SDT mixed up & SDD: rules without order. SDT: actions at a fixed place.\\}
+
+\solved{3}
+\begin{pyq}{Postfix, tree, quadruples, triples}{NIT Hamirpur, CSD-314 supplementary, Dec 2014, Q4(a), and CS-351 supplementary, Feb 2015, Q4(a); tree and DAG in End 2019, Q5(b)}{8 marks; 2.5 marks}\label{q:bc}
+\question{Translate the assignment statement a := b * $-$c + b * $-$c into (i) postfix notation, (ii) syntax tree, (iii) quadruples, (iv) triples and indirect triples. (2019: Draw the syntax tree and the DAG.)}
+\step{This is exactly the example of the last two sections. Copy the parts in the order that the question asks.}
+\step{Check by counting: 5 operations and one assignment give 6 lines in the quadruples and in the triples.}
+\step{DAG: the node $b*(-c)$ exists once and both arrows of + go to it. Its code needs only 4 lines: \cc{t1 = uminus c}; \cc{t2 = b * t1}; \cc{t3 = t2 + t2}; \cc{a = t3}.}
+\answer{See ``in all forms'' and the three tables above.}
+\end{pyq}
+
+\begin{pyq}{Operators with different precedence}{NIT Hamirpur, CSD-314 end-sem, Dec 2019, Q5(a)}{5 marks}
+\question{Convert into postfix notation, write the three address code, and represent it in quadruple and triple form: $-a+b/c\uparrow d\uparrow e*f/g$}
+\step{Order: unary minus, then $\uparrow$ (from the right), then / and * (from the left), then +. With brackets: $(-a)+(((b/(c\uparrow(d\uparrow e)))*f)/g)$.}
+\step{\textbf{Postfix:} \ a uminus b c d e $\uparrow\ \uparrow$ / f * g / +}
+\begin{center}\small\begin{tabular}[t]{@{}clccc@{}}\toprule & \textbf{op} & \textbf{arg1} & \textbf{arg2} & \textbf{result}\\\midrule
+0 & uminus & a & & t1\\1 & $\uparrow$ & d & e & t2\\2 & $\uparrow$ & c & t2 & t3\\3 & / & b & t3 & t4\\4 & * & t4 & f & t5\\5 & / & t5 & g & t6\\6 & + & t1 & t6 & t7\\\bottomrule\end{tabular}\hspace{1.2cm}
+\begin{tabular}[t]{@{}clcc@{}}\toprule & \textbf{op} & \textbf{arg1} & \textbf{arg2}\\\midrule 0 & uminus & a &\\1 & $\uparrow$ & d & e\\2 & $\uparrow$ & c & (1)\\3 & / & b & (2)\\4 & * & (3) & f\\5 & / & (4) & g\\6 & + & (0) & (5)\\\bottomrule\end{tabular}\end{center}
+\step{The three address code is the same as the quadruples, written as \cc{t1 = uminus a}, \cc{t2 = d \^{} e}, and so on.}
+\answer{7 instructions, 7 temporaries.}
+\end{pyq}
+
+\begin{pyq}{If--else with \texttt{||} and \texttt{\&\&}}{NIT Hamirpur, CSD-314 end-sem, Dec 2020, Q5(a), and CS-313 end-sem, Dec 2022, Q4(b)}{5 marks}\label{q:ifelse}
+\question{Write the three-address code (2022: and draw the flow diagram):\par if (((a+b)\textless(c+d)) \textbar\textbar\ ((e==f) \&\& (g\textgreater(h$-$k)))) \{ p = b*($-$c) + b*($-$d); \} else \{ q = ($-$b)*($-$b); \} \ r = ($-$h)*($-$k);}
+\step{Number the lines, leave the jump targets open, and fill them in at the end.}
+\begin{center}\small\begin{tabular}[t]{@{}rl@{}} 1 & \cc{t1 = a + b}\\2 & \cc{t2 = c + d}\\3 & \cc{if t1 < t2 goto 7}\\4 & \cc{if e != f goto 13}\\5 & \cc{t3 = h - k}\\6 & \cc{if g <= t3 goto 13}\end{tabular}\hspace{8mm}\begin{tabular}[t]{@{}rl@{}}7 & \cc{t4 = uminus c}\\8 & \cc{t5 = b * t4}\\9 & \cc{t6 = uminus d}\\10 & \cc{t7 = b * t6}\\11 & \cc{p = t5 + t7}\\12 & \cc{goto 16}\end{tabular}\hspace{8mm}\begin{tabular}[t]{@{}rl@{}}13 & \cc{t8 = uminus b}\\14 & \cc{t9 = uminus b}\\15 & \cc{q = t8 * t9}\\16 & \cc{t10 = uminus h}\\17 & \cc{t11 = uminus k}\\18 & \cc{r = t10 * t11}\end{tabular}\end{center}
+\F{cfg_ifelse}
+\step{We ran these 18 lines in a small simulator with 500 random inputs and compared p, q and r with the C program. All agreed.}
+\answer{18 lines, 6 basic blocks. Lines 7 to 11 also give the quadruples of 2020, Q5(b), p = b*$-$c + b*$-$d.}
+\end{pyq}
+
+\begin{pyq}{Binary number to decimal number}{NIT Hamirpur, CSD-314 end-sem, Dec 2019, Q4(a), and End 2020, Q4(a); with a point also NIT Delhi, end-sem 2023, Q6.2}{5 marks}\label{q:bin}
+\question{Write an SDT that converts binary numbers to decimal numbers: N $\to$ L$_1$ . L$_2$ \textbar\ L; \ L $\to$ LB \textbar\ B; \ B $\to$ 0 \textbar\ 1. (2020 also: S $\to$ S0 \textbar\ S1 \textbar\ \eps)}
+\step{Two synthesized attributes: \textsf{val} (value) and \textsf{len} (number of digits).}
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule\textbf{Production} & \textbf{Action}\\\midrule
+N $\to$ L$_1$ . L$_2$ & \{N.val = L$_1$.val + L$_2$.val / $2^{\text{L}_2\text{.len}}$\}\\N $\to$ L & \{N.val = L.val\}\\L $\to$ L$_1$ B & \{L.val = $2\times$ L$_1$.val + B.val; \ L.len = L$_1$.len + 1\}\\L $\to$ B & \{L.val = B.val; \ L.len = 1\}\\B $\to$ 0 & \{B.val = 0\}\\B $\to$ 1 & \{B.val = 1\}\\\bottomrule\end{tabular}\end{center}
+\step{Test with 101 (tree) and with 101.101: L$_1$.val = 5, \ L$_2$.val = 5, \ L$_2$.len = 3, so $5+5/2^3=5.625$.}
+\begin{center}\F{bin}\end{center}
+\step{Second grammar: S $\to$ S$_1$0 \{S.val = 2 S$_1$.val\}, \ S $\to$ S$_1$1 \{S.val = 2 S$_1$.val + 1\}, \ S $\to$ \eps\ \{S.val = 0\}.}
+\answer{All attributes are synthesized, so this SDT is S-attributed. (Delhi asked for an \emph{L-attributed} definition; every S-attributed one is L-attributed.)}
+\end{pyq}
+
+\begin{pyq}{Postfix to infix}{NIT Hamirpur, CSD-314 end-sem, Dec 2014, Q1(b)}{6 marks}
+\question{Construct a syntax-directed translation scheme that translates arithmetic expressions from postfix into infix notation. Give annotated parse trees for the inputs 95$-$2* and 952*$-$.}
+\step{E $\to$ E$_1$ E$_2$ op \ \{E.s = ``('' E$_1$.s op E$_2$.s ``)''\} \qquad E $\to$ digit \ \{E.s = digit\}}
+\begin{center}\F{pf1}\hspace{8mm}\F{pf2}\end{center}
+\step{Values as a check: $(9-5)*2=8$ and $9-(5*2)=-1$.}
+\answer{95$-$2* gives ((9$-$5)*2); \ 952*$-$ gives (9$-$(5*2)). The brackets are necessary, because infix has precedence and postfix has not.}
+\end{pyq}
+
+\begin{pyq}{What does the scheme print?}{NIT Hamirpur, CS-351 supplementary, Feb 2015, Q3(a)}{6 marks}
+\question{E $\to$ E + T \{print 1\} \textbar\ T \{print 2\}; \ T $\to$ T * F \{print 3\} \textbar\ F \{print 4\}; \ F $\to$ (E) \{print 5\} \textbar\ id \{print 6\}. An LR parser runs the action at each reduction. What is printed for id + id * id?}
+\step{Reductions in order: F$\to$id (6), T$\to$F (4), E$\to$T (2); then for the second id: F$\to$id (6), T$\to$F (4); then the third id: F$\to$id (6); then T$\to$T*F (3); and last E$\to$E+T (1).}
+\answer{6 4 2 6 4 6 3 1. (The third F is not made into a T, because it is already the right operand of *.)}
+\end{pyq}
+
+\begin{pyq}{SDT for type checking}{NIT Hamirpur, CS-313 end-sem, Nov 2023, Q3(b)}{4 marks}
+\question{Develop the SDT for type checking for the expression (2 + 3) == 8.}
+\step{E $\to$ E$_1$ + E$_2$ \ \{if both types are int then E.type = int else type\_error\}\par E $\to$ E$_1$ == E$_2$ \ \{if E$_1$.type = E$_2$.type and it is not type\_error then E.type = boolean else type\_error\}\par E $\to$ ( E$_1$ ) \ \{E.type = E$_1$.type\} \qquad E $\to$ num \ \{E.type = int\}}
+\step{2: int. \ 3: int. \ 2+3: int. \ (2+3): int. \ 8: int. \ Both sides of == are int.}
+\answer{The type is \textbf{boolean}: no type error. The \emph{value} is false, because $5\ne8$. But the type checker does not look at values.}
+\end{pyq}

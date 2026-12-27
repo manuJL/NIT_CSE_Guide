@@ -1,0 +1,22 @@
+\begin{pyq}{H09}{Cauchy--Euler with right side $\log x$}{End 2025 Q2(b), 2.5 marks}
+\question{Solve the Cauchy--Euler equation $x^2y''-xy'+y=\log x$.}
+
+\what{the general solution.}
+
+\method{$x=e^z$ $\to$ constant coefficients $\to$ CF + PI (series for a polynomial in $z$) $\to$ back to $x$.}
+
+\step{With $x=e^z$: $\theta(\theta-1)y-\theta y+y=(\theta^2-2\theta+1)y=(\theta-1)^2y=z$. \mk{1 mark}}
+
+\step{CF: roots $1,1$, so $(c_1+c_2z)e^z=(c_1+c_2\log x)\,x$.}
+
+\step{PI $=\dfrac1{(1-\theta)^2}z=(1+2\theta+3\theta^2+\dots)z=z+2$ (only the terms up to $\theta$ matter for $z$). \mk{1 mark}}
+
+\step{Back to $x$: PI $=\log x+2$. \mk{0.5 mark}}
+
+\ans{$y=(c_1+c_2\log x)\,x+\log x+2$.}
+\verify{$y=\log x+2$: $y'=\frac1x$, $y''=-\frac1{x^2}$; $x^2y''-xy'+y=-1-1+\log x+2=\log x$.}
+\traps{
+Writing the CF as $(c_1+c_2x)e^x$ & That is in $z$; with $z=\log x$ it is $(c_1+c_2\log x)x$.\\
+}
+\tip{for a polynomial in $z$ on the right, expand $\frac1{f(\theta)}$ as a series, exactly like $\frac1{f(\D)}x^m$.}
+\end{pyq}

@@ -1,0 +1,392 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: What reinforcement learning is}
+\subsection{The idea and the four elements}
+\idea{An \textbf{agent} acts in an \textbf{environment}. After each action it gets a new \textbf{state} and a \textbf{reward}. It wants as much reward as possible \emph{in total}.}
+\life{A child learns to ride a bicycle. Nobody gives the exact angle for each moment. Falling hurts (negative reward), rolling is fun (positive reward). After many trials the child can ride.}
+\cfig{\begin{tikzpicture}
+\node[bx,minimum width=30mm] (a) at (0,1.5){agent (policy, values)};\node[bx,minimum width=30mm,fill=ansgreen!12] (e) at (0,0){environment};
+\draw[->,thick] (a.east)--++(1.8,0)|-node[pos=0.25,right,font=\small]{action $A_t$}(e.east);
+\draw[->,thick] (e.west)--++(-1.8,0)|-node[pos=0.25,left,font=\small,align=right]{state $S_{t+1}$,\\reward $R_{t+1}$}(a.west);
+\end{tikzpicture}}{The loop of reinforcement learning.}
+\needspace{9\baselineskip}
+\textbf{Four elements:}
+\begin{itemize}
+\item \textbf{Policy} $\pi$: the rule that says what to do in each state.
+\item \textbf{Reward signal:} says what is good \emph{now}. It is fixed by us and defines the goal.
+\item \textbf{Value function:} says what is good \emph{in the long run}: all reward that can still be expected from here.
+\item \textbf{Model} (optional): predicts the next state and reward. With a model we can \emph{plan}; without one we must \emph{try}.
+\end{itemize}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3cm}XXX@{}}\toprule
+ & \textbf{Supervised} & \textbf{Unsupervised} & \textbf{Reinforcement}\\\midrule
+Gets & examples with right answers & examples without answers & rewards for own actions\\
+Wants & to predict the answer & to find structure & to collect reward\\
+Special problem & fits too closely & what is a good result? & explore or exploit; reward comes late\\\bottomrule\end{tabularx}}
+
+\textbf{Exploration and exploitation:} \emph{exploit} = do what seems best now; \emph{explore} = try something else, because it may be better. Always the same restaurant is safe; you never find the better one. Two simple methods: \textbf{$\eps$-greedy} (random with chance $\eps$, else the best) and \textbf{UCB} (upper confidence bound: prefers actions that were tried rarely).
+\keyf{Q_{n+1}=Q_n+\tfrac1n\,(R_n-Q_n)\qquad\text{UCB: choose the largest }Q(a)+c\sqrt{\ln t/N(a)}}
+Here $N(a)$ counts how often $a$ was tried, $t$ is the time. The first formula is the average, written so that no list of old rewards is needed. If the world changes, use a constant step $\alpha$ instead of $1/n$; then new rewards count more.
+
+\subsection{Tic-tac-toe}
+Give each board position a number: the chance to win from here. Won = 1, lost or draw = 0, all others 0.5 at the start. Play many games. Mostly choose the move to the position with the greatest number, sometimes a random move. After each greedy move correct the earlier position:
+\keyf{V(S_t)\leftarrow V(S_t)+\alpha\,[V(S_{t+1})-V(S_t)]}
+\begin{wex}{one correction}
+$V$(before) $=0.5$, $V$(after our move) $=0.8$, $\alpha=0.1$.\par
+New value: $0.5+0.1\,(0.8-0.5)=0.53$.\par
+The good news moves back a little. After many games it reaches the first move.
+\end{wex}
+This differs from \emph{minimax}, which assumes a perfect opponent. The learner finds the weak points of the \emph{real} opponent.
+
+\subsection{Limits and history}
+\textbf{Limits:} needs very many trials; trials in the real world can be dangerous or expensive (so: simulators); the reward is hard to write (the agent may find a trick that we did not want); learning can be unstable.\par
+\textbf{History, three threads:} (1) \emph{trial and error} from the psychology of animals (Thorndike's law of effect, 1911); (2) \emph{optimal control} (Bellman, dynamic programming, 1957); (3) \emph{temporal differences} (Samuel's checkers program, 1959; Sutton, 1988). Watkins joined them with Q-learning in 1989. Later: TD-Gammon (1992), learning of Atari games (2013 to 2015), AlphaGo (2016), and since about 2017 learning from human judgement, used for language models.
+
+\solved{1}
+\begin{pyq}{Average reward of a bandit}{BIT Mesra, AI626 Concepts of Reinforcement Learning, M.Tech, May 2025, Q1(b)}{5 marks}
+\question{Derive the estimate of an action value for a stationary and a non-stationary problem. For the arms chosen A1 = a1, A2 = a, A3 = a2, A4 = a1 with rewards 1, 2, 5, 4, find the estimate for the first arm at step 5. (The paper adds: rewards of arm 1 in steps 1 to 4 are 1, 2, 0, 4.)}
+\step{Stationary: the average of $n-1$ rewards is $Q_n=\frac{R_1+\dots+R_{n-1}}{n-1}$. Take the next reward in: $Q_{n+1}=\frac1n\big(R_n+(n-1)Q_n\big)=Q_n+\frac1n(R_n-Q_n)$.}
+\step{Non-stationary: use a constant $\alpha$: $Q_{n+1}=Q_n+\alpha(R_n-Q_n)$. Written out: $(1-\alpha)^nQ_1+\sum_i\alpha(1-\alpha)^{n-i}R_i$. Old rewards fade.}
+\step{Numbers: the print ``A2 = a'' is not clear. The added line gives arm 1 the reward 2 in step 2, so we read A2 = a1. Arm 1 was used in steps 1, 2, 4.}
+\step{$Q=\frac{1+2+4}{3}=\frac73$.}
+\answer{$Q=7/3\approx2.33$. The 0 in step 3 is not a reward of arm 1; that arm was not used. Do not divide by 4.}
+\end{pyq}
+
+\section{Unit 2: Markov decision processes and dynamic programming}
+\subsection{The problem in exact words}
+A \textbf{finite Markov decision process} (MDP) has a finite set of states, actions, and rewards, and the chances $p(s',r|s,a)$: from state $s$ with action $a$ to $s'$ with reward $r$.\par
+\textbf{Markov property:} the present state contains everything from the past that matters for the future. For a chess board this is true. For a ball, the place alone is not enough; you also need its speed.\par
+\textbf{Goals and rewards:} the reward says \emph{what} you want, not \emph{how}. For a maze give $-1$ per step: the shortest way is then the best.\par
+\textbf{Episodic} tasks end (a game). \textbf{Continuing} tasks do not end (a heating control); there a discount $\gamma<1$ keeps the sum finite.
+\keyf{G_t=R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\dots=R_{t+1}+\gamma G_{t+1}}
+\begin{wex}{calculate a return from the back}
+Rewards 0, 2, $-1$, 5, then the end. $\gamma=0.9$.\par
+$G_3=5$.\par
+$G_2=-1+0.9\cdot5=3.5$.\par
+$G_1=2+0.9\cdot3.5=5.15$.\par
+$G_0=0+0.9\cdot5.15=4.635$.
+\end{wex}
+
+\subsection{Values and the Bellman equation}
+$v_\pi(s)$ = expected return if we start in $s$ and follow $\pi$. $q_\pi(s,a)$ = the same, but the first action is $a$.\par
+\textbf{Derivation} (learn these three lines):
+\begin{align*}
+v_\pi(s)&=E_\pi[G_t\mid S_t=s]=E_\pi[R_{t+1}+\gamma G_{t+1}\mid S_t=s]\\
+&=\sum_a\pi(a|s)\sum_{s',r}p(s',r|s,a)\big[r+\gamma E_\pi[G_{t+1}\mid S_{t+1}=s']\big]\\
+&=\sum_a\pi(a|s)\sum_{s',r}p(s',r|s,a)\,[\,r+\gamma v_\pi(s')\,]
+\end{align*}
+In words: \emph{value of a state = average over my actions and over the reactions of the world of (reward now + discounted value of the next state).}
+\cfig{\begin{tikzpicture}[level distance=11mm,level 1/.style={sibling distance=34mm},level 2/.style={sibling distance=14mm},every node/.style={font=\small}]
+\node[tn] {$s$} child{node[circle,fill=black,inner sep=1.8pt,label=left:$a_1$]{} child{node[tn]{$s'$}} child{node[tn]{$s'$}} edge from parent node[left]{$\pi$}} child{node[circle,fill=black,inner sep=1.8pt,label=right:$a_2$]{} child{node[tn]{$s'$}} child{node[tn]{$s'$} edge from parent node[right]{$p,\ r$}} edge from parent node[right]{$\pi$}};
+\end{tikzpicture}}{Backup diagram: open circle = state, black dot = action.}
+\textbf{Optimal values:} $v_*(s)$ = the best value that any policy can reach. \textbf{Bellman optimality equations:}
+\keyf{v_*(s)=\max_a\sum_{s',r}p(s',r|s,a)[r+\gamma v_*(s')]\qquad q_*(s,a)=\sum_{s',r}p(s',r|s,a)[r+\gamma\max_{a'}q_*(s',a')]}
+If we know $v_*$, then ``look one step ahead and take the best'' is already an optimal policy. With $q_*$ we do not even need the model: take the action with the largest number.\par
+\textbf{Optimality and approximation:} for real problems there are too many states (backgammon has about $10^{20}$). So we accept approximate values, and we spend the effort on states that occur often.
+
+\subsection{Dynamic programming}
+\idea{If the model $p$ is known, values can be \emph{calculated}. No trying is needed.}
+\textbf{Policy evaluation:} begin with $V=0$. Put the old values into the right side of the Bellman equation, get new values, repeat until they do not change.\par
+\textbf{Policy improvement:} in each state choose the action with the best $r+\gamma V(s')$. The \emph{policy improvement theorem} says: the new policy is never worse.
+\begin{algo}{policy iteration}
+start with any policy pi and V = 0
+repeat
+    evaluate:  V(s) := sum of p(s',r|s,pi(s)) [r + gamma V(s')]  until V is stable
+    improve:   pi(s) := the action with the largest sum of p(s',r|s,a) [r + gamma V(s')]
+until pi does not change
+\end{algo}
+\begin{algo}{value iteration}
+V := 0
+repeat
+    for each state s:  V(s) := max over a of sum of p(s',r|s,a) [r + gamma V(s')]
+until the largest change is very small
+pi(s) := the action that gives the maximum
+\end{algo}
+\cmp{Point}{Policy iteration}{Value iteration}{
+One round & full evaluation, then improvement & one sweep with max\\
+Rounds & few & more\\
+Cost of a round & high & low\\
+Result & optimal policy & optimal policy\\}
+\begin{wex}{value iteration by hand on a line}
+States 1, 2, 3, 4 and the goal G on the right. Each step costs 1. Moves: left, right. $\gamma=1$. Start: all 0.
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}lrrrrr@{}}\toprule sweep & 1 & 2 & 3 & 4 & G\\\midrule 0 & 0 & 0 & 0 & 0 & 0\\1 & $-1$ & $-1$ & $-1$ & $-1$ & 0\\2 & $-2$ & $-2$ & $-2$ & $-1$ & 0\\3 & $-3$ & $-3$ & $-2$ & $-1$ & 0\\4 & $-4$ & $-3$ & $-2$ & $-1$ & 0\\\bottomrule\end{tabular}\par}\smallskip 
+Sweep 5 changes nothing. The value is minus the number of steps to the goal. The knowledge ``the goal is here'' moves one state to the left in each sweep.
+\end{wex}
+\pyfile[valueiter.py: the same in a 4 by 4 grid]{prog/valueiter.py}\outfile{prog/valueiter.out}
+\textbf{Asynchronous dynamic programming:} no full sweeps; update states in any order, for example only those that the agent visits. It still converges if no state is forgotten for ever.\par
+\textbf{Generalized policy iteration (GPI):} evaluation and improvement always work against and with each other: a new policy makes the values wrong, new values make the policy not greedy. When both are stable, both are optimal. Almost every RL method is of this kind.\par
+\textbf{Efficiency:} with $n$ states and $k$ actions there are $k^n$ policies, but dynamic programming needs only polynomial time in $n$ and $k$. The difficulty is the \emph{curse of dimensionality}: $n$ grows exponentially with the number of state variables.\par
+\textbf{Bootstrapping:} an estimate is updated from other estimates. DP and TD do this, Monte Carlo does not.
+
+\solved{2}
+\begin{pyq}{Which policy is better?}{BIT Mesra, AI401 Reinforcement Learning, Nov 2025, Q1(b)}{5 marks}
+\question{Four states. Fig.\ 1: S1 goes down to S3 with r = 0; S2 goes down to S4 with r = 1; S3 goes right to S4 with r = 1; S4 is the target, r = 1. Fig.\ 2: the same, but S1 goes right (r = $-$1) or down (r = 0), each with chance 0.5. Discount 0.89. Which policy is better? Why do we care about actions that the policy does not select?}
+\step{S4 stays and gets 1 for ever: $v_4=\frac1{1-0.89}=9.09$. S2 and S3 get 1 and come to S4: $1+0.89\cdot9.09=9.09$ too.}
+\step{Fig.\ 1: $v_1=0+0.89\cdot9.09=8.09$.}
+\step{Fig.\ 2: $v_1=0.5(-1+8.09)+0.5(0+8.09)=-0.5+8.09=7.59$.}
+\answer{Policy 1 is better: S1 has 8.09 against 7.59, the others are equal. Values of \emph{not selected} actions matter because only they can show that another action would be better; without them no improvement is possible.}
+\end{pyq}
+\begin{pyq}{All rewards get larger by the same amount}{BIT Mesra, AI401, Nov 2025, Q2(a)}{5 marks}
+\question{If we increase all rewards by the same amount, will the optimal state value change? Will the optimal policy change? Prove it.}
+\step{Add $c$ to each reward. New return: $G'_t=\sum_k\gamma^k(R_{t+k+1}+c)=G_t+c\sum_k\gamma^k=G_t+\frac c{1-\gamma}$.}
+\step{So for \emph{each} policy: $v'_\pi(s)=v_\pi(s)+\frac c{1-\gamma}$. The same number is added in all states.}
+\step{If $v_\pi(s)\ge v_{\pi'}(s)$ before, then also after. So the order of the policies is the same.}
+\answer{The optimal value grows by $c/(1-\gamma)$. The optimal policy does not change. \textbf{Careful:} this needs a task that goes on for ever. In an episode the number of steps depends on the policy, and then a constant \emph{can} change the best policy: with $+1$ per step the agent does not want to finish.}
+\end{pyq}
+\begin{pyq}{Policy iteration with two states}{BIT Mesra, AI401, Nov 2025, Q3(a)}{5 marks}
+\question{Two states s1, s2 in a row; s2 is the target. Actions: left, stay, right. First policy: left in both. r(boundary) and r(target) are printed as 1; discount 0.89. Give the values for j = 1 to 3, the q table, and the optimal policy.}
+\step{We take $r_{\text{boundary}}=-1$, because a reward of $+1$ for hitting the wall makes no sense; the minus sign seems to be lost in print. Entering or staying in s2 gives $+1$, all else 0.}
+\step{Evaluate ``left'': $v_1=-1+0.89v_1$, $v_2=0+0.89v_1$. From zero: $j=1$: $(-1,\ 0)$. $j=2$: $(-1.89,\ -0.89)$. $j=3$: $(-2.68,\ -1.68)$.}
+\step{Limit: $v_1=\frac{-1}{0.11}=-9.09$, $v_2=0.89\,v_1=-8.09$.}
+\step{Table of $q=r+0.89\,v(\text{next})$:
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}lrrr@{}}\toprule & left & stay & right\\\midrule s1 & $-1-8.09=-9.09$ & $0-8.09=-8.09$ & $1-7.20=\mathbf{-6.20}$\\s2 & $0-8.09=-8.09$ & $1-7.20=\mathbf{-6.20}$ & $-1-7.20=-8.20$\\\bottomrule\end{tabular}\par}\smallskip }
+\step{Improve: s1 right, s2 stay. This is the policy of the second figure. Its values: $v_2=1/0.11=9.09$, $v_1=1+0.89\cdot9.09=9.09$. No other action is better, so we stop.}
+\answer{Optimal: s1 right, s2 stay, found after one improvement.}
+\end{pyq}
+\begin{pyq}{Five sweeps in a grid world}{NIT Delhi, CSBB311 Machine Learning, end-sem, Dec 2023, Q5(c)}{6 marks}
+\question{Using the Bellman equation find the values of each state for 5 iterations, factor 0.90. Grid of 3 rows and 4 columns; upper right corner +1, below it $-$1, one black (blocked) cell.}
+\step{Assumptions (nothing more is given): moves always succeed, no cost per step, the reward is received on entering the end cells.}
+\step{Rule: $V(s)=\max_a[r+0.9\,V(s')]$, start with 0.}
+\step{Each sweep brings the value one cell further from the goal:
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}lll@{}}\toprule sweep & new cells (row, column) & value\\\midrule 1 & (1,3) & 1\\2 & (1,2), (2,3) & 0.9\\3 & (1,1), (3,3) & 0.81\\4 & (2,1), (3,2), (3,4) & 0.729\\5 & (3,1) & 0.656\\\bottomrule\end{tabular}\par}\smallskip }
+\answer{The grid after 5 sweeps:\par\nobreak\smallskip{\centering\begin{tabular}{|c|c|c|c|}\hline 0.81 & 0.9 & 1 & $+1$\\\hline 0.729 & black & 0.9 & $-1$\\\hline 0.656 & 0.729 & 0.81 & 0.729\\\hline\end{tabular}\par}\smallskip Sweep 6 changes nothing. If your teacher sets $V=1$ \emph{in} the goal cell, every number is multiplied by 0.9.}
+\end{pyq}
+\begin{pyq}{One Bellman step, and an endless reward}{BIT Mesra, AI626, May 2025, Q2(b)}{5 marks}
+\question{(i) A cell S has the neighbours 2.3 (up), 0.4 (right), $-$0.4 (down), 0.6 (left). Find V(S) with four actions L, R, U, D. (ii) Discount 0.9, R1 = 3, then an infinite sequence of 7s. Find G1 and G2. If the reward is always 1, find Gt.}
+\step{(i) We assume equal chances $\frac14$, reward 0 and $\gamma=0.9$, as in the known example of Sutton and Barto.}
+\step{$V(S)=\frac14\cdot0.9\,(2.3+0.4-0.4+0.6)=0.225\cdot2.9=0.65$.}
+\step{(ii) After $R_1$ come only 7s: $G_1=G_2=\frac7{1-0.9}=70$, because $G_1$ begins with $R_2$.}
+\step{$G_0=R_1+0.9\,G_1=3+63=66$. Always 1: $G_t=\frac1{0.1}=10$.}
+\answer{0.65; $G_1=G_2=70$ (and $G_0=66$); 10. Write which numbering you use: some teachers call the return that begins with $R_1$ ``$G_1$''.}
+\end{pyq}
+
+\section{Unit 3: Monte Carlo methods}
+\subsection{Prediction and control}
+\idea{No model? Play whole episodes, note the return after each state, and take the average.}
+\textbf{First-visit:} use only the first visit of a state in an episode. \textbf{Every-visit:} use all visits. Both converge to $v_\pi$. \textbf{Incremental form:} $V\leftarrow V+\frac1n(G-V)$, no list needed.\par
+\textbf{Why action values?} Without a model we cannot look one step ahead. So we need $q(s,a)$, not only $v(s)$. Problem: an action that is never tried has no average.
+\begin{itemize}
+\item \textbf{Exploring starts:} each pair (state, action) has a chance to be the start of an episode. Fine for games, rarely possible for robots.
+\item \textbf{Without exploring starts, on-policy:} the policy itself always explores a little ($\eps$-greedy). It reaches the best among such ``soft'' policies.
+\item \textbf{Off-policy:} two policies, see below.
+\end{itemize}
+\begin{algo}{Monte Carlo control, on-policy, eps-greedy}
+Q(s,a) := 0, count(s,a) := 0
+repeat
+    play one episode with the eps-greedy policy of Q
+    G := 0
+    for each step t from the last to the first:
+        G := gamma G + R(t+1)
+        if (S(t),A(t)) does not appear earlier in the episode then
+            count := count + 1
+            Q(S(t),A(t)) := Q(S(t),A(t)) + (G - Q(S(t),A(t))) / count
+\end{algo}
+
+\subsection{Off-policy learning and importance sampling}
+The \textbf{target policy} $\pi$ is the one we want to know. The \textbf{behaviour policy} $b$ creates the data; it explores. Condition (\emph{coverage}): whatever $\pi$ may do, $b$ must also do sometimes.\par
+The data comes from the wrong policy, so we give each episode a weight: how much more likely is it under $\pi$ than under $b$?
+\keyf{\rho=\prod_k\frac{\pi(A_k|S_k)}{b(A_k|S_k)}\qquad V_{\text{ordinary}}=\frac{\sum\rho\,G}{\text{number of episodes}}\qquad V_{\text{weighted}}=\frac{\sum\rho\,G}{\sum\rho}}
+\begin{wex}{three episodes}
+Target: always right. Behaviour: right or left with chance $\frac12$. Each episode has one step.
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}lrrr@{}}\toprule episode & action & $\rho$ & return $G$\\\midrule 1 & right & $1/0.5=2$ & 4\\2 & left & $0/0.5=0$ & 9\\3 & right & 2 & 6\\\bottomrule\end{tabular}\par}\smallskip 
+Ordinary: $(2\cdot4+0+2\cdot6)/3=6.67$. Weighted: $(8+0+12)/(2+0+2)=5$.\par
+Here 5 is the plain average of the two episodes that the target would also play.
+\end{wex}
+\cmp{Point}{Ordinary}{Weighted}{
+Right on average (unbiased)? & yes & no, but the error goes to 0\\
+Spread (variance) & can be infinite & small\\
+In practice & for proofs, function approximation & usually preferred\\}
+\textbf{Incremental weighted form:} keep the sum of weights $C\leftarrow C+W$; then $Q\leftarrow Q+\frac WC(G-Q)$; going backwards, $W\leftarrow W\,\frac1{b(A|S)}$ for a greedy target.\par
+\textbf{Off-policy Monte Carlo control:} $\pi$ is greedy, $b$ is soft. Go backwards through the episode; stop at the first action that is not greedy, because then $\rho=0$. Weakness: it learns only from the \emph{ends} of episodes, so it is slow.
+\traps{Monte Carlo works for endless tasks & it needs the final return; the episode must end\\
+The ratio contains the chances $p$ of the world & they cancel; only $\pi$ and $b$ remain\\
+On-policy means deterministic & on-policy means: the policy that acts is the one that is learned\\}
+
+\solved{3}
+\begin{pyq}{Repair a bad policy with sampled returns}{BIT Mesra, AI626, May 2025, Q3(b)}{5 marks}
+\question{3 by 3 grid, S9 is the target. Given policy: S1 up, S2 down, S3 right, S4 right, S5 down, S6 down, S7 right, S8 right. r(boundary) = r(forbidden) and r(target) are printed as 1, discount 0.9. Why is the policy not optimal? Find the optimal policy and the action values with ``MC Basic''.}
+\step{``MC Basic'' means: policy iteration in which $q(s,a)$ is the average return of sampled episodes. The world is deterministic, so one episode for each pair is enough. We take $r_{\text{boundary}}=-1$ (lost minus sign) and $r_{\text{target}}=+1$, also for staying in S9.}
+\step{\textbf{Not optimal:} S1 goes up and S3 goes right, both into the wall, again and again: return $-1-0.9-0.81-\dots=-10$.}
+\step{\textbf{Values of the other states:} S9, S8, S6: $1+0.9+\dots=10$. S5, S7: $0.9\cdot10=9$. S2, S4: $0.9\cdot9=8.1$.}
+\step{\textbf{Action values in S1:} up $-1+0.9(-10)=-10$; left $-10$; right $0.9\cdot8.1=7.29$; down $7.29$.}
+\step{\textbf{In S3:} up $-10$; right $-10$; left $0.9\cdot8.1=7.29$; down $0.9\cdot10=9$.}
+\step{In all other states the given action is already (one of) the best, for example S5: down 9, right 9, up 7.29, left 7.29.}
+\answer{Change S1 to right (or down) and S3 to down. Then $v$ = 7.29, 8.1, 9 / 8.1, 9, 10 / 9, 10, 10, and no action is better. One improvement was enough.}
+\end{pyq}
+
+\section{Unit 4: Temporal-difference learning}
+\subsection{TD(0): learn at every step}
+\idea{Do not wait for the end of the episode. After one step you already know more: compare the old guess with (reward + next guess).}
+\life{You drive home and expect 30 minutes. After 10 minutes there is a traffic jam. You correct your forecast now, not when you reach home.}
+\keyf{V(S)\leftarrow V(S)+\alpha\,\underbrace{[R+\gamma V(S')-V(S)]}_{\text{TD error }\delta}}
+\begin{wex}{one step}
+$V(S)=4$, reward 2, $V(S')=5$, $\gamma=0.9$, $\alpha=0.1$.\par
+Target: $2+0.9\cdot5=6.5$. Error: $6.5-4=2.5$. New value: $4+0.1\cdot2.5=4.25$.
+\end{wex}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3.8cm}XXX@{}}\toprule
+ & \textbf{Dynamic programming} & \textbf{Monte Carlo} & \textbf{TD}\\\midrule
+Needs a model & yes & no & no\\
+Uses other estimates (bootstraps) & yes & no & yes\\
+Updates & in sweeps & after the episode & after each step\\
+Endless tasks & yes & no & yes\\
+Bias / variance & -- & no bias, high variance & some bias, low variance\\\bottomrule\end{tabularx}}
+
+\subsection{Sarsa and Q-learning}
+\keyf{\begin{array}{ll}\textbf{Sarsa:}&Q(S,A)\leftarrow Q(S,A)+\alpha[R+\gamma\,Q(S',A')-Q(S,A)]\\[3pt]\textbf{Q-learning:}&Q(S,A)\leftarrow Q(S,A)+\alpha[R+\gamma\max_aQ(S',a)-Q(S,A)]\end{array}}
+The name Sarsa comes from the five letters $S,A,R,S',A'$. $A'$ is the action that is \emph{really taken} next.
+\begin{wex}{the same step, three methods}
+$Q(S,A)=3$, $R=1$, $\gamma=0.9$, $\alpha=0.5$. In $S'$ there are two actions with the values 6 and 2. The policy is $\eps$-greedy with $\eps=0.1$: chance 0.95 for the first, 0.05 for the second. This time the agent explores and takes the second.\par
+Sarsa: $3+0.5\,(1+0.9\cdot2-3)=2.9$.\par
+Q-learning: $3+0.5\,(1+0.9\cdot6-3)=4.7$.\par
+Expected Sarsa: average $0.95\cdot6+0.05\cdot2=5.8$; $\ 3+0.5\,(1+0.9\cdot5.8-3)=4.61$.
+\end{wex}
+\cmp{Point}{Sarsa}{Q-learning}{
+Type & on-policy & off-policy\\
+Learns the value of & the policy that acts, with its exploring & the greedy policy\\
+Near a danger & careful & takes the shortest way, falls sometimes while exploring\\
+Converges to the optimum if & all pairs are visited for ever \emph{and} $\eps\to0$ (step sizes fall suitably) & all pairs are visited for ever (step sizes fall suitably)\\}
+\cfig{\begin{tikzpicture}[scale=0.62]
+\draw[gray] (0,0) grid (12,4);\fill[gray!55] (1,0) rectangle (11,1);\node at (6,0.5){\small cliff: reward $-100$, back to S};\node at (0.5,0.5){S};\node at (11.5,0.5){G};
+\draw[->,very thick,ansgreen] (0.35,1)--(0.35,3.5)--(11.65,3.5)--(11.65,1);\draw[->,very thick,trapred] (0.65,1)--(0.65,1.5)--(11.35,1.5)--(11.35,1);
+\end{tikzpicture}}{Cliff walk. Each step costs 1. Red: the shortest way (13 steps), learned by Q-learning. Green: the safe way (17 steps), typical for Sarsa.}
+\pyfile[cliff.py]{prog/cliff.py}\outfile{prog/cliff.out}
+While learning, Sarsa collects more reward, because it stays away from the edge. Without exploring, the way of Q-learning is shorter.
+
+\subsection{Maximization bias, double learning, afterstates}
+\textbf{Maximization bias:} the largest of several noisy estimates is on average too high. Example: ten actions are all worth 0, but the estimates scatter around 0. The maximum is positive, so Q-learning is too optimistic.\par
+\textbf{Double learning:} two tables. Toss a coin; with one side update
+\keyf{Q_1(S,A)\leftarrow Q_1(S,A)+\alpha\big[R+\gamma\,Q_2\big(S',\arg\max_aQ_1(S',a)\big)-Q_1(S,A)\big]}
+and with the other side exchange 1 and 2. One table chooses, the other judges. A lucky error in one table is usually not in the other.\par
+\textbf{Afterstates:} in games you know the board \emph{after} your own move exactly. Different positions with different moves may lead to the same board. If we give values to the board after the move, all these cases are learned at once. Other examples: waiting lines with admission control, job assignment.
+
+\solved{4}
+\begin{pyq}{Sarsa along a given trail}{NIT Patna, CS54118 Machine Learning, end-sem, Dec 2023, Q1}{10 marks}
+\question{Six states; an action means ``go to state j''. Rewards: staying in place $-$5; 2 to 3, 4 to 2, 6 to 3: 0; 3 to 6: 100. The agent walks 4, 2, 2, 2, 2, 3, 3, 3, 6, 3. Start values: Q(4,2) = 0.048, Q(2,2) = 0.039, Q(2,3) = 0.038, Q(3,3) = $-$0.017, Q(3,6) = $-$0.017, Q(6,3) = 0.024. Learning rate 0.7, discount 0.4, three decimals. Show the updates.}
+\step{Rule: $Q(s,a)\leftarrow Q(s,a)+0.7\,(r+0.4\,Q(s',a')-Q(s,a))$. The next action $a'$ is read from the trail.}
+\step{Work through the trail:
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}llrrrr@{}}\toprule pair & next pair & $r$ & old $Q$ & next $Q$ & new $Q$\\\midrule
+(4,2) & (2,2) & 0 & 0.048 & 0.039 & 0.025\\
+(2,2) & (2,2) & $-5$ & 0.039 & 0.039 & $-3.477$\\
+(2,2) & (2,2) & $-5$ & $-3.477$ & $-3.477$ & $-5.517$\\
+(2,2) & (2,3) & $-5$ & $-5.517$ & 0.038 & $-5.144$\\
+(2,3) & (3,3) & 0 & 0.038 & $-0.017$ & 0.007\\
+(3,3) & (3,3) & $-5$ & $-0.017$ & $-0.017$ & $-3.510$\\
+(3,3) & (3,6) & $-5$ & $-3.510$ & $-0.017$ & $-4.558$\\
+(3,6) & (6,3) & 100 & $-0.017$ & 0.024 & 70.002\\\bottomrule\end{tabular}\par}\smallskip }
+\step{Second line in full: $0.039+0.7\,(-5+0.4\cdot0.039-0.039)=0.039+0.7\,(-5.023)=-3.477$.}
+\step{The last pair (6,3) has no next action in the trail, so it is not updated.}
+\answer{Changed: Q(4,2) = 0.025, Q(2,2) = $-$5.144, Q(2,3) = 0.007, Q(3,3) = $-$4.558, Q(3,6) = 70.002. If you treat state 6 as terminal with value 0, the last one is 69.995. Say which you use.}
+\end{pyq}
+\begin{pyq}{Q-learning in four rooms}{BIT Mesra, AI401, Nov 2025, Q5(b)}{5 marks}
+\question{Write the steps of Q-learning. States 1, 2, 3 and the goal 4. Allowed moves: 1 to 2, 1 to 3, 2 to 1, 3 to 1 (reward 0); 2 to 4, 3 to 4 (reward 10). Discount 0.9, all Q = 0. Find the Q values and the optimal policy.}
+\step{Steps: (1) set $Q=0$; (2) start in a state; (3) choose an action, for example $\eps$-greedy; (4) see $r$ and $s'$; (5) update with $\max_aQ(s',a)$; (6) go on from $s'$ until the goal; (7) repeat many episodes.}
+\step{The learning rate is not given; the world is deterministic, so we take $\alpha=1$: $Q(s,a)=r+0.9\max_{a'}Q(s',a')$. The goal is absorbing with value 0.}
+\step{Episode 1 $\to$ 2 $\to$ 4: $Q(1,2)=0+0.9\cdot0=0$; $Q(2,4)=10$. Episode 1 $\to$ 3 $\to$ 4: $Q(1,3)=0$, $Q(3,4)=10$.}
+\step{Again 1 $\to$ 2: $Q(1,2)=0+0.9\cdot10=9$. Again 1 $\to$ 3: $Q(1,3)=9$.}
+\step{2 $\to$ 1: $Q(2,1)=0.9\cdot9=8.1$; 3 $\to$ 1: $Q(3,1)=8.1$. Now nothing changes any more.}
+\answer{$Q(1,2)=Q(1,3)=9$, $Q(2,1)=Q(3,1)=8.1$, $Q(2,4)=Q(3,4)=10$. Optimal: from 1 to 2 or to 3 (equal), then to 4.}
+\end{pyq}
+
+\section{Unit 5: Several steps at once}
+\subsection{n-step TD}
+\idea{TD looks one step ahead, Monte Carlo looks to the end. The $n$-step methods are everything between.}
+\keyf{G_{t:t+n}=R_{t+1}+\gamma R_{t+2}+\dots+\gamma^{n-1}R_{t+n}+\gamma^nV(S_{t+n})}
+\begin{wex}{one step and three steps}
+Rewards 1, 0, 2. $V(S_1)=4$, $V(S_3)=10$, $\gamma=0.9$.\par
+1 step: $1+0.9\cdot4=4.6$.\par
+3 steps: $1+0.9\cdot0+0.81\cdot2+0.729\cdot10=1+0+1.62+7.29=9.91$.\par
+The great value of $S_3$ is seen at once, without waiting for two more visits.
+\end{wex}
+The update of time $t$ is possible only at time $t+n$, so the last $n$ states and rewards are stored. Often a middle $n$ (4 to 8) learns fastest: small $n$ moves news slowly, large $n$ is noisy.\par
+\textbf{$n$-step Sarsa:} the same with $Q$ and the taken actions; end term $\gamma^nQ(S_{t+n},A_{t+n})$. \textbf{$n$-step expected Sarsa:} only the end term is an average over actions.
+
+\subsection{Off-policy with n steps}
+Multiply the error by the importance ratio of the actions inside the $n$ steps:
+\keyf{V(S_t)\leftarrow V(S_t)+\alpha\,\rho_{t:t+n-1}\,[G_{t:t+n}-V(S_t)]}
+(For $n$-step Sarsa the ratio starts one step later, because the first action is given.)\par
+\textbf{Per-decision methods with control variates} (starred topic of the syllabus): one factor $\rho$ for the whole path is wasteful: if one action is impossible under $\pi$, then $\rho=0$ and the target shrinks to 0, which is a false message. Better, step by step:
+\keyf{G_{t:h}=\rho_t\,(R_{t+1}+\gamma G_{t+1:h})+(1-\rho_t)\,V(S_t)}
+If $\rho_t=0$, the target is $V(S_t)$ itself: \emph{no change} instead of a false change. The added term $(1-\rho_t)V(S_t)$ is the \textbf{control variate}. The expected value of $\rho_t$ is 1, so on average it adds nothing; it only lowers the variance.
+
+\subsection{Tree backup: off-policy without importance sampling}
+Take the real reward along the path. At each state on the way, use the estimates $Q$ for the actions that were \emph{not} taken, each weighted with $\pi$, and go deeper only along the taken one.
+\cfig{\begin{tikzpicture}[every node/.style={font=\small},d/.style={circle,fill=black,inner sep=1.8pt}]
+\node[tn] (s0) at (0,0){$S_0$};\node[d,label=above:$A_0$] (a0) at (1.6,0){};\node[tn] (s1) at (3.4,0){$S_1$};\node[d,label={[xshift=-9mm]above:{$A_1$, $\pi=0.6$}}] (a1) at (5.4,0.6){};\node[d,label=below:{not taken, $\pi=0.4$, $Q=2$}] (b1) at (5.4,-0.6){};\node[cell] (e) at (8.2,0.6){end};
+\draw[thick] (s0)--(a0);\draw[->,thick] (a0)--node[below]{$R=1$}(s1);\draw[thick,ansgreen] (s1)--(a1);\draw[thick] (s1)--(b1);\draw[->,thick,ansgreen] (a1)--node[above]{$R=3$}(e);
+\end{tikzpicture}}{A 2-step tree backup.}
+\begin{wex}{the tree of the figure}
+$\gamma=0.9$. From $S_1$ along the taken action: return 3.\par
+Value of $S_1$: $0.4\cdot2+0.6\cdot3=2.6$.\par
+Target for $Q(S_0,A_0)$: $1+0.9\cdot2.6=3.34$.\par
+No ratio $\pi/b$ appears. The behaviour policy may even be unknown.
+\end{wex}
+\keyf{G_{t:t+n}=R_{t+1}+\gamma\sum_{a\ne A_{t+1}}\pi(a|S_{t+1})Q(S_{t+1},a)+\gamma\,\pi(A_{t+1}|S_{t+1})\,G_{t+1:t+n}}
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}lll@{}}\toprule \textbf{Method} & \textbf{Actions on the path} & \textbf{At the end}\\\midrule $n$-step Sarsa & sampled & sampled\\$n$-step expected Sarsa & sampled & average\\tree backup & average everywhere & average\\\bottomrule\end{tabular}\par}\smallskip 
+
+\textbf{No paper asked Unit 5.} Its most likely question is the calculation of an $n$-step return or the comparison table; that is our guess.
+\begin{wex}{an exam-like question: which n?}
+\textbf{Question:} an episode visits A, B, C and ends. Rewards 0, 0, 1. All $V=0$, $\alpha=0.5$, $\gamma=1$. Which values change with 1-step TD, with 2-step TD, with Monte Carlo?\par
+\textbf{1 step:} targets: A: $0+V(B)=0$; B: $0+V(C)=0$; C: $1$. Only C changes, to 0.5.\par
+\textbf{2 steps:} A: $0+0+V(C)$, and $V(C)$ is still 0 at that time, so 0; B: $0+1=1$; C: 1. B and C change to 0.5.\par
+\textbf{Monte Carlo:} all returns are 1. A, B, C change to 0.5.
+\end{wex}
+
+\section{Unit 6: Planning, approximation, traces}
+\subsection{Planning with tables: Dyna}
+\textbf{Model:} anything that predicts next state and reward. \emph{Distribution model:} gives all chances. \emph{Sample model:} gives one random example. \textbf{Planning} = use the model to improve the policy, without acting. \textbf{Learning} = use real experience. Both update the same table.
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\node[bx] (v) at (0,1.6){values, policy};\node[bx] (e) at (-3,0){real experience};\node[bx] (m) at (3,0){model};
+\draw[->,thick] (v)--node[left]{acting}(e);\draw[->,thick] (e.north east) to[bend right=12] node[right,pos=0.35,font=\scriptsize,yshift=-1mm]{direct RL} (v.south);\draw[->,thick] (e)--node[below]{learn the model}(m);\draw[->,thick] (m)--node[right]{planning}(v);
+\end{tikzpicture}}{The Dyna architecture.}
+\begin{algo}{Dyna-Q}
+repeat
+    in S choose A (eps-greedy); do it; see R and S'
+    Q(S,A) := Q(S,A) + alpha [R + gamma max Q(S',a) - Q(S,A)]     (direct learning)
+    Model(S,A) := (R, S')                                         (learn the model)
+    repeat k times:                                               (planning)
+        take a remembered pair (s,a); (r,s') := Model(s,a)
+        Q(s,a) := Q(s,a) + alpha [r + gamma max Q(s',a) - Q(s,a)]
+\end{algo}
+\textbf{If the model is wrong} (the world changed): Dyna-Q+ gives a bonus $\kappa\sqrt\tau$ to actions that were not tried for a long time $\tau$. \textbf{Prioritized sweeping:} plan first where the last change was great, and go backwards from there.
+
+\subsection{Approximate methods: prediction}
+Too many states for a table? Use a function with few weights $\mathbf w$. Similar states share knowledge: \emph{generalization}.
+\keyf{\hat v(s,\mathbf w)=\mathbf w^T\mathbf x(s)=\sum_iw_ix_i(s)\qquad\mathbf w\leftarrow\mathbf w+\alpha\,[\text{target}-\hat v(s,\mathbf w)]\,\mathbf x(s)}
+$\mathbf x(s)$ are \textbf{features} of the state: polynomials, tiles (overlapping grids), radial functions, or the last layer of a neural network. Target: $G$ (Monte Carlo, true gradient) or $R+\gamma\hat v(S')$ (TD, \textbf{semi-gradient}, because we ignore that the target also contains $\mathbf w$).
+\begin{wex}{one weight, two states}
+$\hat v=w\,x$, features $x(S)=1$, $x(S')=2$, $w=2$, reward 1, $\gamma=0.9$, $\alpha=0.1$.\par
+$\hat v(S)=2$, $\hat v(S')=4$. Error: $\delta=1+0.9\cdot4-2=2.6$.\par
+$w\leftarrow2+0.1\cdot2.6\cdot1=2.26$.\par
+Now also $\hat v(S')$ has changed, to 4.52, although we learned only about $S$. This is generalization, helpful or harmful.
+\end{wex}
+
+\subsection{Control, and the deadly triad}
+\textbf{On-policy control:} semi-gradient Sarsa: $\hat q(s,a,\mathbf w)$, $\eps$-greedy, target $R+\gamma\hat q(S',A',\mathbf w)$. Standard example: the \emph{mountain car}, which must first drive back to get speed.\par
+\textbf{Off-policy with approximation} (starred topic) can \emph{diverge}: weights grow without limit. The \textbf{deadly triad:} (1) function approximation, (2) bootstrapping, (3) off-policy learning. Any two are fine; all three together may fail. Deep Q-networks (DQN) use all three and fight with two tricks: a \emph{replay memory} (random old steps) and a \emph{target network} that is updated rarely.
+
+\subsection{Eligibility traces}
+\idea{Each state gets a mark when it is visited. The mark fades. When an error comes, every state is corrected in proportion to its mark.}
+\life{Your stomach hurts. You suspect the last meal most, yesterday's meal less.}
+\keyf{\mathbf z\leftarrow\gamma\lambda\,\mathbf z+\mathbf x(S)\qquad\mathbf w\leftarrow\mathbf w+\alpha\,\delta\,\mathbf z}
+\begin{wex}{who is responsible?}
+$\gamma=0.9$, $\lambda=0.8$, so the mark falls by the factor $0.72$ in each step. Path A, B, C (table, start with 0). In C comes the error $\delta=10$, $\alpha=0.1$.\par
+Marks: C: 1; B: $0.72$; A: $0.72^2=0.518$.\par
+Corrections $\alpha\delta z$: C: $+1$; B: $+0.72$; A: $+0.518$. With TD(0) only C would learn.
+\end{wex}
+$\lambda=0$ gives TD(0), $\lambda=1$ gives Monte Carlo. The \textbf{$\lambda$-return} is the average of all $n$-step returns with the weights $(1-\lambda)\lambda^{n-1}$. Looking forward ($\lambda$-return) and looking backward (traces) give nearly the same result; the backward way needs no waiting.
+
+\subsection{Short answers for topics outside the syllabus}\label{sec:more}
+\begin{itemize}
+\item \textbf{REINFORCE} (asked at Mesra): learn the policy directly. $\boldsymbol\theta\leftarrow\boldsymbol\theta+\alpha\,\gamma^tG_t\,\nabla\ln\pi(A_t|S_t,\boldsymbol\theta)$: make an action more likely if a high return followed. A baseline $b(S)$ subtracted from $G_t$ lowers the variance. If the baseline is a learned value and the target bootstraps, we have \emph{actor--critic}.
+\item \textbf{Robbins--Monro} (asked at Mesra): find the root of $g(w)=0$ when $g$ can only be measured with noise: $w_{k+1}=w_k-a_k\,\tilde g(w_k)$. It converges if $g$ rises suitably, $\sum a_k=\infty$ (we can go any distance), $\sum a_k^2<\infty$ (the noise dies out), and the noise has mean 0. Example: $a_k=1/k$. Advantage over Newton's method: no formula and no derivative of $g$ is needed. TD and SGD are of this kind.
+\item \textbf{Batch, stochastic, mini-batch gradient descent:} all examples per step (smooth, slow); one example (fast, noisy); a small group, for example 32 (usual).
+\end{itemize}
+
+\solved{6}
+\begin{pyq}{Table TD and linear TD; Dyna}{BIT Mesra, AI626, May 2025, Q5(a) and first part of Q5(b)}{5 marks and part of 5 marks}
+\question{Explain the differences between the tabular TD algorithm and the linear TD algorithm in terms of true state values and 3D visualization. Draw the architecture of Dyna.}
+\answer{\textbf{Table:} one number for each state. With falling steps it converges to the true $v_\pi$. Over a grid the picture of the values is a surface that can have any shape, one free height for each cell.\par
+\textbf{Linear:} $\hat v=\mathbf w^T\mathbf x(s)$. With the features (1, row, column) there are only three weights, so the surface is a flat \emph{plane}. It can only come near the true surface. More features (squares, products, tiles) allow a curved surface and a smaller error.\par
+\textbf{Limit:} linear on-policy TD converges to the \emph{TD fixed point}. Its error is at most $\frac1{1-\gamma}$ times the smallest possible error (mean squared, weighted by visits). \textbf{Memory and speed:} table = number of states; linear = number of features; one update changes many states.\par
+\textbf{Dyna:} draw the figure of this unit: real experience teaches the values \emph{and} the model; the model gives simulated experience for planning.}
+\end{pyq}

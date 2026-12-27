@@ -1,0 +1,7 @@
+\cfig{\begin{tikzpicture}[font=\scriptsize,yscale=.82,>=stealth]
+\foreach \s/\t in {0/{Opening: three-way handshake},7.6/{Closing: four steps}}{\draw[thick] (\s,0)--(\s,-4.6) (\s+4.6,0)--(\s+4.6,-4.6);\node[above] at (\s,0){client};\node[above] at (\s+4.6,0){server};\node[font=\footnotesize\bfseries] at (\s+2.3,.75){\t};}
+\draw[->,thick,cbblue] (0,-.4)--(4.6,-1.2) node[midway,above,sloped]{SYN, seq $=x$};\draw[->,thick,ansgreen] (4.6,-1.5)--(0,-2.3) node[midway,above,sloped]{SYN+ACK, $y$, ack $x+1$};\draw[->,thick,cbblue] (0,-2.6)--(4.6,-3.4) node[midway,above,sloped]{ACK, ack $y+1$};
+\node at (2.3,-4.1){both sides: connection is open};
+\draw[->,thick,cbblue] (7.6,-.4)--(12.2,-1.1) node[midway,above,sloped]{FIN, seq $=u$};\draw[->,thick,ansgreen] (12.2,-1.3)--(7.6,-2) node[midway,above,sloped]{ACK, ack $=u+1$};\draw[->,thick,ansgreen] (12.2,-2.4)--(7.6,-3.1) node[midway,above,sloped]{FIN, seq $=w$};\draw[->,thick,cbblue] (7.6,-3.3)--(12.2,-4) node[midway,above,sloped]{ACK, ack $=w+1$};
+\node[left,align=right] at (7.55,-4){waits\\2 MSL};
+\end{tikzpicture}}{TCP connection. $x$ and $y$ are the first sequence numbers. A SYN and a FIN each use up one sequence number.}

@@ -1,0 +1,402 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{conceptbook}\usepackage{multirow}\usepackage[american]{circuitikz}
+\setcourse{Semester 1}{Pattern and Plan}
+\newcommand{\hs}[2]{\multirow[t]{#1}{4.6cm}{\raggedright\small #2}}
+% columns: topic, mid, end, what Hamirpur likes
+\newenvironment{topme}{\tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrp{4.6cm}@{}}\toprule\textbf{Topic} & \textbf{Mid} & \textbf{End} & \textbf{What Hamirpur likes}\\\midrule}{\\\bottomrule\endtabularx}
+\newenvironment{topall}{\tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrp{4.6cm}@{}}\toprule\textbf{Top topics over all institutes} & \textbf{All} & \textbf{Mid} & \textbf{End} & \textbf{What Hamirpur likes}\\\midrule}{\\\bottomrule\endtabularx}
+\newcounter{nq}
+\newcommand{\nq}[3]{\par\medskip\needspace{4\baselineskip}\stepcounter{nq}\noindent{\sffamily\bfseries\color{cbteal}N\arabic{nq}}\enspace{\small\color{gray!60!black}(#1)}\enspace{\itshape\color{cbblue}#2}\par\nopagebreak\noindent #3\par}
+\newcommand{\ans}[1]{\textbf{\color{ansgreen}#1}}
+\begin{document}
+\booktitle{What the exams ask, and how to prepare}{NIT Hamirpur B.Tech, first year \textbar\ August to December}
+
+\subsubsection*{Read this first: two groups}
+All first-year students take the same courses, but in a different order. The official syllabus says: about half of the students take the first list in semester 1 and the others take the second list; then the two groups \textbf{swap}. Mathematics and programming are not swapped.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+ & \textbf{This guide (semester 1)} & \textbf{The other group in semester 1}\\\midrule
+Everybody & MA-111, CS-111 & MA-111, CS-111\\
+Group courses & CY-101, EC-101, EE-101, EN-101, MB-101 & PH-101, ME-101, HS-101, HS-103\\
+Labs & CY-102, EE-102, CE-101 & PH-102, HS-102, ME-102\\
+Where to read & here & \textbf{the Semester 2 guide}\\\bottomrule
+\end{tabularx}\end{center}
+So \textbf{each course section stands alone}. Look at your own timetable and read only your courses.
+\watch{\textbf{The semester of the labs is not confirmed.} The syllabus prints CY-102, EE-102 and CE-101 in the same list as CY-101, EC-101 and EE-101, so they should come together. No timetable was available to check it. Look at your own registration.}
+
+\subsubsection*{The answer first}
+\begin{enumerate}
+\item Give the most time to \textbf{MA-111}. Begin \textbf{CS-111} on day one if you have never written a program.
+\item \textbf{Mid-sem and end-sem are different exams.} In EC-101 the mid-sem is diodes only, the end-sem is mostly transistors. In EE-101 the mid-sem is circuits, the end-sem adds transformer, three-phase and magnetic circuits.
+\item \textbf{Hamirpur repeats its questions}, and end-sem questions return in mid-sems. So solve both kinds of papers.
+\item Learn these first: \textbf{triple integrals, directional derivative; block diagram, call by reference, files; corrosion, IR, phase rule; Zener circuit, biasing; nodal analysis, Thevenin, transformer.}
+\item The mid-sem has 30 marks in 1.5 hours, the end-sem 50 marks in 3 hours: \textbf{3 to 3.5 minutes for one mark}.
+\end{enumerate}
+\toc
+
+\section{Courses, credits, difficulty}
+\begin{tabularx}{\linewidth}{@{}Xcp{3.3cm}ll@{}}\toprule
+\textbf{Course} & \textbf{Credits} & \textbf{Difficulty} & \textbf{Start} & \textbf{Material}\\\midrule
+MA-111 Linear Algebra and Calculus & 3 & hard, needs practice & holiday & book, 60 p.\\
+CS-111 Computer and C Programming & 3 & easy to hard, depends on experience & holiday & book, 64 p.\\
+CY-101 Engineering Chemistry & 3 & medium, much to learn & week 1 & 3 books\\
+EC-101 Basic Electronics & 2 & medium to hard & week 1 & 3 books\\
+EE-101 Basic Electrical Engineering & 2 & medium to hard & holiday & 3 books\\
+EN-101 Energy, Environment, Life Science & 2 & easy, long answers & week 3 & 3 books\\
+MB-101 Entrepreneurship and Marketing & 1 & easy & week 3 & 3 books\\
+CY-102 Engineering Chemistry Lab & 1 & with CY-101 & week 1 & Section 7\\
+EE-102 Electrical and Electronics Lab & 1 & with EE-101, EC-101 & week 1 & Section 7\\
+CE-101 Engineering Graphics & 2 & medium: seeing in space & week 1 & Section 7\\\midrule
+\textbf{Total} & \textbf{20} & & &\\\bottomrule
+\end{tabularx}
+\par\medskip
+``3 books'' means the Concepts Book, the Mid-Sem Guide and the End-Sem Guide of the course. The difficulty is our own judgement. \textbf{Marks:} theory 20\% continuous, 20\% mid-sem, 60\% end-sem; labs 60\% continuous, 40\% final. Graphics and programming: 60\% continuous, 20\% written test, 20\% end. These numbers come from the official syllabus of 2023. Some guides give other numbers for the older papers; ask in week 1.
+
+\section{What changed with the new papers}
+In December 2026 a set of official papers was added. We compared each one with the papers that the eleven guides already use.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lp{5.3cm}X@{}}\toprule
+\textbf{Course} & \textbf{Already in the guides} & \textbf{New}\\\midrule
+CY-101 & Dec 2019, Feb 2023, June 2023, Dec 2023 & May 2018 (old course ``Chemistry for Computer Engineers'')\\
+EC-101 & Dec 2019, March 2023, June 2023, Dec 2023, and two sets of Dec 2014 (old course) & nothing\\
+EE-101 & Dec 2019, Feb 2023, June 2023, Dec 2023 & two sets of May 2018 (old CSE course)\\
+EN-101 & Dec 2023 & May 2018 (old CSE course on environment)\\
+MB-101 & Nov 2023 & nothing\\
+CE-101 & no guide & May 2018 (old course)\\\bottomrule
+\end{tabularx}\end{center}
+\textbf{Three results:}
+\begin{itemize}
+\item \textbf{Two papers now have a date.} The ``Paper 9 (undated)'' of the EC-101 guides and the ``End (undated)'' of the EE-101 guide are both the \textbf{end-sem of December 2019}.
+\item \textbf{The counts in the guides stay correct.} The official files are the same papers, so we do not count them twice.
+\item The really new questions come from \textbf{old schemes (2014 to 2018)}. We give them in Section 5 with short solutions. We do \emph{not} count them as papers of the present courses.
+\end{itemize}
+
+\section{The top topics of each course}
+The numbers count \textbf{papers} that contain the topic. ``Mid'' and ``End'' are NIT Hamirpur papers only.
+\subsection{MA-111: 27 papers of 11 NITs, 7 from Hamirpur}
+There is \textbf{no Hamirpur mid-sem paper} of this course, so the Mid column is empty.\par\smallskip
+\begin{topall}
+Triple integrals & 15 & -- & 7 of 7 & \hs{9}{\textbf{Ten questions of 5 marks.} The integral of $x^2+y^2+z^2$ in cylindrical coordinates came 4 times, the proof with $x=u+e^{-v}\sin u$ 3 times. Since December 2023 also Green's theorem, curve tracing and curvature: two papers each, never before.}\\
+Maxima and minima, Lagrange & 13 & -- & 5 of 7 &\\
+Change of order of integration & 11 & -- & 5 of 7 &\\
+Gauss theorem & 11 & -- & 5 of 7 &\\
+Linear systems & 11 & -- & 5 of 7 &\\
+\emph{Hamirpur extra:} directional derivative & 10 & -- & 7 of 7 &\\
+\emph{Hamirpur extra:} chain rule & 5 & -- & 5 of 7 &\\
+\emph{Hamirpur extra:} Cayley--Hamilton & 7 & -- & 4 of 7 &
+\end{topall}
+\par\smallskip
+\textbf{Mid-sem:} Units 1 to 3 are most likely (matrices, eigenvalues, partial derivatives). This is a guess from the order of the syllabus. Mid-sems of other NITs ask limits at $(0,0)$, Euler's theorem and linear systems.
+
+\needspace{14\baselineskip}
+\subsection{CS-111: 19 papers of 7 NITs, 6 from Hamirpur}
+The Hamirpur papers have older codes (CS-101, CSD-113); two of them are mid-sems, four are end-sems.\par\smallskip
+\begin{topall}
+Arrays and matrices & 12 & 0 of 2 & 3 of 4 & \hs{9}{\textbf{Mid: the computer itself}: block diagram, number systems, binary arithmetic, flowcharts. \textbf{End: C programs and files}, plus the block diagram again. Other NITs ask ``find the output'' in 8 of 13 papers, Hamirpur only in 2014.}\\
+Algorithm, flowchart & 11 & 2 of 2 & 3 of 4 &\\
+Functions, call by reference & 11 & 0 of 2 & 4 of 4 &\\
+Programs with loops & 10 & 1 of 2 & 2 of 4 &\\
+Operators & 10 & 0 of 2 & 3 of 4 &\\
+\emph{Hamirpur extra:} block diagram & 6 & 2 of 2 & 3 of 4 &\\
+\emph{Hamirpur extra:} files & 6 & 0 of 2 & 4 of 4 &\\
+\emph{Hamirpur extra:} binary arithmetic & 4 & 2 of 2 & 2 of 4 &\\
+\emph{Hamirpur extra:} storage classes & 7 & 0 of 2 & 3 of 4 &
+\end{topall}
+\watch{\textbf{For the next five courses we have no papers of other NITs.} So the tables show Hamirpur only, mid and end side by side.}
+
+\subsection{CY-101 Chemistry: 10 mid-sems, 12 end-sems}
+The end column uses the \textbf{six papers since December 2023}, because the syllabus changed then.\par\smallskip
+\begin{topme}
+Corrosion & 10 of 10 & 6 of 6 & \hs{10}{\textbf{Mid:} short ``explain why'' questions on spectroscopy, cells and corrosion. The numerical ``20\% absorbed, when 80\%?'' came 5 times. \textbf{End:} materials give 9 to 14 of 50 marks, the phase rule exactly 5 marks every time. May 2026 is almost a copy of May 2024.}\\
+UV-visible, Beer--Lambert & 10 of 10 & 6 of 6 &\\
+IR spectroscopy & 9 of 10 & 6 of 6 &\\
+Batteries, fuel cells & 6 of 10* & 6 of 6 &\\
+NMR & 4 of 10 & 6 of 6 &\\
+TGA, DTA, DSC & 3 of 10 & 6 of 6 &\\
+Phase rule & 0 of 10 & 6 of 6 &\\
+AFM and SEM & 0 of 10 & 6 of 6 &\\
+Semiconductors, polymers, nano & 0 of 10 & 6 of 6 &\\
+Green chemistry, biofuel & 0 of 10 & 5 of 6 &
+\end{topme}
+\par\smallskip
+* In \textbf{all six} mid-sems since October 2023. Water hardness, lubricants and smog came in the end-sems of 2019 to June 2023 only; they are not in the present syllabus. So use the official papers of 2019, February 2023 and June 2023 only for corrosion, spectroscopy, thermal analysis and nanomaterials.
+
+\needspace{16\baselineskip}
+\subsection{EC-101 Electronics: 13 mid-sems, 10 end-sems}
+\begin{topme}
+Rectifiers & 12 of 13 & \multirow{4}{*}{10 of 10} & \hs{10}{\textbf{Mid: diodes only.} No transistor question in a mid-sem. September 2026 took 25 of 30 marks from two older papers. \textbf{End:} every paper has a bias calculation and a diode question. The circuit 20 V, 430 k$\Omega$, 2 k$\Omega$, 1 k$\Omega$ came in Dec 2019, Dec 2023 and May 2026.}\\
+Zener diode & 12 of 13 & &\\
+Diode equation sums & 9 of 13 & &\\
+Diode DC circuits & 7 of 13 & &\\
+Clippers and clampers & 8 of 13* & 7 of 10 &\\
+Bias calculation & 0 of 13 & 10 of 10 &\\
+JFET & 0 of 13 & 8 of 10 &\\
+BJT characteristics, Early effect & 0 of 13 & 7 of 10 &\\
+h-parameters & 0 of 13 & 7 of 10 &\\
+MOSFET & 0 of 13 & 6 of 10 &
+\end{topme}
+\par\smallskip
+* Clippers 8, clampers 5. The four diode topics together (Unit 1) are in all ten end-sems. \textbf{Not in the syllabus now:} communication systems (last asked in June 2023), op-amps and oscillators (2014).
+
+\needspace{16\baselineskip}
+\subsection{EE-101 Electrical: 14 mid-sems, 11 end-sems}
+\begin{topme}
+Nodal analysis & 11 of 14 & 6 of 11 & \hs{11}{\textbf{Mid: calculation.} 13 of 14 papers have a \emph{dependent source}. Papers of August to December are nearly all DC circuits. \textbf{End:} one question from each block. With the two old papers of May 2018, a magnetic numerical came in 11 of 13 end-sems. Dec 2025 and May 2026 did not have one: it may return.}\\
+Thevenin, Norton & 11 of 14 & 8 of 11 &\\
+Waveform: average, rms & 10 of 14 & 5 of 11 &\\
+Single-phase AC, power & 10 of 14 & 9 of 11 &\\
+Mesh analysis & 9 of 14 & 5 of 11 &\\
+Superposition & 7 of 14 & 4 of 11 &\\
+Transformer & 1 of 14 & 11 of 11 &\\
+Three-phase circuits & 1 of 14 & 10 of 11 &\\
+Magnetic circuit numerical & 1 of 14 & 9 of 11 &\\
+Resonance, Q-factor & 3 of 14 & 7 of 11 &\\
+DC machine; PMMC instrument & 1 of 14 & 6; 6 of 11 &
+\end{topme}
+\par\smallskip
+The ``1 of 14'' is always the same paper: February 2022, set A.
+
+\needspace{16\baselineskip}
+\subsection{EN-101 Energy and Environment: 2 mid-sems, 5 end-sems}
+\begin{topme}
+Renewable sources & 1 of 2 & 4 of 5 & \hs{8}{\textbf{Two mid-sems are too few to see a pattern.} Four questions of the mid-sem of February 2026 came again in the end-sem of April/May 2026. December papers have biodiversity, April/May papers have classification and food production.}\\
+Conventional sources & 1 of 2 & 4 of 5 &\\
+Carbon footprint, credits & 1 of 2 & 4 of 5 &\\
+Biodiversity, conservation & 1 of 2 & 3 of 5 &\\
+Greenhouse effect, ozone & 2 of 2 & 3 of 5 &\\
+Farm chemicals; air pollution & 1; 1 of 2 & 3; 3 of 5 &\\
+India's stand in world politics & 1 of 2 & 3 of 5 &\\
+Classification; food production & 0 of 2 & 3; 3 of 5 &
+\end{topme}
+
+\needspace{16\baselineskip}
+\subsection{MB-101 Entrepreneurship and Marketing: 7 mid-sems, 5 end-sems}
+\begin{topme}
+Types of entrepreneurs & 7 of 7 & 3 of 5 & \hs{9}{\textbf{Mid: the entrepreneur.} \textbf{End: marketing}, 30 to 47 of 50 marks. A real company is wanted: product mix of Hindustan Unilever, BCG matrix of Apple. The four marketing topics below never came in a mid-sem.}\\
+Entrepreneur and intrapreneur & 6 of 7 & 0 of 5 &\\
+Traits & 6 of 7 & 0 of 5 &\\
+Do's and don'ts & 5 of 7 & 0 of 5 &\\
+Segmentation, targeting, positioning & 0 of 7 & 5 of 5 &\\
+BCG matrix & 0 of 7 & 5 of 5 &\\
+Product life cycle; pricing & 0 of 7 & 4; 4 of 5 &\\
+Market and its types & 2 of 7 & 4 of 5 &\\
+Product mix; Ansoff matrix & 0 of 7 & 3; 3 of 5 &
+\end{topme}
+
+\section{What the exams have in common}
+\begin{itemize}
+\item \textbf{All questions are usually compulsory.} One unit left out costs 5 to 10 marks in the end-sem.
+\item \textbf{The end-sem has ten questions of about 5 marks} in most recent papers. MB-101 has longer ones of 10 marks.
+\item \textbf{Papers are built from older papers.} The clearest cases: CY-101 May 2026 from May 2024; EC-101 September 2026 from two papers of 2023; EE-101 mesh and Norton circuits with the same numbers in mid-sem and end-sem.
+\item \textbf{Two families of papers.} Papers of the same season (December, or April/May) are often closer to each other. This is a hint only.
+\item \textbf{A drawing brings marks} in every course: circuit, phasor, curve, flowchart, phase diagram, matrix of the BCG.
+\end{itemize}
+\textbf{Where Hamirpur is different from the other NITs} (seen in MA-111 and CS-111 only): more vector calculus and more integrals over volumes, less limits and Euler's theorem; more theory of the computer, more files, fewer ``find the output'' questions.
+
+\textbf{The same idea in two courses} (learn it once):
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Idea} & \textbf{Where you meet it}\\\midrule
+Linear equations, matrices & MA-111 Unit 1; nodal and mesh analysis in EE-101; bias circuits in EC-101\\
+Semiconductors, doping, p-n junction & EC-101 Unit 1; CY-101 materials and solar cell\\
+Solar cell, battery, fuel cell & CY-101; renewable energy in EN-101\\
+Thevenin's theorem & EE-101 Unit 1; voltage divider bias in EC-101\\
+Average and rms value & EE-101 AC; rectifiers in EC-101; an integral in MA-111\\
+Green chemistry, pollution & CY-101; EN-101\\\bottomrule
+\end{tabularx}\end{center}
+\watch{\textbf{Limits of these counts.} The mid and end counts of CY, EC, EE, EN and MB are the hand counts of the existing guides. MA-111 has no Hamirpur mid-sem, CS-111 only two, EN-101 only two. ``Chance'' and ``likely'' are our judgement and not a promise.}
+
+\section{New questions that the guides do not have}
+All of them are from \textbf{old-scheme papers of May 2018}. We chose the questions that fit the present syllabus. MA-111 and CS-111 are not here: their books already use all papers. EC-101 and MB-101 have no new question. The marks in brackets are from the papers.
+
+\subsection{EE-101: papers CSD-124, May 2018, two sets}
+\nq{set 1, Q1b, 8 marks}{Find the current in each branch (Figure A).}{Take $V_D=0$, $V_A=40$ V. Currents at $B$: $\frac{40-V_B}{5}=\frac{V_B}{25}+\frac{V_B-V_C}{30}$. At $C$: $\frac{40-V_C}{25}+\frac{V_B-V_C}{30}=\frac{V_C}{5}$. So $V_B=30.43$ V, $V_C=9.57$ V. \ans{$I_{AB}=I_{CD}=1.913$ A, $I_{AC}=I_{BD}=1.217$ A, $I_{BC}=0.696$ A, battery $3.130$ A.} Check: $1.913=1.217+0.696$.}
+\nq{set 2, Q2b, 4 marks}{Find $R_{ab}$ (Figure B).}{Start far from the terminals. $20\parallel5=4$; $+1=5$; $\parallel20=4$; $+2=6$. Now $6\parallel9\parallel18=3$. \ans{$R_{ab}=16+3=19\ \Omega$.}}
+\nq{set 2, Q2c, 5 marks}{Find $I_0$ with mesh analysis (Figure C; the source is $4I_0$).}{$I_0=i_1-i_2$. Mesh 1: $10(i_1-i_2)+12(i_1-i_3)=24$. Mesh 2: $24i_2+4(i_2-i_3)+10(i_2-i_1)=0$. Mesh 3: $4I_0+12(i_3-i_1)+4(i_3-i_2)=0$. So $i_1=2.25$, $i_2=0.75$, $i_3=1.5$ A. \ans{$I_0=1.5$ A.}}
+\begin{center}
+\begin{circuitikz}[scale=0.7,transform shape]
+\draw (0,0) to[battery1,l=40 V,invert] (0,3.4) to[R,l=5\,$\Omega$] (4.4,3.4) to[R,l=30\,$\Omega$] (4.4,0) to[R,l=5\,$\Omega$] (0,0);
+\draw (0,3.4) to[R,l=25\,$\Omega$] (2,1.85); \draw (2,1.85) to[crossing] (2.4,1.55) -- (4.4,0);
+\draw (0,0) to[R,l_=25\,$\Omega$] (2,1.55) -- (4.4,3.4);
+\node[left] at (0,3.5){$A$};\node[right] at (4.4,3.5){$B$};\node[right] at (4.4,0){$C$};\node[left] at (0,0){$D$};
+\node at (2.2,-1){\Large Figure A};
+\end{circuitikz}\hfill
+\begin{circuitikz}[scale=0.7,transform shape]
+\draw (0,3) node[left]{$a$} to[R,l=16\,$\Omega$,o-] (2.6,3) to[R,l=9\,$\Omega$] (2.6,0) -- (0,0) node[left]{$b$};
+\draw (0.6,0) to[R,l=18\,$\Omega$] (2.6,3);
+\draw (2.6,3) to[R,l_=5\,$\Omega$] (6,3); \draw (2.6,3) -- (2.6,4.2) to[R,l=20\,$\Omega$] (6,4.2) -- (6,3) to[R,l=1\,$\Omega$] (6,0) to[R,l=2\,$\Omega$] (2.6,0);
+\draw (2.6,3) to[R,l=20\,$\Omega$] (6,0);
+\node at (3,-1.1){\Large Figure B};
+\end{circuitikz}\hfill
+\begin{circuitikz}[scale=0.7,transform shape]
+\draw (0,0) to[V,l=24 V,invert] (0,3.6) -- (2.4,3.6) to[R,l_=10\,$\Omega$,i>^=$I_0$] (2.4,1.8) to[R,l_=12\,$\Omega$] (2.4,0) -- (0,0);
+\draw (2.4,3.6) -- (5,3.6) to[R,l=24\,$\Omega$] (5,1.8) to[R,l_=4\,$\Omega$] (2.4,1.8);
+\draw (5,0) to[cV,l_=$4I_0$,invert] (5,1.8); \draw (5,0) -- (2.4,0);
+\node at (2.5,-1.1){\Large Figure C};
+\end{circuitikz}
+\end{center}
+\nq{set 1, Q2a, 7 marks}{A lamp of 410 W takes 3.05 A. It must run on 230 V, 50 Hz. Find the series inductance, and the parallel capacitance for power factor 1.}{Lamp voltage $410/3.05=134.4$ V. The coil takes $\sqrt{230^2-134.4^2}=186.6$ V, so $X_L=61.2\ \Omega$ and \ans{$L=0.195$ H}. Reactive power $Q=186.6\times3.05=569$ var. $C=Q/(\omega V^2)$, \ans{$C=34.3\ \mu$F}. (The power factor before was 0.584.)}
+\nq{set 1, Q3a, 7 marks}{A cast iron ring in two halves: mean radius 20 cm, area 8 cm$^2$, two gaps of 0.2 mm, 500 turns, 2 A, $\mu_r=250$. Find the flux. What current gives the same flux with gaps of 1 mm?}{Iron: $S_i=\dfrac{2\pi(0.2)}{\mu_0\cdot250\cdot8\times10^{-4}}=5.0\times10^6$. Two gaps: $S_g=\dfrac{0.4\times10^{-3}}{\mu_0\cdot8\times10^{-4}}=0.398\times10^6$ (At/Wb). $\Phi=1000/(5.398\times10^6)$, \ans{$\Phi=0.185$ mWb}. New gaps: $S_g=1.989\times10^6$, $NI=0.18526\times10^{-3}\times6.989\times10^6=1295$ At, \ans{$I=2.59$ A}.}
+\nq{set 2, Q3b, 4 marks}{Steel ring: 300 turns, 25 A, $\mu_r=900$, circumference 400 mm, area 500 mm$^2$.}{\ans{mmf 7500 At; reluctance $7.07\times10^5$ At/Wb; flux 10.6 mWb; $B=21.2$ T.} Say in the exam: real steel saturates near 2 T, so $\mu_r=900$ cannot hold here; the numbers only train the formula.}
+\nq{set 2, Q3c, 4 marks}{A series circuit of two elements takes 700 W at power factor 0.707 leading; $v=141\sin(314t+30^\circ)$. Find the elements.}{Leading means $R$ and $C$. $V=99.7$ V, $I=700/(99.7\times0.707)=9.93$ A, $Z=10.04\ \Omega$. \ans{$R=7.1\ \Omega$; $X_C=7.1\ \Omega$, $C\approx449\ \mu$F.}}
+\nq{set 2, Q4b, 4 marks}{Three coils, 50 $\Omega$ and 0.03 H each, on 415 V, 50 Hz. Line current and power in star and in delta?}{$X_L=9.42\ \Omega$, $Z=50.9\ \Omega$. \ans{Star: 4.71 A, 3.33 kW. Delta: 14.13 A, 9.98 kW.} Delta takes three times the current and the power. The paper of December 2019 has the same question with 0.3 H.}
+\nq{set 2, Q5c, 4 marks}{100 kVA transformer, 400 and 100 turns, 1000 V in the secondary.}{\ans{(i) $E_1=4000$ V; (ii) $I_2=100$ A; (iii) at 10 kW and 0.8: $S=12.5$ kVA, $I_2=12.5$ A.}}
+\nq{set 2, Q1, 1 mark each}{Short questions.}{Unit of reluctance: \ans{At/Wb} (or H$^{-1}$). Form factor of a half-wave rectified sine: \ans{1.57}. Two wattmeters equal and opposite: \ans{power factor 0}. Admittance $Y=1/Z=G+jB$: $G$ is the conductance, $B$ the susceptance. PMMC: accurate, even scale, little power; but only DC, and more expensive.}
+\textbf{Theory in these papers:} Kirchhoff's laws with an example, series RLC with phasors, analogies of electric and magnetic circuits, equivalent circuit of the transformer, phasor diagram for a lagging load, extending the range of instruments, moving coil instrument, DC generator, back e.m.f. and torque, two-wattmeter proof. Most of this is in the End-Sem Guide. Two parts are not:
+\par\smallskip\textbf{Electrodynamometer instrument (set 2, Q5a).} Two fixed coils make the field, a light coil turns between them. Torque $\propto I_1I_2\cos\varphi$; springs give the control, air the damping. Good: same scale for AC and DC, accurate, used as wattmeter. Bad: weak field, so outside fields disturb it; needs more power and costs more than PMMC; uneven scale as ammeter or voltmeter.
+\par\smallskip\textbf{The two-wattmeter proof.} $W_1=V_LI_L\cos(30^\circ-\varphi)$ and $W_2=V_LI_L\cos(30^\circ+\varphi)$. Add them: $W_1+W_2=2V_LI_L\cos30^\circ\cos\varphi=\sqrt3\,V_LI_L\cos\varphi$, which is the total power. Equal and opposite readings give $\cos\varphi=0$.
+
+\subsection{CY-101: paper CSS-122, May 2018}
+\nq{Q1a, 4 marks}{30\% of the molecules have mass 20\,000, 40\% 30\,000, the rest 60\,000. Find both averages and the polydispersity index.}{$\bar M_n=0.3(20\,000)+0.4(30\,000)+0.3(60\,000)=36\,000$. $\bar M_w=\dfrac{\sum N_iM_i^2}{\sum N_iM_i}=\dfrac{15.6\times10^8}{36\,000}=43\,333$. \ans{PDI $=\bar M_w/\bar M_n=1.20$.} Separate the fractions by gel permeation chromatography: big molecules come out first.}
+\nq{Q2a, 3 marks}{C$_3$H$_3$Cl$_5$ shows a triplet at $5.48\,\tau$ and a doublet at $3.93\,\tau$. Structure?}{$\delta=10-\tau$: triplet at 4.52, doublet at 6.07 ppm. A triplet means two equal neighbours, a doublet one neighbour. \ans{CHCl$_2$--CHCl--CHCl$_2$}: the two outer H are the doublet (two Cl each, so farther downfield), the middle H is the triplet. Ratio 2 : 1.}
+\nq{Q3a, 3 marks}{Electric arc method for single-walled carbon nanotubes.}{Two graphite rods, 1 to 2 mm apart, in helium at low pressure; about 20 V and 50 to 100 A. The arc evaporates carbon. The anode has a hole filled with a \ans{metal catalyst (Fe, Co, Ni)}; without the metal you get multi-walled tubes. Collect the soot and clean it with acid.}
+\nq{Q3b, 3 marks}{Hummers' method for graphene. Top-down or bottom-up?}{Graphite is oxidised with KMnO$_4$ (with NaNO$_3$) in strong H$_2$SO$_4$ $\to$ graphite oxide $\to$ sheets of graphene oxide in water with ultrasound $\to$ reduced (for example with hydrazine) to graphene. \ans{Top-down.} Good: cheap, large amounts. Bad: defects and oxygen stay in the sheet, toxic gases (NO$_2$), dangerous acid.}
+\nq{Q3d, 2 marks}{What is $T_g$ of a polymer? Two ways to measure it?}{The temperature where a stiff, glassy polymer becomes soft and rubbery: parts of the chains begin to move. \ans{DSC} (step in the heat flow) and \ans{dynamic mechanical analysis} (or thermomechanical analysis).}
+\nq{Q4e, 2 marks}{Why does $J$ not change with the external magnet?}{Coupling comes from the neighbouring nuclei through the bonds, not from the magnet. So $J$ (in Hz) stays the same. The chemical shift in Hz grows with the field; that is why it is given in ppm.}
+\nq{Q4b, 2 marks}{Why DSC and not TGA for polymers?}{TGA sees only a change of mass. \ans{DSC also sees changes without loss of mass}: glass transition, melting, crystallisation, curing.}
+\nq{Q5a, 3 marks}{Order of $\lambda_{\max}$ for CH$_3$OH, CH$_3$Br, CH$_2$=CH$_2$, CH$\equiv$CH.}{C=C and C$\equiv$C absorb by $\pi\to\pi^*$ (about 171 and 173 nm), O and Br by $n\to\sigma^*$ (about 183 and 204 nm). Br holds its lone pairs loosely, so it needs the least energy. \ans{CH$_2$=CH$_2$ $<$ CH$\equiv$CH $<$ CH$_3$OH $<$ CH$_3$Br.} These are usual textbook values; they differ by a few nm between books.}
+\nq{Q5c, 3 marks}{Solid oxide fuel cell: reactions and advantages.}{Electrolyte: solid zirconia with yttria, 800 to 1000\,$^\circ$C; O$^{2-}$ ions move. Cathode: O$_2$ + 4e$^-$ $\to$ 2O$^{2-}$. Anode: 2H$_2$ + 2O$^{2-}$ $\to$ 2H$_2$O + 4e$^-$. \ans{No platinum, no liquid, also runs on natural gas, waste heat is useful.} This topic is in the present syllabus but it has never come in a CY-101 paper.}
+\nq{Q1b(iii), 2 marks}{Failure modes in FRP composites.}{Fibre breaks, matrix cracks, fibre and matrix separate (debonding), fibre pulls out, layers separate (delamination).}
+\nq{Q6d, 3 marks}{Electrons leave a metal with $6.023\times10^4$ J/mol under light of 600 nm. Least energy to remove an electron?}{Light: $N_Ahc/\lambda=1.995\times10^5$ J/mol. Minus the kinetic energy: $1.393\times10^5$ J/mol. \ans{Per electron $2.31\times10^{-19}$ J $=1.45$ eV.} (Physics, not in the CY-101 syllabus, but a good exercise.)}
+
+\subsection{EN-101: paper CSS-226, May 2018}
+The present course has all these fields, but not always these words. One or two lines for each:
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Asked} & \textbf{Short answer}\\\midrule
+Radiative forcing & change in the energy balance of the Earth in W/m$^2$; positive = warming (CO$_2$), negative = cooling (sulphate dust)\\
+Fabric filter & bag house: gas goes through cloth bags, dust stays on them; about 99\% removed; bags do not like heat and moisture\\
+Eutrophication & nitrate and phosphate in a lake $\to$ algae grow $\to$ they die and rot $\to$ oxygen falls $\to$ fish die\\
+Sustainable consumption & use less material and energy per person, buy lasting and repairable goods, so that later generations have enough (SDG 12)\\
+Oil spill & film blocks light and oxygen, kills birds and fish; booms, skimmers, bacteria\\
+Ground water pollution & landfills, septic tanks, fertiliser, industry, mines; prevent by lining, treatment, less chemicals, protected wells\\
+Radioactive waste & low, intermediate, high level; delay and decay, dilute and disperse, concentrate and contain; near-surface store or deep rock store\\
+Biomedical waste & sharps, body parts, drugs, soiled cotton; infection and injuries; coloured bags, incineration, autoclave\\
+Layers of the atmosphere & troposphere (weather), stratosphere (ozone), mesosphere, thermosphere, exosphere\\
+Self-purification of a river & zones: degradation, active decomposition, recovery, clean water; the oxygen curve sags and rises again\\
+Waste hierarchy & prevent, reuse, recycle, recover energy, dispose\\
+Total fertility rate; zero growth & average number of children per woman; births and deaths are equal, at about 2.1 children per woman\\
+Fumigation & smoke is trapped under a warm layer and comes down to the ground\\
+Mine spoil; emission standard & waste rock from mining; legal limit for a pollutant at the chimney or exhaust\\
+COD; ppm; composting & oxygen for chemical oxidation of the waste; parts per million (about mg/L in water); bacteria change organic waste to manure\\\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{CE-101 Engineering Graphics: paper CSD-127, May 2018}
+\textbf{One paper: no pattern can be seen.} But its questions fit Units 1 to 3 of the present syllabus. 60 marks: points 15, lines 15, planes 15, three views of a machine part 10, lettering 5. We use first-angle projection. HP is the horizontal plane, VP the vertical plane, $xy$ the line between them.
+\nq{Q1, 15 marks}{Projections of ten points.}{Rule: \textbf{above HP $\to$ front view above $xy$; in front of VP $\to$ top view below $xy$.}}
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule
+\textbf{Point} & \textbf{Position} & \textbf{Quadrant} & \textbf{Front view} & \textbf{Top view}\\\midrule
+P & 30 above HP, 40 in front & 1 & 30 above $xy$ & 40 below $xy$\\
+Q & 25 above HP, 35 behind & 2 & 25 above & 35 above\\
+R & 32 below HP, 45 behind & 3 & 32 below & 45 above\\
+S & 35 below HP, 42 in front & 4 & 35 below & 42 below\\
+T & in HP, 30 behind & between 2 and 3 & on $xy$ & 30 above\\
+U & in VP, 40 below HP & between 3 and 4 & 40 below & on $xy$\\
+V & in VP, 35 above HP & between 1 and 2 & 35 above & on $xy$\\
+W & in HP, 48 in front & between 1 and 4 & on $xy$ & 48 below\\
+O & in both planes & -- & on $xy$ & on $xy$\\
+N & in HP, 20 from the line $xy$ & 1 & on $xy$ & 20 below\\\bottomrule
+\end{tabular}\end{center}
+\nq{Q2a, b, 5 marks each}{(a) A line of 25 mm, perpendicular to VP, 20 above HP, end 10 in front of VP. (b) A line of 40 mm, parallel to VP, 30$^\circ$ to HP; $A$ is 15 above HP and 20 in front of VP. Find the traces.}{(a) Front view: one point, 20 above $xy$. Top view: a line from 10 to 35 below $xy$. \ans{Vertical trace: the point 20 above $xy$. No horizontal trace.} (b) Front view: 40 mm at 30$^\circ$, from 15 to 35 above $xy$. Top view: parallel to $xy$, 20 below, 34.6 mm long. \ans{Horizontal trace: 26 mm before $A$, 20 below $xy$. No vertical trace.}}
+\nq{Q2c, 5 marks}{A line of 75 mm has a top view of 65 mm and a front view of 50 mm. $A$ is in HP and 12 in front of VP. Find the inclinations.}{Calculate first, then draw. $\cos\theta=65/75$, \ans{$\theta=29.9^\circ$ with HP}; $\cos\phi=50/75$, \ans{$\phi=48.2^\circ$ with VP}. So $B$ is $\sqrt{75^2-65^2}=37.4$ above HP and $\sqrt{75^2-50^2}=55.9$ farther from VP than $A$; the distance between the projectors is $\sqrt{65^2-55.9^2}=33.2$ mm.}
+\begin{center}
+\begin{tikzpicture}[scale=0.052,>=latex]
+\draw[thick] (-32,0)node[left]{$x$}--(50,0)node[right]{$y$};
+\draw[thick,cbblue] (0,15)node[left]{$a'$}--(34.6,35)node[right]{$b'$} (0,-20)node[below]{$a$}--(34.6,-20)node[right]{$b$};
+\draw[dashed] (0,15)--(-26,0)--(-26,-20)node[below]{HT}--(0,-20); \fill[trapred](-26,-20)circle(1.2);
+\draw[gray,thin] (0,15)--(0,-20) (34.6,35)--(34.6,-20);
+\node at (8,-42){Question 2b};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.052,>=latex]
+\draw[thick] (-12,0)node[left]{$x$}--(52,0)node[right]{$y$};
+\draw[thick,cbblue] (0,0)node[above left]{$a'$}--(33.2,37.4)node[right]{$b'$} (0,-12)node[left]{$a$}--(33.2,-67.9)node[right]{$b$};
+\draw[gray,thin] (0,0)--(0,-12) (33.2,37.4)--(33.2,-67.9);
+\node[blue!60!black] at (6,24){\small 50}; \node[blue!60!black] at (8,-46){\small 65};
+\node at (18,-82){Question 2c};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.052,>=latex]
+\draw[thick] (-12,0)node[left]{$x$}--(74,0)node[right]{$y$};
+\draw[thick,cbblue] (15,0)--(45,0)--(60,12.5)--(45,25)--(15,25)--(0,12.5)--cycle;
+\draw[thick,cbblue] (15,0)--(45,0)--(60,-22.8)--(45,-45.6)--(15,-45.6)--(0,-22.8)--cycle;
+\draw[<->](66,0)--(66,25)node[midway,right]{\small 25}; \draw[<->](66,0)--(66,-45.6)node[midway,right]{\small 45.6};
+\node at (30,-60){Question 3a};
+\end{tikzpicture}
+\end{center}
+\nq{Q3a, 7 marks}{A hexagonal plate, side 30 mm: one side in HP, the opposite side in VP and 25 mm above HP.}{Distance between opposite sides: $30\sqrt3=51.96$ mm. $\sin\theta=25/51.96$, so \ans{the plate makes 28.8$^\circ$ with HP}. The lower side is $\sqrt{51.96^2-25^2}=45.6$ mm in front of VP. Both views are hexagons with sides of true length 30 at top and bottom, 25 mm high in the front view and 45.6 mm deep in the top view.}
+\nq{Q3b, 8 marks}{A semicircular plate, diameter 50, rests with the diameter on HP; surface 30$^\circ$ to HP, diameter 45$^\circ$ to VP.}{Three stages. (1) Plate flat on HP with the diameter perpendicular to $xy$: the top view is the true semicircle. (2) Tilt the front view, a line of 25 mm, by 30$^\circ$: the height becomes 12.5 mm and the depth of the top view 21.7 mm, half of an ellipse. (3) Turn this top view until the diameter makes 45$^\circ$ with $xy$; take the heights from stage 2 for the new front view.}
+\textbf{Question 4} (three views of a machine part) needs a drawing sheet; it is not solved here. Way: front view from the arrow first, then the top view below it, then the left side view on the \emph{right} side (first angle). Hidden edges are dashed, axes chain-dotted.
+
+\section{The plan}
+\subsection{The holiday before (June and July)}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Week} & \textbf{What}\\\midrule
+1--2 & Rest. Install a C compiler. Write ten small programs: sum, average, largest number, even or odd.\\
+3 & Repeat differentiation and integration from class 12, with 20 integrals. Repeat matrices and determinants.\\
+4 & C: loops and arrays. Draw a flowchart before each program.\\
+5 & Electricity: Ohm, Kirchhoff, series and parallel. Solve five circuits. Partial derivatives: read MA-111 Unit 3.\\
+6 & Chemistry: electrode potential, functional groups. One look at the EC-101 Concepts Book: diode.\\\bottomrule
+\end{tabularx}
+\clearpage
+\subsection{Week by week}
+Week 1 is the first teaching week (August). The mid-sem is usually in the last week of September or early October, the end-sem in December. Move the rows when the calendar is published. \textbf{Other group:} keep the first two columns, take the others from the Semester 2 guide.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{1.5cm}@{}}\toprule
+ & \textbf{MA-111} & \textbf{CS-111} & \textbf{CY-101} & \textbf{EE-101 / EC-101} & \textbf{EN / MB}\\\midrule\endhead\bottomrule\endfoot
+1 & rank, Gauss--Jordan & parts of a computer & UV-visible & Kirchhoff, nodal / semiconductors & --\\
+2 & linear systems & number systems, complements & Beer--Lambert & mesh / p-n junction & --\\
+3 & eigenvalues, Cayley--Hamilton & algorithm, flowchart & IR & Thevenin, Norton / diode circuits & Unit 1\\
+4 & partial derivatives, chain rule & operators, if, switch & NMR & superposition, maximum power / rectifiers & Unit 1\\
+5 & Taylor, Lagrange & loops & cells, batteries & waveforms, AC / Zener & Unit 2\\
+6 & Jacobian, curve tracing & arrays & corrosion & power factor / clippers, clampers & Unit 2\\
+7 & \multicolumn{5}{l}{\textbf{Revision:} two old mid-sems for each course, with a clock}\\
+8 & \multicolumn{5}{l}{\textbf{Mid-sem} (30 marks, 1.5 hours)}\\
+9 & double integrals, change of order & strings, pointers & TGA, DTA, DSC & resonance / BJT, Early effect & EN 3, MB 2\\
+10 & triple integrals & structures & AFM, SEM, phase rule & three-phase / biasing & same\\
+11 & curves, curvature & functions, call by reference & semiconductors, polymers & magnetic circuits / stability & EN Unit 4\\
+12 & gradient, divergence, curl & recursion, storage classes & nano, composites, cement & transformer / h-parameters & same\\
+13 & Green, Gauss, Stokes & files, preprocessor & green chemistry & machines, instruments / JFET & BCG, Ansoff\\
+14 & mixed questions & old programs on paper & repeat diagrams & old questions / MOSFET & pricing, mix\\
+15--16 & \multicolumn{5}{l}{\textbf{The two weeks before the end-sem} (next table)}\\
+\end{longtable}}
+\textbf{Every week:} three evenings MA-111, two evenings CS-111 (one at the computer, one on paper), one evening each for CY-101, EE-101 and EC-101; EN-101 and MB-101 one hour at the weekend.
+\subsection{Two weeks before the mid-sem}
+Days 1 to 7: one course each day; go through the ``Must'' rows of its Mid-Sem Guide and solve them without looking. Days 8 to 13: one old paper each day in 90 minutes, then correct it. Day 14: formula sheets only.
+\needspace{14\baselineskip}
+\subsection{Two weeks before the end-sem}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Day} & \textbf{What}\\\midrule
+1--2 & MA-111: one question of each Must topic; learn the three theorems (Green, Gauss, Stokes) with one example each\\
+3 & CS-111: swap in two ways, file program, matrix program, block diagram, storage classes: all on paper\\
+4--5 & CY-101: both phase diagrams, TGA/DTA/DSC, AFM, green chemistry, polymers, batteries, corrosion\\
+6 & EC-101: two bias circuits, CB characteristics, h-parameter amplifier, JFET and MOSFET\\
+7 & EE-101: transformer circuit and phasor diagram, one three-phase and one magnetic numerical, resonance\\
+8 & EN-101 and MB-101: ten headings for each Must question; one company with facts\\
+9--13 & One complete old paper each day, three hours. In the evening repeat only the mistakes\\
+14 & Summary pages and formula sheets. Sleep.\\\bottomrule
+\end{tabularx}
+\remember{Put the subject of the first exam last in this list, so that it is fresh. Between two exams: first day theory and Must list, second day one old paper, in the evening the formula sheet.}
+\subsection{The holiday after (December and January)}
+One week of rest. Then prepare semester 2: Python basics (easy after C), integration and simple differential equations for MA-121, vectors for PH-101 and forces for ME-101. The Semester 2 guide has a list.
+
+\clearpage
+\section{The labs: what to practise}
+The lists follow the official syllabus. The teacher makes the final list. We have \textbf{no practical exam papers}, so there are no counts. The semester of these labs is \textbf{not confirmed} (see page 1).
+
+\textbf{CY-102 Chemistry Lab} (2 hours a week, 1 credit)
+\begin{itemize}
+\item \textbf{Titrations:} hardness with EDTA, alkalinity with two indicators, chlorine, ferrous ions with KMnO$_4$, copper in brass. Practise the calculation $N_1V_1=N_2V_2$ until it is automatic. Repeat until two readings agree.
+\item \textbf{Instruments:} Beer--Lambert with a colorimeter (straight line through zero), conductometric and potentiometric titration (find the end point from the graph), viscosity (Ostwald, Redwood), surface tension (drop number), flash and fire point.
+\item \textbf{Viva:} Why a buffer with EDTA? Why no other indicator with KMnO$_4$? Why does conductance fall and then rise? Difference between flash and fire point?
+\end{itemize}
+\textbf{EE-102 Electrical and Electronics Lab} (2 hours a week, 1 credit)
+\begin{itemize}
+\item \textbf{Electrical:} Ohm, KVL and KCL; Thevenin, Norton, superposition, maximum power, Tellegen; calibration of meters; fuse wire; polarity of a transformer; RL circuit and power factor.
+\item \textbf{Electronics:} oscilloscope and function generator; diode and Zener curves; half-wave and full-wave rectifier with and without a capacitor; CE and CB characteristics; FET ($r_d$, $g_m$, $\mu=g_mr_d$).
+\item \textbf{Rules:} ammeter in series, voltmeter in parallel. Switch off before you change a wire. Begin with the largest range. Draw the circuit before you build it.
+\item \textbf{Viva:} static and dynamic resistance; why Zener works in reverse; what the capacitor does to the ripple; what a multimeter shows for a sine wave (rms).
+\end{itemize}
+\textbf{CE-101 Engineering Graphics} (1 lecture, 2 practical hours, 2 credits)
+\begin{itemize}
+\item \textbf{Order:} lines and lettering, first and third angle, points in four quadrants, lines and traces, planes, solids with an inclined axis, sections of prism and pyramid, isometric views.
+\item \textbf{Practise:} one sheet at home each week. For each line question, calculate the angles first (as in the solution above); so you see at once if the drawing is wrong.
+\item \textbf{Marks are lost for:} missing dimensions, hidden edges not dashed, letters $a$ and $a'$ exchanged, thick and thin lines mixed.
+\end{itemize}
+\textbf{The computer part of CS-111:} write each program first on paper, then type it. Keep the 43 programs of the CS-111 book as your library: all of them were compiled and run.
+
+\textbf{For all labs:} write the record on the same day, because 60\% of the marks are continuous. For the viva prepare three lines for each experiment: aim, principle, result.
+\end{document}

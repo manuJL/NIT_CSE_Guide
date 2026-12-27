@@ -1,0 +1,21 @@
+\begin{pyq}{S06}{Simultaneous first-order equations with initial values}{End 2021 (old) Q2, 5 marks}
+\question{Solve $\od xt+2\od yt-2x+2y=3e^t$, $\;3\od xt+\od yt+2x+y=4e^{2t}$, given $x=0$, $y=0$ (and, as printed, $\od yt=2$, $\od xt=3$) when $t=0$.}
+
+\what{$x(t)$, $y(t)$. A first-order system of this kind has only two arbitrary constants, so only $x(0)=y(0)=0$ can be imposed; the printed derivative values (copied from Mid 2021 Q6) are not consistent with the equations (they force $x'(0)=y'(0)=1$).}
+
+\method{Operator form $\to$ determinant $\to$ eliminate $\to$ CF + PI $\to$ constants from $x(0)=y(0)=0$.}
+
+\step{$(\D-2)x+(2\D+2)y=3e^t$ and $(3\D+2)x+(\D+1)y=4e^{2t}$. Determinant $(\D-2)(\D+1)-(2\D+2)(3\D+2)=-(5\D+6)(\D+1)$. \mk{1 mark}}
+
+\step{Eliminating gives roots $-1$ and $-\frac65$; the particular parts are $x_p=\frac{e^{2t}}2-\frac{3e^t}{11}$, $y_p=\frac{15e^t}{22}$, and the general solution is
+\[x=-\tfrac{C_1}8e^{-6t/5}+\tfrac{e^{2t}}2-\tfrac{3e^t}{11},\qquad y=C_1e^{-6t/5}+C_2e^{-t}+\tfrac{15e^t}{22}. \]\mk{2 marks}}
+
+\step{$x(0)=0$: $-\frac{C_1}8+\frac12-\frac3{11}=0$, so $C_1=\frac{20}{11}$. $y(0)=0$: $\frac{20}{11}+C_2+\frac{15}{22}=0$, so $C_2=-\frac52$. \mk{2 marks}}
+
+\ans{$x=\dfrac{e^{2t}}2-\dfrac{3e^t}{11}-\dfrac{5}{22}e^{-6t/5}$, \quad $y=\dfrac{15}{22}e^t-\dfrac52e^{-t}+\dfrac{20}{11}e^{-6t/5}$.}
+\verify{SymPy's system solver with $x(0)=y(0)=0$ gives this pair; then $x'(0)=y'(0)=1$.}
+\traps{
+Trying to use all four conditions & Two constants cannot satisfy four conditions; say so.\\
+}
+\tip{the order of the system is the degree of the determinant in $\D$ (here $2$): that is the number of constants.}
+\end{pyq}

@@ -1,0 +1,6 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\small]
+\node (D) at (3,0){D};\node (T) at (.6,-1){T};\node (L) at (5,-1){L};\node (i) at (.6,-2.1){int};\node (L1) at (3.8,-2.1){L$_1$};\node (c) at (5.2,-2.1){,};\node (b) at (6.6,-2.1){id (b)};\node (a) at (3.8,-3.2){id (a)};
+\foreach \x/\y in {D/T,D/L,T/i,L/L1,L/c,L/b,L1/a}\draw[gray] (\x)--(\y);
+\node[bx,font=\scriptsize,inner sep=2pt] (tt) at (1.5,-1){type};\node[bx,font=\scriptsize,inner sep=2pt] (lt) at (4.2,-1){type};\node[bx,font=\scriptsize,inner sep=2pt] (l1t) at (2.9,-2.1){type};
+\draw[->,thick,trapred] (tt)--(lt);\draw[->,thick,trapred] (lt)--(l1t);
+\end{tikzpicture}}{Grey: the parse tree. Red: the dependency graph. The type goes from T to L and down to L$_1$.}

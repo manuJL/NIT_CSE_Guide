@@ -1,0 +1,101 @@
+\section{Unit 3: Communication and networking}
+\subsection{Choose the radio}
+\idea{Range, data rate and battery life: you can have two of them.}
+{\footnotesize\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{1.8cm}X@{}}\toprule
+\textbf{Name} & \textbf{Range} & \textbf{Rate} & \textbf{Power} & \textbf{Use}\\\midrule
+NFC & 4 cm & 424 kbit/s & tag: none & payment, door\\
+RFID (UHF, passive) & some m & low & tag: none & goods in a store\\
+Bluetooth LE & 10 to 100 m & 1 to 2 Mbit/s & low & wearables\\
+Zigbee (802.15.4) & 10 to 100 m & 250 kbit/s & low & home, mesh\\
+Wi-Fi & 50 m & 10 Mbit/s and more & high & camera\\
+LoRaWAN & 2 to 15 km & 0.3 to 50 kbit/s & very low & farm, meter\\
+NB-IoT (mobile) & km, inside cellars & up to about 100 kbit/s & low & meter\\
+4G, 5G & km & many Mbit/s & high & vehicles, video\\\bottomrule
+\end{tabularx}}
+
+Rates and ranges are typical values.
+\subsection{Power budget}
+\keyf{P_{rx}=P_{tx}+G_{tx}+G_{rx}-L\qquad L_{free}=20\log_{10}\frac{4\pi d}{\lambda}\qquad\text{margin}=P_{rx}-\text{sensitivity}}
+\textbf{Channel models:} free space ($n=2$); log-distance $L(d)=L(d_0)+10n\log_{10}(d/d_0)$ with $n$ about 2.7 to 5 in towns and houses; shadowing adds a random part.
+\begin{wex}{LoRa over 1 km}
+868 MHz, 14 dBm, no antenna gain. Free space loss 91.2 dB, received $-77.2$ dBm. Sensitivity at SF12 about $-137$ dBm: margin about 60 dB, which can be spent on walls and distance.
+\end{wex}
+\subsection{Medium access for M2M}
+Many devices, few bytes, seldom. \emph{Fixed} (TDMA): no collisions, needs clocks. \emph{Random} (ALOHA, CSMA/CA): simple, collisions at high load. \emph{Duty-cycle} MAC (S-MAC, T-MAC): sleep and wake together, saves \emph{idle listening}. LoRaWAN class A: pure ALOHA, then two short receive windows.
+\subsection{IEEE 802.15.4 and Zigbee}
+802.15.4 gives PHY and MAC: 2.4 GHz with 16 channels, 250 kbit/s, frame at most 127 bytes, CSMA/CA, AES. \textbf{Zigbee} puts network and application layers on top. Roles: \emph{coordinator} (starts the net), \emph{router} (forwards), \emph{end device} (sleeps).
+\cfig{\begin{tikzpicture}[font=\footnotesize]
+\draw[thick,fill=cbblue!25](0,0)rectangle(0.5,0.8);\draw[thick,fill=cblight](0.5,0)rectangle(4.5,0.8);\draw[thick,fill=ideaorange!25](4.5,0)rectangle(7.5,0.8);\draw[thick,fill=gray!12](7.5,0)rectangle(11.5,0.8);\draw[thick,fill=cbblue!25](11.5,0)rectangle(12,0.8);
+\node at(2.5,0.4){contention: CSMA/CA};\node at(6,0.4){reserved slots (GTS)};\node at(9.5,0.4){all sleep};\node at(0.25,1.05){beacon};\node at(11.75,1.05){beacon};\draw[<->](0,-0.2)--node[below]{active: 16 slots}(7.5,-0.2);
+\end{tikzpicture}}{Beacon mode: the coordinator sends a clock signal, so all can sleep. Without beacons a node sends at any time with CSMA/CA and the coordinator must stay awake}
+\subsection{Bluetooth}
+\textbf{Piconet:} 1 master and up to 7 active slaves. \textbf{Scatternet:} piconets joined by a common device. Classic Bluetooth changes the channel 1600 times per second (79 channels, FHSS) against interference. Classes: class 1 about 100 m (100 mW), class 2 about 10 m (2.5 mW), class 3 about 1 m (1 mW). Stack: radio, baseband, link manager, L2CAP, then SDP, RFCOMM, profiles (A2DP for music).
+\subsection{IPv6 and 6LoWPAN}
+IPv6: 128-bit addresses, enough for every thing; automatic address; no NAT. \textbf{Problem:} IPv6 demands packets of 1280 bytes, 802.15.4 has 127, and the IPv6 header alone needs 40.
+\begin{wex}{space for data}
+$127-25$ (MAC) $-40$ (IPv6) $-8$ (UDP) $=54$ bytes, with 21 bytes of link security only 33. 6LoWPAN shrinks the headers to a few bytes.
+\end{wex}
+\textbf{6LoWPAN} = layer between MAC and IPv6: (1) header compression, (2) fragmentation, (3) forwarding in a mesh. \textbf{RPL} = routing for such nets: a tree (DODAG) towards the root; each node has a \emph{rank} that grows away from the root. Messages: DIO (offer), DAO (way down), DIS (ask).
+\subsection{CoAP and MQTT}
+\cfig{\begin{tikzpicture}[font=\footnotesize,b/.style={draw,thick,fill=cblight,minimum height=7mm,minimum width=17mm}]
+\node[b](s)at(0,0){sensor};\node[b,fill=ideaorange!25](k)at(4.2,0){broker};\node[b](x)at(7.8,0.7){phone};\node[b](y)at(7.8,-0.7){database};\draw[->,thick](s)--node[above,font=\scriptsize]{publish}node[below=3.5mm,font=\scriptsize]{home/temp = 21}(k);\draw[->,thick](k)--(x);\draw[->,thick](k)--(y);\node at(3.8,-1.4){\textbf{MQTT}: publish and subscribe};
+\node[b](c)at(11,0.6){client};\node[b](d)at(11,-0.8){sensor};\draw[->,thick](10.6,0.25)--node[left,font=\scriptsize]{GET}(10.6,-0.45);\draw[->,thick](11.4,-0.45)--node[right,font=\scriptsize]{2.05}(11.4,0.25);\node at(11,-1.5){\textbf{CoAP}: ask, answer};
+\end{tikzpicture}}{Two application protocols}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}XXX@{}}\toprule
+ & \textbf{MQTT} & \textbf{CoAP} & \textbf{HTTP (REST)}\\\midrule
+Model & publish, subscribe by broker & request, response; observe & request, response\\
+Transport & TCP & UDP & TCP (HTTP/3: QUIC)\\
+Smallest header & 2 bytes & 4 bytes & text, often hundreds of bytes\\
+Reliability & QoS 0 at most once, 1 at least once, 2 exactly once & CON with ACK, NON without & by TCP\\
+Security & TLS & DTLS & TLS\\
+Best for & one to many, live data & tiny device, single value & web, phones, large data\\\bottomrule
+\end{tabularx}}
+
+\textbf{REST:} everything is a resource with an address; methods GET, POST, PUT, DELETE; no memory of the client on the server.
+\subsection{LPWAN and LoRaWAN}
+\textbf{LoRa} = radio (chirps). \textbf{LoRaWAN} = network rules: devices $\to$ many gateways $\to$ network server $\to$ application (star of stars). Spreading factor SF7 to SF12: larger = farther but slower:
+\keyf{R=SF\cdot\frac{BW}{2^{SF}}\cdot CR}
+125 kHz, CR 4/5: SF7 5469 bit/s, SF12 293 bit/s. Classes: A (sleeps most), B (receive slots at fixed times), C (listens always). Other LPWAN: Sigfox, NB-IoT, LTE-M.
+\subsection{5G for IoT; operating systems}
+5G gives mMTC (many devices), URLLC (fast), and \emph{RedCap}: simple 5G devices between NB-IoT and a phone.\par
+\textbf{Operating system for a node} needs: a few kB of memory, sleep modes, real-time tasks, drivers, network stack, updates. Contiki-NG (6LoWPAN, RPL), RIOT (threads), FreeRTOS (small real-time kernel), Zephyr, TinyOS (events); on large boards Linux.
+\traps{CoAP over TCP, MQTT over UDP & the other way round\\
+QoS 1 = exactly once & at \emph{least} once: copies possible\\
+Zigbee = 802.15.4 & 802.15.4 is only PHY and MAC\\
+``Higher SF is better'' & longer in the air, more battery, more collisions\\}
+
+\solved{3}
+\begin{pyq}{MQTT, CoAP and REST}{BIT Mesra, CS534 End 2025, Q3(b); IT423 End 2022, Q3; NIT Patna, CS7401 Mid 2022, Q3}{5 marks each}
+\question{Compare MQTT, CoAP and REST. When is each most effective? Why is CoAP called RESTful?}
+\step{Comparison table.}
+\step{MQTT: 500 machines report to many readers, network breaks often (last will, stored messages). CoAP: battery sensor that is asked once an hour; group call by multicast. HTTP: phone app to cloud.}
+\step{CoAP is RESTful: resources with addresses (\cc{coap://node/temp}), methods GET, POST, PUT, DELETE, answer codes like HTTP (4.04 = not found), no session. Different: binary, UDP, \emph{observe} sends new values without asking again.}
+\end{pyq}
+
+\begin{pyq}{AODV in a Zigbee mesh}{NIT Patna, CS54117 End Dec 2024, Q2}{12 marks}
+\question{Links A-B, A-D, B-C, B-E, C-E. A wants to send to E. Show RREQ, tables, RREP. Each transmission costs 1 unit: total energy?}
+\cfig{\begin{tikzpicture}[font=\footnotesize,n/.style={circle,draw,thick,fill=cblight,minimum size=6mm,inner sep=0}]
+\node[n](a)at(0,0){A};\node[n](b)at(2,0.9){B};\node[n](d)at(2,-0.9){D};\node[n](c)at(4,-0.1){C};\node[n](e)at(6,0.4){E};\draw[thick](a)--(d)(b)--(c)(c)--(e);\draw[very thick,ansgreen](a)--(b)--(e);
+\end{tikzpicture}}{Found route: A, B, E}
+\step{RREQ (broadcast): A sends: B and D hear it. B sends: C and E hear it (A drops the copy). D sends: only A, dropped. C sends: B and E drop the copy. E is the goal and does not send on. \textbf{4 broadcasts} (A, B, D, C).}
+\step{Reverse entries to A: B and D: next hop A, 1 hop. C and E: next hop B, 2 hops.}
+\step{RREP (to one node): E $\to$ B $\to$ A: \textbf{2 messages}. Forward entries to E: B: next hop E, 1 hop. A: next hop B, 2 hops.}
+\answer{Energy $4+2=6$ units, if one broadcast counts once. (Counting per link would give a larger number; state your rule.)}
+\end{pyq}
+
+\begin{pyq}{6LoWPAN: why compress?}{NIT Patna, CS54117 End Dec 2024, Q1; NIT Hamirpur, CS-744 May 2023, Q7 (effect of IPv6 on IoT)}{12 and 5 marks}
+\question{Which addressing for a large network of sleeping low-power devices with internet? How does 6LoWPAN solve the conflict with IPv6? Why is header compression critical?}
+\step{IPv6: $2^{128}$ addresses, each device reachable, automatic address (SLAAC), no NAT, multicast, IPsec possible. Bad for small nodes: long header, large packets.}
+\step{Without compression 48 of 127 bytes are IPv6 + UDP headers. The radio is the largest consumer, so each saved byte is battery.}
+\step{Compression: leave out what is known (version 6, fc00 or fe80 prefix, address that follows from the MAC address, length). $40+8$ bytes become about 6 in the best case.}
+\step{Fragmentation cuts large packets; one lost piece means all is lost, so keep messages small (CoAP). Sleeping: the router (border or parent) keeps packets until the node wakes.}
+\end{pyq}
+
+\begin{pyq}{Z-Wave, RFID, NFC in a warehouse}{NIT Patna, CS54117 End Dec 2024, Q4}{12 marks}
+\question{Assign the technologies to inventory, shipment monitoring and secure access. Advantages, limits, difference of RFID and NFC.}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3cm}lXX@{}}\toprule\textbf{Task}&\textbf{Choice}&\textbf{Why}&\textbf{Limit}\\\midrule Inventory&RFID&hundreds of tags at once, no battery, no sight needed&metal and water disturb\\Temperature of packages&Z-Wave&two-way, mesh, low power&short range: outside the truck a mobile link is needed\\Unlock storage&NFC&4 cm: must be held near; phone as key&one at a time\\\bottomrule\end{tabularx}}
+
+\step{NFC is a special RFID at 13.56 MHz: only some centimetres, both sides can read and write, phones have it. RFID: 125 kHz, 13.56 MHz or about 900 MHz, up to several metres, reader $\to$ tag.}
+\end{pyq}

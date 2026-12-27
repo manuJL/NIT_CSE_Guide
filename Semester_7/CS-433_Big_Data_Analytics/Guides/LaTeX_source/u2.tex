@@ -1,0 +1,15 @@
+\section{Unit 2: Hadoop}
+\subsection{History}
+Google publishes its file system (2003) and MapReduce (2004). Doug Cutting and Mike Cafarella build the same ideas for the search engine Nutch; in 2006 it becomes Hadoop, named after a toy elephant. Hadoop 1: HDFS + MapReduce. Hadoop 2 (2013): YARN manages the machines, so that other programs can run too. Hadoop 3 (2017): erasure coding.
+\subsection{From Unix tools to Hadoop}
+\idea{The pipe \texttt{cat | map | sort | reduce} is already MapReduce on one computer. Hadoop runs the same pipe on a thousand.}
+\pyfile[Map: write (word, 1)]{prog/map.py}
+\pyfile[Reduce: equal words stand together after sorting]{prog/reduce.py}
+\outfile{prog/wc.txt}
+Limits of one computer: slow disk, pieces of unequal size, joining the results by hand, nothing helps after a crash. Hadoop solves these four.
+\subsection{Hadoop Streaming}
+Any program that reads lines from standard input and writes \texttt{key TAB value} can be mapper or reducer:
+\begin{center}\small\texttt{hadoop jar hadoop-streaming.jar -files map.py,reduce.py -input in -output out}\\\texttt{-mapper "python3 map.py" -reducer "python3 reduce.py"}\end{center}
+Difference to Java: the reducer gets \emph{lines}, not (key, list); it must see itself when the key changes.
+\subsection{IBM's big data strategy}
+IBM sold Hadoop with additions for companies: \textbf{InfoSphere BigInsights} = Hadoop + installation, security, text analysis; \textbf{BigSheets} = a spreadsheet in the browser that works on files in HDFS (collect $\to$ explore $\to$ chart, without programming); \textbf{Big SQL} = standard SQL on Hadoop. Idea of the strategy: one platform for data at rest and data in motion (Streams), joined to warehouses. \emph{Today:} older BigInsights versions are withdrawn, and IBM led customers to the Hortonworks, now Cloudera, platform; learn the terms, not the product.

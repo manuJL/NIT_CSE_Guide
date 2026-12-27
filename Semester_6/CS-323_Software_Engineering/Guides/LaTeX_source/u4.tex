@@ -1,0 +1,319 @@
+\clearpage
+\section{Unit 4: Coding, testing, CASE tools and IPR}
+\subsection{Programming principles and the coding process}
+\idea{Code is written once and read many times. So write for the reader.}
+\begin{itemize}
+\item \textbf{Structured programming:} use only sequence, choice and loop, each with one entry and one exit. Then you can read the program from top to bottom.
+\item \textbf{Information hiding:} hide data behind functions.
+\item \textbf{Guidelines:} clear names (\cc{totalMarks}, not \cc{x2}); short functions; no deep nesting; no ``magic numbers''; check every input; one style for the whole team; comments that say \emph{why}, not what.
+\end{itemize}
+\textbf{Ways to code.} \emph{Incremental:} write a little, test it, write the next bit. \emph{Test-driven development (TDD):} write a failing test first, then just enough code to pass, then clean up. \emph{Pair programming:} one person types (driver), the other one checks (observer); they change roles often. \textbf{Source code control} (Git) keeps all versions.
+
+\needspace{9\baselineskip}
+\textbf{Common coding errors}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\ttfamily\raggedright\arraybackslash}p{6.4cm}X@{}}\toprule
+\textbf{Error} & \textbf{\normalfont\textbf{Example}} & \textbf{What happens}\\\midrule
+Memory leak & p = malloc(10); p = q; & the first block can never be freed\\
+Use after free & free(p); *p = 5; & unpredictable\\
+NULL pointer & int *p = NULL; *p = 5; & crash\\
+Uninitialised variable & int sum; sum = sum + x; & sum starts with rubbish\\
+Index out of range & int a[10]; a[10] = 1; & last valid index is 9\\
+Off by one & for (i = 0; i <= n; i++) & one round too many\\
+Assignment for comparison & if (x = 0) & always false, and x is changed\\
+Integer division & avg = 5 / 2; & gives 2, not 2.5\\\bottomrule
+\end{tabularx}}
+
+\subsection{Refactoring}
+\textbf{Refactoring} means changing the \emph{inside} of the code without changing what it does. \textbf{Purpose:} after many changes the code becomes messy; refactoring makes it simple again, so that the next change is cheap. It lowers coupling, raises cohesion, and removes double code. Rules: work in small steps, and run all tests after each step.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Group} & \textbf{Refactoring} & \textbf{Bad smell that asks for it}\\\midrule
+Improve methods & extract a method; rename; replace a parameter by a query & long method; long parameter list; the same lines twice\\
+Improve classes & move a method to the class whose data it uses; extract a class & large class; a method that uses mostly foreign data\\
+Improve hierarchies & pull a common method up into the parent; replace \cc{switch} by polymorphism & the same method in two children; many \cc{switch} on a type\\\bottomrule
+\end{tabularx}}
+
+\begin{code}{before: the discount rule stands in two places (our own example)}
+double billA(double p) { if (p > 1000) p = p - p * 0.10;  return p + 50; }
+double billB(double p) { if (p > 1000) p = p - p * 0.10;  return p + 20; }
+\end{code}
+\begin{code}{after ``extract method'': one rule, one place}
+double reduced(double p)          { return p > 1000 ? p * 0.90 : p; }
+double bill(double p, double fee) { return reduced(p) + fee; }
+\end{code}
+
+\subsection{Verification of code; code metrics}
+\textbf{Code reading, walkthrough, inspection.} In an \emph{inspection} a small team with fixed roles (moderator, reader, author, recorder) reads the code with a checklist and only \emph{finds} errors; the author repairs them later. In a \emph{walkthrough} the author leads and explains; it is less formal. \textbf{Static analysis} tools find unused variables, NULL pointers and similar errors without running the program. \textbf{Unit testing} runs one module alone.
+
+\textbf{Metrics for code:} LOC, Halstead (Unit 3) and cyclomatic complexity (below).
+
+\subsection{Testing fundamentals}
+\idea{Testing means running a program \textbf{to find errors}. A good test is one that has a high chance to fail. Testing can show that errors exist; it can never prove that there are none (Dijkstra).}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+Error (mistake) & a person thinks or types something wrong\\
+Fault (defect, bug) & the wrong place in the code that results from it\\
+Failure & the program behaves wrongly while running, because a fault was executed\\
+Incident & something strange was observed; it must be studied\\
+Test case & input + expected output (+ the state before)\\
+Oracle & the source that tells us the expected output\\\bottomrule
+\end{tabularx}
+
+\textbf{Example:} the programmer confuses $>$ and $\ge$ (error). The line \cc{if (age > 18)} is a fault. For age 18 the door stays closed: failure. For age 20 there is no failure, although the fault is there.
+
+\cmp{Point}{Verification}{Validation}{%
+Question & Are we building the product \emph{right}? & Are we building the \emph{right} product?\\
+Compares with & the result of the phase before & the wish of the customer\\
+How & reviews, inspections, analysis (mostly without running) & running the software, user tests\\
+When & at the end of every phase & mostly at the end, and with prototypes\\}
+
+\subsection{Black-box testing}
+The tester knows only the specification. The code is a closed box.
+
+\textbf{Equivalence classes.} Divide the inputs into groups for which the program should behave in the same way. Test one value of each valid group and of each invalid group.
+
+\textbf{Boundary value analysis (BVA).} Errors love the edges. For a variable in $[\text{min},\text{max}]$ test: min, min$+1$, normal, max$-1$, max. Change one variable at a time and keep the others normal. For $n$ variables this gives $\mathbf{4n+1}$ tests. \textbf{Robustness testing} adds min$-1$ and max$+1$: $\mathbf{6n+1}$ tests. \textbf{Worst-case testing} takes all combinations of the five values: $\mathbf{5^n}$ tests.
+
+\begin{wex}{age from 18 to 60}
+\step{Equivalence classes: valid $18\dots60$; invalid below 18; invalid above 60; invalid: not a number.}
+\step{One test each: 30, 10, 70, ``abc''.}
+\step{Boundary values: 18, 19, 40, 59, 60. Robust: also 17 and 61.}
+\cfig{\begin{tikzpicture}[scale=.95]\draw[thick,<->] (0,0)--(13,0);\draw[line width=3pt,ansgreen] (3,0)--(10,0);\foreach \x/\t/\c in {2.3/17/trapred,3/18/cbblue,3.7/19/cbblue,6.5/40/cbblue,9.3/59/cbblue,10/60/cbblue,10.7/61/trapred}{\fill[\c] (\x,0) circle(2.4pt);\node[below=3pt,font=\small,text=\c] at (\x,0){\t};}\node[above,font=\footnotesize,text=ansgreen] at (6.5,.1){valid};\node[above,font=\footnotesize,text=trapred] at (1,.1){invalid};\node[above,font=\footnotesize,text=trapred] at (12,.1){invalid};\end{tikzpicture}}{Blue: boundary value analysis, 5 tests. Red: added for robustness, together 7 tests.}
+\end{wex}
+\textbf{Decision-table testing} makes one test for each column of the decision table (Unit 3). \textbf{Cause--effect graphs} lead to the same table in a drawn form.
+
+\subsection{White-box testing}
+The tester sees the code and wants to run through all of it.
+
+\textbf{Control-flow graph (CFG).} Each group of statements without a jump is a node. Each possible jump is an edge. A \emph{predicate (logical) node} has two ways out.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Coverage} & \textbf{Goal}\\\midrule
+Statement & each statement runs at least once\\
+Branch (decision) & each decision becomes true at least once and false at least once\\
+Condition & each single condition in a decision (\cc{a > 0} in \cc{a > 0 \&\& b > 0}) becomes true and false\\
+Path & each independent path runs at least once\\
+Data flow (def--use) & each use of a variable is reached from each place where it gets a value\\\bottomrule
+\end{tabularx}}
+
+Full branch coverage always includes full statement coverage. The reverse is not true.
+
+\textbf{Cyclomatic complexity} (McCabe) is the number of linearly independent paths. Three ways give the same number:
+\keyf{V(G)=E-N+2=P+1=\text{number of regions}}
+$E$ is the number of edges, $N$ of nodes, $P$ of predicate nodes with two exits. The outer region counts too. It is the number of tests that are enough for basis-path testing. A value up to 10 is considered good. A decision with \cc{\&\&} counts as two if you split the conditions; say which way you count.
+
+\begin{wex}{biggest of two, then print}
+\cc{1: read a, b;\ \ 2: if (a > b)\ \ 3: m = a;\ \ else 4: m = b;\ \ 5: print m;}
+\step{Nodes 1, 2, 3, 4, 5: $N=5$. Edges 1--2, 2--3, 2--4, 3--5, 4--5: $E=5$.}
+\step{$V(G)=5-5+2=2$. Predicate nodes: only 2, so $1+1=2$. It agrees.}
+\step{Paths: 1-2-3-5 with $(7,3)$, and 1-2-4-5 with $(3,7)$.}
+\end{wex}
+
+\subsection{Levels of testing}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.4cm}@{}}\toprule
+\textbf{Level} & \textbf{What is tested} & \textbf{By whom, against what}\\\midrule
+Unit & one module alone & programmer; detailed design\\
+Integration & the connections between modules & test team; architecture\\
+System & the whole system, also speed, load and security & test team; SRS\\
+Acceptance & does the customer accept it? & customer; real needs\\
+\quad Alpha & by users \emph{at the developer's place}, watched & \\
+\quad Beta & by real users \emph{at their own place}, not watched & \\
+Regression & old tests again after each change & automatic\\\bottomrule
+\end{tabularx}}
+
+\cmp{Point}{Top-down integration}{Bottom-up integration}{%
+Starts with & main module & the lowest modules\\
+Helper needed & \textbf{stub}: a dummy for a \emph{called} module that is not ready & \textbf{driver}: a dummy that \emph{calls} the module\\
+Good & main logic is tested early; early demo & basic functions are tested well; no stubs\\
+Bad & many stubs; low modules late & no working program until the end\\}
+\emph{Big bang} joins everything at once: errors are hard to locate. \emph{Sandwich} works from both ends.
+
+\textbf{Testing process:} test plan $\to$ design test cases $\to$ review them $\to$ run $\to$ record defects $\to$ repair $\to$ run again $\to$ test report. \textbf{Test automation} pays if a test is repeated often, its result is clear, and the screen does not change each week. Tests that need human judgement (is it pretty?) stay manual.
+
+\textbf{Debugging} finds the \emph{place} of a fault after a test has failed. Approaches: \emph{brute force} (print statements), \emph{backtracking} (go back from the symptom), \emph{cause elimination} (make guesses and exclude them, also by halving the program), \emph{slicing} (look only at lines that influence the wrong variable).
+
+\textbf{Defect analysis and prevention.} Each defect is logged: type, phase where it was made, phase where it was found, severity. A \emph{Pareto} count usually shows that a few kinds make most of the trouble. For these, look for the root cause (for example with a cause--effect diagram) and change the process: a new checklist, a training, a tool.
+
+\subsection{Reliability}
+\textbf{Reliability} is the probability that software works without failure for a given time in a given environment.
+\keyf{MTBF=MTTF+MTTR,\qquad \text{availability}=\frac{MTTF}{MTTF+MTTR}}
+MTTF: mean time \emph{to} failure (it works). MTTR: mean time to \emph{repair}. MTBF: from one failure to the next.
+
+\needspace{9\baselineskip}
+\textbf{Two growth models}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{6cm}@{}}\toprule
+\textbf{Model} & \textbf{Idea} & \textbf{Formula}\\\midrule
+Jelinski--Moranda & there are $N$ faults; each repaired fault lowers the failure rate by the same step $\phi$ & after $i$ repaired faults: $\lambda=\phi\,(N-i)$\\
+Basic execution time (Musa) & the same idea with execution time $\tau$; $\nu_0$ = total failures, $\lambda_0$ = first failure rate & $\lambda(\mu)=\lambda_0\bigl(1-\tfrac{\mu}{\nu_0}\bigr)$, $\ \lambda(\tau)=\lambda_0\,e^{-\lambda_0\tau/\nu_0}$\\\bottomrule
+\end{tabularx}}
+
+\textbf{Error seeding} (Mills): put $S$ known faults into the program. If the tests find $s$ of them and $n$ real ones, the estimate of all real faults is $n\,S/s$.
+
+\subsection{Maintenance}
+\textbf{Maintenance} is every change after delivery. It is usually the largest part of the total cost.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Type} & \textbf{Reason} & \textbf{Example}\\\midrule
+Corrective & repair a fault & the bill is wrong for 29 February\\
+Adaptive & the environment changed & new tax rate, new Android version\\
+Perfective & users want more, or better speed & add a dark mode, faster search\\
+Preventive & avoid trouble later & refactor a messy module, update documents\\\bottomrule
+\end{tabularx}}
+
+\textbf{Maintenance process models:} \emph{quick fix} (repair now, documents later; dangerous for the structure), \emph{iterative enhancement} (update the documents from the top: requirements, design, code), \emph{reuse-oriented} (build the new version from existing parts), \emph{Boehm's model} (managers approve changes, then implement, use and evaluate, in a loop), and \emph{Taute's model} (eight phases from change request to operation).
+
+\textbf{Reverse engineering} gets the design out of old code. \textbf{Re-engineering} = reverse engineering + restructuring + forward engineering: an old system becomes new without changing its purpose.
+\[\text{yearly maintenance cost}=ACT\times\text{development cost}\]
+$ACT$ (annual change traffic) is the share of the code that changes in one year.
+
+\subsection{CASE tools}
+\textbf{CASE} means computer-aided software engineering: programs that help to make programs.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Type} & \textbf{Phases} & \textbf{Examples}\\\midrule
+Upper CASE & planning, analysis, design & UML and DFD editors, project planners\\
+Lower CASE & coding, testing, maintenance & code generators, debuggers, test tools\\
+Integrated CASE & all phases, with one shared store & complete environments\\\bottomrule
+\end{tabularx}}
+
+\textbf{Components of a CASE environment:} the \emph{central repository} (one database for all documents and models), diagram tools, a checker for consistency, a code generator, document and prototype generators, and project and configuration management.
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]\node[bx,fill=ideaorange!12,draw=ideaorange] (r) at (0,0){central repository};\foreach \a/\t in {180/{diagram editor},135/{prototype tool},45/{code generator},0/{test and debug},-45/{documents},-135/{project management}}{\node[bx] (z) at (\a:4.6 and 1.7){\t};\draw[<->,thick] (r)--(z);}\end{tikzpicture}}{All tools of a CASE environment share one store.}
+\textbf{Need and benefits:} less routine work, fewer mistakes in changing documents, the documents always fit the code, checks between diagrams, faster maintenance, one standard for all people. \textbf{Limits:} cost, training time, and a tool cannot replace a good idea.
+
+\subsection{Intellectual property rights in India}\label{sec:ipr}
+\idea{\textbf{Intellectual property} is something valuable that comes from the mind: an invention, a text, a name. The law gives the creator a right for some time. \textbf{Need:} people invest in new ideas only if others cannot simply copy them; and the public learns, because a patent must be published.}
+
+{\small\setlength{\tabcolsep}{4pt}\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{Patent} & \textbf{Copyright} & \textbf{Trademark} & \textbf{Geographical indication}\\\midrule
+Protects & new invention: product or process & expression: text, music, film, \textbf{program code} & sign that shows the origin of goods or services & name of goods whose quality comes from a place\\
+Indian law & Patents Act, 1970 & Copyright Act, 1957 & Trade Marks Act, 1999 & GI Act, 1999 (in force since 15 Sept 2003)\\
+Lasts & 20 years from filing & author's life + 60 years (text) & 10 years, renewable again and again & 10 years, renewable again and again\\
+Registration & necessary & not necessary; useful as proof & useful; needed for the sign \textregistered & necessary\\
+Example & a new valve & source code of an app & a company logo & Darjeeling tea, the first Indian GI\\\bottomrule
+\end{tabularx}}
+
+\textbf{Genesis and development in India.} The first patent law came in 1856, and a larger one in 1911. The Patents Act of 1970 allowed only process patents for medicines and food. India joined the World Trade Organization in 1995 and had to follow its agreement \textbf{TRIPS}. The amendments of 1999, 2002 and 2005 brought 20 years for all patents and product patents for medicines.
+
+\textbf{What can be patented?} An invention must be (1) \textbf{new}, (2) \textbf{not obvious} for an expert (inventive step), and (3) \textbf{useful in industry}. Not patentable: discoveries, mathematical and business methods, algorithms, and a \textbf{computer programme \emph{per se}} (section 3(k)). A machine or process that contains software can be patentable if it brings a technical effect; this is decided case by case.
+
+\needspace{9\baselineskip}
+\textbf{The way to a patent}
+\begin{enumerate}
+\item \textbf{Searching:} look in patent databases (for example the Indian Patent Office's InPASS) whether the idea is already known.
+\item \textbf{Drafting:} write the specification: title, field, known state, description with drawings, and the \textbf{claims}. The claims decide what is protected. A \emph{provisional} specification saves the date; the complete one must follow within 12 months.
+\item \textbf{Filing} at the Patent Office. It is published after 18 months.
+\item \textbf{Examination} on request. Since March 2024 the request must come within 31 months from the first date (before: 48 months). The office sends objections, and the applicant answers. Others may oppose.
+\item \textbf{Grant} and yearly fees. After 20 years everybody may use the invention.
+\end{enumerate}
+\textbf{Copyright} covers literary works (programs belong here), dramatic, musical and artistic works, films and sound recordings. It protects the \emph{expression}, not the \emph{idea}: you may write your own spreadsheet program, but you may not copy the code of another one.
+
+\textbf{Trademarks} can be words, logos, letters, numbers, shapes, colour combinations and sounds. \emph{Kinds:} trademark for goods, service mark, collective mark (of an association), certification mark (it shows a standard, for example ISI), and well-known marks. The \textbf{rights} are: use it alone, license or sell it, and stop others from using a confusingly similar sign. \texttrademark{} may be used without registration; \textregistered{} only after it.
+
+\remember{One phone has all of them: a patent for the fast-charging circuit, copyright for the code, a trademark for the name. The laws above are correct for December 2026 as far as we could check; the fees and time limits change by new rules.}
+
+\traps{``Software is protected only by patents.'' & In India code is protected by copyright; a program as such cannot be patented.\\
+``Alpha testing is done by the developer alone.'' & Users do it, at the developer's place.\\
+``Stub calls, driver is called.'' & It is the reverse: a stub \emph{is called}; a driver \emph{calls}.\\
+``100\% branch coverage means no errors.'' & Missing code and wrong requirements cannot be found by coverage.\\
+Counting all nodes with one exit as predicate nodes & Only nodes with two exits are predicate nodes.\\}
+
+\solved{4}
+\begin{pyq}{Black box against white box}{NIT Hamirpur, CS-322 end-sem, May 2023, Q4(a); also both papers of May 2022, and CSD-423, May 2022, Q9(b)}{5 marks}\label{q:bw}
+\question{What do you understand by testing? What is its main objective? What are the main differences between black-box and white-box testing?}
+\step{Testing is running a program with chosen inputs and comparing the output with the expected one. The main objective is to \textbf{find errors} before the user does; a second objective is confidence in the quality.}
+\cmp{Point}{Black box}{White box}{%
+Sees & only the specification & the code\\
+Finds & missing or wrong functions, interface errors & wrong branches, loops, dead code\\
+Cannot find & parts of the code that never run & functions that are missing\\
+Techniques & equivalence classes, boundary values, decision table & statement, branch, condition, path coverage\\
+Done by, level & testers; system and acceptance tests & programmers; unit tests\\}
+\answer{Both are needed: black box checks that the right thing is done, white box checks that all code was tried.}
+\end{pyq}
+\begin{pyq}{Boundary values and control flow, with examples}{NIT Hamirpur, CS-322 end-sem, May 2023, Q4(b)}{5 marks}
+\question{Briefly explain Boundary Value Analysis and control flow-based testing using suitable examples.}
+\step{\textbf{BVA.} A field accepts marks from 0 to 100. Programmers often write $<$ in place of $\le$. So test 0, 1, 50, 99, 100. The robust version adds $-1$ and 101.}
+\step{\textbf{Control flow.} Draw the graph of the code and choose tests that cover statements, branches or paths. Example:}
+\begin{code}{pass or fail (our own example)}
+1  read m;
+2  if (m >= 40)
+3      grade = 'P';
+4  print grade;
+\end{code}
+\cfig{\begin{tikzpicture}[scale=.9,transform shape]\foreach \n/\x/\y in {1/0/0,2/2.2/0,3/4.4/.8,4/6.6/0}{\node[gn] (g\n) at (\x,\y){\n};}\draw[->,thick] (g1)--(g2);\draw[->,thick] (g2)--node[lab]{true}(g3);\draw[->,thick] (g3)--(g4);\draw[->,thick] (g2)to[bend right=20]node[lab]{false}(g4);\end{tikzpicture}}{$E=4,\ N=4$, so $V(G)=4-4+2=2$.}
+\step{One test, $m=50$, runs all statements (statement coverage). But only a second test, $m=30$, takes the false branch. There \cc{grade} never got a value: the fault is found by \textbf{branch coverage}, not by statement coverage.}
+\answer{Tests: 50 and 30 for branches; 39, 40, 41 for the edge of the condition.}
+\end{pyq}
+\begin{pyq}{Independent paths of Euclid's program}{NIT Trichy, CSPE41 end-sem, May 2023 and May 2024, Q4}{6 marks (2023); 12 marks (2024)}
+\question{\cc{int f1(int x, int y) \{ while (x != y) \{ if (x > y) then x = x - y; else y = y - x; \} return x; \}} (i) Number of linearly independent paths and a test case for each. (ii) Tests for statement coverage. (iii) Tests for branch coverage.}
+\cfig{\begin{tikzpicture}[scale=.95,transform shape]
+\node[gn] (a) at (0,0){1};\node[gn] (b) at (0,-1.6){2};\node[gn] (c) at (-1.6,-3){3};\node[gn] (d) at (1.6,-3){4};\node[gn] (e) at (0,-4.4){5};\node[gn] (f) at (4.4,0){6};
+\draw[->,thick] (0,.9)--(a);\draw[->,thick] (a)--node[lab]{true}(b);\draw[->,thick] (b)--node[lab]{true}(c);\draw[->,thick] (b)--node[lab]{false}(d);\draw[->,thick] (c)--(e);\draw[->,thick] (d)--(e);\draw[->,thick] (e.west) to[out=180,in=180,looseness=1.9] (a.west);\draw[->,thick] (a)--node[lab]{false}(f);
+\node[anchor=west,align=left,font=\footnotesize] at (5.6,-2.6){1: while (x != y)\\2: if (x $>$ y)\\3: x = x $-$ y\\4: y = y $-$ x\\5: end of the if, go back\\6: return x};
+\end{tikzpicture}}{Control-flow graph: 7 edges, 6 nodes.}
+\step{$V(G)=7-6+2=3$. Check: two predicate nodes (1 and 2), $2+1=3$.}
+\step{Paths and tests:}
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule\textbf{Path}&\textbf{Input}&\textbf{Result}\\\midrule 1-6&(4, 4)&4\\1-2-3-5-1-6&(6, 3)&3\\1-2-4-5-1-6&(3, 6)&3\\\bottomrule\end{tabular}\end{center}
+\step{(ii) Statement coverage needs both subtractions: (6, 9) does it alone: first $y=9-6=3$, then $x=6-3=3$.}
+\step{(iii) In that same run each decision was true and false, so (6, 9) also gives branch coverage.}
+\answer{Three independent paths. The single test (6, 9), result 3, covers all statements and all branches.}
+\end{pyq}
+\begin{pyq}{Cyclomatic complexity of a Fibonacci program}{NIT Kurukshetra, ITPC-27 end-sem, Nov 2021, Section II, Q3(B)}{5 marks}
+\question{Calculate the cyclomatic complexity and the independent paths: \cc{printf; scanf(number); printf(n1, n2); for (i = 2; i < number; ++i) \{ n3 = n1 + n2; printf(n3); n1 = n2; n2 = n3; \} return 0;}}
+\step{Nodes: 1 = all statements before the loop and \cc{i = 2}; 2 = test \cc{i < number}; 3 = loop body and \cc{++i}; 4 = \cc{return}.}
+\step{Edges: 1--2, 2--3, 3--2, 2--4. So $E=4,\ N=4$.}
+\step{$V(G)=4-4+2=2$. Check: one predicate node, $1+1=2$.}
+\answer{2 independent paths: 1-2-4 (number = 2) and 1-2-3-2-4 (number = 3).}
+\end{pyq}
+\begin{pyq}{Boundary value tests for the triangle}{NIT Kurukshetra, ITPC-27 end-sem, Nov 2021, Section II, Q3(A); a similar one in NIT Trichy, May 2024}{part of 5 marks}
+\question{Input: three integers $x,y,z$ from 1 to 100. Output: Scalene, Isosceles, Equilateral, or Not a triangle. Design the boundary value test cases.}
+\step{Values: min 1, min$+1$ 2, normal 50, max$-1$ 99, max 100. Number of tests: $4\times3+1=13$.}
+\begin{center}\small\begin{tabular}{@{}rrrrl@{\qquad}rrrrl@{}}\toprule
+No&$x$&$y$&$z$&Expected&No&$x$&$y$&$z$&Expected\\\midrule
+1&50&50&50&Equilateral&8&50&99&50&Isosceles\\
+2&1&50&50&Isosceles&9&50&100&50&Not a triangle\\
+3&2&50&50&Isosceles&10&50&50&1&Isosceles\\
+4&99&50&50&Isosceles&11&50&50&2&Isosceles\\
+5&100&50&50&Not a triangle&12&50&50&99&Isosceles\\
+6&50&1&50&Isosceles&13&50&50&100&Not a triangle\\
+7&50&2&50&Isosceles&&&&&\\\bottomrule\end{tabular}\end{center}
+\step{Why test 5 is not a triangle: $50+50=100$ is not \emph{greater} than 100.}
+\answer{13 tests. Note that no test gives ``Scalene'': BVA alone is not enough, so add an equivalence class test such as (3, 4, 5).}
+\end{pyq}
+\begin{pyq}{Four types of maintenance}{NIT Hamirpur, CS-322 end-sem, May 2022 (paper 229), Q4 and Q5(c)}{10 marks and 2 marks}
+\question{Write a short note on software maintenance. Explain four types of software maintenance. What are the maintenance process models?}
+\step{Define it: every change after delivery, to repair, adapt or improve.}
+\step{Say why it matters: software lives for many years, the world around it changes, and most of the total cost comes here.}
+\step{Give the table of the four types with one example each.}
+\step{Difficulties: poor documents, the authors have left, one change breaks another place (ripple effect), no old tests.}
+\step{Process: understand the program $\to$ study the effect of the change $\to$ change design and code $\to$ regression test $\to$ release $\to$ update the documents.}
+\step{Models: quick fix, iterative enhancement, reuse-oriented, Boehm, Taute.}
+\end{pyq}
+\begin{pyq}{Server that crashes once in 30 days}{NIT Hamirpur, CSD-423 end-sem, May 2022, Q8}{4 marks}
+\question{A server crashes on the average once in 30 days. When it happens, it takes 12 hours to reboot it. Find (a) MTBF, (b) MTTR, (c) the availability.}
+\step{(a) From one crash to the next: MTBF $=30\times24=720$ hours.}
+\step{(b) MTTR $=12$ hours.}
+\step{(c) MTTF $=$ MTBF $-$ MTTR $=720-12=708$ hours. Availability $=708/720=0.983$.}
+\answer{720 h; 12 h; 98.3\%. If you read ``once in 30 days'' as 720 working hours before the crash, then $720/732=0.984$. Write which reading you use.}
+\end{pyq}
+\begin{pyq}{Two reliability models}{NIT Kurukshetra, ITPC-27: (a) end-sem 2019, Q4 OR (A); (b) end-sem 2018, Q5(a)}{5 marks each}
+\question{(a) 100 errors are estimated to be present. We have experienced 60. Use the Jelinski--Moranda model with $\phi=0.03$ to find the failure intensity, and again after 80 errors. (b) A program will have 500 failures in total. The initial failure intensity is 2 failures per CPU hour. It is to be released with 5 failures per 100 CPU hours. How many failures are experienced before release?}
+\step{(a) After 60: $\lambda=0.03\,(100-60)=1.2$. After 80: $\lambda=0.03\,(100-80)=0.6$ failures for each unit of time. (We use $\lambda=\phi(N-i)$ with $i$ repaired errors.)}
+\step{(b) Basic model: $\lambda=\lambda_0(1-\mu/\nu_0)$ with $\nu_0=500,\ \lambda_0=2,\ \lambda=0.05$.}
+\[\mu=\nu_0\Bigl(1-\frac{\lambda}{\lambda_0}\Bigr)=500\Bigl(1-\frac{0.05}{2}\Bigr)=487.5\]
+\answer{(a) 1.2 and 0.6. (b) About 488 failures.}
+\end{pyq}
+\begin{pyq}{Which language is cheaper?}{NIT Trichy, CSPE41 end-sem, May 2023 and May 2024, Q5(a)}{2 marks; 4 marks}
+\question{A product can be written in L1 or L2. The LOC in L2 is twice that in L1. Man-years for development: LOC/10,000. Development cost for each man-year: L1 Rs.\ 10,00,000; L2 Rs.\ 7,50,000. Maintenance for 5 years: L1 Rs.\ 1,00,000 per year; L2 Rs.\ 50,000 per year. For which LOC of L1 are both costs equal?}
+\step{Let $x$ be the LOC of L1 in units of 10,000. Costs in lakh rupees.}
+\step{L1: $10x+5\times1=10x+5$. \quad L2: $7.5\times2x+5\times0.5=15x+2.5$.}
+\step{Equal: $10x+5=15x+2.5$, so $5x=2.5$ and $x=0.5$.}
+\answer{5,000 lines of L1. For larger projects L1 is cheaper.}
+\end{pyq}
+\begin{pyq}{CASE: what, why, benefits}{NIT Hamirpur, CS-601 end-sem, Dec 2019, Q4}{1 + 2 + 3 marks}
+\question{(a) Define CASE. (b) What is the need of a CASE environment? (c) List several benefits of a CASE environment or individual CASE tools.}
+\step{(a) Computer-aided software engineering: software tools that support the activities of a software process.}
+\step{(b) Single tools do not know each other: if the design changes, the documents and tests stay old. An environment puts all of them on one central repository, so they stay consistent.}
+\step{(c) Less routine work and lower cost; better quality through automatic checks; complete and current documents; quick prototypes; easier maintenance; one common style.}
+\end{pyq}

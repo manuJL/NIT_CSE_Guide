@@ -1,0 +1,12 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\node[tn] (g) at (0,0){G};\node[tn] (a) at (-2,-1.7){L1};\node[tn] (b) at (0,-1.7){L2};\node[tn,fill=trapred!25] (c) at (2,-1.7){L3};
+\draw[->,thick] (g)--(a) node[midway,fill=white,inner sep=1pt]{1};
+\draw[->,thick] (g)--(b) node[midway,fill=white,inner sep=1pt]{1};
+\draw[->,thick] (g)--(c) node[midway,fill=white,inner sep=1pt]{1};
+\draw[<->,thick] (a)--(b) node[midway,above]{1};\draw[->,thick,trapred] (c)--(b) node[midway,above]{0};\draw[->,thick,trapred] (c) to[bend left=35] node[midway,below]{0} (a);
+\begin{scope}[xshift=7cm]\node[tn,fill=trapred!25] (g) at (0,0){G};\node[tn] (a) at (-2,-1.7){L1};\node[tn] (b) at (0,-1.7){L2};\node[tn] (c) at (2,-1.7){L3};
+\draw[->,thick,trapred] (g)--(a) node[midway,fill=white,inner sep=1pt]{1};
+\draw[->,thick,trapred] (g)--(b) node[midway,fill=white,inner sep=1pt]{1};
+\draw[->,thick,trapred] (g)--(c) node[midway,fill=white,inner sep=1pt]{0};
+\draw[<->,thick] (a)--(b) node[midway,above]{1, 1};\draw[<->,thick] (b)--(c) node[midway,above]{1, 0};\end{scope}
+\end{tikzpicture}}{Four processors, one traitor (red). Left: L3 lies. Right: the general lies.}

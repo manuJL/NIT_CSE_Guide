@@ -1,0 +1,444 @@
+\clearpage
+\section{Unit 2: Conditions, loops, functions, modules and exceptions}
+This unit gives a program the power to \textbf{decide} (if), to \textbf{repeat} (loops), to \textbf{reuse} ready-made code (functions and modules) and to \textbf{survive errors} (exceptions).
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+\textbf{Topic} & \textbf{What you will be able to do} & \textbf{Likely marks}\\
+\midrule
+2.1 Boolean expressions & evaluate \code{and}, \code{or}, \code{not}, comparisons, truthiness & 2--3\\
+2.2 if / elif / else & write decision ladders; draw the flowchart & 3--5\\
+2.3 while & loops with an unknown number of rounds; digit programs & 3--5\\
+2.4 for and range & counted loops, nested loops, patterns & 3--5\\
+2.5 break, continue, pass, else & predict outputs; search with for/else & 2--5\\
+2.6 Functions and modules & call built-ins, import modules & 2--3\\
+2.7 Exceptions & try, except, else, finally, raise & 5\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Boolean expressions}
+\begin{idea}A Boolean expression is either \code{True} or \code{False}. It is built from comparisons (\code{<}, \code{==}, \dots) joined by \code{and}, \code{or}, \code{not}.\end{idea}
+\begin{life}``I will go out if it is not raining \emph{and} (I have an umbrella \emph{or} it is warm).''\end{life}
+\begin{center}\small
+\begin{tabular}{@{}cc|ccc@{}}
+\toprule
+\code{A} & \code{B} & \code{A and B} & \code{A or B} & \code{not A}\\
+\midrule
+T & T & T & T & F\\
+T & F & F & T & F\\
+F & T & F & T & T\\
+F & F & F & F & T\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Short-circuit:} \code{A and B} does not look at \code{B} if \code{A} is false; \code{A or B} does not look at \code{B} if \code{A} is true. Both return the operand that decided the answer. \textbf{Truthiness:} \code{0}, \code{0.0}, \code{""}, \code{[]}, \code{()}, \code{\{\}}, \code{set()}, \code{None} count as false.
+\begin{pycode}{Boolean outputs}
+x = 7
+print(x > 5 and x < 10, 1 < x < 5, x == 7.0, x != 7)
+print(0 and 1 / 0, 5 or 1 / 0, not [], [] or "empty", "a" < "b" < "c")
+print(True or not True and not True, (True or not True) and not True)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+True False True False
+0 5 True empty True
+True False
+\end{pyout}
+\begin{traps}
+Writing \code{x == 1 or 2} & means \code{(x == 1) or 2}, which is always truthy; write \code{x == 1 or x == 2} or \code{x in (1, 2)}\\
+\code{=} instead of \code{==} in a condition & \code{=} assigns; in an \code{if} it is a syntax error\\
+\end{traps}
+\howasked{Output of Boolean expressions (2, ISI Mid 2023); ``prove that \code{(A or B) or (not A and not B)} is always True'' (3).}
+\begin{fullmarks}{3 marks: proving a Boolean identity}
+Either a truth table with all four rows, or De Morgan: \code{not A and not B} $=$ \code{not (A or B)}, so the expression is $X$ \code{or not} $X$, always \code{True}.
+\end{fullmarks}
+\defs{\textbf{Boolean expression:} an expression whose value is \code{True} or \code{False}.\quad \textbf{Short-circuit evaluation:} the second operand is evaluated only if needed.}
+
+\subsection{if, elif, else and the conditional expression}
+\begin{idea}Exactly one branch of an \code{if}/\code{elif}/\code{else} chain runs: the first whose condition is true, or the \code{else}. The block of each branch is marked by \textbf{indentation}.\end{idea}
+\begin{life}A traffic signal: red, else amber, else green, checked in order.\end{life}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 9mm]
+\node[fdec] (c1) {marks $\ge$ 90?}; \node[fproc,right=of c1] (b1) {grade A};
+\node[fdec,below=of c1] (c2) {marks $\ge$ 75?}; \node[fproc,right=of c2] (b2) {grade B};
+\node[fproc,below=of c2] (b3) {grade C};
+\draw[fl] (c1)--node[flab,above]{yes}(b1); \draw[fl] (c1)--node[flab,left]{no}(c2);
+\draw[fl] (c2)--node[flab,above]{yes}(b2); \draw[fl] (c2)--node[flab,left]{no}(b3);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Form} & \textbf{Use}\\
+\midrule
+\code{if c:} & do something only when \code{c} is true\\
+\code{if c: \dots{} else: \dots} & two-way choice\\
+\code{if \dots{} elif \dots{} else} & many-way choice, tested in order\\
+nested \code{if} & a choice inside a choice\\
+\code{a if c else b} & conditional expression: a value, not a statement\\
+\code{match x: case 1: \dots} & pattern matching (Python 3.10+), like \code{switch}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{pycode}{Largest of three, even/odd, and match}
+a, b, c = 12, 45, 7
+if a >= b and a >= c:
+    big = a
+elif b >= c:
+    big = b
+else:
+    big = c
+kind = "even" if big % 2 == 0 else "odd"
+match big % 3:
+    case 0:
+        rest = "divisible by 3"
+    case _:
+        rest = "not divisible by 3"
+print(big, kind, rest)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+45 odd divisible by 3
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{a\ =\ 12}}, \chg{\texttt{b\ =\ 45}}, \chg{\texttt{c\ =\ 7}} & \\
+2 & 2 & \texttt{a\ =\ 12}, \texttt{b\ =\ 45}, \texttt{c\ =\ 7} & \\
+3 & 4 & \texttt{a\ =\ 12}, \texttt{b\ =\ 45}, \texttt{c\ =\ 7} & \\
+4 & 5 & \texttt{a\ =\ 12}, \texttt{b\ =\ 45}, \texttt{c\ =\ 7}, \chg{\texttt{big\ =\ 45}} & \\
+5 & 8 & \texttt{a\ =\ 12}, \texttt{b\ =\ 45}, \texttt{c\ =\ 7}, \texttt{big\ =\ 45}, \chg{\texttt{kind\ =\ \textquotesingle{}odd\textquotesingle{}}} & \\
+6 & 9 & \texttt{a\ =\ 12}, \texttt{b\ =\ 45}, \texttt{c\ =\ 7}, \texttt{big\ =\ 45}, \texttt{kind\ =\ \textquotesingle{}odd\textquotesingle{}} & \\
+7 & 10 & \texttt{a\ =\ 12}, \texttt{b\ =\ 45}, \texttt{c\ =\ 7}, \texttt{big\ =\ 45}, \texttt{kind\ =\ \textquotesingle{}odd\textquotesingle{}} & \\
+8 & 11 & \texttt{a\ =\ 12}, \texttt{b\ =\ 45}, \texttt{c\ =\ 7}, \texttt{big\ =\ 45}, \texttt{kind\ =\ \textquotesingle{}odd\textquotesingle{}}, \chg{\texttt{rest\ =\ \textquotesingle{}divisible\ by\ 3\textquotesingle{}}} & \\
+9 & 14 & \texttt{a\ =\ 12}, \texttt{b\ =\ 45}, \texttt{c\ =\ 7}, \texttt{big\ =\ 45}, \texttt{kind\ =\ \textquotesingle{}odd\textquotesingle{}}, \texttt{rest\ =\ \textquotesingle{}divisible\ by\ 3\textquotesingle{}} & \texttt{45\ odd\ divisible\ by\ 3}\\
+\end{tracetab}
+\begin{traps}
+Weakest condition first in a ladder & a stricter branch below can never be reached\\
+Missing colon or wrong indentation & syntax / indentation error\\
+\end{traps}
+\howasked{Programs: vote eligibility, leap year, grade, bill slabs (5); ``explain decision-making statements with flowcharts'' (3).}
+\begin{fullmarks}{5 marks: ``Decision-making statements''}
+The four forms in a table, each with a 3-line example; a flowchart of an \code{if-elif-else}; a program (grade from marks) with one run.
+\end{fullmarks}
+\defs{\textbf{Selection:} choosing a path by a condition.\quad \textbf{Indentation:} leading spaces that mark a block in Python.}
+
+\subsection{The while loop}
+\begin{idea}\code{while condition:} repeats its block as long as the condition is true. Something inside must eventually make the condition false, or the loop never ends.\end{idea}
+\begin{life}``Keep pouring while the glass is not full.''\end{life}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 8mm]
+\node[fproc] (i) {\code{n = 1234}, \code{s = 0}};
+\node[fdec,below=of i] (c) {\code{n > 0}?};
+\node[fproc,below=of c] (b) {\code{s += n \% 10}; \code{n //= 10}};
+\node[fio,right=15mm of c] (o) {print \code{s}};
+\draw[fl] (i)--(c); \draw[fl] (c)--node[flab,left]{yes}(b); \draw[fl] (b.west)--++(-0.9,0)|-(c.west); \draw[fl] (c)--node[flab,above]{no}(o);
+\end{tikzpicture}
+\end{center}
+\begin{pycode}{Sum of digits with while}
+n = 1234
+s = 0
+while n > 0:
+    s += n % 10
+    n //= 10
+print(s)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+10
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{n\ =\ 1234}} & \\
+2 & 2 & \texttt{n\ =\ 1234}, \chg{\texttt{s\ =\ 0}} & \\
+3 & 3 & \texttt{n\ =\ 1234}, \texttt{s\ =\ 0} & \\
+4 & 4 & \texttt{n\ =\ 1234}, \chg{\texttt{s\ =\ 4}} & \\
+5 & 5 & \chg{\texttt{n\ =\ 123}}, \texttt{s\ =\ 4} & \\
+6 & 3 & \texttt{n\ =\ 123}, \texttt{s\ =\ 4} & \\
+7 & 4 & \texttt{n\ =\ 123}, \chg{\texttt{s\ =\ 7}} & \\
+8 & 5 & \chg{\texttt{n\ =\ 12}}, \texttt{s\ =\ 7} & \\
+9 & 3 & \texttt{n\ =\ 12}, \texttt{s\ =\ 7} & \\
+10 & 4 & \texttt{n\ =\ 12}, \chg{\texttt{s\ =\ 9}} & \\
+11 & 5 & \chg{\texttt{n\ =\ 1}}, \texttt{s\ =\ 9} & \\
+12 & 3 & \texttt{n\ =\ 1}, \texttt{s\ =\ 9} & \\
+13 & 4 & \texttt{n\ =\ 1}, \chg{\texttt{s\ =\ 10}} & \\
+14 & 5 & \chg{\texttt{n\ =\ 0}}, \texttt{s\ =\ 10} & \\
+15 & 3 & \texttt{n\ =\ 0}, \texttt{s\ =\ 10} & \\
+16 & 6 & \texttt{n\ =\ 0}, \texttt{s\ =\ 10} & \texttt{10}\\
+\end{tracetab}
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Round} & \textbf{\code{n \% 10}} & \textbf{\code{s}} & \textbf{\code{n} after \code{//= 10}}\\
+\midrule
+1 & 4 & 4 & 123\\ 2 & 3 & 7 & 12\\ 3 & 2 & 9 & 1\\ 4 & 1 & 10 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{traps}
+Forgetting to change \code{n} & infinite loop\\
+Checking the condition after the body & Python tests it \emph{before} every round (there is no do-while)\\
+\end{traps}
+\howasked{``What will the following code print?'' (3, BIT Mid 2022); reverse, palindrome, Armstrong, GCD (5).}
+\begin{fullmarks}{3 marks: ``Explain the while loop''}
+Syntax, flowchart, a 5-line example with its output and a small trace table; one line on infinite loops.
+\end{fullmarks}
+\defs{\textbf{Iteration:} one repetition of a loop body.\quad \textbf{Infinite loop:} a loop whose condition never becomes false.}
+
+\subsection{The for loop and range}
+\begin{idea}\code{for x in sequence:} runs the block once for each item. \code{range(start, stop, step)} produces the numbers from \code{start} up to, but not including, \code{stop}.\end{idea}
+\begin{life}``For each student in the class, mark attendance.''\end{life}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Call} & \textbf{Values}\\
+\midrule
+\code{range(4)} & 0 1 2 3\\
+\code{range(2, 8, 2)} & 2 4 6\\
+\code{range(10, 0, -3)} & 10 7 4 1\\
+\code{for ch in "abc"} & \code{a}, \code{b}, \code{c}\\
+\code{for i, x in enumerate(["p", "q"])} & (0, \code{p}), (1, \code{q})\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{pycode}{Multiplication table and a pattern}
+n = 3
+for i in range(1, 4):
+    print(f"{n} x {i} = {n * i}")
+for row in range(1, 4):
+    print("*" * row)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+*
+**
+***
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{n\ =\ 3}} & \\
+2 & 2 & \texttt{n\ =\ 3}, \chg{\texttt{i\ =\ 1}} & \\
+3 & 3 & \texttt{n\ =\ 3}, \texttt{i\ =\ 1} & \texttt{3\ x\ 1\ =\ 3}\\
+4 & 2 & \texttt{n\ =\ 3}, \chg{\texttt{i\ =\ 2}} & \\
+5 & 3 & \texttt{n\ =\ 3}, \texttt{i\ =\ 2} & \texttt{3\ x\ 2\ =\ 6}\\
+6 & 2 & \texttt{n\ =\ 3}, \chg{\texttt{i\ =\ 3}} & \\
+7 & 3 & \texttt{n\ =\ 3}, \texttt{i\ =\ 3} & \texttt{3\ x\ 3\ =\ 9}\\
+8 & 2 & \texttt{n\ =\ 3}, \texttt{i\ =\ 3} & \\
+9 & 4 & \texttt{n\ =\ 3}, \texttt{i\ =\ 3}, \chg{\texttt{row\ =\ 1}} & \\
+10 & 5 & \texttt{n\ =\ 3}, \texttt{i\ =\ 3}, \texttt{row\ =\ 1} & \texttt{*}\\
+11 & 4 & \texttt{n\ =\ 3}, \texttt{i\ =\ 3}, \chg{\texttt{row\ =\ 2}} & \\
+12 & 5 & \texttt{n\ =\ 3}, \texttt{i\ =\ 3}, \texttt{row\ =\ 2} & \texttt{**}\\
+13 & 4 & \texttt{n\ =\ 3}, \texttt{i\ =\ 3}, \chg{\texttt{row\ =\ 3}} & \\
+14 & 5 & \texttt{n\ =\ 3}, \texttt{i\ =\ 3}, \texttt{row\ =\ 3} & \texttt{***}\\
+15 & 4 & \texttt{n\ =\ 3}, \texttt{i\ =\ 3}, \texttt{row\ =\ 3} & \\
+\end{tracetab}
+\begin{qbox}{Q: Right-aligned number triangle}{Predicted \textbullet{} MNITJ End 2023 Q5 \textbullet{} 5 marks}
+\asked{For $n = 4$ print the rows \code{1}, \code{1 2}, \code{1 2 3}, \code{1 2 3 4}, right-aligned.}
+\method{Row $i$ has $n - i$ leading spaces then the numbers $1 \dots i$ separated by spaces.}
+\begin{pycode}{Answer program}
+n = int(input("n: "))
+for i in range(1, n + 1):
+    print(" " * (n - i) + " ".join(str(k) for k in range(1, i + 1)))
+\end{pycode}
+\begin{pyout}{Output (real run), user input shown after the prompt}
+n: 4
+   1
+  1 2
+ 1 2 3
+1 2 3 4
+\end{pyout}
+\ans{As in the output box.}
+\tip{Make a table of row number, spaces and numbers before writing the loops.}
+\end{qbox}
+\begin{traps}
+\code{range(1, n)} to include $n$ & the stop is excluded: use \code{range(1, n + 1)}\\
+Changing the loop variable inside a \code{for} & the next round overwrites it with the next item\\
+\end{traps}
+\howasked{Tables, patterns, sums of series, prime lists (5).}
+\begin{fullmarks}{3 marks: ``for loop with range''}
+Syntax, a range table with three calls, one program and its output, and a comparison with \code{while} (known versus unknown number of rounds).
+\end{fullmarks}
+\defs{\textbf{range object:} a lazy sequence of integers.\quad \textbf{Nested loop:} a loop inside another loop.}
+
+\subsection{break, continue, pass and the loop else}
+\begin{idea}\code{break} leaves the loop; \code{continue} skips to the next round; \code{pass} does nothing; a loop's \code{else} runs only if the loop finished without \code{break}.\end{idea}
+\begin{life}Searching your bag for keys: found them, \code{break}; a receipt, \code{continue}; searched everything and nothing found, \code{else}.\end{life}
+\begin{pycode}{All four together}
+for n in range(2, 10):
+    if n % 2 == 0:
+        continue
+    for d in range(3, n):
+        if n % d == 0:
+            break
+    else:
+        print(n, "is prime")
+        pass
+\end{pycode}
+\begin{pyout}{Output (real run)}
+3 is prime
+5 is prime
+7 is prime
+\end{pyout}
+\begin{tracetab}
+1 & 1 & \chg{\texttt{n\ =\ 2}} & \\
+2 & 2 & \texttt{n\ =\ 2} & \\
+3 & 3 & \texttt{n\ =\ 2} & \\
+4 & 1 & \chg{\texttt{n\ =\ 3}} & \\
+5 & 2 & \texttt{n\ =\ 3} & \\
+6 & 4 & \texttt{n\ =\ 3} & \\
+7 & 8 & \texttt{n\ =\ 3} & \texttt{3\ is\ prime}\\
+8 & 9 & \texttt{n\ =\ 3} & \\
+9 & 1 & \chg{\texttt{n\ =\ 4}} & \\
+10 & 2 & \texttt{n\ =\ 4} & \\
+11 & 3 & \texttt{n\ =\ 4} & \\
+12 & 1 & \chg{\texttt{n\ =\ 5}} & \\
+13 & 2 & \texttt{n\ =\ 5} & \\
+14 & 4 & \texttt{n\ =\ 5}, \chg{\texttt{d\ =\ 3}} & \\
+15 & 5 & \texttt{n\ =\ 5}, \texttt{d\ =\ 3} & \\
+16 & 4 & \texttt{n\ =\ 5}, \chg{\texttt{d\ =\ 4}} & \\
+17 & 5 & \texttt{n\ =\ 5}, \texttt{d\ =\ 4} & \\
+18 & 4 & \texttt{n\ =\ 5}, \texttt{d\ =\ 4} & \\
+19 & 8 & \texttt{n\ =\ 5}, \texttt{d\ =\ 4} & \texttt{5\ is\ prime}\\
+20 & 9 & \texttt{n\ =\ 5}, \texttt{d\ =\ 4} & \\
+21 & 1 & \chg{\texttt{n\ =\ 6}}, \texttt{d\ =\ 4} & \\
+22 & 2 & \texttt{n\ =\ 6}, \texttt{d\ =\ 4} & \\
+23 & 3 & \texttt{n\ =\ 6}, \texttt{d\ =\ 4} & \\
+24 & 1 & \chg{\texttt{n\ =\ 7}}, \texttt{d\ =\ 4} & \\
+25 & 2 & \texttt{n\ =\ 7}, \texttt{d\ =\ 4} & \\
+26 & 4 & \texttt{n\ =\ 7}, \chg{\texttt{d\ =\ 3}} & \\
+27 & 5 & \texttt{n\ =\ 7}, \texttt{d\ =\ 3} & \\
+28 & 4 & \texttt{n\ =\ 7}, \chg{\texttt{d\ =\ 4}} & \\
+\multicolumn{4}{c}{\textit{\dots\ 15 more steps of the same pattern \dots}}\\
+44 & 6 & \texttt{n\ =\ 9}, \texttt{d\ =\ 3} & \\
+45 & 1 & \texttt{n\ =\ 9}, \texttt{d\ =\ 3} & \\
+\end{tracetab}
+The program tests only odd numbers (\code{continue} skips the even ones, including 2). For each odd $n$ the inner loop looks for a divisor; finding one \code{break}s, so the inner \code{else} (``is prime'') runs only when no divisor was found. The \code{pass} does nothing; it is there to show where a statement could go.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{break} & \textbf{continue}\\
+\midrule
+Effect & ends the whole loop & ends only this round\\
+Loop \code{else} & skipped & still runs at the end\\
+Typical use & stop a search when found & skip bad items\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{traps}
+``The loop else runs when the condition is false'' & it runs whenever the loop ends without \code{break}\\
+\end{traps}
+\howasked{Output questions mixing all four (3--5); ``explain with examples'' (2).}
+\begin{fullmarks}{3 marks: ``break, continue and pass''}
+A table of the three with one example each and its output.
+\end{fullmarks}
+\defs{\textbf{pass:} a null statement used where a statement is required.}
+
+\subsection{Using functions and modules}
+\begin{idea}A \textbf{function call} \code{name(arguments)} runs ready-made code and gives back a value. A \textbf{module} is a file of functions; \code{import} makes them available. The standard library has hundreds of modules.\end{idea}
+\begin{life}A function is a vending machine: put in arguments, get a result; you do not need to know the inside.\end{life}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Module} & \textbf{Useful functions}\\
+\midrule
+\code{math} & \code{sqrt}, \code{pow}, \code{floor}, \code{ceil}, \code{factorial}, \code{gcd}, \code{pi}, \code{e}, \code{sin}\\
+\code{random} & \code{random()}, \code{randint(a, b)}, \code{choice(seq)}, \code{shuffle(list)}, \code{seed}\\
+\code{time}, \code{datetime} & \code{time.sleep}, \code{time.perf\_counter}, \code{datetime.date.today()}\\
+\code{os}, \code{sys} & files and folders; command-line arguments, \code{sys.exit}\\
+built-ins (no import) & \code{print}, \code{input}, \code{len}, \code{abs}, \code{max}, \code{min}, \code{sum}, \code{round}, \code{type}, \code{range}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{pycode}{Import forms}
+import math
+import random as rnd
+from math import gcd, pi
+print(math.sqrt(2), gcd(84, 36), round(pi, 4), math.ceil(-2.5))
+rnd.seed(0)
+print(rnd.randint(1, 6) in range(1, 7), rnd.choice("xyz") in "xyz")
+print(math.factorial(5), math.e > 2.7)
+\end{pycode}
+\begin{pyout}{Output (real run)}
+1.4142135623730951 12 3.1416 -2
+True True
+120 True
+\end{pyout}
+Your own module: save functions in \code{mytools.py}, then \code{import mytools} in another file of the same folder. A \textbf{package} is a folder of modules.
+\begin{traps}
+Naming your file \code{math.py} or \code{random.py} & it hides the real module\\
+\end{traps}
+\howasked{``Explain modules and import with examples'' (3); built-in function outputs (2).}
+\begin{fullmarks}{3 marks: ``Modules''}
+Definition; the four import forms with how you call afterwards; one example using \code{math}; one line on writing your own module.
+\end{fullmarks}
+\defs{\textbf{Module:} a \code{.py} file of definitions.\quad \textbf{Package:} a folder of modules.\quad \textbf{Standard library:} the modules shipped with Python.}
+
+\subsection{Exceptions: try, except, else, finally, pass, raise}
+\begin{idea}An \textbf{exception} is an error object raised while the program runs. If nothing catches it, the program stops with a traceback. \code{try}/\code{except} catches it so the program can recover.\end{idea}
+\begin{life}A safety net under a trapeze: the act goes on; a fall is caught; the bow (\code{finally}) happens either way.\end{life}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 10mm]
+\node[fproc] (t) {run the \code{try} block};
+\node[fdec,below=of t] (q) {exception?};
+\node[fproc,left=12mm of q,yshift=-12mm] (e) {matching \code{except}};
+\node[fproc,right=12mm of q,yshift=-12mm] (el) {\code{else}};
+\node[fproc,below=22mm of q] (f) {\code{finally} (always)};
+\draw[fl] (t)--(q); \draw[fl] (q)-|node[flab,above,pos=0.25]{yes}(e); \draw[fl] (q)-|node[flab,above,pos=0.25]{no}(el);
+\draw[fl] (e)|-(f); \draw[fl] (el)|-(f);
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tikzpicture}
+\begin{scope}[every node/.style={draw=teal!80!black,fill=teal!6,font=\ttfamily\scriptsize,rounded corners=1pt}]
+\node (be) at (0,0) {BaseException}; \node (ex) at (0,-0.8) {Exception};
+\node (ar) at (-4.6,-1.7) {ArithmeticError}; \node (zd) at (-4.6,-2.5) {ZeroDivisionError};
+\node (lk) at (-1.6,-1.7) {LookupError}; \node (ie) at (-2.4,-2.5) {IndexError}; \node (ke) at (-0.7,-2.5) {KeyError};
+\node (ve) at (1.2,-1.7) {ValueError}; \node (te) at (3.0,-1.7) {TypeError}; \node (os) at (5.0,-1.7) {OSError}; \node (fn) at (5.0,-2.5) {FileNotFoundError};
+\end{scope}
+\draw (be)--(ex); \foreach \c in {ar,lk,ve,te,os}{\draw (ex.south)--(\c.north);} \draw (ar)--(zd); \draw (lk.south)--(ie.north); \draw (lk.south)--(ke.north); \draw (os)--(fn);
+\end{tikzpicture}
+\end{center}
+An \code{except} clause catches its class \emph{and all subclasses}: \code{except LookupError} catches both \code{IndexError} and \code{KeyError}. So put the specific handlers first.
+\begin{pycode}{Every keyword in one program}
+class TooBigError(Exception):          # user-defined exception
+    pass
+
+def check(x):
+    if x > 100:
+        raise TooBigError(f"{x} is more than 100")
+    return x
+
+for text in ("40", "0", "abc", "500"):
+    try:
+        v = check(int(text))
+        r = 100 / v
+    except ZeroDivisionError:
+        print(text, "-> cannot divide by zero")
+    except (ValueError, TooBigError) as e:   # two errors, one handler
+        print(text, "->", type(e).__name__, ":", e)
+    else:
+        print(text, "-> result", r)
+    finally:
+        print("   checked", text)
+try:
+    [1, 2][5]
+except IndexError:
+    pass                                 # ignore silently
+print("program continues")
+\end{pycode}
+\begin{pyout}{Output (real run)}
+40 -> result 2.5
+   checked 40
+0 -> cannot divide by zero
+   checked 0
+abc -> ValueError : invalid literal for int() with base 10: 'abc'
+   checked abc
+500 -> TooBigError : 500 is more than 100
+   checked 500
+program continues
+\end{pyout}
+\begin{traps}
+\code{except Exception:} before \code{except ValueError:} & the general handler catches everything first; the specific one is never used\\
+Putting the success message after the \code{try} without \code{else} & it would also run after a handled error\\
+\end{traps}
+\howasked{``Explain exception handling with try, except, else, finally, raise'' (5, the most certain theory question); ``handle divide by zero'' (5, BIT End 2023); ``built-in and user-defined exceptions'' (5, BIT End 2022).}
+\begin{fullmarks}{5 marks: ``Exception handling in Python''}
+Definition of an exception; the flow diagram; the keyword table; a program with two \code{except} clauses, \code{else} and \code{finally}, shown with one good and one bad input; a user-defined exception with \code{raise}. About one and a half pages.
+\end{fullmarks}
+\defs{\textbf{Exception:} an object representing a run-time error.\quad \textbf{Handler:} the \code{except} block that deals with it.\quad \textbf{raise:} throws an exception.\quad \textbf{Traceback:} the report printed when an exception is not handled.}

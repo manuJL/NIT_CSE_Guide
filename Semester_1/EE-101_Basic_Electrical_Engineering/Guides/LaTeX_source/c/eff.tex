@@ -1,0 +1,12 @@
+\begin{ideabox}Iron loss is there all day, whatever the load. Copper loss grows with the square of the load. Efficiency is best when the two are equal.\end{ideabox}
+\keyf{\eta=\frac{xS\cos\varphi}{xS\cos\varphi+P_i+x^2P_{cu}},\qquad x_{\max}=\sqrt{\frac{P_i}{P_{cu}}},\qquad \text{Reg}\%=\frac{I_2(R_{02}\cos\varphi\pm X_{02}\sin\varphi)}{V_2}\times100}
+\symtab{$x$ & fraction of full load (0.5 = half load) & none\\ $S$ & rating & VA\\ $P_i$ & iron loss (from the OC test) & W\\ $P_{cu}$ & full-load copper loss (from the SC test) & W\\ $\pm$ & $+$ for lagging, $-$ for leading loads & --}
+\begin{fullmarks}{Condition for maximum efficiency (3 marks)}
+\step{Divide the top and bottom of $\eta$ by $x$:
+\[\eta=\frac{S\cos\varphi}{S\cos\varphi+\dfrac{P_i}{x}+xP_{cu}} .\]\mkd{1}}
+\step{$\eta$ is largest when $\dfrac{P_i}{x}+xP_{cu}$ is smallest. Set its rate of change to zero:
+\[-\frac{P_i}{x^2}+P_{cu}=0 .\]\mkd{1}}
+\step{So $x^2P_{cu}=P_i$: \textbf{copper loss = iron loss}, and $x=\sqrt{P_i/P_{cu}}$.\mk{1}}
+\end{fullmarks}
+\textbf{Voltage regulation} is the drop in secondary voltage from no load to full load, as a percentage. A small value is good. Example: $V_2=220$ V, $I_2=90.9$ A, $R_{02}=0.05$\ohm, $X_{02}=0.12$\ohm, power factor 0.8 lagging: drop $=90.9(0.05\times0.8+0.12\times0.6)=10.2$ V, so the regulation is 4.6\%.
+\mistakes{Forgetting the square: half load means half copper loss & copper loss goes as $I^2$, so half load gives a quarter\\ Using the wrong $K$ direction when referring & resistance is larger on the high-voltage side; check that first}

@@ -1,0 +1,10 @@
+\begin{qbox}{Half-wave rectified sine; values at an instant}{Mid May 2022 Q4, 3 + 3 marks}
+\asked{(a) Find the average and rms values of a half-wave rectified sine wave. (b) A 50 Hz current has a peak of 100 A. Find its value $\frac{1}{600}$ s after zero, and the time when it is 86.6 A.}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[wav,width=9.5cm,height=3.6cm,xlabel={$\theta$},ylabel={$v$},xmin=0,xmax=760,ymin=0,ymax=1.2,xtick={180,360,540,720},xticklabels={$\pi$,$2\pi$,$3\pi$,$4\pi$},ytick={1},yticklabels={$V_m$}]\addplot[domain=0:720,samples=200]{max(sin(x),0)};\end{axis}\end{tikzpicture}\end{fig}
+\step{(a) Average over $2\pi$: $\dfrac{1}{2\pi}\int_0^\pi V_m\sin\theta\,d\theta=\dfrac{2V_m}{2\pi}=0.318V_m$.\mk{1.5}}
+\step{rms: $\sqrt{\dfrac{1}{2\pi}\int_0^\pi V_m^2\sin^2\theta\,d\theta}=\sqrt{\dfrac{V_m^2}{2\pi}\times\dfrac\pi2}=\dfrac{V_m}{2}$.\mk{1.5}}
+\step{(b) $i=100\sin(100\pi t)$. At $\frac{1}{600}$ s the angle is $30^\circ$, so $i=50$ A.\mk{1.5}}
+\step{$\sin(100\pi t)=0.866$ means $60^\circ=\frac\pi3$, so $t=\frac{1}{300}$ s.\mk{1.5}}
+\ans{(a) $0.318V_m$ and $0.5V_m$. (b) 50 A; 3.33 ms.}
+\traps{Dividing by $\pi$ instead of $2\pi$ & the half-wave pattern repeats only after $2\pi$, with a silent half}
+\end{qbox}

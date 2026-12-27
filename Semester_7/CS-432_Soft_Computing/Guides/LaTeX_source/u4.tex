@@ -1,0 +1,39 @@
+\section{Unit 4: Multi-objective optimization}
+\idea{Buying a telephone: cheap \emph{and} good. There is no single best one, but many are plainly bad: another one is cheaper and better. Throw these away; from the rest you choose.}
+\keyf{\min\,(f_1(x),\dots,f_k(x))\qquad a\text{ dominates }b:\ \text{never worse, at least once better}}
+\textbf{Pareto optimal} = dominated by nobody. All such points form the \textbf{Pareto front}. Two aims: come near to the true front, and be spread along it. \textbf{Difficulties:} no single best answer, different units, front with holes or not convex, many objectives (nearly nothing is dominated).
+\cfig{\begin{tikzpicture}[font=\footnotesize]\begin{axis}[width=8.6cm,height=5cm,xlabel={cost},ylabel={time},xmin=0,xmax=10.5,ymin=0,ymax=10.5,grid=major,grid style={gray!20}]
+\addplot[cbblue,very thick,mark=*]coordinates{(2,9)(3,6)(5,5)(6,3)(9,2)};\addplot[only marks,mark=square*,trapred]coordinates{(7,7)(4,8)};
+\node[anchor=south west]at(axis cs:2,9){A};\node[anchor=north east]at(axis cs:3,6){B};\node[anchor=south west]at(axis cs:5,5){C};\node[anchor=south west]at(axis cs:6,3){D};\node[anchor=south]at(axis cs:9,2.2){E};\node[anchor=west]at(axis cs:7.1,7){F};\node[anchor=west]at(axis cs:4.1,8){G};\end{axis}\end{tikzpicture}}{Both should be small. Blue: the front. F is dominated by C and D (and B), G by B}
+\subsection{Methods without Pareto}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}XX@{}}\toprule\textbf{Method}&\textbf{Idea}&\textbf{Weakness}\\\midrule
+Weighted sum & $\min\sum w_if_i$ & one point per run; never finds the inner parts of a front that is not convex\\
+$\epsilon$-constraint & minimize one, limit the others & limits must be guessed\\
+Goal programming & come near to given goals & goals needed\\
+Lexicographic & most important objective first & order decides everything\\
+VEGA & each part of the population is selected by another objective & finds mostly the ends of the front\\\bottomrule\end{tabularx}}
+
+\subsection{Methods with Pareto}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}X@{}}\toprule
+MOGA & rank = 1 + number of solutions that dominate it\\
+NSGA & fronts 1, 2, 3 \dots; sharing of fitness inside a front\\
+\textbf{NSGA-II} & fast sorting, crowding distance, elitism: the usual choice\\
+SPEA2 & archive of good solutions, strength of domination, density\\
+MOEA/D & many weighted problems solved side by side\\\bottomrule\end{tabularx}}
+
+\begin{wex}[steps]{NSGA-II, one generation}
+(1) Parents $P$ ($N$) make children $Q$ ($N$). (2) Sort $P\cup Q$ into fronts. (3) Fill the new population with front 1, 2, \dots (4) If a front does not fit completely, take its members with the \emph{largest crowding distance}. (5) Tournament: lower front wins; same front: larger distance wins.
+\end{wex}
+\textbf{Applications:} car (weight against safety), bridge (cost against strength), choice of features (few against accurate), path of a robot, power grid.
+
+\solved{4}
+No past question on this unit was found. This is a model.
+\begin{pyq}{Fronts, crowding distance, weighted sum}{our own model question, not from a paper}{10 marks}
+\question{Minimize cost and time: A(2,9), B(3,6), C(5,5), D(6,3), E(9,2), F(7,7), G(4,8). (a) Fronts. (b) Crowding distance of B, C, D. (c) Which one wins with weights (0.5, 0.5) and (0.8, 0.2)?}
+\step{(a) B(3,6) dominates G(4,8) and F(7,7). None of A to E dominates another. Front 1: A, B, C, D, E. Front 2: F, G (cost 7 against 4, time 7 against 8: neither dominates).}
+\step{(b) Ranges in the front: cost $9-2=7$, time $9-2=7$. $d_B=\frac{5-2}7+\frac{9-5}7=1.00$; $d_C=\frac{6-3}7+\frac{6-3}7=0.86$; $d_D=\frac{9-5}7+\frac{5-2}7=1.00$; ends A, E: $\infty$. If one must go: C.}
+\step{(c) Equal weights: A 5.5, B 4.5, C 5.0, D 4.5, E 5.5: B and D. Weights (0.8, 0.2): A 3.4, B 3.6, \dots: A.}
+\answer{C is Pareto optimal, but never wins with a weighted sum: it lies above the straight line from B to D.}
+\end{pyq}

@@ -1,0 +1,82 @@
+\section{Unit 2: Training deep networks}
+\subsection{Gradient descent}
+\idea{You stand on a hill in fog. Feel the slope, take one step downhill, repeat.}
+\keyf{w\leftarrow w-\eta\,\frac{\partial J}{\partial w}}
+$\eta$ too large: jumps over the valley or runs away. Too small: very slow.
+\cmp{Point}{Batch GD}{Stochastic and mini-batch GD}{
+Data per step & all $N$ & 1 (SGD) or $B$, often 32 to 256\\
+Steps per epoch & 1 & $N$, or $N/B$\\
+Course & smooth, slow & noisy, fast; the noise helps to leave bad places\\}
+\textbf{Epoch} = all data seen once. Example (Silchar 2023): 120\,000 rows, batch 240: 500 steps per epoch; SGD 120\,000; batch GD 1.
+\subsection{Back propagation}
+Go forward and store all values. Then go backwards with the chain rule. For a sigmoid network with squared error $\frac12(o-t)^2$:
+\keyf{\delta_{out}=(o-t)\,o(1-o)\qquad\delta_{hidden}=h(1-h)\sum_kw_k\delta_k\qquad\frac{\partial J}{\partial w}=\delta\cdot(\text{input of this weight})}
+\subsection{Better optimisers}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2cm}>{\raggedright\arraybackslash}p{6.1cm}X>{\raggedright\arraybackslash}p{3cm}@{}}\toprule
+\textbf{Name} & \textbf{Rule} ($g$ = gradient) & \textbf{Idea} & \textbf{$w$ after 3 steps}\\\midrule
+GD & $w\leftarrow w-\eta g$ & & 0.8, 0.64, 0.512\\
+Momentum & $v\leftarrow\beta v+g$; $w\leftarrow w-\eta v$ & a rolling ball keeps its speed & 0.8, 0.46, 0.062\\
+Nesterov & like momentum, but $g$ is taken at $w-\eta\beta v$ & look ahead, brake earlier & 0.8, 0.496, 0.178\\
+AdaGrad & $r\leftarrow r+g^2$; $w\leftarrow w-\eta g/\sqrt{r+\epsilon}$ & own rate for each weight; becomes ever smaller & 0.9, 0.833, 0.780\\
+RMSProp & $r\leftarrow\rho r+(1-\rho)g^2$; same step & forgets old gradients & 0.684, 0.499, 0.369\\
+Adam & momentum + RMSProp + correction at the start & usual first choice & \\\bottomrule
+\end{tabularx}}
+
+The last column is our own test: $f(w)=w^2$, start $w=1$, $\eta=0.1$, $\beta=\rho=0.9$.
+\cfig{\begin{tikzpicture}[scale=0.85,font=\footnotesize]
+\foreach\r in{1,2,3}\draw[gray!60]ellipse(\r*1.15 and \r*0.36);
+\draw[thick,trapred,->](-3.3,0.45)--(-2.7,-0.6)--(-2.2,0.55)--(-1.7,-0.45)--(-1.2,0.35)--(-0.8,-0.2);
+\begin{scope}[xshift=8cm]\foreach\r in{1,2,3}\draw[gray!60]ellipse(\r*1.15 and \r*0.36);\draw[thick,cbblue,->](-3.3,0.45)--(-2.6,-0.35)--(-1.7,0.12)--(-0.8,-0.05)--(-0.1,0);\end{scope}
+\node at(0,-1.5){plain gradient descent};\node at(8,-1.5){with momentum};
+\end{tikzpicture}}{In a narrow valley momentum cancels the zigzag and adds the steps forward (sketch)}
+\subsection{Good habits}
+\textbf{Weight initialisation.} All zero: all units learn the same (symmetry). Too large: saturation. Xavier (sigmoid, tanh): variance $2/(n_{in}+n_{out})$. He (ReLU): variance $2/n_{in}$.\par
+\textbf{Regularisation} = everything that lowers the \emph{test} error, not the training error: $L_1$, $L_2$, more data (turned, mirrored, noisy pictures), early stopping, dropout, sharing weights.\par
+\textbf{Early stopping:} stop when the error on validation data starts to rise.\par
+\textbf{Dropout:} in each training step switch each hidden unit off with probability $p$. So no unit can rely on another; it is like training many networks that share weights. In the test all units work and the outputs are multiplied by $1-p$ (or divided by $1-p$ already in training).\par
+\textbf{Batch normalisation:} for each unit and mini-batch
+\keyf{\hat x=\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}}\qquad y=\gamma\hat x+\beta}
+$\gamma,\beta$ are learned. Gains: larger learning rate, less care with initial values, some regularisation. In the test the running mean and variance are used.
+\begin{wex}{batch normalisation}
+Batch 2, 4, 6, 8: $\mu=5$, $\sigma^2=5$. Result $-1.34$, $-0.45$, $0.45$, $1.34$ (before $\gamma$, $\beta$).
+\end{wex}
+\textbf{Other tricks:} normalise inputs; reduce $\eta$ over time; clip large gradients; choose hyperparameters by random search.
+\traps{Dropout during the test & switch it off\\
+Changing a weight before all $\delta$ are known & use the \emph{old} weights in the backward pass\\
+Choosing $\lambda$ with test data & use validation data\\}
+
+\solved{2}
+\begin{pyq}{One step of back propagation}{NIT Trichy, CSPE72 End 2025, Q1(c), and Test 1 2025, Q4 (the same network)}{3 and 4 marks}\label{q:mlp}
+\question{Inputs (0.6, 0.9), target 1, $\eta=0.5$, sigmoid. $I_1\to H_1$: 0.2, $I_1\to H_2$: 0.1, $I_2\to H_1$: 0.1, $I_2\to H_2$: 0.3; $b_1=-1$, $b_2=0.3$; $H_1\to out$: 0.2, $H_2\to out$: 0.5; $b_{out}=0.7$. Update all parameters.}
+\step{Forward: $net_1=0.12+0.09-1=-0.79$, $H_1=0.3122$. $net_2=0.06+0.27+0.3=0.63$, $H_2=0.6525$.}
+$net_{out}=0.0624+0.3262+0.7=1.0887$, $o=0.7481$.
+\step{$\delta_{out}=(0.7481-1)\cdot0.7481\cdot0.2519=-0.04746$.}
+\step{$\delta_1=0.3122\cdot0.6878\cdot0.2\cdot(-0.04746)=-0.00204$. $\delta_2=0.6525\cdot0.3475\cdot0.5\cdot(-0.04746)=-0.00538$.}
+\step{New values $w-0.5\,\delta\cdot input$:}
+\begin{center}\small\begin{tabular}{lr@{\qquad}lr@{\qquad}lr}$H_1\to out$&0.2074&$I_1\to H_1$&0.2006&$I_1\to H_2$&0.1016\\$H_2\to out$&0.5155&$I_2\to H_1$&0.1009&$I_2\to H_2$&0.3024\\$b_{out}$&0.7237&$b_1$&$-0.9990$&$b_2$&0.3027\end{tabular}\end{center}
+\answer{The new output is 0.755, nearer to 1.}
+\end{pyq}
+
+\begin{pyq}{Gradient descent by hand}{NIT Delhi, CSL 465 Mid-sem 2023, Q5; End-sem 2023, Q4B}{7 and 5 marks}
+\question{(i) $f(x)=2x^2-4x+3$, start $x=2$, four steps with $\eta=0.1$ and with 0.05. Effect of the rate? (ii) Minimum of $f(x)=3x^2+4x-2$.}
+\step{(i) $f'(x)=4x-4$. $x\leftarrow x-\eta(4x-4)$.}
+$\eta=0.1$: 1.6, 1.36, 1.216, 1.1296. \quad $\eta=0.05$: 1.8, 1.64, 1.512, 1.4096.
+\step{The true minimum is $x=1$, $f=1$. The distance to it shrinks by $1-4\eta$ in each step: 0.6 or 0.8. So 0.1 is faster here. For $\eta>0.5$ it would run away.}
+\step{(ii) $f'=6x+4=0$: $x=-2/3$, $f=-10/3$. Steps from 0 with $\eta=0.1$: $-0.4$, $-0.56$, $-0.624$, $-0.650$, \dots}
+\end{pyq}
+
+\begin{pyq}{Bias, variance and regularisation}{NIT Hamirpur, CS-661 (M.Tech) May 2022, Q2(b)}{5 marks}
+\question{Explain the role of bias and variance in a deep network, and the effect of regularisation and dropout. One hidden layer: what does a larger number of hidden units do?}
+\begin{center}\small\begin{tabular}{lcc}\toprule Change&Bias&Variance\\\midrule more hidden units&falls&rises\\$L_1$, $L_2$, dropout, early stopping&rises a little&falls\\more data&same&falls\\longer training&falls&rises\\\bottomrule\end{tabular}\end{center}
+\step{Draw the curves: training error falls with the size of the model; test error first falls, then rises.}
+\step{What to do: training error high $\to$ larger model, longer training. Training error low but test error high $\to$ more data, more regularisation.}
+\end{pyq}
+
+\begin{pyq}{Momentum; early stopping as regulariser}{IIT Patna, CS551 End 2018, Q2 and Q7; End 2019, Q1; End 2017, Q1}{6 and 8 marks}
+\question{(a) What is momentum, how does it help? Steps of SGD with momentum. (b) What is early stopping? Show that it acts as a regulariser.}
+\step{(a) Take a mini-batch; calculate $g$; $v\leftarrow\beta v+g$; $w\leftarrow w-\eta v$; repeat. With a constant gradient the speed grows to $g/(1-\beta)$: ten times for $\beta=0.9$. Changing directions cancel.}
+\step{(b) Near the optimum $w^*$ take $J=\frac\lambda2(w-w^*)^2$ in one direction, start at 0. After $\tau$ steps: $w_\tau=\left(1-(1-\eta\lambda)^\tau\right)w^*$.}
+\step{With $L_2$ penalty $\frac\alpha2w^2$ the solution is $w=\dfrac{\lambda}{\lambda+\alpha}w^*$. Both are equal if $(1-\eta\lambda)^\tau=\dfrac{\alpha}{\lambda+\alpha}$. For small values: $\alpha\approx\dfrac1{\eta\tau}$.}
+\answer{Few steps = strong $L_2$ penalty. Important directions (large $\lambda$) are learned first, unimportant ones stay near 0.}
+\end{pyq}

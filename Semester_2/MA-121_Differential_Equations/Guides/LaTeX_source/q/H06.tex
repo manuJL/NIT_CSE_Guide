@@ -1,0 +1,26 @@
+\begin{pyq}{H06}{Constant coefficients: right side $xe^{x}\sin x$}{Mid 2023 (old) Q2, 5 marks $\cdot$ End 2022 (old) Q2, 5 marks}
+\question{Solve $\dfrac{\dd^2y}{\dd x^2}-2\dfrac{\dd y}{\dd x}+y=xe^{x}\sin x$.}
+
+\what{$y=\text{CF}+\text{PI}$.}
+
+\method{CF from $(m-1)^2=0$ $\to$ PI by the exponential shift: $e^{x}$ comes out and $(\D-1)^2$ becomes $\D^2$ $\to$ integrate $x\sin x$ twice.}
+
+\step{\textbf{CF.} $m^2-2m+1=(m-1)^2=0$, $m=1,1$: $\;\text{CF}=(c_1+c_2x)e^{x}$. \mk{1 mark}}
+
+\step{\textbf{Shift.} $\text{PI}=\dfrac1{(\D-1)^2}e^{x}(x\sin x)=e^{x}\dfrac1{(\D+1-1)^2}(x\sin x)=e^{x}\dfrac1{\D^2}(x\sin x)$. \mk{1 mark}}
+
+\step{First integration (by parts, $u=x$, $\dd v=\sin x\dd x$): $\int x\sin x\dd x=-x\cos x+\sin x$.}
+
+\step{Second integration: $\int(-x\cos x)\dd x=-(x\sin x+\cos x)$ and $\int\sin x\dd x=-\cos x$, so
+\[\frac1{\D^2}(x\sin x)=-x\sin x-2\cos x . \]\mk{2 marks}}
+
+\step{So $\text{PI}=-e^{x}(x\sin x+2\cos x)$. \mk{1 mark}}
+
+\ans{$y=(c_1+c_2x)e^{x}-e^{x}(x\sin x+2\cos x)$.}
+\verify{SymPy: putting the PI into $y''-2y'+y$ returns $xe^x\sin x$.}
+\traps{
+Using $\D^2=-1$ straight away & The factor $x$ and the $e^x$ are there; the shift is the clean route.\\
+Sign of $\int\sin x\dd x$ & It is $-\cos x$; this is where most lost marks come from.\\
+}
+\tip{this question came twice (old mid 2023 and old end 2022). It is the simpler cousin of H01.}
+\end{pyq}

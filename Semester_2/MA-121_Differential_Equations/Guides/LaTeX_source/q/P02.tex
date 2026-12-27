@@ -1,0 +1,37 @@
+\begin{pyq}{P02}{Lagrange's linear equation}{End 2024 Q6, 5 marks}
+\question{Solve \ $(x^2+y^2+yz)\,p+(x^2+y^2-xz)\,q=z(x+y)$.}
+
+\what{the general solution of $Pp+Qq=R$ (Lagrange's linear equation).}
+
+\method{Auxiliary equations, then two integrals: one from the multipliers $1,-1,-1$, one from the multipliers $x,y$ combined with $\dd z/R$.}
+
+\step{Identify $P=x^2+y^2+yz$, \ $Q=x^2+y^2-xz$, \ $R=z(x+y)$ and write
+\[\frac{\dd x}{x^2+y^2+yz}=\frac{\dd y}{x^2+y^2-xz}=\frac{\dd z}{z(x+y)} .\] \mk{1 mark}}
+
+\step{\textbf{First integral.} Notice $P-Q=yz+xz=z(x+y)=R$. So use the multipliers $1,-1$ on the first two fractions:
+\[\frac{\dd x-\dd y}{P-Q}=\frac{\dd x-\dd y}{z(x+y)}=\frac{\dd z}{z(x+y)}.\]
+The denominators are equal, so $\dd x-\dd y=\dd z$.}
+
+\step{Integrate: \ $x-y-z=c_1$. \mk{1.5 marks}}
+
+\step{\textbf{Second integral.} Use the multipliers $x,y$ on the first two fractions. The new denominator is
+\[xP+yQ=x^3+xy^2+xyz+x^2y+y^3-xyz=(x^2+y^2)(x+y).\]}
+
+\step{Compare with the third fraction:
+\[\frac{x\dd x+y\dd y}{(x^2+y^2)(x+y)}=\frac{\dd z}{z(x+y)}\ \Longrightarrow\ \frac{x\dd x+y\dd y}{x^2+y^2}=\frac{\dd z}{z}.\]}
+
+\step{The left side is $\tfrac12\,\dd(x^2+y^2)/(x^2+y^2)$. Integrate:
+\[\tfrac12\log(x^2+y^2)=\log z+\text{const}\ \Longrightarrow\ \frac{x^2+y^2}{z^2}=c_2 .\] \mk{1.5 marks}}
+
+\step{Combine the two integrals in an arbitrary function. \mk{1 mark}}
+
+\ans{$\phi\!\left(x-y-z,\ \dfrac{x^2+y^2}{z^2}\right)=0$.}
+
+\verify{$u=x-y-z$: $P-Q-R=0$. $v=\frac{x^2+y^2}{z^2}$: $\frac{2xP+2yQ}{z^2}-\frac{2(x^2+y^2)R}{z^3}=\frac{2(x^2+y^2)(x+y)}{z^2}-\frac{2(x^2+y^2)(x+y)}{z^2}=0$. Checked in SymPy.}
+
+\traps{
+Using $x,y,z$ as multipliers & Gives $x^3+\dots+z^2(x+y)$, which does not simplify; pick multipliers that make a denominator vanish or match $R$.\\
+Dropping the factor $\tfrac12$ & Then the answer becomes $(x^2+y^2)/z$, which is wrong; the correct power of $z$ is $2$.\\
+}
+\tip{before searching for multipliers, compute $P-Q$, $P+Q$, $xP+yQ$. One of them usually matches $R$ or factorises.}
+\end{pyq}

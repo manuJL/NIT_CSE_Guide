@@ -1,0 +1,513 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Basic words, cryptography, firewalls, secure channels}
+\subsection{The words you must use exactly}
+\idea{Security protects three properties of information: \textbf{C}onfidentiality, \textbf{I}ntegrity, \textbf{A}vailability (CIA).}
+\life{A bank locker. Only you can see what is inside (confidentiality). Nobody has exchanged your gold for brass (integrity). The bank is open when you come (availability).}
+
+\needspace{9\baselineskip}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.5cm}X>{\raggedright\arraybackslash}p{6.2cm}@{}}\toprule
+\textbf{Word} & \textbf{Meaning} & \textbf{Example}\\\midrule
+Asset & something of value & the table of student marks\\
+Vulnerability & a weakness & the server was not updated for a year\\
+Threat & something that could cause harm & a criminal group, a flood, an angry employee\\
+Exploit & a method or program that uses a weakness & a program made for the missing update\\
+Attack & the threat really acts & the group uses the exploit\\
+Breach & the attack succeeds & the marks are copied\\
+Risk & how likely and how bad & medium chance, very high damage\\
+Control & what we do against it & update, backup, second login factor\\\bottomrule\end{tabularx}}
+
+\textbf{Passive attack:} only listens (reading traffic). It is hard to notice, so we \emph{prevent} it with encryption. \textbf{Active attack:} changes something (false identity, replay, modification, denial of service). It is hard to prevent fully, so we \emph{detect} it and \emph{recover}.\par
+Two more goals are often added: \textbf{authenticity} (it really comes from this person) and \textbf{accountability} (each action can be traced to one person). \textbf{Non-repudiation} means that the sender cannot deny later that he sent it.
+\keyf{\text{risk}=\text{likelihood}\times\text{impact}\qquad \text{yearly loss}=\text{loss for one event}\times\text{events per year}}
+\begin{wex}{is a backup system worth its price?}
+A ransomware event would cost a firm 20 lakh rupees. We expect it once in two years, so 0.5 events per year. Without a tested backup 30\% of the value is lost each time; with one, 10\% is lost.\par
+Yearly loss without backup: $20\times0.3\times0.5=3$ lakh rupees.\par
+Yearly loss with backup: $20\times0.1\times0.5=1$ lakh rupees.\par
+The backup saves 2 lakh rupees per year. If it costs less than that, it is worth it. The numbers are guesses, so write them down and check them again each year.
+\end{wex}
+
+\subsection{How attackers collect information, and how we stop it}
+Before an attack there is usually a time of quiet collecting. Knowing the stages helps the defender to see an attack early.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.7cm}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Stage} & \textbf{What it is} & \textbf{Protection}\\\midrule
+Social engineering & People are tricked: phishing mail, false phone call, a stranger who walks in behind an employee & training, call back on a known number, second login factor, visitors with a badge\\
+Footprinting & Public facts are collected: web pages, job offers, domain records, social media & publish only what is needed; check regularly what is visible about you\\
+Network scanning & Which addresses answer? & firewall; ignore pings from outside; watch for one source that touches many addresses\\
+Port scanning & Which services run on a machine? & close unused ports; alarm when one source tries many ports\\\bottomrule\end{tabularx}}
+
+A \textbf{port scanner} is also a tool of the administrator: he scans \emph{his own} network, with permission, and compares the open ports with the list of allowed services. An open port that nobody can explain is a finding.
+
+\subsection{Cryptography in two pages}
+\textbf{Plaintext} is the readable message, \textbf{ciphertext} the unreadable one, the \textbf{key} is the secret. \textbf{Cryptography} makes ciphers, \textbf{cryptanalysis} tries to break them. \emph{Kerckhoffs' rule:} a system must be safe even if the enemy knows everything except the key.
+\cmp{Point}{Symmetric (AES)}{Asymmetric (RSA, elliptic curves)}{
+Keys & one secret key for both & a pair: public and private\\
+Speed & fast: good for files & slow: good for short data\\
+Problem & how do both get the same key? & is this really his public key? (certificates)\\
+Keys for $n$ people & $n(n-1)/2$ keys & $n$ pairs\\}
+Real systems use both: the asymmetric part agrees on a key, the symmetric part encrypts the data.\par
+\textbf{Hash function} (SHA-256): makes a short fingerprint of any data. It has no key and no way back. A tiny change gives a totally different value. Used for integrity and for storing passwords (with salt).\par
+\textbf{Message authentication code (MAC):} a fingerprint made with a shared secret key. It proves integrity and origin \emph{to the partner}. HMAC is a MAC built from a hash.\par
+\textbf{Digital signature:} the sender signs the hash with the \emph{private} key; everybody checks with the \emph{public} key.
+\cfig{\begin{tikzpicture}[node distance=7mm and 9mm]
+\node[bx] (m) {message};\node[bx,right=of m] (h) {hash};\node[bx,right=of h,fill=ansgreen!14] (s) {sign with\\private key};\node[bx,right=22mm of s,fill=ideaorange!12] (v) {check with\\public key};\node[bx,right=of v] (r) {yes / no};
+\draw[->,thick] (m)--(h);\draw[->,thick] (h)--(s);\draw[->,thick] (s)--node[above,font=\scriptsize]{message +}node[below,font=\scriptsize]{signature}(v);\draw[->,thick] (v)--(r);
+\draw[dashed,gray] ($(s.east)+(3mm,9mm)$)--($(s.east)+(3mm,-9mm)$);\node[font=\scriptsize] at ($(h)+(0,-10mm)$){sender};\node[font=\scriptsize] at ($(v)+(9mm,-10mm)$){receiver hashes the message again and compares};
+\end{tikzpicture}}{A digital signature: made with the private key, checked with the public key.}
+\cmp{Property}{MAC}{Digital signature}{
+Key & shared secret & key pair\\
+Who can check & only the partner & everybody\\
+Non-repudiation & no: both could have made it & yes\\
+Speed & fast & slower\\}
+\textbf{RSA in five lines:} choose primes $p,q$; $n=pq$; $\varphi=(p-1)(q-1)$; choose $e$ without common factor with $\varphi$; $d$ is the inverse: $ed\equiv1\pmod\varphi$. Encrypt $C=M^e\bmod n$, decrypt $M=C^d\bmod n$.\par
+\textbf{Diffie--Hellman:} both agree on a prime $q$ and a base $a$. Each sends $a^{\text{secret}}\bmod q$. Each raises the received number to the own secret. Both get the same key. Without signatures a \emph{man in the middle} can pretend to be the partner on both sides.\par
+\textbf{Applications:} web pages (TLS), messengers, disk encryption, software updates (signature), digital payment, e-signature.
+
+\subsection{Firewalls}
+\idea{A firewall stands between two networks and lets only allowed traffic pass.}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Type} & \textbf{It looks at} & \textbf{Good and bad}\\\midrule
+Packet filter & addresses, ports, protocol of each packet alone & fast and simple; does not know if a packet belongs to a connection\\
+Stateful inspection & the same, plus a table of open connections & lets answers in without a wide rule; the table can be filled by a flood\\
+Circuit-level gateway & the connection set-up, not the content & hides inside addresses; cannot see bad content\\
+Application proxy & the content of one protocol, for example HTTP & sees most; slower; one proxy per protocol\\
+Next generation & application, user, known attacks & strong; expensive; needs decryption to see inside TLS\\\bottomrule\end{tabularx}}
+
+\cfig{\begin{tikzpicture}[node distance=9mm]
+\node[bx,fill=trapred!8] (i) {internet};\node[bx,right=12mm of i,fill=ideaorange!18] (f1) {outer\\firewall};\node[bx,right=12mm of f1] (d) {DMZ:\\web, mail, DNS};\node[bx,right=12mm of d,fill=ideaorange!18] (f2) {inner\\firewall};\node[bx,right=12mm of f2,fill=ansgreen!12] (n) {office network,\\database};
+\foreach \a/\b in {i/f1,f1/d,d/f2,f2/n}\draw[<->,thick] (\a)--(\b);
+\end{tikzpicture}}{Servers that the public may reach stand in the ``demilitarized zone'' (DMZ). If one falls, the office network is still behind the second wall.}
+\begin{wex}{reading a rule list}
+Rules are read from the top. The \textbf{first} rule that fits decides.
+\begin{center}\small\begin{tabular}{@{}rlllll@{}}\toprule No. & from & to & port & protocol & action\\\midrule
+1 & any & web server & 443 & TCP & allow\\2 & office & any & 443 & TCP & allow\\3 & office & DNS server & 53 & UDP & allow\\4 & any & any & any & any & \textbf{deny}\\\bottomrule\end{tabular}\end{center}
+A packet from the internet to the database, port 3306: rules 1, 2, 3 do not fit, rule 4 fits. It is dropped. If rule 4 stood first, \emph{nothing} would pass.
+\end{wex}
+A firewall cannot stop: attacks from inside, traffic that goes around it (a private phone hotspot), an employee who opens a bad attachment, attacks inside allowed traffic. \textbf{User management} belongs to it: own account for each administrator, no shared password, removal on the day somebody leaves.
+
+\subsection{TLS, IPsec, VPN}
+\textbf{TLS} (the successor of SSL) works between TCP and the application. In its handshake the two sides agree on algorithms, the server shows its \emph{certificate}, and both derive fresh session keys. After that all data is encrypted and has an integrity check. All SSL versions and TLS 1.0 and 1.1 are out of date; use TLS 1.2 or 1.3.\par
+\textbf{IPsec} works in the network layer, so every application is protected without change.
+\cmp{Part of IPsec}{AH (authentication header)}{ESP (encapsulating security payload)}{
+Integrity and origin & yes, also for fixed parts of the IP header & yes, for the ESP part\\
+Secrecy & no & yes\\
+Protection against replay & yes (sequence number) & yes (sequence number)\\
+Use today & rare & usual\\}
+\cfig{\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[anchor=east] at (-0.2,0){original};\node[cell,minimum width=16mm] at (0.8,0){IP};\node[cell,minimum width=30mm] at (3.1,0){TCP + data};
+\node[anchor=east] at (-0.2,-1){transport mode};\node[cell,minimum width=16mm] at (0.8,-1){IP};\node[cell,minimum width=16mm,fill=ideaorange!20] at (2.4,-1){ESP};\node[cellx,minimum width=30mm] at (4.7,-1){TCP + data};
+\node[anchor=east] at (-0.2,-2){tunnel mode};\node[cell,minimum width=16mm] at (0.8,-2){new IP};\node[cell,minimum width=16mm,fill=ideaorange!20] at (2.4,-2){ESP};\node[cellx,minimum width=16mm] at (4,-2){IP};\node[cellx,minimum width=30mm] at (6.3,-2){TCP + data};
+\end{tikzpicture}}{Green = encrypted. Transport mode: between two computers. Tunnel mode: the whole old packet is hidden; used between two gateways. (The ESP trailer is left out.)}
+A \textbf{security association} is the one-way agreement on keys and algorithms; IKE (internet key exchange) makes it.\par
+\textbf{VPN} (virtual private network): a protected tunnel through a public network. \emph{Site to site:} two offices. \emph{Remote access:} one employee at home. A VPN protects the way, not the computer at its ends.
+\traps{TLS and IPsec are the same & TLS protects one connection of an application; IPsec protects IP packets of all applications\\
+``Encrypted'' means ``not changed'' & without MAC or signature an attacker may change ciphertext unnoticed\\
+We encrypt passwords & passwords are stored as slow, salted hashes, so that nobody can turn them back\\}
+
+\solved{1}
+\begin{pyq}{RSA with small numbers}{NIT Hamirpur, MA-411 Cryptography and Information Security, Nov 2023, Q8 (related course)}{5 marks with theory}
+\question{(i) You intercept C = 10, sent to a user with public key e = 5, n = 35. What is the plaintext? (ii) The public key is e = 31, n = 3599. Find the private key.}
+\step{(i) Factor: $35=5\cdot7$. So $\varphi=4\cdot6=24$.}
+\step{We need $5d\equiv1\pmod{24}$. $5\cdot5=25=24+1$, so $d=5$.}
+\step{$M=10^5\bmod35$. $10^2=100\equiv30$. $10^4\equiv30^2=900\equiv25$. $10^5\equiv25\cdot10=250\equiv5$.}
+\step{(ii) $3599=60^2-1=59\cdot61$. $\varphi=58\cdot60=3480$.}
+\step{$31\cdot3031=93961=27\cdot3480+1$. So $d=3031$.}
+\answer{(i) $M=5$ (check: $5^5=3125\equiv10$). (ii) $d=3031$. The keys fall because $n$ is tiny. Real keys have at least 2048 bits.}
+\end{pyq}
+\begin{pyq}{Diffie--Hellman}{NIT Hamirpur, MA-411, Nov 2023, Q9 (related course)}{5 marks}
+\question{q = 83, a = 5. Private keys: Alice 6, Bob 10. Find both public keys and the shared key.}
+\step{Alice: $5^6=15625=188\cdot83+21$, so $Y_A=21$.}
+\step{Bob: $5^5=3125\equiv54$; $5^{10}\equiv54^2=2916\equiv11$, so $Y_B=11$.}
+\step{Alice computes $11^6$: $11^2=121\equiv38$; $11^4\equiv38^2=1444\equiv33$; $11^6\equiv33\cdot38=1254\equiv9$.}
+\step{Bob computes $21^{10}\bmod83=9$: the same.}
+\answer{$Y_A=21$, $Y_B=11$, shared key 9.}
+\end{pyq}
+\begin{pyq}{How TLS meets two attacks}{NIT Hamirpur, CSE-733 Security in Wireless and Mobile System, Dec 2022, Q1(a) (related course; CS-741, May 2022, Q5 is similar)}{5 marks}
+\question{How do SSL protocols meet these attacks: replay attack, password sniffing?}
+\step{\textbf{Replay} means: an attacker records old messages and sends them again. In the handshake both sides send a fresh random number (nonce). The session keys depend on both. An old handshake does not fit to the new numbers and fails.}
+\step{Inside a connection each record has a sequence number that goes into the integrity check. A repeated record has the wrong number and is refused.}
+\step{\textbf{Password sniffing} means: an attacker reads the network. The password is sent only \emph{after} the handshake, encrypted with the session key. The attacker sees only ciphertext.}
+\step{Limits: TLS does not help if the user types the password into a false page. TLS 1.3 also has an optional ``early data'' mode in which replay is possible, so it must not be used for actions like payment.}
+\answer{Fresh random numbers and sequence numbers stop replay; encryption after an authenticated handshake stops sniffing.}
+\end{pyq}
+\begin{pyq}{Services of IPsec}{NIT Hamirpur, CSE-733, Dec 2022, Q5(b) (related course)}{5 marks}
+\question{Illustrate the services provided by IPsec.}
+\answer{(1) \textbf{Access control:} the policy database says which packets must be protected, may pass, or are dropped. (2) \textbf{Integrity} of each packet by a MAC (AH or ESP). (3) \textbf{Origin authentication:} only the partner knows the MAC key. (4) \textbf{Refusing replayed packets} with sequence numbers and a window. (5) \textbf{Confidentiality} by encryption (ESP). (6) \textbf{Limited hiding of traffic patterns} in tunnel mode, because the inner addresses are encrypted. Draw the figure of the two modes with it.}
+\end{pyq}
+\begin{pyq}{A hash instead of the password}{NIT Hamirpur, CSD-410 Information Security, Nov 2019, Q1(e) (related course)}{2 marks}
+\question{Why does sending the hash of a password, instead of the password, not solve the problem? Give an attack.}
+\answer{The server compares the received hash with the stored hash. So the hash itself \emph{is} now the secret. Whoever records it can send it again (replay, ``pass the hash''), without knowing the password. Whoever copies the server's table can log in at once. A recorded hash can also be tested against a list of common passwords. Better: TLS, a fresh random challenge, and a slow salted hash on the server.}
+\end{pyq}
+
+\section{Unit 2: Server security, denial of service, intrusion detection}
+\subsection{Servers, operating system, building}
+\textbf{Server security} step by step: install only what is needed; update; own account for each service with few rights; login with keys and a second factor; firewall on the machine; encrypted connections; logs to another machine; backups that are \emph{tested}.\par
+\textbf{Operating system security:} separate user mode and kernel mode, separate address spaces, file permissions, updates, signed boot.\par
+\textbf{Physical security:} whoever can touch the machine can often take the disk. So: locked room, badge and camera, visitor book, power supply with battery, fire protection, disk encryption, safe destruction of old disks.\par
+\textbf{Defence in depth:} several different layers, so that one mistake is not the end. A castle has a ditch, a wall \emph{and} guards.
+
+\subsection{Networks and packet capture}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.6cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Layer} & \textbf{Typical problem} & \textbf{Typical protection}\\\midrule
+Application & false input, stolen password & input checks, strong login, TLS\\
+Transport & SYN flood & SYN cookies, limits\\
+Network & false sender address & filtering at the border, IPsec\\
+Link & false ARP answers, open Wi-Fi & ARP inspection, 802.1X, WPA3\\
+Physical & cut or tapped cable & locked rooms, second line\\\bottomrule\end{tabularx}}
+
+\textbf{Packet sniffing} is reading the packets that pass a network card. An administrator uses it (for example Wireshark, on a network he manages) to find faults. A thief uses it to read secrets. \textbf{Protection:} encryption everywhere, switches with fixed port rules, WPA3 in Wi-Fi, a watch for cards that read all packets.\par
+\textbf{Network design and simulation:} first draw zones (public, DMZ, office, guests, machines), then test the plan in a simulator such as Cisco Packet Tracer, GNS3 or ns-3. A simulator shows a wrong rule without harming real users.
+
+\subsection{Denial of service: DoS and DDoS}
+\idea{A denial-of-service attack does not steal. It uses up something limited, so that real users get no answer.}
+\life{A hundred people stand at the ticket window and ask questions, but nobody buys. Real passengers miss the train.}
+\needspace{9\baselineskip}
+\textbf{DoS:} one source. \textbf{DDoS} (distributed): thousands of infected machines, a \emph{botnet}.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.6cm}>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Kind} & \textbf{What is used up} & \textbf{Defence}\\\midrule
+Volume & the line & provider or cleaning centre filters; content network spreads the load\\
+Protocol & tables, for example half-open TCP connections & SYN cookies, shorter waiting time, larger table\\
+Application & processor or database & cache, limit per user, captcha, efficient queries\\\bottomrule\end{tabularx}}
+
+\cfig{\begin{tikzpicture}[font=\small]
+\foreach \x/\t in {0/client,4/server,7/flood,11/server}{\node[bx] at (\x,0){\t};\draw[gray] (\x,-0.4)--(\x,-3.1);}
+\draw[->,thick] (0,-0.8)--node[above,sloped]{SYN}(4,-1.1);\draw[->,thick] (4,-1.4)--node[above,sloped]{SYN + ACK}(0,-1.7);\draw[->,thick] (0,-2.0)--node[above,sloped]{ACK: open}(4,-2.3);
+\draw[->,thick,trapred] (7,-0.7)--node[above,sloped]{SYN}(11,-0.9);\draw[->,thick,trapred] (7,-1.2)--node[above,sloped]{SYN}(11,-1.4);\draw[->,thick,trapred] (7,-1.7)--node[above,sloped]{SYN}(11,-1.9);
+\node[text width=3cm,align=center,font=\footnotesize] at (9,-2.6){no ACK ever comes; the table fills up};
+\end{tikzpicture}}{Left: the normal TCP handshake. Right: a SYN flood leaves half-open entries.}
+\textbf{SYN cookie:} the server stores nothing at the first step. It hides the needed information in the sequence number of its answer. Only when a correct ACK comes back does it make an entry. So a flood cannot fill the table.
+\begin{wex}{how fast does a table fill?}
+A server has room for 1024 half-open connections and waits 60 seconds for the ACK. A flood sends 500 SYN packets per second. The table is full after $1024/500\approx2$ seconds. To survive without cookies it would need $500\cdot60=30\,000$ places.
+\end{wex}
+
+\subsection{Assets, audits, vulnerabilities}
+You cannot protect what you do not know. \textbf{Asset management} is a list: what, where, owner, value, version, end of support. \textbf{Audit:} an independent check of whether the rules are written, followed and useful. Steps: plan and scope, collect evidence, test samples, report findings with a grade, check the repair.\par
+\textbf{Vulnerability assessment} finds and ranks known weaknesses, mostly with a program. \textbf{Penetration test:} an expert, with a written contract, tries to use the weaknesses. A \textbf{CVE} number names one public weakness; \textbf{CVSS} gives it a score from 0 to 10.
+
+\subsection{Intrusion detection and prevention}
+\cmp{Question}{IDS (detection)}{IPS (prevention)}{
+Where & beside the traffic, gets a copy & in the traffic\\
+Action & alarm & drops the packet, closes the connection\\
+False alarm & costs time & blocks a real user\\
+If it fails & no warning & traffic may stop\\}
+\cmp{Question}{Network based}{Host based}{
+Sees & packets of a whole network part & files, logs, processes of one machine\\
+Strength & one sensor for many machines & sees what happens after decryption\\
+Weakness & blind in encrypted traffic & must be installed everywhere; can be switched off by an attacker with full rights\\}
+\textbf{Signature method:} compares with a list of known patterns. Few false alarms, blind for new attacks. \textbf{Anomaly method:} learns what is normal and reports what is different. Can see new attacks, more false alarms.
+\begin{wex}{why so many alarms are false}
+Out of 100\,000 connections 100 are attacks. The system finds 99\% of the attacks and gives a false alarm for 1\% of the good connections.\par
+True alarms: $100\cdot0.99=99$.\par
+False alarms: $99\,900\cdot0.01=999$.\par
+Share of true alarms: $99/(99+999)=9\%$. So a very small false-alarm rate matters more than a perfect detection rate. This is called the \emph{base-rate fallacy}.
+\end{wex}
+\textbf{SIEM} (security information and event management): collects logs from all machines in one place, puts them on one time line and joins them. One failed login is nothing; 200 failed logins and then a success is an alarm.\par
+\textbf{Network session analysis:} looks at whole conversations: who, with whom, when, how long, how many bytes. A printer that sends two gigabytes abroad at night is suspicious, even if the content is encrypted.\par
+\textbf{System integrity validation:} store the hash of each important file on a safe medium. Calculate again each night. A changed hash without a planned update is an alarm.
+
+\solved{2}
+\begin{pyq}{Vulnerability and denial of service}{BIT Mesra, CA521 Cyber Security, Nov 2023, Q2(b)}{5 marks}
+\question{What is a vulnerability? Explain denial of service with reference to operating system vulnerability.}
+\step{\textbf{Vulnerability:} a weakness in design, program, setting or use, through which a threat can harm an asset.}
+\step{\textbf{Denial of service:} the system cannot serve its real users, because something limited is used up or a part has crashed.}
+\step{\textbf{In the operating system} there are two ways. (a) \emph{Limited tables:} half-open connections, processes, open files, memory. Without limits one user can take all. (b) \emph{A fault in the kernel or a driver:} a wrongly formed packet that the program did not expect stops the machine.}
+\step{\textbf{Protection:} updates against (b). Against (a): limits per user and per process, SYN cookies, a watchdog that restarts services, monitoring, more than one server.}
+\answer{Give the definition, one example of each way, and one protection for each.}
+\end{pyq}
+\begin{pyq}{Network and host based prevention}{BIT Mesra, CA521, Nov 2023, Q4(a)}{5 marks}
+\question{What are network based intrusion prevention systems? How are they different from host based ones?}
+\answer{A network based IPS is placed \emph{in} the line, usually behind the firewall. It reassembles the traffic, compares it with signatures and with normal behaviour, and drops bad packets before they arrive. A host based IPS is a program on one computer that watches system calls, files, registry and local connections and stops a bad action. \textbf{Differences} (write as a table): place, view, encrypted traffic, number of installations, load (network delay against processor time), what happens when it fails. \textbf{Best:} both together, for example network based at the border and host based on servers.}
+\end{pyq}
+\begin{pyq}{Network traffic analysis}{BIT Mesra, CA521, Nov 2023, Q4(b)}{5 marks}
+\question{What is network traffic analysis? Mention two points about its importance.}
+\answer{It is the collection and study of data about network traffic (full packets or only flow records: addresses, ports, times, bytes) to learn what is normal and to find faults and attacks. \textbf{Importance:} (1) \emph{Early detection:} data leaving at unusual hours, contact with a known bad address, spreading inside. It works even when the content is encrypted, because the pattern stays visible. (2) \emph{Investigation:} stored records show when it began and which machines were touched. Further: planning of capacity, proof for audits.}
+\end{pyq}
+\begin{pyq}{SYN flood: detect it}{NIT Hamirpur, CS-711 Intrusion Detection System, M.Tech, May 2018, Q4 (related course)}{6 marks}
+\question{What is a TCP SYN flood attack? How can we detect it with netstat or Wireshark? Describe the characteristics of the traffic.}
+\step{\textbf{Attack:} many SYN packets, often with false sender addresses. The server answers and waits. The table of half-open connections fills up.}
+\step{\textbf{netstat on the server:} count the lines in state \texttt{SYN\_RECV} (called \texttt{SYN\_RECEIVED} on Windows). Normally there are few. Hundreds that stay are an alarm.}
+\step{\textbf{Wireshark:} show only packets with SYN set and ACK not set. Compare their number with the number of completed handshakes.}
+\step{\textbf{Unusual signs:} many SYN, few ACK; many senders with one packet each; one target port; equal packet size; sudden start.}
+\answer{Add the defence: SYN cookies, shorter waiting time, limits, filtering of false addresses at the provider.}
+\end{pyq}
+\begin{pyq}{Fragmentation of a 2366-byte packet}{NIT Hamirpur, CS-711, May 2018, Q5 (related course)}{6 marks}
+\question{Why do IP packets use fragmentation? Describe it for a 2366-byte packet on Ethernet. What helps against fragmentation attacks?}
+\step{Ethernet carries at most 1500 bytes per frame (MTU). A larger packet must be cut.}
+\step{We assume that 2366 is the total length with a 20-byte header. Data: $2366-20=2346$ bytes.}
+\step{Each fragment has its own header: at most $1500-20=1480$ data bytes. 1480 is a multiple of 8, as needed.}
+\step{Fragment 1: 1480 bytes of data, total 1500, offset 0, more-fragments flag 1.}
+\step{Fragment 2: $2346-1480=866$ bytes, total 886, offset $1480/8=185$, flag 0.}
+\answer{Two fragments: 1500 and 886 bytes. \textbf{Protection:} the firewall reassembles before it checks; it drops overlapping, too small or never completed fragments; the sender avoids fragments by finding the smallest MTU of the way (path MTU discovery); updated systems.}
+\end{pyq}
+\begin{pyq}{Read a Snort rule}{NIT Hamirpur, CS-711, May 2018, Q9 (related course)}{6 marks}
+\question{Describe Snort and its modes. Explain the rule: alert tcp \$EXTERNAL\_NET 27374 -> \$HOME\_NET !23 (msg:"BACKDOOR subseven 22"; flags: A+; content: "|0d0a5b\dots|"; reference: \dots; sid:103; classtype:misc-activity; rev:4;)}
+\step{\textbf{Snort} is a free network intrusion detection system. \textbf{Modes:} sniffer (show packets), packet logger (store them), detection (compare with rules). Placed in the line it can also block.}
+\step{\textbf{Head of the rule:} \texttt{alert} = give an alarm; \texttt{tcp} = protocol; from the outside network, source port 27374; \texttt{->} = direction; to our network, any port \emph{except} 23 (\texttt{!} means not).}
+\step{\textbf{Options in the bracket:} \texttt{msg} = text of the alarm; \texttt{flags: A+} = the ACK flag is set, others may be set too; \texttt{content} = these bytes (written in hexadecimal) must be in the packet; \texttt{reference} = where to read more; \texttt{sid} = number of the rule; \texttt{classtype} = category; \texttt{rev} = version.}
+\answer{The rule warns when an outside machine answers from port 27374, the usual port of an old remote-control trojan, with the typical bytes of that program.}
+\end{pyq}
+
+\section{Unit 3: Internet, cloud and web security}
+\subsection{Typical weaknesses and their cure}
+The syllabus names these weaknesses. Learn each with a cause and a protection.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Weakness} & \textbf{Example} & \textbf{Protection}\\\midrule
+In software & input is not checked; old library & code review, tests, updates, list of components\\
+System administration & standard password, test account left & checklist, automatic setting, second person checks\\
+Complex network architecture & nobody knows all connections & plan, zones, remove what is not used\\
+Open access to organizational data & shared folder ``everyone'' & classify data, least privilege, review each quarter\\
+Weak authentication & short or reused password & multi-factor, passkeys, block after many trials\\
+Weak authorization & any logged-in user opens any record & check rights on the server at every request\\
+Unprotected broadband communication & home router with old software, plain HTTP & update, WPA3, TLS, VPN\\
+Poor awareness & a click on a false invoice & short training, simple way to report, no blame\\\bottomrule\end{tabularx}}
+
+\subsection{Cloud and social networks}
+\idea{In the cloud the provider protects the cloud itself; you protect what you put \emph{into} it. This is the \textbf{shared responsibility} model.}
+\cfig{\begin{tikzpicture}[y=5.2mm,font=\footnotesize]
+\foreach \c/\n in {0/{Infrastructure (IaaS)},3.6/{Platform (PaaS)},7.2/{Software (SaaS)}}\node[font=\small\bfseries] at (\c,1.2){\n};
+\foreach \r/\t in {0/{data, users},-1/application,-2/{runtime, OS},-3/{virtual machine host},-4/{hardware, building}}{
+ \foreach \c/\k in {0/-2,3.6/-1,7.2/0}{\pgfmathparse{\r>=\k?1:0}\ifnum\pgfmathresult=1 \node[draw,fill=ideaorange!18,minimum width=33mm,minimum height=5mm] at (\c,\r){\t};\else\node[draw,fill=cblight,minimum width=33mm,minimum height=5mm] at (\c,\r){\t};\fi}}
+\end{tikzpicture}}{Orange = the customer must protect it. Blue = the provider. Your data and your users are always yours.}
+\textbf{Main cloud dangers:} storage that is open to all by a wrong setting, stolen access keys, too many rights, no logs. \textbf{Protection:} automatic checks of settings, short-lived keys, encryption, multi-factor for administrators, backup outside the account.\par
+\textbf{Social networks:} dangers are false profiles, collecting of personal facts for phishing, stolen accounts, harmful links, loss of company secrets. \textbf{Protection:} second factor, private settings, check of connected apps, a written rule on what employees may post.
+
+\subsection{Access control, authentication, audit}
+\textbf{Four steps:} \emph{identification} (who do you say you are?), \emph{authentication} (prove it), \emph{authorization} (what may you do?), \emph{accounting} (what did you do?).\par
+\textbf{Factors:} something you \emph{know} (password), \emph{have} (phone, key), \emph{are} (finger, face). Two passwords are one factor. A password and a code from the phone are two.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Model} & \textbf{Who decides} & \textbf{Example}\\\midrule
+DAC, discretionary & the owner of the file & Linux file permissions\\
+MAC, mandatory & fixed labels of the system & military: ``secret'' may not be read with ``confidential'' clearance\\
+RBAC, role based & the role & ``examiner'' may enter marks, ``student'' may read own marks\\
+ABAC, attribute based & a rule over properties & only from the campus, only until the last date\\\bottomrule\end{tabularx}}
+
+\textbf{Least privilege:} each user gets only the rights needed for the work. \textbf{Separation of duties:} the person who orders a payment does not release it.
+\begin{wex}{how long resists a password?}
+A thief has a table of badly made fast hashes and can test $10^{10}$ passwords each second.\par
+8 small letters: $26^8\approx2.1\cdot10^{11}$ possibilities: all tested in about 21 seconds.\par
+12 characters out of 94: $94^{12}\approx4.8\cdot10^{23}$: about 1.5 million years.\par
+But this is true only for \emph{random} passwords. ``Password@123'' stands in every list and falls at once. So: a password manager, a second factor, and a slow salted hash on the server.
+\end{wex}
+\textbf{IT audit} checks the controls with evidence: list of users against list of employees, dates of updates, a test of the backup, a sample of log entries. \textbf{Audit trail:} a record who did what and when, that the user himself cannot change.
+
+\subsection{OWASP: the ten great web risks}
+\textbf{OWASP} (Open Worldwide Application Security Project; the syllabus still writes ``Open Web'') is a non-profit group that publishes free guides. Its list of the ten great risks was renewed in \textbf{2025}. Older books show the list of 2021 or 2017.
+{\footnotesize\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{2025} & \textbf{Risk} & \textbf{Meaning} & \textbf{Protection}\\\midrule\endhead\bottomrule\endfoot
+A01 & Broken access control & a user reaches data of others & check rights on the server; deny by default\\
+A02 & Security misconfiguration & standard password, debug page open & same hardened setting everywhere, automatic check\\
+A03 & Software supply chain failures & a used library or build tool is bad & list of components, updates, signed packages\\
+A04 & Cryptographic failures & plain HTTP, weak hash & TLS, strong algorithms, key care\\
+A05 & Injection & input is run as a command (SQL, script) & prepared statements, check input, encode output\\
+A06 & Insecure design & the idea itself has a hole & threat model before coding\\
+A07 & Authentication failures & weak login, long sessions & multi-factor, limits, new session after login\\
+A08 & Software or data integrity failures & update or data is accepted without check & signatures, safe pipeline\\
+A09 & Logging and alerting failures & nobody notices & central logs, alarms, practice\\
+A10 & Mishandling of exceptional conditions & an error opens the door & fail closed, one place for errors\\
+\end{longtable}}
+\begin{wex}{why prepared statements stop SQL injection}
+\textbf{Weak:} the program joins text: \texttt{"... WHERE name = '" + input + "'"}. The database cannot tell which part is command and which is data. Special characters in the input can change the command.\par
+\textbf{Safe:} \texttt{SELECT * FROM users WHERE name = ?} and the input is sent separately. The command is fixed \emph{before} the input arrives. The input can only be a value, whatever it contains.\par
+The same idea helps against cross-site scripting: text from users is \emph{encoded} before it goes into a page, so that the browser shows it and does not run it.
+\end{wex}
+\textbf{Web site audit and vulnerability assessment:} (1) written permission and scope; (2) list of pages, forms, components; (3) automatic scan with low load; (4) manual check of login, rights and logic; (5) ranking by CVSS and by business damage; (6) report with proof and repair; (7) test again after the repair.
+
+\solved{3}
+\begin{pyq}{Web based and system based attacks}{BIT Mesra, CA521, Nov 2023, Q1(b)}{5 marks}
+\question{Differentiate between web based attack and system based attack. Illustrate with examples.}
+\answer{\textbf{Web based:} aims at a web site or its users, comes through the browser or HTTP. Examples: injection, cross-site scripting, session theft, phishing page, false DNS answer, flood of requests. Protection: input checks, TLS, secure cookies, updates of the web software.\par
+\textbf{System based:} aims at a computer or its operating system, comes through files, programs, open services. Examples: virus, worm, trojan, backdoor, rootkit, bot. Protection: updates, few rights, protection program, hardening, backups.\par
+\textbf{Example that joins both:} a false web page (web based) makes the user load a trojan (system based). Write also a table with the points target, way in, trace (web log against system log), protection.}
+\end{pyq}
+\begin{pyq}{Access control and audit}{BIT Mesra, CA521, Nov 2023, Q2(a)}{5 marks}
+\question{Give an overview of access control and audit.}
+\step{Define access control: only allowed subjects (users, programs) do allowed actions on objects (files, devices).}
+\step{Four steps: identification, authentication, authorization, accounting.}
+\step{Models: DAC, MAC, RBAC, ABAC, one line and one example each. Principles: least privilege, separation of duties, deny by default.}
+\step{Define audit: independent check of controls with evidence. Kinds: internal, external. Needs an audit trail that cannot be changed.}
+\answer{Connect them: access control \emph{prevents}, audit \emph{proves and discovers}. Example: RBAC gives an examiner the right to enter marks; the audit finds that a former examiner still has the role.}
+\end{pyq}
+
+\section{Unit 4: Malware, hardening, mobile, IoT, web services}
+\subsection{Types of malware}
+\idea{Malware is software made to harm. The types differ in how they spread and what they want.}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.1cm}@{}}\toprule
+\textbf{Type} & \textbf{What it does} & \textbf{Spreads by} & \textbf{Special protection}\\\midrule
+Virus & puts itself into other files & a person opens the file & scan, no unknown macros\\
+Worm & copies itself through the network & alone, through a weakness & quick updates, network zones\\
+Trojan & looks useful, does harm in secret & the user installs it & only trusted sources\\
+Rootkit & hides itself deep in the system & after a break-in & signed boot; new installation\\
+Bot / zombie & waits for commands of a master & worm or trojan & watch outgoing traffic\\
+Adware & shows unwanted advertising & free programs & careful installation\\
+Spyware & collects passwords, screen, keys & trojan & rights per app, second factor\\
+Ransomware & encrypts files and asks for money & phishing, weak remote login & backup that is not connected\\\bottomrule\end{tabularx}}
+
+\cmp{Question}{Virus}{Worm}{
+Needs a host file? & yes & no\\
+Needs a person? & usually yes & no\\
+Main damage & files & also the network, by its traffic\\
+Speed & slow & very fast\\}
+\textbf{Malware analysis} (done by specialists in a closed laboratory): \emph{static} = look at the file without running it (hash, readable text, structure). \emph{Dynamic} = run it in a \textbf{sandbox}, an isolated virtual machine without a way to the real network, and watch files, registry and connections. The result is a list of signs (file hash, address, name) with which other machines are searched.\par
+\textbf{Ransomware, first steps of the victim:} separate the machine from the network; do not switch off servers without advice (memory may hold traces); report; find the way in and close it; restore from a clean backup; change passwords. Payment gives no guarantee.
+
+\subsection{Operating system hardening}
+\textbf{Hardening} means to make the surface that can be attacked as small as possible.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3.7cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Area of the syllabus} & \textbf{What to do}\\\midrule
+Process management & know the normal processes; run services with a low account; allow only listed programs; stop unknown autostart entries\\
+Memory management & keep on: address randomization (ASLR), no execution in data areas (DEP / NX), stack protection. They make memory errors hard to use\\
+Task management & check scheduled tasks and cron jobs; each one has an owner; malware often hides there to start again\\
+Windows registry & the central database of settings: allow changes only for administrators, watch the autostart keys, save a copy before a change\\
+Services & switch off what is not needed; no shared account; restart rules\\
+Other settings & updates, disk encryption, host firewall, screen lock, audit log, secure boot\\\bottomrule\end{tabularx}}
+
+\subsection{Biometrics, mobile, IoT}
+\textbf{Biometrics} use a body feature. \textbf{FAR} (false accept rate) = strangers let in. \textbf{FRR} (false reject rate) = the right person refused. A stricter limit lowers FAR and raises FRR. Where both are equal lies the \emph{equal error rate}; smaller is better. Weak point: a stolen password can be changed, a finger cannot. So the template must stay encrypted in the device.\par
+\textbf{Android and iOS:} both run each app in its own sandbox, ask for rights, check signatures and encrypt the storage. \textbf{Hardening:} updates; long screen code; apps only from the official store; few rights; remote wipe; no rooting or jailbreak (it removes the sandbox walls); for companies a central management with a separate work area.\par
+\textbf{IoT} devices are small, cheap, many, and stay for years. Problems: standard password, no updates, plain traffic, open service ports. \textbf{Protection:} own password for each device, signed updates, own network zone, TLS or DTLS where possible, a plan for the end of support.
+
+\subsection{Web servers, HTTP, SOAP and REST}
+\textbf{Web server configuration:} newest version; low account; no list of folders; no version number in answers; only TLS 1.2 and 1.3; only needed HTTP methods; limits for size and rate; security headers (HSTS, content security policy); logs.\par
+\textbf{HTTP is stateless,} so a login is remembered by a \emph{session cookie}. Set it \texttt{Secure} (only over TLS), \texttt{HttpOnly} (scripts cannot read it), \texttt{SameSite} (not sent from foreign pages), with a short life.
+\cmp{Point}{SOAP}{REST}{
+What it is & a protocol with XML envelope & a style over HTTP, often JSON\\
+Message security & WS-Security: signature and encryption \emph{inside} the message & TLS for the way; signed tokens (JWT)\\
+Login & tokens in the header (user name, X.509, SAML) & OAuth 2.0, API key\\
+Typical danger & XML with outside references; very deep XML & missing check of rights for one object; too much data in the answer\\}
+\textbf{Why message security?} TLS ends at each station. If a message passes a middle station, only security inside the message protects it from end to end.
+
+\solved{4}
+\begin{pyq}{Security for SOAP services}{BIT Mesra, CA521, Nov 2023, Q3(a)}{5 marks}
+\question{Explain the basic security for SOAP services.}
+\step{A SOAP message is an XML envelope with a header and a body. It may pass several stations.}
+\step{\textbf{Transport level:} TLS between two stations. Simple and fast, but each station sees the plain message.}
+\step{\textbf{Message level (WS-Security):} the header carries (a) a \emph{security token}: who sends; (b) an \emph{XML signature}: nothing was changed; (c) \emph{XML encryption} of chosen parts; (d) a time stamp and nonce against replay.}
+\step{\textbf{At the server:} check the message against the schema, forbid outside references in XML, limit size and depth, check the rights for each operation, write a log.}
+\answer{Draw: Envelope [ Header: token, time stamp, signature | Body: encrypted data ].}
+\end{pyq}
+\begin{pyq}{Identity management for web services}{BIT Mesra, CA521, Nov 2023, Q3(b)}{5 marks}
+\question{Explain identity management concerning web services.}
+\step{\textbf{Task:} manage digital identities during their whole life: create, change, use, remove.}
+\step{\textbf{Three roles:} the \emph{user}; the \emph{identity provider}, which checks the login; the \emph{service provider}, which trusts it.}
+\step{\textbf{Flow:} the user asks the service; the service sends him to the identity provider; he logs in there; he comes back with a signed token; the service checks signature, time and receiver, and gives access.}
+\step{\textbf{Standards:} SAML (XML, often in companies), OAuth 2.0 (gives limited rights to an app), OpenID Connect (login on top of OAuth), WS-Trust and WS-Federation for SOAP.}
+\answer{Advantages: single sign-on, one place to block a person, no password at each service. Danger: the identity provider is a single point of failure, so it needs the best protection.}
+\end{pyq}
+\begin{pyq}{Virus, worm, intruder}{NIT Hamirpur, MA-411, Nov 2023, Q10, first part (related course)}{6 marks}
+\question{Write a short note on virus, worms and intruders.}
+\answer{\textbf{Virus:} code that joins itself to a program or document and runs when a person opens it. Life: sleeping, spreading, trigger, action. \textbf{Worm:} an independent program that copies itself over the network through a weakness; it can stop networks by its traffic alone. \textbf{Intruder:} a person. Three classes from Stallings: \emph{masquerader} (an outsider who uses a real account), \emph{misfeasor} (a real user who does more than allowed), \emph{clandestine user} (one who takes control rights and avoids the logs). Protection: updates, few rights, multi-factor, IDS, log review.}
+\end{pyq}
+
+\section{Unit 5: Law, standards, policy, evidence}
+\subsection{Who does what in cyberspace}
+\textbf{International law:} states agree that the ordinary law (respect for other states, no use of force) is valid in cyberspace too; how exactly is still discussed. The \textbf{Budapest Convention} on cybercrime (2001) helps police of different countries to work together; India has not joined it. A new \textbf{United Nations Convention against Cybercrime} was adopted in December 2024. Problem: attacker, server and victim are often in three countries.\par
+\textbf{State:} makes laws, protects important infrastructure, runs emergency teams, prosecutes. \textbf{Private sector:} owns most networks, must protect them, reports incidents, shares warnings. So \emph{public--private partnership} is one of the aims of the Indian policy.\par
+\textbf{Standards:} ISO/IEC 27001 (management system for information security, can be certified), ISO/IEC 27002 (list of controls), NIST Cybersecurity Framework 2.0 (govern, identify, protect, detect, respond, recover), PCI DSS (payment cards), Common Criteria (ISO/IEC 15408, products).
+
+\subsection{The Indian cyberspace}
+\cfig{\begin{tikzpicture}[node distance=5mm and 6mm]
+\node[bx,text width=4.3cm] (a) {\textbf{CERT-In}\\national team for incidents\\(Section 70B)};\node[bx,right=of a,text width=4.3cm] (b) {\textbf{NCIIPC}\\protects critical infrastructure\\(Section 70A)};\node[bx,right=of b,text width=4.3cm] (c) {\textbf{I4C}\\cyber crime coordination;\\portal and helpline 1930};
+\end{tikzpicture}}{Three Indian bodies that you should be able to name.}
+\textbf{Information Technology Act 2000} (changed in 2008): makes electronic records and signatures valid and defines offences.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{1.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+\textbf{Section} & \textbf{About} & \textbf{Highest punishment}\\\midrule
+43 & access, copying, damage, denial of access without permission & compensation (civil)\\
+66 & the acts of Section 43, done dishonestly & 3 years or 5 lakh rupees or both\\
+66B & keeping a stolen device & 3 years or 1 lakh or both\\
+66C & identity theft: password, signature of another & 3 years and 1 lakh\\
+66D & cheating by pretending to be somebody else & 3 years and 1 lakh\\
+66E & pictures that violate privacy & 3 years or 2 lakh or both\\
+66F & cyber terrorism & imprisonment for life\\
+67 & obscene material & first time 3 years and 5 lakh\\\bottomrule\end{tabularx}}
+
+\textbf{Section 66A} (offensive messages) was struck down by the Supreme Court in \emph{Shreya Singhal v.\ Union of India} (24 March 2015), because its words were too vague for a free society. Do not quote it as valid law.\par
+Since 1 July 2024 the general criminal law is the \textbf{Bharatiya Nyaya Sanhita} (in place of the Indian Penal Code): cheating Section 318, stalking Section 78, extortion Section 308, defamation Section 356.\par
+\textbf{CERT-In Directions of 28 April 2022:} report listed incidents within \textbf{6 hours} after noticing; keep logs for \textbf{180 days} in India; set all clocks by the national time servers; name a contact person.\par
+\textbf{Digital Personal Data Protection Act 2023:} personal data only with consent or another legal ground, only for the stated purpose, with protection. The Rules were notified in November 2025 and start in steps; the main duties, among them the report of a data breach, begin after 18 months, in \textbf{May 2027}.
+
+\subsection{National Cyber Security Policy 2013}
+\textbf{Vision:} ``To build a secure and resilient cyberspace for citizens, businesses and Government.''\par
+\textbf{Mission:} protect information and its infrastructure, build the ability to prevent and answer threats, reduce weaknesses and damage, by institutions, people, processes, technology and cooperation.\par
+\needspace{9\baselineskip}
+\textbf{14 objectives,} in groups:
+\begin{itemize}
+\item \emph{Trust and rules:} a secure cyber ecosystem; a framework for assurance and global standards; stronger regulation.
+\item \emph{Watch and answer:} national and sector teams, 24 hours a day; protection of critical infrastructure by a national centre (NCIIPC).
+\item \emph{Technology:} Indian security technology; test centres for products.
+\item \emph{People:} \textbf{500\,000 professionals in five years}; a culture of security.
+\item \emph{Business and citizens:} money advantages for firms that follow the standards; protection of privacy; prevention and prosecution of crime.
+\item \emph{Working together:} public--private partnership; global cooperation.
+\end{itemize}
+\textbf{Criticism you can write:} no fixed budget, no dates except the five years, no duty for private firms, older than cloud and artificial intelligence in daily use. A newer National Cyber Security Strategy has been drafted, but sources of 2026 say it was not yet released. So the policy of 2013 is still the valid one (checked December 2026).
+
+\subsection{Cyber forensics and evidence}
+\textbf{Cyber forensics:} to find, save, study and present digital traces in such a way that a court can trust them.\par
+\textbf{Digital evidence} is easily changed, easily copied, may disappear, and is often far away. It must be \emph{relevant}, \emph{authentic} (unchanged), \emph{complete}, \emph{reliable} and lawfully collected.\par
+\textbf{In an Indian court} an electronic record needs a certificate under \textbf{Section 63 of the Bharatiya Sakshya Adhiniyam 2023} (since 1 July 2024, in place of Section 65B of the Evidence Act). It is signed by the person in charge of the device and by an expert, and contains the hash value.
+
+\solved{5}
+\begin{pyq}{National Cyber Security Policy}{BIT Mesra, CA521, Nov 2023, Q5(a)}{5 marks}
+\question{Explain the aim and objective of the National Cyber Security Policy 2013.}
+\answer{Begin with the reason: the policy is the first umbrella document for all users of cyberspace, from the home user to the Government. Then the vision (one sentence), the mission (one sentence), and seven or eight objectives with the numbers: 24-hour centres (CERT-In, NCIIPC), 500\,000 trained people in five years, Indian technology, test centres, stronger law, culture of security, public--private partnership, global cooperation. End with one sentence of criticism.}
+\end{pyq}
+\begin{pyq}{Fraud, defamation, harassment}{BIT Mesra, CA521, Nov 2023, Q5(b)}{5 marks}
+\question{Explain these areas under cyber law: internet fraud, defamation, harassment and stalking.}
+\step{\textbf{Internet fraud:} deceiving somebody online to get money or data: false shop, phishing, false customer service. Law: IT Act 66C and 66D; cheating, Bharatiya Nyaya Sanhita 318. First help: telephone 1930 at once, so that the bank can stop the money.}
+\step{\textbf{Defamation:} a false statement, published online, that damages the good name of a person. Law: Bharatiya Nyaya Sanhita 356; also a civil claim. True statements for the public good are an exception.}
+\step{\textbf{Harassment and stalking:} repeated unwanted messages, following somebody online, threats, publishing of private pictures. Law: 78 (stalking), 351 (threat), IT Act 66E and 67.}
+\answer{For each: meaning, example, law, first step of the victim (save proof with date and address, report on the national portal). The paper is from 2023; since July 2024 the new section numbers are valid.}
+\end{pyq}
+
+\section{Unit 6: Procedures of an investigation}
+\subsection{The scene: document first}
+\cfig{\begin{tikzpicture}[node distance=5.5mm]
+\node[bx] (a) {identify};\foreach \p/\n/\t in {a/b/preserve,b/c/collect,c/d/examine,d/e/analyse,e/f/report}{\node[bx,right=of \p] (\n) {\t};\draw[->,thick] (\p)--(\n);}
+\end{tikzpicture}}{The way of a piece of digital evidence. The original is touched as little as possible.}
+\begin{enumerate}
+\item Safety, legal order, and nobody touches a keyboard.
+\item Photographs: room, screens, cables. A sketch, a time, a name for each object.
+\item \textbf{Collect in the order of volatility:} processor and memory, network connections, running processes, disk, logs on other machines, backups. Memory is lost when the power goes.
+\item Pack: antistatic bags, seal, label. Phones into a shielding bag, so that they cannot be deleted from far away.
+\item \textbf{Chain of custody:} a form that shows without a gap who had the object, when, and why.
+\end{enumerate}
+\subsection{Imaging}
+\idea{Never work on the original. Make an exact copy (image) and work on the copy.}
+\textbf{Full volume image:} every sector, also deleted files and unused space. \textbf{Partial volume image:} only chosen parts, for example some folders. It is quicker and smaller, and sometimes the only way (a running main server, limited legal order). Danger: hidden or deleted data is missed. Then record the partition information and the reason for the choice.\par
+\textbf{Method:} connect the disk through a \emph{write blocker}; calculate the hash of the original; copy; calculate the hash of the copy; both must be equal; store two copies; write everything down.
+\begin{wex}{what the hash proves}
+Original disk, SHA-256: \texttt{9f3a\dots c1}. Copy: \texttt{9f3a\dots c1}. Equal: the copy is exact. (These values are invented.)\par
+Before the trial the hash is calculated again. If it were \texttt{71b0\dots 5e}, one bit or more has changed and the court may refuse the evidence. MD5 is still seen in old reports, but two different files with the same MD5 can be made; use SHA-256.
+\end{wex}
+\subsection{Four kinds of investigation}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Case} & \textbf{Where are the traces?} & \textbf{Questions to answer}\\\midrule
+Web attack & web server log (address, time, request, status code, program name), application log, database log, firewall & First strange request? Which page? What was read or changed? Is a new file on the server?\\
+Denial of service & flow records, router and firewall counters, provider & Kind of flood? Start and end? Sources (often false)? Is it covering another attack?\\
+Internet crime & accounts, payment data, provider records, phone & Who used the address at this time (with time zone)? Where did the money go? A legal request to the provider is needed\\
+Email crime & full header, mail server log, attachment & Which way did the mail take? Does the sender fit?\\\bottomrule\end{tabularx}}
+
+\textbf{Reading an email header:} each mail server puts a \texttt{Received} line \emph{on top}. So read from the \textbf{bottom} (sender) to the top (you). Lines below the first server that you trust can be false.\par
+\textbf{Three checks:} \emph{SPF}: may this server send for this domain? \emph{DKIM}: is the domain's signature correct? \emph{DMARC}: what to do if the visible sender does not fit?
+\begin{wex}{is this mail from the bank?}
+\begin{itemize}
+\item From: ``Your Bank'' \texttt{<service@bank.example>}
+\item Lowest trusted line: \texttt{Received: from mail.shop.example}
+\item Result line: \texttt{spf=fail; dkim=none; dmarc=fail}
+\end{itemize}
+The sending server does not belong to the bank, there is no signature, and the check of the domain fails. So the sender is false. Next steps: save the mail \emph{as a file} (a screenshot has no header), hash it, block the link, ask the operator of \texttt{shop.example}: his server may be a victim too.
+\end{wex}
+\textbf{The report:} who asked, what was received (with hash), tools and versions, steps, findings, limits, conclusion. Facts and opinions stay separate. Another expert must be able to repeat it.
+\traps{Switching the computer off first & memory, open connections and keys of encrypted disks are lost\\
+Looking ``quickly'' into the files & every access changes time stamps\\
+An IP address is a person & many people share one address; you need time, time zone and provider records\\
+A screenshot is enough & it shows no header, no hash, and can be changed\\}

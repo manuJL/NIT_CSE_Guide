@@ -1,0 +1,23 @@
+\begin{pyq}{S01}{Simultaneous equations with irrational roots}{Mid 2020 (old) Q2(b), 3 marks}
+\question{Solve the system $x'+5x+y=e^{t}$, $\;y'-x-3y=e^{2t}$. \;(The right sides are faint in the photo; this is the most likely reading.)}
+
+\what{$x(t)$, $y(t)$.}
+
+\method{Express $x$ from the second equation $\to$ one equation in $y$ $\to$ CF + PI $\to$ $x$ from $y$.}
+
+\step{Operator form: $(\D+5)x+y=e^t$, $-x+(\D-3)y=e^{2t}$. From the second, $x=(\D-3)y-e^{2t}$.}
+
+\step{Substitute into the first: $(\D+5)(\D-3)y-(\D+5)e^{2t}+y=e^t$, i.e.
+\[(\D^2+2\D-14)y=e^t+7e^{2t}. \]\mk{1 mark}}
+
+\step{CF: $m=-1\pm\sqrt{15}$. PI: $\frac{e^t}{1+2-14}+\frac{7e^{2t}}{4+4-14}=-\frac{e^t}{11}-\frac{7e^{2t}}6$. \mk{1 mark}}
+
+\step{$x=(\D-3)y-e^{2t}$: each $e^{mt}$ term is multiplied by $m-3$; for the PI, $(\D-3)\big(-\frac{e^t}{11}\big)=\frac{2e^t}{11}$ and $(\D-3)\big(-\frac{7e^{2t}}6\big)-e^{2t}=\frac{7e^{2t}}6-e^{2t}=\frac{e^{2t}}6$. \mk{1 mark}}
+
+\ans{$y=C_1e^{(\sqrt{15}-1)t}+C_2e^{-(\sqrt{15}+1)t}-\dfrac{e^t}{11}-\dfrac{7e^{2t}}6$,\\ $x=(\sqrt{15}-4)C_1e^{(\sqrt{15}-1)t}-(\sqrt{15}+4)C_2e^{-(\sqrt{15}+1)t}+\dfrac{2e^t}{11}+\dfrac{e^{2t}}6$.}
+\verify{SymPy's system solver gives the same pair.}
+\traps{
+$m-3$ for $m=-1-\sqrt{15}$ & It is $-4-\sqrt{15}=-(\sqrt{15}+4)$.\\
+}
+\tip{irrational roots are fine: keep them as surds, do not round.}
+\end{pyq}

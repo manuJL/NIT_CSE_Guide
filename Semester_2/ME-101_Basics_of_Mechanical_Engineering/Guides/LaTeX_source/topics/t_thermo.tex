@@ -1,0 +1,472 @@
+% ===================== CONCEPT: Thermodynamics =====================
+\section{Thermodynamics: words, laws and engines}\label{sec:thermo}
+\idea{Thermodynamics is the book-keeping of energy. Energy can enter or leave a thing as \textbf{heat} or as \textbf{work}, and whatever does not leave stays inside as \textbf{internal energy}. The first law says the accounts must balance. The second law says heat cannot be turned completely into work, and does not flow from cold to hot by itself.}
+
+\life{A pressure cooker on a stove: heat goes in from the flame, the steam pushes the whistle up (work), and the rest stays inside as hot, high-pressure steam (internal energy).}
+
+\subsection{Heat, temperature and specific heat}
+\textbf{Temperature} tells how hot a body is. \textbf{Heat} is energy that flows \emph{because of} a temperature difference. A cup of tea at $80^\circ$C is hotter than a bucket of water at $40^\circ$C, but the bucket holds more energy.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Substance & Specific heat $c$ (kJ/kg\,K) & Heat for 2 kg to rise by 10 K & Working\\
+\midrule
+Water & 4.187 & 83.7 kJ & $2\times4.187\times10$\\
+Iron (about) & 0.45 & 9 kJ & $2\times0.45\times10$\\
+Air at constant pressure & $c_p = 1.005$ & 20.1 kJ & $2\times1.005\times10$\\
+Air at constant volume & $c_v = 0.718$ & 14.4 kJ & $2\times0.718\times10$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Specific heat capacity} is the heat needed to raise 1 kg of a substance by 1 K:
+\boxedeq{Q = m\,c\,\Delta T, \qquad c_p - c_v = R, \qquad \gamma = \frac{c_p}{c_v}}
+A gas needs \emph{more} heat at constant pressure because it also expands and does work while it is being heated.
+\begin{symtab}
+$Q$ & heat & kJ\\
+$m$ & mass & kg\\
+$c_p$, $c_v$ & specific heats at constant pressure, constant volume & kJ/kg\,K\\
+$R$ & gas constant (air: 0.287) & kJ/kg\,K\\
+$\gamma$ & ratio of specific heats (air: 1.4) & no unit\\
+$\Delta T$ & rise of temperature & K (same size as $^\circ$C)\\
+\end{symtab}
+\remember{Always change temperatures to kelvin in gas and engine formulas: $T(\mathrm{K}) = T(^\circ\mathrm{C}) + 273$. For an ideal gas $PV = mRT$, with $P$ in kPa, $V$ in m$^3$, $R$ in kJ/kg\,K. Then $P\times V$ comes out in kJ.}
+
+\subsection{System, boundary and surroundings}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\draw[thick] (0,0) -- (0,2.2) (2,0) -- (2,2.2) (0,0) -- (2,0);
+\fill[mainc!12] (0.03,0.03) rectangle (1.97,1.2); \fill[gray!50] (0.03,1.2) rectangle (1.97,1.45);
+\draw[dashed,red!70!black,thick] (0.08,0.08) rectangle (1.92,1.15);
+\node at (1,0.6) {gas};
+\draw[-{Latex},orange!80!black,very thick] (1,-0.9) -- (1,-0.05) node[pos=0,below] {heat};
+\draw[-{Latex},blue!60!black,very thick] (1,1.5) -- (1,2.4) node[above] {work};
+\node[align=center] at (1,-2.0) {\textbf{Closed system}\\energy crosses, mass does not};
+\end{scope}
+\begin{scope}[xshift=5cm]
+\fill[mainc!12,draw=black,thick] (0,0.3) -- (1.8,-0.3) -- (1.8,2.1) -- (0,1.5) -- cycle;
+\node at (0.95,0.9) {turbine};
+\draw[-{Latex},very thick,mainc] (-1,1.2) -- (-0.05,1.2) node[pos=0,above] {mass in};
+\draw[-{Latex},very thick,mainc] (1.85,1.7) -- (2.8,1.7) node[above] {mass out};
+\draw[-{Latex},blue!60!black,very thick] (1.85,0.6) -- (2.8,0.6) node[below] {work};
+\node[align=center] at (0.9,-2.0) {\textbf{Open system}\\mass and energy cross};
+\end{scope}
+\begin{scope}[xshift=10.3cm]
+\draw[line width=3pt,gray!60] (0,0) rectangle (2,2); \fill[mainc!12] (0.1,0.1) rectangle (1.9,1.9);
+\node[align=center] at (1,1) {hot tea in a\\perfect flask};
+\node[align=center] at (1,-2.0) {\textbf{Isolated system}\\nothing crosses};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+A \textbf{system} is the part we study; everything outside is the \textbf{surroundings}; the \textbf{boundary} (dashed line) separates them.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+System & Mass crosses? & Energy crosses? & Examples\\
+\midrule
+Closed & no & yes & gas in a piston--cylinder\\
+Open (control volume) & yes & yes & turbine, pump, nozzle, boiler, car engine\\
+Isolated & no & no & ideal thermos flask, the universe\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Property, state, change of state, path, process, cycle}
+\begin{center}
+\begin{minipage}{0.46\linewidth}\centering
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[->] (0,0) -- (5.2,0) node[below] {$V$}; \draw[->] (0,0) -- (0,4) node[left] {$P$};
+\fill (0.9,3.2) circle (2pt) node[above right] {1}; \fill (4.3,0.9) circle (2pt) node[right] {2};
+\draw[very thick,blue!60!black] (0.9,3.2) .. controls (1.4,1.2) and (2.6,0.9) .. (4.3,0.9);
+\draw[very thick,red!70!black] (0.9,3.2) .. controls (2.6,3.3) and (4,2.6) .. (4.3,0.9);
+\node[red!70!black] at (4.0,2.85) {path A}; \node[blue!60!black] at (1.45,1.15) {path B};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.51\linewidth}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Word & Meaning\\
+\midrule
+Property & something measurable that depends only on the state: $P$, $V$, $T$, $U$, $H$\\
+State & the condition fixed by the properties (point 1)\\
+Change of state & any property changes (going from 1 to 2)\\
+Path & the line of all states passed through (A or B)\\
+Process & change of state \emph{together with} its path (e.g. constant pressure)\\
+Cycle & process that returns to its starting state\\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\end{center}
+Going from Hamirpur to Delhi: the two cities are the states, the road you take is the path, and the whole journey is the process. The difference in height between the two cities does not depend on the road, but the petrol you use does.
+
+\begin{itemize}
+\item \textbf{Point function} (property): depends only on the end states. Examples: $P$, $V$, $T$, $U$, $H$. Its small change is an exact differential, written $dU$.
+\item \textbf{Path function:} depends on the path followed. Examples: heat $Q$ and work $W$. Its small amount is written $\delta Q$, $\delta W$. We never say ``$W_2-W_1$'', only ``$W_{1-2}$''.
+\end{itemize}
+
+\textbf{Quasi-static process.} A process done so slowly that the system is almost in equilibrium at every moment. Its characteristic feature is \emph{infinite slowness}. Think of a piston loaded with a pile of sand, from which grains are removed one by one. Every in-between state has a definite $P$ and $V$, so the process can be drawn as a continuous line. If one big weight is removed at once, the piston jumps and only the end states are known (dotted line).
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\draw[thick] (0,0) -- (0,2.6) (2,0) -- (2,2.6) (0,0) -- (2,0);
+\fill[mainc!12] (0.03,0.03) rectangle (1.97,1.2); \fill[gray!50,draw=black] (0.03,1.2) rectangle (1.97,1.4);
+\foreach \x/\y in {0.5/1.45,0.7/1.45,0.9/1.45,1.1/1.45,1.3/1.45,1.5/1.45,0.6/1.58,0.8/1.58,1.0/1.58,1.2/1.58,1.4/1.58,0.8/1.71,1.0/1.71,1.2/1.71}{\fill[orange!70!black] (\x,\y) circle (0.06);}
+\node at (1,0.6) {gas}; \node[right] at (2.1,1.6) {grains of sand,};\node[right] at (2.1,1.2) {removed one by one};
+\end{scope}
+\begin{scope}[xshift=8cm]
+\draw[->] (0,0) -- (4,0) node[below] {$V$}; \draw[->] (0,0) -- (0,2.6) node[left] {$P$};
+\draw[very thick,blue!60!black] plot[domain=0.7:3.4,samples=40] (\x,{1.6/\x});
+\foreach \x in {0.7,0.95,1.3,1.8,2.5,3.4}{\fill (\x,{1.6/\x}) circle (1.6pt);}
+\node[right] at (0.75,2.3) {1}; \node[above] at (3.4,0.5) {2};
+\node[blue!60!black] at (2.6,1.45) {quasi-static: a line};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Continuum.} Matter is made of molecules with empty space between them. In engineering we ignore this and treat matter as continuous, without gaps, so that pressure, density and temperature have a definite value at every point. This is valid when the system is much bigger than the average distance a molecule travels between two collisions (the mean free path). It fails for very thin gas, for example at very high altitude or in a high vacuum.
+
+\subsection{Zeroth law of thermodynamics}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\node[draw,thick,fill=red!10,minimum width=1.5cm,minimum height=0.9cm] (A) at (0,0) {A};
+\node[draw,thick,fill=blue!10,minimum width=1.5cm,minimum height=0.9cm] (B) at (6,0) {B};
+\node[draw,thick,fill=green!12,minimum width=2.6cm,minimum height=0.9cm] (C) at (3,1.7) {C (thermometer)};
+\draw[<->,thick] (A) -- (C) node[midway,left=3pt] {equal temperature}; \draw[<->,thick] (B) -- (C) node[midway,right=3pt] {equal temperature};
+\draw[<->,thick,dashed,red!70!black] (A) -- (B) node[midway,below] {therefore equal temperature};
+\end{tikzpicture}
+\end{center}
+\textbf{Statement.} If two bodies A and B are each in thermal equilibrium with a third body C, then A and B are in thermal equilibrium with each other.
+
+\textbf{Why it matters.} It gives us the idea of \textbf{temperature}: a property that is equal for all bodies in thermal equilibrium. The body C can be a thermometer. If the thermometer shows the same reading for A and B, we know A and B have the same temperature without ever touching them together.
+
+\subsection{Work and the area under the curve}
+Work is energy transferred by a force moving through a distance. When a gas pushes a piston out by a tiny step, the work is pressure $\times$ tiny change in volume, a thin slice under the $P$--$V$ curve. \textbf{Adding all the thin slices is what $\int P\,dV$ means: it is the area under the curve.}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\fill[blue!12] (0.8,0) -- plot[domain=0.8:4,samples=40] (\x,{2.4/\x}) -- (4,0) -- cycle;
+\foreach \x in {0.8,1.2,...,3.7}{\draw[blue!50] (\x,0) -- (\x,{2.4/\x});}
+\draw[->] (0,0) -- (4.7,0) node[below] {$V$}; \draw[->] (0,0) -- (0,3.4) node[left] {$P$};
+\draw[very thick,blue!60!black] plot[domain=0.8:4,samples=40] (\x,{2.4/\x});
+\node at (1.3,2.75) {1}; \node at (4.1,0.85) {2}; \node[blue!50!black,fill=white,inner sep=1pt] at (2.0,0.45) {area = work};
+\end{scope}
+\begin{scope}[xshift=7.2cm]
+\draw[->] (0,-0.2) -- (5,-0.2) node[below] {$V$}; \draw[->] (0,-0.2) -- (0,3.4) node[left] {$P$};
+\fill (1.2,2.6) circle (2pt) node[above left] {1};
+\draw[very thick,mainc] (1.2,2.6) -- (4.2,2.6) node[right,font=\scriptsize\sffamily] {const.\ pressure ($n=0$)};
+\draw[very thick,blue!60!black] plot[domain=1.2:4.2,samples=40] (\x,{3.12/\x}) node[right,font=\scriptsize\sffamily] {isothermal ($n=1$)};
+\draw[very thick,red!70!black] plot[domain=1.2:4.2,samples=40] (\x,{2.6*(1.2/\x)^1.8}) node[right,yshift=2pt,font=\scriptsize\sffamily] {adiabatic ($n=\gamma$)};
+\draw[very thick,orange!80!black] (1.2,2.6) -- (1.2,0.3) node[right,font=\scriptsize\sffamily] {const.\ volume};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lll>{\raggedright\arraybackslash}X@{}}
+\toprule
+Process & Law & Work done by the gas & Remark for an ideal gas\\
+\midrule
+Constant volume (isochoric) & $V = C$ & $0$ & all heat goes into $U$\\
+Constant pressure (isobaric) & $P = C$ & $P(V_2-V_1)$ & $Q = m c_p\Delta T$\\
+Isothermal & $PV = C$ & $P_1V_1\ln\tfrac{V_2}{V_1}$ & $\Delta U = 0$, so $Q = W$\\
+Reversible adiabatic (isentropic) & $PV^\gamma = C$ & $\tfrac{P_1V_1-P_2V_2}{\gamma-1}$ & $Q = 0$, so $W = -\Delta U$\\
+Polytropic & $PV^n = C$ & $\tfrac{P_1V_1-P_2V_2}{n-1}$ & general case\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For $PV^n = C$ the temperatures follow
+\[ \frac{T_2}{T_1} = \left(\frac{P_2}{P_1}\right)^{\frac{n-1}{n}} = \left(\frac{V_1}{V_2}\right)^{n-1}. \]
+\textbf{Numbers.} A gas expands from $1\unit{m^3}$ to $2\unit{m^3}$ at a constant 100 kPa.
+\begin{calc}
+W &= P(V_2-V_1)\\
+W &= 100\times(2-1) = 100\unit{kJ}
+\end{calc}
+Now it starts again at 100 kPa, but follows $PV = C$.
+\begin{calc}
+W &= P_1V_1\ln\dfrac{V_2}{V_1}\\
+W &= 100\times1\times\ln2 = 69.3\unit{kJ}
+\end{calc}
+Same volumes, different path, different work: work is a path function.
+
+\subsection{Different types of work transfer}
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily]
+\begin{scope}
+\draw[thick] (0,0) -- (1.8,0) (0,1) -- (1.8,1) (0,0) -- (0,1); \fill[mainc!15] (0.02,0.02) rectangle (0.9,0.98); \fill[gray!50,draw=black] (0.9,0.02) rectangle (1.05,0.98);
+\draw[-{Latex}] (1.05,0.5) -- (1.8,0.5); \node at (0.45,0.5) {gas};
+\node[align=center] at (0.9,-0.5) {\textbf{1. Boundary work}\\$W=\int P\,dV$};
+\end{scope}
+\begin{scope}[xshift=3.3cm]
+\draw[thick,fill=gray!20] (0,0.35) rectangle (1.2,0.65); \draw[-{Latex},thick] (1.35,0.2) arc (-60:60:0.35);
+\node[align=center] at (0.7,-0.5) {\textbf{2. Shaft work}\\$\dot W = 2\pi NT/60$};
+\end{scope}
+\begin{scope}[xshift=6.3cm]
+\draw[thick] (0,0) rectangle (1.4,1.05); \fill[mainc!15] (0.03,0.03) rectangle (1.37,0.75); \draw[thick] (0.7,1.4) -- (0.7,0.35); \draw[line width=2pt] (0.4,0.35) -- (1.0,0.35);
+\draw[-{Latex}] (0.95,1.25) arc (20:320:0.25 and 0.1);
+\node[align=center] at (0.7,-0.5) {\textbf{3. Paddle-wheel work}\\(stirring, always into fluid)};
+\end{scope}
+\begin{scope}[xshift=0cm,yshift=-3cm]
+\draw[thick] (0,0.5) -- (0.4,0.5) -- (0.5,0.7) -- (0.65,0.3) -- (0.8,0.7) -- (0.95,0.3) -- (1.05,0.5) -- (1.5,0.5);
+\draw[-{Latex}] (0,0.95) -- (0.5,0.95) node[above] {$I$};
+\node[align=center] at (0.8,-0.5) {\textbf{4. Electrical work}\\$\dot W = VI$};
+\end{scope}
+\begin{scope}[xshift=3.3cm,yshift=-3cm]
+\fill[pattern=north east lines] (-0.1,0.2) rectangle (0,0.8); \draw[decorate,decoration={coil,segment length=3pt,amplitude=3pt},thick] (0,0.5) -- (1.2,0.5); \draw[-{Latex}] (1.2,0.5) -- (1.7,0.5) node[above] {$F$};
+\node[align=center] at (0.7,-0.5) {\textbf{5. Spring work}\\$W = \frac12 kx^2$};
+\end{scope}
+\begin{scope}[xshift=6.3cm,yshift=-3cm]
+\draw[thick] (-0.2,0.2) -- (1.6,0.2) (-0.2,0.8) -- (1.6,0.8); \fill[mainc!25] (0,0.22) rectangle (0.6,0.78); \draw[-{Latex},thick] (0.6,0.5) -- (1.4,0.5);
+\node[align=center] at (0.7,-0.5) {\textbf{6. Flow work}\\$PV$ (pushes fluid along a pipe)};
+\end{scope}
+\begin{scope}[xshift=10.3cm,yshift=-1.2cm]
+\node[draw,rounded corners,align=left,fill=yellow!8] {\textbf{Sign rule in this book}\\heat \emph{into} the system: $+$\\heat out of the system: $-$\\work \emph{by} the system: $+$\\work done on the system: $-$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{First law of thermodynamics}
+\oneline{Heat put in = increase in internal energy + work got out.}
+\begin{center}\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Situation & $Q$ (kJ) & $W$ (kJ) & $\Delta U = Q-W$ & In words\\
+\midrule
+Heat a gas in a rigid tank & $+50$ & 0 & $+50$ & all heat is stored\\
+Heat a gas that lifts a piston & $+50$ & $+20$ & $+30$ & part becomes work\\
+Pump a cycle tyre quickly & 0 & $-5$ & $+5$ & air becomes hot\\
+Gas expands, no heat & 0 & $+10$ & $-10$ & gas becomes cold\\
+\bottomrule
+\end{tabular}
+\end{center}
+\boxedeq{\text{process:}\quad Q = \Delta U + W, \qquad\qquad \text{cycle:}\quad \oint\delta Q = \oint\delta W}
+\begin{symtab}
+$U$ & internal energy: energy stored in the molecules; for an ideal gas $\Delta U = m c_v\Delta T$ & kJ\\
+$H$ & \textbf{enthalpy}, $H = U + PV$; for an ideal gas $\Delta H = m c_p\Delta T$ & kJ\\
+$h$, $u$, $v$ & the same per kg of substance & kJ/kg, m$^3$/kg\\
+$\oint$ & ``total over one complete cycle'' & \\
+\end{symtab}
+\textbf{Enthalpy in one picture.} To place a gas into the world you must give it its internal energy $U$ and also push the surroundings away to make room ($PV$). The total $H = U+PV$ is the enthalpy. At constant pressure, the heat supplied equals the rise in enthalpy: $Q = \Delta U + P\Delta V = \Delta H$. This is why steam tables list $h$.
+
+\begin{deriv}{Internal energy is a property (does not depend on the path) \hfill Mid Oct 2024 (Paper 3) Q3(b)}
+\begin{minipage}{0.33\linewidth}\centering
+\begin{tikzpicture}[font=\small\sffamily,scale=0.85]
+\draw[->] (0,0) -- (4,0) node[below] {$V$}; \draw[->] (0,0) -- (0,3.6) node[left] {$P$};
+\fill (0.8,0.8) circle (2pt) node[left] {1}; \fill (3.2,2.8) circle (2pt) node[right] {2};
+\draw[very thick,red!70!black] (0.8,0.8) .. controls (0.7,2.6) .. (3.2,2.8) node[midway,above left] {A};
+\draw[very thick,blue!60!black] (0.8,0.8) -- (3.2,2.8) node[midway,fill=white,inner sep=1pt] {B};
+\draw[very thick,mainc] (3.2,2.8) .. controls (3.2,0.9) .. (0.8,0.8) node[midway,below right] {C};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.64\linewidth}
+\textbf{Step 1.} Take the cycle 1--A--2--C--1. For a cycle $\oint(\delta Q-\delta W)=0$, so
+$(Q-W)_A + (Q-W)_C = 0$. \mk{0.5}
+
+\textbf{Step 2.} Take another cycle 1--B--2--C--1 with the same return path: $(Q-W)_B + (Q-W)_C = 0$. \mk{0.5}
+
+\textbf{Step 3.} Subtract: $(Q-W)_A = (Q-W)_B$. The quantity $Q-W$ is the same for both paths. \mk{0.5}
+\end{minipage}
+
+\textbf{Step 4.} So $Q-W$ depends only on the end states 1 and 2. A quantity with this behaviour is a property. We call it the change of internal energy, $dU = \delta Q-\delta W$. \mk{0.5}
+\end{deriv}
+
+\subsection{First law for flowing fluids: the steady flow energy equation}
+In a turbine, a nozzle or a boiler, fluid flows in and out all the time. ``Steady flow'' means that at any fixed point nothing changes with time, and mass in per second = mass out per second.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[thick,fill=mainc!8,rounded corners] (0,0) rectangle (5,2);
+\draw[dashed,red!70!black] (-0.15,-0.15) rectangle (5.15,2.15); \node[red!70!black,font=\scriptsize\sffamily] at (2.5,2.35) {control volume (dashed)};
+\node at (2.5,1) {device};
+\draw[-{Latex},very thick,mainc] (-2.2,1.5) -- (0,1.5); \node[above,align=center,font=\scriptsize\sffamily] at (-1.5,1.5) {inlet 1:\\$h_1$, $C_1$, $z_1$};
+\draw[-{Latex},very thick,mainc] (5,0.4) -- (7.2,0.4); \node[above,align=center,font=\scriptsize\sffamily] at (6.5,0.4) {exit 2:\\$h_2$, $C_2$, $z_2$};
+\draw[-{Latex},very thick,orange!80!black] (1.3,-1) -- (1.3,0) node[pos=0,below] {heat $q$ in};
+\draw[-{Latex},very thick,blue!60!black] (5,1.6) -- (6.4,1.6) node[right] {work $w$ out};
+\end{tikzpicture}
+\end{center}
+\begin{deriv}{first law for an open system (SFEE) \hfill Mid Oct 2023 (Sec.\ B) Q2, 4 marks}
+\textbf{Step 1 (what each kg carries).} \mk{1} One kg of fluid entering carries internal energy $u_1$, kinetic energy $C_1^2/2$ and potential energy $gz_1$. The fluid behind also pushes it in, doing flow work $P_1v_1$. The same is true at the exit.
+
+\textbf{Step 2 (energy in = energy out).} \mk{1} Nothing is stored in steady flow, so
+\[ u_1 + P_1v_1 + \frac{C_1^2}{2} + gz_1 + q \;=\; u_2 + P_2v_2 + \frac{C_2^2}{2} + gz_2 + w. \]
+\textbf{Step 3 (use enthalpy).} \mk{1} Put $h = u + Pv$:
+\[ \fbox{$\displaystyle h_1 + \frac{C_1^2}{2} + gz_1 + q = h_2 + \frac{C_2^2}{2} + gz_2 + w$}\quad\text{(per kg)} \]
+For a flow of $\dot m$ kg/s multiply every term by $\dot m$; the answers are then in kW. \mk{1 for the three device equations below}
+\end{deriv}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Device (what it does) & What is dropped and why & SFEE becomes\\
+\midrule
+Turbine (fluid gives work) & $q\approx0$ (insulated), $C$ and $z$ changes small & $w = h_1-h_2$\\
+Compressor, pump (takes work) & $q\approx0$ & $w = h_1-h_2$ (negative)\\
+Nozzle (makes fluid fast) & $q = 0$, $w = 0$ & $C_2 = \sqrt{C_1^2+2(h_1-h_2)}$\\
+Diffuser (slows fluid, raises pressure) & $q = 0$, $w = 0$ & $h_2 = h_1+\tfrac{C_1^2-C_2^2}{2}$\\
+Boiler, heat exchanger & $w = 0$, $C$ change small & $q = h_2-h_1$\\
+Throttle valve & $q = 0$, $w = 0$, $C$ small & $h_1 = h_2$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\watch{$C^2/2$ is in J/kg but $h$ is in kJ/kg. Divide the velocity term by 1000 before adding. Example: 45 m/s gives $45^2/2000 = 1.01$ kJ/kg only.}
+
+\subsection{Second law of thermodynamics}
+The first law allows a hot cup of tea to become hotter by taking heat from a cold room, as long as the accounts balance. It never happens. The second law gives the missing rule: the \textbf{direction} of processes and the \textbf{limit} on turning heat into work.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\newcommand{\resv}[4]{\node[draw,thick,fill=#3,minimum width=3cm,minimum height=0.6cm] at (#1,#2) {#4};}
+\begin{scope}
+\resv{0}{3.4}{red!15}{Hot source $T_1$} \resv{0}{0}{blue!12}{Cold sink $T_2$}
+\node[draw,thick,circle,minimum size=1.1cm,fill=white] (E) at (0,1.7) {HE};
+\draw[-{Latex},very thick,orange!80!black] (0,3.1) -- (E) node[midway,left] {$Q_1$}; \draw[-{Latex},very thick,orange!80!black] (E) -- (0,0.3) node[midway,left] {$Q_2$};
+\draw[-{Latex},very thick,blue!60!black] (E) -- (1.6,1.7) node[right] {$W$};
+\node[align=center] at (0,-1.15) {\textbf{Heat engine}\\$\eta = \dfrac{W}{Q_1}$};
+\end{scope}
+\begin{scope}[xshift=5.2cm]
+\resv{0}{3.4}{red!15}{Kitchen $T_1$} \resv{0}{0}{blue!12}{Cold box $T_2$}
+\node[draw,thick,circle,minimum size=1.1cm,fill=white] (E) at (0,1.7) {R};
+\draw[-{Latex},very thick,orange!80!black] (E) -- (0,3.1) node[midway,left] {$Q_1$}; \draw[-{Latex},very thick,orange!80!black] (0,0.3) -- (E) node[midway,left] {$Q_2$};
+\draw[-{Latex},very thick,blue!60!black] (1.6,1.7) node[right] {$W$} -- (E);
+\node[align=center] at (0,-1.15) {\textbf{Refrigerator}\\$\mathrm{COP}_R = \dfrac{Q_2}{W}$};
+\end{scope}
+\begin{scope}[xshift=10.4cm]
+\resv{0}{3.4}{red!15}{Warm room $T_1$} \resv{0}{0}{blue!12}{Cold outside $T_2$}
+\node[draw,thick,circle,minimum size=1.1cm,fill=white] (E) at (0,1.7) {HP};
+\draw[-{Latex},very thick,orange!80!black] (E) -- (0,3.1) node[midway,left] {$Q_1$}; \draw[-{Latex},very thick,orange!80!black] (0,0.3) -- (E) node[midway,left] {$Q_2$};
+\draw[-{Latex},very thick,blue!60!black] (1.6,1.7) node[right] {$W$} -- (E);
+\node[align=center] at (0,-1.15) {\textbf{Heat pump}\\$\mathrm{COP}_{HP} = \dfrac{Q_1}{W}$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\textbf{Kelvin--Planck statement (work-producing devices).} No device working in a cycle can take heat from a \emph{single} reservoir and convert all of it into work. Some heat must be rejected to a colder sink. So no engine is 100\% efficient.
+
+\textbf{Clausius statement (work-absorbing devices).} No device working in a cycle can transfer heat from a cold body to a hot body \emph{without} external work. So no fridge runs without electricity.
+
+\begin{deriv}{efficiency, COP, and $\mathrm{COP}_{HP} = \mathrm{COP}_R+1$ \hfill Mid Oct 2025 (Sec.\ C) Q1; Mid Oct 2024 (Paper 3) Q1(a)}
+In every case the first law for the cycle gives $Q_1 = Q_2 + W$. \mk{1}
+\begin{itemize}
+\item Engine: the efficiency is what we want (work) divided by what we pay (heat $Q_1$). Then put $W=Q_1-Q_2$. \mk{1}
+\begin{calc}
+\eta &= \dfrac{W}{Q_1}\\
+\eta &= \dfrac{Q_1-Q_2}{Q_1}\\
+\eta &= 1-\dfrac{Q_2}{Q_1}
+\end{calc}
+
+\item Refrigerator (we want to remove $Q_2$): $\mathrm{COP}_R = \dfrac{Q_2}{W} = \dfrac{Q_2}{Q_1-Q_2}$. \mk{1}
+\item Heat pump (we want to deliver $Q_1$): $\mathrm{COP}_{HP} = \dfrac{Q_1}{W} = \dfrac{Q_1}{Q_1-Q_2}$. \mk{1}
+\end{itemize}
+Divide $Q_1 = Q_2+W$ by $W$: $\;\dfrac{Q_1}{W} = \dfrac{Q_2}{W}+1$, that is \fbox{$\mathrm{COP}_{HP} = \mathrm{COP}_R+1$}. \mk{1}
+\end{deriv}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{First law} & \textbf{Second law}\\
+\midrule
+Energy is conserved & Energy also has a direction and a quality\\
+Says how much heat and work are exchanged & Says whether the process can happen at all\\
+Heat and work are treated as equal & Work can become heat fully; heat cannot become work fully\\
+Would allow an engine with $\eta = 100\%$ & Forbids it\\
+Defines internal energy $U$ & Defines entropy $S$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Carnot cycle: the best possible engine}
+The Carnot engine is an ideal engine made only of reversible processes: two isothermal and two adiabatic. No engine working between the same two temperatures can beat it.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\begin{scope}
+\draw[->] (0,0) -- (5,0) node[below] {$V$}; \draw[->] (0,0) -- (0,3.7) node[left] {$P$};
+\coordinate (a) at (0.8,3.2); \coordinate (b) at (2.0,2.1); \coordinate (c) at (4.2,0.6); \coordinate (d) at (2.1,1.0);
+\fill[mainc!10] (a) .. controls (1.2,2.6) .. (b) .. controls (2.8,1.1) .. (c) .. controls (3.0,0.7) .. (d) .. controls (1.2,1.8) .. (a);
+\draw[very thick,red!70!black] (a) .. controls (1.2,2.6) .. (b); \draw[very thick,blue!60!black] (b) .. controls (2.8,1.1) .. (c);
+\draw[very thick,red!70!black] (c) .. controls (3.0,0.7) .. (d); \draw[very thick,blue!60!black] (d) .. controls (1.2,1.8) .. (a);
+\node[above] at (a) {1}; \node[above right] at (b) {2}; \node[right] at (c) {3}; \node[below left] at (d) {4};
+\node[red!70!black] at (2.0,3.0) {$Q_1$ in at $T_1$}; \node[red!70!black] at (3.1,0.3) {$Q_2$ out at $T_2$};
+\end{scope}
+\begin{scope}[xshift=7.5cm]
+\draw[->] (0,0) -- (5,0) node[below] {$S$}; \draw[->] (0,0) -- (0,3.7) node[left] {$T$};
+\fill[mainc!10] (1,0.9) rectangle (4,2.9);
+\draw[very thick,red!70!black,->] (1,2.9) -- (4,2.9); \draw[very thick,blue!60!black,->] (4,2.9) -- (4,0.9); \draw[very thick,red!70!black,->] (4,0.9) -- (1,0.9); \draw[very thick,blue!60!black,->] (1,0.9) -- (1,2.9);
+\node[above left] at (1,2.9) {1}; \node[above right] at (4,2.9) {2}; \node[below right] at (4,0.9) {3}; \node[below left] at (1,0.9) {4};
+\draw[dashed] (0,2.9) node[left] {$T_1$} -- (1,2.9); \draw[dashed] (0,0.9) node[left] {$T_2$} -- (1,0.9);
+\node at (2.5,1.9) {area = $W$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+1--2: isothermal expansion, heat $Q_1$ added at $T_1$.\quad 2--3: adiabatic expansion, temperature falls to $T_2$.\\
+3--4: isothermal compression, heat $Q_2$ rejected at $T_2$.\quad 4--1: adiabatic compression back to $T_1$.
+
+\begin{deriv}{Carnot efficiency depends only on source and sink temperature \hfill Mid Oct 2024 (Paper 3) Q3(d)}
+\textbf{Step 1.} Write the heat of the two isothermal processes. For an ideal gas at constant temperature $\Delta U=0$, so the heat equals the work. \mk{0.5}
+\begin{calc}
+Q_1 &= mRT_1\ln\dfrac{V_2}{V_1}\quad\text{(added at $T_1$)}\\
+Q_2 &= mRT_2\ln\dfrac{V_3}{V_4}\quad\text{(rejected at $T_2$)}
+\end{calc}
+
+
+\textbf{Step 2.} Write the temperature ratio for the two adiabatic processes 2--3 and 4--1. Both work between $T_1$ and $T_2$, so the volume ratios must be equal. \mk{0.5}
+\begin{calc}
+\dfrac{T_1}{T_2} &= \left(\dfrac{V_3}{V_2}\right)^{\gamma-1}\\
+\dfrac{T_1}{T_2} &= \left(\dfrac{V_4}{V_1}\right)^{\gamma-1}\\
+\dfrac{V_3}{V_2} &= \dfrac{V_4}{V_1}\\
+\dfrac{V_3}{V_4} &= \dfrac{V_2}{V_1}\quad\text{(the same equation, rearranged)}
+\end{calc}
+
+
+\textbf{Step 3.} Divide $Q_2$ by $Q_1$. The two logarithms are now equal, so they cancel together with $mR$. \mk{0.5}
+\begin{calc}
+\dfrac{Q_2}{Q_1} &= \dfrac{T_2}{T_1}
+\end{calc}
+
+
+\textbf{Step 4.} Put this into the efficiency $\eta=1-Q_2/Q_1$: \fbox{$\eta_{Carnot} = 1-\dfrac{T_2}{T_1}$}. Only $T_1$ and $T_2$ appear: not the gas, not the size of the engine. \mk{0.5}
+\end{deriv}
+\begin{center}\small
+\begin{tabular}{@{}cccl@{}}
+\toprule
+$T_1$ (K) & $T_2$ (K) & $\eta = 1-T_2/T_1$ & Lesson\\
+\midrule
+600 & 300 & 50\% & \\
+900 & 300 & 66.7\% & hotter source, better engine\\
+600 & 200 & 66.7\% & colder sink, better engine\\
+300 & 300 & 0 & no temperature difference, no work\\
+\bottomrule
+\end{tabular}
+\end{center}
+\remember{For any reversible engine, heat is proportional to absolute temperature: $\dfrac{Q_1}{T_1} = \dfrac{Q_2}{T_2}$. With several reservoirs, $\displaystyle\sum\frac{Q_{in}}{T} = \sum\frac{Q_{out}}{T}$. This one line solves every ``reversible engine'' question. For reversible machines: $\mathrm{COP}_R = \dfrac{T_2}{T_1-T_2}$ and $\mathrm{COP}_{HP} = \dfrac{T_1}{T_1-T_2}$.}
+
+\subsection{Entropy in five lines (needed for steam and $T$--$S$ plots)}
+\textbf{Entropy} $S$ is a property that measures how spread out (how disordered) the energy is. In a reversible process a small heat $\delta Q$ at temperature $T$ changes it by $dS = \delta Q/T$. A reversible adiabatic process has no heat, so its entropy is constant: it is called \textbf{isentropic}, and it is a vertical line on a $T$--$S$ plot. The area under a line on a $T$--$S$ plot is heat. For 1 kg of ideal gas:
+\[ s_2-s_1 = c_v\ln\frac{T_2}{T_1}+R\ln\frac{v_2}{v_1}. \]
+(Entropy is not named in the current syllabus, but Mid Oct 2024 asked for it once and the steam-turbine questions need it.)
+
+\subsection{Heat engines and their classification}
+A \textbf{heat engine} is a device that works in a cycle, takes heat from a hot source, converts part of it into work and rejects the rest to a cold sink. Example: a steam power plant (source: boiler furnace; sink: condenser cooling water).
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize\sffamily,every node/.style={draw,rounded corners,align=center,fill=mainc!6,inner sep=3pt},level distance=1.3cm]
+\node (h) at (0,0) {\textbf{Heat engines}};
+\node (e) at (-4,-1.2) {\textbf{External combustion}\\fuel burns outside the cylinder};
+\node (i) at (4,-1.2) {\textbf{Internal combustion}\\fuel burns inside the engine};
+\node (e1) at (-5.8,-2.7) {Reciprocating:\\steam engine,\\Stirling engine};
+\node (e2) at (-2.3,-2.7) {Rotary:\\steam turbine,\\closed-cycle gas turbine};
+\node (i1) at (2.1,-2.7) {Reciprocating:\\petrol (SI) engine,\\diesel (CI) engine};
+\node (i2) at (5.8,-2.7) {Rotary:\\open-cycle gas turbine,\\Wankel engine};
+\foreach \a/\b in {h/e,h/i,e/e1,e/e2,i/i1,i/i2}{\draw[-{Latex[length=1.6mm]}] (\a) -- (\b);}
+\end{tikzpicture}
+\end{center}
+
+\begin{traps}
+Using $^\circ$C in $1-T_2/T_1$ or in $PV=mRT$ & These formulas need absolute temperature in kelvin.\\
+Forgetting the sign when work is done \emph{on} the gas & Compression work is negative in $Q = \Delta U+W$.\\
+Adding $C^2/2$ (J) to $h$ (kJ) & Divide the velocity term by 1000.\\
+Saying ``heat contained in a body'' & A body contains internal energy. Heat is energy only while it is crossing the boundary.\\
+\end{traps}
+
+\begin{fullmarks}{(2 marks each) Short definitions asked again and again \hfill End Dec 2024 Q1; Mid Civil Q1; Mid ECE Q1; Mid Feb 2025 Q1(a)}
+\begin{itemize}
+\item \textbf{Heat engine:} a device working in a cycle that takes heat $Q_1$ from a source, gives work $W$ and rejects $Q_2$ to a sink; $\eta = W/Q_1$. Example: petrol engine. (Add the source--engine--sink sketch.)
+\item \textbf{Zeroth law:} two bodies in thermal equilibrium with a third are in equilibrium with each other. It defines temperature; example: thermometer. (Add the A--B--C sketch.)
+\item \textbf{Enthalpy:} $H = U+PV$, the total heat content at constant pressure; $Q_P = \Delta H$; unit kJ. Example: turning 1 kg of water at $100^\circ$C into steam at 1 atm raises its enthalpy by about 2257 kJ.
+\item \textbf{Path function:} a quantity whose value depends on the path between two states, such as heat and work. Example: on a $P$--$V$ diagram two paths between the same points enclose different areas, so the work differs. (Add the two-path sketch.)
+\item \textbf{Efficiency of an engine:} work output divided by heat supplied, $\eta = W/Q_1 = 1-Q_2/Q_1$. Example: 1000 kJ of fuel heat giving 300 kJ of work means 30\%.
+\end{itemize}
+\end{fullmarks}
+
+\howasked{Zeroth law and definitions: End Dec 2024, Mid Feb 2025, Mid Civil, Mid ECE. SFEE: Mid Oct 2023 (Sec.\ B), Mid Sep 2026. Second law and COP: Mid Oct 2024 (Paper 3), Mid Oct 2025 (Sec.\ C). Reversible engines: Mid Oct 2023 (Sec.\ C), End May 2024, Mid Oct 2024, Mid Oct 2025 (Sec.\ E), End May 2026, Mid Sep 2026.}

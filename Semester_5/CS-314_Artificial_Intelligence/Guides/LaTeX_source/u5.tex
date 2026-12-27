@@ -1,0 +1,101 @@
+\section{Unit 5: Agents and intelligent systems}
+\subsection{What an agent is}
+\idea{An agent sees its environment with sensors and changes it with actuators. A \textbf{rational} agent chooses the action with the best expected result for what it knows.}
+\F{agent}
+\textbf{PEAS} describes the task: \textbf{P}erformance measure, \textbf{E}nvironment, \textbf{A}ctuators, \textbf{S}ensors. An older form is \textbf{PAGE}: Percepts, Actions, Goals, Environment.
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.0cm}XX@{}}\toprule\textbf{Environment} & \textbf{Meaning} & \textbf{Example}\\\midrule
+fully / partly observable & sensors show everything or not & chess / poker\\
+deterministic / stochastic & next state is certain or not & 8-puzzle / driving\\
+episodic / sequential & a choice has no or has later effects & checking parts / chess\\
+static / dynamic & the world waits or not & crossword / traffic\\
+discrete / continuous & countable steps or not & chess / robot arm\\
+single / multi-agent & alone or with others & puzzle / football\\\bottomrule\end{tabularx}\end{center}}
+
+\subsection{Agent types and architectures}
+\cmp{Agent type}{Decides by}{Example: robot cleaner}{
+Simple reflex & rules on the present percept & dirt here: clean\\
+Model based reflex & rules + memory of the world & remembers the cleaned squares\\
+Goal based & search or planning to a goal & plans a way to the last dirty room\\
+Utility based & how good is each result? & clean and save battery\\
+Learning & improves from feedback & learns when the kitchen is dirty\\}
+{\small\begin{center}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}XX@{}}\toprule\textbf{Architecture} & \textbf{Idea} & \textbf{Good and bad}\\\midrule
+Reactive & sensor directly to action; no world model. Brooks' \emph{subsumption}: simple behaviours in levels; ``avoid wall'' can stop ``explore'' & very quick, robust; no long plans\\
+Layered (hybrid) & reactive layer below, planning layer above, often a layer for cooperation & quick and clever; the layers must agree\\
+Cognitive & a model of thinking with memories and reasoning: SOAR, ACT-R; \emph{BDI} = beliefs, desires, intentions & explains itself; slow\\\bottomrule\end{tabularx}\end{center}}
+\life{Reactive: you pull your hand from a hot pan. Planning: you decide what to cook on Sunday. You have both layers.}
+
+\subsection{Many agents}
+\textbf{Collaborating agents} share a goal: rescue robots, warehouse robots. They need communication, division of tasks, and agreement. \textbf{Contract net:} a manager announces a task, agents send bids, the best bid gets the contract. \textbf{Blackboard:} all write partial results to a common board.\par
+\textbf{Competitive agents} have different goals: games, auctions. Tool: game theory. \textbf{Nash equilibrium:} nobody gains by changing only the own choice.
+\begin{wex}{the prisoner's dilemma: years in prison (A, B)}
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule & \textbf{B silent} & \textbf{B confesses}\\\midrule\textbf{A silent} & 1, 1 & 10, 0\\\textbf{A confesses} & 0, 10 & 5, 5\\\bottomrule\end{tabular}\end{center}
+Whatever B does, A gets fewer years by confessing ($0<1$ and $5<10$). The same holds for B. So (5, 5) is the equilibrium, although (1, 1) would be better for both.
+\end{wex}
+
+\subsection{Swarms and nature}
+Many simple agents, no leader, only local rules; together they do something clever (\emph{emergence}).\par
+\textbf{Ant colony optimisation:} ants leave pheromone on their way. Short ways get more pheromone per minute, so more ants follow. Pheromone \emph{evaporates}, so bad ways are forgotten. Used for the travelling salesman and for routing.\par
+\textbf{Particle swarm optimisation (PSO):} each particle has a place $x$ and a velocity $v$. It remembers its own best place $p$, and all know the best place $g$ of the swarm.
+\keyf{v\leftarrow W\,v+c_1r_1(p-x)+c_2r_2(g-x)\qquad x\leftarrow x+v}
+$W$ = inertia (keep going), $c_1$ = trust in oneself, $c_2$ = trust in the swarm, $r_1,r_2$ = random numbers from 0 to 1.
+\cmp{Point}{Genetic algorithm}{PSO}{
+New solutions by & selection, crossover, mutation & movement towards $p$ and $g$\\
+Memory & only the present population & each particle keeps its best place\\
+Natural for & strings, orders, choices & real numbers\\
+Parameters & more (rates, selection method) & few: $W$, $c_1$, $c_2$\\}
+
+\subsection{Intelligent systems: expert system shells}
+\idea{An expert system keeps the knowledge of an expert as rules, separate from the program that uses them.}
+\F{es}
+\begin{itemize}
+\item \textbf{Shell:} an expert system without knowledge: inference engine, interfaces, explanation. EMYCIN was the empty MYCIN. Fill in new rules and you have a new system. Other shells: CLIPS, Jess.
+\item \textbf{Domain knowledge:} mostly rules with certainty factors, also frames.
+\item \textbf{Explanation:} \emph{Why} do you ask this? (shows the rule that is being tested). \emph{How} did you find this? (shows the chain of rules).
+\item \textbf{Knowledge acquisition:} interviews, watching experts, learning from data. It is slow and expensive: the \emph{bottleneck} of expert systems. Tools check for contradictions and missing rules.
+\end{itemize}
+
+\solved{5}
+\begin{pyq}{A simple reflex agent; the PAGE of an environment}{NIT Hamirpur, CSE-413(d) end-sem, Dec 2019, Q2}{3 + 4 marks}
+\question{(a) What is an agent? Explain with a program how a simple reflex agent works. (b) Explain the PAGE of an environment.}
+\begin{algo}{simple reflex agent (vacuum cleaner)}
+function REFLEX-AGENT(place, status)
+    if status = dirty then return SUCK
+    if place = A      then return RIGHT
+    if place = B      then return LEFT
+\end{algo}
+\step{It looks only at the present percept. No memory. If the percept is the same, the action is the same.}
+\step{\textbf{PAGE} for a taxi: \textbf{Percepts} camera, speed, GPS; \textbf{Actions} steer, brake, talk; \textbf{Goals} safe, quick, legal, comfortable; \textbf{Environment} streets, people, other cars.}
+\answer{Definition with sensors and actuators, the four lines of program, and four PAGE lines with one example.}
+\end{pyq}
+\begin{pyq}{The automated taxi driver}{NIT Patna, mid-sem 2026, Q1}{5 marks}
+\question{Percepts? Environment? Actions? How to evaluate the performance? Which architecture is best?}
+\step{\textbf{Percepts:} video, distance sensors, speed, GPS, engine, words of the passenger.}
+\step{\textbf{Environment:} partly observable, stochastic, sequential, dynamic, continuous, multi-agent.}
+\step{\textbf{Actions:} steer, accelerate, brake, signal, horn, display.}
+\step{\textbf{Performance:} arrived, safe, time, fuel, legal, comfort, profit.}
+\answer{Utility based with a model of the world (and a quick reactive layer for emergencies), because goals such as ``quick'' and ``safe'' conflict.}
+\end{pyq}
+\begin{pyq}{The vacuum cleaner that pays for moving}{NIT Patna, end-sem 2022, Q6}{part of 7 marks}
+\question{The agent loses one point for each movement. (a) Can a simple reflex agent be perfectly rational? (b) What about a reflex agent with state? (c) What changes if the percept gives the status of every square?}
+\step{(a) \textbf{No.} It knows only the present square. In a clean square it must move (perhaps the other is dirty), so it moves for ever and loses points.}
+\step{(b) \textbf{Yes, with memory:} remember ``A clean'', ``B clean''. Rule: dirty: suck; the other square unknown: move; both known clean: do nothing.}
+\step{(c) Now the percept says everything, so also a \emph{simple} reflex agent is rational: dirty here: suck; dirty there: move; else do nothing.}
+\answer{(a) no, (b) yes if dirt does not come back, (c) both. The missing information is the problem, not the simple rules.}
+\end{pyq}
+\begin{pyq}{Particle swarm optimisation}{NIT Hamirpur, CS-411 end-sem, 1 Dec 2023, Q2; PSO also CS-472(b), Dec 2014, Q7(b)}{10 marks; 6 marks}\label{q:pso}
+\question{Maximize f(x, y) = x$^2$ + y$^2$ with PSO. Inertia W = 0.3, cognitive C1 = 2, social constant C2 = 2, initial best value 1000.}
+\step{\textbf{See the problem first:} $x^2+y^2$ has no maximum if $x$ and $y$ have no limits. A first best value of 1000 fits a \emph{minimum} problem (every real value is then better). Write your assumption. We show the minimum; for a maximum on a limited area only ``best'' changes.}
+\step{\textbf{Our own start} (five particles, velocity 0): (1,1), ($-$1,1), (0.5,$-$0.5), (1,$-$1), (0.25,0.25). \ $f=2,\ 2,\ 0.5,\ 2,\ 0.125$.}
+\step{All are better than 1000, so $p$ = own place. $g=(0.25,0.25)$.}
+\step{Take $r_1=0.5$, $r_2=0.25$. As $v=0$ and $p=x$: $v=2\cdot0.25\,(g-x)=0.5\,(g-x)$.}
+\step{Particle 1: $v=0.5(0.25-1)=-0.375$ in both directions. New place (0.625, 0.625), $f=0.78$.}
+\step{The others: ($-$0.375, 0.625) $f=0.53$; \ (0.375, $-$0.125) $f=0.16$; \ (0.625, $-$0.375) $f=0.53$; \ (0.25, 0.25) $f=0.125$.}
+\answer{After one round all moved half of the way to $g$. Repeat: update $p$, $g$, then $v$ with the 0.3 part, then $x$. The minimum is 0 at (0, 0).}
+\end{pyq}
+\begin{pyq}{One PSO round with given numbers}{NIT Silchar, mid-sem, Sep 2019, Q3(iii)}{6 marks}
+\question{Maximise f(x) = x$^2$ + 2x $-$ 3 on [$-$10, 10]. Four particles: 1.2, $-$2, 1.5, 2; velocity 1; c$_1$ = c$_2$ = 1; r$_1$ = r$_2$ = 0.5; global PSO (W is not given, use 1).}
+\step{$f$: 0.84, $-$3, 2.25, 5. So $g=2$.}
+\step{$v=1+0.5(p-x)+0.5(g-x)$ with $p=x$: \ 1.4, \ 3, \ 1.25, \ 1.}
+\step{$x+v$: \ 2.6, \ 1, \ 2.75, \ 3.}
+\answer{New places 2.6, 1, 2.75, 3; the new best is 3 with $f=12$.}
+\end{pyq}

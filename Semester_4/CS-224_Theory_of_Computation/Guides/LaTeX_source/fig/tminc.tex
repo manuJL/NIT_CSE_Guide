@@ -1,0 +1,10 @@
+\begin{tikzpicture}[scale=1,every node/.append style={font=\footnotesize}]
+\node[tn,font=\footnotesize,minimum size=8mm] (q0) at (0,0){$q_0$};
+\node[tn,font=\footnotesize,minimum size=8mm] (q1) at (4,0){$q_1$};
+\node[tn,font=\footnotesize,minimum size=8mm,double,double distance=1.1pt] (qf) at (8,0){$q_f$};
+\draw[->,thick] ([shift={(-0.95,0)}]q0.center)--(q0);
+\draw[->,thick] (q0) edge[loop above] node{0/0,R; 1/1,R} (q0);
+\draw[->,thick] (q0) to[] node[above]{$\sqcup/\sqcup$, L}(q1);
+\draw[->,thick] (q1) edge[loop above] node{1/0, L} (q1);
+\draw[->,thick] (q1) to[] node[above]{0/1, S; $\sqcup$/1, S}(qf);
+\end{tikzpicture}

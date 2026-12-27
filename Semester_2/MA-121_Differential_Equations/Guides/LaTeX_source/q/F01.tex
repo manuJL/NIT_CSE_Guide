@@ -1,0 +1,42 @@
+\begin{pyq}{F01}{Order, degree and formation of a PDE}{End 2025 Q4(a), 5 marks}
+\question{Define order and degree of a partial differential equation with an example. Hence form the partial differential equation by eliminating the arbitrary constants or functions:
+(i) $z=(x^2+a)(y^2+b)$; \quad (ii) $z=x\,f_1(x+t)+f_2(x+t)$.}
+
+\what{two definitions with examples (1 mark), then two eliminations: constants $a,b$ in (i), functions $f_1,f_2$ in (ii).}
+
+\method{Differentiate the given relation as many times as there are things to remove, then combine the equations so that the constants (or functions) disappear.}
+
+\step{\textbf{Order.} The order of a partial differential equation (PDE) is the order of the highest partial derivative in it. \textbf{Degree.} The degree is the power of that highest-order derivative, after the equation is cleared of radicals and fractions in the derivatives.
+Example: $\left(\pd{^2z}{x^2}\right)^{3}+\pd{z}{y}=0$ has order $2$ and degree $3$. \mk{1 mark}}
+
+\step{Notation used below: $p=\pd zx$ and $q=\pd zy$ (the slopes of the surface in the $x$ and $y$ directions).}
+
+\step{(i) There are two constants, $a$ and $b$, so differentiate once with respect to each variable:
+\[p=\pd zx=2x\,(y^2+b),\qquad q=\pd zy=2y\,(x^2+a).\]}
+
+\step{Each bracket can now be written without the constants: $y^2+b=\dfrac{p}{2x}$ and $x^2+a=\dfrac{q}{2y}$.}
+
+\step{Put both into $z=(x^2+a)(y^2+b)$:
+\[z=\frac{q}{2y}\cdot\frac{p}{2x}\quad\Longrightarrow\quad pq=4xyz .\] \mk{2 marks}}
+
+\step{(ii) Here the variables are $x$ and $t$. Let $u=x+t$, so $\pd ux=\pd ut=1$. Differentiate, using the chain rule:
+\[z_x=f_1+x f_1'+f_2',\qquad z_t=x f_1'+f_2'.\]}
+
+\step{Subtract to remove $f_2$: \ $z_x-z_t=f_1(x+t)$.}
+
+\step{The right side is a function of $x+t$ only, and any function of $x+t$ has equal $x$- and $t$-derivatives. So apply the same subtraction once more:
+\[\Big(\pd{}{x}-\pd{}{t}\Big)(z_x-z_t)=f_1'-f_1'=0 .\]}
+
+\step{Expand the left side: \ $z_{xx}-z_{xt}-z_{tx}+z_{tt}=0$, i.e. \ $z_{xx}-2z_{xt}+z_{tt}=0$. \mk{2 marks}}
+
+\ans{(i) $pq=4xyz$. \quad (ii) $\dfrac{\partial^2 z}{\partial x^2}-2\dfrac{\partial^2 z}{\partial x\,\partial t}+\dfrac{\partial^2 z}{\partial t^2}=0$.}
+
+\verify{(i) with $z=(x^2+a)(y^2+b)$: $pq=4xy(x^2+a)(y^2+b)=4xyz$. (ii) checked in SymPy for arbitrary $f_1,f_2$.}
+
+\traps{
+Saying the order is ``the number of variables'' & Order is about the highest derivative, not about how many variables there are.\\
+In (ii) treating $t$ as a constant & $t$ is the second independent variable; $z$ depends on $x$ and $t$, there is no $y$.\\
+Stopping at $z_x-z_t=f_1$ & An arbitrary function is still present; the PDE must be free of $f_1$ and $f_2$.\\
+}
+\tip{the number of differentiations needed equals the number of arbitrary constants; for arbitrary functions, look for an operator (here $\partial_x-\partial_t$) that kills them.}
+\end{pyq}

@@ -1,0 +1,33 @@
+\begin{pyq}{P04}{Lagrange's linear equation}{End 2023 (old) Q3, 5 marks}
+\question{Solve \ $(x^2-y^2-z^2)\,p+2xy\,q=2xz$.}
+
+\what{general solution of Lagrange's equation with $P=x^2-y^2-z^2$, $Q=2xy$, $R=2xz$.}
+
+\method{One integral from the last two fractions directly; the other from multipliers $x,y,z$ compared with $\dd z/R$.}
+
+\step{Auxiliary equations: \ $\dfrac{\dd x}{x^2-y^2-z^2}=\dfrac{\dd y}{2xy}=\dfrac{\dd z}{2xz}$. \mk{1 mark}}
+
+\step{Take the last two fractions and cancel $2x$: \ $\dfrac{\dd y}{y}=\dfrac{\dd z}{z}$. Integrating, $\log y=\log z+\log c_1$, so
+\[\frac{y}{z}=c_1 .\] \mk{1.5 marks}}
+
+\step{Multipliers $x,y,z$: the denominator is
+\[x(x^2-y^2-z^2)+y(2xy)+z(2xz)=x^3+xy^2+xz^2=x(x^2+y^2+z^2).\]}
+
+\step{Compare with the last fraction:
+\[\frac{x\dd x+y\dd y+z\dd z}{x(x^2+y^2+z^2)}=\frac{\dd z}{2xz}\ \Longrightarrow\ \frac{2x\dd x+2y\dd y+2z\dd z}{x^2+y^2+z^2}=\frac{\dd z}{z}.\]}
+
+\step{The left side is $\dd(x^2+y^2+z^2)/(x^2+y^2+z^2)$. Integrate: $\log(x^2+y^2+z^2)=\log z+\log c_2$, so
+\[\frac{x^2+y^2+z^2}{z}=c_2 .\] \mk{1.5 marks}}
+
+\step{Combine. \mk{1 mark}}
+
+\ans{$\phi\!\left(\dfrac yz,\ \dfrac{x^2+y^2+z^2}{z}\right)=0$.}
+
+\verify{both expressions satisfy $Pu_x+Qu_y+Ru_z=0$ (SymPy).}
+
+\traps{
+Multiplying out by 2 inconsistently & Keep the factor 2 on the left when you compare with $\dd z/(2xz)$; otherwise you get $\sqrt{\ }$ powers.\\
+Trying to integrate $\dd x/(x^2-y^2-z^2)$ on its own & It contains $y$ and $z$; only combinations of fractions can be integrated.\\
+}
+\tip{always look first for two fractions that involve only two variables after cancelling; that integral is free marks.}
+\end{pyq}

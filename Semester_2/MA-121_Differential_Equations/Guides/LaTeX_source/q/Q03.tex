@@ -1,0 +1,24 @@
+\begin{pyq}{Q03}{Homogeneous linear PDE with three kinds of right side}{End 2022 (old) Q4, 5 marks}
+\question{Solve $\dfrac{\partial^2z}{\partial x^2}+\dfrac{\partial^2z}{\partial x\partial y}-6\dfrac{\partial^2z}{\partial y^2}=e^{x+2y}+\sin(4x+3y)+y\cos x$.}
+
+\what{CF plus three PIs.}
+
+\method{$e^{ax+by}$: $\D\to a$, $\D'\to b$. $\sin(ax+by)$: $\D^2\to-a^2$, $\D\D'\to-ab$, $\D'^2\to-b^2$. Any other $F(x,y)$: factor and use $\frac{1}{\D-m\D'}F=\int F(x,c-mx)\dd x$, then $c=y+mx$.}
+
+\step{$m^2+m-6=(m+3)(m-2)=0$, $m=2,-3$: CF $=\phi_1(y+2x)+\phi_2(y-3x)$. \mk{1 mark}}
+
+\step{PI$_1$: $\D=1$, $\D'=2$: $1+2-24=-21$, so $-\frac{e^{x+2y}}{21}$. \mk{1 mark}}
+
+\step{PI$_2$: $-16-12+54=26$, so $\frac{\sin(4x+3y)}{26}$. \mk{1 mark}}
+
+\step{PI$_3$: operator $(\D-2\D')(\D+3\D')$. First $\frac1{\D-2\D'}y\cos x$: put $y=c-2x$, $\int(c-2x)\cos x\dd x=(c-2x)\sin x-2\cos x$; back with $c=y+2x$: $y\sin x-2\cos x$.}
+
+\step{Then $\frac1{\D+3\D'}(y\sin x-2\cos x)$: put $y=c+3x$, $\int\big((c+3x)\sin x-2\cos x\big)\dd x=-(c+3x)\cos x+3\sin x-2\sin x$; back with $c=y-3x$: $-y\cos x+\sin x$. \mk{2 marks}}
+
+\ans{$z=\phi_1(y+2x)+\phi_2(y-3x)-\dfrac{e^{x+2y}}{21}+\dfrac{\sin(4x+3y)}{26}+\sin x-y\cos x$.}
+\verify{SymPy: each PI satisfies the equation with its own right side.}
+\traps{
+Treating $y$ as constant without the substitution & In $\frac1{\D-m\D'}$ the $y$ must be replaced by $c-mx$ before integrating.\\
+}
+\tip{order of the two factors does not matter; pick the one that makes the first integral easiest.}
+\end{pyq}

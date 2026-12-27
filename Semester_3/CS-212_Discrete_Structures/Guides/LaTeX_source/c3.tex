@@ -1,0 +1,159 @@
+\section{Unit 3: Functions and recurrence relations}
+\subsection{Functions}
+\idea{A \textbf{function} $f:A\to B$ gives \emph{exactly one} partner in $B$ to \emph{every} member of $A$.}
+\life{A vending machine: every button gives exactly one product. Two buttons may give the same product, but one button must never give two different ones.}
+
+$A$ is the domain, $B$ the codomain. The \textbf{range} is the set of values that are really reached.
+
+\cfig{\begin{tikzpicture}[scale=.75,every node/.style={font=\small}]
+\foreach \k/\t/\l/\r/\e in {0/{one-to-one, not onto}/{a,b}/{1,2,3}/{a/1,b/3},5/{onto, not one-to-one}/{a,b,c}/{1,2}/{a/1,b/1,c/2},10/{both: a bijection}/{a,b,c}/{1,2,3}/{a/2,b/1,c/3},15/{not a function}/{a,b}/{1,2}/{a/1,a/2}}{\begin{scope}[xshift=\k*1cm]
+\draw[thick,cbblue] (0,0) ellipse(.7 and 1.6) (2.4,0) ellipse(.7 and 1.6);
+\foreach \n [count=\i] in \l {\node (L\n) at (0,1.8-.9*\i){$\n$};}\foreach \n [count=\i] in \r {\node (R\n) at (2.4,1.8-.9*\i){\n};}
+\foreach \x/\y in \e {\draw[->,thick] (L\x)--(R\y);}\node at (1.2,-2.1){\t};\end{scope}}\end{tikzpicture}}{Four pictures to remember.}
+
+\begin{itemize}
+\item \textbf{One-to-one} (injective): different inputs give different outputs. Test: from $f(x)=f(y)$ show $x=y$.
+\item \textbf{Onto} (surjective): every member of $B$ is reached. Test: take any $y\in B$ and find an $x$ with $f(x)=y$.
+\item \textbf{Bijection}: both. Only a bijection has an \textbf{inverse} $f^{-1}$. The \textbf{identity} function is $I(x)=x$, and $f^{-1}\circ f=I$.
+\item \textbf{Composition}: $(g\circ f)(x)=g(f(x))$; first $f$, then $g$.
+\end{itemize}
+
+\textbf{Related results.} If $f$ and $g$ are one-to-one, so is $g\circ f$: from $g(f(x))=g(f(y))$ we get $f(x)=f(y)$ and then $x=y$. If both are onto, so is $g\circ f$. And $(g\circ f)^{-1}=f^{-1}\circ g^{-1}$: to undo ``socks, then shoes'', take off the shoes first.
+
+\begin{wex}{is $f(x)=2x+3$ on the real numbers a bijection?}
+One-to-one: $2x+3=2y+3$ gives $x=y$. Onto: for any $y$ take $x=\frac{y-3}{2}$; then $f(x)=y$. So it is a bijection and $f^{-1}(y)=\frac{y-3}{2}$. On the \emph{integers} it is one-to-one but not onto, because no integer $x$ gives $2x+3=4$.
+\end{wex}
+
+\textbf{Floor and ceiling.} $\lfloor x\rfloor$ is the largest integer $\le x$; $\lceil x\rceil$ is the smallest integer $\ge x$. $\lfloor2.7\rfloor=2$, $\lceil2.1\rceil=3$, $\lfloor-1.5\rfloor=-2$.
+
+\subsection{Partial and total functions; recursion}
+\idea{A \textbf{total} function has a value for every input. A \textbf{partial} function may have no value for some inputs.}
+
+On the natural numbers $x+y$ is total, but $x-y$ is partial: $3-5$ is not a natural number.
+
+A \textbf{recursive} definition gives a starting value and a rule that uses smaller values. The \emph{primitive recursive} functions start from three simple functions (zero, successor $S(x)=x+1$, projection $U(x,\dots)=x$) and use only composition and recursion. They are always total.
+
+\begin{wex}{addition and multiplication by recursion}
+\[\begin{aligned}x+0&=x&\qquad x+S(y)&=S(x+y)\\ x\cdot0&=0& x\cdot S(y)&=x\cdot y+x\end{aligned}\]
+So $3+2=S(3+1)=S(S(3+0))=S(S(3))=5$.
+\end{wex}
+
+If we also allow the search ``the smallest $y$ with $g(x,y)=0$'', we get the \textbf{partial recursive} functions: the search may never end, and then there is no value. A partial recursive function that always ends is called \textbf{total recursive}. No past paper in our collection asked this part.
+
+\subsection{Recurrence relations}
+\idea{A \textbf{recurrence relation} gives the next term of a sequence from earlier terms. To \emph{solve} it means to find a direct formula for $a_n$.}
+\life{Your bank balance next month is this month's balance plus interest. That is a recurrence. The compound interest formula is its solution.}
+
+\textbf{Small example first.} $a_n=5a_{n-1}-6a_{n-2}$ with $a_0=0$, $a_1=1$. We try $a_n=r^n$. Then $r^n=5r^{n-1}-6r^{n-2}$, so $r^2-5r+6=0$, and $r=2$ or $r=3$. Any mixture $A\cdot2^n+B\cdot3^n$ works. From $a_0=0$: $A+B=0$. From $a_1=1$: $2A+3B=1$. So $B=1$, $A=-1$, and $a_n=3^n-2^n$. Check: $a_2=9-4=5$, and the rule gives $5\cdot1-6\cdot0=5$.
+
+\textbf{General method for $a_n=c_1a_{n-1}+c_2a_{n-2}$ (linear, homogeneous).}
+
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Step} & \textbf{What to do} & \\\midrule
+1 & Characteristic equation & $r^2-c_1r-c_2=0$\\
+2a & Two different roots $r_1,r_2$ & $a_n=A\,r_1^n+B\,r_2^n$\\
+2b & One double root $r$ & $a_n=(A+Bn)\,r^n$\\
+2c & Triple root $r$ & $a_n=(A+Bn+Cn^2)\,r^n$\\
+3 & Put in the starting values & find $A$ and $B$\\\bottomrule
+\end{tabular}
+
+\textbf{Non-homogeneous:} $a_n=c_1a_{n-1}+c_2a_{n-2}+f(n)$. The answer is (solution of the homogeneous part) + (one \textbf{particular} solution $P(n)$).
+
+\begin{tabular}{@{}ll@{}}\toprule
+$f(n)$ & \textbf{Try} $P(n)$\\\midrule
+a constant & $p$\\
+$n$ or $n^2$ & $pn+q$ or $pn^2+qn+s$ (always all lower powers too)\\
+$b^n$, and $b$ is not a root & $p\,b^n$\\
+$b^n$, and $b$ is a root that occurs $m$ times & $p\,n^m\,b^n$\\\bottomrule
+\end{tabular}
+
+\subsection{Generating functions}
+\idea{Hang the terms of a sequence on the powers of $x$: $G(x)=a_0+a_1x+a_2x^2+\cdots$. A rule for the terms becomes an equation for $G(x)$.}
+
+Three series are enough for most exam questions:
+\[\frac1{1-ax}=\sum_{n\ge0} a^nx^n,\qquad\frac1{(1-ax)^2}=\sum_{n\ge0}(n+1)a^nx^n,\qquad\frac{1}{1-x}=1+x+x^2+\cdots\]
+
+\traps{Double root: writing $Ar^n+Br^n$ & That is only one constant. Use $(A+Bn)r^n$.\\
+Finding $A,B$ before adding the particular solution & Put the starting values into the \emph{complete} answer.\\
+Trying $pn^2$ for $f(n)=8n^2$ & Lower powers appear too. Try $pn^2+qn+s$.\\
+Not checking & Calculate $a_2$ with the rule and with your formula. It takes 20 seconds.\\}
+
+\solved{3}
+\begin{pyq}{Is it a function? One-to-one? Onto?}{NIT Hamirpur, CSD-211 end-sem, Dec 2014, Q2(b)}{5 marks}
+\question{What is the Cartesian product? What is a relation? Let $A=\{a,b,c,d,e\}$, $B=\{1,2,3,4\}$. Is it a function, and is it one-to-one or onto? (i) $R_1=\{(a,1),(b,1),(c,2),(d,4),(e,4)\}$ (ii) $R_2=\{(a,2),(b,2),(b,4),(e,4),(d,1)\}$}
+$A\times B$ is the set of all pairs $(a,b)$ with $a\in A$, $b\in B$. A relation is any subset of it.
+\step{(i) Every member of $A$ appears exactly once, so $R_1$ is a function.}
+\step{$a$ and $b$ both give 1, so it is not one-to-one. The value 3 is never reached, so it is not onto.}
+\step{(ii) $b$ has two values, 2 and 4, and $c$ has none.}
+\answer{$R_1$ is a function, neither one-to-one nor onto. $R_2$ is not a function.}
+\end{pyq}
+
+\begin{pyq}{Three homogeneous recurrences}{NIT Hamirpur, December 2014: CS-211 supplementary Q5(b); CSD-211 supplementary Q5(b); CSD-211 end-sem Q5(b)}{5 marks each}
+\question{Solve (a) $a_n=7a_{n-1}-10a_{n-2}$, $a_0=1$, $a_1=8$; (b) $a_n=9a_{n-1}+36a_{n-2}$, $a_0=5$, $a_1=0$; (c) $a_n=20a_{n-1}-100a_{n-2}$, $a_0=3$, $a_1=10$.}
+\textbf{(a)} $r^2-7r+10=0$, so $(r-2)(r-5)=0$ and $a_n=A\,2^n+B\,5^n$.
+\step{$A+B=1$ and $2A+5B=8$. So $3B=6$, $B=2$, $A=-1$.}
+\[a_n=2\cdot5^n-2^n\]
+\textbf{(b)} $r^2-9r-36=0$, so $(r-12)(r+3)=0$ and $a_n=A\,12^n+B(-3)^n$.
+\step{$A+B=5$ and $12A-3B=0$. So $B=4A$, $A=1$, $B=4$.}
+\[a_n=12^n+4(-3)^n\]
+\textbf{(c)} $r^2-20r+100=0$, so $(r-10)^2=0$: a double root. $a_n=(A+Bn)10^n$.
+\step{$a_0=A=3$. $a_1=(3+B)\cdot10=10$, so $B=-2$.}
+\[a_n=(3-2n)\,10^n\]
+\answer{Check with $n=2$: (a) $2\cdot25-4=46$ and $7\cdot8-10\cdot1=46$. (b) $144+36=180$ and $0+36\cdot5=180$. (c) $-100$ and $200-300=-100$.}
+\end{pyq}
+
+\begin{pyq}{Non-homogeneous with $n^2$}{NIT Hamirpur, MA-211 end-sem, Nov 2023, Q4}{5 marks}
+\question{Solve $a_n=5a_{n-1}-6a_{n-2}+8n^2$ with $a_0=4$ and $a_1=7$.}
+\step{Homogeneous part: $r^2-5r+6=0$, so $r=2,3$ and $a_n^{(h)}=A\,2^n+B\,3^n$.}
+\step{Particular part: try $P(n)=pn^2+qn+s$ in $P(n)-5P(n-1)+6P(n-2)=8n^2$.}
+\begin{align*}
+n^2:&\quad p-5p+6p=2p=8&&\Rightarrow\ p=4\\
+n:&\quad q+(10p-5q)+(-24p+6q)=2q-14p=0&&\Rightarrow\ q=7p=28\\
+1:&\quad s+(-5p+5q-5s)+(24p-12q+6s)=2s+19p-7q=0&&\Rightarrow\ s=\tfrac{196-76}{2}=60
+\end{align*}
+\step{Complete solution: $a_n=A\,2^n+B\,3^n+4n^2+28n+60$.}
+\step{$a_0=4$: $A+B=-56$. \quad $a_1=7$: $2A+3B=7-92=-85$.}
+\step{So $B=-85+112=27$ and $A=-83$.}
+\answer{$a_n=-83\cdot2^n+27\cdot3^n+4n^2+28n+60$. Check: $a_2=-332+243+16+56+60=43$, and the rule gives $5\cdot7-6\cdot4+32=43$.}
+\end{pyq}
+
+\begin{pyq}{Third order, with $3^n$}{NIT Hamirpur, MA-211 end-sem, Dec 2022, Q4}{5 marks}
+\question{Solve $a_{n+3}-a_{n+2}-4a_{n+1}+4a_n=3^n$, $a_0=0$, $a_1=1$, $a_2=2$.}
+\step{$r^3-r^2-4r+4=r^2(r-1)-4(r-1)=(r-1)(r^2-4)$. The roots are $1,2,-2$.}
+\step{3 is not a root, so try $P=p\,3^n$: $p(27-9-12+4)=10p=1$, so $p=\frac1{10}$.}
+\step{$a_n=A+B\,2^n+C(-2)^n+\frac{3^n}{10}$. The starting values give:}
+\begin{align*}
+A+B+C&=-\tfrac1{10}\\
+A+2B-2C&=1-\tfrac3{10}=\tfrac7{10}\\
+A+4B+4C&=2-\tfrac9{10}=\tfrac{11}{10}
+\end{align*}
+\step{Four times the first minus the third: $3A=-\frac{15}{10}$, so $A=-\frac12$. Then $B+C=\frac25$, and from the second $B-C=\frac35$. So $B=\frac12$, $C=-\frac1{10}$.}
+\answer{$a_n=-\frac12+\frac{2^n}{2}-\frac{(-2)^n}{10}+\frac{3^n}{10}$. Check: $a_3=-\frac12+4+\frac8{10}+\frac{27}{10}=7$, and the rule gives $2+4-0+1=7$.}
+\end{pyq}
+
+\begin{pyq}{Solve by adding up}{NIT Hamirpur, MA-211 end-sem, Dec 2022, Q2(v)}{2 marks}
+\question{Solve $a_n=a_{n-1}+\frac{n(n+1)}{2}$, $a_1=1$.}
+\step{Write the rule for $n,n-1,\dots,2$ and add. All middle terms cancel.}
+\[a_n=\sum_{k=1}^{n}\frac{k(k+1)}{2}=\frac12\left(\frac{n(n+1)(2n+1)}{6}+\frac{n(n+1)}{2}\right)=\frac{n(n+1)(n+2)}{6}\]
+\answer{$a_n=\frac{n(n+1)(n+2)}{6}$: 1, 4, 10, 20, 35, \dots}
+\end{pyq}
+
+\begin{pyq}{With a generating function}{NIT Hamirpur, MA-211 end-sem, Dec 2022, Q8}{5 marks}
+\question{Using generating functions, solve $a_n=6a_{n-1}-9a_{n-2}$ with $a_0=2$, $a_1=3$.}
+\step{Let $G(x)=\sum a_nx^n$. Multiply the rule by $x^n$ and add for $n\ge2$.}
+\[G-2-3x=6x(G-2)-9x^2G\]
+\[G(1-6x+9x^2)=2+3x-12x=2-9x\]
+\[G=\frac{2-9x}{(1-3x)^2}\]
+\step{Partial fractions: $2-9x=3(1-3x)-1$, so $G=\dfrac{3}{1-3x}-\dfrac{1}{(1-3x)^2}$.}
+\step{Read the coefficient of $x^n$: $a_n=3\cdot3^n-(n+1)3^n$.}
+\answer{$a_n=(2-n)\,3^n$. Check: $a_0=2$, $a_1=3$, $a_2=0=6\cdot3-9\cdot2$.}
+\end{pyq}
+
+\begin{pyq}{Fibonacci numbers with a generating function}{NIT Hamirpur, MA-211 end-sem, Nov 2023, Q8. Also NIT Rourkela end-sem 2022 and 2023}{5 marks}
+\question{Using generating functions, solve $F_n=F_{n-1}+F_{n-2}$ with $F_1=F_2=1$.}
+\step{Put $F_0=0$, which fits the rule. Then $G=\sum_{n\ge0}F_nx^n$ satisfies $G-x=xG+x^2G$.}
+\[G=\frac{x}{1-x-x^2}\]
+\step{Let $\alpha=\frac{1+\sqrt5}{2}$ and $\beta=\frac{1-\sqrt5}{2}$. Then $\alpha+\beta=1$, $\alpha\beta=-1$, and $1-x-x^2=(1-\alpha x)(1-\beta x)$.}
+\[G=\frac{1}{\alpha-\beta}\left(\frac1{1-\alpha x}-\frac1{1-\beta x}\right),\qquad\alpha-\beta=\sqrt5\]
+\answer{$F_n=\dfrac{1}{\sqrt5}\left[\left(\dfrac{1+\sqrt5}{2}\right)^n-\left(\dfrac{1-\sqrt5}{2}\right)^n\right]$.}
+\end{pyq}

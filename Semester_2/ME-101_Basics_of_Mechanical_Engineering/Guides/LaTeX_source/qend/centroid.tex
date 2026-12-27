@@ -1,0 +1,53 @@
+% ===================== SOLVED PAST QUESTIONS: centroid =====================
+\subsection{Solved past questions: centroid and centre of gravity}
+\begin{pyq}[label={q:centroid2}]{CG of a cone, cylinder and hemisphere}{End Dec 2025 Q5(a) \textbullet\ 4 marks}
+A solid is made of a cone (height 300 mm) on a cylinder (height 400 mm) on a hemisphere, all of radius 100 mm. The origin O is at the bottom of the hemisphere. Find the centre of gravity.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,x=0.0085cm,y=0.0085cm]
+\fill[mainc!8] (-100,100) arc (180:360:100) -- (100,500) -- (0,800) -- (-100,500) -- cycle;
+\draw[thick] (-100,100) arc (180:360:100); \draw[thick] (-100,100) -- (-100,500) -- (0,800) -- (100,500) -- (100,100);
+\draw[dashed] (-100,500) -- (100,500); \draw[dashed] (-100,100) -- (100,100);
+\node at (35,620) {1}; \node at (35,300) {2}; \node at (35,40) {3};
+\fill (0,575) circle (8); \fill (0,300) circle (8); \fill (0,62.5) circle (8);
+\fill[red!70!black] (0,320.6) circle (12) node[left=2pt,red!70!black] {G};
+\draw[->] (-180,0) -- (200,0) node[right] {$x$}; \draw[->] (0,0) -- (0,880) node[above] {$z$};
+\node[below right] at (0,0) {O};
+\draw[dim] (180,0) -- (180,100) node[midway,right] {100}; \draw[dim] (180,100) -- (180,500) node[midway,right] {400}; \draw[dim] (180,500) -- (180,800) node[midway,right] {300};
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find the height $\bar z$ of the centre of gravity above O. (It lies on the axis, because the body is symmetrical.)}
+\method{find the volume and the centroid height of the three standard solids, then use $\bar z=\sum Vz/\sum V$.}
+\step{Cone: find its volume. Its base is on top of the cylinder, and its centroid is one quarter of its height above that base.}
+\begin{calc}
+V_1 &= \tfrac13\pi(100)^2(300) = 3.142\times10^6\unit{mm^3}\\
+z_1 &= 100+400+\tfrac{300}{4} = 575\unit{mm}
+\end{calc}
+\step{Cylinder: its centroid is at half its height.}
+\begin{calc}
+V_2 &= \pi(100)^2(400) = 12.566\times10^6\unit{mm^3}\\
+z_2 &= 100+\tfrac{400}{2} = 300\unit{mm}
+\end{calc}
+\step{Hemisphere: its flat face is at $z=100$ mm, and its centroid is $3r/8$ below that face.}
+\begin{calc}
+V_3 &= \tfrac23\pi(100)^3 = 2.094\times10^6\unit{mm^3}\\
+z_3 &= 100-\tfrac38(100) = 62.5\unit{mm}
+\end{calc}
+\step{Multiply each volume by its height and add the columns.}
+\begin{rowtabx}{Solid}{$V$ ($10^6$ mm$^3$)}{$z$ (mm)}{$Vz$ ($10^6$ mm$^4$)}
+cone & $3.142$ & $575$ & $1806.4$\\
+cylinder & $12.566$ & $300$ & $3769.9$\\
+hemisphere & $2.094$ & $62.5$ & $130.9$\\
+\textbf{total} & $17.802$ &  & $5707.2$\\
+\end{rowtabx}
+\step{Divide the totals.}
+\begin{calc}
+\bar z &= \dfrac{5707.2}{17.802} = 320.6\unit{mm}
+\end{calc}
+\ans{The CG lies on the axis, $320.6$ mm above the bottom point O ($\bar x = \bar y = 0$).}
+\begin{traps}
+Using $h/3$ for the cone & $h/3$ is for a triangle (area). A solid cone has its CG at $h/4$ from the base.\\
+Hemisphere centroid at $3r/8$ from O & It is $3r/8$ from the \emph{flat} face, so $100 - 37.5 = 62.5$ mm from O.\\
+\end{traps}
+\tip{Leave $\pi$ as a common factor: $\bar z = \frac{(1\times575) + (4\times300) + (0.667\times62.5)}{1 + 4 + 0.667}$ with volumes in units of $\pi\times10^6$. Faster and safer.}
+\end{pyq}

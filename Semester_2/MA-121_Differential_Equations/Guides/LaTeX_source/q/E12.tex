@@ -1,0 +1,25 @@
+\begin{pyq}{E12}{Reduce to exact: integrating factor $e^{6y}$}{Mid 2021 (old) Q2, 5 marks}
+\question{Solve $(xy^2-x^2)\dd x+(3x^2y^2+x^2y-2x^3+y^2)\dd y=0$.}
+
+\what{the general solution.}
+
+\method{Test $\to$ $(N_x-M_y)/M$ is a constant (a function of $y$ only) $\to$ factor $e^{\int6\dd y}$ $\to$ exact.}
+
+\step{$M=xy^2-x^2$, $N=3x^2y^2+x^2y-2x^3+y^2$. $M_y=2xy$, $N_x=6xy^2+2xy-6x^2$: not exact. \mk{1 mark}}
+
+\step{$N_x-M_y=6xy^2-6x^2=6(xy^2-x^2)=6M$, so $\dfrac{N_x-M_y}{M}=6$, which depends on $y$ only (it is constant). Factor $e^{\int6\dd y}=e^{6y}$. \mk{1 mark}}
+
+\step{Multiply by $e^{6y}$. Integrate the new $M$ in $x$: $\int e^{6y}(xy^2-x^2)\dd x=e^{6y}\Big(\dfrac{x^2y^2}2-\dfrac{x^3}3\Big)$. \mk{1 mark}}
+
+\step{The $x$-free term of the new $N$ is $y^2e^{6y}$. By parts twice:
+\[\int y^2e^{6y}\dd y=e^{6y}\Big(\frac{y^2}6-\frac{y}{18}+\frac1{108}\Big). \]\mk{1 mark}}
+
+\step{Add, set equal to $c$, multiply by $108$. \mk{1 mark}}
+
+\ans{$e^{6y}\big(54x^2y^2-36x^3+18y^2-6y+1\big)=C$.}
+\verify{SymPy: differentiating the left side reproduces $e^{6y}$ times the equation.}
+\traps{
+Integrating $y^2e^{6y}$ only once by parts & Two rounds are needed (the power of $y$ drops $2\to1\to0$).\\
+}
+\tip{a constant ratio is still ``a function of $y$ only''; do not dismiss it.}
+\end{pyq}

@@ -1,0 +1,12 @@
+\begin{qbox}{Delayed half-wave current}{End Feb 2023 Q2b, 5 marks}
+\asked{Find the average value, rms value and form factor of a half-wave rectified current of peak 20 A that starts at $45^\circ$.}
+\readas{``delayed'' is taken to mean: zero until $45^\circ$, then the sine wave up to $180^\circ$.}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[wav,width=10cm,height=3.8cm,xlabel={$\theta$},ylabel={$i$ (A)},xmin=0,xmax=600,ymin=0,ymax=24,xtick={45,180,360,405,540},xticklabels={$45^\circ$,$180^\circ$,$360^\circ$,,$540^\circ$},ytick={20}]\addplot coordinates{(0,0)(45,0)(45,14.1)};\addplot[main,very thick,domain=45:180,samples=60]{20*sin(x)};\addplot coordinates{(180,0)(405,0)(405,14.1)};\addplot[main,very thick,domain=405:540,samples=60]{20*sin(x)};\end{axis}\end{tikzpicture}\end{fig}
+\step{Area from $45^\circ$ to $180^\circ$: $20\big[-\cos\theta\big]_{45^\circ}^{180^\circ}=20(1+0.7071)=34.14$.\mk{1}}
+\step{$I_{av}=\dfrac{34.14}{2\pi}=5.43$ A.\mk{1}}
+\step{Area of the square: $400\left[\dfrac\theta2-\dfrac{\sin2\theta}{4}\right]_{\pi/4}^{\pi}=400(1.1781+0.25)=571.2$.\mk{1}}
+\step{$I_{rms}=\sqrt{\dfrac{571.2}{2\pi}}=9.53$ A.\mk{1}}
+\step{Form factor $=\dfrac{9.53}{5.43}=1.755$.\mk{1}}
+\ans{5.43 A, 9.53 A, 1.755.}
+\traps{Dividing by $\pi$ & the pattern repeats after $2\pi$}
+\end{qbox}

@@ -1,0 +1,32 @@
+\begin{pyq}{C01}{Reduce to Clairaut's form: $X=xy$, $Y=y$}{End 2023 (old) Q1(b), 2.5 marks $\cdot$ Mid 2022 (old) Q2, 1+4 marks}
+\question{What is Clairaut's equation? Solve $(px+y)^2=py^2$ by reducing it to Clairaut's form by a suitable substitution.}
+
+\what{the form (see D02) and the general and singular solutions.}
+
+\method{The combination $px+y$ is the derivative of $xy$ $\to$ new variables $X=xy$, $Y=y$ $\to$ Clairaut in $X,Y$ $\to$ replace $P$ by $c$ $\to$ back-substitute.}
+
+\step{\textbf{Form:} Clairaut's equation is $y=px+f(p)$, $p=\od yx$; its general solution is $y=cx+f(c)$. \mk{1 mark}}
+
+\step{Why $X=xy$? Because $\od{}{x}(xy)=y+x\od yx=y+px$: the bracket in the question. So put $X=xy$ and $Y=y$, and let $P=\od YX$.}
+
+\step{Find $P$ in terms of $p$: $\dd X=x\dd y+y\dd x$ and $\dd Y=\dd y$, so
+\[P=\frac{\dd Y}{\dd X}=\frac{\dd y}{x\dd y+y\dd x}=\frac{p}{px+y}\quad\Longrightarrow\quad px+y=\frac pP .\]}
+
+\step{Substitute into the equation: $\dfrac{p^2}{P^2}=py^2$, so $p=P^2y^2$. \mk{1 mark}}
+
+\step{Put this $p$ into $px+y=\dfrac pP$: $\;P^2y^2x+y=Py^2$. Divide by $y$ and use $xy=X$, $y=Y$:
+\[P^2X+1=PY\quad\Longrightarrow\quad Y=PX+\frac1P .\]
+This is Clairaut's form in $X$ and $Y$. \mk{1 mark}}
+
+\step{General solution: $Y=cX+\dfrac1c$, that is $y=cxy+\dfrac1c$. Multiplying by $k=1/c$ gives the neater form $xy=ky-k^2$. \mk{1 mark}}
+
+\step{Singular solution: differentiate $Y=cX+1/c$ in $c$: $0=X-1/c^2$, so $c=1/\sqrt X$ and $Y=\sqrt X+\sqrt X=2\sqrt X$. Hence $Y^2=4X$, i.e.\ $y^2=4xy$: the line $y=4x$ (and the trivial $y=0$). \mk{1 mark}}
+
+\ans{General solution $xy=ky-k^2$ (equivalently $y=cxy+1/c$); singular solution $y^2=4xy$, i.e.\ $y=4x$.}
+\verify{for $y=4x$, $p=4$: $(4x+4x)^2=64x^2$ and $py^2=4\cdot16x^2=64x^2$. Correct.}
+\traps{
+Using $X=x^2$, $Y=y^2$ & That is the substitution for equations with $x^2$ and $y^2$ and $(y-px)$ (see C02), not for $(px+y)$.\\
+Forgetting to return to $x,y$ & The answer must be in the original variables.\\
+}
+\tip{the hint is in the bracket: $px+y$ is $\od{}{x}(xy)$, so $xy$ becomes a new variable.}
+\end{pyq}

@@ -1,0 +1,100 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+The file name gives the course code or institute, the exam and the year. Codes that start with CS, CSD or MA are NIT Hamirpur papers; NITKKR is Kurukshetra, NITT is Trichy, NITP is Patna and NITD is Delhi. A short answer is given where we checked it.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q3(a): matrix chain $5\times4,\ 4\times6,\ 6\times2,\ 2\times7$. \emph{158, $(A_1(A_2A_3))A_4$.} & \cc{CSD-312\_End\_Dec\_2019\_no82}\\
+2 & Q1: quick sort of 13, 19, 9, 5, 12, 8, 7, 4, 11, 2, 6, 21. \emph{With the last item as pivot: 21 stays at place 12, then 6 goes to place 4.} & \cc{CS-312\_Supp\_Dec\_2014}\\
+3 & Q4: matrix chain $2\times25,25\times3,3\times16,16\times1,1\times1000$. \emph{2173, $(A_1(A_2(A_3A_4)))A_5$.} & \cc{CSD-604\_End\_May\_2022\_no211}\\
+4 & Q2: LCS of acdfd and adfsd. \emph{Length 4: adfd.} & \cc{CS-604\_End\_May\_2018\_no76}\\
+5 & Q8: Floyd--Warshall on five vertices & \cc{CS-604\_End\_May\_2018\_no76}\\
+6 & C1: fractional knapsack, $n=7$, $m=43$. \emph{Profit $331\frac4{11}$.} & \cc{MA-434\_End\_Nov\_2023}\\
+7 & B1: Huffman code for a 30, b 1, c 10, d 4, e 2, f 30. \emph{151 bits.} & \cc{MA-434\_End\_Nov\_2023}\\
+8 & Q5: unique shortest path tree if the weights are distinct? \emph{No. Example: $s\to a=1$, $a\to b=2$, $s\to b=3$ gives two trees.} & \cc{CSD-312\_Supp\_Dec\_2014}\\
+9 & Q1: $T(n)=8T(n/4)+\sqrt n$. \emph{$\Theta(n^{1.5})$.} & \cc{NITKKR\_CSPC21\_End\_2021}\\
+10 & Q2(b): is 23, 17, 14, 6, 13, 10, 1, 5, 7, 12 a max-heap? \emph{No: 6 has the child 7.} & \cc{NITKKR\_ITPC21\_End\_2021}\\
+11 & Q3: rod cutting when each cut costs $c$ & \cc{NITKKR\_ITPC21\_End\_2021}\\
+12 & Q3(B): 0/1 knapsack, weights 1, 2, 3, values 6, 10, 12, capacity 5. \emph{22.} & \cc{NITT\_DAA\_End\_2021}\\
+13 & Q4: LCS of ABCBDAB and BDCABA with the table. \emph{Length 4, e.g.\ BCBA.} & \cc{NITT\_DAA\_Test2\_2024}\\
+14 & Q5(b): six true/false statements about P, NP and NPC & \cc{NITT\_DAA\_End\_2024}\\
+15 & Q3: weights $+1$: does the MST change? Does the shortest path change? \emph{MST no; shortest path perhaps.} & \cc{NITT\_DAA\_End\_2023}\\
+16 & Q7: longest palindromic subsequence in $O(n^2)$ & \cc{NITT\_DAA\_End\_2023}\\
+17 & Q4: 4-queens algorithm and state space tree & \cc{NITP\_DAA\_End\_2025}\\
+18 & Q10(b): matrix chain with sizes 40, 20, 30, 10, 30. \emph{26000.} & \cc{NITD\_Combined\_Sem3\_End\_2023}, p.\ 5--7\\
+\end{longtable}}
+
+\clearpage\section{Formula and algorithm sheet}
+\begin{multicols}{2}\small
+\textbf{Growth}
+\[1<\log n<n<n\log n<n^2<2^n<n!<n^n\]
+\textbf{Master theorem}, $T(n)=aT(n/b)+f(n)$, $L=n^{\log_ba}$
+\begin{itemize}[leftmargin=*]
+\item $f$ smaller than $L$ by a power: $\Theta(L)$
+\item $f=\Theta(L)$: $\Theta(L\log n)$
+\item $f$ larger by a power, and regular: $\Theta(f)$
+\end{itemize}
+\textbf{Common recurrences}
+\begin{itemize}[leftmargin=*]
+\item $T(n/2)+c$: $\log n$ (binary search)
+\item $2T(n/2)+c$: $n$ (max--min)
+\item $2T(n/2)+n$: $n\log n$ (merge sort)
+\item $T(n-1)+n$: $n^2$ (quick sort, worst)
+\item $2T(n-1)+1$: $2^n$ (Tower of Hanoi)
+\end{itemize}
+\textbf{Greedy}
+\begin{itemize}[leftmargin=*]
+\item Fractional knapsack: largest $p/w$ first
+\item Jobs: largest profit first, latest free slot
+\item Activities: earliest finish first
+\item Tapes: shortest first
+\item Huffman: join the two smallest
+\end{itemize}
+\textbf{Dynamic programming}
+\begin{itemize}[leftmargin=*]
+\item Matrix chain: $m[i,k]+m[k{+}1,j]+d_{i-1}d_kd_j$, $\Theta(n^3)$
+\item LCS: equal letters: diagonal $+1$; else the larger neighbour, $\Theta(mn)$
+\item Knapsack: $\max(f_{i-1}(c),\ f_{i-1}(c-w_i)+p_i)$, $\Theta(nm)$
+\item TSP: $\min(c_{ij}+g(j,S-\{j\}))$, $\Theta(n^22^n)$
+\item Floyd: $\min(d_{ij},\ d_{ik}+d_{kj})$, $\Theta(n^3)$
+\end{itemize}
+\textbf{Graphs}
+\begin{itemize}[leftmargin=*]
+\item BFS, DFS, topological sort, strong components: $O(n+e)$
+\item Prim $O(n^2)$; Kruskal $O(e\log e)$
+\item Dijkstra $O((n+e)\log n)$; Bellman--Ford $O(ne)$
+\end{itemize}
+\textbf{Backtracking and bounds}
+\begin{itemize}[leftmargin=*]
+\item Queens attack: $x_i=x_j$ or $|x_i-x_j|=|i-j|$
+\item Subsets: kill if $s+r<m$ or $s+w_k>m$
+\item TSP: $\hat c(\text{child})=\hat c(\text{parent})+A(i,j)+r$
+\end{itemize}
+\textbf{NP-completeness proof}\par
+(1) $X\in$ NP. (2) Known NP-complete $Y\le_pX$.
+\end{multicols}
+
+\clearpage\section{One-page summary}
+\textbf{Which method for which question?}\par\nopagebreak
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl@{}}\toprule
+\textbf{The question says} & \textbf{Use}\\\midrule
+``Items may be cut'', ``fraction'' & greedy by $p/w$\\
+``Each item is taken or not'' & dynamic programming or branch and bound\\
+``Each job takes one unit and has a deadline'' & greedy by profit\\
+``Fewest bits'' & Huffman\\
+``Connect all with the least cost'' & Prim or Kruskal\\
+``Shortest path, no negative edge'' & Dijkstra\\
+``Shortest path, negative edge'' & Bellman--Ford (topological order if there is no cycle)\\
+``Between every pair'' & Floyd--Warshall\\
+``Visit every city once and return'' & Held--Karp DP, or LC branch and bound\\
+``Best order of brackets'' & matrix chain DP\\
+``All possible arrangements'', ``state space tree'' & backtracking\\
+``Least cost'', ``reduced matrix'' & branch and bound\\
+``Show that no fast algorithm is likely'' & NP-completeness proof\\\bottomrule
+\end{tabularx}
+
+\medskip
+\textbf{Algorithms you should be able to write in five minutes each}\par
+Quick sort with partition; merge; binary search; greedy knapsack; Kruskal; BFS; DFS with times; Dijkstra; Bellman--Ford; Floyd--Warshall; matrix chain; LCS; $n$ queens; sum of subsets.
+
+\remember{In the last three days do these eight by hand, with a clock: five Master theorem recurrences, a quick sort trace, a job sequencing table, Dijkstra on five vertices, Floyd--Warshall on four, a matrix chain with four matrices, a sum of subsets tree, and the reduced matrix for a five-city tour. Then write the definitions of P, NP, NP-hard and NP-complete once from memory.}

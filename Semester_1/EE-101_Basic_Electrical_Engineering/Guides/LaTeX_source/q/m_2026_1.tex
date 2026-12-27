@@ -1,0 +1,13 @@
+\begin{qbox}{Mesh analysis with a current source in the middle}{Mid 2026 Q1, 6 marks}
+\asked{Find $I_1$, $I_2$ and $I_3$.}
+\begin{cir}\draw (0,0) to[vs=2 V] (0,2.5) to[R,l=$2\,\Omega$] (4,2.5) to[R,l=$1\,\Omega$] (8,2.5) to[R,l=$2\,\Omega$] (8,0)--(0,0); \draw (0,2.5)--(0,4.7) to[R,l=$1\,\Omega$] (8,4.7)--(8,2.5); \draw (4,2.5) to[I,l=1 A] (4,0); \mesh{1.9,1.1}{$I_1$} \mesh{6,1.1}{$I_2$} \mesh{4,3.7}{$I_3$}\end{cir}
+\step{Source equation: 1 A flows down between meshes 1 and 2, so $I_1-I_2=1$.\mk{1}}
+\step{Supermesh 1--2:
+\begin{align*}2&=2(I_1-I_3)+1(I_2-I_3)+2I_2\\2I_1+3I_2-3I_3&=2 .\end{align*}\mkd{2}}
+\step{Mesh 3:
+\begin{align*}I_3+(I_3-I_2)+2(I_3-I_1)&=0\\-2I_1-I_2+4I_3&=0 .\end{align*}\mkd{1}}
+\step{Put $I_1=I_2+1$: $5I_2-3I_3=0$ and $-3I_2+4I_3=2$.\mk{1}}
+\step{Solve: $I_2=\frac{6}{11}=0.545$ A, $I_3=\frac{10}{11}=0.909$ A, $I_1=\frac{17}{11}=1.545$ A.\mk{1}}
+\ans{$I_1=1.545$ A, $I_2=0.545$ A, $I_3=0.909$ A.}
+\traps{Reversing the source equation & the arrow points along $I_1$, so $I_1-I_2=+1$}
+\end{qbox}

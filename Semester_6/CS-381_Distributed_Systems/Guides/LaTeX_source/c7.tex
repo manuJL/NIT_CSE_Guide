@@ -1,0 +1,50 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{10.2cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q4(b): vector clocks for three processes with 21 events & \cc{CS-321\_End\_May\_2022\_no91}\\
+2 & Q3(a): requirements of a distributed file system; AFS & \cc{CS-321\_End\_May\_2022\_no91}\\
+3 & Q1: architectural models; client--server against peer-to-peer & \cc{CS-321\_End\_May\_2023\_no90}\\
+4 & Q5, Q6: reliable multicast; total order, central and distributed & \cc{CS-321\_End\_May\_2023\_no90}\\
+5 & Q1: Byzantine agreement, crash or Byzantine, Lamport--Shostak--Pease & \cc{CS-321\_End\_May\_2023\_no91}\\
+6 & Q2: consensus, FLP, wait-free consensus & \cc{CS-321\_End\_May\_2023\_no91}\\
+7 & Q4: bully algorithm; Raymond's tree algorithm & \cc{CS-321\_End\_May\_2023\_no91}\\
+8 & Q5: models of deadlock, wait-for graph, Maekawa & \cc{CS-321\_End\_May\_2023\_no91}\\
+9 & Q2: indirect communication; space and time uncoupling & \cc{CSE-424A\_End\_May\_2022\_no220}\\
+10 & Q2(iii): lattice for $P_1$ (4 events) and $P_2$ (3 events). \emph{11 states, 4 paths.} & \cc{CSE-610\_End\_May\_2018\_no353}\\
+11 & Q4(iii): edge chasing and phantom deadlocks & \cc{CSE-610\_End\_May\_2018\_no353}\\
+12 & Q6: Maekawa; why better, deadlock? Q7: serial equivalence & \cc{CS-610\_End\_Dec\_2019\_no22}\\
+13 & Q2(ii): why does NTP give no guaranteed bound? & \cc{CS-610\_End\_May\_2022\_no397}\\
+14 & Q4: a scheme for balancing the load & \cc{NITS\_CS437\_End\_2019}\\
+15 & Q6: steps of process migration, address space & \cc{NITS\_CS437\_End\_2022}\\
+16 & Q3(a): preemptive and non-preemptive migration; (b) the four policies & \cc{SVNIT\_CS304\_End\_2022}\\
+\end{longtable}}
+\clearpage
+\section{Formula sheet and one-page summary}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Topic} & \textbf{Formula}\\\midrule
+Cristian & time $=t_{\text{server}}+T/2$, error $\pm(T/2-min)$\\
+NTP & $o=\frac{(t_2-t_1)+(t_3-t_4)}2$, $d=(t_4-t_1)-(t_3-t_2)$, error $\le d/2$\\
+Lamport & event: $L+1$; receive: $\max(L,t)+1$\\
+Vector & event: own $+1$; receive: maximum per position, own $+1$\\
+Mutual exclusion & central 3; ring 1 to $N$; Ricart--Agrawala $2(N-1)$; Lamport $3(N-1)$; Maekawa $3\sqrt N$; Raymond $\log N$; Suzuki--Kasami 0 or $N$\\
+Byzantine & $n\ge3f+1$, $f+1$ rounds; signed $n\ge f+2$\\
+Quorum & $R+W>N$, $W>N/2$\\
+Throughput & 1000 / (ms of the busiest part per request)\\\bottomrule
+\end{tabularx}}
+
+\begin{enumerate}
+\item \textbf{Models:} architecture (client--server, peer-to-peer), interaction, failure, security.
+\item \textbf{Physical time:} Cristian asks a server, Berkeley averages, NTP is a tree of servers.
+\item \textbf{Logical time:} Lamport gives an order; vectors show cause and concurrency.
+\item \textbf{Snapshot:} first marker: record myself and send markers; later marker: close the channel.
+\item \textbf{Lattice:} all states that respect the messages; possibly = one state, definitely = every path.
+\item \textbf{Mutual exclusion:} permission or token. \textbf{Election:} highest number wins.
+\item \textbf{Deadlock:} cycle in the wait-for graph; centralized, distributed (probes), hierarchical; phantom.
+\item \textbf{Agreement:} more than two thirds must be honest. FLP: no guarantee without time limits.
+\item \textbf{Files:} NFS asks again, AFS calls back. Log-structured: only append.
+\item \textbf{DSM:} central, migration, read replication, full replication; false sharing.
+\item \textbf{Load:} sender-initiated for low load, receiver-initiated for high load.
+\end{enumerate}
+\textbf{The day before the exam:} draw the Lamport story of question S5 and the snapshot of question S7 without looking, write the Ricart--Agrawala algorithm, and prove $n\ge3f+1$ in four lines.

@@ -1,0 +1,76 @@
+\section{Unit 5: Templates and exceptions}
+\subsection{Templates}
+\idea{A \textbf{template} is a pattern for a function or a class in which the \emph{type} is left open. The compiler makes a real version for every type that you use.}
+\life{A cake form: the form is one, but you can fill it with chocolate, vanilla or fruit.}
+
+\codefile[templ.cpp: function template, class template]{prog/templ.cpp}
+\outfile{prog/templ.out}
+
+\begin{itemize}
+\item \cc{template <class T>} and \cc{template <typename T>} mean the same.
+\item Several types: \cc{template <class A, class B>}. A number can be a parameter too: \cc{template <class T, int N>}.
+\item For a class template you write the type: \cc{Pair<int> p(3, 4);}. For a function template the compiler finds it from the arguments.
+\item \textbf{Overloading a template function:} a normal function with the same name may exist too. If a normal function fits exactly, the compiler takes it before the template.
+\end{itemize}
+
+\cmp{Point}{Function overloading}{Function template}{
+Number of bodies & you write one for each type & you write one body\\
+Work done & may be different for each type & the same steps for all types\\
+Number of parameters & may be different & fixed\\
+New type & needs a new function & works at once, if the used operators exist\\}
+
+\cmp{Point}{Normal class}{Generic class (class template)}{
+Type of the data & fixed & given when the object is made\\
+Compiled & once & for each used type\\
+Example & \cc{class IntStack} & \cc{stack<int>}, \cc{stack<string>}\\}
+
+\subsection{Exception handling}
+\idea{An \textbf{exception} is an unusual event while the program runs, such as division by zero. The place that finds the problem \textbf{throws}; the place that can solve it \textbf{catches}.}
+\life{A fuse in a house. A fault in one room does not burn the building: the fuse reacts at a planned place.}
+
+\textbf{Errors and exceptions.} A \emph{syntax error} is found by the compiler. A \emph{logical error} gives a wrong result without a message. An \emph{exception} is a run-time problem which the program can expect and handle. \emph{Synchronous} exceptions come from the program itself (bad index, no memory). \emph{Asynchronous} ones come from outside (a key interrupt); C++ \cc{try/catch} handles only the synchronous ones.
+
+\textbf{How it runs.} (1) The code in \cc{try} runs. (2) At \cc{throw} it stops at once; local objects are destroyed on the way out (\emph{stack unwinding}). (3) The \cc{catch} blocks are tested from top to bottom, and the first one with a fitting type runs. (4) The program goes on \emph{after} the last catch block. (5) If nothing fits, \cc{terminate()} ends the program.
+
+\codefile[except.cpp: several catch blocks, catch-all, nested try, throw again]{prog/except.cpp}
+\outfile{prog/except.out}
+
+\cfig{\begin{tikzpicture}[level distance=10.5mm,level 1/.style={sibling distance=37mm},level 2/.style={sibling distance=33mm,level distance=17mm},every node/.style={bx,inner sep=3.5pt,font=\footnotesize},edge from parent/.style={ge}]
+\node{exception} child{node{bad\_alloc}} child{node{bad\_cast}} child{node{logic\_error} child{node{invalid\_argument\\out\_of\_range\\length\_error\\domain\_error}}} child{node{runtime\_error} child{node{overflow\_error\\underflow\_error\\range\_error}}};\end{tikzpicture}}{The standard exception classes (the most important ones). All have the function \cc{what()}, which returns the message.}
+
+\textbf{Restricting exceptions.} Older books write \cc{void f() throw(int, char)}: ``only these types may leave the function''. This was removed in C++17. Today one writes \cc{noexcept} for ``this function throws nothing''. In an exam answer give both facts.
+
+\textbf{Can the try block be in one function and the catch block in another?} (NIT Hamirpur, CSD-212, Dec 2014, 2 marks.) No: a \cc{try} block and its \cc{catch} blocks must stand directly together. But the \cc{throw} may be in another function which is called from inside the \cc{try} block. That is even the usual case, as in \cc{divide()} above.
+
+\subsection{Graphics functions of old Turbo C++}
+The syllabus also mentions graphics in C++. It means the old library \cc{graphics.h} of Turbo C++, which modern compilers do not have. The paper of December 2014 asked for one sentence on each of these:
+
+\begin{tabular}{@{}ll@{}}\toprule
+\cc{initgraph}, \cc{closegraph} & start and end the graphics mode\\
+\cc{getdefaultpalette} & returns the standard set of colours of the driver\\
+\cc{getdrivername} & returns the name of the graphics driver in use\\
+\cc{getgraphmode} & returns the number of the present graphics mode\\
+\cc{getmoderange} & gives the lowest and highest mode of a driver\\
+\cc{graphdefaults} & sets all graphics settings back to the standard\\\bottomrule
+\end{tabular}
+
+\traps{\cc{catch(...)} as the first block & It takes everything. It must be the last one (the compiler reports an error).\\
+Catching the base class before the derived class & The derived block is never reached.\\
+Throwing from a destructor & It can end the program. Avoid it.\\
+Comparing \cc{Pair<int>} and \cc{Pair<float>} & They are two different types.\\}
+
+\solved{5}
+\begin{pyq}{Exceptions with several handlers}{NIT Hamirpur: CS-211 end-sem, Nov 2023, Q5(a); similar in CSD-212 Dec 2014 (supplementary) Q5 and Dec 2019, CS-211 Dec 2022 Q3 and Nov 2022 Q10}{5 to 7 marks}\label{q:exc}
+\question{What is the difference between errors and exceptions? Write a program with functions that shows throw, multiple catch statements with a catch-all, and restricting the exception types. Describe the hierarchy of exception classes.}
+\step{Difference: see ``errors and exceptions'' above. An error is a mistake in the program that must be corrected; an exception is a situation at run time that can be handled while the program goes on.}
+\step{Program: \cc{except.cpp} above. \cc{divide()} throws three different types; \cc{test()} catches two by name and the rest by \cc{catch(...)}.}
+\step{Restricting: write \cc{double divide(int a, int b) throw(runtime\_error, NegativeError, int)} and add that it was removed in C++17.}
+\step{Hierarchy: draw the picture with \cc{exception} at the top.}
+\answer{Need for exceptions in one sentence: the code that finds a problem often does not know how to solve it, and mixed error checks make a program hard to read; exceptions separate the normal path from the error path.}
+\end{pyq}
+
+\begin{pyq}{Cube, generic sort, class Pair}{NIT Hamirpur: CS-211 end-sem, Dec 2022, Q4; CSD-212 supplementary, Dec 2014, Q6 and Q8(A)}{part of 7; 5; 5 marks}
+\question{(a) Write a function template that finds the cube of an int, a float and a double. (b) Write a generic function that sorts any kind of elements in descending order. (c) Define a class template Pair with a member function Add() that returns the sum.}
+All three are in \cc{templ.cpp} above. The output shows: the cubes 27, 3.375 and 9.261; the numbers 9 7 4 1 and the words tea, pen, bag in falling order; the sums 7 and ``NIT Hamirpur''.
+\answer{Point out that \cc{Add()} works for strings too, because \cc{+} is defined for them, and that \cc{sortDown} needs only the operator \cc{>}.}
+\end{pyq}

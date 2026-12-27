@@ -1,0 +1,6 @@
+\cfig{\begin{tikzpicture}[font=\scriptsize,node distance=5mm,>=stealth]
+\tikzset{b/.style={draw=cbblue,thick,fill=cblight,rounded corners=2pt,align=center,inner sep=3.5pt},q/.style={draw=cbblue,thick,diamond,aspect=2.3,align=center,inner sep=.5pt}}
+\node[b] (s) at (0,0){frame ready, $K=0$};\node[q] (l) at (0,-1.35){channel busy?};\node[b] (t) at (0,-2.8){send and listen};\node[q] (c) at (4.4,-2.8){collision?};\node[b,fill=ansgreen!20] (ok) at (8.3,-2.8){success};
+\node[b] (j) at (4.4,-1.3){stop, send jam,\\$K=K+1$};\node[q] (k) at (8.3,-1.3){$K=16$?};\node[b,fill=trapred!15] (g) at (11.2,-1.3){give up};\node[b] (w) at (5.6,.15){wait $R\times51.2\,\mu$s, $R$ random in $0\dots2^{\min(K,10)}-1$};
+\draw[->] (s)--(l);\draw[->] (l)--(t) node[midway,right]{no};\draw[->] (l.west)-- ++(-.7,0) |- ($(l.north)+(0,.2)$) node[near start,left]{yes};\draw[->] (t)--(c);\draw[->] (c)--(ok) node[midway,above]{no};\draw[->] (c)--(j) node[midway,right]{yes};\draw[->] (j)--(k);\draw[->] (k)--(g) node[midway,above]{yes};\draw[->] (k.north)--(k.north|-w.south) node[midway,right]{no};\draw[->] (w.west)-- (1.6,.15) |- ($(l.east)+(0,0)$);
+\end{tikzpicture}}{CSMA/CD of Ethernet at 10 Mbps, where one slot is 51.2 $\mu$s.}

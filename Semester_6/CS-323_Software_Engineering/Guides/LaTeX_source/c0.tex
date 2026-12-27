@@ -1,0 +1,91 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 6 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 27 question papers of 6 NITs}
+
+\subsubsection*{Start here}
+Programming is writing code that works today, for you. Software engineering is building a program that many people write together, that other people use, and that must still be correct after ten years of changes. This course teaches how to choose a plan, write down what is wanted, estimate cost and time, design, test, and keep the quality.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Any programming language, and what a class and an object are.\\
+Leads to & Software project management, DevOps, testing jobs, and your own major project.\\
+Used in & Jobs: interviews ask about agile, testing and design. Security: many holes come from bad requirements and untested code. AI: a model in a product needs the same tests and versions. Robotics: large ROS projects need clean modules.\\
+Course books & Pankaj Jalote, \emph{An Integrated Approach to Software Engineering}; Roger Pressman, \emph{Software Engineering: A Practitioner's Approach}. Rajib Mall's \emph{Fundamentals of Software Engineering} is a simple third book.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1. It shows what is really asked.
+\item Learn the \textbf{four calculations} first: COCOMO, function points, critical path, and cyclomatic complexity. Each is short, and the answer is either right or wrong.
+\item Then draw. Take one system that you know (a library, a cash machine) and draw its use cases, classes, sequence and data flow. You can reuse these pictures in many questions.
+\item Last, learn the theory as \textbf{small tables with one example in each row}. A theory answer with an example is much stronger than a list of words.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. All calculations were checked with Python. For theory and drawings there is more than one correct answer: ours are model answers, not official ones. The marks are those printed in the papers.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur, Software Engineering CS-322, B.Tech.\ and Dual Degree CSE (May 2022 two papers, May 2023) & 3 & 3 & 0\\
+NIT Hamirpur, related courses (see below) & 4 & 4 & 0\\
+NIT Kurukshetra (2018 to 2024) & 8 & 5 & 3\\
+NIT Trichy (2021 to 2024) & 5 & 5 & 0\\
+NIT Patna (2023 to 2025) & 4 & 2 & 2\\
+NIT Arunachal Pradesh (2024, 2025) & 2 & 0 & 2\\
+NIT Durgapur (2023) & 1 & 0 & 1\\\midrule
+\textbf{Total} & \textbf{27} & \textbf{19} & \textbf{8}\\\bottomrule
+\end{tabularx}
+
+Two of the Patna files hold two papers each (mid-sem and end-sem). We count the files.
+
+\textbf{The four related Hamirpur papers} are: CSD-423 \emph{Software Project Planning} for B.Tech.\ CSE in Semester 8 (May 2018 and May 2022), CS-601 \emph{Topics in Software Engineering} for the Dual Degree (Dec 2019), and CS-612, the same title for the M.Tech.\ (Dec 2019). They have their own column.
+
+\watch{Only \textbf{three} papers of this exact course exist, and they carry the old code CS-322. \textbf{Three papers are too few to see a safe pattern.} So we use the syllabus as the guide, and the related papers and the other NITs as support. All Hamirpur papers here are end-sem papers.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. It comes from a keyword search, checked by hand for Hamirpur. For the other institutes it can be off by one or two.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & process models, requirements and the SRS, COCOMO, cohesion and coupling, black-box and white-box testing\\
+Seen at NIT Hamirpur more than elsewhere & configuration management (2 of the 3 papers; one other paper in 20), role of the project manager, critical path with a full table (3 of the 4 related papers), formal methods (once)\\
+Asked elsewhere, not in the three Hamirpur papers & function points (but they are in both CSD-423 papers), data flow diagrams, cyclomatic complexity as a number (Hamirpur asks ``control flow-based testing''), Halstead metrics, stubs and drivers\\
+In your syllabus, but asked in no paper & \textbf{patents, copyright, trademarks, geographical indications}, software architecture and its views\\\bottomrule
+\end{tabularx}
+
+\tip{The syllabus of CS-323 added IPR to Unit 4 with 9 hours for the whole unit. No old paper can show it. Learn it as one short table (Section~\ref{sec:ipr}); it is easy to ask and easy to answer.}
+
+\subsection{Questions that come back}
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}p{7.8cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+COCOMO for 400 KLOC & CS-322 May 2022 (paper 229), CS-612 Dec 2019; also NIT Patna 2023 & \ref{q:coc}\\
+COCOMO for 32,000 lines, organic & CS-322 May 2022 (paper 233); also NIT Durgapur 2023 and NIT Patna 2025 & \ref{q:c32}\\
+Function points with 50, 40, 35, 6, 4 & CSD-423 May 2022; also NIT Kurukshetra 2018 & \ref{q:fp}\\
+ISO and CMM & CS-322 May 2022 (paper 233), CS-612 Dec 2019 & \ref{q:cmm}\\
+Role of the project manager & CS-322 May 2022 (paper 233), CS-601 Dec 2019; also Patna and Arunachal & Unit 2\\
+Types of contracts & CSD-423 May 2018 and May 2022 & Unit 2\\
+Function-oriented and object-oriented design & CS-322 May 2023, CS-601 Dec 2019; also Kurukshetra 2020, Patna 2023 & \ref{q:foo}\\
+Black box and white box & all three CS-322 papers, CSD-423 May 2022 & \ref{q:bw}\\
+\end{longtable}}
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item \textbf{5 to 10 questions, all compulsory}, 50 marks in 3 hours.
+\item The two papers of May 2022 are mostly theory: ``explain'', ``write a short note'', and one COCOMO calculation. The paper of May 2023 asks you to \textbf{apply} ideas to a program or a story: draw a structure chart, find classes, write use cases, find a bad requirement.
+\item Several May 2023 questions follow Jalote's textbook closely, for example the investment problem and the fan-out question. Read the end-of-chapter exercises of Jalote.
+\item NIT Kurukshetra likes small programs for path testing and Halstead metrics. NIT Patna likes scheduling tables and DFDs. NIT Trichy likes stories and true-or-false statements.
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+There are only three papers of this exact course, so the rank uses all \textbf{seven} Hamirpur papers of the subject. \Must: at least 3 of the 7. \High: 2 of the 7, or at least 9 papers in total. \Medium: the rest that was seen.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{9.4cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 7)} & \textbf{All (of 27)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}
+\Medium{} by our own judgement, because the syllabus names them: patents, copyrights, trademarks and geographical indications; software architecture.

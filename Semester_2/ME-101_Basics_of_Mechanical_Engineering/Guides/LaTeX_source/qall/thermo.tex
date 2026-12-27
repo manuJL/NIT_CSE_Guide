@@ -1,0 +1,553 @@
+% ===================== SOLVED PAST QUESTIONS: thermodynamics =====================
+\subsection{Solved past questions: thermodynamics}
+\begin{pyq}[label={q:thermo1}]{Change of state, path, process; quasi-static process}{Mid Oct 2024 (Paper 2) Q1 [4 marks] \textbullet\ Mid Oct 2024 (Paper 3) Q3(a),(c) [2+2]}
+Distinguish between ``change of state'', ``path'' and ``process''. What is a quasi-static process and what is its characteristic feature? (Paper 3 also asks: discuss the concept of continuum.)
+\tcblower
+\asked{Define the three words with one diagram, then explain the quasi-static process and its main feature.}
+\method{draw one $P$--$V$ diagram with points 1 and 2 and two different curves between them; define each word by pointing at the figure.}
+\step{\textbf{Change of state} \mk{0.5}: any change in one or more properties of the system. Only the end points 1 and 2 matter.}
+\step{\textbf{Path} \mk{0.5}: the succession of all states the system passes through between 1 and 2. It is the curve on the diagram.}
+\step{\textbf{Process} \mk{1}: a change of state with its path fully specified, for example ``constant-pressure heating from 1 to 2''. Two processes can join the same end states by different paths and then exchange different amounts of heat and work.}
+\step{\textbf{Quasi-static process} \mk{1}: a process in which the departure from equilibrium is infinitely small at every stage, so that every state passed through is practically an equilibrium state. Example: a gas under a piston from which very small weights are removed one after another.}
+\step{\textbf{Characteristic feature} \mk{1}: infinite slowness. Because each stage is in equilibrium, the process can be drawn as a continuous line on a property diagram, and the work is $\int P\,dV$. A frictionless quasi-static process is reversible.}
+\step{\textbf{Continuum (Paper 3)}: matter is treated as continuous, without gaps between molecules, so that properties have a value at every point. It is valid when the size of the system is much larger than the mean free path of the molecules; it fails in very rarefied gases.}
+\ans{Change of state = different end points; path = the route; process = change of state plus route. Quasi-static = infinitely slow, always in near-equilibrium.}
+\begin{traps}
+Calling a quasi-static process ``slow'' and stopping there & The reason matters: slow \emph{so that} every state is an equilibrium state.\\
+\end{traps}
+\tip{The diagram with two paths earns marks in all three definitions at once. Draw it first.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo2}]{Types of systems; processes on a $P$--$V$ diagram}{Mid Oct 2025 (Sec.\ C) Q2 \textbullet\ 5 marks}
+Describe types of systems. Explain various processes using a pressure--volume diagram for a closed system.
+\tcblower
+\asked{Describe the three types of systems with examples, then draw and explain at least four processes on one $P$--$V$ diagram.}
+\method{table of systems (2 marks), one $P$--$V$ diagram with all curves starting at the same point (2 marks), formulas (1 mark).}
+\step{\textbf{Systems} \mk{2}. Draw three small sketches and say what crosses the boundary of each.}
+\begin{cmptab}{System}{What crosses the boundary}{Example}
+Closed & energy, but no mass & gas in a cylinder with a piston\\
+Open & energy and mass & turbine\\
+Isolated & neither energy nor mass & ideal thermos flask\\
+\end{cmptab}
+\step{\textbf{Diagram} \mk{1.5}. From one starting point 1 draw: a horizontal line (constant pressure), a vertical line (constant volume), a gentle falling curve (isothermal, $PV = C$) and a steeper falling curve (adiabatic, $PV^\gamma = C$). Label each.}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[->] (0,-0.2) -- (5.4,-0.2) node[below] {$V$}; \draw[->] (0,-0.2) -- (0,3.4) node[left] {$P$};
+\fill (1.2,2.6) circle (2pt) node[above left] {1};
+\draw[very thick,mainc,->] (1.2,2.6) -- (4.2,2.6) node[right] {isobaric, $W = P(V_2-V_1)$};
+\draw[very thick,blue!60!black] plot[domain=1.2:4.2,samples=40] (\x,{3.12/\x}) node[right] {isothermal, $W = P_1V_1\ln(V_2/V_1)$};
+\draw[very thick,red!70!black] plot[domain=1.2:4.2,samples=40] (\x,{2.6*(1.2/\x)^1.8}) node[right,yshift=-1pt] {adiabatic, $W = (P_1V_1-P_2V_2)/(\gamma-1)$};
+\draw[very thick,orange!80!black,->] (1.2,2.6) -- (1.2,0.4); \node[orange!70!black,rotate=90,font=\scriptsize\sffamily] at (0.95,1.4) {isochoric, $W=0$};
+\end{tikzpicture}
+\end{center}
+\step{\textbf{Heat and energy} \mk{1.5}. Use the first law $Q=\Delta U+W$ for each process of an ideal gas.}
+\begin{cmptab}{Process}{What is special}{Result}
+Isochoric & the volume is constant, so $W=0$ & $Q=\Delta U=mc_v\Delta T$\\
+Isobaric & the pressure is constant & $Q=mc_p\Delta T$\\
+Isothermal & the temperature is constant, so $\Delta U=0$ & $Q=W$\\
+Adiabatic & no heat crosses, so $Q=0$ & $W=-\Delta U$\\
+\end{cmptab}
+\step{\textbf{One law for all}: all four are special cases of the polytropic law $PV^n=C$ with $n=\infty,\,0,\,1,\,\gamma$.}
+\ans{Closed, open, isolated systems; the work in each process is the area under its curve on the $P$--$V$ diagram.}
+\begin{traps}
+Drawing the isothermal curve steeper than the adiabatic & The adiabatic falls faster, because without heat supply the gas also cools while it expands.\\
+\end{traps}
+\tip{Write $W = \int P\,dV = $ area under the curve next to the diagram. It is the one idea that ties the answer together.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo3}]{Work and internal energy of air in a piston--cylinder}{Mid Oct 2023 (Sec.\ B) Q1 \textbullet\ 2 marks}
+0.5 kg of air is initially at 200 kPa and 0.02 m$^3$. It is compressed to 800 kPa and 0.005 m$^3$ while 600 kJ of heat is added. Calculate the work done by the system and the change in internal energy.
+\tcblower
+\asked{Find the work $W$ done by the air and the change $\Delta U$ of its internal energy.}
+\method{the path is not given, so find a simple law that fits both end states. Then use the first law, $\Delta U=Q-W$.}
+\step{Multiply pressure and volume at both ends, to see how they are related.}
+\begin{calc}
+P_1V_1 &= 200\times0.02 = 4\unit{kJ}\\
+P_2V_2 &= 800\times0.005 = 4\unit{kJ}
+\end{calc}
+\step{The two products are equal. So the simplest law through both points is $PV=$ constant. Write this assumption in the answer.}
+\step{Find the work with the formula for $PV=$ constant.}
+\begin{calc}
+W &= P_1V_1\ln\dfrac{V_2}{V_1}\\
+W &= 4\ln\dfrac{0.005}{0.02}\\
+W &= 4\times(-1.386)\\
+W &= -5.55\unit{kJ}
+\end{calc}
+\step{Read the sign. The minus means that work is done \emph{on} the air, which is right for a compression.}
+\step{Use the first law. The heat added is $Q=+600$ kJ.}
+\begin{calc}
+\Delta U &= Q-W\\
+\Delta U &= 600-(-5.55)\\
+\Delta U &= 605.55\unit{kJ}
+\end{calc}
+\ans{$W = -5.55$ kJ (5.55 kJ done on the air) and $\Delta U = +605.5$ kJ, assuming $PV=$ constant.}
+\watch{If you assume a straight line between the two states instead, $W = \frac{200+800}{2}(0.005-0.02) = -7.5$ kJ and $\Delta U = 607.5$ kJ. Both are accepted only if the assumption is written. The printed data are not realistic: for an ideal gas, equal $PV$ means equal temperature and $\Delta U$ should be zero, which cannot fit 600 kJ of heat. Use the first law as the question intends.}
+\begin{traps}
+Using $W = P\Delta V$ with 200 or 800 kPa & The pressure is not constant.\\
+Writing $\Delta U = 600-5.55$ & Work done on the gas is negative, so $-W$ adds: $600+5.55$.\\
+\end{traps}
+\tip{When a paper says ``assume suitable data'', the sentence ``Assuming $PV=$ constant because $P_1V_1=P_2V_2$'' is worth a mark.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo4}]{First law for an open system; diffuser, heat exchanger, turbine}{Mid Oct 2023 (Sec.\ B) Q2 \textbullet\ 4 marks}
+Derive the first law of thermodynamics for an open system. Also give the first-law equation for a diffuser, a heat exchanger and a turbine.
+\tcblower
+\asked{Derive the steady flow energy equation, then write it for the diffuser, the heat exchanger and the turbine.}
+\method{energy carried in by 1 kg + heat = energy carried out + work.}
+\step{Draw the control volume with inlet 1, exit 2, heat $q$ entering and work $w$ leaving. \mk{0.5}}
+\step{Write the energy that each kilogram brings in: internal energy, flow work, kinetic energy and potential energy. \mk{0.5}}
+\begin{calc}
+e_1 &= u_1+P_1v_1+\dfrac{C_1^2}{2}+gz_1
+\end{calc}
+
+\step{Steady flow stores nothing, so energy in = energy out. With $h = u+Pv$:
+\[ h_1+\frac{C_1^2}{2}+gz_1+q = h_2+\frac{C_2^2}{2}+gz_2+w. \quad\text{\mk{1.5}} \]}
+\step{\textbf{Diffuser}: there is no heat, no work and no change of height, so these terms drop out. The fluid slows down, so its enthalpy (and pressure) rises. \mk{0.5}}
+\begin{calc}
+h_1+\dfrac{C_1^2}{2} &= h_2+\dfrac{C_2^2}{2}
+\end{calc}
+
+\step{\textbf{Heat exchanger}: there is no work. The changes of velocity and height are neglected. \mk{0.5}}
+\begin{calc}
+q &= h_2-h_1
+\end{calc}
+
+\step{\textbf{Turbine}: the heat loss is nearly zero. The changes of velocity and height are neglected. \mk{0.5}}
+\begin{calc}
+w &= h_1-h_2
+\end{calc}
+
+\ans{$h_1+\frac{C_1^2}{2}+gz_1+q = h_2+\frac{C_2^2}{2}+gz_2+w$; diffuser $h_2-h_1=\frac{C_1^2-C_2^2}{2}$; heat exchanger $q=h_2-h_1$; turbine $w=h_1-h_2$.}
+\begin{traps}
+Leaving out the flow work $Pv$ & Without it you get $u$ instead of $h$ and the equation is wrong for flow.\\
+\end{traps}
+\tip{State the steady-flow assumptions in one line: constant mass flow, no storage of mass or energy, properties at a point do not change with time.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo5}]{Different types of work transfer}{Mid Oct 2023 (Sec.\ B) Q3 \textbullet\ 4 marks}
+Explain different types of work transfer with diagrams.
+\tcblower
+\asked{Explain about six kinds of work, each with a sketch and a formula.}
+\method{definition of work, then a sketch and one line for each type.}
+\step{\textbf{Definition} \mk{0.5}: work is energy that crosses the boundary when a force moves through a distance, $W = \int F\,dx$.}
+\step{\textbf{Boundary (displacement) work} \mk{0.75}: gas moves a piston, $W = \int P\,dV$, the area under the $P$--$V$ curve.}
+\step{\textbf{Shaft work} \mk{0.75}: a rotating shaft crosses the boundary, power $= \dfrac{2\pi NT}{60}$ ($N$ in rpm, $T$ in N\,m). Example: turbine.}
+\step{\textbf{Paddle-wheel (stirring) work} \mk{0.5}: a stirrer turns inside a fluid. It is always done \emph{on} the system, even if the volume does not change.}
+\step{\textbf{Electrical work} \mk{0.5}: current $I$ at voltage $V$ crosses the boundary, power $= VI$.}
+\step{\textbf{Spring work} \mk{0.5}: stretching a spring of stiffness $k$ by $x$ needs $\frac12kx^2$.}
+\step{\textbf{Flow work} \mk{0.5}: work needed to push a volume $V$ of fluid into a control volume at pressure $P$ is $PV$.}
+\ans{Boundary, shaft, paddle-wheel, electrical, spring and flow work, with the six small sketches shown earlier in this section.}
+\begin{traps}
+Writing $W = P\,\Delta V$ for every case & That is only boundary work at constant pressure.\\
+\end{traps}
+\tip{Four marks, six sketches: spend one minute on each. The sketch is worth as much as the sentence.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo6}]{First and second law; statements; COP proof}{Mid Oct 2024 (Paper 3) Q1(a) [5 marks] \textbullet\ Mid Oct 2025 (Sec.\ C) Q1 [5 marks]}
+What is the difference between the first and second laws of thermodynamics? Discuss the different statements of the second law. Also prove that $(\mathrm{COP})_{HP} = (\mathrm{COP})_R+1$.
+\tcblower
+\asked{Compare the two laws, give two statements of the second law, and prove the COP relation. (The 2025 version asks for the statements for work-producing and work-absorbing devices and the equations of $\eta$ and COP.)}
+\method{table, then Kelvin--Planck and Clausius with a sketch each, then divide $Q_1=Q_2+W$ by $W$.}
+\step{\textbf{Difference} \mk{1.5}: the first law says energy is conserved and gives the amounts ($Q=\Delta U+W$). The second law gives the direction of a process and the limit on converting heat into work. The first law would allow a 100\% efficient engine; the second forbids it.}
+\step{\textbf{Kelvin--Planck} (work-producing) \mk{1}: it is impossible for a device working in a cycle to exchange heat with only one reservoir and produce net work. So $Q_2\ne0$ and $\eta<100\%$.}
+\step{\textbf{Clausius} (work-absorbing) \mk{1}: it is impossible for a device working in a cycle to transfer heat from a colder to a hotter body without any other effect (without work input).}
+\step{\textbf{Proof} \mk{1.5}: for a refrigerator or heat pump between $T_1$ and $T_2$, write the first law and divide every term by $W$.}
+\begin{calc}
+Q_1 &= Q_2+W\\
+\dfrac{Q_1}{W} &= \dfrac{Q_2}{W}+1\\
+(\mathrm{COP})_{HP} &= (\mathrm{COP})_R+1
+\end{calc}
+The last line follows because $Q_1/W$ is the COP of a heat pump and $Q_2/W$ is the COP of a refrigerator.\par
+\ans{$(\mathrm{COP})_{HP}=(\mathrm{COP})_R+1$. Example: a machine with $Q_2=300$, $W=100$, $Q_1=400$ kJ has $\mathrm{COP}_R=3$ and $\mathrm{COP}_{HP}=4$.}
+\begin{traps}
+Saying Kelvin--Planck forbids turning heat into work & It forbids doing so \emph{completely}, in a \emph{cycle}, with \emph{one} reservoir.\\
+\end{traps}
+\tip{Add ``the two statements are equivalent: breaking one breaks the other''. It is a common half-mark.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo7}]{Polytropic expansion of air}{Mid Oct 2024 (Paper 3) Q1(b) \textbullet\ 5 marks}
+One kg of air at 7 bar and 360 K expands polytropically ($pv^{1.2}=$ constant) until the pressure is 1.4 bar. Determine (i) the final specific volume and temperature, (ii) the change of internal energy, work done and heat interaction, (iii) the change in entropy. $R = 287$ J/kg\,K, $\gamma=1.4$.
+\tcblower
+\asked{Find for 1 kg of air (i) the final specific volume and temperature, (ii) the change of internal energy, the work and the heat, and (iii) the change of entropy.}
+\method{use the polytropic law for $T_2$, the gas law for the volumes, $\Delta u=c_v\Delta T$ for the internal energy, the polytropic formula for the work, the first law for the heat, and then the entropy formula.}
+\step{Find the specific heat at constant volume from the gas constant.}
+\begin{calc}
+c_v &= \dfrac{R}{\gamma-1}\\
+c_v &= \dfrac{0.287}{1.4-1} = 0.7175\unit{kJ/kg\,K}
+\end{calc}
+\step{Find the starting volume from the gas law $pv=RT$. The pressure is $7$ bar $=700$ kPa.}
+\begin{calc}
+v_1 &= \dfrac{RT_1}{p_1}\\
+v_1 &= \dfrac{0.287\times360}{700} = 0.1476\unit{m^3/kg}
+\end{calc}
+\step{(i) Find the final temperature from the polytropic law with $n=1.2$.}
+\begin{calc}
+T_2 &= T_1\left(\dfrac{p_2}{p_1}\right)^{\frac{n-1}{n}}\\
+\dfrac{n-1}{n} &= \dfrac{0.2}{1.2} = 0.1667\\
+T_2 &= 360\times\left(\dfrac{1.4}{7}\right)^{0.1667}\\
+T_2 &= 360\times0.7647 = 275.3\unit{K}
+\end{calc}
+\step{Find the final volume from the gas law. The pressure is $1.4$ bar $=140$ kPa.}
+\begin{calc}
+v_2 &= \dfrac{RT_2}{p_2}\\
+v_2 &= \dfrac{0.287\times275.3}{140} = 0.564\unit{m^3/kg}
+\end{calc}
+\step{(ii) Find the change of internal energy. It depends only on the temperature.}
+\begin{calc}
+\Delta u &= c_v(T_2-T_1)\\
+\Delta u &= 0.7175\times(275.3-360)\\
+\Delta u &= -60.8\unit{kJ/kg}\quad\text{(the air cools)}
+\end{calc}
+\step{Find the work of a polytropic expansion.}
+\begin{calc}
+w &= \dfrac{R(T_1-T_2)}{n-1}\\
+w &= \dfrac{0.287\times(360-275.3)}{0.2}\\
+w &= 121.5\unit{kJ/kg}\quad\text{(done by the air)}
+\end{calc}
+\step{Find the heat from the first law.}
+\begin{calc}
+q &= \Delta u+w\\
+q &= -60.8+121.5\\
+q &= +60.8\unit{kJ/kg}\quad\text{(heat added; from the unrounded values)}
+\end{calc}
+\step{(iii) Find the change of entropy. Calculate the two parts one after the other.}
+\begin{calc}
+\Delta s &= c_v\ln\dfrac{T_2}{T_1}+R\ln\dfrac{v_2}{v_1}\\
+c_v\ln\dfrac{T_2}{T_1} &= 0.7175\times\ln(0.7647) = -0.1925\\
+\dfrac{v_2}{v_1} &= \dfrac{0.5644}{0.1476} = 3.824\\
+R\ln\dfrac{v_2}{v_1} &= 0.287\times\ln(3.824) = 0.3849\\
+\Delta s &= -0.1925+0.3849 = 0.192\unit{kJ/kg\,K}
+\end{calc}
+\ans{$v_2=0.564\unit{m^3/kg}$, $T_2=275.3$ K; $\Delta u=-60.8$, $w=121.5$, $q=+60.8$ kJ/kg; $\Delta s=+0.192$ kJ/kg\,K.}
+\begin{traps}
+Using $\gamma$ in place of $n$ in $T_2$ & The path is $pv^{1.2}$; $\gamma$ is used only to find $c_v$.\\
+Assuming $q=0$ & The process is polytropic, not adiabatic.\\
+\end{traps}
+\tip{Here $q$ equals $-\Delta u$ only because $n=1.2$ lies exactly half-way between 1 and 1.4. Do not use it as a rule.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo8}]{Can work transfer be greater than heat transfer?}{Mid Oct 2025 (Sec.\ E) Q2 \textbullet\ 3 marks}
+Consider the statement: ``Work transfer may be greater than heat transfer.'' (a) Under what conditions is it correct? (b) Under what conditions is it incorrect? Explain with reasoning and examples.
+\tcblower
+\asked{Say when the work is greater than the heat, and when it is not.}
+\method{write $W = Q-\Delta U$ and look at the sign of $\Delta U$.}
+\step{First law for a closed system: $W = Q-\Delta U$. \mk{1}}
+\step{(a) \textbf{Correct when internal energy falls} ($\Delta U<0$), because then $W = Q+|\Delta U|>Q$. The extra work is paid from the stored energy. Examples: adiabatic expansion ($Q=0$, $W=-\Delta U>0$); the polytropic expansion with $n=1.2$ of the previous question, where $q=60.8$ but $w=121.5$ kJ. \mk{1}}
+\step{(b) \textbf{Incorrect when internal energy stays the same or rises} ($\Delta U\ge0$). \mk{1}}
+\begin{cmptab}{Case}{Internal energy}{Work and heat}
+Complete cycle & $\Delta U=0$ & net $W$ = net $Q$\\
+Isothermal, ideal gas & $\Delta U=0$ & $W=Q$\\
+Heating at constant volume & $\Delta U>0$ & $W=0$, so $W<Q$\\
+Heating a gas at constant pressure & $\Delta U>0$ & $W=P\Delta V$, so $W<Q$\\
+\end{cmptab}
+\step{For a cyclic heat engine, the second law makes the work less than the heat \emph{supplied}.}
+\ans{Correct for processes in which internal energy decreases (e.g.\ adiabatic expansion); incorrect for cycles, isothermal processes and any process in which internal energy stays the same or rises.}
+\begin{traps}
+Answering ``impossible, energy is conserved'' & Energy is conserved: the extra work comes from internal energy.\\
+\end{traps}
+\tip{A two-row number table ($Q$, $\Delta U$, $W$) makes this theory answer look exact.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo9}]{Adiabatic compression of a gas}{Mid Feb 2026 Q5 \textbullet\ 4 marks}
+A gas is compressed adiabatically. Using the first law, derive the relationship between work done, internal energy change and heat transfer. If the internal energy increases by 500 J during the process, determine the work done on the gas.
+\tcblower
+\asked{Derive the first-law relation between work, internal energy and heat for an adiabatic compression. Then find the work done on the gas when its internal energy rises by 500 J.}
+\method{start from $Q=\Delta U+W$, put $Q=0$ because the process is adiabatic, and read the sign of the work.}
+\step{Write the first law for a closed system. $W$ is the work done \emph{by} the gas. \mk{1}}
+\begin{calc}
+Q &= \Delta U+W
+\end{calc}
+\step{Adiabatic means that no heat crosses the boundary. \mk{0.5}}
+\begin{calc}
+Q &= 0
+\end{calc}
+\step{Put $Q=0$ into the first law and solve for the work. \mk{1}}
+\begin{calc}
+0 &= \Delta U+W\\
+W &= -\Delta U
+\end{calc}
+\step{The work done \emph{on} the gas is the opposite of the work done \emph{by} the gas. All the supplied work is stored as internal energy, so the gas becomes hotter.}
+\begin{calc}
+W_{on} &= -W\\
+W_{on} &= \Delta U
+\end{calc}
+\step{For an ideal gas the same result can be written with temperatures. \mk{0.5}}
+\begin{calc}
+W_{on} &= mc_v(T_2-T_1)
+\end{calc}
+\step{Put in the number. \mk{1}}
+\begin{calc}
+\Delta U &= +500\unit{J}\\
+W &= -500\unit{J}\quad\text{(done by the gas)}\\
+W_{on} &= +500\unit{J}\quad\text{(done on the gas)}
+\end{calc}
+\ans{The work done on the gas is $500$ J (the gas itself does $-500$ J of work); $Q=0$.}
+\begin{traps}
+Writing ``work done on the gas $=-500$ J'' & Work done \emph{by} the gas is $-500$ J; work done \emph{on} it is $+500$ J.\\
+\end{traps}
+\tip{This is the one thermodynamics question of the February 2026 paper. Give a daily-life example: a cycle pump becomes hot when used quickly.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo10}]{SFEE: heat exchanger, turbine and nozzle in a row}{Mid Sep 2026 Q2 \textbullet\ 6 marks}
+Air at 290 K enters a heat exchanger at 30 m/s and is heated to 1100 K. It enters a turbine with the same velocity and expands to 900 K, leaving at 45 m/s. It then expands in a nozzle to 790 K. The flow is 2 kg/s. Find (a) the rate of heat transfer, (b) the turbine work output, (c) the nozzle exit velocity. No heat loss in turbine and nozzle; neglect potential energy; $c_p=1.005$ kJ/kg\,K.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[thick,fill=mainc!10] (0,0) rectangle (2.4,1); \node at (1.2,0.5) {heat exchanger};
+\draw[thick,fill=mainc!10] (4.2,0.2) -- (6,-0.3) -- (6,1.3) -- (4.2,0.8) -- cycle; \node at (5.15,0.5) {turbine};
+\draw[thick,fill=mainc!10] (7.9,-0.1) -- (9.6,0.25) -- (9.6,0.75) -- (7.9,1.1) -- cycle; \node at (8.7,0.5) {nozzle};
+\draw[-{Latex},very thick] (-1.6,0.5) -- (0,0.5) node[pos=0,above] {1: 290 K}; \draw[-{Latex},very thick] (2.4,0.5) -- (4.2,0.5) node[midway,above] {2: 1100 K};
+\draw[-{Latex},very thick] (6,0.5) -- (7.9,0.5) node[midway,above] {3: 900 K}; \draw[-{Latex},very thick] (9.6,0.5) -- (11.2,0.5) node[above] {4: 790 K};
+\draw[-{Latex},thick,orange!80!black] (1.2,-0.9) -- (1.2,0) node[pos=0,below] {$Q$}; \draw[-{Latex},thick,blue!60!black] (5.6,-0.2) -- (5.6,-0.9) node[below] {$W$};
+\node[font=\scriptsize\sffamily] at (-0.8,0.2) {30 m/s}; \node[font=\scriptsize\sffamily] at (3.3,0.2) {30 m/s}; \node[font=\scriptsize\sffamily] at (6.95,0.2) {45 m/s}; \node[font=\scriptsize\sffamily] at (10.6,0.2) {$C_4=?$};
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find (a) the rate of heat transfer in the heat exchanger, (b) the power of the turbine and (c) the velocity at the nozzle exit.}
+\method{write the steady flow energy equation (SFEE) for each device separately and drop the terms that are zero. For air, use $h_a-h_b=c_p(T_a-T_b)$.}
+\step{Write the full SFEE for 1 kg, without the height terms. ($C$ in m/s; dividing by 2000 gives kJ/kg.)}
+\begin{calc}
+h_a+\dfrac{C_a^2}{2000}+q &= h_b+\dfrac{C_b^2}{2000}+w
+\end{calc}
+\step{(a) Heat exchanger: there is no work and the velocity stays at 30 m/s. Only the enthalpies and the heat remain. \mk{2}}
+\begin{calc}
+q &= c_p(T_2-T_1)\\
+q &= 1.005\times(1100-290) = 814.05\unit{kJ/kg}\\
+\dot Q &= \dot m\,q\\
+\dot Q &= 2\times814.05 = 1628.1\unit{kW}
+\end{calc}
+\step{(b) Turbine: there is no heat, but the velocity changes from 30 to 45 m/s. Solve the SFEE for the work. \mk{1}}
+\begin{calc}
+w &= c_p(T_2-T_3)+\dfrac{C_2^2-C_3^2}{2000}\\
+c_p(T_2-T_3) &= 1.005\times(1100-900) = 201\unit{kJ/kg}\\
+\dfrac{C_2^2-C_3^2}{2000} &= \dfrac{30^2-45^2}{2000} = -0.5625\unit{kJ/kg}\\
+w &= 201-0.5625 = 200.44\unit{kJ/kg}
+\end{calc}
+\step{Multiply by the mass flow to get the power. \mk{1}}
+\begin{calc}
+\dot W &= \dot m\,w\\
+\dot W &= 2\times200.44 = 400.9\unit{kW}
+\end{calc}
+\step{(c) Nozzle: there is no heat and no work. The fall of enthalpy becomes kinetic energy. Use $c_p=1005$ J/kg\,K, so that all terms are in joules. \mk{2}}
+\begin{calc}
+\dfrac{C_4^2}{2} &= \dfrac{C_3^2}{2}+c_p(T_3-T_4)\\
+C_4^2 &= C_3^2+2c_p(T_3-T_4)\\
+C_4^2 &= 45^2+2\times1005\times(900-790)\\
+C_4^2 &= 2025+221\,100 = 223\,125\\
+C_4 &= \sqrt{223\,125} = 472.4\unit{m/s}
+\end{calc}
+\ans{(a) $\dot Q=1628$ kW, (b) $\dot W=400.9$ kW, (c) $C_4=472$ m/s.}
+\begin{traps}
+Using $c_p=1.005$ in the nozzle formula with velocity in m/s & Use joules: $c_p=1005$ J/kg\,K, otherwise the velocity is about 47 m/s.\\
+Forgetting to multiply by 2 kg/s & The SFEE is per kg; the question asks for rates.\\
+\end{traps}
+\tip{Write ``SFEE:'' and the full equation once at the top. It earns a mark even if the numbers slip.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo11}]{Two Carnot engines in series, equal power}{Mid Oct 2023 (Sec.\ C) Q5 \textbullet\ 6 marks}
+Two Carnot engines work in series between source and sink temperatures of 550 K and 350 K. If both develop equal power, determine the intermediate temperature.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\node[draw,fill=red!15,minimum width=1.2cm] (a) at (0,0) {550 K}; \node[draw,circle] (e1) at (2.2,0) {$E_1$}; \node[draw,fill=yellow!15] (m) at (4.4,0) {$T$ = ?}; \node[draw,circle] (e2) at (6.6,0) {$E_2$}; \node[draw,fill=blue!12] (b) at (8.8,0) {350 K};
+\draw[-{Latex},very thick,orange!80!black] (a) -- (e1) node[midway,above] {$Q_1$}; \draw[-{Latex},very thick,orange!80!black] (e1) -- (m) node[midway,above] {$Q_2$}; \draw[-{Latex},very thick,orange!80!black] (m) -- (e2) node[midway,above] {$Q_2$}; \draw[-{Latex},very thick,orange!80!black] (e2) -- (b) node[midway,above] {$Q_3$};
+\draw[-{Latex},thick,blue!60!black] (e1) -- (2.2,-1.1) node[below] {$W$}; \draw[-{Latex},thick,blue!60!black] (e2) -- (6.6,-1.1) node[below] {$W$};
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find the temperature $T$ between the two engines, when both engines give the same power.}
+\method{for reversible engines in a chain, $Q/T$ is the same everywhere. Call it $k$. Then the work of each engine is $k$ times its temperature drop.}
+\step{Write the reversible relation for the whole chain. \mk{2}}
+\begin{calc}
+\dfrac{Q_1}{550} &= k\\
+\dfrac{Q_2}{T} &= k\\
+\dfrac{Q_3}{350} &= k
+\end{calc}
+\step{Write the work of the first engine as heat taken in minus heat given out. \mk{1}}
+\begin{calc}
+W_1 &= Q_1-Q_2\\
+W_1 &= k(550-T)
+\end{calc}
+\step{Do the same for the second engine. \mk{1}}
+\begin{calc}
+W_2 &= Q_2-Q_3\\
+W_2 &= k(T-350)
+\end{calc}
+\step{The works are equal, so put $W_1=W_2$. The factor $k$ cancels. \mk{2}}
+\begin{calc}
+550-T &= T-350\\
+2T &= 550+350 = 900\\
+T &= \dfrac{900}{2} = 450\unit{K}
+\end{calc}
+\step{Check the efficiencies. They are different, and that is allowed.}
+\begin{calc}
+\eta_1 &= 1-\dfrac{450}{550} = 0.182\\
+\eta_2 &= 1-\dfrac{350}{450} = 0.222
+\end{calc}
+\ans{$T=450$ K. (Efficiencies: $1-450/550=18.2\%$ and $1-350/450=22.2\%$.)}
+\begin{traps}
+Setting the efficiencies equal & Equal \emph{efficiency} would give $T=\sqrt{550\times350}=438.7$ K. The question says equal \emph{power}.\\
+\end{traps}
+\tip{Rule to remember: equal work $\to$ average (arithmetic mean); equal efficiency $\to$ square root of the product (geometric mean).}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo12}]{Three Carnot engines, work ratio $4:3:2$ (asked twice)}{End May 2024 Q9 [5 marks] \textbullet\ Mid Sep 2026 Q3 [6 marks]}
+Three Carnot engines $E_1$, $E_2$, $E_3$ operate between 1000 K and 300 K. Find the intermediate temperatures if the works produced are in the ratio $4:3:2$.
+\tcblower
+\asked{Find the two intermediate temperatures: $T_2$ between the engines $E_1$ and $E_2$, and $T_3$ between the engines $E_2$ and $E_3$.}
+\method{the engines are in series. For reversible engines in series, the work is proportional to the temperature drop. So split the total drop in the ratio $4:3:2$.}
+\step{Write the reversible relation. $Q/T$ has the same value $k$ at every temperature. \mk{1.5}}
+\begin{calc}
+\dfrac{Q_1}{1000} &= \dfrac{Q_2}{T_2} = \dfrac{Q_3}{T_3} = \dfrac{Q_4}{300} = k
+\end{calc}
+\step{Write the work of each engine as heat in minus heat out. \mk{1.5}}
+\begin{calc}
+W_1 &= Q_1-Q_2 = k(1000-T_2)\\
+W_2 &= Q_2-Q_3 = k(T_2-T_3)\\
+W_3 &= Q_3-Q_4 = k(T_3-300)
+\end{calc}
+\step{So the temperature drops are also in the ratio $4:3:2$. Find the total drop and the size of one part. \mk{1}}
+\begin{calc}
+\text{total drop} &= 1000-300 = 700\unit{K}\\
+\text{total parts} &= 4+3+2 = 9\\
+\text{one part} &= \dfrac{700}{9} = 77.78\unit{K}
+\end{calc}
+\step{The first engine uses 4 parts. \mk{1}}
+\begin{calc}
+T_2 &= 1000-4\times77.78\\
+T_2 &= 688.9\unit{K}
+\end{calc}
+\step{The second engine uses 3 parts. \mk{1}}
+\begin{calc}
+T_3 &= 688.9-3\times77.78\\
+T_3 &= 455.6\unit{K}
+\end{calc}
+\step{Check with the third engine, which uses 2 parts and must end at the sink.}
+\begin{calc}
+455.6-2\times77.78 &= 300\unit{K}\quad\text{(correct)}
+\end{calc}
+\ans{$T_2=688.9$ K and $T_3=455.6$ K.}
+\begin{traps}
+Splitting the temperature itself ($1000\times\frac49$) & Split the \emph{drop} of 700 K, then subtract from 1000 K.\\
+\end{traps}
+\tip{Draw the chain of three circles between the reservoirs with $Q$ and $W$ arrows. The figure earns a mark and prevents mistakes.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo13}]{Reversible engine with two sinks}{Mid Oct 2024 (Paper 3) Q3(e) \textbullet\ 2 marks}
+A reversible heat engine is supplied 900 kJ from a source at 500 K. It develops 300 kJ of net work and rejects heat to two sinks at 400 K and 300 K. Determine the thermal efficiency and the heat rejected to each sink.
+\tcblower
+\asked{Find the thermal efficiency, and the heat rejected to the sink at 400 K and to the sink at 300 K.}
+\method{there are two unknown heats, so two equations are needed. One is the energy balance. The other is the reversible relation $\sum Q_{in}/T=\sum Q_{out}/T$.}
+\step{Find the efficiency: work divided by heat supplied. \mk{0.5}}
+\begin{calc}
+\eta &= \dfrac{W}{Q_1}\\
+\eta &= \dfrac{300}{900} = 0.333 = 33.3\%
+\end{calc}
+\step{Write the energy balance. The heat that does not become work is rejected. \mk{0.5}}
+\begin{calc}
+Q_{400}+Q_{300} &= 900-300\\
+Q_{400}+Q_{300} &= 600
+\end{calc}
+\step{Write the reversible relation. \mk{0.5}}
+\begin{calc}
+\dfrac{Q_{400}}{400}+\dfrac{Q_{300}}{300} &= \dfrac{900}{500}
+\end{calc}
+\step{Multiply every term by 1200 to remove the fractions.}
+\begin{calc}
+3Q_{400}+4Q_{300} &= 2160
+\end{calc}
+\step{Multiply the energy balance by 3, so that $Q_{400}$ has the same factor in both equations.}
+\begin{calc}
+3Q_{400}+3Q_{300} &= 1800
+\end{calc}
+\step{Subtract this equation from the one above it. \mk{0.5}}
+\begin{calc}
+Q_{300} &= 2160-1800 = 360\unit{kJ}\\
+Q_{400} &= 600-360 = 240\unit{kJ}
+\end{calc}
+\ans{$\eta=33.3\%$; 240 kJ to the 400 K sink and 360 kJ to the 300 K sink.}
+\begin{traps}
+Splitting 600 kJ in the ratio $400:300$ & Only the $Q/T$ sum is fixed by reversibility, not the split.\\
+\end{traps}
+\tip{Check in ten seconds: $240/400+360/300=0.6+1.2=1.8$. Correct.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo14}]{Reversible engine with two sources}{End May 2026 Q2 \textbullet\ 5 marks}
+A reversible heat engine receives heat from two sources at 900 K and 600 K and rejects heat to a sink at 300 K. It develops 90 kJ/s and rejects 56 kJ/s. Estimate (i) the heat supplied by each source and (ii) the thermal efficiency.
+\tcblower
+\asked{Find (i) the heat supplied by the source at 900 K and by the source at 600 K, and (ii) the thermal efficiency.}
+\method{the energy balance gives the total heat supplied. The reversible relation $\sum Q_{in}/T=\sum Q_{out}/T$ tells how it is shared.}
+\step{Write the energy balance. The supplied heat is the work plus the rejected heat. \mk{1}}
+\begin{calc}
+Q_{900}+Q_{600} &= W+Q_{rej}\\
+Q_{900}+Q_{600} &= 90+56 = 146
+\end{calc}
+\step{Write the reversible relation. \mk{1}}
+\begin{calc}
+\dfrac{Q_{900}}{900}+\dfrac{Q_{600}}{600} &= \dfrac{56}{300}
+\end{calc}
+\step{Multiply every term by 1800 to remove the fractions. \mk{1}}
+\begin{calc}
+2Q_{900}+3Q_{600} &= 336
+\end{calc}
+\step{Multiply the energy balance by 2, so that $Q_{900}$ has the same factor in both equations.}
+\begin{calc}
+2Q_{900}+2Q_{600} &= 292
+\end{calc}
+\step{Subtract this equation from the one above it. \mk{1}}
+\begin{calc}
+Q_{600} &= 336-292 = 44\unit{kJ/s}\\
+Q_{900} &= 146-44 = 102\unit{kJ/s}
+\end{calc}
+\step{Find the efficiency: work divided by the total heat supplied. \mk{1}}
+\begin{calc}
+\eta &= \dfrac{90}{146} = 0.616 = 61.6\%
+\end{calc}
+\ans{$102$ kJ/s from the 900 K source, $44$ kJ/s from the 600 K source, $\eta=61.6\%$.}
+\watch{The official key of this paper gives 100 and 46 kJ/s. It splits the engine into two engines and rounds the efficiency $600/900$ to 0.67. The exact values are 102 and 44. Both have the same efficiency. If you use the key's method, keep $2/3$ and $1/3$ as fractions.}
+\begin{traps}
+Taking the average source temperature (750 K) & Heat is not shared equally; use the $Q/T$ equation.\\
+\end{traps}
+\tip{Same two equations as the two-sink question. Learn the pair, not the numbers.}
+\end{pyq}
+
+\begin{pyq}[label={q:thermo15}]{Reversible engine driving a reversible heat pump}{Mid Oct 2025 (Sec.\ E) Q6 \textbullet\ 4 marks}
+A reversible engine works between 1000 K and 500 K. All its work drives a reversible heat pump between the 500 K reservoir and one at temperature $T$ ($1000>T>500$). The heat removed by the pump equals the heat received by the engine. Determine $T$.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\node[draw,fill=red!15,minimum width=2cm] at (0,2.8) {1000 K}; \node[draw,fill=red!8,minimum width=2cm] at (4.4,2.8) {$T$ = ?}; \node[draw,fill=blue!12,minimum width=7cm] at (2.2,0) {500 K};
+\node[draw,circle,fill=white] (e) at (0,1.4) {HE}; \node[draw,circle,fill=white] (p) at (4.4,1.4) {HP};
+\draw[-{Latex},very thick,orange!80!black] (0,2.5) -- (e) node[midway,left] {$Q$}; \draw[-{Latex},very thick,orange!80!black] (e) -- (0,0.3); \draw[-{Latex},very thick,blue!60!black] (e) -- (p) node[midway,above] {$W$};
+\draw[-{Latex},very thick,orange!80!black] (4.4,0.3) -- (p) node[midway,right] {$Q$}; \draw[-{Latex},very thick,orange!80!black] (p) -- (4.4,2.5) node[midway,right] {$Q+W$};
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find the upper temperature $T$ to which the heat pump delivers its heat.}
+\method{find the work of the engine as a part of $Q$. Then put it into the reversible relation of the heat pump.}
+\step{Find the efficiency of the reversible engine from its two temperatures.}
+\begin{calc}
+\eta &= 1-\dfrac{500}{1000} = 0.5
+\end{calc}
+\step{Find the work of the engine. \mk{1}}
+\begin{calc}
+W &= \eta\,Q\\
+W &= 0.5Q
+\end{calc}
+\step{Find the heat that the pump delivers. It takes $Q$ from the 500 K reservoir and adds the work. \mk{1}}
+\begin{calc}
+\text{delivered heat} &= Q+W\\
+\text{delivered heat} &= Q+0.5Q = 1.5Q
+\end{calc}
+\step{Write the reversible relation for the pump: heat divided by temperature is the same on both sides. \mk{1}}
+\begin{calc}
+\dfrac{Q}{500} &= \dfrac{1.5Q}{T}
+\end{calc}
+\step{Cancel $Q$ and solve for $T$. \mk{1}}
+\begin{calc}
+T &= 1.5\times500\\
+T &= 750\unit{K}
+\end{calc}
+\ans{$T=750$ K, which lies between 500 and 1000 K as stated.}
+\begin{traps}
+Using the engine's rejected heat ($0.5Q$) as the heat taken by the pump & The question says the pump removes the same $Q$ the engine \emph{receives}.\\
+\end{traps}
+\tip{Take $Q=100$ kJ if letters confuse you: $W=50$, delivered heat 150, $T=500\times150/100=750$ K.}
+\end{pyq}

@@ -1,0 +1,37 @@
+\begin{pyq}{E02}{Reduce to exact: integrating factor depending on $y$ only}{Mid 2023 (old) Q1, 5 marks}
+\question{Solve $(y^4+2y)\dd x+(xy^3+2y^4-4x)\dd y=0$ by reducing it to an exact differential equation.}
+
+\what{show it is not exact, find an integrating factor, solve.}
+
+\method{Test exactness $\to$ compute $\dfrac{N_x-M_y}{M}$; if it depends on $y$ alone, the integrating factor is $e^{\int(\dots)\dd y}$ $\to$ multiply $\to$ solve.}
+
+\step{Read off $M=y^4+2y$ and $N=xy^3+2y^4-4x$.}
+
+\step{Test: $\;\pd My=4y^3+2$, $\;\pd Nx=y^3-4$. Not equal, so \textbf{not exact}. \mk{1 mark}}
+
+\step{Which rule? The equation is not homogeneous (powers $4$ and $1$ are mixed), and it is not of the form $f(xy)y\dd x+g(xy)x\dd y$. So try the two ``one-variable'' rules. Compute
+\[N_x-M_y=(y^3-4)-(4y^3+2)=-3y^3-6=-3(y^3+2).\]}
+
+\step{Divide by $M=y(y^3+2)$:
+\[\frac{N_x-M_y}{M}=\frac{-3(y^3+2)}{y(y^3+2)}=-\frac3y .\]
+This contains only $y$, which is exactly what the rule needs. \mk{1 mark}}
+
+\step{The integrating factor is
+\[e^{\int(-3/y)\dd y}=e^{-3\log y}=y^{-3}=\frac1{y^3}.\]}
+
+\step{Multiply the equation by $1/y^3$:
+\[\Big(y+\frac2{y^2}\Big)\dd x+\Big(x+2y-\frac{4x}{y^3}\Big)\dd y=0 .\]
+Check: $\partial_y(y+2y^{-2})=1-4y^{-3}$ and $\partial_x(x+2y-4xy^{-3})=1-4y^{-3}$. Now exact. \mk{1 mark}}
+
+\step{Integrate the new $M$ with respect to $x$: $\int(y+2y^{-2})\dd x=xy+\dfrac{2x}{y^2}$.}
+
+\step{The $x$-free term of the new $N$ is $2y$; $\int2y\dd y=y^2$. Add and set equal to $c$. \mk{2 marks}}
+
+\ans{$xy+\dfrac{2x}{y^2}+y^2=c$.}
+\verify{$u=xy+2x/y^2+y^2$: $u_x=y+2/y^2$, $u_y=x-4x/y^3+2y$, which are the multiplied $M$ and $N$.}
+\traps{
+Dividing $N_x-M_y$ by $N$ & That ratio would have to depend on $x$ only; here it does not, so you would get stuck.\\
+Writing the factor as $e^{-3/y}$ & You must integrate first: $\int(-3/y)\dd y=-3\log y$, and $e^{-3\log y}=y^{-3}$.\\
+}
+\tip{if $(N_x-M_y)/M$ is a function of $y$ only, the factor is $e^{\int \text{that}\,\dd y}$; if $(M_y-N_x)/N$ is a function of $x$ only, it is $e^{\int\text{that}\,\dd x}$. Learn the pair together.}
+\end{pyq}

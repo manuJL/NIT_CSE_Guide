@@ -1,0 +1,53 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 6, Stream Core I \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 17 question papers of 3 NITs}
+
+\subsubsection*{Start here}
+A \textbf{distributed system} is a group of computers that work together through messages and look like \emph{one} system to the user. There is no common clock and no common memory, and any part may fail while the others go on. The whole course answers one question: \emph{how can the computers agree} (on the time, on who may enter, on a value) when all they have is messages?
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Operating systems (mutual exclusion, deadlock, paging), computer networks (TCP, delay), transactions from DBMS.\\
+Leads to & Cloud computing, big data systems, blockchain, backend and platform work.\\
+Used in & Jobs: backend and cloud engineer; system design interviews. Robotics: groups of robots share time and tasks. Security: Byzantine faults, blockchains.\\
+Course books & Coulouris, Dollimore, Kindberg, \emph{Distributed Systems: Concepts and Design}; Tanenbaum, van Steen; Singhal, Shivaratri, \emph{Advanced Concepts in Operating Systems}.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks), according to the exam plan used for this series. Check it at the start of the semester.\\\bottomrule
+\end{tabularx}
+
+\textbf{How to use this book.} Read Part 1. In this course a drawing is half of the answer: draw the time lines of the processes for every algorithm, then write the text next to them.
+
+\remember{Boxes \textbf{S1, S2, \dots} are real past questions with their source. Boxes marked \textbf{our own example} were written for this book. The numbers were checked with Python. The steps are ours, not an official solution.}
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur, B.Tech CSE: CS-321 \emph{Distributed Systems} (May 2022: 2, May 2023: 2) and CSE-424(a) (May 2022) & 5 & 5 & 0\\
+NIT Hamirpur, related: CS-610 / CSE-610 \emph{Distributed Computing}, M.Tech and dual degree (2018, 2019, 2022) & 3 & 3 & 0\\
+SVNIT Surat, CS-304 and CO-402 (2018--2022) & 5 & 1 & 4\\
+NIT Silchar, CS-437 (2019, 2022) & 4 & 0 & 4\\\midrule
+\textbf{Total} & \textbf{17} & \textbf{9} & \textbf{8}\\\bottomrule
+\end{tabularx}
+
+The scans were read with OCR. One Surat file holds three mid-sem papers together; we count a file once. CS-321 was the code of this course in the old scheme; today CS-321 is Digital Image Processing.
+
+\subsection{Topic by institute}
+Each number is how many papers contain the topic at least once (keyword search, checked by hand for Hamirpur). The column ``Related'' holds the three CS-610 papers.
+
+\F{topics}
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & clock synchronization, logical clocks, challenges and transparency, RPC and RMI\\
+Mainly at Hamirpur & transactions and concurrency, mutual exclusion algorithms, Byzantine agreement, global state, lattice of states, multicast ordering\\
+Mainly elsewhere & process migration (7 papers of 9), load distribution\\
+In your syllabus, but rarely asked & distributed shared memory (2, both CS-610), deadlock detection (4)\\
+Asked at Hamirpur, but \emph{not} in the CS-381 syllabus text & transactions, multicast, RMI, elections. The course outcomes mention transactions and elections, so learn them briefly.\\\bottomrule
+\end{tabularx}
+
+\textbf{Repeated questions.} (1) The Lamport clock story with computers A, B, C came almost word for word in CS-321 (14 May 2022) \emph{and} in CSE-424(a) (17 May 2022). (2) The Chandy--Lamport figure also came in both. (3) ``Draw the lattice of consistent states'' came in 2018, 2019 and 2023. (4) Ricart--Agrawala or Maekawa came in 2019 and in both papers of 2023. All of them are solved below.
+
+\section{Ranked topics}
+\Must: in at least 4 of the 8 Hamirpur papers. \High: in 3 of them, or in at least 5 papers in total. \Medium: the rest.
+{\small\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.6cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 8)} & \textbf{All (of 17)}\\\midrule\endhead\bottomrule\endfoot
+\F{rank}\end{longtable}}

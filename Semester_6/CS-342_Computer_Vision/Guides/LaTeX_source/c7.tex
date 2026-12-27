@@ -1,0 +1,39 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+There are only two papers, and all their questions are solved above. So this list has two parts: real questions of related courses, and exercises of our own.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{10.4cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}\toprule
+ & \textbf{Question} & \textbf{File or source}\\\midrule\endhead\bottomrule\endfoot
+1 & The whole paper of May 2023 in 3 hours, without help & \cc{CS-734\_End\_May\_2023\_no72}\\
+2 & The whole paper of May 2022 & \cc{CS-736\_End\_May\_2022\_no373}\\
+3 & PCA of (4,11), (8,4), (13,5), (7,14) & CS-321 book, unit 6\\
+4 & Hough transform, chain code, co-occurrence matrix & CS-321 book, units 4 and 6\\
+5 & Convolutional network: count the weights & CS-382 book, unit 1\\
+6 & k-means with five numbers & CS-382 book, unit 4\\
+7 & $f=600$, $B=0.1$ m, $d=15$ pixels: depth? \emph{4 m.} & our own exercise\\
+8 & $M=\begin{bmatrix}10&2\\2&8\end{bmatrix}$, $k=0.05$: $R$? Corner? \emph{$76-16.2=59.8$, yes.} & our own exercise\\
+9 & Boxes $4\times4$ at $(0,0)$ and at $(2,2)$: intersection over union? \emph{$4/28=0.14$.} & our own exercise\\
+10 & Vanishing point of the direction $(1,0,2)$, $f=500$? \emph{$(250,0)$.} & our own exercise\\
+\end{longtable}}
+\section{Formula sheet and one-page summary}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Topic} & \textbf{Formula}\\\midrule
+Projection & $x=fX/Z$, $y=fY/Z$; pixels $u=f_xX/Z+o_x$\\
+Vanishing point & $(fa/c,\ fb/c)$\\
+Stereo & $Z=fB/d$; $\mathbf x_2^TF\mathbf x_1=0$\\
+Equalization & $s_k=(L-1)\sum_{j\le k}n_j/n$\\
+Gaussian & $\frac1{2\pi\sigma^2}e^{-(x^2+y^2)/2\sigma^2}$\\
+Line (Hough) & $\rho=x\cos\theta+y\sin\theta$\\
+Harris & $R=\det M-k(\text{trace}M)^2$\\
+SIFT & $4\times4\times8=128$ numbers\\
+Intersection over union & common area / (area 1 + area 2 $-$ common area)\\\bottomrule
+\end{tabularx}}
+
+\begin{enumerate}
+\item \textbf{Geometry:} world, camera, image, pixel. Parallel lines meet in a vanishing point. Two cameras give depth.
+\item \textbf{Transformations:} rigid, similarity, affine, projective: each allows more and keeps less.
+\item \textbf{Edges:} Canny: smooth, gradient, thin, two thresholds. \textbf{Corners:} two large eigenvalues.
+\item \textbf{SIFT:} key points in scale space with direction and 128 numbers. \textbf{RANSAC} removes wrong pairs.
+\item \textbf{Segmentation:} grow, shift to the peak, cut the graph.
+\item \textbf{Learning:} cluster, classify, reduce; deep networks learn the features themselves.
+\end{enumerate}

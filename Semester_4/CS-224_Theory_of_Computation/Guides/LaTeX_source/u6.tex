@@ -1,0 +1,87 @@
+\section{Unit 6: Turing machines}
+\subsection{The model}
+\idea{A Turing machine (TM) has a finite control and an endless tape. It can read, \emph{write}, and move left and right. This is enough to do everything a computer can do.}
+\life{A person with a pencil, an eraser and an endless roll of squared paper. The person looks at one square at a time and follows a list of rules.}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\foreach \i/\c in {0/{\sqcup},1/{\sqcup},2/1,3/0,4/1,5/1,6/{\sqcup},7/{\sqcup}}{\draw[thick,cbblue,fill=cblight] (\i*0.8,0) rectangle (\i*0.8+0.8,0.7);\node at (\i*0.8+0.4,0.35){$\c$};}\node at (-0.5,0.35){\dots};\node at (6.9,0.35){\dots};
+\node[bx] (c) at (3.6,-1.3){finite control: state $q$};\draw[->,thick] (c.north)--node[right]{head: read, write, move}(3.6,-0.05);
+\end{tikzpicture}}{Turing machine. $\sqcup$ is the blank symbol (books also write $B$).}
+\textbf{Definition.} $M=(Q,\Sigma,\Gamma,\delta,q_0,\sqcup,F)$ with tape symbols $\Gamma\supset\Sigma$ and $\delta:Q\times\Gamma\to Q\times\Gamma\times\{L,R\}$. Often $S$ (stay) is also allowed. In figures, ``$a/b,R$'' means: read $a$, write $b$, move right.
+
+\textbf{Instantaneous description:} $\alpha\,q\,\beta$. The tape holds $\alpha\beta$, and the head is on the first symbol of $\beta$.
+
+\textbf{A TM can end in three ways:} it accepts, it rejects (halts in a non-final state), or it runs \emph{for ever}. The third way is the reason for Unit 7.
+
+\textbf{How to design a TM:}
+\begin{enumerate}
+\item Say in one sentence what one \emph{round} does, for example ``cross off one symbol at each end''.
+\item Mark finished symbols with a new letter ($X$) or a blank.
+\item Give one state to each job: go right, compare, come back.
+\item Test the shortest inputs: $\e$, one symbol, a wrong one.
+\end{enumerate}
+\begin{wex}{plan for $0^n1^n$}
+Round: change the first 0 to $X$, go right to the first 1, change it to $Y$, go back to the last $X$, step right.
+
+When no 0 is left, check that only $Y$ remain. Accept.
+
+For $a^nb^nc^n$ use the same plan with three marks $X,Y,Z$. A PDA cannot do this, a TM can.
+\end{wex}
+
+\subsection{Variants: all have the same power}
+\begin{tabularx}{\linewidth}{@{}p{3.6cm}X@{}}\toprule
+\textbf{Variant} & \textbf{How a normal TM does the same}\\\midrule
+Two-way endless tape & Fold it: two tracks\\
+Several tracks & A tape symbol is a pair, such as $(a,X)$\\
+Several tapes & Write all tapes on tracks, with a mark for each head. Time $T$ becomes about $T^2$\\
+Several heads & In the same way, with marks\\
+Two-dimensional tape & Write the rows one after another\\
+Non-deterministic TM & Try all choice lists in order of length, on a 3-tape TM. Time may become exponential\\
+Post machine & Has a \emph{queue} instead of a tape: read in front, add at the end. It can turn the queue around, so it reaches every square\\\bottomrule
+\end{tabularx}
+
+\subsection{Combining machines}
+\textbf{Composite TM:} let $T_1$ work, and start $T_2$ when $T_1$ halts. The output of $T_1$ is the input of $T_2$. So $T_2(T_1(x))$, like calling two functions. \textbf{Iterated TM:} the output of $T$ goes back into $T$ again and again, until a test says stop. This is a loop. With both we can build big machines from small ones.
+
+\subsection{Universal Turing machine}
+\idea{One TM that can run every other TM. Its input is a description of the machine $M$ together with the input $w$. This is a programmable computer.}
+\textbf{Coding a machine.} Number the states, symbols and directions. Write the move $\delta(q_i,X_j)=(q_k,X_l,D_m)$ as $0^i10^j10^k10^l10^m$. Put $11$ between moves and $111$ at both ends. So every TM is a binary string $\langle M\rangle$.
+
+\textbf{Work with three tapes:} tape 1 holds $\langle M\rangle$ and $w$; tape 2 is the tape of $M$; tape 3 holds the state of $M$. Repeat: look at the state and symbol, find the matching move on tape 1, carry it out.
+
+\subsection{Church's thesis}
+Everything that can be computed by a step-by-step method can be computed by a Turing machine. It is a \textbf{thesis}, not a theorem: ``step-by-step method'' has no exact definition, so it cannot be proved. The reason to believe it: every other model (lambda calculus, Post systems, real computers) turned out to have the same power.
+
+\subsection{Solved questions for Unit 6}
+\begin{pyq}{Add one to a binary number}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q4(a)}{5 marks}
+\question{Define a Turing machine and design a Turing machine that increments an input binary number by one.}
+\step{Definition: the 7-tuple of this unit.}
+\step{How do we add 1 by hand? From the right: every 1 becomes 0 (carry). The first 0 becomes 1. Stop. If all were 1, write a new 1 in front.}
+\step{States: $q_0$ runs to the right end. $q_1$ carries to the left. $q_f$ is final.}
+\FC{tminc}
+\step{Test 1011 (eleven): }
+\[q_01011\vdash^*1011q_0\sqcup\vdash101q_11\vdash10q_110\vdash1q_1000\vdash1q_f100\]
+\answer{The tape holds 1100 (twelve). For 111 the machine gives 1000. We ran it for all inputs up to 8 bits.}
+\end{pyq}
+\begin{pyq}{Palindromes}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q4(b). Also NIT Rourkela, CS2004 end-sem 2019 and 2026, over $\{a,b,c\}$}{5 marks}
+\question{Design a Turing machine $M$ which recognises palindromes over $\{a,b\}$.}
+\step{Round: remember the first symbol and erase it, run to the right end, check that the last symbol is the same and erase it, run back.}
+\step{The state remembers the letter: $q_1,q_2$ for $a$ and $q_3,q_4$ for $b$.}
+\begin{center}\resizebox{0.98\linewidth}{!}{\input{fig/tmpal}}\end{center}
+\step{In $q_2$ or $q_4$ the tape may be empty: this was the middle letter. Accept (move $\sqcup/\sqcup,S$ to $q_f$; not drawn in the figure).}
+\step{If $q_2$ sees $b$, or $q_4$ sees $a$, there is no move: reject.}
+\step{Test $aba$:}
+\input{fig/palid}
+\answer{Seven states. It accepts $\e$, $a$, $aba$, $abba$ and rejects $ab$. Checked on all strings up to length 9.}
+\end{pyq}
+\begin{pyq}{Subtraction with IDs}{NIT Hamirpur, CS-223 end-sem, May 2023 (no208), Q5(a)}{5 marks}
+\question{Design a TM to perform $f(x,y)=x-y$, where $x>y$. Show the ID for $4-2=2$.}
+\step{Write numbers in unary, with a 0 between them: $4-2$ is $1111011$.}
+\step{Round: erase one 1 at the right end (from $y$) and one 1 at the left end (from $x$).}
+\step{When the right end shows the 0, $y$ is used up. Erase the 0 and stop. The rest is $x-y$.}
+\FC{tmsub}
+\step{All IDs for $4-2$:}
+\input{fig/subid}
+\answer{The tape holds $11$, which is 2. The answer needs 35 moves. In the exam show the first round and write $\vdash^*$ for long runs.}
+\end{pyq}
+\codefile[tm.cpp: the same machine as a program]{prog/tm.cpp}
+\outfile{prog/tm.out}

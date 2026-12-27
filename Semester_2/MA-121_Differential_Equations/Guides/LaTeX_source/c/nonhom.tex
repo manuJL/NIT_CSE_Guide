@@ -1,0 +1,37 @@
+\subsection{Non-homogeneous linear PDEs}\label{t:nonhom}
+\begin{topic}[End 2023 (old); syllabus]{Non-homogeneous linear PDEs: from zero}
+\begin{idea}If the operator also contains $\D$, $\D'$ or constants on their own (terms of lower order), the CF is built from linear factors $(\D-m\D'-c)$, each giving $e^{cx}\phi(y+mx)$. The PI rules are the same as before, but single $\D$'s and $\D'$'s stay after substitution.\end{idea}
+
+\begin{life}Like the homogeneous case, but each travelling shape also grows or shrinks by the factor $e^{cx}$ as it travels.\end{life}
+
+\textbf{Numbers first.} $(\D-\D'-1)z=0$ with $z=e^{x}(y+x)$: $z_x=e^x(y+x)+e^x$, $z_y=e^x$; $z_x-z_y-z=0$ \checkmark.
+
+\keyf{(\D-m\D'-c)z=0\ \Rightarrow\ z=e^{cx}\phi(y+mx);\qquad (\D-c)z=0\ \Rightarrow\ z=e^{cx}\phi(y)}
+
+\recognise{
+operator factors into linear factors with constants & this method (Q04)\\
+factor with no $\D$ (like $\D'-c$) & $e^{cy}\phi(x)$\\
+right side $e^{ax+by}$, $\sin$, $\cos$ & same substitution rules; keep leftover $\D$, $\D'$ and rationalise\\}
+
+\begin{recipe}
+\item Factor $f(\D,\D')$ into linear factors (check by multiplying back).
+\item Each factor $(\D-m\D'-c)$ gives $e^{cx}\phi(y+mx)$.
+\item PI by the rules; rationalise any leftover $\D$ or $\D'$.
+\end{recipe}
+
+\begin{remember}lower-order terms add the factor $e^{cx}$ to each arbitrary function.\end{remember}
+
+\asked{End 2023 (old) Q4: $(\D^2-\D\D'+\D'-1)z=\cos(x+2y)$. In the syllabus (Unit 5), so expect it.}
+
+\begin{fullmarks}[5 marks]Factorisation with a check (1); CF (2); PI (2).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{two factors with constants}
+\question{Solve $(\D^2-2\D\D'+\D'^2-3\D+3\D'+2)z=e^{2x-y}$.}
+\step{With $w=\D-\D'$: $w^2-3w+2=(w-1)(w-2)$, so the operator is $(\D-\D'-1)(\D-\D'-2)$.}
+\step{CF $=e^{x}\phi_1(y+x)+e^{2x}\phi_2(y+x)$.}
+\step{PI: $\D=2$, $\D'=-1$: $w=3$, $(3-1)(3-2)=2$, so $\frac{e^{2x-y}}2$.}
+\ans{$z=e^{x}\phi_1(y+x)+e^{2x}\phi_2(y+x)+\dfrac{e^{2x-y}}2$.}
+\end{example}
+\fi

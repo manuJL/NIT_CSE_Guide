@@ -1,0 +1,237 @@
+% ===================== SOLVED PAST QUESTIONS: stress and strain =====================
+\subsection{Solved past questions: stress and strain}
+\begin{pyq}[label={q:stress_strain1}]{Tensile test on a steel specimen (asked twice, nearly the same words)}{End Dec 2023 Q1 [4 marks] \textbullet\ End May 2025 Q3 [6 marks]}
+A steel specimen of 20 mm diameter and 200 mm gauge length is tested to destruction. It extends 0.25 mm under 80 kN; the load at the elastic limit is 102 kN; the maximum load is 130 kN; the total extension at fracture is 56 mm and the neck diameter is 15 mm. Find (i) the stress at the elastic limit, (ii) Young's modulus, (iii) percentage elongation, (iv) percentage reduction in area, (v) ultimate tensile stress.
+\tcblower
+\asked{Find five results from one tensile test: (i) the stress at the elastic limit, (ii) Young's modulus, (iii) the percentage elongation, (iv) the percentage reduction in area and (v) the ultimate tensile stress.}
+\method{find the original area once. Every stress is a load divided by this original area.}
+\step{Find the original cross-section area from the diameter.}
+\begin{calc}
+A_0 &= \dfrac{\pi}{4}(20)^2 = 314.16\unit{mm^2}
+\end{calc}
+\step{(i) Divide the load at the elastic limit by the area.}
+\begin{calc}
+\sigma_{el} &= \dfrac{102\,000}{314.16} = 324.7\unit{N/mm^2}
+\end{calc}
+\step{(ii) Find Young's modulus from the reading inside the elastic range (80 kN and 0.25 mm). First the stress, then the strain, then their ratio.}
+\begin{calc}
+\sigma &= \dfrac{80\,000}{314.16} = 254.65\unit{N/mm^2}\\
+\varepsilon &= \dfrac{0.25}{200} = 0.00125\\
+E &= \dfrac{254.65}{0.00125} = 203\,720\unit{N/mm^2}\\
+E &= 203.7\unit{GPa}
+\end{calc}
+\step{(iii) Divide the total extension at fracture by the gauge length.}
+\begin{calc}
+\text{elongation} &= \dfrac{56}{200}\times100 = 28\%
+\end{calc}
+\step{(iv) Find the area of the neck, and then the loss of area compared with the original area.}
+\begin{calc}
+A_f &= \dfrac{\pi}{4}(15)^2 = 176.71\unit{mm^2}\\
+\text{reduction} &= \dfrac{314.16-176.71}{314.16}\times100 = 43.75\%
+\end{calc}
+\step{(v) Divide the maximum load by the original area (this is the definition of the UTS).}
+\begin{calc}
+\sigma_u &= \dfrac{130\,000}{314.16} = 413.8\unit{N/mm^2}
+\end{calc}
+\ans{(i) $324.7\unit{MPa}$, (ii) $E \approx 203.7\unit{GPa}$, (iii) $28\%$, (iv) $43.75\%$, (v) $413.8\unit{MPa}$.}
+\begin{traps}
+Using 102 kN to find $E$ & At the elastic limit the line is no longer exactly straight; the 80 kN reading is the one paired with an extension.\\
+Dividing the maximum load by the neck area & That gives a ``true'' stress. The UTS is defined on the original area.\\
+Reduction in area with diameters: $(20-15)/20$ & Area goes with diameter squared: use the areas.\\
+\end{traps}
+\tip{Since this exact question has come twice, memorise the five answers as a check: 324.7, 203.7 GPa, 28\%, 43.75\%, 413.8.}
+\end{pyq}
+
+\begin{pyq}[label={q:stress_strain2}]{Stepped bar: diameter and length of the middle part}{Mid Feb 2024 Q2 \textbullet\ 6 marks}
+A circular stepped bar (two end parts of 40 mm diameter of equal length, and a middle part of diameter $d$ and length $x$) carries a tensile load of 50 kN. Total length 250 mm (printed 240 mm, corrected by hand to 250 mm on the paper). Find $d$ if the stress is limited to 130 MN/m$^2$, and $x$ if the total elongation is 0.15 mm. $E = 200$ GN/m$^2$.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\fill[gray!20,draw=black,thick] (0,-0.5) rectangle (2,0.5); \fill[gray!20,draw=black,thick] (2,-0.25) rectangle (7,0.25); \fill[gray!20,draw=black,thick] (7,-0.5) rectangle (9,0.5);
+\draw[dashed] (-0.3,0) -- (9.3,0);
+\node at (1,0.75) {$\varnothing40$}; \node at (4.5,0.5) {$\varnothing d$}; \node at (8,0.75) {$\varnothing40$};
+\draw[load] (-0.1,0) -- (-1.2,0) node[left] {50 kN}; \draw[load] (9.1,0) -- (10.2,0) node[right] {50 kN};
+\draw[dim] (2,-0.85) -- (7,-0.85) node[midway,below] {$x$};
+\draw[dim] (0,-1.5) -- (9,-1.5) node[midway,below] {250 mm};
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find the diameter $d$ of the middle part from the stress limit, and its length $x$ from the total elongation.}
+\method{the thin middle part has the highest stress, so the stress limit gives $d$. Then add the elongations of the thin part and the two thick parts.}
+\step{Find the smallest area allowed in the middle part. The stress is load divided by area.}
+\begin{calc}
+A_d &= \dfrac{P}{\sigma} = \dfrac{50\,000}{130} = 384.6\unit{mm^2}
+\end{calc}
+\step{Find the diameter from this area.}
+\begin{calc}
+d^2 &= \dfrac{4A_d}{\pi} = \dfrac{4(384.6)}{\pi} = 489.7\\
+d &= \sqrt{489.7} = 22.13\unit{mm}
+\end{calc}
+\step{Find the area of the thick end parts. Together they are $(250-x)$ mm long.}
+\begin{calc}
+A_{40} &= \dfrac{\pi}{4}(40)^2 = 1256.6\unit{mm^2}
+\end{calc}
+\step{Write the total elongation. Each part stretches by $PL/(AE)$, and $P/E$ is the same for all parts.}
+\begin{calc}
+\delta &= \dfrac PE\left(\dfrac{x}{A_d}+\dfrac{250-x}{A_{40}}\right)\\
+0.15 &= \dfrac{50\,000}{200\,000}\left(\dfrac{x}{384.6}+\dfrac{250-x}{1256.6}\right)
+\end{calc}
+\step{Divide both sides by $50\,000/200\,000=0.25$.}
+\begin{calc}
+0.6 &= \dfrac{x}{384.6}+\dfrac{250-x}{1256.6}
+\end{calc}
+\step{Turn the fractions into decimals.}
+\begin{calc}
+0.6 &= 0.002600x+0.19895-0.000796x
+\end{calc}
+\step{Collect the terms with $x$ on one side and solve.}
+\begin{calc}
+0.6-0.19895 &= (0.002600-0.000796)x\\
+0.40105 &= 0.001804x\\
+x &= \dfrac{0.40105}{0.001804} = 222.3\unit{mm}
+\end{calc}
+\step{Find the length of each end part, to check that the answer is possible.}
+\begin{calc}
+\dfrac{250-222.3}{2} &= 13.9\unit{mm}\quad\text{(positive, so it fits)}
+\end{calc}
+\ans{$d = 22.13$ mm (use 22.2 mm or more in practice); middle length $x = 222.3$ mm. (With the printed 240 mm: $x = 226.7$ mm.)}
+\begin{traps}
+Taking the stress limit in the 40 mm parts & The thinnest part has the highest stress; it governs.\\
+Rounding $d$ down to 22 mm & A smaller diameter raises the stress above 130 MPa. Round up if you round at all.\\
+\end{traps}
+\tip{Write $\dfrac{P}{E}$ outside the bracket. Then the bracket is just ``length over area'' for each part: tidy and hard to get wrong.}
+\end{pyq}
+
+\begin{pyq}[label={q:stress_strain3}]{Rod with a gap: reactions at both walls}{End Dec 2024 Q4(iii) \textbullet\ 3 marks}
+A steel rod of 10 mm diameter is fixed to the wall at A. Before loading there is a gap of 0.2 mm between its end B and the wall B$'$. A force $P = 20$ kN acts at the collar C, 400 mm from A; CB = 800 mm. $E = 200$ GPa. Find the reactions at A and B$'$.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\fill[pattern=north east lines] (-0.3,-0.6) rectangle (0,0.6); \draw[thick] (0,-0.6) -- (0,0.6);
+\fill[gray!25,draw=black] (0,-0.12) rectangle (8.8,0.12);
+\fill[gray!50,draw=black] (2.9,-0.25) rectangle (3.1,0.25);
+\fill[pattern=north east lines] (9.0,-0.6) rectangle (9.3,0.6); \draw[thick] (9.0,-0.6) -- (9.0,0.6);
+\draw[load] (1.9,0.5) -- (2.9,0.5) node[pos=0,left] {$P=20$ kN};
+\node[above] at (0,0.6) {A}; \node[below] at (3,-0.25) {C}; \node[above] at (8.8,0.12) {B}; \node[above] at (9.15,0.6) {B$'$};
+\draw[dim] (0,-0.9) -- (3,-0.9) node[midway,below] {400 mm}; \draw[dim] (3,-0.9) -- (8.8,-0.9) node[midway,below] {800 mm};
+\node[font=\scriptsize\sffamily] at (8.9,1.0) {gap 0.2 mm};
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find the reaction $F_A$ at the wall A and the reaction $F_B$ at the wall B$'$.}
+\method{first check whether the gap closes. If it does, use one equation for the balance of forces and one for the change of length.}
+\step{Find the area of the rod, and $AE$, which is needed several times.}
+\begin{calc}
+A &= \dfrac{\pi}{4}(10)^2 = 78.54\unit{mm^2}\\
+AE &= 78.54\times200\,000 = 1.571\times10^7\N
+\end{calc}
+\step{Suppose that the wall B$'$ is not there. Find how far the collar would move when only AC stretches.}
+\begin{calc}
+\delta &= \dfrac{PL_{AC}}{AE} = \dfrac{20\,000\times400}{1.571\times10^7} = 0.509\unit{mm}
+\end{calc}
+\step{Compare with the gap. $0.509$ mm is more than $0.2$ mm, so the rod touches B$'$, and B$'$ pushes back with a force $F_B$.}
+\step{Balance the forces on the rod. $F_A$ pulls AC (tension) and $F_B$ pushes CB (compression).}
+\begin{calc}
+F_A+F_B &= 20\,000\N
+\end{calc}
+\step{Write the change of length. The stretch of AC minus the shortening of CB is equal to the gap.}
+\begin{calc}
+\dfrac{F_A(400)}{AE}-\dfrac{F_B(800)}{AE} &= 0.2
+\end{calc}
+\step{Multiply by $AE$.}
+\begin{calc}
+400F_A-800F_B &= 0.2\times1.571\times10^7\\
+400F_A-800F_B &= 3.142\times10^6
+\end{calc}
+\step{Put $F_A=20\,000-F_B$ from the force balance into this equation.}
+\begin{calc}
+400(20\,000-F_B)-800F_B &= 3.142\times10^6\\
+8\times10^6-1200F_B &= 3.142\times10^6\\
+1200F_B &= 4.858\times10^6\\
+F_B &= \dfrac{4.858\times10^6}{1200} = 4049\N
+\end{calc}
+\step{Go back to the force balance for the other reaction.}
+\begin{calc}
+F_A &= 20\,000-4049 = 15\,951\N
+\end{calc}
+\ans{$F_A = 15.95\kN$ (to the left, at the fixed wall) and $F_B = 4.05\kN$ (at the wall B$'$).}
+\begin{traps}
+Assuming the gap closes without checking & If the free movement were less than 0.2 mm, B$'$ would carry nothing and $F_A = 20\kN$.\\
+Using 1200 mm for the stretched length & Only AC (400 mm) stretches under $F_A$; CB (800 mm) is squeezed by $F_B$.\\
+\end{traps}
+\tip{This is Hibbeler's classic problem; the answer $F_A = 16.0\kN$, $F_B = 4.05\kN$ is a good memory check.}
+\end{pyq}
+
+\begin{pyq}[label={q:stress_strain4}]{Rigid beam on three posts: load plus temperature rise}{End Dec 2025 Q6(b) \textbullet\ 6 marks}
+A rigid beam is fixed to the tops of three posts, each 250 mm long at $20^\circ$C: two outer A992 steel posts (diameter 40 mm, $E = 200$ GPa, $\alpha = 12\times10^{-6}/^\circ$C) and a middle 2014-T6 aluminium post (diameter 60 mm, $E = 73.1$ GPa, $\alpha = 23\times10^{-6}/^\circ$C). The beam carries 150 kN/m over 600 mm and the temperature rises to $80^\circ$C. Find the force in each post.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\fill[gray!40,draw=black] (0,2.2) rectangle (6,2.5);
+\foreach \x in {0.3,0.8,...,5.8}{\draw[-{Latex[length=1.3mm]},red!70!black] (\x,3.1) -- (\x,2.5);}
+\draw[red!70!black] (0.3,3.1) -- (5.8,3.1) node[right] {150 kN/m};
+\fill[gray!15,draw=black] (0.2,0) rectangle (0.6,2.2); \fill[blue!15,draw=black] (2.7,0) rectangle (3.3,2.2); \fill[gray!15,draw=black] (5.4,0) rectangle (5.8,2.2);
+\fill[pattern=north east lines] (-0.2,-0.15) rectangle (6.2,0);
+\node[below] at (0.4,-0.15) {Steel $\varnothing40$}; \node[below] at (3,-0.15) {Al $\varnothing60$}; \node[below] at (5.6,-0.15) {Steel $\varnothing40$};
+\draw[dim] (6.5,0) -- (6.5,2.2) node[midway,right] {250 mm};
+\draw[dim] (0.4,3.6) -- (3,3.6) node[midway,above] {300}; \draw[dim] (3,3.6) -- (5.6,3.6) node[midway,above] {300};
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find the force in each steel post, $F_{st}$, and the force in the aluminium post, $F_{al}$.}
+\method{use the balance of forces. By symmetry both steel posts carry the same force. Then use the lengths: the rigid beam stays level, so all posts change their length by the same amount.}
+\step{Find the total load on the beam.}
+\begin{calc}
+150\times0.6 &= 90\kN = 90\,000\N
+\end{calc}
+\step{Balance the vertical forces. All forces are taken as compression, so a negative answer will mean tension.}
+\begin{calc}
+2F_{st}+F_{al} &= 90\,000
+\end{calc}
+\step{Find the areas and the temperature rise.}
+\begin{calc}
+A_{st} &= \dfrac{\pi}{4}(40)^2 = 1256.6\unit{mm^2}\\
+A_{al} &= \dfrac{\pi}{4}(60)^2 = 2827.4\unit{mm^2}\\
+\Delta T &= 80-20 = 60^\circ\text{C}
+\end{calc}
+\step{Write the change of length of a post. Heating makes it longer, and the compression makes it shorter.}
+\begin{calc}
+\delta &= \alpha\,\Delta T\,L-\dfrac{FL}{AE}
+\end{calc}
+\step{Put $\delta_{st}=\delta_{al}$. All posts have the same length, so $L$ cancels.}
+\begin{calc}
+\alpha_{st}\Delta T-\dfrac{F_{st}}{A_{st}E_{st}} &= \alpha_{al}\Delta T-\dfrac{F_{al}}{A_{al}E_{al}}
+\end{calc}
+\step{Calculate the four numbers in this equation one by one.}
+\begin{calc}
+\alpha_{st}\Delta T &= 12\times10^{-6}\times60 = 7.2\times10^{-4}\\
+\alpha_{al}\Delta T &= 23\times10^{-6}\times60 = 13.8\times10^{-4}\\
+\dfrac{1}{A_{st}E_{st}} &= \dfrac{1}{1256.6\times200\,000} = 3.979\times10^{-9}\\
+\dfrac{1}{A_{al}E_{al}} &= \dfrac{1}{2827.4\times73\,100} = 4.838\times10^{-9}
+\end{calc}
+\step{Write the equation with these numbers. Then multiply every term by $10^9$ to remove the small powers.}
+\begin{calc}
+7.2\times10^{-4}-3.979\times10^{-9}F_{st} &= 13.8\times10^{-4}-4.838\times10^{-9}F_{al}\\
+720\,000-3.979F_{st} &= 1\,380\,000-4.838F_{al}
+\end{calc}
+\step{Put $F_{al}=90\,000-2F_{st}$ from the force balance into it.}
+\begin{calc}
+720\,000-3.979F_{st} &= 1\,380\,000-4.838(90\,000-2F_{st})\\
+720\,000-3.979F_{st} &= 1\,380\,000-435\,420+9.676F_{st}\\
+720\,000-3.979F_{st} &= 944\,580+9.676F_{st}
+\end{calc}
+\step{Collect the terms and solve.}
+\begin{calc}
+-13.655F_{st} &= 224\,580\\
+F_{st} &= -\dfrac{224\,580}{13.655} = -16\,447\N
+\end{calc}
+\step{Read the sign. The minus means that the steel posts are in \textbf{tension}. Aluminium expands more and lifts the beam, so it stretches the steel posts.}
+\step{Find the force in the aluminium post from the force balance.}
+\begin{calc}
+F_{al} &= 90\,000-2(-16\,447)\\
+F_{al} &= 122\,894\N\quad\text{(compression)}
+\end{calc}
+\ans{Each steel post: $16.4\kN$ in tension; aluminium post: $122.9\kN$ in compression.}
+\begin{traps}
+Assuming all posts must be in compression & The temperature effect can be bigger than the load effect; a negative answer is physically meaningful here.\\
+Writing $F_{st} + F_{al} = 90$ & There are two steel posts: $2F_{st} + F_{al} = 90\kN$.\\
+\end{traps}
+\tip{Explain the sign in words. Examiners reward the sentence ``aluminium expands more and pulls the steel posts into tension''.}
+\end{pyq}

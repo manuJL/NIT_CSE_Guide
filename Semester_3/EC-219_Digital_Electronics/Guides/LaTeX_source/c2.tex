@@ -1,0 +1,143 @@
+\section{Unit 2: Making a function small}
+\subsection{The Karnaugh map}
+\idea{A K-map is a truth table drawn so that neighbouring cells differ in only one variable. Two neighbouring ones can be joined, and this variable disappears.}
+\life{Cleaning a room: you do not say ``shelf 1, shelf 2, shelf 3, shelf 4'' but ``the whole cupboard''. A bigger group needs a shorter description.}
+
+\textbf{Why it works:} $ABC+ABC'=AB(C+C')=AB$.
+
+\begin{wex}{Groups can go round the edge}
+$F=\sm{0,2,5,7,8,10,13,15}$.
+\begin{center}\F{kmap_ex}\end{center}
+The four ones in the middle have $B=1$ and $D=1$: term $BD$. The four corners are neighbours, because the map is closed round its edges. They have $B=0$, $D=0$: term $B'D'$. So $F=BD+B'D'$, which is $B$ XNOR $D$.
+\end{wex}
+
+\textbf{Rules.}
+\begin{enumerate}
+\item The columns and rows are numbered 00, 01, \textbf{11, 10}. Neighbours differ in one bit.
+\item A group has 1, 2, 4, 8 or 16 cells and is a rectangle. A group of $2^k$ cells removes $k$ variables.
+\item Make groups as large as possible, and use as few groups as possible. A cell may be used several times.
+\item A \textbf{don't care} ($\times$) is an input that never happens. Use it as 1 if it makes a group larger; otherwise ignore it.
+\item For a minimal \textbf{POS}, group the \emph{zeros}. In each group a variable with value 0 is written plain, and with value 1 with $'$.
+\end{enumerate}
+
+\textbf{Words you must know.} \emph{Implicant:} any allowed group. \emph{Prime implicant (PI):} a group that cannot become larger. \emph{Essential prime implicant (EPI):} a PI with at least one 1 that no other PI covers. All EPIs are in every minimal answer.
+
+\textbf{Five variables:} draw two maps of four variables, one for $A=0$ and one for $A=1$, and lay them on top of each other. Cells in the same place are neighbours. See question \ref{q:five}.
+
+\textbf{Variable-entered map (VEM, MEV):} a small map in which one variable, for example $D$, is written \emph{into} the cells. A cell contains 0, 1, $D$ or $D'$. See question \ref{q:vem}.
+
+\subsection{NAND and NOR circuits}
+\remember{SOP $\to$ replace all AND and OR gates by NAND. POS $\to$ replace all by NOR. The two small circles on each inner line cancel. A term with only one literal needs an inverter.}
+Reason: $AB+CD=\big((AB)'(CD)'\big)'$ by De Morgan.
+
+\textbf{XOR forms.} $A\oplus B=A'B+AB'$ needs four 2-input NAND gates. Ones that lie like the black fields of a chess board cannot be grouped; they show an XOR. A parity generator is $A\oplus B\oplus C\oplus D$.
+
+\subsection{The Quine--McCluskey method (tabulation)}
+\idea{It does the same as the K-map, but with lists. So it works for many variables, and a computer can do it.}
+\begin{enumerate}
+\item Write the minterms in binary and sort them into groups by the number of ones.
+\item Compare every number with those of the next group. If exactly one bit is different, join them and write ``$-$'' there. Tick both.
+\item Repeat with the new list; dashes must be in the same place. What is never ticked is a prime implicant.
+\item Draw the PI table: rows are the PIs, columns are the minterms (without the don't cares). A column with only one mark gives an essential PI.
+\item Cover the remaining columns with as few PIs as possible.
+\end{enumerate}
+The full example is the favourite Hamirpur question \ref{q:qm}.
+
+\subsection{Cubes, sharp and consensus}
+These topics are in the official syllabus. We found no question about them in the 51 papers. Learn one example each.
+
+\textbf{Cube notation.} A product is written as a string: 1 = plain, 0 = complemented, x = missing. With the variables $A,B,C$: $AB'=10\mathrm{x}$, $C=\mathrm{xx}1$. A string with $k$ letters x is a \emph{$k$-cube} and covers $2^k$ minterms.
+
+\textbf{Sharp operation} $a\,\#\,b$: the part of $a$ that is not in $b$. Example: $1\mathrm{xx}\,\#\,11\mathrm{x}=10\mathrm{x}$, because $A(AB)'=AB'$. Use: ``all inputs without the zeros'', so F = xxx \# (cubes of the zeros).
+
+\textbf{Consensus.} If one variable is plain in one product and complemented in the other, join the rest: $AB$ and $A'C$ have the consensus $BC$.
+
+\begin{wex}{Iterative consensus: find all prime implicants}
+Start with $F=A'B'C+BC+AB'$.
+\begin{enumerate}
+\item $A'B'C$ and $BC$ (opposite in $B$): consensus $A'C$. Now $A'B'C$ is inside $A'C$, so remove it.
+\item $A'C$ and $AB'$ (opposite in $A$): consensus $B'C$. Add it.
+\item $BC$ and $B'C$ (opposite in $B$): consensus $C$. It covers $BC$, $B'C$ and $A'C$; remove these.
+\item $C$ and $AB'$: nothing opposite. Stop.
+\end{enumerate}
+All prime implicants: $C$ and $AB'$. So $F=C+AB'$. Check: minterms 1, 3, 4, 5, 7 in both forms.
+\end{wex}
+\textbf{Generalised consensus} makes the same step for several products at once, one variable after the other, so that no pair is forgotten.
+
+\textbf{Multiple outputs.} If a circuit has several outputs, share products. Example: $F_1=\sm{1,3,7}=A'C+BC$ and $F_2=\sm{3,6,7}=AB+BC$. The product $BC$ is built once: three AND gates and not four.
+
+\textbf{Minimum cover and cyclic tables.} If no column of the PI table has a single mark, the table is \emph{cyclic}. Then choose one PI, finish the cover, try the other choice, and compare. Example: $F=\sm{0,1,2,5,6,7}$ has six PIs with two cells each and two minimal answers: $A'B'+BC'+AC$ and $A'C'+B'C+AB$.
+
+\traps{Column order 00, 01, 10, 11 & It must be 00, 01, 11, 10.\\
+Leaving a group small & Look at the edges and corners again before you write the term.\\
+Covering don't cares alone & A group must contain at least one real 1.\\
+Don't cares in the PI table & They help to build PIs, but they are not columns.\\
+Reading zeros like ones for POS & In a zero group $A=1$ gives $A'$.\\}
+
+\solved{2}
+\begin{pyq}{The favourite: Quine--McCluskey with NAND gates}{NIT Hamirpur: CSD-215 Dec 2014, Q8; CSD-215 supplementary, Feb 2015, Q10; EC-211 Dec 2023, Q7. The same function each time}{3 marks}\label{q:qm}
+\question{Minimise $F(A,B,C,D)=\sm{0,1,8,9,11,13,14}$ with the Quine--McCluskey method and implement it with NAND gates only.}
+\step{Groups by the number of ones, and the first joining:}
+\begin{center}\begin{tabular}{@{}c|ll@{\qquad}|ll@{\qquad}|ll@{}}\toprule
+\textbf{Ones} & \multicolumn{2}{l|}{\textbf{Column 1}} & \multicolumn{2}{l|}{\textbf{Column 2}} & \multicolumn{2}{l}{\textbf{Column 3}}\\\midrule
+0 & 0 & 0000 \checkmark & 0, 1 & $000-$ \checkmark & 0, 1, 8, 9 & $-00-$ \ \textbf{PI}\\
+1 & 1 & 0001 \checkmark & 0, 8 & $-000$ \checkmark & &\\
+ & 8 & 1000 \checkmark & 1, 9 & $-001$ \checkmark & &\\
+2 & 9 & 1001 \checkmark & 8, 9 & $100-$ \checkmark & &\\
+3 & 11 & 1011 \checkmark & 9, 11 & $10-1$ \ \textbf{PI} & &\\
+ & 13 & 1101 \checkmark & 9, 13 & $1-01$ \ \textbf{PI} & &\\
+ & 14 & 1110 \ \textbf{PI} & & & &\\\bottomrule
+\end{tabular}\end{center}
+\step{PI table:}
+\begin{center}\begin{tabular}{@{}l|ccccccc@{}}\toprule
+ & 0 & 1 & 8 & 9 & 11 & 13 & 14\\\midrule
+$B'C'$ & $\otimes$ & $\otimes$ & $\otimes$ & $\times$ & & &\\
+$AB'D$ & & & & $\times$ & $\otimes$ & &\\
+$AC'D$ & & & & $\times$ & & $\otimes$ &\\
+$ABCD'$ & & & & & & & $\otimes$\\\bottomrule
+\end{tabular}\end{center}
+\step{$\otimes$ is the only mark in its column. All four PIs are essential.}
+\begin{center}\F{nnrep}\end{center}
+\answer{$F=B'C'+AC'D+AB'D+ABCD'$. Two-level NAND circuit: four NAND gates for the products and one 4-input NAND at the end. If $B'$, $C'$, $D'$ are not given, make them with NAND gates used as inverters.}
+\end{pyq}
+
+\begin{pyq}{K-map with don't cares and NOR gates}{NIT Hamirpur, CSD-215 end-sem, Dec 2014, Q2}{3 marks}
+\question{Simplify $F(a,b,c,d)=\sm{0,6,8,11,13,14}+\sum d(2,4,10)$ and implement it with the minimum number of NOR gates.}
+\step{NOR gates want a POS form. So group the zeros: 1, 3, 5, 7, 9, 12, 15.}
+\begin{center}\F{km14}\qquad\F{km14z}\end{center}
+\step{Zeros 1, 3, 5, 7: $a=0$, $d=1$ gives $(a+d')$. \ Zeros 1, 9: $b=0,c=0,d=1$ gives $(b+c+d')$.}
+\step{Zeros 12 and $\times$4: $b=1,c=0,d=0$ gives $(b'+c+d)$. \ Zeros 7, 15: $(b'+c'+d')$.}
+\begin{center}\F{nor14}\end{center}
+\answer{$F=(a+d')(b+c+d')(b'+c+d)(b'+c'+d')$: five NOR gates (plus inverters). Twin question, Feb 2015, Q5, with NAND: $\sm{0,6,7,11,13,15}+\sum d(3,5,14)=cd+bd+bc+a'b'c'd'$.}
+\end{pyq}
+
+\begin{pyq}{Five variables}{NIT Hamirpur, EC-211 end-sem (CSE), Dec 2022, Q3(b)(ii)}{part of 10 marks}\label{q:five}
+\question{Simplify $F(A,B,C,D,E)=\sm{0,2,4,6,9,13,21,23,25,29,31}$.}
+\step{Numbers 0 to 15 go into the map $A=0$. From numbers 16 to 31 subtract 16 and put them into the map $A=1$: 5, 7, 9, 13, 15.}
+\begin{center}\F{km5a}\qquad\F{km5b}\end{center}
+\step{Cells 9 and 13 have ones in \emph{both} maps (green left, red right): a group of 4 without $A$: $BD'E$.}
+\step{Only in $A=0$: cells 0, 2, 4, 6: $A'B'E'$. \ Only in $A=1$: cells 5, 7, 13, 15: $ACE$.}
+\answer{$F=A'B'E'+BD'E+ACE$. In the same question: $A'B'C'+B'CD'+A'BCD'+AB'C'=B'C'+B'D'+A'CD'$, and by tabulation $\sm{0,1,3,7,8,9,11,15}=B'C'+CD$.}
+\end{pyq}
+
+\begin{pyq}{Months with 31 days}{NIT Hamirpur, EC-211 end-sem, Dec 2023, Q10}{3 marks}
+\question{The input $ABCD$ is the number of a month (0001 = January, \dots, 1100 = December). $Y=1$ if the month has 31 days. Other inputs do not occur. Give the truth table, the minimal expression and a NAND circuit.}
+\step{Months with 31 days: 1, 3, 5, 7, 8, 10, 12. Don't cares: 0, 13, 14, 15.}
+\begin{center}\F{km31}\end{center}
+\step{Group 1: cells 1, 3, 5, 7: $A'D$. Group 2: cells 8, 10, 12 and $\times$14: $AD'$.}
+\answer{$Y=A'D+AD'=A\oplus D$: four 2-input NAND gates: $N_1=(AD)'$, $N_2=(AN_1)'$, $N_3=(DN_1)'$, $Y=(N_2N_3)'$. In words: up to July the odd months are long, and from August the even ones.}
+\end{pyq}
+
+\begin{pyq}{Variable-entered map}{NIT Hamirpur, EC-211 end-sem (EE): Dec 2022, Q4(b), and Dec 2020, Q3(ii)}{5 marks each}\label{q:vem}
+\question{Minimise $F(A,B,C,D)=\sm{1,2,3,5,7,8,9}+\sum d(12,14)$ with the variable-entered map method.}
+\step{Make a map of $A$, $B$, $C$. Each cell stands for two rows ($D=0$, $D=1$). Write what $F$ is.}
+\begin{center}\begin{tabular}{@{}c|cccc@{}}\toprule
+$A\backslash BC$ & 00 & 01 & 11 & 10\\\midrule
+0 & $D$ \ (0, 1) & 1 \ (2, 3) & $D$ \ (6, 7) & $D$ \ (4, 5)\\
+1 & 1 \ (8, 9) & 0 \ (10, 11) & $\times D'$ \ (14, 15) & $\times D'$ \ (12, 13)\\\bottomrule
+\end{tabular}\end{center}
+\step{Group the $D$ cells; a 1 may be used as $D$, because $1=D+D'$. The whole row $A=0$: $A'D$.}
+\step{The ones are not finished yet: their $D'$ half is still missing. Cell 001: with no neighbour 1: $A'B'C$. Cell 100: $AB'C'$.}
+\step{$\times D'$ means ``don't care for $D=0$, and 0 for $D=1$''. We do not need it.}
+\answer{$F=A'D+A'B'C+AB'C'$. The function of 2020, $\sm{0,1,4,5,6,7,11,15}$, gives $A'C'+A'B+ACD$.}
+\end{pyq}

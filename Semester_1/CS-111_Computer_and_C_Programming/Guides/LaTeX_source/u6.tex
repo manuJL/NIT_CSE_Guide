@@ -1,0 +1,228 @@
+\clearpage
+\section{Unit 6: Functions, files, preprocessor}
+\subsection{Functions}
+\idea{A function is a small machine with a name. You give it values, it does one job, it gives one value back.}
+\life{A juice machine: fruit in, juice out. You do not need to know how it works inside.}
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+\node[key,align=left,font=\footnotesize\ttfamily](m) at (0,0){int main(void)\\\{\\\ \ int s;\\\ \ s = add(3, 4);\\\ \ printf("\%d", s);\\\}};
+\node[key,align=left,font=\footnotesize\ttfamily,fill=ansgreen!10,draw=ansgreen](f) at (7,0){int add(int a, int b)\\\{\\\ \ return a + b;\\\}};
+\draw[->,very thick,trapred](m.east|-0,0.35)--node[above,font=\small]{3 and 4 (arguments)}(f.west|-0,0.35);
+\draw[<-,very thick,ansgreen](m.east|-0,-0.35)--node[below,font=\small]{7 (return value)}(f.west|-0,-0.35);
+\end{tikzpicture}
+\end{center}
+\textbf{Three parts:} the \emph{declaration} (prototype) \cc{int add(int, int);} tells the compiler that the function exists; the \emph{definition} is its body; the \emph{call} uses it. If the definition stands above the call, no separate declaration is needed.
+
+\textbf{Types of functions.} \emph{Library functions} (\cc{printf}, \cc{sqrt}, \cc{strlen}) and \emph{user-defined functions}. The second kind has four forms: with or without arguments, with or without a return value.
+
+\textbf{Useful library functions:} \cc{math.h}: \cc{sqrt(x)}, \cc{pow(x,y)}, \cc{fabs(x)}. \cc{ctype.h}: \cc{isdigit(c)}, \cc{toupper(c)}. \cc{stdlib.h}: \cc{malloc}, \cc{free}, \cc{atoi}, \cc{rand}, \cc{exit}.
+
+\subsection{Passing parameters}
+\idea{Call by value gives the function a photocopy. Call by reference tells it where the original is.}
+\cfig{\begin{tikzpicture}[scale=0.95]
+\node[font=\small\sffamily] at (1.2,2.3){by value: \cc{swapv(x, y)}};
+\node[cell](x1) at (0,1.2){5};\node[left,font=\small\ttfamily] at (-0.5,1.2){x};\node[cell](y1) at (0,0.2){9};\node[left,font=\small\ttfamily] at (-0.5,0.2){y};
+\node[cell,fill=gray!15](a1) at (2.6,1.2){5};\node[right,font=\small\ttfamily] at (3.1,1.2){a};\node[cell,fill=gray!15](b1) at (2.6,0.2){9};\node[right,font=\small\ttfamily] at (3.1,0.2){b};
+\draw[->,dashed](x1)--node[above,font=\scriptsize]{copy}(a1);\draw[->,dashed](y1)--node[above,font=\scriptsize]{copy}(b1);
+\node[font=\small\sffamily] at (8.7,2.3){by reference: \cc{swapr(\&x, \&y)}};
+\node[cell](x2) at (7.4,1.2){5};\node[left,font=\small\ttfamily] at (6.9,1.2){x};\node[cell](y2) at (7.4,0.2){9};\node[left,font=\small\ttfamily] at (6.9,0.2){y};
+\node[cell,fill=ansgreen!18](a2) at (10.2,1.2){};\node[right,font=\small\ttfamily] at (10.7,1.2){a};\node[cell,fill=ansgreen!18](b2) at (10.2,0.2){};\node[right,font=\small\ttfamily] at (10.7,0.2){b};
+\draw[->,very thick,trapred](10.2,1.2)--(x2);\draw[->,very thick,trapred](10.2,0.2)--(y2);
+\end{tikzpicture}}{Left: the function changes only its copies. Right: it reaches the originals through their addresses.}
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{Call by value} & \textbf{Call by reference (address)}\\\midrule
+Passed & the value & the address, with \cc{\&}\\
+In the function & a normal variable & a pointer, used with \cc{*}\\
+Original changes? & no & yes\\
+Good when & the function only needs the value; the original must be safe & the function must change it, must give back more than one result, or the data is large\\\bottomrule
+\end{tabularx}}
+
+In the strict sense C has only call by value: the address itself is copied. \textbf{Arrays} are always passed by address, so a function can change them.
+
+\subsection{Recursion}
+\idea{A function that calls itself with a smaller problem, until the problem is trivial.}
+Every recursion needs (1) a \textbf{base case} that stops and (2) a step that comes \textbf{nearer} to it.
+\cfig{\begin{tikzpicture}[scale=0.95]
+\foreach \i/\t in {0/F(4),1/F(3),2/F(2),3/F(1)}{\node[key](f\i) at (\i*3,0){\cc{\t}};}
+\foreach \i/\j/\r in {0/1/{16 + 14 = 30},1/2/{9 + 5 = 14},2/3/{4 + 1 = 5}}{\draw[->,thick,cbblue](f\i.north east)to[bend left=22]node[above,font=\scriptsize]{call}(f\j.north west);\draw[->,thick,ansgreen](f\j.south west)to[bend left=22]node[below,font=\scriptsize]{return}(f\i.south east);\node[font=\scriptsize] at (\i*3,-1){\r};}
+\node[font=\scriptsize] at (9,-1){1 (base case)};
+\end{tikzpicture}}{$F(n)=n^2+F(n-1)$, $F(1)=1$. The calls go to the right, the results come back.}
+\cmp{Point}{Recursion}{Loop}{Code & short, close to the formula & longer\\ Memory & a new set of variables for each call (on the stack) & almost none\\ Speed & slower & faster\\ If the end is missing & stack overflow & endless loop\\}
+
+\subsection{Storage classes, scope and life}
+\idea{\emph{Scope} is where a name can be used. \emph{Life} is how long the box exists.}
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xll@{}}\toprule
+\textbf{Class} & \textbf{Scope} & \textbf{Life} & \textbf{Start value} & \textbf{Kept in}\\\midrule
+\cc{auto} & its block & until the block ends & garbage & memory (stack)\\
+\cc{register} & its block & until the block ends & garbage & CPU register, if possible\\
+\cc{static} & its block (or its file) & the whole run & 0 & memory (data area)\\
+\cc{extern} & the whole program & the whole run & 0 & memory (data area)\\\bottomrule
+\end{tabularx}}
+\begin{itemize}
+\item \cc{auto} is what you get when you write nothing.
+\item A \cc{register} variable has no address: \cc{\&r} is an error.
+\item \cc{extern int g;} makes no new variable. It says: \cc{g} is defined at another place.
+\end{itemize}
+
+\subsection{Files}
+\idea{Variables disappear when the program ends. Files stay.}
+\textbf{Four steps:} (1) \cc{FILE *fp;} (2) \cc{fp = fopen("name", "mode");} and test for \cc{NULL}, (3) read or write, (4) \cc{fclose(fp);}
+
+\begin{center}\begin{tabular}{@{}llll@{}}\toprule
+\textbf{Mode} & \textbf{Use} & \textbf{File does not exist} & \textbf{File exists}\\\midrule
+\cc{"r"} & read & \cc{NULL} & read from the start\\
+\cc{"w"} & write & made new & \textbf{old content is lost}\\
+\cc{"a"} & append & made new & written at the end\\
+\cc{"r+"} & read and write & \cc{NULL} & old content stays\\
+\cc{"w+"} & write and read & made new & old content is lost\\
+\cc{"a+"} & append and read & made new & written at the end\\\bottomrule
+\end{tabular}\end{center}
+Add \cc{b} for binary files: \cc{"rb"}, \cc{"wb"}, \cc{"ab"}.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\cc{fgetc(fp)}, \cc{fputc(c, fp)} & one character; \cc{fgetc} gives \cc{EOF} at the end\\
+\cc{fgets(s, n, fp)}, \cc{fputs(s, fp)} & one line; \cc{fgets} gives \cc{NULL} at the end\\
+\cc{fscanf(fp, ...)}, \cc{fprintf(fp, ...)} & formatted, like \cc{scanf} and \cc{printf}\\
+\cc{fread(\&x, size, n, fp)}, \cc{fwrite(...)} & blocks of bytes, for binary files\\
+\cc{fseek(fp, k, SEEK\_SET)}, \cc{ftell}, \cc{rewind} & jump to a place, tell the place, go to the start\\
+\cc{feof(fp)} & true \emph{after} a read has failed at the end of the file\\\bottomrule
+\end{tabularx}
+
+\subsection{Preprocessor, macros, command-line arguments}
+\idea{The preprocessor works before the compiler. It only replaces text. Its lines begin with \cc{\#}.}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}X@{}}\toprule
+\cc{\#include <stdio.h>} & puts in a header file; search in the system folders\\
+\cc{\#include "my.h"} & search first in the folder of the program, then in the system folders\\
+\cc{\#define PI 3.14} & a constant (macro without argument)\\
+\cc{\#define SQUARE(x) ((x)*(x))} & macro with an argument; brackets are important\\
+\cc{\#ifdef}, \cc{\#ifndef}, \cc{\#if}, \cc{\#else}, \cc{\#endif} & conditional compilation: these lines are compiled only if the condition is true\\
+\cc{\#undef} & removes a macro\\\bottomrule
+\end{tabularx}
+\prog{Macros and conditional compilation}{macro}
+\textbf{Why 11?} \cc{BAD(2 + 3)} becomes \cc{2 + 3 * 2 + 3} = 11. With brackets the result is 25. The macro \cc{EVENODD} over several lines (each ends with \cc{\textbackslash}) answers a question of NIT Delhi, end-sem 2023, Q1(b).
+\cmp{Point}{Macro}{Function}{Work & text is replaced before compiling & real call at run time\\ Types & not checked & checked\\ Speed and size & no call, but longer code & a small cost for each call\\ Danger & missing brackets; \cc{SQUARE(i++)} counts twice & none of these\\}
+
+\textbf{Command-line arguments:} words typed behind the program name reach \cc{main}. \cc{argc} is their number (the program name counts too) and \cc{argv} holds them as strings.
+\prog{Sum of the arguments (our own example, started with: ./cmd 4 10 28)}{cmd}
+
+\traps{Expecting a change after call by value & The function had only a copy. Pass \cc{\&x}.\\
+\cc{while (!feof(fp))} around a read & \cc{feof} becomes true only after a failed read, so the last record is used twice. Test the result of the read.\\
+Mode \cc{"w"} to add something & It deletes the old content. Use \cc{"a"}.\\
+A recursion without a base case & It never stops; the stack overflows.\\
+\cc{\#define N 10;} & The semicolon is copied too. No semicolon after a macro.\\}
+
+\solved{6}
+\begin{pyq}{Functions and the two ways to pass}{NIT Hamirpur, CSD-113 end-sem Dec 2014, Q4(a); CS-101 end-sem Dec 2019, Q9; Feb 2023, Q1}{5 marks}\label{q:swap}
+\question{What is a function? What are the different types? What are the various ways to pass a parameter to a function? Explain with the example of swapping two numbers.}
+\step{Definition and types: see the first section of this unit.}
+\step{Call by value and call by reference: the drawing with copies and arrows, and the table.}
+\step{Two programs: \cc{swapv} does not change \cc{x} and \cc{y} in \cc{main}; \cc{swapr} does.}
+\step{Feb 2023 also asks when one way is better: by value if the original must stay safe; by reference if the function must change it, if it must give back several results, or if the data is large.}
+\answer{Definition, two types, two ways, one program with its output.}
+\end{pyq}
+\prog{Swapping in both ways}{swap}
+
+\begin{pyq}{XOR swap and a pointer to a function}{NIT Hamirpur, CS-101 end-sem, June 2023, Q8}{5 marks}
+\question{What are pointers? Why do we use pointers? When would you use a pointer to a function? Write a function using call by value to swap two numbers with the bitwise XOR operator.}
+\step{Why pointers: to change variables of the caller, to pass large data cheaply, for dynamic memory, for strings and arrays, for linked structures.}
+\step{Pointer to a function: when the choice of the function is made at run time, for example a menu, or a sort function that receives its own compare function.}
+\step{XOR swap: $a=a\oplus b$; then $b=a\oplus b$ is the old $a$; then $a=a\oplus b$ is the old $b$.}
+\answer{With call by value the numbers are exchanged only \emph{inside} the function. Say this clearly: it is the hidden point of the question.}
+\end{pyq}
+\prog{XOR swap by value, and a pointer to a function}{xorswap}
+
+\begin{pyq}{Binary equivalent, with and without recursion}{NIT Hamirpur, CS-101 end-sem, Feb 2023, Q3}{5 marks}
+\question{A positive integer is entered through the keyboard. Write a function to find its binary equivalent (i) without recursion, (ii) with recursion.}
+\step{The remainders of division by 2 come in the wrong order: last bit first.}
+\step{(i) Store them in an array and print it backwards.}
+\step{(ii) First let the function print the bits of $n/2$, then print $n\bmod2$. The recursion turns the order around.}
+\answer{13 gives 1101 in both ways.}
+\end{pyq}
+\prog{Two functions for binary (input: 13)}{binary}
+
+\begin{pyq}{Sum of the primes in a range}{NIT Hamirpur, CS-101 end-sem, Feb 2023, Q6}{5 marks}
+\question{Write a program using a function to print the sum of all prime numbers between two user input numbers, passed as arguments to the function. Display the sum in the calling function.}
+\step{Two functions: \cc{isprime(n)} answers yes or no, \cc{primesum(lo, hi)} adds.}
+\step{``Display in the calling function'' means: \cc{printf} stands in \cc{main}, and the sum comes back with \cc{return}.}
+\answer{10 to 30: $11+13+17+19+23+29=112$.}
+\end{pyq}
+\prog{Sum of primes (input: 10 30)}{primesum}
+
+\begin{pyq}{Three small recursions}{NIT Durgapur, CSC01 end-sem, 2023-24, Q11, Q12, Q13(d)}{4, 4 and 6 marks}
+\question{Write recursive functions (a) for $F(1)=1$, $F(n)=n^2+F(n-1)$; (b) to print the numbers from 1 to 100 without a loop; (c) to display a string in reverse order.}
+\step{In each function write the base case first.}
+\step{(b) and (c) differ from the simple order only by one thing: the print stands \emph{after} the recursive call.}
+\answer{$F(4)=1+4+9+16=30$.}
+\end{pyq}
+\prog{The three functions}{rec}
+
+\begin{pyq}{Storage classes}{NIT Hamirpur, CSD-113 end-sem Dec 2014, Q2(a); CS-101 end-sem Feb 2023, Q4; June 2023, Q7 (first part)}{5 marks}\label{q:stor}
+\question{Explain the storage classes in C with example programs. Differentiate between the scope and the life of a variable.}
+\step{Scope: the part of the program where the name is known. Life: the time during which the variable exists.}
+\step{A \cc{static} variable in a function shows the difference: its scope is only the function, but its life is the whole run.}
+\step{Write the table with four classes and one short program.}
+\answer{In the output \cc{a} starts new at every call, \cc{s} keeps its value, \cc{g} is shared by all functions.}
+\end{pyq}
+\prog{All four classes}{storage}
+
+\begin{pyq}{Marks into a file}{NIT Hamirpur, CS-101 end-sem Dec 2019, Q10; Feb 2023, Q8; similar NIT Delhi, end 2023, Q3(b)}{5 marks}\label{q:file}
+\question{Write a C program to read name and marks of $n$ students and store them in a file (student.txt). If the file previously exists, add the information to the file.}
+\step{``Add'' means mode \cc{"a"}. It also makes a new file if there is none. For Feb 2023 (no word about adding) \cc{"w"} is also right.}
+\step{Test the pointer for \cc{NULL}.}
+\step{Loop: read from the keyboard, write with \cc{fprintf}. Close the file.}
+\answer{The first line of the output (``Old 55.0'') was in the file before. So the old content is safe.}
+\end{pyq}
+\prog{Append to student.txt (input: 2, Asha 81.5, Ravi 67)}{marks}
+
+\begin{pyq}{Reading, end of file, binary modes}{NIT Hamirpur, CS-101 end-sem June 2023, Q9; CSD-113 end-sem Dec 2014, Q5(a)}{5 marks each}\label{q:modes}
+\question{What functions are available in C to read data from a file? How can you detect the end of a file? Discuss the modes for binary files. Explain the difference between binary and text files.}
+\step{Four functions: \cc{fgetc}, \cc{fgets}, \cc{fscanf}, \cc{fread} (table in this unit).}
+\step{End of file: \cc{fgetc} returns \cc{EOF}; \cc{fgets} returns \cc{NULL}; \cc{fscanf} and \cc{fread} return fewer items than asked. After that \cc{feof(fp)} is true.}
+\step{Binary modes: \cc{rb}, \cc{wb}, \cc{ab}, \cc{rb+}, \cc{wb+}, \cc{ab+}.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \textbf{Text file} & \textbf{Binary file}\\\midrule
+Content & characters; 30000 needs 5 bytes & memory image; an \cc{int} always needs 4 bytes\\
+Readable in an editor & yes & no\\
+Functions & \cc{fprintf}, \cc{fscanf}, \cc{fgets} & \cc{fwrite}, \cc{fread}\\
+Jump to record $k$ & difficult, lines differ in length & easy with \cc{fseek}\\\bottomrule
+\end{tabularx}}
+\answer{Four functions, their end-of-file values, six modes and the table.}
+\end{pyq}
+\prog{Binary file: write two records, jump to the second}{bin}
+
+\begin{pyq}{Preprocessor directives}{NIT Hamirpur, CS-101 end-sem, June 2023, Q10}{5 marks}
+\question{What do you understand by preprocessor directives? Give 3 examples. What is the difference between \cc{\#include <stdlib.h>} and \cc{\#include "stdlib.h"}?}
+\step{A directive is an order to the preprocessor. It begins with \cc{\#}, has no semicolon, and is carried out before the compiler starts.}
+\step{Examples: \cc{\#include <stdio.h>}; \cc{\#define PI 3.14159}; \cc{\#ifdef DEBUG \dots\ \#endif}.}
+\step{\cc{< >}: search only in the system folders. \cc{" "}: search first in the folder of the source file, then in the system folders.}
+\answer{Use \cc{< >} for the library and \cc{" "} for your own header files. For \cc{stdlib.h} both work, if you have no own file of this name.}
+\end{pyq}
+
+\begin{pyq}{Macros instead of operators}{NIT Hamirpur, CSD-113 end-sem, Dec 2014, Q3(b)}{3 marks}
+\question{Write and explain the output of the code with the macros AND, OR, LE and GE.}
+\step{The preprocessor replaces the words. The condition becomes \cc{(ch >= 65 \&\& ch <= 90) || (ch >= 97 \&\& ch <= 122)}.}
+\step{\cc{'D'} has the code 68, between 65 (\cc{'A'}) and 90 (\cc{'Z'}). The condition is true.}
+\answer{\cc{Alphabet}}
+\end{pyq}
+\prog{The program of the paper}{alpha}
+
+\begin{pyq}{A mystery in pseudocode}{NIT Hamirpur, CSD-113 end-sem, Dec 2014, Q4(b)}{5 marks}
+\question{Global integers a = 2, b = 7. The procedure enigma(x, y) does: y = y + b; x = b + x; b = x + b; a = y. After enigma(a, b) the values a and b are written. What will be the answer?}
+\step{The question does not say how the parameters are passed. So give both answers.}
+
+\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Statement} & \textbf{By value} & \textbf{By reference (x is a, y is b)}\\\midrule
+start & $x=2,\ y=7,\ a=2,\ b=7$ & $a=2,\ b=7$\\
+$y=y+b$ & $y=14$ & $b=14$\\
+$x=b+x$ & $x=9$ & $a=16$\\
+$b=x+b$ & $b=16$ & $b=30$\\
+$a=y$ & $a=14$ & $a=30$\\\bottomrule
+\end{tabular}
+\answer{By value: 14 16. By reference: 30 30. State the assumption that you use.}
+\end{pyq}
+\prog{Both ways in C}{mystery}
+
+\subsection{One old question outside the syllabus: a stack}
+In Dec 2019 (Q8, 5 marks) the paper asked for a stack with push, pop and display. The present CS-111 syllabus does not have it; it belongs to Data Structures. Here is a short version with an array. A stack is a pile of plates: the last one in is the first one out.
+\prog{Stack with an array (NIT Hamirpur, Dec 2019, Q8)}{stack}

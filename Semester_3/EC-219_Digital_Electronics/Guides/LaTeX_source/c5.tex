@@ -1,0 +1,61 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list: real past questions}
+NIT Hamirpur files are in \fp{Previous_Year_Papers_Web/NIT_Hamirpur/Sem_3/EC-219_Digital_Electronics/}. The others are in \fp{Previous_Year_Papers_Web/Other_NITs/Sem_3/EC-219_Digital_Electronics/}.
+
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.8cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+ & \textbf{Question, and the answer to check} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & Q12: counter 1, 0, 2, 3, 4, 8, 9, 6, 5; self-starting? \emph{With T flip-flops: $T_A=BC'D'+AD$, $T_B=CD+BC'+AD$, $T_C=CD+BC+A'B'C'D'+AD$, $T_D=C+B'D+A$; all unused states reach the loop.} & \fp{ECE-dept_Digital_End_Dec_2014}\\
+2 & Q10: 8:1 MUX with $I_1=I_2=I_7=0$, $I_3=I_5=1$, $I_0=I_4=I_6=D$. \emph{$\sum m(1,6,7,9,10,11,13)$. Rourkela 2022 has nearly the same with $I_6=D'$.} & \fp{ECE-dept_Digital_End_Dec_2014}\\
+3 & Q1: $946B+249A$; $347+657$ in BCD. \emph{B905; 1004} & \fp{ECE-dept_Digital_Supp_Feb_2015}\\
+4 & Q16: counter 1, 0, 2, 3, 4, 5. \emph{$T_A=BC+AC$, $T_B=BC+A'B'C'$, $T_C=B+A'C+AC'$; self-starting.} & \fp{ECE-dept_Digital_Supp_Feb_2015}\\
+5 & Q2(a): K-map, PIs and NOR gates for $\sum m(0,1,2,3,6,7,13,15)$. \emph{POS $(A+B'+C)(A'+D)(A'+B)$} & \fp{CSD-215_End_Dec_2019_no271}\\
+6 & Q4(i): D flip-flop counter 0, 1, 2, 4, unused states go to 0. \emph{$D_A=A'BC'$, $D_B=A'B'C$, $D_C=A'B'C'$} & \fp{EC-211_End_Dec_2020_EE}\\
+7 & Q3(i): tabulation for $\sum m(2,3,4,6,9,11,12,13)$. \emph{A cyclic table: eight PIs, two answers with 4 terms, e.g.\ $B'CD+BC'D'+A'CD'+AC'D$} & \fp{EC-211_End_Dec_2020_EE}\\
+8 & Q1(i)--(iv): $n$ ones; $1101.11\times101.1$; $5A9B\times7$; $(85)_{12}$ in Gray. \emph{$2^n-1$; 1001011.101; 27A3D; 1010111} & \fp{EC-211_End_Dec_2022_EE}\\
+9 & Q2(a), Q3(b): $\sum m(1,3,5,7,15)+d(4,6,12,13)$ with NAND; QM for $\sum m(0,1,2,3,4,7,9,14)+d(13,15)$. \emph{$a'd+bd$; e.g.\ $a'b'+a'c'd'+bcd+abc+b'c'd$} & \fp{EC-211_End_Dec_2022_ECE}\\
+10 & Q2(b): 3-input majority circuit. \emph{$AB+BC+AC$} & \fp{EC-211_End_Dec_2022_ECE}\\
+11 & Q5(a): JK counter 3, 4, 6, 7; self-starting? \emph{$J_A=1,K_A=C$, $J_B=1,K_B=A'$, $J_C=B,K_C=A'$; self-starting.} & \fp{NITR_CS2001_End_2018}\\
+12 & Q5(a), (d): 10-bit ripple counter with 3 ns per flip-flop; pulses from 10101100 to 00100111. \emph{30 ns, 33.3 MHz; 123 pulses} & \fp{NITR_CS2001_End_2024}\\
+13 & Q4(b): one-input serial 2's complementer & \fp{NITR_CS2001_End_2022}\\
+14 & Q3(c): ripple counter to 16383, clock 8.192 MHz. \emph{14 flip-flops, 500 Hz} & \fp{NITS_EC221_End_2023_Nov-Dec}\\
+15 & Q9: draw the state diagram, reduce the states, build with JK & \fp{NITS_EC221_Supp_2019_Aug-SP}\\
+16 & Q1(c): base, if $x^2-13x+32=0$ has the solutions 5 and 4. \emph{Base 6} & \fp{NITKKR_DSD_End_2025}\\
+17 & Q1(a): 12-bit Hamming word for 01011011. & \fp{NITKKR_DSD_End_2018_set-1}\\
+18 & Q11(c), Q12: BCD addition; $F=\sum m(0,1,2,5,7,8,9,14,15)$ with an 8:1 MUX and select lines $A,C,D$ & \fp{NITAP_EC2102_End_2024}\\
+\end{longtable}}
+
+\section{Formula sheet}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+Complements & 2's = 1's + 1. \ Range with $n$ bits: $-2^{n-1}$ to $2^{n-1}-1$\\
+Gray & $g_i=b_{i+1}\oplus b_i$; \quad $b_i=b_{i+1}\oplus g_i$\\
+Hamming & $2^k\ge m+k+1$; \quad wrong place $=C_8C_4C_2C_1$\\
+Laws & $A+A'B=A+B$; \quad $(AB)'=A'+B'$; \quad $AB+A'C+BC=AB+A'C$\\
+Full adder & $S=A\oplus B\oplus C$; \quad $C_o=AB+BC+AC$; \quad borrow $=A'B+A'C+BC$\\
+Look-ahead & $G=AB$, \ $P=A\oplus B$, \ $C_{i+1}=G_i+P_iC_i$\\
+Flip-flops & $Q^+=S+R'Q=JQ'+K'Q=D=T\oplus Q$\\
+T to JK, SR to JK & $T=JQ'+KQ$; \quad $S=JQ'$, $R=KQ$\\
+Counters & $n$ flip-flops: up to $2^n$ states; ring $n$; Johnson $2n$\\
+Ripple counter & $f_{\max}=1/(n\,t_{pd})$; \quad output frequency $f/\text{MOD}$\\
+Fan-out & $\min(I_{OL}/I_{IL},\ I_{OH}/I_{IH})$; \quad noise margins $V_{OH}-V_{IH}$, $V_{IL}-V_{OL}$\\
+Converters & output number $=V_{in}/\text{step}$; \ flash: $2^n-1$ comparators; \ SAR: $n$ pulses\\
+Memory & $2^k\times m$ bits\\\bottomrule
+\end{tabularx}
+
+\section{One-page summary}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{If the question says} & \textbf{Do this}\\\midrule
+Convert, add, subtract & weights; carry in the given base; BCD: add 6 if above 9\\
+Hamming & places 1, 2, 4, 8 are parity; checks give the wrong place\\
+Draw in CMOS & nMOS: AND in series, OR in parallel, output inverted; pMOS the other way\\
+TTL NAND & T1 with several emitters, T2, totem pole T3/T4; two cases\\
+Minimise with NAND & group ones, SOP, all gates NAND\\
+Minimise with NOR & group zeros, POS, all gates NOR\\
+Tabulation & groups by ones, join, PI table, essential PIs\\
+MUX & write two rows beside each input: 0, 1, $D$ or $D'$\\
+PLA, PAL & minimise, share products, table, dots\\
+Counter & state table, excitation, K-map, circuit, self-starting check\\
+Waveform & PRE and CLR at once; otherwise only the active clock edge\\
+Sequence detector & states = what has been seen; mind the overlap\\
+ADC & weighing principle; number = input divided by step, rounded down\\\bottomrule
+\end{tabularx}
+\remember{Before the exam do these six without help: question \ref{q:qm} (it came three times), the MUX figure \ref{q:muxf}, the counter \ref{q:cnt}, the waveform \ref{q:wave}, the TTL NAND \ref{q:ttl}, and the CMOS gates \ref{q:cmos}.}

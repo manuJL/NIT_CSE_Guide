@@ -1,0 +1,10 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\node[bx,align=left] (B1) at (0,0){\textcolor{gray!40!black}{\scriptsize\bfseries B1}\ \ 1: i = 0\\\phantom{\scriptsize\bfseries B0}\ \ 2: n = 10};
+\node[bx,align=left] (B2) at (0,-1.8){\textcolor{gray!40!black}{\scriptsize\bfseries B2}\ \ 3: t1 = n $-$ 1\\\phantom{\scriptsize\bfseries B0}\ \ 4: if i $>$ t1 goto 12};
+\node[bx,align=left] (B3) at (-2.2,-4.4){\textcolor{gray!40!black}{\scriptsize\bfseries B3}\ \ 5--9: t2, t3, t4, t4, t5\\\phantom{\scriptsize\bfseries B0}\ \ 10: i = t5\\\phantom{\scriptsize\bfseries B0}\ \ 11: goto 3};
+\node[bx,align=left] (B4) at (2.6,-4.1){\textcolor{gray!40!black}{\scriptsize\bfseries B4}\ \ 12: return};
+\draw[->,thick] (B1) -- (B2);
+\draw[->,thick] (B2) -- (B3) node[midway,font=\scriptsize,right]{false};
+\draw[->,thick] (B2) -- (B4) node[midway,font=\scriptsize,right]{true};
+\draw[->,thick] (B3.west) to[out=150,in=190,looseness=1.5] (B2.west);
+\end{tikzpicture}}{Flow graph of the 12 lines. B2 and B3 form a loop with the header B2.}

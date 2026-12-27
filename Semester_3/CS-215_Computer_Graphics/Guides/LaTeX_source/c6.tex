@@ -1,0 +1,102 @@
+\clearpage
+\section{Unit 6: Colour, transparency, shadows and texture}
+\subsection{Properties of light}
+Light is an electromagnetic wave. We see wavelengths from about 380 to 780 nm: violet is short, red is long. Three words describe a colour as we feel it: \textbf{hue} (which colour: the dominant wavelength), \textbf{saturation} or purity (how much white is mixed in), \textbf{brightness} (how much energy). Two colours are \textbf{complementary} if they give white together, for example yellow and blue light. The set of all colours that a device can show is its \textbf{gamut}.
+
+\subsection{RGB and CMY}
+\cfig{\begin{tikzpicture}[every node/.style={font=\footnotesize}]
+\begin{scope}\fill[black](-1.9,-1.5) rectangle(1.9,1.9);\begin{scope}[blend group=screen]\fill[red](90:.55) circle(.85);\fill[green](210:.55) circle(.85);\fill[blue](330:.55) circle(.85);\end{scope}\node at(0,-1.8){RGB: light is \emph{added} to black};\end{scope}
+\begin{scope}[xshift=7cm]\draw(-1.9,-1.5) rectangle(1.9,1.9);\begin{scope}[blend group=multiply]\fill[cyan](90:.55) circle(.85);\fill[magenta](210:.55) circle(.85);\fill[yellow](330:.55) circle(.85);\end{scope}\node at(0,-1.8){CMY: ink \emph{takes away} from white};\end{scope}\end{tikzpicture}}{Monitors use RGB. Printers use CMY, usually with black ink K.}
+\textbf{RGB cube:} black $(0,0,0)$, white $(1,1,1)$, red $(1,0,0)$, green $(0,1,0)$, blue $(0,0,1)$, yellow $(1,1,0)$, cyan $(0,1,1)$, magenta $(1,0,1)$. Greys lie on the diagonal $R=G=B$.
+\cfig{\begin{tikzpicture}[scale=1.9,every node/.style={font=\footnotesize},x={(1cm,0cm)},y={(.45cm,.32cm)},z={(0cm,1cm)}]
+\draw[thick](0,0,0)--(1,0,0)--(1,0,1)--(0,0,1)--cycle;\draw[thick](1,0,0)--(1,1,0)--(1,1,1)--(1,0,1);\draw[thick](0,0,1)--(0,1,1)--(1,1,1);\draw[dashed](0,0,0)--(0,1,0)--(1,1,0)(0,1,0)--(0,1,1);\draw[gray,dotted,thick](0,0,0)--(1,1,1);
+\foreach\x/\y/\z/\c/\t/\p in{0/0/0/black/black/below left,1/0/0/red/red/below right,0/1/0/green/green/above left,0/0/1/blue/blue/left,1/1/0/yellow/yellow/right,1/0/1/magenta/magenta/below right,0/1/1/cyan/cyan/above,1/1/1/white/white/above right}{\draw[fill=\c](\x,\y,\z) circle(.05);\node[\p] at(\x,\y,\z){\t};}\end{tikzpicture}}{The RGB colour cube with the grey diagonal.}
+\keyf{\mthree{C\\M\\Y}=\mthree{1\\1\\1}-\mthree{R\\G\\B},\qquad\mthree{R\\G\\B}=\mthree{1\\1\\1}-\mthree{C\\M\\Y}}
+Reason: cyan ink takes away red light. No red in the reflected light means full cyan. With black ink: $K=\min(C,M,Y)$; it saves coloured ink and gives a real black.
+
+\subsection{XYZ, YIQ and HSV}
+\textbf{XYZ (CIE, 1931).} Three imaginary basic colours chosen so that \emph{every} visible colour has non-negative amounts. $Y$ is the brightness. The \textbf{chromaticity} values are
+\[x=\frac X{X+Y+Z},\quad y=\frac Y{X+Y+Z},\quad z=1-x-y.\]
+The $(x,y)$ diagram has the form of a horseshoe: pure spectral colours are on its curved border, white is near $(0.33,0.33)$. A mixture of two colours lies on the straight line between them. A monitor can show only the \emph{triangle} of its three basic colours. XYZ is used to define colours in the same way for all devices.
+
+\textbf{YIQ} was the model of NTSC (American analogue television). $Y$ is the brightness; a black-and-white set used only $Y$. $I$ (orange--cyan) and $Q$ (green--magenta) carry the colour with less bandwidth, because the eye sees fine detail mainly in brightness.
+\[\mthree{Y\\I\\Q}=\mthree{0.299&0.587&0.114\\0.596&-0.275&-0.321\\0.212&-0.523&0.311}\mthree{R\\G\\B}\]
+The last digits of the $I$ and $Q$ rows differ a little from book to book. Learn the row of $Y$: green is the brightest for the eye.
+
+\textbf{HSV} (asked 2014 and at Surat; not named in your syllabus) is made for people: \emph{hue} as an angle (red $0^\circ$, green $120^\circ$, blue $240^\circ$), \emph{saturation}, \emph{value}. Its form is a six-sided cone (hexcone).
+$V=\max$, \ $S=\frac{\max-\min}{\max}$, \ $H=60^\circ\cdot\frac{G-B}{\max-\min}$ if red is the largest ($120^\circ+60^\circ\frac{B-R}{\max-\min}$ for green, $240^\circ+60^\circ\frac{R-G}{\max-\min}$ for blue).
+\begin{wex}{The orange $(1,\ 0.6,\ 0.2)$ in four models}
+CMY: $(0,\ 0.4,\ 0.8)$. \quad Brightness $Y=0.299+0.587\cdot0.6+0.114\cdot0.2=0.674$.
+
+HSV: $V=1$, $S=\frac{0.8}1=0.8$, $H=60^\circ\cdot\frac{0.6-0.2}{0.8}=30^\circ$.
+\end{wex}
+
+\subsection{Transparency and refraction}
+\textbf{Simple model without refraction.} Light passes straight through. With the transparency $k_t$ (0 opaque, 1 fully transparent):
+\keyf{I=(1-k_t)\,I_{refl}+k_t\,I_{trans}}
+$I_{refl}$ is the colour of the surface itself, $I_{trans}$ the colour of what is behind. $1-k_t$ is the \emph{opacity} ($\alpha$). First draw all opaque objects, then the transparent ones from back to front.
+
+\textbf{With refraction.} Light changes its direction when it enters another material (Snell):
+\keyf{\eta_i\sin\theta_i=\eta_r\sin\theta_r}
+Air: $\eta\approx1.00$, water 1.33, glass about 1.5. \emph{Example:} from air into glass at $30^\circ$: $\sin\theta_r=\frac{0.5}{1.5}$, $\theta_r=19.5^\circ$. The ray bends \emph{towards} the normal. For a thin parallel plate the ray leaves in the old direction, only moved a little, so refraction is often ignored.
+\cfig{\begin{tikzpicture}[scale=1,every node/.style={font=\footnotesize},>=latex]
+\fill[cbteal!15](-2.6,-1.6) rectangle(2.6,0);\draw[thick](-2.6,0)--(2.6,0);\draw[dashed](0,1.5)--(0,-1.6);\draw[->,thick,ideaorange](-.866,1.5)--(0,0);\draw[->,thick,trapred](0,0)--(.53,-1.5);\node at(-.3,.95){$\theta_i$};\node at(.2,-1.05){$\theta_r$};\node at(1.8,.4){air, $\eta_i$};\node at(1.8,-.4){glass, $\eta_r$};\draw[->,gray,thick](0,0)--(.866,1.5)node[right]{reflected part};\end{tikzpicture}}{Refraction from air into glass.}
+
+\textbf{Modelling methods} for transparent and mirror-like scenes: \emph{ray tracing} sends a ray through each pixel; at each hit it starts a reflected ray and a refracted ray and adds the results. This handles hidden surfaces, shadows, mirrors and glass in one method, but it is slow. \emph{Radiosity} handles the diffuse exchange of light between surfaces.
+
+\subsection{Shadows}
+\idea{A point is in shadow if the \emph{light} cannot see it. So a shadow problem is a hidden-surface problem with the eye at the light.}
+\begin{itemize}
+\item \textbf{Shadow map} (two passes): (1) draw the scene from the light and keep only the depth buffer; (2) draw from the eye; for each point calculate its distance from the light. If it is larger than the stored depth, something is in front: use only the ambient light.
+\item \textbf{Projected shadow:} project the object onto the floor from the light with a matrix, and draw it dark. Simple, but only for flat floors.
+\item \textbf{Shadow volume:} the dark space behind each object is a solid; count its front and back faces along the view ray.
+\item \textbf{Ray tracing:} send a \emph{shadow ray} from the point to the light.
+\end{itemize}
+\textbf{Umbra:} full shadow. \textbf{Penumbra:} partial shadow, only with a light source that has size. In the formula: multiply the diffuse and specular parts of light $i$ by $S_i$, with $S_i=0$ in shadow and 1 otherwise. The ambient part stays.
+\begin{wex}{Projected shadow on the floor $y=0$}
+Light at $(0,10,0)$, corner of a box at $(1,2,0)$. Similar triangles: $x_s=x\cdot\frac{10}{10-y}=1\cdot\frac{10}8=1.25$. The shadow of the corner is at $(1.25,0,0)$.
+\end{wex}
+
+\subsection{Texture}
+\idea{Do not model each brick. Put a picture of bricks on a flat wall.}
+\begin{itemize}
+\item \textbf{Texture mapping:} each vertex gets texture coordinates $(u,v)$ from 0 to 1. They are interpolated over the polygon. For each pixel take the colour of the \textbf{texel} (texture element) at $(u,v)$. We go \emph{from the pixel to the texture} (inverse mapping), so no holes appear.
+\item \textbf{Procedural (solid) texture:} a formula gives the colour, for example marble or wood.
+\item \textbf{Bump mapping:} the surface stays flat, but the normals are changed a little, so that the light shows bumps. \textbf{Environment mapping:} a picture of the surroundings acts as a mirror image.
+\item \textbf{Filtering:} \emph{nearest} texel or \emph{bilinear} average of four. For far surfaces use small copies of the picture (\emph{mipmaps}) against flickering.
+\end{itemize}
+Why is texture important? It gives detail without more polygons, it shows distance and form, and it makes a picture look real.
+
+\traps{CMY is ``the same as RGB'' & RGB adds light; CMY removes light. $(1,1,1)$ is white in RGB and black in CMY.\\ $Y$ in CMY and $Y$ in YIQ & Yellow in the first, brightness in the second.\\ Shadow removes all light & The ambient part stays.\\ Transparent surfaces in any order & Draw them after the opaque ones, from back to front.\\}
+
+\solved{6}
+\begin{pyq}{CMY model with a program}{NIT Hamirpur, CS-314 end-sem, November 2023, Q1(a); RGB: CS-314 end-sem 2022, Q5(a); ``any one colour model'': CSD-213 end-sem 2014, Q4(a)}{5 marks}
+\question{Explain the CMY colour model. Write a program that converts RGB to CMY and back.}
+\step{CMY is subtractive. White paper reflects all light. Cyan ink absorbs red, magenta absorbs green, yellow absorbs blue.}
+\step{Mixtures: cyan and magenta give blue; cyan and yellow give green; magenta and yellow give red; all three give (nearly) black.}
+\step{Formula: $C=1-R$, $M=1-G$, $Y=1-B$. With values from 0 to 255: $C=255-R$, and so on.}
+\codefile[cmy.cpp]{prog/cmy.cpp}
+\outfile{prog/cmy.out}
+\answer{Explanation, circles or cube, formula, program. The output shows that the way back gives the old colour.}
+\end{pyq}
+
+\begin{pyq}{Texture mapping on a rectangle}{NIT Hamirpur, CSD-314 end-sem, December 2022, Q10}{5 marks}
+\question{What is the significance of texture? Which mechanisms exist? A picture with horizontal stripes has the corners $(0,0)$, $(1,0)$, $(1,1)$, $(0,1)$. A rectangle has the texture coordinates $(0,0)$ at the top left, $(0.5,1)$ at the top right, $(0.5,0)$ at the bottom left, $(1,1)$ at the bottom right. Map the texture.}
+\step{Significance and mechanisms: see the list above.}
+\step{Let $s$ go from left (0) to right (1), and $r$ from top (0) to bottom (1). Interpolate the four corners: $u=0.5s+0.5r$, \ $v=s$.}
+\step{Check: bottom right $s=r=1$: $(1,1)$. Top right $s=1,r=0$: $(0.5,1)$.}
+\step{The stripes depend only on the height $v$ in the picture. Here $v=s$, so the stripes become \textbf{vertical} on the rectangle. The top stripe ($v$ near 1) comes to the right side.}
+\begin{center}\begin{tikzpicture}[scale=1.5,every node/.style={font=\footnotesize}]
+\fill[black!80](0,.75) rectangle(1,1);\fill[black!80](0,.25) rectangle(1,.5);\draw(0,0) rectangle(1,1);\draw[trapred,very thick](0,0)--(.5,1)--(1,1)--(.5,0)--cycle;\node at(.5,-.25){texture; red: used part};\node[left] at(0,0){(0,0)};\node[right] at(1,1){(1,1)};
+\begin{scope}[xshift=4cm]\fill[black!80](.75,0) rectangle +(.75,0);\fill[black!80](.75,0) rectangle(1.5,1);\fill[black!80](2.25,0) rectangle(3,1);\draw(0,0) rectangle(3,1);\node[above left] at(0,1){(0,0)};\node[above right] at(3,1){(0.5,1)};\node[below left] at(0,0){(0.5,0)};\node[below right] at(3,0){(1,1)};\node at(1.5,-.25){rectangle after the mapping};\end{scope}\end{tikzpicture}\end{center}
+\answer{For each pixel find $(s,r)$, then $(u,v)=(0.5s+0.5r,\ s)$, then read the texel. The picture is turned and sheared. (We used only the four stripes; the small circles and thin lines of the original picture are left out.)}
+\end{pyq}
+
+\begin{pyq}{Shadows and transparency}{NIT Hamirpur, CSD-213 supplementary 2014, Q5(a); CSD-213 end-sem 2014, Q5(a); CSD-314 end-sem 2022, Q9}{5 marks}
+\question{Short notes on shadows, transparency and texture mapping. How are shadows made in a rasterised pipeline?}
+\step{Shadow: a point that the light cannot see. Rasterised pipeline: shadow map with two passes. Write: pass 1 from the light, store depth $d_1$; pass 2 from the eye, distance to the light $d_2$; if $d_2>d_1+\varepsilon$, shadow. The small $\varepsilon$ stops a surface from shadowing itself.}
+\step{Example (our own): the light sees a table top at 3 m. A floor point on the same ray is at 4 m. $4>3$: the floor point is in shadow.}
+\step{Transparency: $I=(1-k_t)I_{refl}+k_tI_{trans}$. Example: glass with $k_t=0.7$, own brightness 0.2, background 0.9: $I=0.3\cdot0.2+0.7\cdot0.9=0.69$.}
+\step{``Real-time illumination'' (2022): local models such as Phong are fast enough for many pictures per second. Global methods (ray tracing, radiosity) follow light between objects and are slower.}
+\answer{Two passes for shadows; a mixture formula for transparency; $(u,v)$ look-up for texture.}
+\end{pyq}

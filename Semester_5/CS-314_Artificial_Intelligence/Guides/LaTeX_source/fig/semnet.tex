@@ -1,0 +1,19 @@
+\cfig{\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\node[bx,inner sep=3pt] (An) at (0,0){Animal};
+\node[bx,inner sep=3pt] (B) at (0,-1.4){Bird};
+\node[bx,inner sep=3pt] (C) at (-2.4,-2.8){Canary};
+\node[bx,inner sep=3pt] (P) at (2.4,-2.8){Penguin};
+\node[bx,inner sep=3pt] (T) at (-2.4,-4.1){Tweety};
+\node[bx,inner sep=3pt] (W) at (4,-1.4){Wing};
+\node[bx,inner sep=3pt] (Y) at (-5.4,-2.8){yellow};
+\node[bx,inner sep=3pt] (f1) at (-4,-1.4){can fly};
+\node[bx,inner sep=3pt] (f2) at (5.6,-2.8){cannot fly};
+\draw[->,thick] (B)--(An) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{isa};
+\draw[->,thick] (C)--(B) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{isa};
+\draw[->,thick] (P)--(B) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{isa};
+\draw[->,thick] (T)--(C) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{instance};
+\draw[->,thick] (W)--(B) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{part of};
+\draw[->,thick] (C)--(Y) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{colour};
+\draw[->,thick] (B)--(f1) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{moves};
+\draw[->,thick] (P)--(f2) node[midway,fill=white,inner sep=1pt,font=\scriptsize]{moves};
+\end{tikzpicture}}{A semantic network. Tweety inherits ``can fly'' from Bird. The penguin has its own value, and the nearer value wins.}

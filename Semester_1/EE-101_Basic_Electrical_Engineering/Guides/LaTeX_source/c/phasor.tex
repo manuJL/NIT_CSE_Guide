@@ -1,0 +1,12 @@
+\begin{ideabox}In one circuit every voltage and current is a sine wave of the \emph{same} frequency. Only the size and the starting angle differ. So we store just these two numbers as an arrow: a \textbf{phasor}.\end{ideabox}
+\begin{lifebox}Two runners on a circular track run at the same speed. You do not need to follow them all day. It is enough to know who is ahead and by what angle.\end{lifebox}
+\begin{fig}{A rotating arrow and the sine wave it draws}\begin{tikzpicture}[scale=1]
+\draw[gray] (0,0) circle(1.2); \draw[ph,main] (0,0)--(40:1.2); \draw (0.4,0) arc[start angle=0,end angle=40,radius=0.4]; \node at (20:0.62){\small$\phi$}; \draw[-Stealth,ideac] (55:1.45) arc[start angle=55,end angle=85,radius=1.45] node[above right]{\small$\omega$};
+\draw[dashed,gray] (40:1.2)--(2.4,0.771); \begin{scope}[xshift=2.4cm]\draw[-Stealth] (0,0)--(5.4,0) node[right]{$t$}; \draw[-Stealth] (0,-1.4)--(0,1.5); \draw[very thick,main,domain=0:5,samples=80] plot(\x,{1.2*sin(\x*80+40)});\end{scope}\end{tikzpicture}\end{fig}
+\keyf{v=V_m\sin(\omega t+\phi)\ \longleftrightarrow\ \phas V=\frac{V_m}{\sqrt2}\angle\phi}
+\textbf{Two ways to write a phasor.} Rectangular $a+jb$ is best for adding. Polar $r\angle\phi$ is best for multiplying and dividing. Here $j$ means ``turn by $90^\circ$'', and $j\times j=-1$.
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule Task & Rule & Example\\\midrule Polar to rectangular & $a=r\cos\phi,\ b=r\sin\phi$ & $10\angle30^\circ=8.66+j5$\\ Rectangular to polar & $r=\sqrt{a^2+b^2},\ \phi=\tan^{-1}(b/a)$ & $3+j4=5\angle53.13^\circ$\\ Add & add $a$ parts and $b$ parts & $(3+j4)+(1-j2)=4+j2$\\ Multiply & multiply sizes, add angles & $5\angle53^\circ\times2\angle-10^\circ=10\angle43^\circ$\\ Divide & divide sizes, subtract angles & $10\angle0^\circ/5\angle53^\circ=2\angle-53^\circ$\\\bottomrule\end{tabular}\end{center}
+\textbf{Changing sine and cosine.} All phasors in one sum must use the same reference:
+\[\sin(\omega t+\phi)=\cos(\omega t+\phi-90^\circ),\qquad -\sin(\omega t+\phi)=\cos(\omega t+\phi+90^\circ).\]
+\mistakes{Adding 10 and 20 to get 30 & phasors are arrows; add the parts, not the lengths\\ Mixing a sine and a cosine phasor & convert both to the same function first}
+

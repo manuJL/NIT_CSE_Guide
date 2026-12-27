@@ -1,0 +1,29 @@
+\begin{pyq}{S04}{Simultaneous linear equations with exponential right sides}{End 2026 Q3, 5 marks}
+\question{Find the general solution of $\dfrac{\dd x}{\dd t}+4x+y=e^{t}$, $\;\dfrac{\dd y}{\dd t}-6x-y=e^{2t}$.}
+
+\what{$x(t)$, $y(t)$.}
+
+\method{Operator form $\to$ express $y$ from the first equation $\to$ one equation in $x$ $\to$ CF + PI $\to$ back to $y$.}
+
+\step{Operator form: $(\D+4)x+y=e^t$ and $-6x+(\D-1)y=e^{2t}$.}
+
+\step{From the first: $y=e^t-(\D+4)x$. Put this into the second:
+\[-6x+(\D-1)e^t-(\D-1)(\D+4)x=e^{2t}.\]
+Since $(\D-1)e^t=e^t-e^t=0$ and $(\D-1)(\D+4)=\D^2+3\D-4$:
+\[-(\D^2+3\D+2)x=e^{2t}\ \Longrightarrow\ (\D^2+3\D+2)x=-e^{2t}. \]\mk{1.5 marks}}
+
+\step{CF: $(m+1)(m+2)=0$, so $c_1e^{-t}+c_2e^{-2t}$. PI: put $\D=2$: $\dfrac{-e^{2t}}{4+6+2}=-\dfrac{e^{2t}}{12}$. \mk{1.5 marks}}
+
+\step{$x=c_1e^{-t}+c_2e^{-2t}-\dfrac{e^{2t}}{12}$.}
+
+\step{$y=e^t-\od xt-4x$. With $\od xt=-c_1e^{-t}-2c_2e^{-2t}-\frac{e^{2t}}6$:
+\[y=e^t-3c_1e^{-t}-2c_2e^{-2t}+\Big(\frac16+\frac4{12}\Big)e^{2t}=e^t-3c_1e^{-t}-2c_2e^{-2t}+\frac{e^{2t}}2. \]\mk{2 marks}}
+
+\ans{$x=c_1e^{-t}+c_2e^{-2t}-\dfrac{e^{2t}}{12}$, $\;y=-3c_1e^{-t}-2c_2e^{-2t}+e^{t}+\dfrac{e^{2t}}{2}$.}
+\verify{SymPy's system solver gives the same pair (with renamed constants).}
+\traps{
+Forgetting $(\D-1)e^t=0$ & Missing it adds a wrong $e^t$ term in the $x$ equation.\\
+Sign of $(\D-1)(\D+4)$ & It is $\D^2+3\D-4$; with the $-6x$ this becomes $-(\D^2+3\D+2)x$.\\
+}
+\tip{check one equation with your final $x$, $y$ at the end; it takes a minute and catches sign slips.}
+\end{pyq}

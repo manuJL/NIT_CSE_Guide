@@ -1,0 +1,26 @@
+\begin{pyq}{L05}{Solve an initial value problem by Laplace (repeated root)}{Mid 2022 (old) Q6, 4 marks}
+\question{Using the Laplace transform, solve $\dfrac{\dd^2x}{\dd t^2}-2\dfrac{\dd x}{\dd t}+x=e^{t}$ with $x=2$, $\dfrac{\dd x}{\dd t}=-1$ at $t=0$.}
+
+\what{the function $x(t)$; the initial values are built in by the transform.}
+
+\method{Transform both sides using $\Lap\{x'\}=sX-x(0)$, $\Lap\{x''\}=s^2X-sx(0)-x'(0)$ $\to$ solve for $X(s)$ $\to$ partial fractions $\to$ invert.}
+
+\step{Transform each term, with $X=\Lap\{x\}$, $x(0)=2$, $x'(0)=-1$:
+\[\big(s^2X-2s+1\big)-2\big(sX-2\big)+X=\frac1{s-1}. \]\mk{1 mark}}
+
+\step{Collect the $X$ terms: $(s^2-2s+1)X-2s+5=\frac1{s-1}$, so
+\[X=\frac{2s-5}{(s-1)^2}+\frac{1}{(s-1)^3}. \]\mk{1 mark}}
+
+\step{Split $\frac{2s-5}{(s-1)^2}$ by writing $2s-5=2(s-1)-3$:
+\[X=\frac{2}{s-1}-\frac{3}{(s-1)^2}+\frac{1}{(s-1)^3}.\]}
+
+\step{Invert with $\Linv\Big\{\dfrac{1}{(s-a)^{n+1}}\Big\}=\dfrac{t^ne^{at}}{n!}$: the three pieces give $2e^t$, $-3te^t$, $\frac{t^2}{2}e^t$. \mk{2 marks}}
+
+\ans{$x(t)=e^{t}\Big(2-3t+\dfrac{t^2}{2}\Big)$.}
+\verify{$x(0)=2$; $x'=e^t(-1-2t+\frac{t^2}2)$ gives $x'(0)=-1$; and $x''-2x'+x=e^t$ (SymPy).}
+\traps{
+Writing $\Lap\{x''\}=s^2X-x'(0)$ & The term $-sx(0)$ is missing; with $x(0)=2$ that costs $-2s$.\\
+Forgetting the $n!$ in $\frac{t^2}{2!}$ & $\Lap\{t^2e^t\}=\frac{2}{(s-1)^3}$, so $\frac1{(s-1)^3}\to\frac{t^2e^t}{2}$.\\
+}
+\tip{writing ``$2s-5=2(s-1)-3$'' is faster than a full partial-fraction set-up when the denominator is a single repeated factor.}
+\end{pyq}

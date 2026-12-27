@@ -1,0 +1,11 @@
+\begin{ideabox}Iron is full of tiny magnets (domains). A field lines them up. When all are lined up, no more help is possible: saturation. When the field is removed, some stay lined up: hysteresis.\end{ideabox}
+\begin{lifebox}Comb tangled hair: easy strokes at first, and no change once it is straight. Remove the comb and the hair stays partly combed. Combing backwards needs effort, and that effort becomes heat.\end{lifebox}
+\input{fm/bh}
+\input{fm/bh3}
+\subsubsection{Hysteresis loss and eddy-current loss}
+\keyf{P_h=\eta B_m^{1.6}fV,\qquad P_e=K_eB_m^2f^2t^2V}
+\symtab{$P_h$, $P_e$ & hysteresis loss, eddy-current loss & W\\ $\eta$ & Steinmetz constant of the material & --\\ $B_m$ & largest flux density & T\\ $t$ & thickness of one lamination & m\\ $V$ & volume of the core & m$^3$}
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule & Hysteresis loss & Eddy-current loss\\\midrule Cause & turning the domains back and forth every cycle & currents induced in the iron itself by the changing flux\\ Depends on $f$ & $f$ & $f^2$\\ How to reduce it & silicon steel (narrow loop) & thin insulated laminations; silicon raises the resistance\\\bottomrule\end{tabularx}\end{center}
+\textbf{Numbers.} At 50 Hz a core has $P_h=100$ W and $P_e=50$ W. At 100 Hz with the same $B_m$: $P_h=200$ W and $P_e=200$ W.
+\begin{fig}{Laminations cut the large eddy-current loops into small ones}\begin{tikzpicture}[scale=0.8]\fill[gray!30,draw=black,thick] (0,0) rectangle (2.6,2.2); \draw[warnc,very thick,-Stealth] (1.3,1.1) ellipse(1.0 and 0.8); \draw[warnc,very thick] (1.3,1.1) ellipse(0.5 and 0.4); \node[lab] at (1.3,-0.4){solid core: large loss}; \begin{scope}[xshift=5.5cm]\foreach \x in {0,0.55,...,2.3}{\fill[gray!30,draw=black,thick] (\x,0) rectangle (\x+0.45,2.2); \draw[warnc,thick] (\x+0.225,1.1) ellipse(0.12 and 0.8);}\node[lab] at (1.4,-0.4){laminated core: small loss};\end{scope}\end{tikzpicture}\end{fig}
+

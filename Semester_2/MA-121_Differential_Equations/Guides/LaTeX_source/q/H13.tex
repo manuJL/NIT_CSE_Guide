@@ -1,0 +1,21 @@
+\begin{pyq}{H13}{Fourth-order homogeneous equation}{End 2025 Q2(a), 2.5 marks}
+\question{Solve $\dfrac{\dd^4x}{\dd t^4}+4x=0$.}
+
+\what{the general solution $x(t)$ (here $x$ is the unknown and $t$ the variable).}
+
+\method{Auxiliary equation $m^4+4=0$ $\to$ factor by completing the square $\to$ complex roots $\alpha\pm i\beta$ give $e^{\alpha t}(c\cos\beta t+d\sin\beta t)$.}
+
+\step{Auxiliary equation $m^4+4=0$. Add and subtract $4m^2$:
+\[m^4+4m^2+4-4m^2=(m^2+2)^2-(2m)^2=(m^2+2m+2)(m^2-2m+2)=0 . \]\mk{1 mark}}
+
+\step{Quadratic formula: $m^2+2m+2=0$ gives $m=-1\pm i$; $m^2-2m+2=0$ gives $m=1\pm i$. \mk{0.5 mark}}
+
+\step{Each pair $\alpha\pm i$ gives $e^{\alpha t}(c\cos t+d\sin t)$. \mk{1 mark}}
+
+\ans{$x(t)=e^{t}(c_1\cos t+c_2\sin t)+e^{-t}(c_3\cos t+c_4\sin t)$.}
+\verify{SymPy: each of $e^{\pm t}\cos t$, $e^{\pm t}\sin t$ satisfies $x''''+4x=0$.}
+\traps{
+$m^4=-4\Rightarrow m=\pm\sqrt2 i$ & That solves $m^2=-2$, not $m^4=-4$.\\
+}
+\tip{$m^4+4$ is the classic ``add and subtract $4m^2$'' factorisation (Sophie Germain identity).}
+\end{pyq}

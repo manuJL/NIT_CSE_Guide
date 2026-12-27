@@ -1,0 +1,47 @@
+\bookpart{3}{Practice and revision}
+\section{Practice list}
+\textbf{Real questions.} BITM is BIT Mesra; the Hamirpur papers are related courses.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{9.4cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}\toprule
+\textbf{No.} & \textbf{Question} & \textbf{File}\\\midrule\endhead\bottomrule\endfoot
+1 & The end-sem paper, in 3 hours & \fp{BITM_CS439_End_2025}\\
+2 & Pipelining against data parallelism (Q1b) & \fp{BITM_CS439_End_2025}\\
+3 & PRAM: CREW, CRCW, PRIORITY (Q1a) & \fp{BITM_CS439_End_2025}\\
+4 & Mesh and 8-processor de Bruijn network (Q2b) & \fp{BITM_CS439_End_2025}\\
+5 & Process-based against thread-based programming (Q3b) & \fp{BITM_CS439_End_2025}\\
+6 & Matrix addition on a 2D processor array (Q4b) & \fp{BITM_CS439_End_2025}\\
+7 & Flynn's taxonomy (Q3a) & \fp{BITM_CS439_Mid_2024}\\
+8 & Hypertree and hypercube (Q4a) & \fp{BITM_CS439_Mid_2024}\\
+9 & UMA and NUMA: which is more complex? (Q4b) & \fp{BITM_CS439_Mid_2024}\\
+10 & Dynamic load balancing on multicomputers (Q5b) & \fp{BITM_CS439_Mid_2024}\\
+11 & Characteristics of a network; traversing a hypercube (Q3) & \fp{CSD-411_End_Dec_2019_no102}\\
+12 & Speedup with 10 and 40 processors (Q1a) & \fp{NITT_CSPC31_End_2021}\\
+\end{longtable}}
+\tip{No.~4: in the de Bruijn network with $2^k$ nodes, node $i$ has edges to $2i$ and $2i+1$ (modulo $2^k$). With 8 nodes: 3 goes to 6 and 7; 5 goes to 2 and 3. Diameter $k=3$, but only 2 outgoing edges for each node.}
+
+\needspace{9\baselineskip}
+\textbf{Our own questions} for topics without a paper:
+\begin{enumerate}
+\item Write an MPI program: process 0 has 1000 numbers; all together find the largest one. Which two collectives do you need? \emph{(Scatter, then Reduce with MPI\_MAX.)}
+\item Two processes both call \texttt{MPI\_Ssend} to each other first. What happens? Give two repairs.
+\item $T_1=100$ s, $f=0.05$. Find $S$ and $E$ for $p=20$. \emph{(10.26; 51\%)}
+\item A grid of 4096 by 4096 cells on 64 processes. Compare strips and squares: cells sent by an inner process per step. \emph{(8192; 2048)}
+\item Route from node 0110 to 1011 in a 4-cube with e-cube routing, lowest bit first. \emph{(0110, 0111, 0011, 1011)}
+\item Explain two-phase I/O with a drawing of four processes and one file.
+\end{enumerate}
+
+\section{Formula sheet and summary}
+\begin{enumerate}
+\item $S=T_1/T_p$, $\ E=S/p$, overhead $T_o=pT_p-T_1$.
+\item \textbf{Amdahl} (fixed problem): $S=\dfrac1{f+(1-f)/p}\le\dfrac1f$. \textbf{Gustafson} (growing problem): $S=p-\alpha(p-1)$.
+\item \textbf{Karp--Flatt:} $e=\dfrac{1/S-1/p}{1-1/p}$. Constant $e$: serial part is the problem. Growing $e$: overhead is the problem.
+\item \textbf{Message:} $t_s+t_wm$. Broadcast, reduce with a tree: $\log p\,(t_s+t_wm)$. Scatter, gather: $t_s\log p+t_wm(p-1)$.
+\item \textbf{Diameter / bisection width:} ring $\lfloor p/2\rfloor$ / 2; 2D mesh $2(\sqrt p-1)$ / $\sqrt p$; 2D torus $2\lfloor\sqrt p/2\rfloor$ / $2\sqrt p$; hypercube $\log p$ / $p/2$.
+\item \textbf{E-cube routing:} change the differing bits in a fixed order. No deadlock.
+\item \textbf{Isoefficiency:} how fast must $W$ grow with $p$ to keep $E$? $W=K\,T_o(W,p)$ with $K=E/(1-E)$.
+\item \textbf{Halo:} strips send $2n$ cells, squares $4n/\sqrt p$.
+\item \textbf{MPI six:} Init, Comm\_size, Comm\_rank, Send, Recv, Finalize. No deadlock: Isend/Irecv + Wait, or Sendrecv.
+\item \textbf{OpenMP:} \texttt{parallel for}, \texttt{reduction}, \texttt{critical}, \texttt{schedule(static | dynamic | guided)}.
+\item \textbf{I/O:} collective + two-phase; stripes over many disks. \textbf{Queue:} first come first served + backfilling.
+\item \textbf{One-sided:} \texttt{MPI\_Put}, \texttt{MPI\_Get}, \texttt{MPI\_Accumulate} between two \texttt{MPI\_Win\_fence}.
+\end{enumerate}
+\textbf{Facts that change} (checked 27 December 2026): TOP500 list of November 2026 at top500.org; the Indian ranks from a press summary of that list of 19 November 2026; MPI 5.0 at mpi-forum.org.

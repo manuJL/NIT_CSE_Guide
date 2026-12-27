@@ -1,0 +1,109 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 4 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 41 question papers of 7 NITs}
+
+\subsubsection*{Start here}
+This course opens the box. You learn how a computer stores numbers, how it adds and multiplies them, how the control unit runs an instruction, why memory has many levels, and how several instructions run at once.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Digital Electronics (gates, multiplexers, flip-flops, counters), binary and hexadecimal numbers, powers of 2.\\
+Leads to & Microprocessors (same semester), Operating Systems, Compiler Design, GPU and parallel computing.\\
+Used in & Robotics: memory-mapped I/O, interrupts and DMA are daily work on a microcontroller. Security: attacks such as Spectre use caches and branch prediction. AI: GPUs are SIMD-like machines, and memory speed is often the limit. Jobs: ``why is this loop slow?'' is usually a cache question. GATE CSE: Computer Organization and Architecture is a fixed section.\\
+Course books & Stallings; Morris Mano, \emph{Computer System Architecture}; Hennessy and Patterson. Many exam questions come from Mano and Stallings.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1. Two units (5 and 6) appear in every Hamirpur paper.
+\item Learn powers of 2 by heart up to $2^{20}$. Half the numericals become easy.
+\item Study one unit of Part 2 at a time, with a pencil. Do each solved question with the answer covered.
+\item Use Part 3 in the last two weeks.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions with their source. Boxes marked \textbf{our own example} were written for this book. The programs were compiled and run, and the black boxes show their real output. Marks are from the papers. The answers are ours, not official keys.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers read} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur (two papers of May 2018, May 2022, two papers of May 2023) & 5 & 5 & 0\\
+NIT Rourkela (2019 to 2026, mid and end) & 14 & 14 & 0\\
+NIT Kurukshetra (2018 to 2024) & 15 & 12 & 3\\
+NIT Delhi (2023) & 2 & 2 & 0\\
+Trichy (2), Arunachal Pradesh (2), Patna (1) & 5 & 3 & 2\\\midrule
+\textbf{Total} & \textbf{41} & \textbf{36} & \textbf{5}\\\bottomrule
+\end{tabularx}
+
+All five Hamirpur papers were read on the page images. The scans were read with OCR software; the two from Arunachal Pradesh were typed by hand. Some Kurukshetra files have a poor text layer, so counts for that institute can be off by one or two.
+
+\watch{All five Hamirpur papers are \textbf{end-sem} papers; we have no mid-sem paper. The 2018 paper no15 is for the dual degree and IIIT Una. The other papers are older than your present syllabus, but the topics are nearly the same.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once.
+
+\input{fig/topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & Pipelining (24 of 41), cache performance (22), I/O and DMA (20), cache mapping (19), hazards (16). \textbf{Pipelining and cache are in all five Hamirpur papers.}\\
+Asked mainly at NIT Hamirpur & Cache coherence and multiprocessor connections: 3 of 5 (only 3 of the other 36). Superscalar and instruction-level parallelism: 2 of 5 (2 of 36)\\
+In your syllabus but rarely asked & State table method, control of a multiplier, synchronous and asynchronous transfer, cost per bit, RISC and CISC\\
+Asked elsewhere, less at Hamirpur & Addressing modes (17 papers, 1 at Hamirpur), floating point (14, 1 at Hamirpur), adders and carry look-ahead (10, none at Hamirpur), data path and control steps (17, none)\\\bottomrule
+\end{tabularx}
+
+\subsection{Questions that were repeated}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{9.1cm}@{}}\toprule
+\textbf{Question} & \textbf{Where it came}\\\midrule\endhead\bottomrule\endfoot
+Goals of parallelism, pipelining, types, difficulties (10 marks) & Hamirpur May 2023: no111 Q1 and no116 Q1, word for word\\
+Memory hierarchy, cache, mapping techniques & Hamirpur: May 2022 Q3; May 2023 no111 Q3 and no116 Q2; mapping also May 2018 no21 Q7\\
+Cache coherence & Hamirpur May 2023: no111 Q4 and no116 Q3\\
+Four true/false statements on caches & Hamirpur May 2023: Q5 in both\\
+2-way cache with 15 bits of tag store per set & Hamirpur May 2023: Q6 in both\\
+4 MB memory, 2-byte words, 128 KB cache & Hamirpur May 2023: Q8 in both\\
+Booth's algorithm & Hamirpur: both papers of May 2018; May 2023 no116\\
+Address sequencing, microprogram sequencer & Hamirpur: May 2018 no15 Q5b; May 2022 Q7. Also Kurukshetra 2020\\
+Resource, data and branch problems of a pipeline & Hamirpur: May 2018 no21 Q10; May 2023 Q1 in both\\
+Why DMA has priority over the CPU & Hamirpur May 2018 no15 Q4a. Also Kurukshetra 2019 and 2021, Rourkela 2023\\
+Isolated and memory-mapped I/O & Hamirpur May 2018 no15 Q4b. Also four Kurukshetra and three Rourkela papers\\
+\end{longtable}
+
+\remember{\textbf{The two May 2023 papers share six questions} (all except Q2, Q7, Q9 of no111 and Q4, Q7 of no116). So a teacher may use one pool of questions for two sections. Always solve the paper of the other section too.}
+
+\subsubsection*{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item 8 to 11 questions, all compulsory: 50 marks since 2022, 60 marks in 2018.
+\item The large marks go to theory with diagrams: 9 or 10 marks for pipelining, for cache mapping, for the three I/O methods.
+\item The small numericals (2 to 6 marks) repeat a few types: cut an address into tag, index, offset; average access time; pipeline speed-up.
+\item The 2022 paper says that direct answers without steps are not accepted. Write each step.
+\item Rourkela asks for more calculation: half-precision floating point, bit-pair recoding, carry-save addition, data-path registers in each cycle. Do those for GATE.
+\end{itemize}
+
+\section{Ranked topics}
+The rank uses the NIT Hamirpur count first and the total second.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.4cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 5)} & \textbf{All (of 41)}\\\midrule\endhead\bottomrule\endfoot
+\Must & Pipelining: idea, diagram, speed-up & 5 & 24\\
+\Must & Hit ratio, average access time, write policies & 5 & 22\\
+\Must & Cache mapping; tag, index, offset & 4 & 19\\
+\Must & Pipeline hazards and their cures & 4 & 16\\
+\Must & Programmed, interrupt and DMA transfer & 3 & 20\\
+\Must & Control unit: hardwired, microprogrammed, sequencing & 3 & 14\\
+\Must & Booth's multiplication & 3 & 12\\
+\Must & Cache coherence and interconnection & 3 & 6\\
+\High & Instruction formats; 0, 1, 2, 3 addresses & 2 & 11\\
+\High & RAM and ROM chips, address map & 2 & 10\\
+\High & Virtual memory and page replacement & 2 & 9\\
+\High & Register transfer, bus, micro-operations & 2 & 6\\
+\High & Addressing modes & 1 & 17\\
+\High & Floating point, IEEE 754 & 1 & 14\\
+\Medium & Data path and instruction cycle & 0 & 17\\
+\Medium & Adders and carry look-ahead (also in the lab) & 0 & 10\\
+\Medium & CPI and Amdahl's law & 1 & 8\\
+\Medium & Division & 1 & 7\\
+\Medium & Superscalar and superpipeline & 2 & 4\\
+\Medium & Disk time; nested subroutines & 1; 1 & 3; 5\\
+\end{longtable}

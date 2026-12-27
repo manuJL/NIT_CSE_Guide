@@ -1,0 +1,24 @@
+\begin{sq}{14}{Refractive index $n=\sqrt{\mu_r\eps_r}$ from Maxwell's equations}
+\qtext{Using Maxwell's equations for a non-conducting medium, obtain the refractive index in terms of its electric and magnetic parameters; show light is slower in a dielectric.}
+\asked{You must obtain the wave equation inside a non-conducting material, find the wave speed from it, and so find the refractive index $n=c/v$.}
+\method{Same as S13 with $\mu_0\to\mu$, $\eps_0\to\eps$.}
+\plain{This is the derivation of S13 once more, with $\mu_0\eps_0$ replaced by $\mu\eps$. The only new idea is at the end: refractive index means $c$ divided by the speed in the material.}
+\step{\textbf{Write the laws for the material.} It does not conduct, so $\sigma=0$ and there is no current. It has no free charge, so $\rho=0$. Also $\vec D=\eps\vec E$ and $\vec B=\mu\vec H$:
+\calc{\nabla\cdot\vec E&=0&&(1)\\\nabla\times\vec E&=-\mu\pd{\vec H}{t}&&(2)\\\nabla\times\vec H&=\eps\pd{\vec E}{t}&&(3)} \mk{1}}
+\step{\textbf{Take the curl of (2)}, and then use (3) to replace $\nabla\times\vec H$:
+\calc{\nabla\times(\nabla\times\vec E)&=-\mu\pd{}{t}(\nabla\times\vec H)\\&=-\mu\pd{}{t}\left(\eps\pd{\vec E}{t}\right)\\&=-\mu\eps\pd{^2\vec E}{t^2}.}}
+\step{\textbf{Simplify the left side} with $\nabla\times(\nabla\times\vec E)=\nabla(\nabla\cdot\vec E)-\nabla^2\vec E$. By (1) the first term is zero, so
+\calc{-\nabla^2\vec E&=-\mu\eps\pd{^2\vec E}{t^2}\\\nabla^2\vec E&=\mu\eps\pd{^2\vec E}{t^2}.}
+This is a wave equation. Comparing with $\nabla^2f=\dfrac1{v^2}\pd{^2f}{t^2}$ gives the speed $v=\dfrac1{\sqrt{\mu\eps}}$. \mk{2}}
+\step{\textbf{Refractive index} means $c$ divided by the speed in the material. Put in $\mu=\mu_r\mu_0$ and $\eps=\eps_r\eps_0$:
+\calc{n&=\frac cv\\&=\frac{\sqrt{\mu\eps}}{\sqrt{\mu_0\eps_0}}\\&=\sqrt{\mu_r\eps_r}.}
+Most transparent materials are non-magnetic ($\mu_r\approx1$), so $n\approx\sqrt{\eps_r}$. This is called Maxwell's relation. \mk{1}}
+\step{\textbf{Conclusion.} Every dielectric has $\eps_r>1$, so $n>1$ and $v=c/n$ is smaller than $c$. \textbf{Example:} glass with $\eps_r=2.25$:
+\calc{n&=\sqrt{2.25}=1.5\\v&=\frac{3\times10^8}{1.5}=2\times10^8\ \text{m/s}.} \mk{1}}
+\ans{$n=\sqrt{\mu_r\eps_r}\approx\sqrt{\eps_r}$;\ $v=c/\sqrt{\mu_r\eps_r}<c$: the speed depends on the electric and magnetic properties of the medium.}
+\begin{traps}
+$n=\mu_r\eps_r$ (no root) & $v$ depends on $1/\sqrt{\mu\eps}$\\
+Water: $\eps_r=80$ gives $n\approx9$ & 80 is the static value; at light frequencies $\eps_r\approx1.77$
+\end{traps}
+\tip{Write out the curl step even though it repeats S13. The marks [4+1] are for the derivation (4) and the conclusion $v<c$ (1).}
+\end{sq}

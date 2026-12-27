@@ -1,0 +1,23 @@
+\begin{pyq}{H17}{Cauchy--Euler with $\frac{\log x\sin(\log x)+1}{x}$}{Mid 2021 (old) Q4, 5 marks}
+\question{Solve $x^2\dfrac{\dd^2y}{\dd x^2}-3x\dfrac{\dd y}{\dd x}+y=\dfrac{\log x\,\sin(\log x)+1}{x}$.}
+
+\what{the general solution.}
+
+\method{$x=e^z$ $\to$ $(\theta^2-4\theta+1)y=e^{-z}(z\sin z+1)$ $\to$ shift out $e^{-z}$ $\to$ constant and $z\sin z$ parts.}
+
+\step{$\theta(\theta-1)-3\theta+1=\theta^2-4\theta+1$; roots $2\pm\sqrt3$. CF $=c_1x^{2+\sqrt3}+c_2x^{2-\sqrt3}$. \mk{1 mark}}
+
+\step{Shift: PI $=e^{-z}\dfrac1{g(\theta)}(z\sin z+1)$ with $g(\theta)=(\theta-1)^2-4(\theta-1)+1=\theta^2-6\theta+6$. Constant part: $\frac16$. \mk{1 mark}}
+
+\step{For $z\sin z$ use $\operatorname{Im}\,e^{iz}\frac{1}{g(\theta+i)}z$, where $g(\theta+i)=\theta^2+(2i-6)\theta+(5-6i)$:
+\[\frac{1}{g(\theta+i)}z=\frac{z}{5-6i}-\frac{2i-6}{(5-6i)^2}=\frac{(5+6i)z}{61}+\frac{54+382i}{3721}.\]\mk{2 marks}}
+
+\step{Imaginary part after multiplying by $\cos z+i\sin z$: $\frac{5z\sin z+6z\cos z}{61}+\frac{54\sin z+382\cos z}{3721}$. Multiply by $e^{-z}=\frac1x$. \mk{1 mark}}
+
+\ans{$y=c_1x^{2+\sqrt3}+c_2x^{2-\sqrt3}+\dfrac1x\Big[\dfrac16+\dfrac{5z\sin z+6z\cos z}{61}+\dfrac{54\sin z+382\cos z}{3721}\Big]$, $z=\log x$.}
+\verify{SymPy's dsolve gives exactly these coefficients ($\frac{1830}{22326}=\frac5{61}$, etc.).}
+\traps{
+Forgetting the shift for $e^{-z}$ & $\frac1x=e^{-z}$, so $\theta\to\theta-1$ inside $g$.\\
+}
+\tip{ugly numbers are normal here; method marks come from the shift and the complex-exponential step.}
+\end{pyq}

@@ -1,0 +1,20 @@
+\begin{pyq}{L13}{Multiplication by $t$: $\Lap\{x\cos ax\}$}{Mid 2026 Q5(a), 2.5 marks}
+\question{Find the Laplace transform of $f(x)=x\cos(ax)$, where $a$ is a constant.}
+
+\what{$\Lap\{x\cos ax\}$ (the paper calls the variable $x$ instead of $t$; nothing changes).}
+
+\method{$\Lap\{xf(x)\}=-\dfrac{\dd}{\dd s}F(s)$ with $F(s)=\dfrac{s}{s^2+a^2}$.}
+
+\step{$\Lap\{\cos ax\}=\dfrac{s}{s^2+a^2}$. \mk{0.5 mark}}
+
+\step{Quotient rule: $\dfrac{\dd}{\dd s}\dfrac{s}{s^2+a^2}=\dfrac{(s^2+a^2)-2s^2}{(s^2+a^2)^2}=\dfrac{a^2-s^2}{(s^2+a^2)^2}$. \mk{1 mark}}
+
+\step{Put the minus sign in front. \mk{1 mark}}
+
+\ans{$\Lap\{x\cos ax\}=\dfrac{s^2-a^2}{(s^2+a^2)^2}$.}
+\verify{$a=0$ gives $\frac1{s^2}=\Lap\{x\}$. SymPy agrees.}
+\traps{
+Sign of the derivative & $-F'(s)$, not $+F'(s)$.\\
+}
+\tip{End 2023 Q5(a)(i) asked the same thing with $t$: see L22.}
+\end{pyq}

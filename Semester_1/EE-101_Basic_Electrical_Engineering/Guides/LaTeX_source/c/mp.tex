@@ -1,0 +1,26 @@
+
+\begin{ideabox}A tiny load gets little voltage, a huge load gets little current; the power $I^2R_L$ peaks in between,
+exactly when $R_L = R_{\mathrm{Th}}$.\end{ideabox}
+
+\textbf{Numbers first.} Source $V_{\mathrm{Th}}=12$ V, $R_{\mathrm{Th}}=4$\ohm:
+\begin{center}\begin{tabular}{@{}ccccc@{}}\toprule $R_L$ (\ohm) & $I=12/(4+R_L)$ & $P_L=I^2R_L$ (W) & Efficiency $R_L/(R_{\mathrm{Th}}+R_L)$\\\midrule
+1 & 2.4 A & 5.76 & 20\%\\ 2 & 2.0 A & 8.00 & 33\%\\ \textbf{4} & \textbf{1.5 A} & \textbf{9.00} & \textbf{50\%}\\ 8 & 1.0 A & 8.00 & 67\%\\ 16 & 0.6 A & 5.76 & 80\%\\\bottomrule\end{tabular}\end{center}
+
+\begin{center}\begin{tikzpicture}\begin{axis}[width=9cm,height=5cm,xlabel={$R_L$ (\ohm)},ylabel={$P_L$ (W)},xmin=0,xmax=20,ymin=0,ymax=10,grid=major,grid style={gray!20}]
+\addplot[main,very thick,domain=0.1:20,samples=100]{144*x/(4+x)^2};
+\addplot[only marks,mark=*,ideac] coordinates{(4,9)}; \node[ideac,right,fill=white,font=\small] at (axis cs:6.2,3) {$P_{\max}=9$ W at $R_L=R_{\mathrm{Th}}=4\,\Omega$};
+\end{axis}\end{tikzpicture}\end{center}
+
+\keyf{R_L=R_{\mathrm{Th}},\qquad P_{\max}=\frac{V_{\mathrm{Th}}^2}{4R_{\mathrm{Th}}},\qquad \eta=50\%}
+
+\begin{fullmarks}{State the theorem, derive the condition, show efficiency is 50\% (Mid Sep 2026 Q5, End Dec 2024 Q3, 5 marks)}
+\textbf{Statement.} A load receives maximum power from a linear DC network when its resistance equals the Thevenin
+resistance of the network seen from the load terminals.\mk{1}\\
+\textbf{Derivation.} Current $I=\dfrac{V_{\mathrm{Th}}}{R_{\mathrm{Th}}+R_L}$, so $P_L=I^2R_L=\dfrac{V_{\mathrm{Th}}^2R_L}{(R_{\mathrm{Th}}+R_L)^2}$.\mk{1}\\
+At the peak the slope (rate of change of $P_L$ with $R_L$) is zero: $\dfrac{dP_L}{dR_L}=V_{\mathrm{Th}}^2\dfrac{(R_{\mathrm{Th}}+R_L)^2-2R_L(R_{\mathrm{Th}}+R_L)}{(R_{\mathrm{Th}}+R_L)^4}=0$.\mk{1}\\
+So $(R_{\mathrm{Th}}+R_L)=2R_L$, which gives $R_L=R_{\mathrm{Th}}$, and $P_{\max}=\dfrac{V_{\mathrm{Th}}^2}{4R_{\mathrm{Th}}}$.\mk{1}\\
+\textbf{Efficiency.} Power produced $=I^2(R_{\mathrm{Th}}+R_L)=I^2(2R_L)$; power delivered $=I^2R_L$; so
+$\eta=\dfrac{I^2R_L}{2I^2R_L}=50\%$. Half the power is lost inside the source. That is why power systems do
+\emph{not} work at maximum power transfer (they want high efficiency), but communication circuits do.\mk{1}
+\end{fullmarks}
+

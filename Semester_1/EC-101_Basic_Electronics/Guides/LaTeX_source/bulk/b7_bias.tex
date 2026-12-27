@@ -1,0 +1,357 @@
+%%% c bias1
+\idea{Before a transistor can amplify, it needs the right DC currents and voltages, like an engine that must be idling before you press the accelerator. Setting them is called biasing. Keeping them steady when the transistor gets hot is called stabilisation.}
+\subsection{Why bias, and what stability means}
+\begin{topic}[bias questions in all 10 end-semester papers]{Operating point and stability factors}
+\oneline{Biasing fixes the Q-point (the DC values of $I_C$ and $V_{CE}$); a stability factor tells how much $I_C$ moves when a transistor property changes.}
+\dailylife{A swing should hang at rest in the middle, so that it can move equally both ways. If it starts too close to a wall, it hits the wall. In a transistor the two walls are saturation and cut-off, and hitting them distorts the signal.}
+Three things change with temperature: $I_{CO}$ doubles every 10\,$^\circ$C, $V_{BE}$ falls by about 2 mV per $^\circ$C, and $\beta$ rises.
+\keyf{S(I_{CO})=\frac{\Delta I_C}{\Delta I_{CO}}\qquad S(V_{BE})=\frac{\Delta I_C}{\Delta V_{BE}}\qquad S(\beta)=\frac{\Delta I_C}{\Delta\beta}}
+\keyf{S=S(I_{CO})=\frac{1+\beta}{1-\beta\,\dfrac{dI_B}{dI_C}}}
+\cb{\textbf{Numbers first.} If $S=50$ and the leakage rises by 1 $\mu$A, $I_C$ rises by 50 $\mu$A. If $S=5$ it rises only by 5 $\mu$A. A \emph{small} $S$ is good. The best possible value is 1.}
+\tabw{lYYl}{\textbf{Circuit} & \textbf{Base current} & \textbf{Stability factor $S$} & \textbf{Quality}\\\midrule
+Fixed bias & $\dfrac{V_{CC}-V_{BE}}{R_B}$ & $1+\beta$ & worst\\[8pt]
+Emitter bias & $\dfrac{V_{CC}-V_{BE}}{R_B+(1+\beta)R_E}$ & $\dfrac{(1+\beta)(1+R_B/R_E)}{(1+\beta)+R_B/R_E}$ & better\\[10pt]
+Collector feedback & $\dfrac{V_{CC}-V_{BE}}{R_B+\beta(R_C+R_E)}$ & $\dfrac{1+\beta}{1+\beta R_C/(R_B+R_C)}$ ($R_E=0$) & better\\[10pt]
+Voltage divider & $\dfrac{V_{Th}-V_{BE}}{R_{Th}+(1+\beta)R_E}$ & $\dfrac{(1+\beta)(1+R_{Th}/R_E)}{(1+\beta)+R_{Th}/R_E}$ & best\\}
+\end{topic}
+%%% c bias2
+\subsection{Four bias circuits}
+\begin{topic}[a bias numerical in all 10 end-semester papers]{Solving any bias circuit}
+\begin{center}\begin{tabular}{@{}c@{\quad}c@{\quad}c@{\quad}c@{}}\begin{adjustbox}{max width=0.21\linewidth}\figFixedBias\end{adjustbox}&\begin{adjustbox}{max width=0.21\linewidth}\figEmitterBias\end{adjustbox}&\begin{adjustbox}{max width=0.21\linewidth}\figCollectorFB\end{adjustbox}&\begin{adjustbox}{max width=0.25\linewidth}\figVDBias\end{adjustbox}\\\small Fixed&\small Emitter&\small Collector feedback&\small Voltage divider\end{tabular}\end{center}
+\textbf{The same five steps every time.}
+\begin{enumerate}
+\item Write Kirchhoff's law around the base loop and find $I_B$. A resistor in the emitter counts as $(1+\beta)R_E$ in the base loop, because the current in it is $(1+\beta)$ times $I_B$.
+\item $I_C=\beta I_B$ and $I_E=(1+\beta)I_B$.
+\item $V_C=V_{CC}-I_CR_C$.
+\item $V_E=I_ER_E$ and $V_B=V_E+0.7$.
+\item $V_{CE}=V_C-V_E$ and $V_{BC}=V_B-V_C$. Check: $V_{CE}>0.2$ V means active.
+\end{enumerate}
+\cb{\textbf{Why $R_E$ gives stability.} Heat makes $I_C$ rise. Then $I_E$ and the voltage $V_E=I_ER_E$ rise. The base voltage is fixed, so $V_{BE}=V_B-V_E$ becomes smaller. A smaller $V_{BE}$ reduces $I_B$, and this pulls $I_C$ back. The circuit corrects itself. This is \emph{negative feedback}.}
+\begin{traps}
+Using $\beta R_E$ in one place and $(1+\beta)R_E$ in another & Both are accepted, but stay with one. This book uses $(1+\beta)$ unless it says otherwise.\\
+Mixing k$\Omega$, mA and $\mu$A & V divided by k$\Omega$ gives mA. $0.0401$ mA $=40.1\ \mu$A.\\
+\end{traps}
+\end{topic}
+%%% c bias3
+\subsection{Bias compensation, and the transistor as a switch}
+\begin{topic}[in the syllabus (Unit 3); not asked so far]{Bias compensation techniques}
+\oneline{Stabilisation uses resistors and feedback; compensation uses a temperature-sensitive part whose change cancels the change in the transistor.}
+\begin{center}\begin{tabular}{@{}c@{\quad}c@{\quad}c@{}}
+\begin{circuitikz}[font=\small,scale=0.85,transform shape]\draw (0,0) node[npn](Q){}; \draw (0,2.6) to[R,l=$R_C$] (Q.C); \draw (-1.8,2.6) to[R,l_=$R_1$] (-1.8,0) to[R,l_=$R_2$,*-] (-1.8,-1.6) to[D*,l_=$D$] (-1.8,-3) node[ground]{}; \draw (-1.8,0)--(Q.B); \draw (-1.8,2.6)--(0,2.6)--(0,2.8) node[above]{$V_{CC}$}; \draw (Q.E) to[R,l=$R_E$] (0,-3) node[ground]{};\end{circuitikz}&
+\begin{circuitikz}[font=\small,scale=0.85,transform shape]\draw (0,0) node[npn](Q){}; \draw (0,2.6) to[R,l=$R_C$] (Q.C); \draw (-1.8,2.6) to[R,l_=$R_1$] (-1.8,0) node[circ]{}; \draw (-1.8,-3) node[ground]{} to[D*,l=$D$] (-1.8,0)--(Q.B); \draw (-1.8,2.6)--(0,2.6)--(0,2.8) node[above]{$V_{CC}$}; \draw (Q.E)--(0,-3) node[ground]{};\end{circuitikz}&
+\begin{circuitikz}[font=\small,scale=0.85,transform shape]\draw (0,0) node[npn](Q){}; \draw (0,2.6) to[R,l=$R_C$] (Q.C); \draw (-1.8,2.6) to[R,l_=$R_1$] (-1.8,0) to[thermistor,l_=$R_T$,*-] (-1.8,-3) node[ground]{}; \draw (-1.8,0)--(Q.B); \draw (-1.8,2.6)--(0,2.6)--(0,2.8) node[above]{$V_{CC}$}; \draw (Q.E) to[R,l=$R_E$] (0,-3) node[ground]{};\end{circuitikz}\\
+\small (a) diode for $V_{BE}$&\small (b) diode for $I_{CO}$&\small (c) thermistor\end{tabular}\end{center}
+\tabw{P{0.24\linewidth}Y}{\textbf{Method} & \textbf{How it cancels the change}\\\midrule
+(a) Diode for $V_{BE}$ & The forward-biased diode is of the same material as the transistor. When $T$ rises, both $V_{BE}$ and the diode voltage fall by 2 mV per $^\circ$C, so $I_C$ stays the same.\\
+(b) Diode for $I_{CO}$ & The reverse-biased diode has the same leakage $I_o$ as the transistor. $I_B=I-I_o$, so $I_C=\beta I-\beta I_o+(1+\beta)I_{CO}\approx\beta I$.\\
+(c) Thermistor (NTC) & Its resistance falls when it gets hot. The base voltage falls, and so $I_C$ is pulled down.\\
+(d) Sensistor (PTC) & It is placed in parallel with $R_1$ (or $R_E$). Its resistance rises with $T$, and the base drive again falls.\\}
+\begin{fullmarks}[5 marks]
+Define compensation (1). Draw circuit (a) and explain it (1.5). Draw (b) with the equation $I_C\approx\beta I$ (1.5). Mention thermistor and sensistor with NTC and PTC (1).
+\end{fullmarks}
+\end{topic}
+\begin{topic}[in the syllabus (Unit 3); not asked so far]{Transistor as a switch}\phantomsection\label{t:switch}
+\oneline{Drive the transistor hard into saturation and it is a closed switch; take away the base current and it is an open switch.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,0) node[npn](Q){}; \draw (Q.C) to[R,l_=$R_C$] (0,2.8) node[above]{$+V_{CC}$}; \draw (Q.E) node[ground]{}; \draw (-3,0) node[left]{$V_{in}$} to[R,l=$R_B$] (Q.B); \draw (0,0.75) node[circ]{}--(1.3,0.75) node[right]{$V_{out}$};\end{circuitikz}\qquad\wv{$V_{in}$}{5}{-1}{7}{4.4}{(0,0)(1,0)(1,5)(2,5)(2,0)(3,0)(3,5)(4,5)}\wv{$V_{out}$}{5}{-1}{7}{4.4}{(0,5)(1,5)(1,0.2)(2,0.2)(2,5)(3,5)(3,0.2)(4,0.2)}}
+\tabw{lYYY}{\textbf{Input} & \textbf{Region} & \textbf{Transistor} & \textbf{Output}\\\midrule
+0 V & cut-off, $I_B=0$ & open switch & $V_{CC}$ (high)\\
+5 V & saturation, $I_B>I_{C(sat)}/\beta$ & closed switch & 0.2 V (low)\\}
+The output is the opposite of the input, so this circuit is also a NOT gate.
+\cb{\textbf{Worked example.} $V_{CC}=5$ V, $R_C=1$ k$\Omega$, $\beta=100$, $V_{in}=5$ V. Choose $R_B$.
+\calc{I_{C(sat)}&=\frac{5-0.2}{1\text{ k}\Omega}=4.8\ \text{mA}\\I_{B(min)}&=\frac{4.8}{100}=48\ \mu\text{A}}
+Take five times more to be safe: 240 $\mu$A. Then $R_B=(5-0.7)/0.24\text{ mA}\approx18$ k$\Omega$.}
+\begin{fullmarks}[5 marks]
+Circuit (1). Cut-off = open, with $I_C\approx0$ and $V_{out}=V_{CC}$ (1). Saturation = closed, with $V_{CE}\approx0.2$ V and the condition $I_B>I_{C(sat)}/\beta$ (1.5). Input and output waveforms (1). Uses: relays, logic gates, LED drivers (0.5).
+\end{fullmarks}
+\end{topic}
+%%% q B01
+\begin{tq}{B01}{Need of biasing; voltage-divider bias; Q-point and stability factor}{End Dec 2024, Jun 2023, Paper 9}{End Dec 2024 Q4a (5); End Paper 9 (undated) Q4a (5); End Jun 2023 Q9 (5)}
+\qtext{What is the need of transistor biasing? Explain the voltage-divider biasing circuit of a BJT. Find the expression for the operating point (and the stability factor). (June 2023: Which is the best biasing technique?)}
+\asked{You must give the reasons for biasing, draw the circuit and its Thevenin form, and derive $I_B$, $I_C$, $V_{CE}$ and $S$.}
+\begin{steps}
+\item \textbf{Need.} (i) To keep the transistor in the active region for the whole signal, so that the output is not distorted. (ii) To place the Q-point near the middle of the load line. (iii) To keep the Q-point steady when temperature or $\beta$ changes, and so prevent thermal runaway. \mk{1}
+\item \textbf{Circuit.} $R_1$ and $R_2$ divide $V_{CC}$ and fix the base voltage. $R_E$ gives the stability. \fig{\figVDBias\qquad\figVDThev} \mk{1}
+\item \textbf{Thevenin equivalent} seen from the base:
+\calc{R_{Th}&=\frac{R_1R_2}{R_1+R_2}\\V_{Th}&=V_{CC}\frac{R_2}{R_1+R_2}} \mk{0.5}
+\item \textbf{Base loop.} Use $I_E=(1+\beta)I_B$:
+\calc{V_{Th}&=I_BR_{Th}+V_{BE}+(1+\beta)I_BR_E\\I_B&=\frac{V_{Th}-V_{BE}}{R_{Th}+(1+\beta)R_E}} \mk{1}
+\item \textbf{Operating point.}
+\calc{I_{CQ}&=\beta I_B\\V_{CEQ}&=V_{CC}-I_CR_C-I_ER_E\approx V_{CC}-I_C(R_C+R_E)} \mk{0.5}
+\item \textbf{Stability factor.} Differentiate the base loop with respect to $I_C$. $V_{Th}$ and $V_{BE}$ are constant and $I_E=I_B+I_C$:
+\calc{0&=\frac{dI_B}{dI_C}R_{Th}+\left(\frac{dI_B}{dI_C}+1\right)R_E\\\frac{dI_B}{dI_C}&=-\frac{R_E}{R_{Th}+R_E}}
+\item Put this into $S=\dfrac{1+\beta}{1-\beta\,dI_B/dI_C}$:
+\keyf{S=\frac{1+\beta}{1+\beta\dfrac{R_E}{R_{Th}+R_E}}} \mk{1}
+\item \textbf{Why it is the best.} If $\beta R_E\gg R_{Th}$, then $S\approx1+R_{Th}/R_E$, and $I_C\approx(V_{Th}-V_{BE})/R_E$. Neither depends on $\beta$.
+\end{steps}
+\answer{$I_B=\dfrac{V_{Th}-V_{BE}}{R_{Th}+(1+\beta)R_E}$, $I_C=\beta I_B$, $V_{CE}\approx V_{CC}-I_C(R_C+R_E)$, $S\approx1+R_{Th}/R_E$. Voltage-divider bias is the best because the Q-point hardly depends on $\beta$.}
+\begin{traps}
+Writing $V_B=V_{CC}R_2/(R_1+R_2)$ as exact & It is true only if $I_B$ is negligible, which means $\beta R_E\ge10R_2$. Otherwise use Thevenin.\\
+\end{traps}
+\end{tq}
+%%% q B02
+\begin{sq}{B02}{Emitter bias: 20 V, 430 k$\Omega$, 2 k$\Omega$, 1 k$\Omega$, $\beta=50$}{End 2026, Dec 2023, Paper 9}{End 2026 Q6 (5); End Dec 2023 Q4b (4); End Paper 9 (undated) Q4b (5)}
+\qtext{For the emitter-bias circuit shown, calculate (a) $I_B$, (b) $I_C$, (c) $V_{CE}$, (d) $V_C$, (e) $V_E$, (f) $V_B$ and (g) $V_{BC}$. (2026 asks for $I_B$, $I_C$, $V_{CE}$ and $V_{CB}$.)}
+\asked{You must do the standard five steps and give every voltage.}
+\fig{\cktEB{430 k$\Omega$}{2 k$\Omega$}{1 k$\Omega$}{$+20$ V}}
+\begin{steps}
+\item \textbf{Base loop:} $20-430I_B-0.7-51I_B(1)=0$ (in mA and k$\Omega$).
+\calc{I_B&=\frac{20-0.7}{430+51}\ \text{mA}\\&=\frac{19.3}{481}\ \text{mA}\\&=40.1\ \mu\text{A}} \mk{1}
+\item \textbf{Collector current.}
+\calc{I_C&=50\times40.1\ \mu\text{A}\\&=2.01\ \text{mA}} \mk{0.5}
+\item \textbf{Collector voltage.}
+\calc{V_C&=20-2.01\times2\\&=15.98\ \text{V}} \mk{0.5}
+\item \textbf{Emitter voltage.} $I_E=51\times40.1\ \mu$A $=2.05$ mA:
+\calc{V_E&=2.05\times1\\&=2.05\ \text{V}} \mk{0.5}
+\item \textbf{Base voltage.}
+\calc{V_B&=2.05+0.7\\&=2.75\ \text{V}} \mk{0.5}
+\item \textbf{Collector--emitter voltage.}
+\calc{V_{CE}&=15.98-2.05\\&=13.93\ \text{V}} \mk{1}
+\item \textbf{Base--collector voltage.}
+\calc{V_{BC}&=2.75-15.98\\&=-13.23\ \text{V}}
+So $V_{CB}=+13.23$ V. The collector junction is reverse biased, as it must be in the active region. \mk{1}
+\end{steps}
+\answer{$I_B=40.1\ \mu$A, $I_C=2.01$ mA, $V_{CE}=13.93$ V, $V_C=15.98$ V, $V_E=2.05$ V, $V_B=2.75$ V, $V_{BC}=-13.23$ V.}
+\begin{traps}
+Leaving out the 51 k$\Omega$ term & $R_E$ must be multiplied by $(1+\beta)$ in the base loop. Without it $I_B$ would be 44.9 $\mu$A.\\
+Including the capacitors & They are open circuits for DC.\\
+\end{traps}
+\remember{This exact circuit came in three papers. Do it until you need less than 6 minutes.}
+\end{sq}
+%%% q B03
+\begin{sq}{B03}{Emitter bias: 20 V, 270 k$\Omega$, 470 $\Omega$, 2.2 k$\Omega$, $\beta=125$}{End Mar 2021}{End Mar 2021 QIV(a) (7)}
+\qtext{For the emitter-stabilised bias circuit, determine $I_{BQ}$, $I_{CQ}$, $V_{CEQ}$, $V_C$, $V_B$ and $V_E$.}
+\asked{The same five steps as \qr{B02}.}
+\begin{steps}
+\item Base current:
+\calc{I_B&=\frac{20-0.7}{270+126\times2.2}\ \text{mA}\\&=\frac{19.3}{547.2}\ \text{mA}\\&=35.3\ \mu\text{A}} \mk{1.5}
+\item Collector current:
+\calc{I_C&=125\times35.27\ \mu\text{A}\\&=4.41\ \text{mA}} \mk{1}
+\item Emitter current is $126\times35.27\ \mu$A $=4.44$ mA. \mk{0.5}
+\item Voltages:
+\calc{V_C&=20-4.41\times0.47=17.93\ \text{V}\\V_E&=4.44\times2.2=9.78\ \text{V}\\V_B&=9.78+0.7=10.48\ \text{V}\\V_{CE}&=17.93-9.78=8.15\ \text{V}} \mk{4}
+\end{steps}
+\answer{$I_B=35.3\ \mu$A, $I_C=4.41$ mA, $V_{CE}=8.15$ V, $V_C=17.93$ V, $V_B=10.48$ V, $V_E=9.78$ V.}
+\end{sq}
+%%% q B04
+\begin{sq}{B04}{Fixed bias: 12 V, 240 k$\Omega$, 2.2 k$\Omega$, $\beta=50$}{End Dec 2024}{End Dec 2024 Q4b (5)}
+\qtext{Determine for the fixed-bias circuit: (i) $I_{BQ}$, (ii) $I_{CQ}$ and $V_{CEQ}$, (iii) $V_{BC}$. ($V_{BE}=0.7$ V.)}
+\asked{You must solve the simplest bias circuit.}
+\fig{\cktFB{240 k$\Omega$}{2.2 k$\Omega$}{$+12$ V}}
+\begin{steps}
+\item Base current:
+\calc{I_B&=\frac{12-0.7}{240\text{ k}\Omega}\\&=47.1\ \mu\text{A}} \mk{1.5}
+\item Collector current:
+\calc{I_C&=50\times47.08\ \mu\text{A}\\&=2.35\ \text{mA}} \mk{1}
+\item Collector--emitter voltage:
+\calc{V_{CE}&=12-2.354\times2.2\\&=6.82\ \text{V}} \mk{1.5}
+\item The emitter is at 0 V, so $V_B=0.7$ V and $V_C=6.82$ V:
+\calc{V_{BC}&=0.7-6.82\\&=-6.12\ \text{V}} \mk{1}
+\end{steps}
+\answer{$I_B=47.1\ \mu$A, $I_C=2.35$ mA, $V_{CE}=6.82$ V (so $V_{EC}=-6.82$ V, if the paper's symbol is read literally), $V_{BC}=-6.12$ V.}
+\end{sq}
+%%% q B05
+\begin{tq}{B05}{Why emitter bias is better than fixed bias; derive $S$}{End Dec 2023}{End Dec 2023 Q4a (6)}
+\qtext{How is the emitter bias configuration better than the fixed bias configuration? Determine the expression for the stability factor $S$ for the emitter bias configuration.}
+\asked{You must explain the feedback through $R_E$, derive $S$ and compare it with $1+\beta$.}
+\begin{steps}
+\item \textbf{Fixed bias.} $I_B=(V_{CC}-V_{BE})/R_B$ is constant, so $dI_B/dI_C=0$ and
+\[S=1+\beta.\]
+For $\beta=100$ this is 101. Every microampere of extra leakage raises $I_C$ by 101 $\mu$A. \mk{1}
+\item \textbf{Emitter bias: feedback.} If $I_C$ rises, the voltage $I_ER_E$ rises. It leaves less voltage for the base resistor, so $I_B$ falls and brings $I_C$ back. \fig{\figEmitterBias} \mk{1}
+\item \textbf{Base loop.}
+\[V_{CC}=I_BR_B+V_{BE}+(I_B+I_C)R_E\] \mk{1}
+\item \textbf{Differentiate with respect to $I_C$} ($V_{CC}$ and $V_{BE}$ constant):
+\calc{0&=R_B\frac{dI_B}{dI_C}+R_E\left(\frac{dI_B}{dI_C}+1\right)\\\frac{dI_B}{dI_C}&=-\frac{R_E}{R_B+R_E}} \mk{1}
+\item \textbf{Put into the general formula.}
+\keyf{S=\frac{1+\beta}{1-\beta\dfrac{dI_B}{dI_C}}=\frac{1+\beta}{1+\dfrac{\beta R_E}{R_B+R_E}}=\frac{(1+\beta)\left(1+\frac{R_B}{R_E}\right)}{(1+\beta)+\frac{R_B}{R_E}}} \mk{1.5}
+\item \textbf{Compare with numbers.} For the circuit of \qr{B02} ($\beta=50$, $R_B/R_E=430$):
+\calc{S&=\frac{51\times431}{51+430}\\&=45.7}
+Fixed bias has 51. With a smaller $R_B/R_E$ of 10, $S=51\times11/61=9.2$, which is much better. \mk{0.5}
+\end{steps}
+\answer{Emitter bias has negative feedback through $R_E$, so its $S=\dfrac{(1+\beta)(1+R_B/R_E)}{(1+\beta)+R_B/R_E}$ is always smaller than $1+\beta$, and its Q-point depends less on $\beta$ and temperature.}
+\end{tq}
+%%% q B06
+\begin{tq}{B06}{Define the three stability factors and their significance}{End 2026, End Jul 2022}{End 2026 Q4 (5); End Jul 2022 QII(b) (5)}
+\qtext{Define the different stability factors ($S_{I_{CO}}$, $S_\beta$, $S_{V_{BE}}$) in a BJT and explain their significance in biasing circuits. (2022: analyse them for the emitter-bias circuit.)}
+\asked{You must define each as a ratio of changes, say what causes the change, and give the expressions.}
+\begin{steps}
+\item \textbf{Why three?} $I_C$ depends on $I_{CO}$, $V_{BE}$ and $\beta$, and all three change with temperature:
+\tabw{lYY}{\textbf{Quantity} & \textbf{Change with temperature} & \textbf{Typical Si values, 25 to 100\,$^\circ$C}\\\midrule
+$I_{CO}$ & doubles every 10\,$^\circ$C & 0.1 nA to 20 nA\\
+$V_{BE}$ & falls about 2 mV per $^\circ$C & 0.65 V to 0.48 V\\
+$\beta$ & rises & 50 to 80\\} \mk{1}
+\item \textbf{Definitions.} Each one is found while the other two are kept constant:
+\[S(I_{CO})=\frac{\partial I_C}{\partial I_{CO}},\qquad S(V_{BE})=\frac{\partial I_C}{\partial V_{BE}},\qquad S(\beta)=\frac{\partial I_C}{\partial\beta}\] \mk{1.5}
+\item \textbf{Emitter bias} (with $R_B$ and $R_E$):
+\calc{S(I_{CO})&=\frac{(1+\beta)(1+R_B/R_E)}{(1+\beta)+R_B/R_E}\\S(V_{BE})&=\frac{-\beta}{R_B+(1+\beta)R_E}\\S(\beta)&=\frac{I_{C1}(1+R_B/R_E)}{\beta_1(1+\beta_2+R_B/R_E)}}
+$\beta_1$, $I_{C1}$ are the first values and $\beta_2$ is the changed value. For fixed bias ($R_E=0$) they become $1+\beta$, $-\beta/R_B$ and $I_{C1}/\beta_1$. \mk{1}
+\item \textbf{Total change.}
+\[\Delta I_C=S(I_{CO})\,\Delta I_{CO}+S(V_{BE})\,\Delta V_{BE}+S(\beta)\,\Delta\beta\] \mk{0.5}
+\item \textbf{Significance.} Small values mean a steady Q-point. $S=1$ is ideal and $S=1+\beta$ is the worst case. The designer compares circuits by $S$ and chooses a small $R_B/R_E$ (or $R_{Th}/R_E$). Below 10 is considered good. \mk{1}
+\end{steps}
+\answer{They measure how much $I_C$ moves per unit change of $I_{CO}$, $V_{BE}$ and $\beta$. The smaller they are, the more stable the bias.}
+\end{tq}
+%%% q B07
+\begin{sq}{B07}{Stability factors and net change: fixed bias}{End Mar 2021}{End Mar 2021 QIV(b) (7)}
+\qtext{For the network ($V_{CC}=16$ V, $R_B=510$ k$\Omega$, $R_C=1.8$ k$\Omega$, $\beta=120$, no $R_E$) determine (i) $S(I_{CO})$, (ii) $S(V_{BE})$, (iii) the net change in $I_C$ if $I_{CO}$ increases from 0.2 $\mu$A, $V_{BE}$ drops from 0.7 V to 0.5 V and $\beta$ increases by 25\,\%.}
+\asked{You must find three stability factors, multiply each by its change, and add.}
+\given{The paper leaves out the final value of $I_{CO}$. The same textbook problem has 10 $\mu$A, so we assume 0.2 $\mu$A to 10 $\mu$A. State this in your answer.}
+\begin{steps}
+\item \textbf{$S(I_{CO})$ for fixed bias.}
+\calc{S(I_{CO})&=1+\beta\\&=121} \mk{1.5}
+\item \textbf{$S(V_{BE})$.}
+\calc{S(V_{BE})&=-\frac{\beta}{R_B}=-\frac{120}{510\text{ k}\Omega}\\&=-0.235\times10^{-3}\ \text{S}} \mk{1.5}
+\item \textbf{$S(\beta)$.} First find $I_B$:
+\calc{I_B&=\frac{16-0.7}{510\text{ k}\Omega}=30\ \mu\text{A}\\S(\beta)&=\frac{I_{C1}}{\beta_1}=I_B=30\ \mu\text{A}} \mk{1}
+\item \textbf{The three changes.} $\Delta I_{CO}=9.8\ \mu$A, $\Delta V_{BE}=-0.2$ V, $\Delta\beta=30$:
+\calc{121\times9.8\ \mu\text{A}&=1.186\ \text{mA}\\(-0.235\times10^{-3})(-0.2)&=0.047\ \text{mA}\\30\ \mu\text{A}\times30&=0.900\ \text{mA}} \mk{2}
+\item \textbf{Add.}
+\calc{\Delta I_C&=1.186+0.047+0.900\\&=2.13\ \text{mA}} \mk{1}
+\end{steps}
+\answer{$S(I_{CO})=121$, $S(V_{BE})=-0.235$ mS, $\Delta I_C=+2.13$ mA. The first value was 3.6 mA, so the change is about 59\,\%: fixed bias is very unstable.}
+\end{sq}
+%%% q B08
+\begin{sq}{B08}{Net change in $I_C$: emitter bias}{End 2025}{End Apr/May 2025 Q7 (5)}
+\qtext{For the network ($V_{CC}=20$ V, $R_B=270$ k$\Omega$, $R_C=470\ \Omega$, $R_E=2.2$ k$\Omega$, $\beta=125$), determine the net change in $I_C$ if a change in operating conditions results in $I_{CO}$ increasing from 0.2 to 10 $\mu$A, $V_{BE}$ dropping from 0.7 V to 0.5 V, and $\beta$ increasing by 25\,\%.}
+\asked{The same as \qr{B07}, but the three factors now contain $R_E$.}
+\given{The paper prints ``0.2 mA to 10 mA'' for $I_{CO}$. A leakage of 10 mA is impossible here (the whole $I_C$ is 4.4 mA), so $\mu$A is meant.}
+\begin{steps}
+\item \textbf{First values.} From \qr{B03}, $I_{C1}=4.41$ mA. The other two values are
+\calc{\frac{R_B}{R_E}&=\frac{270}{2.2}=122.7\\\beta_2&=1.25\times125=156.25} \mk{0.5}
+\item \textbf{$S(I_{CO})$.}
+\calc{S(I_{CO})&=\frac{126\times(1+122.7)}{126+122.7}\\&=62.7} \mk{1}
+\item \textbf{$S(V_{BE})$.}
+\calc{S(V_{BE})&=\frac{-125}{270+126\times2.2}\ \text{mS}\\&=-0.228\ \text{mS}} \mk{1}
+\item \textbf{$S(\beta)$.}
+\calc{S(\beta)&=\frac{4.41\text{ mA}\times123.7}{125\times(1+156.25+122.7)}\\&=15.6\ \mu\text{A}} \mk{1}
+\item \textbf{Products.}
+\calc{62.7\times9.8\ \mu\text{A}&=0.614\ \text{mA}\\-0.228\times(-0.2)&=0.046\ \text{mA}\\15.6\ \mu\text{A}\times31.25&=0.487\ \text{mA}} \mk{1}
+\item \textbf{Sum.}
+\calc{\Delta I_C&=0.614+0.046+0.487\\&=1.15\ \text{mA}} \mk{0.5}
+\end{steps}
+\answer{$\Delta I_C\approx+1.15$ mA, from 4.41 mA to about 5.56 mA (26\,\%, against 59\,\% for the fixed bias of \qr{B07}).}
+\end{sq}
+%%% q B09
+\begin{tq}{B09}{Collector-feedback bias: derive the Q-point; advantages and disadvantages}{End 2026}{End 2026 Q7 (5)}
+\qtext{Discuss the importance of transistor biasing in electronic circuits. Further, explain the collector-based feedback bias configuration and derive the expressions for determining the operating point. What are the advantages and disadvantages associated with this configuration?}
+\asked{You must give the purpose of biasing, explain feedback from the collector, derive $I_B$, $I_C$ and $V_{CE}$, and list merits and demerits.}
+\begin{steps}
+\item \textbf{Importance.} Biasing sets a Q-point in the active region, avoids distortion, and keeps the point steady against changes of temperature and $\beta$. \mk{1}
+\item \textbf{Circuit.} $R_B$ is connected to the \emph{collector}, not to $V_{CC}$. \fig{\figCollectorFB} \mk{1}
+\item \textbf{Base loop.} The current in $R_C$ is $I_C'=I_C+I_B\approx I_C=\beta I_B$, and $I_E\approx I_C$:
+\calc{V_{CC}&=I_C'R_C+I_BR_B+V_{BE}+I_ER_E\\V_{CC}&\approx\beta I_BR_C+I_BR_B+V_{BE}+\beta I_BR_E}
+\[I_B=\frac{V_{CC}-V_{BE}}{R_B+\beta(R_C+R_E)}\] \mk{1}
+\item \textbf{Operating point.}
+\calc{I_{CQ}&=\beta I_B\\V_{CEQ}&=V_{CC}-I_C(R_C+R_E)} \mk{1}
+\item \textbf{Feedback.} If $I_C$ rises, the drop in $R_C$ rises and $V_C$ falls. $R_B$ is fed from $V_C$, so $I_B$ falls and pulls $I_C$ back.
+\item \textbf{Advantages.} Better stability than fixed bias, only one or two resistors, and the transistor cannot go into saturation, because $V_{CE}=V_{BE}+I_BR_B$ is always above 0.7 V. \textbf{Disadvantages.} $R_B$ also feeds back the AC signal, so the voltage gain is reduced (cure: split $R_B$ and by-pass its middle with a capacitor). Stability is poor when $R_C$ is small. \mk{1}
+\end{steps}
+\answer{$I_B=\dfrac{V_{CC}-V_{BE}}{R_B+\beta(R_C+R_E)}$, $I_C=\beta I_B$, $V_{CE}=V_{CC}-I_C(R_C+R_E)$.}
+\end{tq}
+%%% q B10
+\begin{sq}{B10}{Collector feedback with a split base resistor}{End Jun 2023}{End Jun 2023 Q10 (5)}
+\qtext{Determine the dc level of $I_B$ and $V_C$ for the network: $V_{CC}=18$ V, $R_C=3.3$ k$\Omega$, feedback resistors 91 k$\Omega$ and 110 k$\Omega$ with a 10 $\mu$F capacitor from their junction to ground, $R_E=510\ \Omega$, $\beta=75$.}
+\asked{You must see that for DC the capacitor is open, so the two resistors simply add.}
+\fig{\begin{circuitikz}[font=\small]\draw (0,0) node[npn](Q){}; \draw (Q.C)--(0,1.4); \draw (0,3.4) node[above]{$+18$ V} to[R,l=3.3 k$\Omega$] (0,1.4) node[circ]{}; \draw (0,1.4) to[R,l_=110 k$\Omega$] (-2.4,1.4) to[R,l_=91 k$\Omega$,*-] (-4.8,1.4)--(-4.8,0) to[short,i=$I_B$] (Q.B); \draw (-2.4,1.4)--(-2.4,1.1) to[C] (-2.4,0.35) node[ground,scale=0.6]{}; \draw (Q.E) to[R,l=510 $\Omega$] (0,-2.6) node[ground]{};\end{circuitikz}}
+\begin{steps}
+\item For DC, $R_B=91+110=201$ k$\Omega$. \mk{1}
+\item Base current:
+\calc{I_B&=\frac{18-0.7}{201+75(3.3+0.51)}\ \text{mA}\\&=\frac{17.3}{486.75}\ \text{mA}\\&=35.5\ \mu\text{A}} \mk{2}
+\item Collector current:
+\calc{I_C&=75\times35.5\ \mu\text{A}\\&=2.67\ \text{mA}} \mk{1}
+\item Collector voltage:
+\calc{V_C&=18-2.67\times3.3\\&=9.2\ \text{V}} \mk{1}
+\end{steps}
+\answer{$I_B=35.5\ \mu$A, $V_C=9.2$ V.}
+\begin{traps}
+Using $18/201$ & $R_B$ starts at the collector, so $\beta(R_C+R_E)$ must appear in the denominator.\\
+\end{traps}
+\end{sq}
+%%% q B11
+\begin{sq}{B11}{Voltage divider, approximate method: 20 V, 10 k$\Omega$/10 k$\Omega$}{End Dec 2025}{End Dec 2025 Q9 (5)}
+\qtext{Calculate the emitter current in the voltage-divider circuit shown. Also find $V_{CE}$ and the collector potential $V_C$. ($V_{CC}=20$ V, $R_1=R_2=10$ k$\Omega$, $R_C=1$ k$\Omega$, $R_E=5$ k$\Omega$.)}
+\asked{$\beta$ is not given, so you must neglect the base current.}
+\fig{\cktVD{10 k$\Omega$}{10 k$\Omega$}{1 k$\Omega$}{5 k$\Omega$}{$+20$ V}}
+\begin{steps}
+\item Base voltage (base current neglected):
+\calc{V_B&=20\times\frac{10}{10+10}\\&=10\ \text{V}} \mk{1}
+\item Emitter voltage:
+\calc{V_E&=10-0.7\\&=9.3\ \text{V}} \mk{1}
+\item Emitter current:
+\calc{I_E&=\frac{9.3}{5\text{ k}\Omega}\\&=1.86\ \text{mA}} \mk{1}
+\item Collector potential ($I_C\approx I_E$):
+\calc{V_C&=20-1.86\times1\\&=18.14\ \text{V}} \mk{1}
+\item Collector--emitter voltage:
+\calc{V_{CE}&=18.14-9.3\\&=8.84\ \text{V}} \mk{1}
+\end{steps}
+\answer{$I_E=1.86$ mA, $V_{CE}=8.84$ V, $V_C=18.14$ V.}
+\end{sq}
+%%% q B12
+\begin{sq}{B12}{Voltage divider, exact method: 15 V, 100 k$\Omega$/50 k$\Omega$, $\beta=100$}{End Mar 2023}{End Mar 2023 Q9 (5)}
+\qtext{In the circuit ($V_{CC}=15$ V, $R_{B1}=100$ k$\Omega$, $R_{B2}=50$ k$\Omega$, $R_C=5$ k$\Omega$, $R_E=3$ k$\Omega$) identify the biasing technique. Find the operating point where $\beta=100$ and $V_{BE}=0.7$ V. How does a change in temperature from 25\,$^\circ$C to 45\,$^\circ$C affect the operating point?}
+\asked{You must name it, use Thevenin's theorem, and then explain the effect of heat in words.}
+\begin{steps}
+\item \textbf{Name:} voltage-divider bias (self bias). \mk{0.5}
+\item \textbf{Thevenin values.}
+\calc{V_{Th}&=15\times\frac{50}{150}=5\ \text{V}\\R_{Th}&=\frac{100\times50}{150}=33.3\ \text{k}\Omega} \mk{1}
+\item \textbf{Base current.}
+\calc{I_B&=\frac{5-0.7}{33.3+101\times3}\ \text{mA}\\&=\frac{4.3}{336.3}\ \text{mA}\\&=12.8\ \mu\text{A}} \mk{1}
+\item \textbf{Collector current.}
+\calc{I_C&=100\times12.8\ \mu\text{A}\\&=1.28\ \text{mA}} \mk{0.5}
+\item \textbf{$V_{CE}$.} $I_E=1.29$ mA:
+\calc{V_{CE}&=15-1.28\times5-1.29\times3\\&=15-6.39-3.87\\&=4.73\ \text{V}} \mk{1}
+\item \textbf{Temperature.} The rise is 20\,$^\circ$C. $I_{CO}$ becomes $2^2=4$ times larger, $V_{BE}$ falls by about $20\times2=40$ mV and $\beta$ rises a little. All three push $I_C$ up slightly, and $V_{CE}$ falls slightly. But $R_E$ opposes the change. For example, the 40 mV alone changes $I_C$ by only $100\times0.04/336.3$ mA $=0.012$ mA, about 1\,\%. The Q-point stays almost fixed. \mk{1}
+\end{steps}
+\answer{Voltage-divider bias. $I_{CQ}=1.28$ mA, $V_{CEQ}=4.73$ V. From 25 to 45\,$^\circ$C it moves up the load line only very slightly.}
+\end{sq}
+%%% q B13
+\begin{sq}{B13}{Find the missing $R_1$: 18 V, $V_C=12$ V}{End Jul 2022}{End Jul 2022 QIII(b) (4)}
+\qtext{For the circuit ($V_{CC}=18$ V, $R_C=4.7$ k$\Omega$, $V_C=12$ V, $R_2=5.6$ k$\Omega$, $R_E=1.2$ k$\Omega$, $\beta=50$) determine (a) $I_C$, (b) $V_E$, (c) $V_B$, (d) $R_1$.}
+\asked{You must start from the known collector voltage and work back to the base divider.}
+\fig{\cktVD{$R_1$}{5.6 k$\Omega$}{4.7 k$\Omega$}{1.2 k$\Omega$}{$+18$ V}}
+\begin{steps}
+\item \textbf{(a)}
+\calc{I_C&=\frac{18-12}{4.7\text{ k}\Omega}\\&=1.28\ \text{mA}} \mk{1}
+\item \textbf{(b)} Currents first, then the voltage:
+\calc{I_B&=\frac{1.277}{50}=25.5\ \mu\text{A}\\I_E&=1.277+0.0255=1.302\ \text{mA}\\V_E&=1.302\times1.2\\&=1.56\ \text{V}} \mk{1}
+\item \textbf{(c)}
+\calc{V_B&=1.56+0.7\\&=2.26\ \text{V}} \mk{1}
+\item \textbf{(d)} Current in $R_2$ is $2.263/5.6=0.404$ mA. $R_1$ carries this and the base current:
+\calc{I_{R1}&=0.404+0.0255=0.4296\ \text{mA}\\R_1&=\frac{18-2.263}{0.4296\text{ mA}}\\&=36.6\ \text{k}\Omega} \mk{1}
+\end{steps}
+\answer{$I_C=1.28$ mA, $V_E=1.56$ V, $V_B=2.26$ V, $R_1=36.6$ k$\Omega$. (If the base current is neglected, $R_1=38.9$ k$\Omega$.)}
+\end{sq}
+%%% q B14
+\begin{sq}{B14}{Design a voltage-divider bias: 20 V, 10 mA, 8 V, $\beta_{min}=80$}{End 2025}{End Apr/May 2025 Q6 (5)}
+\qtext{Determine the levels of $R_C$, $R_E$, $R_1$ and $R_2$ for the network for the operating point $I_{CQ}=10$ mA, $V_{CEQ}=8$ V. ($V_{CC}=20$ V, $\beta_{(min)}=80$.)}
+\asked{You must choose resistors. Two standard design rules supply the missing information.}
+\begin{steps}
+\item \textbf{Rule 1:} give the emitter resistor one tenth of the supply. $V_E=20/10=2$ V.
+\calc{R_E&=\frac{2}{10\text{ mA}}\\&=200\ \Omega} \mk{1}
+\item \textbf{Collector resistor} takes what is left:
+\calc{R_C&=\frac{V_{CC}-V_{CE}-V_E}{I_C}\\&=\frac{20-8-2}{10\text{ mA}}\\&=1\ \text{k}\Omega} \mk{1}
+\item \textbf{Base voltage:} $V_B=2+0.7=2.7$ V. \mk{0.5}
+\item \textbf{Rule 2:} the divider must be stiff, $R_2\le\frac1{10}\beta R_E$:
+\calc{R_2&=\frac{80\times200}{10}\\&=1.6\ \text{k}\Omega} \mk{1}
+\item \textbf{$R_1$} from the divider $V_B=V_{CC}R_2/(R_1+R_2)$:
+\calc{2.7&=\frac{20\times1.6}{R_1+1.6}\\R_1+1.6&=11.85\\R_1&=10.25\ \text{k}\Omega} \mk{1.5}
+\end{steps}
+\answer{$R_C=1$ k$\Omega$, $R_E=200\ \Omega$, $R_1=10.25$ k$\Omega$ (use 10 k$\Omega$), $R_2=1.6$ k$\Omega$.}
+\examtip{Write both design rules before the numbers. Different sensible assumptions give different resistors, and the examiner needs to see yours.}
+\end{sq}
+%%% q B15
+\begin{sq}{B15}{Design for a given stability factor, $S\le3$}{Dec 2014 set B}{Dec 2014 set B Q3c (4)}
+\qtext{A silicon transistor with $\beta=50$, $V_{BE}=0.7$ V, $V_{CC}=22.5$ V and $R_C=5.6$ k$\Omega$ is used in a self-bias circuit. The Q-point is to be $V_{CE}=12$ V, $I_C=1.5$ mA with $S\le3$. Find $R_E$, $R_1$ and $R_2$.}
+\asked{You must find $R_E$ from the output loop, $R_{Th}$ from $S=3$, and then split $R_{Th}$ into $R_1$ and $R_2$.}
+\begin{steps}
+\item Currents first, then the output loop:
+\calc{I_B&=\frac{1.5}{50}=0.03\ \text{mA}\\I_E&=1.5+0.03=1.53\ \text{mA}\\R_E&=\frac{22.5-12-1.5\times5.6}{1.53}\ \text{k}\Omega\\&=1.37\ \text{k}\Omega} \mk{1}
+\item Stability with $x=R_{Th}/R_E$:
+\calc{3&=\frac{51(1+x)}{51+x}\\153+3x&=51+51x\\x&=2.125\\R_{Th}&=2.125\times1.3725=2.92\ \text{k}\Omega} \mk{1}
+\item Base loop:
+\calc{V_{Th}&=0.03\times2.92+0.7+1.53\times1.3725\\&=2.89\ \text{V}} \mk{1}
+\item Resistors:
+\calc{R_1&=R_{Th}\frac{V_{CC}}{V_{Th}}=2.917\times\frac{22.5}{2.8875}=22.7\ \text{k}\Omega\\\frac1{R_2}&=\frac1{2.917}-\frac1{22.73}\quad\Rightarrow\quad R_2=3.35\ \text{k}\Omega} \mk{1}
+\end{steps}
+\answer{$R_E=1.37$ k$\Omega$, $R_1=22.7$ k$\Omega$, $R_2=3.35$ k$\Omega$.}
+\end{sq}

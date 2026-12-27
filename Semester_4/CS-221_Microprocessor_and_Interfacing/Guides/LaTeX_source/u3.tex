@@ -1,0 +1,109 @@
+\section{Unit 3: Serial I/O and interrupts}
+\subsection{Serial I/O with SID and SOD}
+\idea{Serial means one bit after the other on one wire. SID brings one bit in, SOD sends one bit out.}
+RIM copies the SID pin into bit 7 of A. SIM copies bit 7 of A to the SOD pin, if bit 6 is 1. To send a byte: send bit 7, wait one bit time, rotate, and repeat eight times.
+\begin{wex}{set SOD to 1}
+Bits: SOD $=1$, SDE $=1$ (serial data enable), all others 0: $1100\,0000=$ C0H.
+
+\cc{MVI A,C0H} then \cc{SIM}. For SOD $=0$ use 40H.
+\end{wex}
+
+\subsection{Interrupts of the 8085}
+\idea{An interrupt is a doorbell. A device asks for attention, the CPU finishes its instruction, serves the device, and goes back to its work.}
+\begin{longtable}{@{}lllll@{}}\toprule
+\textbf{Interrupt} & \textbf{Priority} & \textbf{Vector address} & \textbf{Trigger} & \textbf{Can be masked?}\\\midrule\endhead\bottomrule\endfoot
+TRAP & 1 (highest) & 0024H & Edge \emph{and} level & No\\
+RST 7.5 & 2 & 003CH & Rising edge (stored) & Yes, by SIM and DI\\
+RST 6.5 & 3 & 0034H & High level & Yes, by SIM and DI\\
+RST 5.5 & 4 & 002CH & High level & Yes, by SIM and DI\\
+INTR & 5 (lowest) & Given by the device & High level & By DI only\\
+\end{longtable}
+\textbf{Vectored:} the address of the service routine is fixed in the CPU (the first four). \textbf{Non-vectored:} the device must send it. For INTR the device answers \bb{INTA} with an instruction, usually RST $n$.
+\keyf{\text{vector address}=n\times8\qquad(\text{RST }5:\ 5\times8=40=\text{28H};\quad \text{RST }7.5:\ 7.5\times8=60=\text{3CH})}
+\textbf{Hardware interrupts} come from pins. \textbf{Software interrupts} RST 0 to RST 7 are one-byte instructions; they work like a CALL.
+
+\subsection{What happens step by step}
+\begin{enumerate}
+\item The CPU finishes the present instruction and looks at the interrupt lines.
+\item If interrupts are enabled, it takes the highest one that is not masked and disables all others (like DI).
+\item It pushes the PC on the stack and jumps to the vector address.
+\item There stands a JMP to the service routine, because only 8 (or 4) bytes are free.
+\item The routine saves registers (PUSH), serves the device, restores (POP), and ends with \cc{EI} and \cc{RET}.
+\end{enumerate}
+\watch{Forget \cc{EI} before \cc{RET} and no other interrupt will ever be served, except TRAP.}
+
+\subsection{SIM and RIM}
+\cfig{\begin{tikzpicture}\node[anchor=east,font=\small\bfseries] at (-0.2,0.35){SIM};\foreach \i/\t in {0/SOD,1/SDE,2/--,3/R7.5,4/MSE,5/M7.5,6/M6.5,7/M5.5}{\draw[thick,cbblue,fill=cblight] (\i*1.4,0) rectangle (\i*1.4+1.4,0.7);\node[font=\footnotesize] at (\i*1.4+0.7,0.35){\t};\node[font=\footnotesize] at (\i*1.4+0.7,0.95){\pgfmathparse{int(7-\i)}D$_{\pgfmathresult}$};}
+\node[anchor=east,font=\small\bfseries] at (-0.2,-0.85){RIM};\foreach \i/\t in {0/SID,1/I7.5,2/I6.5,3/I5.5,4/IE,5/M7.5,6/M6.5,7/M5.5}{\draw[thick,cbblue,fill=ansgreen!12] (\i*1.4,-1.2) rectangle (\i*1.4+1.4,-0.5);\node[font=\footnotesize] at (\i*1.4+0.7,-0.85){\t};}\end{tikzpicture}}{Accumulator bits for SIM (set) and RIM (read)}
+M $=1$ means masked (blocked). MSE (mask set enable) must be 1, or the masks do not change. R7.5 $=1$ clears a stored RST 7.5. In RIM, I $=1$ means waiting (pending), and IE shows if interrupts are enabled.
+\begin{wex}{allow RST 7.5 and 6.5, block 5.5}
+MSE $=1$, M7.5 $=0$, M6.5 $=0$, M5.5 $=1$: $0000\,1001=$ 09H.
+
+\cc{MVI A,09H}, \cc{SIM}, \cc{EI}.
+\end{wex}
+
+\subsection{Several devices on one line}
+\textbf{Polling:} the CPU asks each device in turn. Simple but slow. \textbf{Daisy chain:} \bb{INTA} goes through the devices one after another; the first one that asked keeps it. So the nearest device has the highest priority. \textbf{Priority encoder:} for example the 74LS148 makes a 3-bit number from eight lines, and with it an RST $n$ opcode. \textbf{8259A:} does all this and more (Unit 4).
+
+\subsection{8085, Z-80 and M68000}
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}XXX@{}}\toprule
+ & \textbf{8085} & \textbf{Z-80} & \textbf{M68000}\\\midrule
+Data bus & 8 bits & 8 bits & 16 bits (registers 32)\\
+Memory & 64 KB & 64 KB & 16 MB\\
+Registers & A, B, C, D, E, H, L & Two sets of A, F, B--L, and IX, IY, I, R & 8 data and 8 address registers\\
+Index registers & None & IX and IY & Address registers\\
+Buses & Low address and data share pins & Separate pins & Separate pins\\
+Interrupt pins & 5 & 2 (NMI, INT with 3 modes) & 3 lines, 7 levels\\
+Dynamic RAM refresh & Outside & Built in (register R) & Outside\\
+Serial pins & SID, SOD & None & None\\
+Instruction set & 8080 + RIM, SIM & 8080 + many more: block move, bit operations & Its own, very regular\\\bottomrule
+\end{tabularx}
+The M68000 is really a 16/32-bit processor. The syllabus lists it among 8-bit ones.
+
+\subsection{Solved questions for Unit 3}
+\begin{pyq}{Vectored interrupts}{NIT Hamirpur, CS-212, December 2022, Q8 (5 marks). Interrupts were asked in all five Hamirpur papers: 2014 Q2(A), 2014 supplementary Q2(B), 2019 Q1(d), 2022 Q8, 2023 Q4 and Q10(b)}{5 marks}
+\question{Discuss how vectored interrupts of the 8085 are triggered, enabled and masked. How are the vector locations computed?}
+\step{Name the four with the table: TRAP, RST 7.5, RST 6.5, RST 5.5, with priority and trigger.}
+\step{Triggered: 7.5 by a rising edge that is stored in a flip-flop; 6.5 and 5.5 by a high level that must stay until it is served; TRAP needs an edge and then a high level.}
+\step{Enabled: EI enables all except TRAP, which is always enabled. DI, RESET, and every accepted interrupt disable them.}
+\step{Masked: SIM with the bits M7.5, M6.5, M5.5 and MSE $=1$. TRAP cannot be masked.}
+\step{Vector location: number times 8. $7.5\times8=60=$ 3CH, $6.5\times8=52=$ 34H, $5.5\times8=44=$ 2CH, TRAP is RST 4.5: $4.5\times8=36=$ 24H.}
+\answer{Table + SIM format + the rule $n\times8$.}
+\end{pyq}
+\begin{pyq}{Pulse width of INTR}{NIT Hamirpur, CS-212, November 2023, Q4}{3 marks}
+\question{Is there a minimum pulse width required for the INTR signal, and how long can the INTR pulse stay high?}
+\step{The CPU looks at INTR only near the end of each instruction. The longest instruction, a conditional CALL, has 18 T states.}
+\step{So the signal must stay high for at least about 17.5 T states. Then it cannot be missed.}
+\step{It may stay high until the interrupts are enabled again by EI. If it is still high then, the CPU is interrupted a second time by the same request.}
+\step{In practice the device takes INTR away when it gets \bb{INTA}.}
+\answer{Minimum about 17.5 T states; at most until EI is executed in the service routine. (This is the answer in Gaonkar's book.)}
+\end{pyq}
+\begin{pyq}{Masking and pending interrupts}{NIT Hamirpur, CS-212, November 2023, Q10(b)}{2 marks}
+\question{How is the masking of interrupts done in the 8085, and which instruction shows the status of pending interrupts?}
+\step{Masking: load A and execute SIM. DI blocks all maskable ones together.}
+\step{Pending: RIM copies I7.5, I6.5 and I5.5 to bits 6, 5 and 4 of A.}
+\answer{SIM masks, RIM shows. Draw both formats.}
+\end{pyq}
+\needspace{22\baselineskip}\begin{pyq}{Enable RST 5.5 if it is pending}{NIT Rourkela, CS3005 end-sem, 2022, Q6(a)}{5 marks}
+\question{Write an 8085 program to check if RST 5.5 is pending. If it is pending, enable it without affecting any other interrupt. Else return to the main program.}
+\begin{code}[language={}]{RST 5.5}
+      RIM            ; read masks and pending bits
+      MOV B,A        ; keep them
+      ANI 10H        ; bit 4 = I5.5
+      RZ             ; not pending: back
+      MOV A,B
+      ANI 06H        ; keep the masks of 7.5 and 6.5, M5.5 = 0
+      ORI 08H        ; MSE = 1, so that SIM changes the masks
+      SIM
+      EI
+      RET
+\end{code}
+\step{Check: if all three were masked and 5.5 is pending, RIM gives 17H. After ANI and ORI, A $=$ 0EH: 7.5 and 6.5 masked, 5.5 open.}
+\answer{RIM, test bit 4, build the new mask, SIM, EI.}
+\end{pyq}
+\begin{pyq}{8085 against Z-80}{NIT Hamirpur, CS-214, December 2014, Q6(A)}{6 marks}
+\question{Compare the architecture of the 8085 microprocessor with the architecture of Z-80.}
+\step{Same: 8 data bits, 16 address bits, 64 KB, one 5 V supply, and both run 8080 programs.}
+\step{Different: six rows of the table above. The strongest points for the Z-80 are the second register set, IX and IY, and the built-in refresh. For the 8085: more interrupt pins and serial pins.}
+\answer{Two common points and six differences.}
+\end{pyq}

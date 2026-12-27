@@ -1,0 +1,18 @@
+\begin{sq}{11}{Displacement current in a capacitor (numerical)}
+\qtext{A parallel-plate capacitor, plate area $0.01$ m$^2$, separation 1 mm, is connected to $V(t)=100\sin(100\pi t)$ V. Find the displacement current.}
+\asked{You must find the displacement current as a function of time, and its peak value.}
+\method{$I_d=C\,dV/dt$ with $C=\eps_0A/d$.}
+\plain{In a capacitor the displacement current is simply the charging current $dQ/dt$. Since $Q=CV$, it is $C$ times how fast the voltage changes.}
+\step{\textbf{Find the capacitance.} First convert the separation: $1$ mm $=10^{-3}$ m.
+\calc{C&=\frac{\eps_0A}{d}\\&=\frac{8.85\times10^{-12}\times0.01}{10^{-3}}\\&=8.85\times10^{-11}\ \text{F}.}}
+\step{\textbf{Find how fast the voltage changes.} The derivative of $\sin\omega t$ is $\omega\cos\omega t$, and here $\omega=100\pi$:
+\calc{\frac{dV}{dt}&=100\times100\pi\cos(100\pi t)\\&=3.14\times10^4\cos(100\pi t)\ \text{V/s}.}}
+\step{\textbf{Multiply the two:}
+\calc{I_d&=C\,\frac{dV}{dt}\\&=8.85\times10^{-11}\times3.14\times10^4\cos(100\pi t)\\&=2.78\times10^{-6}\cos(100\pi t)\ \text{A}.}
+The largest value of a cosine is 1, so the peak current is $2.78\times10^{-6}$ A $=2.78\ \mu$A.}
+\ans{$I_d=2.78\times10^{-6}\cos(100\pi t)$ A, peak $2.78\ \mu$A.}
+\begin{traps}
+$d$ left in mm & 1 mm $=10^{-3}$ m\\
+Forgetting the factor $100\pi$ & $\frac{d}{dt}\sin\omega t=\omega\cos\omega t$
+\end{traps}
+\end{sq}

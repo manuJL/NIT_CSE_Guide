@@ -1,0 +1,60 @@
+% ===================== SOLVED PAST QUESTIONS: stress and strain =====================
+\subsection{Solved past questions: stress and strain}
+\begin{pyq}[label={q:stress_strain2}]{Stepped bar: diameter and length of the middle part}{Mid Feb 2024 Q2 \textbullet\ 6 marks}
+A circular stepped bar (two end parts of 40 mm diameter of equal length, and a middle part of diameter $d$ and length $x$) carries a tensile load of 50 kN. Total length 250 mm (printed 240 mm, corrected by hand to 250 mm on the paper). Find $d$ if the stress is limited to 130 MN/m$^2$, and $x$ if the total elongation is 0.15 mm. $E = 200$ GN/m$^2$.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\fill[gray!20,draw=black,thick] (0,-0.5) rectangle (2,0.5); \fill[gray!20,draw=black,thick] (2,-0.25) rectangle (7,0.25); \fill[gray!20,draw=black,thick] (7,-0.5) rectangle (9,0.5);
+\draw[dashed] (-0.3,0) -- (9.3,0);
+\node at (1,0.75) {$\varnothing40$}; \node at (4.5,0.5) {$\varnothing d$}; \node at (8,0.75) {$\varnothing40$};
+\draw[load] (-0.1,0) -- (-1.2,0) node[left] {50 kN}; \draw[load] (9.1,0) -- (10.2,0) node[right] {50 kN};
+\draw[dim] (2,-0.85) -- (7,-0.85) node[midway,below] {$x$};
+\draw[dim] (0,-1.5) -- (9,-1.5) node[midway,below] {250 mm};
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find the diameter $d$ of the middle part from the stress limit, and its length $x$ from the total elongation.}
+\method{the thin middle part has the highest stress, so the stress limit gives $d$. Then add the elongations of the thin part and the two thick parts.}
+\step{Find the smallest area allowed in the middle part. The stress is load divided by area.}
+\begin{calc}
+A_d &= \dfrac{P}{\sigma} = \dfrac{50\,000}{130} = 384.6\unit{mm^2}
+\end{calc}
+\step{Find the diameter from this area.}
+\begin{calc}
+d^2 &= \dfrac{4A_d}{\pi} = \dfrac{4(384.6)}{\pi} = 489.7\\
+d &= \sqrt{489.7} = 22.13\unit{mm}
+\end{calc}
+\step{Find the area of the thick end parts. Together they are $(250-x)$ mm long.}
+\begin{calc}
+A_{40} &= \dfrac{\pi}{4}(40)^2 = 1256.6\unit{mm^2}
+\end{calc}
+\step{Write the total elongation. Each part stretches by $PL/(AE)$, and $P/E$ is the same for all parts.}
+\begin{calc}
+\delta &= \dfrac PE\left(\dfrac{x}{A_d}+\dfrac{250-x}{A_{40}}\right)\\
+0.15 &= \dfrac{50\,000}{200\,000}\left(\dfrac{x}{384.6}+\dfrac{250-x}{1256.6}\right)
+\end{calc}
+\step{Divide both sides by $50\,000/200\,000=0.25$.}
+\begin{calc}
+0.6 &= \dfrac{x}{384.6}+\dfrac{250-x}{1256.6}
+\end{calc}
+\step{Turn the fractions into decimals.}
+\begin{calc}
+0.6 &= 0.002600x+0.19895-0.000796x
+\end{calc}
+\step{Collect the terms with $x$ on one side and solve.}
+\begin{calc}
+0.6-0.19895 &= (0.002600-0.000796)x\\
+0.40105 &= 0.001804x\\
+x &= \dfrac{0.40105}{0.001804} = 222.3\unit{mm}
+\end{calc}
+\step{Find the length of each end part, to check that the answer is possible.}
+\begin{calc}
+\dfrac{250-222.3}{2} &= 13.9\unit{mm}\quad\text{(positive, so it fits)}
+\end{calc}
+\ans{$d = 22.13$ mm (use 22.2 mm or more in practice); middle length $x = 222.3$ mm. (With the printed 240 mm: $x = 226.7$ mm.)}
+\begin{traps}
+Taking the stress limit in the 40 mm parts & The thinnest part has the highest stress; it governs.\\
+Rounding $d$ down to 22 mm & A smaller diameter raises the stress above 130 MPa. Round up if you round at all.\\
+\end{traps}
+\tip{Write $\dfrac{P}{E}$ outside the bracket. Then the bracket is just ``length over area'' for each part: tidy and hard to get wrong.}
+\end{pyq}

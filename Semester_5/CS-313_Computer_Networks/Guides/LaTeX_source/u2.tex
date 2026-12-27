@@ -1,0 +1,167 @@
+\section{Unit 2: The physical layer}
+\subsection{Signals and Fourier analysis}
+\idea{Every repeating signal is a sum of sine waves with frequencies $f, 2f, 3f,\dots$ A cable lets only some of these frequencies pass. If too many are cut off, the bits can no longer be recognised.}
+\life{Music through a wall: the high notes disappear and only the bass remains.}
+\keyf{g(t)=\tfrac{c}{2}+\sum_{n=1}^{\infty}a_n\sin(2\pi nft)+\sum_{n=1}^{\infty}b_n\cos(2\pi nft)}
+Here $g(t)$ is the signal, $f=1/T$ is the \textbf{fundamental frequency} ($T$ is the length of one period), and $a_n,b_n$ say how strong the $n$-th \textbf{harmonic} is.
+
+\textbf{Bandwidth} $B$ is the range of frequencies that the channel lets pass, in hertz (Hz). In daily speech the word also means the data rate in bits per second. Do not mix them.
+
+\begin{wex}{how many harmonics pass?}
+We send the same 8 bits again and again over a telephone line that passes 3000\,Hz.\par
+At 2400 bit/s, 8 bits take $T=8/2400=3.33$ ms, so $f=1/T=300$ Hz.\par
+Harmonics that pass: $3000/300=10$. The signal is still easy to read.\par
+At 9600 bit/s: $f=1200$ Hz and only $3000/1200=2$ harmonics pass. The signal is badly deformed.
+\end{wex}
+
+\subsection{Maximum data rate of a channel}
+\textbf{Nyquist, for a channel without noise.} With $V$ different voltage levels:
+\keyf{C=2B\log_2 V\quad\text{bits per second}}
+\textbf{Shannon, for a channel with noise.} $S/N$ is the signal power divided by the noise power:
+\keyf{C=B\log_2(1+S/N)\quad\text{bits per second}}
+The ratio is often given in decibels: $\text{dB}=10\log_{10}(S/N)$. Change it back first: $S/N=10^{\text{dB}/10}$.
+\cmp{Point}{Nyquist}{Shannon}{
+Channel & no noise & with noise\\
+Depends on & bandwidth and number of levels $V$ & bandwidth and $S/N$, not on the levels\\
+More levels help? & yes, without limit & no: the limit stays\\
+Use & how many levels do I need? & what is the highest possible rate?\\}
+If both are known, the real limit is the \textbf{smaller} of the two.
+\watch{Putting the decibel number directly into Shannon's formula is the most common mistake. 30 dB means $S/N=1000$, not 30.}
+
+\subsection{Delay}
+\keyf{\text{transmission time }T_t=\frac{\text{frame size}}{\text{data rate}},\qquad \text{propagation time }T_p=\frac{\text{distance}}{\text{signal speed}}}
+\life{A train leaves a station. $T_t$ is the time until the last coach has left the platform. $T_p$ is the time one coach needs to the next station.}
+\textbf{Total delay} on one hop $=$ transmission $+$ propagation $+$ queueing $+$ processing.
+
+\subsection{Transmission media}
+{\small\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+\textbf{Guided medium} & \textbf{Description} & \textbf{Use}\\\midrule
+Twisted pair & two copper wires, twisted against interference & telephone, Ethernet (Cat 5e, Cat 6)\\
+Coaxial cable & copper core with a shield around it & cable TV, old Ethernet\\
+Optical fibre & light in glass; very high rate, low loss, no electric interference & backbones, undersea cables\\\bottomrule
+\end{tabularx}}
+
+\textbf{Wireless (unguided):} radio waves go through walls and in all directions; microwaves go in straight lines and need towers in sight; infrared stays in one room; light and laser need a clear line.
+\cmp{Point}{Guided media}{Unguided media}{
+Path & a cable & air or empty space\\
+Direction & fixed & spreads out\\
+Interference, security & less interference, harder to tap & more interference, anybody can listen\\
+Installation & slow, needs digging & quick, allows movement\\
+Example & twisted pair, coaxial cable, fibre & radio, microwave, infrared, satellite\\}
+
+\textbf{Communication satellites.} A \textbf{GEO} satellite stands still above the equator at about 35\,800 km; three of them can cover nearly the whole earth, but the one-way delay (up and down) is about 250--270 ms. \textbf{MEO} (GPS) satellites fly at about 20\,000 km. \textbf{LEO} satellites fly at a few hundred to about 2000 km: short delay (Starlink), but many are needed. A satellite channel is a \emph{broadcast} channel, and the price does not depend on the distance.
+
+\subsection{Line coding and modulation}
+\textbf{Line coding} turns bits into digital signals.
+\F{codes}
+\begin{itemize}
+\item \textbf{NRZ-L:} one level for 1, the other for 0. A long run of equal bits has no change, so the receiver's clock can slip.
+\item \textbf{NRZ-I:} a 1 changes the level, a 0 does not.
+\item \textbf{AMI:} 0 is zero volts; the 1s alternate between $+$ and $-$. B8ZS (USA) and HDB3 (Europe) replace long runs of zeros by special patterns.
+\item \textbf{Manchester:} always a change in the middle of the bit. It keeps the clock but needs double the bandwidth.
+\item \textbf{Differential Manchester:} always a change in the middle; a change \emph{at the start} means 0, no change at the start means 1.
+\end{itemize}
+\textbf{Modulation} puts bits on a carrier wave (needed for radio and telephone lines). \textbf{ASK} changes the amplitude, \textbf{FSK} the frequency, \textbf{PSK} the phase. \textbf{QPSK} uses four phases, so each signal carries 2 bits. \textbf{QAM} changes amplitude and phase together.
+
+\textbf{Digitising a voice (PCM).} Sample at twice the highest frequency (Nyquist's sampling theorem), and store each sample with some bits.
+\begin{wex}{one telephone call}
+Highest frequency 4 kHz, so $2\times4000=8000$ samples per second.\par
+With 8 bits per sample: $8000\times8=64\,000$ bit/s $=64$ kbps.
+\end{wex}
+
+\subsection{Multiplexing}
+\idea{Many conversations share one fast link.}
+\textbf{FDM:} each user gets a frequency band all the time (radio stations). \textbf{TDM:} each user gets the whole band for a short time slot. \textbf{Statistical (asynchronous) TDM} gives slots only to users that have data, so no slot is wasted, but every slot must then carry an address. \textbf{WDM} is FDM with colours of light in a fibre.
+
+\subsection{Circuit switching, datagrams and virtual circuits}
+\cfig{\begin{tikzpicture}[font=\footnotesize,scale=.92]
+\foreach \s/\t in {0/{Datagram network},8/{Virtual circuit network}}{\begin{scope}[shift={(\s,0)}]
+\node[tn] (a) at (0,0){A};\node[key] (r1) at (1.6,0){R1};\node[key] (r2) at (3.3,.9){R2};\node[key] (r3) at (3.3,-.9){R3};\node[key] (r4) at (5,0){R4};\node[tn] (b) at (6.4,0){B};
+\draw[thick] (a)--(r1)--(r2)--(r4)--(b) (r1)--(r3)--(r4);\node[font=\small\bfseries] at (3.2,1.9){\t};\end{scope}}
+\node[text=ansgreen] at (2.1,.95){1, 3};\node[text=trapred] at (2.1,-1){2};\node at (3.2,-1.8){packets may take different roads};
+\draw[line width=2pt,ansgreen] (8.35,-.12)--(9.2,-.12) (9.98,.05)--(10.9,.6) (11.75,.6)--(12.6,.05) (13.4,-.12)--(14.05,-.12);\node[text=ansgreen] at (10.1,1.05){1, 2, 3};\node at (11.2,-1.8){all packets follow the path chosen at setup};
+\end{tikzpicture}}{A datagram network decides again for every packet. In a virtual circuit network the path is fixed when the connection starts.}
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Point} & \textbf{Circuit switching} & \textbf{Datagram} & \textbf{Virtual circuit}\\\midrule
+Setup & yes & no & yes\\
+Path & a reserved physical path & chosen for each packet & fixed for the connection\\
+Address in a packet & none & full destination address & short VC number\\
+Order kept & yes & not guaranteed & yes\\
+Router fails & the call ends & only packets inside it are lost & all circuits through it end\\
+Unused capacity & wasted & used by others & used by others (if not reserved)\\
+Example & old telephone & IP & X.25, ATM\\\bottomrule
+\end{tabularx}}
+
+\subsection{ISDN and ATM}
+\textbf{Narrowband ISDN} was a fully digital telephone line for voice and data together. The basic rate is $2B+D$: two B channels of 64 kbps for voice or data, and one D channel of 16 kbps for signals, together 144 kbps. The primary rate has $23B+D$ (USA, Japan) or $30B+D$ (Europe, India), with a D channel of 64 kbps.
+
+\textbf{Broadband ISDN} was planned for video at 155 Mbps and more. Its technology is \textbf{ATM} (Asynchronous Transfer Mode): it uses virtual circuits and small \textbf{cells} of a fixed size of \textbf{53 bytes: 5 bytes header and 48 bytes data}. Small equal cells can be switched by hardware and give a small, even delay for voice. A cell header holds a VPI (path number) and a VCI (circuit number). The price is that $5/53=9.4\%$ of the capacity is header.
+
+{\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{ATM layer} & \textbf{Job}\\\midrule
+Physical & bits and timing on the fibre\\
+ATM layer & cells, virtual paths and circuits, congestion\\
+AAL (adaptation layer) & cuts long messages into cells and joins them again. AAL5 is used for data\\\bottomrule
+\end{tabularx}}
+
+\solved{2}
+\begin{pyq}{Nyquist, Shannon, delay and loss}{NIT Hamirpur, CS-324 end-sem, May 2022, Q1(b)}{5 marks}\label{q:nyq}
+\question{Compare and contrast Nyquist and Shannon theories for maximum data rate determination for a channel. What are the causes of packet delay and packet loss in network?}
+\step{\textbf{Compare.} Write both formulas and the table ``Nyquist against Shannon'' of this unit.}
+\step{\textbf{Small example.} $B=3000$ Hz. Nyquist with 2 levels: $2\times3000\times\log_2 2=6000$ bit/s. Shannon with 30 dB: $3000\times\log_2 1001\approx 29\,900$ bit/s. No number of levels can beat the second value.}
+\step{\textbf{Causes of delay.} Transmission time, propagation time, queueing in routers, processing in routers, and repeated sending after errors.}
+\step{\textbf{Causes of loss.} A full buffer in a router (congestion) is the main cause. Others: bit errors, above all on radio links; the hop counter (TTL) reaches 0; a broken link or a wrong route; a firewall that drops the packet.}
+\answer{Nyquist limits the rate by bandwidth and levels, Shannon by bandwidth and noise. Delay has four parts; loss comes mostly from full queues.}
+\end{pyq}
+
+\begin{pyq}{Two data rates for the same line}{NIT Delhi, CSB 304 mid-sem, 2023, Q3}{4 marks}
+\question{Find the maximum possible data rate through a 3000 Hz bandwidth link: (a) noiseless with two signal levels; (b) noisy with a signal-to-noise ratio of 1023. Comment on the difference.}
+\step{(a) Nyquist: $C=2\times3000\times\log_2 2=6000$ bit/s.}
+\step{(b) Shannon: $C=3000\times\log_2(1+1023)=3000\times10=30\,000$ bit/s.}
+\step{\textbf{Comment.} (a) is small only because just two levels are used. To reach 30\,000 bit/s we need $2\times3000\times\log_2V=30\,000$, so $\log_2V=5$ and $V=32$ levels.}
+\answer{6 kbps and 30 kbps.}
+\end{pyq}
+
+\begin{pyq}{Shannon with decibels}{NIT Kurukshetra, CSPC-26 end-sem, May/June 2022, Q1(a) and (c)}{4 + 3 marks}
+\question{(a) The signal to noise ratio for a voice grade line is 30.1 dB. What is the maximum data rate if the spectrum ranges from 300 Hz to 4300 Hz? (c) A low-pass signal of 200 kHz is sampled using 1024 levels. Calculate the bit rate and the SNR in dB.}
+\step{$B=4300-300=4000$ Hz. \quad $S/N=10^{30.1/10}=10^{3.01}\approx1023$.}
+\step{$C=4000\times\log_2(1+1023)=4000\times10=40\,000$ bit/s.}
+\step{(c) Samples: $2\times200\,000=400\,000$ per second. Bits per sample: $\log_2 1024=10$. Bit rate: $400\,000\times10=4$ Mbps.}
+\step{For quantisation with $n$ bits: $\text{SNR}=6.02n+1.76=6.02\times10+1.76\approx61.96$ dB.}
+\answer{(a) 40 kbps. (c) 4 Mbps and about 62 dB.}
+\end{pyq}
+
+\begin{pyq}{Two conventions for Manchester coding}{NIT Hamirpur, CS-324 end-sem (Paper B), May 2023, Q4}{7 marks}\label{q:man}
+\question{What is the difference between [the] Thomas convention and IEEE 802.3 convention in Manchester encoding? Explain with example.}
+\step{In both, each bit has a change in the middle. Only the \emph{meaning} of the direction differs.}
+\cmp{Bit}{G. E. Thomas}{IEEE 802.3}{
+0 & low, then high & high, then low\\
+1 & high, then low & low, then high\\}
+\F{man}
+\step{\textbf{Why Manchester at all?} The change in every bit gives the clock to the receiver, and there is no direct current. The price: one bit needs two signal parts, so 10 Mbps Ethernet needs 20 Mbaud.}
+\answer{Thomas: 0 is low--high. IEEE 802.3: 1 is low--high. Each is the inverse of the other.}
+\end{pyq}
+
+\begin{pyq}{Draw three line codes}{NIT Kurukshetra, CSPC-202 end-sem, May 2024, Q1(c)}{3 marks}
+\question{Draw the graph for the digital signal 0100101011 using NRZ-I, Manchester and differential Manchester.}
+\F{kk24}
+\answer{NRZ-I changes at each 1. Manchester (802.3): a 1 rises in the middle. Differential Manchester: an extra change at the start of each 0.}
+\end{pyq}
+
+\begin{pyq}{Datagram and virtual circuit}{NIT Hamirpur, CSE-380 end-sem (open elective), May 2022, Q1}{8 marks}\label{q:vc}
+\question{Explain the working principles of the datagram model and the virtual circuit model with diagrams. Explain the advantages and disadvantages of a datagram subnet over a virtual circuit subnet.}
+\step{\textbf{Datagram.} No setup. Every packet has the full destination address. Each router looks in its routing table for every packet. Packets 1 and 3 may go through R2, packet 2 through R3 (see the figure above).}
+\step{\textbf{Virtual circuit.} First a setup packet finds a path, and each router stores a line: incoming port and VC number $\to$ outgoing port and VC number. The data packets carry only the short VC number. At the end the circuit is removed.}
+\step{\textbf{Advantages of datagrams:} no setup delay, routers keep no state for connections, traffic can go around a broken or busy router.}
+\step{\textbf{Disadvantages:} longer addresses in each packet, a routing decision for each packet, packets can arrive in the wrong order, and quality of service is hard to promise.}
+\answer{Datagrams are simple and robust; virtual circuits give order and guarantees at the price of setup and state.}
+\end{pyq}
+
+\begin{pyq}{The best packet size}{NIT Patna, CS44113 mid-sem, 2023, Q4 (again in 2026)}{part of 6 marks}
+\question{$M$ bits of user data are sent over a path of $k$ hops as a series of packets, each with $X$ data bits and $P$ header bits. The bit rate is $B$ bps and the propagation delay is negligible. Determine the end-to-end delay. What value of $X$ minimizes it?}
+\step{Number of packets: $M/X$. Bits sent by the source: $(M/X)(X+P)$. Time: $\frac{(X+P)M}{XB}$.}
+\step{The last packet must still be sent again by the $k-1$ routers: $(k-1)\frac{X+P}{B}$.}
+\step{Total: $T=\frac1B\left[(X+P)\frac MX+(k-1)(X+P)\right]$.}
+\step{Set the derivative to zero: $-\frac{PM}{X^2}+(k-1)=0$, so $X^2=\frac{PM}{k-1}$.}
+\answer{$X=\sqrt{\dfrac{MP}{k-1}}$. Small packets waste headers; large packets make every router wait.}
+\end{pyq}

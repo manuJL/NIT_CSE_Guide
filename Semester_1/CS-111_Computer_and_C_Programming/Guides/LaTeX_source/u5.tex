@@ -1,0 +1,212 @@
+\clearpage
+\section{Unit 5: Loops, arrays, strings, pointers, structures}
+\subsection{Loops}
+\idea{A loop repeats a block as long as a condition is true.}
+\begin{center}
+\begin{tikzpicture}[scale=0.88,transform shape]
+\node[font=\small\sffamily] at (0,1.9){while (and for)};\node[fd](a) at (0,0.5){condition};\node[fp](b) at (0,-1.3){body};\draw[fa](0,1.6)--(a);\draw[fa](a)--node[yn,right]{true}(b);\draw[fa](b.west)--(-1.7,-1.3)|-(a.west);\draw[fa](a.east)--node[yn,above]{false}(2.1,0.5)--(2.1,-2.2);
+\node[font=\small\sffamily] at (7,1.9){do \dots\ while};\node[fp](c) at (7,0.6){body};\node[fd](d) at (7,-1){condition};\draw[fa](7,1.6)--(c);\draw[fa](c)--(d);\draw[fa](d.west)--node[yn,above]{true}(5,-1)|-(c.west);\draw[fa](d)--node[yn,right]{false}(7,-2.3);
+\end{tikzpicture}\par\smallskip{\small\color{gray!50!black}Left: the test comes first. Right: the body runs at least once.}
+\end{center}
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+ & \cc{for} & \cc{while} & \cc{do ... while}\\\midrule
+Form & \cc{for (start; test; step)} & \cc{while (test)} & \cc{do \{ ... \} while (test);}\\
+Test & before the body & before the body & after the body\\
+Smallest number of rounds & 0 & 0 & \textbf{1}\\
+Best for & a known number of rounds & an unknown number & menus, input that must be read once\\\bottomrule
+\end{tabularx}}
+\prog{All three loops, break and continue (our own example)}{loops}
+\textbf{\cc{break}} leaves the loop. \textbf{\cc{continue}} jumps to the next round. \textbf{Two tricks for digits:} \cc{n \% 10} is the last digit and \cc{n / 10} cuts it off.
+
+\subsection{Arrays}
+\idea{An array is a row of boxes of the same type with one name. The first box has the number 0.}
+\cfig{\begin{tikzpicture}
+\foreach \v [count=\i from 0] in {10,20,30,40,50}{\node[cell,minimum width=14mm] at (\i*1.4,0){\v};\node[idx] at (\i*1.4,0.6){\cc{a[\i]}};\pgfmathtruncatemacro{\k}{1000+4*\i}\node[idx] at (\i*1.4,-0.6){\k};}
+\node[font=\small,right] at (6.6,-0.6){addresses with a 4-byte \cc{int}};
+\end{tikzpicture}}{\cc{int a[5] = \{10, 20, 30, 40, 50\};}}
+\keyf{\text{address of }a[i]=\text{base}+i\times\text{size of one element}}
+\textbf{Two dimensions.} \cc{int m[3][4];} has 3 rows and 4 columns. C stores it \emph{row by row}:
+\keyf{\text{address of }m[i][j]=\text{base}+(i\times\text{columns}+j)\times\text{size}}
+\cfig{\begin{tikzpicture}
+\foreach \r in {0,1,2}{\foreach \c in {0,1,2,3}{\node[cell,fill={\ifnum\r=1 cblight\else white\fi}] at (\c*0.9,-\r*0.7){\footnotesize\r\c};}\node[idx] at (-0.9,-\r*0.7){row \r};}
+\draw[->,thick](3.3,-0.7)--(4.4,-0.7);
+\foreach \k in {0,...,11}{\pgfmathtruncatemacro{\r}{int(\k/4)}\pgfmathtruncatemacro{\c}{mod(\k,4)}\node[cell,minimum width=6mm,fill={\ifnum\r=1 cblight\else white\fi}] at (4.9+\k*0.6,-0.7){\scriptsize\r\c};}
+\end{tikzpicture}}{A table of 3 rows and 4 columns, and how it lies in memory.}
+
+\textbf{Ways to give start values:} \cc{int a[3] = \{1,2,3\};} \quad \cc{int a[] = \{1,2,3\};} \quad \cc{int a[5] = \{1\};} (the rest is 0) \quad \cc{int m[2][2] = \{\{1,2\},\{3,4\}\};}
+
+\subsection{Strings}
+\idea{A string is an array of characters that ends with the invisible character \cc{'\textbackslash0'}.}
+\cfig{\begin{tikzpicture}\foreach \v [count=\i from 0] in {N,I,T,\textbackslash0,?,?}{\node[cell] at (\i*0.9,0){\cc{\v}};\node[idx] at (\i*0.9,-0.55){\i};}\end{tikzpicture}}{\cc{char s[6] = "NIT";} The length is 3, the size is 6.}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\cc{strlen(s)} & number of characters before \cc{'\textbackslash0'}\\
+\cc{strcpy(to, from)} & copies; \cc{to} must be large enough\\
+\cc{strcat(a, b)} & puts \cc{b} behind \cc{a}\\
+\cc{strcmp(a, b)} & 0 if equal, negative if \cc{a} comes first in the character table, positive otherwise\\\bottomrule
+\end{tabularx}
+\prog{The four functions of string.h (our own example)}{strings}
+
+\subsection{Pointers}
+\idea{A pointer is a variable that holds the address of another variable.}
+\life{A house number is not the house. With the number you can find the house and paint its door.}
+\cfig{\begin{tikzpicture}
+\node[cell,minimum width=18mm](p) at (0,0){1000};\node[font=\small\ttfamily] at (0,0.7){p};\node[idx] at (0,-0.6){address 2000};
+\node[cell,minimum width=18mm,fill=ansgreen!18](x) at (4.4,0){25};\node[font=\small\ttfamily] at (4.4,0.7){x};\node[idx] at (4.4,-0.6){address 1000};
+\draw[->,very thick,trapred](p)--(x);\node[align=left,font=\small] at (9,0){\cc{p = \&x;} \ \ \cc{\&} = address of\\\cc{*p} is 25 \ \ \cc{*} = value at};
+\end{tikzpicture}}{\cc{int x = 25, *p = \&x;}}
+\prog{First steps with pointers (our own example)}{pbasic}
+\begin{itemize}
+\item \textbf{Pointer and array:} the name of an array is (nearly always) the address of its first element. So \cc{a[i]} and \cc{*(a+i)} are the same.
+\item \textbf{Pointer arithmetic:} \cc{p + 1} moves one \emph{element} further, not one byte.
+\item \textbf{Allowed:} pointer $\pm$ whole number; pointer $-$ pointer in the same array; comparing. \textbf{Not allowed:} adding or multiplying two pointers.
+\item \cc{NULL}: points to nothing. \cc{void *}: an address without a type; needs a cast before use.
+\item \cc{int *q[5]} is an array of 5 pointers. \cc{int (*q)[5]} is one pointer to an array of 5.
+\end{itemize}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\cc{*p++} & value at \cc{p}, then \cc{p} moves on\\
+\cc{*++p} & \cc{p} moves first, then the value\\
+\cc{++*p} & the \emph{value} is made 1 larger, \cc{p} stays\\
+\cc{(*p)++} & the old value is used, then the value is made 1 larger\\\bottomrule
+\end{tabularx}
+
+\subsection{Dynamic memory}
+\idea{Sometimes the size is known only while the program runs. Then you ask for memory with \cc{malloc} and give it back with \cc{free}.}
+\cmp{Point}{Static allocation}{Dynamic allocation}{When & at compile time & at run time\\ Example & \cc{int a[100];} & \cc{int *a = malloc(n * sizeof(int));}\\ Size & fixed & can be chosen and changed (\cc{realloc})\\ Place & stack or data area & heap\\ Freed & by itself & by you, with \cc{free}\\}
+\cc{calloc(n, size)} is like \cc{malloc} but fills the memory with zeros. All of them give \cc{NULL} if there is no memory.
+
+\subsection{Structures and unions}
+\idea{A structure puts different things under one name, like one form for one student.}
+\begin{code}{Defining and using a structure}
+struct student {            /* a new type */
+    char  name[30];
+    int   roll;
+    float marks;
+};
+struct student s = {"Asha", 12, 81.5};
+struct student *p = &s;
+s.roll = 13;                /* dot: with the variable */
+p->marks = 90;              /* arrow: with a pointer, same as (*p).marks */
+\end{code}
+\cfig{\begin{tikzpicture}
+\node[cell,minimum width=40mm] at (0,0){name (10)};\node[cell,minimum width=8mm,fill=gray!20] at (2.4,0){\scriptsize 2};\node[cell,minimum width=16mm] at (3.6,0){age (4)};\node[cell,minimum width=16mm] at (5.2,0){salary (4)};\node[font=\small\sffamily] at (-3.2,0){struct};\node[font=\small] at (7.4,0){20 bytes};
+\node[cell,minimum width=48mm,fill=cblight] at (0.4,-1.2){name, age and salary share this place};\node[font=\small\sffamily] at (-3.2,-1.2){union};\node[font=\small] at (4.2,-1.2){12 bytes};
+\end{tikzpicture}}{Numbers in brackets are bytes. The grey box is \emph{padding}: empty bytes, so that \cc{age} begins at a multiple of 4.}
+\cmp{Point}{struct}{union}{Memory & every member has its own place & all members share one place\\ Size & at least the sum of all members & at least the largest member\\ Valid at one time & all members & only the one written last\\ Use & records: student, date, employee & save memory; one value of changing type\\}
+
+\traps{\cc{for (i = 0; i <= n; i++)} for $n$ elements & It reads \cc{a[n]}, which does not exist. Write \cc{i < n}.\\
+\cc{int *p; *p = 5;} & \cc{p} points nowhere yet. First \cc{p = \&x;}\\
+\cc{if (s1 == s2)} for strings & This compares addresses. Use \cc{strcmp(s1, s2) == 0}.\\
+\cc{scanf("\%s", \&name)} & \cc{name} is already an address: \cc{scanf("\%29s", name)}.\\
+Forgetting \cc{;} after the \cc{\}} of a structure & The error message appears in the next line and is hard to read.\\
+Copying a string without room for \cc{'\textbackslash0'} & ``NIT'' needs 4 characters, not 3.\\}
+
+\solved{5}
+\begin{pyq}{while and do\dots while}{NIT Hamirpur, CS-101 end-sem, June 2023, Q5; similar NIT Delhi, mid-sem 2023, Q3}{5 marks}
+\question{What is the major difference between a while loop and a do\dots while loop? Are there cases that can be expressed with do\dots while but not with a for loop?}
+\step{\cc{while} tests first; the body may run 0 times. \cc{do ... while} tests last; the body runs at least once.}
+\step{Second part: no. Every \cc{do ... while} can be written as a \cc{for}. Example: \cc{do \{ body \} while (c);} is the same as \cc{for (int first = 1; first || c; first = 0) \{ body \}}.}
+\step{The reason: \cc{for}, \cc{while} and \cc{do ... while} can all repeat ``as long as a condition is true''. One extra variable forces the first round.}
+\answer{Difference: place of the test. No such cases exist; only the form is less natural. (A \cc{continue} inside the body needs care in such a change.)}
+\end{pyq}
+
+\begin{pyq}{Sum of the digits}{NIT Hamirpur, CS-101 mid-sem, Jan 2023, Q4}{4 marks}\label{q:dig}
+\question{Write a C program to find the sum of the individual digits of a five-digit positive integer entered by the user (96785 gives 35).}
+\step{Take the last digit with \cc{\% 10}, add it, cut it off with \cc{/ 10}. Repeat until nothing is left.}
+\answer{The loop works for every number of digits.}
+\end{pyq}
+\prog{Sum of digits (input: 96785)}{sumdigits}
+
+\begin{pyq}{Digits after the point}{NIT Hamirpur, CS-101 mid-sem, Jan 2023, Q5}{4 marks}
+\question{Write a C program to count the number of digits after the decimal point with the help of a loop. For 84.4567 the output is 4.}
+\step{Read the number as text. Go to the point. Count the digits behind it.}
+\step{Why not as \cc{float}? 84.4567 cannot be stored exactly in binary. A loop such as ``multiply by 10 until it is whole'' may then give a wrong count.}
+\answer{See the program. If your course has not reached strings, write the multiply loop and add this warning in one line.}
+\end{pyq}
+\prog{Digits after the point (input: 84.4567)}{afterpoint}
+
+\begin{pyq}{Are two arrays equal?}{NIT Hamirpur, CS-101 end-sem, Dec 2019, Q6}{5 marks}
+\question{Two arrays A and B have 10 integers each. Write a function that returns true if A[i] equals B[i] for all i and false if at least one element is not equal.}
+\step{Look for \emph{one} difference. As soon as it is found, return 0.}
+\step{Only after the whole loop you may return 1.}
+\answer{A common mistake is \cc{else return 1;} inside the loop. Then only the first pair is compared.}
+\end{pyq}
+\prog{Compare two arrays (input: 1 to 10, then the same with 11 at the end)}{equal}
+
+\begin{pyq}{Multiply two matrices}{NIT Hamirpur, CSD-113 end-sem, Dec 2014, Q5(b); algorithm: NIT Arunachal Pradesh, end 2024, Q4}{5 marks}
+\question{Write a program to multiply two matrices.}
+\step{Condition: columns of A = rows of B.}
+\step{$c_{ij}=\sum_ka_{ik}b_{kj}$: three loops, for $i$, $j$ and $k$. Set $c_{ij}=0$ before the inner loop.}
+\step{By hand: $\begin{bmatrix}1&2&3\\4&5&6\end{bmatrix}\begin{bmatrix}1&0\\0&1\\2&2\end{bmatrix}=\begin{bmatrix}7&8\\16&17\end{bmatrix}$.}
+\answer{See the program; it prints the same matrix.}
+\end{pyq}
+\prog{Matrix multiplication (input: the sizes and the numbers of the example)}{matmul}
+
+\begin{pyq}{Append strings, with dynamic memory}{NIT Hamirpur, CSD-113 end-sem, Dec 2014, Q3(a)}{7 marks}
+\question{Write a function which accepts two strings and appends the first string after the second. Allocate the memory for both strings dynamically in main.}
+\step{The result is second + first. So the memory of the \emph{second} string must have room for both.}
+\step{Go to the end of the second string, copy the first behind it, close with \cc{'\textbackslash0'}. Free the memory.}
+\answer{Input \cc{World Hello} gives \cc{HelloWorld}.}
+\end{pyq}
+\prog{Append (input: World Hello)}{append}
+
+\begin{pyq}{Pointer to pointer}{NIT Hamirpur, CSD-113 end-sem, Dec 2014, Q6(a)}{5 marks}
+\question{Write and explain the output of the code. (We print the differences as int, as the paper does.)}
+\begin{center}\begin{tikzpicture}
+\foreach \i in {0,...,4}{\node[cell](a\i) at (\i*2.1,0){\i};\node[idx] at (\i*2.1,-0.55){\cc{a[\i]}};\node[cell,fill=cblight](p\i) at (\i*2.1,1.6){};\fill(\i*2.1,1.6)circle(1.5pt);\draw[->,thick](\i*2.1,1.6)--(a\i);\node[idx,right=0pt] at (\i*2.1+0.42,1.6){\cc{p[\i]}};}
+\node[key](q) at (2.1,3){\cc{ptr}};\draw[->,thick,trapred](q)--(p1);\node[font=\small,text=trapred] at (4.4,3){after the first \cc{ptr++}};
+\end{tikzpicture}\end{center}
+\step{\cc{ptr++}: \cc{ptr} points to \cc{p[1]}, which points to \cc{a[1]} = 1. So \cc{ptr-p} = 1, \cc{*ptr-a} = 1, \cc{**ptr} = 1.}
+\step{\cc{*ptr++}: \cc{++} binds first, so \cc{ptr} moves to \cc{p[2]}. The value that \cc{*} reads is not used. Output 2 2 2. The next line prints the same.}
+\step{\cc{++*ptr}: now the \emph{content} of \cc{p[2]} is moved to \cc{a[3]}. \cc{ptr} itself stays. Output 2 3 3.}
+\answer{\cc{1 1 1}, \cc{2 2 2}, \cc{2 2 2}, \cc{2 3 3}}
+\end{pyq}
+\prog{The program of the paper}{pquiz}
+
+\begin{pyq}{Dynamic array, largest odd number}{NIT Hamirpur, CS-101 end-sem, Feb 2023, Q7}{5 marks}
+\question{What is dynamic memory allocation? How is it different from static allocation? Create a one-dimensional integer array with dynamic memory to read $n$ numbers. Display the largest odd number.}
+\step{Theory: the comparison table in this unit (four lines are enough).}
+\step{Program: \cc{malloc}, test for \cc{NULL}, read, search, \cc{free}.}
+\step{There may be no odd number at all. The variable \cc{found} takes care of it.}
+\answer{For 12, 7, 31, 40, 9, 18 the result is 31.}
+\end{pyq}
+\prog{Largest odd number (input: 6, then 12 7 31 40 9 18)}{dyn}
+
+\begin{pyq}{Compare two dates}{NIT Hamirpur, CS-101 end-sem, Dec 2019, Q7}{5 marks}
+\question{Write a program in C using structure to compare two dates. Example: 7/3/2019 is earlier than 24/12/2019.}
+\step{A structure with day, month and year.}
+\step{Compare the years first. Only if they are equal compare the months, then the days.}
+\answer{See the program. The words ``using structure'' must be visible: define \cc{struct date}.}
+\end{pyq}
+\prog{Dates (input: 7/3/2019 and 24/12/2019)}{dates}
+
+\begin{pyq}{Employees with three years of service}{NIT Hamirpur, CS-101 end-sem, Feb 2023, Q5}{5 marks}
+\question{A structure employee holds code, name and date of joining. Create an array of structures, enter data, ask for the current date and display the names of the employees whose tenure is at least 3 years.}
+\step{Put a \cc{struct date} inside \cc{struct employee}.}
+\step{Full years: difference of the years, minus 1 if the day of this year has not come yet.}
+\step{Test, with today = 22/2/2023: joined 15/7/2019: 3 full years. Joined 1/3/2020: only 2 full years. Joined 10/1/2022: 1.}
+\answer{Only the first employee is printed.}
+\end{pyq}
+\prog{Employees (input: three employees, then 22 2 2023)}{employee}
+
+\begin{pyq}{Structure and union with the same members}{NIT Hamirpur, CS-101 end-sem, June 2023, Q7 (second part); similar NIT Durgapur, end 2023, Q4}{part of 5 marks}
+\question{What is the main difference between a structure and a union? Consider both with the members char name[10], int age, float salary. What differences will be observed?}
+\step{Memory: the members need $10+4+4=18$ bytes. The structure takes 20 with 2 bytes of padding. The union takes the largest member, 10, rounded up to 12.}
+\step{Use: in the structure all three values stay. In the union writing \cc{age} destroys the beginning of \cc{name}.}
+\answer{Structure: 20 bytes, all members valid. Union: 12 bytes, only the last written member valid. (Sizes for a 4-byte \cc{int}.)}
+\end{pyq}
+\prog{Structure and union}{su}
+
+\begin{pyq}{Rectangle inside a rectangle}{NIT Hamirpur, CSD-113 end-sem, Dec 2014, Q6(b)}{5 marks}
+\question{Write a function that returns 1 if the first rectangle is completely contained inside the second and 0 otherwise. Hint: check the lower left and the upper right corners.}
+\step{A rectangle is known by two corners $(x_1,y_1)$ and $(x_2,y_2)$. Lower left inside: $x_1$ and $y_1$ not smaller. Upper right inside: $x_2$ and $y_2$ not larger.}
+\answer{Four comparisons joined with \cc{\&\&}.}
+\end{pyq}
+\prog{Rectangles}{rect}
+
+\begin{pyq}{Addresses in a 2-D array}{NIT Jalandhar, CSFC0101 end-sem, Dec 2024, Q7}{4 marks}
+\question{\cc{int A[4][5]}, an integer has 2 bytes, base address 1260. Compute (a) A, (b) A+2, (c) A[3], (d) A[2]+3, (e) \&A[1], (f) \&A[2]+3, (g) *(\&A[2]+2), (h) \&A[6]+2.}
+\step{One row has $5\times2=10$ bytes. \cc{A} counts in rows, \cc{A[i]} counts in elements.}
+\step{(a) 1260. (b) $1260+2\cdot10=1280$. (c) $1260+30=1290$. (d) $1280+3\cdot2=1286$.}
+\step{(e) 1270. (f) \cc{\&A[2]} is a pointer to a row: $1280+3\cdot10=1310$. (g) $1280+20=1300$, the address of row 4. (h) $1320+20=1340$.}
+\answer{1260, 1280, 1290, 1286, 1270, 1310, 1300, 1340. (g) and (h) lie outside the array: only the address can be calculated, the place must not be used.}
+\end{pyq}

@@ -1,0 +1,13 @@
+\begin{qbox}{Supernode with a voltage-controlled source: find $I_o$}{Mid 2026 Q2, 6 marks}
+\asked{Find $I_o$ in the 12\ohm\ resistor on the left.}
+\begin{cir}\draw (0,0) to[R,l=$12\,\Omega$,i<_=$I_o$] (0,2.4) -- (0,3.8) to[R,l=$6\,\Omega$] (7,3.8) -- (7,2.4); \draw (3.5,2.4) to[ds=$2V_x$] (0,2.4); \draw (3.5,2.4) to[R,l=$12\,\Omega$] (7,2.4); \draw (3.5,2.4) to[R,l_=$6\,\Omega$,v^=$V_x$] (3.5,0); \draw (7,0) to[vsr=6 V] (7,2.4); \draw (0,0)--(7,0); \gnd{2,0} \nd{0,2.4}{left}{L} \nd{3.5,2.4}{above}{M}\end{cir}
+\method{A voltage source between two unknown nodes makes a supernode: one source equation and one KCL for both nodes together.}
+\step{Source equation: $V_x=V_M$, so $V_L=V_M+2V_M=3V_M$.\mk{1.5}}
+\step{KCL for the bubble around L and M:
+\[\frac{V_L-6}{6}+\frac{V_L}{12}+\frac{V_M-6}{12}+\frac{V_M}{6}=0 .\]\mkd{2}}
+\step{Put $V_L=3V_M$ and multiply by 12:
+\begin{align*}6V_M-12+3V_M+V_M-6+2V_M&=0\\12V_M&=18\\V_M&=1.5\text{ V} .\end{align*}\mkd{1.5}}
+\step{$V_L=4.5$ V, so $I_o=\dfrac{4.5}{12}=0.375$ A.\mk{1}}
+\ans{$I_o=0.375$ A downward.}
+\traps{Writing KCL at L alone & the current in the $2V_x$ source is unknown; the supernode avoids it}
+\end{qbox}

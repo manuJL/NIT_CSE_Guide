@@ -1,0 +1,30 @@
+\begin{sq}{37}{Derive the acceptance angle and the numerical aperture}
+\qtext{Show the index profile of a step-index fibre. Prove $\sin\theta_a=\sqrt{n_1^2-n_2^2}/n_0$. What is the fractional refractive index change $\Delta$? Prove $\text{NA}=n_1\sqrt{2\Delta}$.}
+\asked{You must draw the index profile, derive the formula for the acceptance angle, define $\Delta$, and derive the short formula $\text{NA}=n_1\sqrt{2\Delta}$. This is the most repeated fibre derivation (12 papers).}
+\method{Use Snell's law where the light enters the fibre. Use the condition for total internal reflection at the wall between core and cladding. Join the two with $\cos\theta=\sqrt{1-\sin^2\theta}$.}
+\step{\textbf{Draw the figure above.} A ray enters the core from a medium of index $n_0$ at the angle $\theta_a$ to the axis. It refracts to the angle $\theta_r$ and meets the wall at the angle $\theta=90^\circ-\theta_r$, measured from the normal. The step-index profile is $n=n_1$ in the core and $n=n_2$ in the cladding (see the profile figure in S46). \mk{1}}
+\step{\textbf{Snell's law at the entry face:}
+\[n_0\sin\theta_a=n_1\sin\theta_r.\] \mk{1}}
+\step{\textbf{Condition at the wall.} The steepest ray that is still trapped meets the wall exactly at the critical angle, $\theta=\theta_c$. So $\theta_r=90^\circ-\theta_c$, and
+\calc{\sin\theta_r&=\sin(90^\circ-\theta_c)\\&=\cos\theta_c.} \mk{1}}
+\step{\textbf{Find $\cos\theta_c$.} From S47, $\sin\theta_c=n_2/n_1$. Therefore
+\calc{\cos\theta_c&=\sqrt{1-\sin^2\theta_c}\\&=\sqrt{1-\frac{n_2^2}{n_1^2}}\\&=\sqrt{\frac{n_1^2-n_2^2}{n_1^2}}\\&=\frac{\sqrt{n_1^2-n_2^2}}{n_1}.}}
+\step{\textbf{Put it into Snell's law.} The $n_1$ cancels:
+\calc{n_0\sin\theta_a&=n_1\times\frac{\sqrt{n_1^2-n_2^2}}{n_1}\\&=\sqrt{n_1^2-n_2^2}\\\sin\theta_a&=\frac{\sqrt{n_1^2-n_2^2}}{n_0}.}
+Any ray that enters at an angle smaller than $\theta_a$ is guided. \mk{1}}
+\step{\textbf{Numerical aperture} means light-gathering power. It is defined as
+\[\text{NA}=n_0\sin\theta_a=\sqrt{n_1^2-n_2^2}.\]
+In air $n_0=1$, so $\text{NA}=\sin\theta_a$.}
+\step{\textbf{Fractional index change.} It is the fractional drop of the index from core to cladding (about 0.01):
+\[\Delta=\frac{n_1-n_2}{n_1},\qquad\text{so}\qquad n_1-n_2=n_1\Delta.\]
+\textbf{Now write NA with $\Delta$.} Factorise the difference of squares. Because $n_2$ is almost equal to $n_1$, put $n_1+n_2\approx2n_1$:
+\calc{n_1^2-n_2^2&=(n_1+n_2)(n_1-n_2)\\&\approx2n_1\times n_1\Delta\\&=2n_1^2\Delta.}
+Take the square root:
+\[\text{NA}=n_1\sqrt{2\Delta}.\] \mk{2}}
+\ans{$\sin\theta_a=\sqrt{n_1^2-n_2^2}/n_0$;\quad $\Delta=(n_1-n_2)/n_1$;\quad $\text{NA}=\sqrt{n_1^2-n_2^2}=n_1\sqrt{2\Delta}$.}
+\begin{traps}
+Using $\theta_c$ at the entry face & at the entry face it is ordinary refraction; TIR happens at the wall\\
+Forgetting $n_1+n_2\approx2n_1$ & that approximation is how $n_1\sqrt{2\Delta}$ appears
+\end{traps}
+\tip{The \textbf{acceptance cone} is the cone of half-angle $\theta_a$ around the axis; all light entering inside it is guided. Draw it (figure below) when ``acceptance cone'' is asked.}
+\end{sq}

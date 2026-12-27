@@ -1,0 +1,115 @@
+\section{Unit 5: Queues}
+\subsection{Words and Little's law}
+\idea{Customers come at random, wait, are served, and leave. We want to know: how many wait, and how long?}
+\cfig{\begin{tikzpicture}[>=Stealth]\draw[->,thick](-2.6,0)node[left]{arrivals $\lambda$}--(-.2,0);\foreach \x in {0,.55,1.1,1.65}\node[circle,draw=cbblue,fill=ideaorange!25,minimum size=4.5mm] at (\x+.2,0){};\draw(-.1,-.4)--(2.3,-.4)(-.1,.4)--(2.3,.4);\node[bx,minimum height=1cm](s) at (3.8,0){server $\mu$};\draw[->](2.3,0)--(s);\draw[->,thick](s)--(6.6,0)node[right]{departures};\draw[<->](-.1,-.8)--node[below]{queue: $L_q$, $W_q$}(2.3,-.8);\draw[<->](-.1,1)--node[above]{system: $L$, $W$}(4.8,1);\end{tikzpicture}}{The two averages: in the queue only, and in the whole system.}
+
+\textbf{Kendall's notation} $A/B/c:N/\text{discipline}$: arrivals / service / number of servers : capacity / order. M = memoryless (Poisson arrivals, exponential service), G = general, D = constant. FCFS = first come, first served.
+
+$\lambda$ = arrival rate, $\mu$ = service rate of one server, $\rho=\frac{\lambda}{c\mu}$ = utilisation. An infinite queue is stable only if $\rho<1$.
+\keyf{L=\lambda W,\qquad L_q=\lambda W_q\ \text{(Little)},\qquad W=W_q+\frac1\mu,\qquad L=L_q+\frac\lambda\mu}
+\remember{Know \textbf{one} of the four values $L,L_q,W,W_q$, and these relations give the other three. If the capacity is finite, use the \emph{effective} rate $\lambda_e=\lambda(1-p_N)$.}
+
+\subsection{M/M/1}
+All birth rates are $\lambda$ and all death rates $\mu$. So $p_n=\rho^np_0$ and $\sum\rho^n=\frac1{1-\rho}$:
+\keyf{p_0=1-\rho,\quad p_n=(1-\rho)\rho^n,\quad L=\frac\rho{1-\rho},\quad L_q=\frac{\rho^2}{1-\rho},\quad W=\frac1{\mu-\lambda},\quad W_q=\frac{\rho}{\mu-\lambda}}
+Proof of $L$: $\sum n(1-\rho)\rho^n=(1-\rho)\rho\sum n\rho^{n-1}=(1-\rho)\rho\frac1{(1-\rho)^2}$. Also $P(n\ge k)=\rho^k$, the probability of at least $k$ customers. The time in the system is exponential: $P(T>t)=e^{-(\mu-\lambda)t}$.
+
+\needspace{16\baselineskip}\subsection{The other models of the syllabus}
+Write $a=\lambda/\mu$. All results come from the birth--death formula.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{12.2cm}@{}}\toprule
+\textbf{Model} & \textbf{Results}\\\midrule\endhead\bottomrule\endfoot
+\textbf{M/M/c} & $p_n=\frac{a^n}{n!}p_0$ for $n\le c$, \ $p_n=\frac{a^n}{c!\,c^{n-c}}p_0$ for $n\ge c$. \par $\displaystyle\frac1{p_0}=\sum_{n=0}^{c-1}\frac{a^n}{n!}+\frac{a^c}{c!(1-\rho)}$, \quad $\displaystyle L_q=\frac{a^c\,\rho}{c!(1-\rho)^2}\,p_0$\\[4pt]
+M/M/2 (short form) & $p_0=\frac{1-\rho}{1+\rho}$, \quad $L=\frac{2\rho}{1-\rho^2}$, \quad $L_q=\frac{2\rho^3}{1-\rho^2}$, \quad with $\rho=\frac\lambda{2\mu}$\\[4pt]
+\textbf{M/M/1, capacity $N$} & $p_0=\frac{1-\rho}{1-\rho^{N+1}}$ (for $\rho=1$: $\frac1{N+1}$), \ $p_n=\rho^np_0$, \ $L=\sum np_n$. Lost customers: $p_N$. Here $\rho$ may be above 1.\\[4pt]
+\textbf{M/M/c, capacity $N$} & same $p_n$ as M/M/c, but only up to $N$; $L_q=\sum_{n=c}^N(n-c)p_n$; \ $L-L_q=a(1-p_N)$\\[4pt]
+\textbf{M/M/$\infty$} (self-service) & $p_n=e^{-a}\frac{a^n}{n!}$: Poisson with mean $a$. $L=a$, $L_q=0$, $W=\frac1\mu$\\[4pt]
+\textbf{Finite source} ($K$ machines, 1 repairer) & birth rate $(K-n)\lambda$: \ $p_n=\frac{K!}{(K-n)!}a^np_0$, $n=0..K$; \quad $L=K-\frac{1-p_0}{a}$\\[4pt]
+\textbf{M/G/1} & service time with mean $\frac1\mu$ and variance $\sigma_s^2$: \quad $L_q=\frac{\lambda^2\sigma_s^2+\rho^2}{2(1-\rho)}$ \ (\textbf{Pollaczek--Khintchine})\\
+\end{longtable}
+
+\begin{wex}{What the formula of Pollaczek and Khintchine says}
+Let $\lambda=5$ and $\mu=10$ per hour, so $\rho=\frac12$.
+
+Exponential service: $\sigma_s^2=\frac1{100}$, \ $L_q=\frac{0.25+0.25}{2\cdot0.5}=0.5$.
+
+Constant service: $\sigma_s^2=0$, \ $L_q=\frac{0+0.25}{2\cdot0.5}=0.25$.
+
+The \emph{same} average speed, but only half the queue. Irregular service makes long queues.
+\end{wex}
+
+\begin{wex}{A small car park: M/M/1 with capacity $N=3$}
+$\lambda=4$, $\mu=6$ per hour, $\rho=\frac23$. The four weights are $1,\frac23,\frac49,\frac8{27}$ with the sum $\frac{65}{27}$.
+
+$p_0=\frac{27}{65}=0.415$, \ $p_3=\frac8{65}=0.123$: 12.3\% of the cars are sent away.
+
+$L=\frac{18+2\cdot12+3\cdot8}{65}=\frac{66}{65}=1.015$. \ $\lambda_e=4\cdot\frac{57}{65}=3.508$. \ $W=L/\lambda_e=0.289$ h.
+\end{wex}
+
+\traps{Rates and times mixed up & ``Mean service time 5 minutes'' means $\mu=12$ per hour. First bring all to rates in the same unit.\\
+$L_q=L-1$ & Wrong. $L_q=L-\rho$ for one server.\\
+$\rho=\lambda/\mu$ for two servers & $\rho=\lambda/(2\mu)$.\\
+Waiting in the queue or in the system? & ``Waits for his turn'' = $W_q$. ``Time spent there'' = $W$.\\}
+
+\solved{5}
+\begin{pyq}{Single server: five questions, one method}{NIT Hamirpur: CSS-210 end-sem, Dec 2019, Q10, and Dec 2014, Q8(c); CSS-210 supplementary, Q9; MA-215 supplementary, Q5(A), (B); MA-212 end-sem, Dec 2022, Q7}{4 to 6 marks each}\label{q:mm1}
+\question{(a) $\lambda=4$ per minute, $\rho=0.7$: mean number in system and queue, probability that the server is idle, congestion rate, mean time in the system. (b) Phone booth: mean time between arrivals 10 min, mean service 8 min: average number of callers. (c) Arrival rate $\frac1{12}$, departure rate $\frac14$: probability that the phone is busy. (d) Duplicating machine: 5 jobs per hour, mean 6 minutes: idle time, average time of a job in the system. (e) Bank: 54 clients in 6 hours, 5 minutes each: $L$, $L_q$, waiting time. (f) Airport: 20 planes per hour; 60 landings per hour in good weather and 30 in bad weather: planes waiting in the air and waiting time.}
+\begin{center}\begin{tabular}{@{}lccccccc@{}}\toprule
+ & $\lambda$ & $\mu$ & $\rho$ & $L=\frac\rho{1-\rho}$ & $L_q=\frac{\rho^2}{1-\rho}$ & $W=\frac1{\mu-\lambda}$ & $W_q=\frac{L_q}\lambda$\\\midrule
+(a) & 4/min & 5.714 & 0.7 & 2.333 & 1.633 & 0.583 min & 0.408 min\\
+(b) & 6/h & 7.5 & 0.8 & \textbf{4} & 3.2 & 40 min & 32 min\\
+(c) & 1/12 & 1/4 & \textbf{1/3} & 0.5 & 0.167 & 6 & 2\\
+(d) & 5/h & 10 & 0.5 & 1 & 0.5 & \textbf{12 min} & 6 min\\
+(e) & 9/h & 12 & 0.75 & \textbf{3} & \textbf{2.25} & \textbf{20 min} & 15 min\\
+(f) good & 20/h & 60 & 1/3 & 0.5 & \textbf{1/6} & 1.5 min & \textbf{30 s}\\
+(f) bad & 20/h & 30 & 2/3 & 2 & \textbf{4/3} & 6 min & \textbf{4 min}\\\bottomrule
+\end{tabular}\end{center}
+\step{(a) Idle: $p_0=1-\rho=0.3$. ``Congestion rate'' we read as the utilisation $\rho=0.7$, the probability that an arriving customer must wait. (The word has no single fixed meaning; write your definition.)}
+\step{(d) Idle: $1-\rho=50\%$ of the day, 4 of 8 hours. (f) ``In the stack'' means waiting, so use $L_q$ and $W_q$.}
+\answer{The bold values answer the questions. In (e) the question asks for the ``waiting time in the system'': 20 minutes, of which 15 are in the line.}
+\end{pyq}
+
+\begin{pyq}{Two servers}{NIT Hamirpur: CSS-210 end-sem, Dec 2014, Q9; CSS-210 supplementary, Q10; MA-212 end-sem, Nov 2023, Q5(b)}{4; 6; 5 marks}\label{q:mm2}
+\question{(a) 20 customers per hour. Is one server with 22 per hour better, or two servers with 11 per hour each? (b) Two servers, $\lambda=10$, $\mu=15$ per hour: percentage of idle time of each server. (c) Telephone exchange with two operators, 15 calls per hour, mean 5 minutes: expected waiting time.}
+\step{(a) One server: $W=\frac1{22-20}=0.5$ h $=30$ min, \ $W_q=\frac{20/22}{2}=0.4545$ h $=27.3$ min.}
+\step{Two servers: $\rho=\frac{20}{22}=0.909$. $L=\frac{2\rho}{1-\rho^2}=10.48$, \ $W=L/20=0.524$ h $=31.4$ min, \ $W_q=0.524-\frac1{11}=0.433$ h $=26$ min.}
+\step{(b) $\rho=\frac{10}{30}=\frac13$. Each server is idle for $1-\rho=\frac23=66.7\%$ of the time.}
+\step{(c) $\mu=12$, $\rho=\frac{15}{24}=0.625$. $L_q=\frac{2\rho^3}{1-\rho^2}=\frac{0.4883}{0.6094}=0.801$. \ $W_q=\frac{0.801}{15}=0.0534$ h.}
+\answer{(a) For the total time the single fast server is better (30 against 31.4 minutes), although one waits a little longer in the line. (b) 66.7\%. (c) 3.2 minutes.}
+\end{pyq}
+
+\begin{pyq}{Derive (M/M/c):(N/FCFS)}{NIT Hamirpur, MA-212 end-sem, Nov 2023, Q5(a)}{5 marks}
+\question{Derive the steady state equations, $p_0$, $p_n$, $L_q$ and the average number in the service facility $L_s-L_q$.}
+\step{Rates: $\lambda_n=\lambda$ for $n<N$ and 0 for $n=N$; \ $\mu_n=n\mu$ for $n\le c$ and $c\mu$ for $c\le n\le N$.}
+\step{Steady state (flow in = flow out):}
+\begin{align*}
+\lambda p_0&=\mu p_1,\\
+(\lambda+n\mu)p_n&=\lambda p_{n-1}+(n+1)\mu p_{n+1}, && 1\le n<c,\\
+(\lambda+c\mu)p_n&=\lambda p_{n-1}+c\mu p_{n+1}, && c\le n<N,\\
+c\mu p_N&=\lambda p_{N-1}.
+\end{align*}
+\step{Solution step by step with $a=\frac\lambda\mu$, $\rho=\frac ac$: $p_n=\frac{a^n}{n!}p_0$ for $n\le c$ and $p_n=\frac{a^n}{c!\,c^{n-c}}p_0$ for $c\le n\le N$.}
+\step{$\sum p_n=1$: $\displaystyle p_0=\left[\sum_{n=0}^{c-1}\frac{a^n}{n!}+\frac{a^c}{c!}\cdot\frac{1-\rho^{N-c+1}}{1-\rho}\right]^{-1}$ for $\rho\ne1$; for $\rho=1$ the last fraction is $N-c+1$.}
+\step{$\displaystyle L_q=\sum_{n=c}^N(n-c)p_n=\frac{p_0a^c\rho}{c!(1-\rho)^2}\left[1-\rho^{N-c}-(N-c)(1-\rho)\rho^{N-c}\right]$.}
+\step{In service: a customer enters with rate $\lambda(1-p_N)$ and stays $\frac1\mu$ on average. By Little's law the mean number in service is $a(1-p_N)$.}
+\answer{$L_s-L_q=\frac\lambda\mu(1-p_N)$. We checked the formulas with $c=2$, $N=5$, $a=1.25$: $L_q=0.416$ and 1.191 in service, both ways.}
+\end{pyq}
+
+\begin{pyq}{State and prove the Pollaczek--Khintchine formula}{NIT Hamirpur, MA-215 supplementary, Dec 2014, Q5(C)}{4 marks}
+\question{State and prove the formula for the queue M/G/1.}
+\step{Statement: Poisson arrivals $\lambda$, service time $S$ with mean $\frac1\mu$ and variance $\sigma_s^2$, $\rho=\frac\lambda\mu<1$. Then $L=\rho+\frac{\rho^2+\lambda^2\sigma_s^2}{2(1-\rho)}$.}
+\step{Look at the system at the moments when a customer leaves. Let $N$ be the number left behind, $N'$ the number at the next departure, $A$ the number of arrivals during one service. Let $U=1$ if $N>0$ and $U=0$ if $N=0$. Then $N'=N-U+A$.}
+\step{Take means; in the steady state $\E N'=\E N$. So $\E U=\E A=\lambda\cdot\frac1\mu=\rho$.}
+\step{Square: $N'^2=N^2+U+A^2-2NU+2NA-2UA$, because $U^2=U$. Also $NU=N$, and $A$ is independent of $N$ and $U$. Take means:}
+\[0=\rho+\E A^2-2\E N+2\rho\,\E N-2\rho^2\quad\Rightarrow\quad\E N=\frac{\rho+\E A^2-2\rho^2}{2(1-\rho)}.\]
+\step{Given $S$, $A$ is Poisson with mean $\lambda S$: $\E A^2=\lambda\E S+\lambda^2\E S^2=\rho+\lambda^2\sigma_s^2+\rho^2$.}
+\step{Put in: $\E N=\frac{2\rho-\rho^2+\lambda^2\sigma_s^2}{2(1-\rho)}=\rho+\frac{\rho^2+\lambda^2\sigma_s^2}{2(1-\rho)}$.}
+\answer{Then $L_q=L-\rho$, $W_q=L_q/\lambda$, $W=W_q+\frac1\mu$. For exponential service, $\sigma_s^2=\frac1{\mu^2}$ gives again $L=\frac\rho{1-\rho}$.}
+\end{pyq}
+
+\begin{pyq}{Little's law}{NIT Hamirpur, MA-212 end-sem, Dec 2022, Q4}{4 marks}
+\question{State Little's law. A disk server needs on average 100 ms for a request, and about 100 requests come per second. What is the mean number of requests at the server?}
+\step{Law: in a stable system the mean number of customers is the arrival rate times the mean time in the system, $L=\lambda W$. It holds for every distribution and every order of service.}
+\step{Same unit: $W=0.1$ s, $\lambda=100$ per second.}
+\answer{$L=100\cdot0.1=10$ requests.}
+\end{pyq}

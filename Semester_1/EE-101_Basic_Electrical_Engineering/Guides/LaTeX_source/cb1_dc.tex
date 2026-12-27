@@ -1,0 +1,472 @@
+% ================= UNIT 1 (part 1): DC circuits =================
+\unitbanner{Unit 1}{DC circuits, network theorems, AC basics}
+
+\section{The basic quantities: charge, current, voltage, power}\label{sec:first}
+
+\begin{ideabox}Electricity is moving charge. \textbf{Current} says how much charge passes each second;
+\textbf{voltage} says how much energy each unit of charge carries; \textbf{power} is energy per second.\end{ideabox}
+
+\begin{lifebox}Think of water in pipes. The \textbf{pump} (battery) lifts water to a height (voltage). The
+\textbf{flow} of water (litres per second) is the current. A \textbf{narrow pipe} resists the flow (resistance).
+Water is not used up; only its height (energy) is used up as it flows down through the pipes.\end{lifebox}
+
+\textbf{Numbers first.} A phone charger gives 5 V. Suppose 2 C of charge pass in 1 s, then 4 C in 2 s:
+
+\begin{center}\small\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}cccccc@{}}\toprule
+Charge passed $Q$ & Time $t$ & Current $I=Q/t$ & Voltage $V$ & Power $P=VI$ & Energy in 1 hour $W=Pt$\\\midrule
+2 C & 1 s & 2 A & 5 V & 10 W & 36\,000 J\\
+4 C & 2 s & 2 A & 5 V & 10 W & 36\,000 J\\
+6 C & 2 s & 3 A & 5 V & 15 W & 54\,000 J\\\bottomrule
+\end{tabular}\end{center}
+
+\keyf{I=\frac{Q}{t},\qquad V=\frac{W}{Q},\qquad P=VI=\frac{W}{t},\qquad W=Pt}
+\symtab{$Q$ & electric charge & coulomb (C)\\ $t$ & time & second (s)\\ $I$ & current (charge per second) & ampere (A) = C/s\\
+$V$ & voltage (energy per coulomb) & volt (V) = J/C\\ $P$ & power (energy per second) & watt (W) = J/s\\ $W$ & energy & joule (J); 1 kWh = 3.6 MJ}
+
+The electricity bill counts energy in \textbf{kilowatt-hours} (kWh, one ``unit''): a 1000 W heater running
+for 1 hour uses 1 kWh.
+
+\textbf{Direction convention.} Current is drawn as the flow of \emph{positive} charge, from the $+$ terminal of a
+source, through the outside circuit, back to the $-$ terminal (electrons actually move the other way; this never
+changes any answer). In a \textbf{passive} element (a resistor, for example) current enters at the $+$ end:
+the element \emph{absorbs} power $P=VI$. In a source, current leaves the $+$ end: it \emph{delivers} power.
+
+\section{Circuit elements: R, L and C}
+
+\begin{ideabox}A \textbf{resistor} turns electrical energy into heat. An \textbf{inductor} stores energy in a
+magnetic field and resists \emph{change of current}. A \textbf{capacitor} stores energy in an electric field
+and resists \emph{change of voltage}.\end{ideabox}
+
+\begin{lifebox}Resistor: a narrow pipe (friction). Inductor: a heavy water wheel in the pipe; it is hard to
+start and hard to stop (inertia of current). Capacitor: a rubber sheet across the pipe; it stretches as water
+pushes and pushes back (a store of pressure).\end{lifebox}
+
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[R, l=$R$, v=$v$, i>^=$i$] (3,0);
+\draw (4.2,0) to[L, l=$L$, v=$v$, i>^=$i$] (7.2,0);
+\draw (8.4,0) to[C, l=$C$, v=$v$, i>^=$i$] (11.4,0);
+\node at (1.5,-1.3) {resistor}; \node at (5.7,-1.3) {inductor (coil)}; \node at (9.9,-1.3) {capacitor};
+\end{circuitikz}\end{center}
+
+\subsection{The resistor and Ohm's law}
+\textbf{Numbers first.} The same 10\ohm\ resistor with different voltages:
+\begin{center}\begin{tabular}{@{}cccc@{}}\toprule $V$ (V) & $I$ (A) & $V/I$ (\ohm) & Power $VI$ (W)\\\midrule
+5 & 0.5 & 10 & 2.5\\ 10 & 1 & 10 & 10\\ 20 & 2 & 10 & 40\\\bottomrule\end{tabular}\end{center}
+The ratio $V/I$ stays 10: that constant is the resistance. Doubling $V$ doubles $I$ and makes the power four times.
+\keyf{V=IR,\qquad P=VI=I^2R=\frac{V^2}{R},\qquad R=\rho\frac{l}{A}}
+\symtab{$R$ & resistance & ohm (\ohm)\\ $\rho$ & resistivity of the material & \ohm\,m\\ $l$ & length of the wire & m\\ $A$ & cross-section area & m$^2$\\ $G=1/R$ & conductance & siemens (S)}
+\textbf{Ohm's law} (statement): at constant temperature, the current through a conductor is directly proportional
+to the voltage across it. It fails for non-linear devices (diode, arc lamp) and when temperature changes.
+
+\subsection{The inductor}
+An inductor is a coil of wire. When its current \emph{changes}, its magnetic field changes, and that induces a voltage
+which opposes the change.
+
+\textbf{Numbers first} ($L = 0.2$ H). ``Rate of change'' means: by how many amperes per second the current changes.
+\begin{center}\begin{tabular}{@{}lccc@{}}\toprule Current change & Time taken & Rate $\Delta i/\Delta t$ & Voltage $v=L\,\Delta i/\Delta t$\\\midrule
+0 to 2 A & 1 s & 2 A/s & 0.4 V\\ 0 to 2 A & 0.01 s & 200 A/s & 40 V\\ steady 2 A (no change) & -- & 0 & 0 V\\\bottomrule\end{tabular}\end{center}
+A fast change gives a big voltage; a steady (DC) current gives no voltage at all. So \textbf{in steady DC an inductor
+behaves like a plain wire (short circuit)}, and its current cannot jump suddenly (that would need infinite voltage).
+\keyf{v=L\frac{di}{dt},\qquad W_L=\tfrac12 L i^2}
+Here $\dfrac{di}{dt}$ just means ``the rate at which the current changes'', in A/s.
+\symtab{$L$ & inductance & henry (H)\\ $\frac{di}{dt}$ & rate of change of current & A/s\\ $W_L$ & energy stored in the magnetic field & J}
+
+\subsection{The capacitor}
+A capacitor is two metal plates separated by an insulator. Charge piles up on the plates; the more charge, the more
+voltage: $Q = Cv$.
+
+\textbf{Numbers first} ($C = 10\,\mu$F). Current flows only while the voltage is changing:
+\begin{center}\begin{tabular}{@{}lccc@{}}\toprule Voltage change & Time & Rate $\Delta v/\Delta t$ & Current $i=C\,\Delta v/\Delta t$\\\midrule
+0 to 100 V & 1 ms & $10^5$ V/s & 1 A\\ 0 to 100 V & 1 s & 100 V/s & 1 mA\\ steady 100 V & -- & 0 & 0\\\bottomrule\end{tabular}\end{center}
+So \textbf{in steady DC a capacitor behaves like a break (open circuit)}, and its voltage cannot jump suddenly.
+\keyf{i=C\frac{dv}{dt},\qquad Q=Cv,\qquad W_C=\tfrac12 C v^2}
+\symtab{$C$ & capacitance & farad (F); $\mu$F $=10^{-6}$ F\\ $Q$ & charge on one plate & C\\ $W_C$ & energy stored in the electric field & J}
+
+\begin{center}\begin{tabular}{@{}llll@{}}\toprule & Resistor $R$ & Inductor $L$ & Capacitor $C$\\\midrule
+Voltage--current law & $v=Ri$ & $v=L\,di/dt$ & $i=C\,dv/dt$\\
+Energy & lost as heat, $i^2R$ & stored, $\frac12Li^2$ & stored, $\frac12Cv^2$\\
+In steady DC & resistance $R$ & short circuit & open circuit\\
+Cannot change suddenly & -- & current & voltage\\
+Series combination & $R_1+R_2$ & $L_1+L_2$ & $\dfrac{C_1C_2}{C_1+C_2}$\\
+Parallel combination & $\dfrac{R_1R_2}{R_1+R_2}$ & $\dfrac{L_1L_2}{L_1+L_2}$ & $C_1+C_2$\\\bottomrule\end{tabular}\end{center}
+
+\input{fm/rlcrel}
+\asks{End Dec 2023 Q1a (time-domain and phasor relations, 3 marks); Mid Jan 2023 Q1b (specifications of a source, resistor, inductor).}
+
+\textbf{Specifications} (Mid Jan 2023 asked for four of each): a \emph{voltage source}: rated voltage, maximum current
+(or VA rating), internal resistance, AC or DC and frequency. A \emph{resistor}: resistance value, tolerance (e.g.\ $\pm5\%$),
+power rating (e.g.\ 0.25 W), temperature coefficient. An \emph{inductor}: inductance, current rating, resistance of
+the winding, core type (air or iron) and quality factor.
+
+\section{Sources, active and passive elements}
+
+\begin{ideabox}A source pushes energy into the circuit. An \textbf{ideal voltage source} holds its voltage fixed
+whatever current you draw; an \textbf{ideal current source} holds its current fixed whatever voltage it needs.\end{ideabox}
+
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[V, invert, l=$V_s$] (0,2.2); \node[align=center] at (0,-0.7) {\small ideal voltage\\\small source};
+\draw (3.2,0) to[V, invert, l=$V_s$] (3.2,1.2) to[R, l=$r$] (3.2,2.6); \node at (3.2,-0.7) [align=center]{\small practical:\\\small $V_s$ + series $r$};
+\draw (6.6,0) to[I, l=$I_s$] (6.6,2.2); \node at (6.6,-0.7) [align=center]{\small ideal current\\\small source};
+\draw (9.0,0) to[I, l=$I_s$] (9.0,2.2); \draw (9,0)--(10.4,0) to[R, l=$r$] (10.4,2.2)--(9,2.2); \node at (9.7,-0.7) [align=center]{\small practical:\\\small $I_s$ + parallel $r$};
+\draw (13.0,0) to[cV, invert, l=$k\,v_x$] (13.0,2.2); \draw (15,0) to[cI, l=$\beta\, i_x$] (15,2.2); \node at (14,-0.7) {\small dependent sources};
+\end{circuitikz}\end{center}
+
+\textbf{Numbers first: why a real battery's voltage drops.} A 12 V battery with internal resistance $r = 0.5$\ohm:
+\begin{center}\begin{tabular}{@{}cccc@{}}\toprule Load current $I$ & Drop inside $Ir$ & Terminal voltage $12-Ir$ & Ideal source would give\\\midrule
+0 A & 0 V & 12 V & 12 V\\ 2 A & 1 V & 11 V & 12 V\\ 8 A & 4 V & 8 V & 12 V\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Dependent (controlled) sources} are drawn as diamonds. Their value is set by a voltage or current somewhere
+else in the circuit: VCVS (voltage-controlled voltage source, $k v_x$), CCVS ($r\, i_x$), VCCS ($g\,v_x$), CCCS ($\beta\, i_x$).
+They model transistors and amplifiers. \textbf{Rule: a dependent source is never switched off} in superposition
+or when finding $R_{\mathrm{Th}}$, because the quantity that controls it is still present.
+
+\textbf{Active and passive elements.} \emph{Active} elements can deliver net energy to a circuit over time
+(batteries, generators, transistor amplifiers). \emph{Passive} elements cannot: a resistor only absorbs, and an
+inductor or capacitor only stores and gives back what it took (R, L, C, transformers).
+
+\textbf{EMF, potential difference and voltage drop} (Mid Jan 2023 Q1a):
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule Term & Meaning & Example\\\midrule
+EMF (electromotive force), $E$ & energy given to each coulomb \emph{by a source}; exists even when no current flows & a battery's 1.5 V when nothing is connected\\
+Potential difference (PD) & work done per coulomb in moving charge between \emph{any two points} & 230 V between the two holes of a socket\\
+Voltage drop & the PD across a \emph{passive} element because current flows through it ($IR$) & 4 V across a 2\ohm\ resistor carrying 2 A\\\bottomrule\end{tabularx}\end{center}
+All three are measured in volts. A battery's terminal voltage is $V=E-Ir$: the EMF minus the drop inside it.
+
+\section{Kirchhoff's laws}
+
+\begin{ideabox}\textbf{KCL:} charge does not pile up at a junction, so what flows in flows out. \textbf{KVL:}
+if you walk round any closed loop and come back to the start, you are back at the same ``height'' (potential).\end{ideabox}
+
+\begin{lifebox}KCL: at a road junction, the cars arriving per minute equal the cars leaving per minute.
+KVL: walk around a hill and return to your door; all the ups and downs add to zero.\end{lifebox}
+
+\begin{center}\begin{circuitikz}
+\draw (0,0) node[circ]{} node[below left]{node};
+\draw (-2,0) to[short, i=$5$ A] (0,0); \draw (0,2) to[short, i=$3$ A] (0,0);
+\draw (0,0) to[short, i=$6$ A] (2,0); \draw (0,0) to[short, i=$2$ A] (0,-2);
+\node[align=left] at (4.5,0) {in: $5+3=8$ A\\ out: $6+2=8$ A};
+\begin{scope}[xshift=8cm,yshift=-1.5cm]
+\draw (0,0) to[V, invert, l=$12$ V] (0,3) to[R, l=$2\,\Omega$, v=$4$ V] (3,3) to[R, l=$4\,\Omega$, v=$8$ V] (3,0) -- (0,0);
+\draw[-Stealth, thick, main] (1.0,1.0) arc[start angle=200, end angle=-120, radius=0.55];
+\node at (1.5,-0.5) {\small $+12-4-8=0$};
+\end{scope}
+\end{circuitikz}\end{center}
+
+\keyf{\text{KCL: }\sum I_{\text{in}}=\sum I_{\text{out}}\qquad\qquad \text{KVL: }\sum (\text{rises}) = \sum(\text{drops})\ \text{round any loop}}
+\textbf{Sign rule for KVL.} Walking in your chosen direction: going from $-$ to $+$ through a source is a rise
+($+V$); going through a resistor \emph{with} the current is a drop ($-IR$).
+
+\mistakes{Forgetting that a current shown with a negative answer simply flows the other way & the arrow was a guess; $-2$ A means 2 A opposite to the arrow\\
+Mixing rises and drops in KVL & fix one walking direction and one sign rule for the whole loop}
+
+\section{Series and parallel; voltage and current dividers}
+
+\textbf{Numbers first.} 12 V across 2\ohm\ and 4\ohm\ in series: total 6\ohm, current $12/6 = 2$ A,
+drops $2\times2=4$ V and $2\times4=8$ V. The bigger resistor takes the bigger share of the voltage.
+9 A into 6\ohm\ and 3\ohm\ in parallel: the smaller resistor takes the bigger share of the current: 6 A in the
+3\ohm, 3 A in the 6\ohm.
+
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[V, invert, l=$V$] (0,2.5) to[R, l=$R_1$, v=$V_1$] (3,2.5) to[R, l=$R_2$, v=$V_2$] (3,0) -- (0,0);
+\node at (1.5,-0.6) {voltage divider (series)};
+\begin{scope}[xshift=7cm]
+\draw (0,0) to[I, l=$I$] (0,2.5) -- (4,2.5); \draw (2,2.5) to[R, l_=$R_1$, i>^=$I_1$] (2,0); \draw (4,2.5) to[R, l=$R_2$, i>^=$I_2$] (4,0) -- (0,0);
+\node at (2,-0.6) {current divider (parallel)};
+\end{scope}
+\end{circuitikz}\end{center}
+
+\keyf{R_s=R_1+R_2+\dots,\quad \frac1{R_p}=\frac1{R_1}+\frac1{R_2}+\dots,\quad V_1=V\frac{R_1}{R_1+R_2},\quad I_1=I\frac{R_2}{R_1+R_2}}
+
+\begin{fullmarks}{Derive the voltage- and current-divider rules (Mid May 2022 Q6, 6 marks)}
+\textbf{Voltage divider.} $R_1$ and $R_2$ in series across $V$ carry one current $I=\dfrac{V}{R_1+R_2}$ (KVL).\mk{1}\\
+So $V_1=IR_1=V\dfrac{R_1}{R_1+R_2}$ and $V_2=V\dfrac{R_2}{R_1+R_2}$.\mk{1}\\
+\textbf{Current divider.} $R_1$ and $R_2$ in parallel share one voltage $V=I\,\dfrac{R_1R_2}{R_1+R_2}$.\mk{1}\\
+So $I_1=\dfrac{V}{R_1}=I\dfrac{R_2}{R_1+R_2}$ and $I_2=I\dfrac{R_1}{R_1+R_2}$ (the \emph{other} resistor goes on top).\mk{1}\\
+Draw both circuits, then apply them to the given figure (2 marks).
+\end{fullmarks}
+
+\section{Star--delta transformation}
+
+\begin{ideabox}Three resistors joined in a triangle (delta, $\Delta$) between three terminals can be replaced by
+three resistors joined at one centre point (star, Y) that look \emph{exactly the same} from the terminals, and
+vice versa. This untangles bridges that are neither series nor parallel.\end{ideabox}
+
+\begin{center}\begin{tikzpicture}[scale=1]
+\begin{scope}
+\coordinate (A) at (0,2.4); \coordinate (B) at (-2,-0.8); \coordinate (C) at (2,-0.8); \coordinate (O) at (0,0.4);
+\draw (O) to[R, l=$R_A$, *-*] (A); \draw (O) to[R, l_=$R_B$, -*] (B); \draw (O) to[R, l=$R_C$, -*] (C);
+\node[above] at (A) {A}; \node[left] at (B) {B}; \node[right] at (C) {C}; \node at (0,-1.6) {star (Y)};
+\end{scope}
+\draw[<->, thick, main] (2.8,0.6) -- (4.2,0.6);
+\begin{scope}[xshift=7cm]
+\coordinate (A) at (0,2.4); \coordinate (B) at (-2,-0.8); \coordinate (C) at (2,-0.8);
+\draw (A) to[R, l_=$R_{AB}$, *-*] (B) to[R, l_=$R_{BC}$, -*] (C) to[R, l_=$R_{CA}$] (A);
+\node[above] at (A) {A}; \node[left] at (B) {B}; \node[right] at (C) {C}; \node at (0,-1.6) {delta ($\Delta$)};
+\end{scope}
+\end{tikzpicture}\end{center}
+
+\textbf{Numbers first.} Delta with $R_{AB}=3$, $R_{BC}=6$, $R_{CA}=9$\ohm\ (sum 18\ohm):
+\begin{center}\begin{tabular}{@{}lcc@{}}\toprule Star arm & Rule: (two deltas touching that corner) $\div$ sum & Value\\\midrule
+$R_A$ & $R_{AB}R_{CA}/18 = 3\times9/18$ & 1.5\ohm\\ $R_B$ & $R_{AB}R_{BC}/18=3\times6/18$ & 1.0\ohm\\ $R_C$ & $R_{BC}R_{CA}/18=6\times9/18$ & 3.0\ohm\\\bottomrule\end{tabular}\end{center}
+\keyf{\Delta\to Y:\ R_A=\frac{R_{AB}R_{CA}}{R_{AB}+R_{BC}+R_{CA}}\qquad Y\to\Delta:\ R_{AB}=R_A+R_B+\frac{R_AR_B}{R_C}}
+Equal resistors: $R_Y = R_\Delta/3$ and $R_\Delta = 3R_Y$. Check of the star-to-delta rule: star 1, 2, 3\ohm\ gives
+$R_{AB}=1+2+\frac{2}{3}=3.67$\ohm, $R_{BC}=2+3+\frac{6}{1}=11$\ohm, $R_{CA}=3+1+\frac{3}{2}=5.5$\ohm.
+\asks{Mid Jan 2021 Q1, Mid May 2022 Q3, Mid (undated) Q3a, Mid Jan 2023 Q4c (OR).}
+
+\section{Source transformation}
+A voltage source $V$ in series with $R$ behaves, at its terminals, exactly like a current source $I=V/R$ in
+parallel with the same $R$. Example: 12 V behind 4\ohm\ $\leftrightarrow$ 3 A beside 4\ohm. Both give 12 V on open
+circuit and 3 A on short circuit. Use it to merge sources step by step (Mid Feb 2022 (set B) Q2).
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[V, invert, l=$V$] (0,2.2) to[R, l=$R$, -o] (2.5,2.2); \draw (0,0) to[short, -o] (2.5,0);
+\draw[<->, thick, main] (3.3,1.1) -- (4.5,1.1); \node[above] at (3.9,1.2) {\small $I=V/R$};
+\draw (5.5,0) to[I, l=$I$] (5.5,2.2) -- (7,2.2) to[short, -o] (8,2.2); \draw (7,2.2) to[R, l=$R$] (7,0); \draw (5.5,0) to[short, -o] (8,0);
+\end{circuitikz}\end{center}
+
+\section{Nodal analysis and the supernode}\label{sec:nodal}
+
+\begin{ideabox}Pick one node as ground (0 V). The unknowns are the voltages of the other nodes. Each resistor
+current is (voltage at one end $-$ voltage at the other end)$/R$. Write KCL at every unknown node.\end{ideabox}
+
+\textbf{Recipe.}
+\begin{enumerate}
+\item Mark every node; choose the reference (the node where most elements meet). Name the rest $V_1, V_2,\dots$
+\item At each unknown node: (sum of currents leaving through resistors) = (source currents entering).
+\item A voltage source from a node to ground fixes that node voltage (no equation needed).
+\item A voltage source between two unknown nodes: draw a bubble around both (\textbf{supernode}); write one KCL for
+the whole bubble, plus the source equation $V_a-V_b=V_s$.
+\item A dependent source: first write its controlling quantity in terms of node voltages.
+\item Solve the equations, then find any branch current from the node voltages.
+\end{enumerate}
+
+\begin{exbox}{Example: three-node circuit}{Mid Oct 2024 Q1}
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[I, l=$5$ A] (0,3) -- (2,3) node[circ,label=above:$A$]{} to[R, l=$3\,\Omega$] (5,3) node[circ,label=above:$B$]{} to[R, l=$1\,\Omega$] (8,3) to[V, l=$10$ V] (8,0) -- (0,0);
+\draw (2,3) to[R, l=$10\,\Omega$] (2,0); \draw (5,3) to[R, l=$5\,\Omega$] (5,0); \node[ground] at (4,0) {};
+\end{circuitikz}\end{center}
+\step{KCL at node A. The currents leaving through the resistors equal the 5 A entering:
+\[\frac{A}{10}+\frac{A-B}{3}=5 .\]}
+\step{KCL at node B. The far end of the 1\ohm\ is at 10 V:
+\[\frac{B-A}{3}+\frac{B}{5}+\frac{B-10}{1}=0 .\]}
+\step{Clear the fractions. Multiply the first equation by 30 and the second by 15:
+\begin{align*}13A-10B&=150\\-5A+23B&=150 .\end{align*}}
+\step{Solve: $A=19.88$ V and $B=10.84$ V.}
+\step{Find the branch currents from the node voltages:}
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule Resistor & Calculation & Current\\\midrule
+10\ohm & $19.88/10$ & 1.99 A down\\ 3\ohm & $(19.88-10.84)/3$ & 3.01 A from A to B\\ 5\ohm & $10.84/5$ & 2.17 A down\\ 1\ohm & $(10.84-10)/1$ & 0.84 A from B to the source\\\bottomrule\end{tabular}\end{center}
+\ans{$A=19.88$ V, $B=10.84$ V. The 0.84 A enters the $+$ terminal of the 10 V source, so that source is being charged.}
+\end{exbox}
+
+\mistakes{Leaving the dependent-source variable in the equations & there are then more unknowns than equations; write it in node voltages first\\
+Writing KCL at one node of a voltage source & the current through a voltage source is unknown; use a supernode\\
+Mixing ``leaving'' and ``entering'' in one equation & choose one rule and keep it for the whole equation}
+\asks{Nodal analysis is in 11 of the 14 mid-semester papers and in 6 of the 11 end-semester papers, usually for 5 or 6 marks.}
+
+\section{Mesh analysis and the supermesh}\label{sec:mesh}
+
+\begin{ideabox}Imagine a current circulating round each window (mesh) of the drawing. A resistor shared by two
+windows carries the \emph{difference} of the two mesh currents. Write KVL round each window.\end{ideabox}
+
+\textbf{Recipe.}
+\begin{enumerate}
+\item Draw clockwise currents $i_1, i_2, \dots$ in every window.
+\item KVL round each mesh: (source rises along $i_k$) = $\sum R\,(i_k - i_{\text{neighbour}})$.
+\item A current source on the outside edge of one mesh fixes that mesh current.
+\item A current source shared by two meshes: \textbf{supermesh}. Walk round the outside of both meshes (skip the
+source branch) for one KVL, and use $i_a - i_b = I_s$ as the second equation.
+\item Branch current in a shared element = difference of the two mesh currents.
+\end{enumerate}
+
+\begin{exbox}{Example: two meshes}{practice}
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[V, invert, l=$10$ V] (0,2.5) to[R, l=$2\,\Omega$] (3,2.5) to[R, l=$6\,\Omega$] (6,2.5) -- (6,0) -- (0,0);
+\draw (3,2.5) to[R, l=$4\,\Omega$] (3,0);
+\draw[-Stealth, main] (1.0,0.8) arc[start angle=220, end angle=-100, radius=0.5]; \node at (1.5,1.25) {$i_1$};
+\draw[-Stealth, main] (4.0,0.8) arc[start angle=220, end angle=-100, radius=0.5]; \node at (4.5,1.25) {$i_2$};
+\end{circuitikz}\end{center}
+\step{KVL in mesh 1. The shared 4\ohm\ carries $i_1-i_2$:
+\begin{align*}10&=2i_1+4(i_1-i_2)\\6i_1-4i_2&=10 .\end{align*}}
+\step{KVL in mesh 2, which has no source:
+\begin{align*}0&=4(i_2-i_1)+6i_2\\-4i_1+10i_2&=0 .\end{align*}}
+\step{The second equation gives $i_1=2.5\,i_2$. Put this in the first:
+\begin{align*}15i_2-4i_2&=10\\ i_2&=0.91\text{ A}\\ i_1&=2.27\text{ A}.\end{align*}}
+\ans{$i_1=2.27$ A, $i_2=0.91$ A. The 4\ohm\ carries $2.27-0.91=1.36$ A downward.}
+\end{exbox}
+
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule & Nodal analysis & Mesh analysis\\\midrule
+Unknowns & node voltages & loop (mesh) currents\\ Law used & KCL & KVL\\
+Easy sources & current sources & voltage sources\\ Awkward source & voltage source between nodes (supernode) & current source between meshes (supermesh)\\
+Works for & any circuit & planar circuits (drawable without crossings)\\\bottomrule\end{tabularx}\end{center}
+
+\section{Superposition theorem}
+
+\begin{ideabox}In a circuit made of linear elements, the effect of several sources is the \emph{sum} of the
+effects of each source acting alone.\end{ideabox}
+\begin{lifebox}Two taps fill a bucket: tap 1 alone gives 3 L/min, tap 2 alone gives 2 L/min; both together give 5 L/min.\end{lifebox}
+
+\textbf{Statement.} In a linear bilateral network containing more than one independent source, the current through
+(or voltage across) any element equals the algebraic sum of the currents (or voltages) produced by each
+independent source acting alone, all other independent sources being replaced by their internal resistances.
+
+\textbf{Switching a source off:} a voltage source becomes a \textbf{short circuit} (0 V); a current source becomes an
+\textbf{open circuit} (0 A). Dependent sources stay ON.
+
+\begin{exbox}{Example: superposition}{Mid 2023 Q4}
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[R, l=$2\,\Omega$, v^<=$v_o$] (0,2.5) to[R, l=$3\,\Omega$] (3,2.5) to[R, l=$5\,\Omega$] (6,2.5) to[V, l=$20$ V] (6,0) -- (0,0);
+\draw (3,0) to[I, l=$8$ A] (3,2.5);
+\end{circuitikz}\end{center}
+\step{\textbf{8 A alone.} Replace the 20 V source by a wire. From the middle node there are two paths to ground: 5\ohm, and $3+2=5$\ohm. The current splits equally, so 4 A flows through the 2\ohm:
+\[v_o'=4\times2=8\text{ V}.\]}
+\step{\textbf{20 V alone.} Open the 8 A source. One loop is left:
+\[I=\frac{20}{5+3+2}=2\text{ A},\qquad v_o''=2\times2=4\text{ V}.\]}
+\step{Add. Both make the top of the 2\ohm\ positive:
+\[v_o=8+4=12\text{ V}.\]}
+\ans{$v_o=12$ V.}
+\end{exbox}
+\mistakes{Switching off a dependent source & its controlling quantity still exists, so it stays on\\
+Opening a voltage source & a dead voltage source is 0 V, which is a wire; a dead current source is a gap}
+\textbf{Limits:} only for linear networks; not for power, because power $I^2R$ is not linear ($(1+2)^2\neq1^2+2^2$).
+
+\section{Thevenin's and Norton's theorems}
+
+\begin{ideabox}Seen from two terminals, any linear circuit, however tangled, behaves like \textbf{one voltage source
+in series with one resistor} (Thevenin) or \textbf{one current source in parallel with one resistor} (Norton).\end{ideabox}
+\begin{lifebox}A wall socket hides a whole power station behind it, but your appliance only ``sees'' a voltage and a
+small internal resistance.\end{lifebox}
+
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[V, invert, l=$V_{\mathrm{Th}}$] (0,2.4) to[R, l=$R_{\mathrm{Th}}$, -o] (3,2.4) node[right]{a} to[R, l=$R_L$] (3,0) node[ocirc]{} node[right]{b} -- (0,0);
+\node at (1.5,-0.7) {Thevenin};
+\begin{scope}[xshift=7.5cm]
+\draw (0,0) to[I, l=$I_{\mathrm{N}}$] (0,2.4) -- (2,2.4) to[short,-o] (3,2.4) node[right]{a}; \draw (2,2.4) to[R, l_=$R_{\mathrm{N}}$] (2,0); \draw (3,2.4) to[R, l=$R_L$] (3,0) node[ocirc]{} node[right]{b} -- (0,0);
+\node at (1.5,-0.7) {Norton: $I_{\mathrm N}=V_{\mathrm{Th}}/R_{\mathrm{Th}}$, $R_{\mathrm N}=R_{\mathrm{Th}}$};
+\end{scope}
+\end{circuitikz}\end{center}
+
+\textbf{Recipe.}
+\begin{enumerate}
+\item Remove the load $R_L$ and mark terminals a, b.
+\item $V_{\mathrm{Th}}$ = open-circuit voltage between a and b (use any method).
+\item $R_{\mathrm{Th}}$ = resistance seen from a--b with independent sources switched off.
+If there is a dependent source, use $R_{\mathrm{Th}}=V_{\mathrm{oc}}/I_{\mathrm{sc}}$ (or apply a 1 A test source).
+\item Load current $I_L=\dfrac{V_{\mathrm{Th}}}{R_{\mathrm{Th}}+R_L}$. Norton: $I_{\mathrm N}=I_{\mathrm{sc}}$ (short a--b), $R_{\mathrm N}=R_{\mathrm{Th}}$.
+\end{enumerate}
+
+\begin{exbox}{Example: Thevenin}{End Mar 2021 Q1A}
+\begin{center}\begin{circuitikz}
+\draw (0,0) to[V, invert, l=$10$ V] (0,2.5) to[R, l=$2\,\Omega$] (2.5,2.5) node[circ,label=above:N]{} to[R, l=$1\,\Omega$, -o] (5.5,2.5) node[above]{a};
+\draw (2.5,0) to[R, l=$2\,\Omega$] (2.5,2.5); \draw (4,0) to[I, l_=$10$ A] (4,2.5);
+\draw (5.5,2.5) to[R, l=$3\,\Omega$, i>^=$I$] (5.5,0) node[below]{b} -- (0,0);
+\end{circuitikz}\end{center}
+\step{Remove the 3\ohm\ load. No current flows in the 1\ohm, so $V_{\mathrm{Th}}$ equals the voltage of node N.}
+\step{KCL at N:
+\begin{align*}\frac{V_N-10}{2}+\frac{V_N}{2}&=10\\V_N&=15\text{ V}.\end{align*}}
+\step{Switch the sources off (10 V shorted, 10 A open) and look in from a--b:
+\[R_{\mathrm{Th}}=1+(2\parallel2)=1+1=2\ohm .\]}
+\step{Connect the load again:
+\[I=\frac{15}{2+3}=3\text{ A}.\]}
+\ans{$V_{\mathrm{Th}}=15$ V, $R_{\mathrm{Th}}=2$\ohm, $I=3$ A.}
+\end{exbox}
+
+\mistakes{Finding $R_{\mathrm{Th}}$ with the load still connected & $R_{\mathrm{Th}}$ belongs to the source network only\\
+Using series--parallel rules when a dependent source is present & use $V_{oc}/I_{sc}$ or a 1 A test source; $R_{\mathrm{Th}}$ can even be negative (End Jul 2021 Q1b)}
+\begin{fullmarks}{State and prove Thevenin's theorem (Mid Jan 2023 Q2b, 2.5 marks)}
+\textbf{Statement.} Any linear bilateral network with two terminals a, b can be replaced by a single voltage source
+$V_{\mathrm{Th}}$ in series with a resistance $R_{\mathrm{Th}}$, where $V_{\mathrm{Th}}$ is the open-circuit voltage
+at a--b and $R_{\mathrm{Th}}$ is the resistance seen from a--b with all independent sources replaced by their internal
+resistances.\mk{1}\\
+\textbf{Proof (by superposition).} Connect a load drawing current $I$; replace the load by a current source $I$.
+By superposition the terminal voltage is the sum of (i) all internal sources acting with $I=0$: this is $V_{\mathrm{Th}}$;
+(ii) the source $I$ acting alone with internal sources off: this gives $-IR_{\mathrm{Th}}$. So $V=V_{\mathrm{Th}}-IR_{\mathrm{Th}}$,
+which is exactly the equation of a source $V_{\mathrm{Th}}$ in series with $R_{\mathrm{Th}}$.\mk{1}\\
+Add a small numerical example (such as the one above) and the equivalent circuit drawing.\mk{0.5}
+\end{fullmarks}
+
+\section{Maximum power transfer}
+
+\begin{ideabox}A tiny load gets little voltage, a huge load gets little current; the power $I^2R_L$ peaks in between,
+exactly when $R_L = R_{\mathrm{Th}}$.\end{ideabox}
+
+\textbf{Numbers first.} Source $V_{\mathrm{Th}}=12$ V, $R_{\mathrm{Th}}=4$\ohm:
+\begin{center}\begin{tabular}{@{}ccccc@{}}\toprule $R_L$ (\ohm) & $I=12/(4+R_L)$ & $P_L=I^2R_L$ (W) & Efficiency $R_L/(R_{\mathrm{Th}}+R_L)$\\\midrule
+1 & 2.4 A & 5.76 & 20\%\\ 2 & 2.0 A & 8.00 & 33\%\\ \textbf{4} & \textbf{1.5 A} & \textbf{9.00} & \textbf{50\%}\\ 8 & 1.0 A & 8.00 & 67\%\\ 16 & 0.6 A & 5.76 & 80\%\\\bottomrule\end{tabular}\end{center}
+
+\begin{center}\begin{tikzpicture}\begin{axis}[width=9cm,height=5cm,xlabel={$R_L$ (\ohm)},ylabel={$P_L$ (W)},xmin=0,xmax=20,ymin=0,ymax=10,grid=major,grid style={gray!20}]
+\addplot[main,very thick,domain=0.1:20,samples=100]{144*x/(4+x)^2};
+\addplot[only marks,mark=*,ideac] coordinates{(4,9)}; \node[ideac,right,fill=white,font=\small] at (axis cs:6.2,3) {$P_{\max}=9$ W at $R_L=R_{\mathrm{Th}}=4\,\Omega$};
+\end{axis}\end{tikzpicture}\end{center}
+
+\keyf{R_L=R_{\mathrm{Th}},\qquad P_{\max}=\frac{V_{\mathrm{Th}}^2}{4R_{\mathrm{Th}}},\qquad \eta=50\%}
+
+\begin{fullmarks}{State the theorem, derive the condition, show efficiency is 50\% (Mid Sep 2026 Q5, End Dec 2024 Q3, 5 marks)}
+\textbf{Statement.} A load receives maximum power from a linear DC network when its resistance equals the Thevenin
+resistance of the network seen from the load terminals.\mk{1}\\
+\textbf{Derivation.} Current $I=\dfrac{V_{\mathrm{Th}}}{R_{\mathrm{Th}}+R_L}$, so $P_L=I^2R_L=\dfrac{V_{\mathrm{Th}}^2R_L}{(R_{\mathrm{Th}}+R_L)^2}$.\mk{1}\\
+At the peak the slope (rate of change of $P_L$ with $R_L$) is zero: $\dfrac{dP_L}{dR_L}=V_{\mathrm{Th}}^2\dfrac{(R_{\mathrm{Th}}+R_L)^2-2R_L(R_{\mathrm{Th}}+R_L)}{(R_{\mathrm{Th}}+R_L)^4}=0$.\mk{1}\\
+So $(R_{\mathrm{Th}}+R_L)=2R_L$, which gives $R_L=R_{\mathrm{Th}}$, and $P_{\max}=\dfrac{V_{\mathrm{Th}}^2}{4R_{\mathrm{Th}}}$.\mk{1}\\
+\textbf{Efficiency.} Power produced $=I^2(R_{\mathrm{Th}}+R_L)=I^2(2R_L)$; power delivered $=I^2R_L$; so
+$\eta=\dfrac{I^2R_L}{2I^2R_L}=50\%$. Half the power is lost inside the source. That is why power systems do
+\emph{not} work at maximum power transfer (they want high efficiency), but communication circuits do.\mk{1}
+\end{fullmarks}
+\asks{Mid Sep 2026 Q5, End Dec 2024 Q3, Mid Feb 2022 (set B) Q4, Mid Oct 2024 Q4, Mid Jan 2023 Q2c, Mid 2024 Q1, Mid May 2023 Q1.}
+
+\section{Switching transients in RC and RL circuits}
+
+\begin{ideabox}A capacitor cannot change its voltage instantly and an inductor cannot change its current instantly.
+So after a switch closes, voltages and currents move \emph{gradually} towards their new values, quickly at first
+and then more and more slowly. The time scale is the \textbf{time constant} $\tau$.\end{ideabox}
+
+\textbf{Numbers first} (charging capacitor; fraction of the full change completed):
+\begin{center}\begin{tabular}{@{}lcccccc@{}}\toprule Time & 0 & $\tau$ & $2\tau$ & $3\tau$ & $4\tau$ & $5\tau$\\\midrule
+Fraction done $1-e^{-t/\tau}$ & 0 & 0.632 & 0.865 & 0.950 & 0.982 & 0.993\\\bottomrule\end{tabular}\end{center}
+After $5\tau$ the change is over 99\% complete: engineers call it ``finished''.
+
+\begin{center}\begin{tikzpicture}\begin{axis}[width=8.5cm,height=4.6cm,xlabel={time in units of $\tau$},ylabel={$v_C/V$},xmin=0,xmax=5,ymin=0,ymax=1.1,grid=major,grid style={gray!20}]
+\addplot[main,very thick,domain=0:5,samples=80]{1-exp(-x)}; \addplot[ideac,thick,dashed,domain=0:5,samples=80]{exp(-x)};
+\addplot[gray,dashed] coordinates{(1,0)(1,0.632)(0,0.632)}; \node[main] at (axis cs:3.4,0.8){charging};\node[ideac] at (axis cs:2.4,0.25){discharging};
+\end{axis}\end{tikzpicture}\end{center}
+\keyf{v_C(t)=V_{\text{final}}+(V_{\text{initial}}-V_{\text{final}})\,e^{-t/\tau},\quad \tau=RC;\qquad i_L(t)=I_{\text{final}}+(I_{\text{initial}}-I_{\text{final}})\,e^{-t/\tau},\quad \tau=\frac{L}{R}}
+\symtab{$\tau$ & time constant (time to finish 63.2\% of the change) & s\\ $e^{-t/\tau}$ & the shrinking factor: 1 at $t=0$, 0.368 at $t=\tau$ & no unit}
+The \textbf{initial rate of change} is (total change)$/\tau$: the curve starts as if it would finish in one $\tau$.
+
+\begin{exbox}{Example: charged capacitor in an RC circuit}{Mid May 2023 Q4}
+$R=2$ M\ohm, $C=5\,\mu$F, supply 100 V. The capacitor already holds 50 V (assumed with the same polarity).
+\step{Time constant: $\tau=RC=2\times10^6\times5\times10^{-6}=10$ s.}
+\step{Initial value 50 V, final value 100 V:
+\[v_C(t)=100+(50-100)e^{-t/10}=100-50e^{-t/10}.\]}
+\step{Initial rate of change: $\dfrac{100-50}{10}=5$ V/s.}
+\step{After $5\tau=50$ s: $v_C=100-50e^{-5}=99.66$ V.}
+\ans{Initial rate 5 V/s; voltage after five time constants 99.66 V.}
+\end{exbox}
+
+\section{More worked examples: DC circuits}
+\begin{exbox}{Supernode with a dependent source}{Mid 2026 Q2}
+\begin{fig}{}\begin{circuitikz}
+\draw (0,0) to[R,l=$12\,\Omega$,i<_=$I_o$] (0,2.4) -- (0,3.6) to[R,l=$6\,\Omega$] (6,3.6) -- (6,2.4);
+\draw (3,2.4) to[ds=$2V_x$] (0,2.4); \draw (3,2.4) to[R,l=$12\,\Omega$] (6,2.4); \draw (3,2.4) to[R,l=$6\,\Omega$,v=$V_x$] (3,0); \draw (6,0) to[vsr=6 V] (6,2.4); \draw (0,0)--(6,0); \node[ground] at (3,0){};
+\node[circ,label=left:L] at (0,2.4){}; \node[circ,label=above:M] at (3,2.4){};
+\end{circuitikz}\end{fig}
+\step{The dependent source joins two unknown nodes, L and M. So L and M form a supernode.}
+\step{Source equation. $V_x$ is the voltage of node M, so
+\[V_L=V_M+2V_M=3V_M .\]}
+\step{One KCL for the whole bubble (currents leaving):
+\[\frac{V_L-6}{6}+\frac{V_L}{12}+\frac{V_M-6}{12}+\frac{V_M}{6}=0 .\]}
+\step{Put $V_L=3V_M$ and multiply by 12:
+\begin{align*}2(3V_M-6)+3V_M+(V_M-6)+2V_M&=0\\12V_M&=18\\V_M&=1.5\text{ V}.\end{align*}}
+\step{So $V_L=4.5$ V and $I_o=\dfrac{4.5}{12}=0.375$ A.}
+\ans{$V_M=1.5$ V, $V_L=4.5$ V, $I_o=0.375$ A.}
+\end{exbox}
+\begin{exbox}{Maximum power with a dependent source}{Mid Oct 2024 Q4, Mid Jan 2023 Q2c}
+\begin{fig}{}\begin{circuitikz}
+\draw (0,0) to[vs=9 V] (0,2.5) to[R,l=$2\,\Omega$,v=$V_x$] (3,2.5) node[circ,label=above:M]{} to[R,l=$4\,\Omega$,-*] (6,2.5) to[R,l=$R$] (6,0) -- (0,0);
+\draw (3,2.5) to[R,l=$1\,\Omega$] (3,1.3); \draw (3,0) to[ds=$3V_x$] (3,1.3);\end{circuitikz}\end{fig}
+\step{Write the controlling voltage: $V_x=9-V_M$.}
+\step{\textbf{Open circuit} ($R$ removed). KCL at M:
+\begin{align*}\frac{V_M-9}{2}+\frac{V_M-3(9-V_M)}{1}&=0\\4.5V_M&=31.5\\V_M&=7\text{ V}=V_{\mathrm{Th}} .\end{align*}}
+\step{\textbf{Short circuit} ($R$ replaced by a wire). Now the 4\ohm\ goes to ground:
+\begin{align*}\frac{V_M-9}{2}+(4V_M-27)+\frac{V_M}{4}&=0\\4.75V_M&=31.5\\V_M&=6.632\text{ V}.\end{align*}
+So $I_{sc}=6.632/4=1.658$ A.}
+\step{$R_{\mathrm{Th}}=\dfrac{7}{1.658}=4.22\ohm$.}
+\step{$P_{\max}=\dfrac{7^2}{4\times4.22}=2.90$ W.}
+\ans{$R=4.22$\ohm\ and $P_{\max}=2.90$ W.}
+\end{exbox}

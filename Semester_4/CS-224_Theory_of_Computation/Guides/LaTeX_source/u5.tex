@@ -1,0 +1,76 @@
+\section{Unit 5: Pushdown automata}
+\subsection{The basic idea}
+\idea{A pushdown automaton (PDA) is a finite automaton with a stack. The stack can remember any amount, but only the top can be seen.}
+\life{A pile of plates. For every $a$ put a plate on the pile, for every $b$ take one away. If the pile is empty at the end, the numbers were equal.}
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\foreach \i/\c in {0/a,1/a,2/b,3/b}{\draw[thick,cbblue,fill=cblight] (\i*0.7,1.6) rectangle (\i*0.7+0.7,2.2);\node at (\i*0.7+0.35,1.9){$\c$};}\node[anchor=east] at (-0.2,1.9){input};
+\node[bx,minimum width=2.4cm,minimum height=9mm] (c) at (1.4,0){finite control: state $q$};\draw[->,thick] (c.north)--node[right]{reads}(1.4,1.55);
+\foreach \i/\c in {0/{$Z_0$},1/{$a$},2/{$a$}}{\draw[thick,cbblue,fill=ansgreen!15] (7.4,-0.9+\i*0.55) rectangle (8.6,-0.35+\i*0.55);\node at (8,-0.62+\i*0.55){\c};}\node at (8,-1.2){stack};\draw[<->,thick] (c.east)--node[above]{push, pop at the top}(7.35,0.45);
+\end{tikzpicture}}{A pushdown automaton}
+\textbf{Definition.} $M=(Q,\Sigma,\Gamma,\delta,q_0,Z_0,F)$. New are $\Gamma$ (stack symbols) and $Z_0$ (the first stack symbol). A move $\delta(q,a,X)\ni(p,\gamma)$ means: in state $q$, reading $a$ (or $\e$), with $X$ on top, go to $p$ and replace $X$ by $\gamma$.
+
+\begin{tabular}{@{}lll@{}}\toprule $\gamma=aX$ & push $a$ & (left end is the new top)\\ $\gamma=X$ & leave the stack as it is & \\ $\gamma=\e$ & pop $X$ & \\\bottomrule\end{tabular}
+
+\textbf{Instantaneous description (ID):} $(q,\ \text{rest of the input},\ \text{stack})$. The sign $\vdash$ means one move.
+
+\textbf{Two ways to accept:} by \emph{final state} (input finished, state in $F$) or by \emph{empty stack} (input finished, nothing on the stack). For non-deterministic PDAs both have the same power.
+\begin{wex}{$a^nb^n$, $n\ge1$, by empty stack}
+\begin{align*}
+\delta(q_0,a,Z_0)&=(q_0,aZ_0)&\delta(q_0,a,a)&=(q_0,aa)\\
+\delta(q_0,b,a)&=(q_1,\e)&\delta(q_1,b,a)&=(q_1,\e)\\
+\delta(q_1,\e,Z_0)&=(q_1,\e)
+\end{align*}
+$(q_0,aabb,Z_0)\vdash(q_0,abb,aZ_0)\vdash(q_0,bb,aaZ_0)\vdash(q_1,b,aZ_0)\vdash(q_1,\e,Z_0)\vdash(q_1,\e,\e)$. Accept.
+\end{wex}
+
+\subsection{Deterministic and non-deterministic PDA}
+\cmp{Point}{DPDA}{NPDA}{Choices & At most one move in each situation & Several moves possible\\ $\e$-move & Only if no move reads a symbol in the same situation & Always allowed\\ Power & Less: deterministic context-free languages & All context-free languages\\ Example & $wcw^R$ & $ww^R$: it must guess the middle\\ Complement & Closed & Not closed\\}
+For finite automata, non-determinism gives no extra power. For PDAs it does.
+
+\subsection{From a grammar to a PDA}
+\idea{Let the stack hold what is still to be produced. One state is enough.}
+\begin{algo}{CFG to PDA (accepts by empty stack, one state q)}
+start with S on the stack
+for each rule  A -> alpha :  delta(q, eps, A) contains (q, alpha)
+for each terminal a       :  delta(q, a,   a) = (q, eps)
+\end{algo}
+So a variable on top is replaced by a rule, and a terminal on top must match the input. The PDA follows a leftmost derivation.
+
+\textbf{If the grammar is in GNF:} for $A\to a\gamma$ use $\delta(q,a,A)\ni(q,\gamma)$.
+
+\textbf{From a PDA to a grammar:} use variables $[p,X,q]$: ``start in $p$ with $X$ on top, and end in $q$ when $X$ is gone''. For $\delta(p,a,X)\ni(r,YZ)$ write $[p,X,q]\to a\,[r,Y,s]\,[s,Z,q]$ for all states $s$ and $q$. For $\delta(p,a,X)\ni(q,\e)$ write $[p,X,q]\to a$.
+
+\subsection{Solved questions for Unit 5}
+\begin{pyq}{DPDA, NDPDA and $wcw^R$}{NIT Hamirpur, CS-223 end-sem, May 2022 (no412), Q3(a). Also NIT Rourkela, CS2004 end-sem 2022 Q6 and Autumn 2025 Q5}{5 marks}
+\question{Define and differentiate deterministic and non-deterministic push down automata, and design a PDA that accepts $wcw^R$ where $w\in(a,b)^*$.}
+\step{Give the definition (7-tuple) and four rows of the table above.}
+\step{Plan: push everything until $c$. Then compare: each symbol must equal the top of the stack, because the last symbol of $w$ comes first in $w^R$.}
+\FC{pdawcw}
+\step{In the figure $X$ is any stack symbol ($a$, $b$ or $Z_0$). ``$a,X\to aX$'' means: read $a$, push $a$.}
+\step{Test $abcba$:}
+\begin{align*}&(q_0,abcba,Z_0)\vdash(q_0,bcba,aZ_0)\vdash(q_0,cba,baZ_0)\vdash(q_1,ba,baZ_0)\\&\vdash(q_1,a,aZ_0)\vdash(q_1,\e,Z_0)\vdash(q_2,\e,Z_0)\end{align*}
+\answer{Three states, final state $q_2$. There is never a choice, so it is even deterministic.}
+\end{pyq}
+\begin{pyq}{Equal number of $a$ and $b$}{NIT Hamirpur, CS-223 end-sem, May 2023 (no208), Q4(b)}{5 marks}
+\question{Construct a PDA to accept the strings over $(a,b)^*$ with $n_a=n_b$, by empty stack and by final state.}
+\step{The stack holds the surplus: only $a$ if there were more $a$, only $b$ if there were more $b$.}
+\step{Same letter on top: push. Other letter on top: pop.}
+\begin{align*}
+\delta(q_0,a,Z_0)&=(q_0,aZ_0)&\delta(q_0,b,Z_0)&=(q_0,bZ_0)\\
+\delta(q_0,a,a)&=(q_0,aa)&\delta(q_0,b,b)&=(q_0,bb)\\
+\delta(q_0,a,b)&=(q_0,\e)&\delta(q_0,b,a)&=(q_0,\e)
+\end{align*}
+\step{By empty stack, add $\delta(q_0,\e,Z_0)=(q_0,\e)$.}
+\step{By final state, add instead $\delta(q_0,\e,Z_0)=(q_1,Z_0)$ with $F=\{q_1\}$:}
+\FC{pdaeq}
+\step{Test $abba$ (empty stack): $Z_0\to aZ_0\to Z_0\to bZ_0\to Z_0\to\e$. Accept.}
+\answer{Six common moves + one last move. The last move uses $\e$ with $Z_0$ on top, so the PDA is non-deterministic. We checked both versions on all strings up to length 9.}
+\end{pyq}
+\begin{pyq}{Grammar to PDA}{NIT Rourkela, CS2004 end-sem, 2023, Q3(a)}{5 marks}
+\question{Convert $S\to aSTTb$, \ $S\to b$, \ $T\to Ta$, \ $T\to\e$ to an equivalent PDA. Show the computation for the input $abaab$.}
+\step{One state $q$, start with $S$ on the stack.}
+\begin{align*}\delta(q,\e,S)&=\{(q,aSTTb),(q,b)\}&\delta(q,\e,T)&=\{(q,Ta),(q,\e)\}\\\delta(q,a,a)&=\{(q,\e)\}&\delta(q,b,b)&=\{(q,\e)\}\end{align*}
+\step{Computation (state $q$ left out; rest of input, stack):}
+\begin{align*}&(abaab,S)\vdash(abaab,aSTTb)\vdash(baab,STTb)\vdash(baab,bTTb)\vdash(aab,TTb)\\&\vdash(aab,Tb)\vdash(aab,Tab)\vdash(aab,Taab)\vdash(aab,aab)\vdash(ab,ab)\vdash(b,b)\vdash(\e,\e)\end{align*}
+\answer{The input is finished and the stack is empty: accepted.}
+\end{pyq}

@@ -1,0 +1,99 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 3 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 28 question papers of 5 NITs}
+
+\subsubsection*{Start here}
+\textbf{Probability} starts with a known machine and asks: what will happen? \textbf{Statistics} starts with data and asks: which machine made this? Between the two stand \textbf{random processes}: machines that change with time, such as queues.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Integration (also by parts and double integrals), infinite series, $e^x$, matrices.\\
+Leads to & Machine learning, data mining, computer networks, performance of systems.\\
+Used in & AI: almost every method is applied probability (Bayes, maximum likelihood, regression). Robotics: sensors are noisy, and filters estimate the true position. Security: detecting unusual traffic. Jobs: data science. GATE CSE: probability, distributions, mean and variance, conditional probability, Bayes; the newer GATE DA paper asks much more statistics.\\
+Books in the syllabus & see the course page of your syllabus; in the exam you may need normal, $t$ and $\chi^2$ tables.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Before each calculation write in words what $X$ is. ``Let $X$ be the number of defective bulbs'' brings the first mark.
+\item Ask: is $X$ counted (sum) or measured (integral)?
+\item Guess the size of the answer first. A probability above 1 or a negative variance shows a mistake.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions with their source. All numbers were checked by computer. Examples of our own are marked.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Read} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur, Probability and Queuing Models / Stochastic Processes (CSS-210, MA-215, MA-212; 2014 to 2023) & 6 & 3 & 3\\
+NIT Hamirpur, Statistical Methods (MA-222, 4th semester; 2022, 2023) & 2 & 2 & 0\\
+NIT Rourkela, MA2203 (2018 to 2025) & 14 & 13 & 1\\
+NIT Silchar, MA201 (2022 to 2024) & 3 & 0 & 3\\
+NIT Arunachal Pradesh 2, NIT Srinagar 1 & 3 & 0 & 3\\\midrule
+\textbf{Total} & \textbf{28} & \textbf{18} & \textbf{10}\\\bottomrule
+\end{tabularx}
+
+The Silchar papers and the Arunachal end-sem are general mathematics papers; only a part of them is probability. MA-622 (May 2022) is an M.Sc.\ paper of NIT Hamirpur; it is not counted.
+
+\watch{\textbf{Your course MA-219 is new, and no MA-219 paper exists yet.} The older Hamirpur course (CSS-210, MA-215) had probability, Markov chains and queues, but \emph{no} statistics. Statistics was a separate course for other students (MA-222). The new syllabus joins both. So the statistics part (estimators, confidence intervals, tests) cannot be seen in the old CSE papers, but it is in your syllabus. Do not skip it. This is our conclusion from the syllabus, not a fact from a paper.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. The Hamirpur papers were read in full. The others were counted with a keyword search and partly by eye.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & Density functions (``find $k$''), normal, binomial and Poisson distribution, basic probability and Bayes, joint densities, correlation\\
+In \textbf{all six} Hamirpur probability papers, and in no paper of another NIT that we have & Markov chains; queueing models\\
+Asked mainly at NIT Hamirpur & also: Poisson process, wide-sense stationary processes, Weibull and gamma, conditional distributions\\
+Asked at NIT Rourkela, not yet at Hamirpur, but in your new syllabus & Maximum likelihood and method of moments (7 papers), confidence intervals (7 papers)\\
+In your syllabus but rarely asked & M/M/c with finite capacity (once, 2023), M/G/1 and the Pollaczek--Khintchine formula (once, 2014), box plots, probability plots, prediction and tolerance intervals, M/M/$\infty$, finite source\\
+Asked, but not in your syllabus & ANOVA and multiple range tests, order statistics (MA-222); Fourier series and partial differential equations (Silchar)\\\bottomrule
+\end{tabularx}
+
+\subsection{Questions that come back at NIT Hamirpur}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{8.4cm}>{\raggedright\arraybackslash}p{6.4cm}l@{}}\toprule
+\textbf{Question type} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Markov chain: write the matrix, probabilities after some steps, steady state & all six probability papers & \ref{q:brand}, \ref{q:mc23}\\
+Single-server queue M/M/1: averages, idle time & 2014 (three papers), 2019, 2022 & \ref{q:mm1}\\
+Two servers: telephone operators; one fast or two slow servers & 2014 (two papers), 2023 & \ref{q:mm2}\\
+Total probability and Bayes with a machine or channel & 2014, 2019 & \ref{q:bayes}\\
+Density with unknown constant, then the distribution function & 2014, 2019, 2022 & \ref{q:pdf}\\
+Binomial from mean and variance & Supplementary 2014, 2022 (Rourkela 2022 has the same numbers as Hamirpur 2014) & \ref{q:bin}\\
+Joint density: constant, marginals, covariance or correlation & 2014 (three papers), 2023 & \ref{q:joint}, \ref{q:corr}\\
+Central limit theorem with given table values & 2014 (two papers) & \ref{q:clt}\\
+Is this process wide-sense stationary? & 2014 (two papers) & \ref{q:wss}\\
+Geometric, negative binomial & Supplementary 2014, 2022, 2023 & \ref{q:geo}\\
+Regression line and correlation from a table & MA-222: 2022, 2023; Rourkela nearly every year & \ref{q:reg}\\
+\end{longtable}
+
+\needspace{34\baselineskip}
+\section{Ranked topics}
+The rank uses the six Hamirpur probability papers first, and then the other papers. Because the statistics part is new, its topics were ranked by the papers of the other NITs and marked ``new''.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.6cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 8)} & \textbf{All (of 28)}\\\midrule\endhead\bottomrule\endfoot
+\Must & Random variable, PMF, PDF, distribution function & 7 & 26\\
+\Must & Markov chains & 6 & 6\\
+\Must & Queueing models, M/M/1 first & 6 & 6\\
+\Must & Covariance and correlation & 6 & 14\\
+\Must & Normal distribution & 5 & 22\\
+\Must & Exponential, gamma, Weibull & 5 & 8\\
+\High & Basic probability, conditional, Bayes & 4 & 21\\
+\High & Moments and MGF & 4 & 15\\
+\High & Binomial distribution & 4 & 15\\
+\High & Poisson distribution & 4 & 15\\
+\High & Joint, marginal, conditional densities & 4 & 13\\
+\High & Random processes, Poisson process, WSS & 4 & 4\\
+\High & Geometric, negative binomial & 3 & 8\\
+\High & Regression, least squares & 2 & 12\\
+\High & Confidence intervals (new) & 0 & 7\\
+\High & Maximum likelihood, method of moments (new) & 0 & 8\\
+\Medium & Hypothesis tests, chi-square (new) & 2 & 6\\
+\Medium & Central limit theorem & 2 & 3\\
+\Medium & Describing data, plots (new) & 2 & 4\\
+\end{longtable}

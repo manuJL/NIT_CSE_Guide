@@ -1,0 +1,45 @@
+\subsection{Variation of parameters}\label{t:vop}
+\begin{topic}[Mid 2026; Mid 2022, 2023 (old); End 2026]{Variation of parameters: from zero}
+\begin{idea}The operator rules only work for $e^{ax}$, $\sin$, $\cos$ and polynomials. For any other right side ($\sec x$, $\tan x$, $e^x\log x$, \dots) we take the CF $c_1y_1+c_2y_2$ and let the constants \emph{vary}: $y=u_1(x)y_1+u_2(x)y_2$. Choosing $u_1$, $u_2$ cleverly gives two simple integrals.\end{idea}
+
+\begin{life}The CF is a recipe with fixed amounts of two ingredients. Variation of parameters lets the amounts change slowly as you cook, so the dish can match any taste you want.\end{life}
+
+\textbf{Numbers first.} For $y''+y=\sec x$: $y_1=\cos x$, $y_2=\sin x$, and the Wronskian at a few points:
+\begin{center}\small\begin{tabular}{cccc}\toprule $x$ & $y_1y_2'$ & $y_2y_1'$ & $W=y_1y_2'-y_2y_1'$\\\midrule
+$0$ & $1$ & $0$ & $1$\\ $\frac\pi4$ & $0.5$ & $-0.5$ & $1$\\ $\frac\pi3$ & $0.25$ & $-0.75$ & $1$\\\bottomrule\end{tabular}\end{center}
+The Wronskian never vanishes, so $y_1$ and $y_2$ are genuinely different solutions.
+
+\keyf{y''+Py'+Qy=R:\quad W=y_1y_2'-y_2y_1',\\ u_1=-\int\frac{y_2R}{W}\dd x,\quad u_2=\int\frac{y_1R}{W}\dd x,\quad \text{PI}=u_1y_1+u_2y_2}
+\symbols{$y_1,y_2$ & two independent solutions of the equation with right side $0$\\ $W$ & Wronskian, $y_1y_2'-y_2y_1'$\\ $R$ & the right side \emph{after} dividing by the coefficient of $y''$\\}
+
+\recognise{
+the question says ``by variation of parameters'' & you must use it, even if another method is easier (H04, H05)\\
+right side $\sec ax$, $\tan ax$, $\operatorname{cosec}ax$, $e^x\log x$, $\frac{e^x}{x}$ & no operator rule exists: use it\\
+two solutions of the homogeneous equation are given (variable coefficients) & divide by the coefficient of $y''$, then use it (H14)\\
+Cauchy--Euler with an awkward right side like $x^3\cos x$ & CF by $x=e^z$, PI by variation of parameters in $x$ (H12)\\}
+
+\begin{recipe}
+\item Get $y_1$, $y_2$ (from the CF, or given).
+\item Make the coefficient of $y''$ equal to $1$; read $R$.
+\item Compute $W$.
+\item Compute $u_1$ and $u_2$ (do not forget the minus in $u_1$).
+\item PI $=u_1y_1+u_2y_2$; answer $y=c_1y_1+c_2y_2+\text{PI}$.
+\end{recipe}
+
+\begin{remember}``minus $y_2$, plus $y_1$'': $u_1=-\int y_2R/W$, $u_2=+\int y_1R/W$.\end{remember}
+
+\asked{$y''+a^2y=\sec ax$ twice (Mid 2022, Mid 2026), $y''-2y'+y=e^x\log x$ (Mid 2023), and a variable-coefficient equation with given solutions (End 2026).}
+
+\begin{fullmarks}[5 marks]CF and $y_1,y_2$ (1); $W$ as a determinant (1); $u_1$ (1); $u_2$ (1); PI and general solution (1).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{$y''+y=\tan x$}
+\question{Solve $y''+y=\tan x$ by variation of parameters.}
+\step{$y_1=\cos x$, $y_2=\sin x$, $W=1$, $R=\tan x$.}
+\step{$u_1=-\int\sin x\tan x\dd x=-\int\frac{1-\cos^2x}{\cos x}\dd x=-\log(\sec x+\tan x)+\sin x$.}
+\step{$u_2=\int\cos x\tan x\dd x=\int\sin x\dd x=-\cos x$.}
+\step{PI $=u_1\cos x+u_2\sin x=-\cos x\log(\sec x+\tan x)+\sin x\cos x-\sin x\cos x$.}
+\ans{$y=c_1\cos x+c_2\sin x-\cos x\,\log(\sec x+\tan x)$.}
+\end{example}
+\fi

@@ -1,0 +1,74 @@
+% ===================== SOLVED PAST QUESTIONS: centroid =====================
+\subsection{Solved past questions: centroid and centre of gravity}
+\begin{pyq}[label={q:centroid1}]{Centroid of a concrete dam section}{Mid Feb 2026 Q2 \textbullet\ 4 marks}
+The dam section is made of: a right triangle $A_1$ (base 2 m, height 6 m) on the left; a rectangle $A_2$ 2 m wide and 7.5 m tall; a right triangle $A_3$ (base 3 m, height 5 m) sitting on a 1 m high step; and a rectangle $A_4$ 4 m long and 1 m high at the bottom right. Total base 8 m. Find the centroid from O (bottom-left corner).
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,scale=0.62]
+\fill[mainc!8] (0,0) -- (2,6) -- (2,7.5) -- (4,7.5) -- (4,6) -- (7,1) -- (8,1) -- (8,0) -- cycle;
+\draw[thick] (0,0) -- (2,6) -- (2,7.5) -- (4,7.5) -- (4,6) -- (7,1) -- (8,1) -- (8,0) -- cycle;
+\draw[dashed] (2,0) -- (2,6); \draw[dashed] (4,0) -- (4,6); \draw[dashed] (4,1) -- (7,1);
+\node at (1.35,2) {$A_1$}; \node at (3,3.75) {$A_2$}; \node at (5,2.67) {$A_3$}; \node at (6,0.5) {$A_4$};
+\fill (1.333,2) circle (2pt); \fill (3,3.2) circle (2pt); \fill (5,2.2) circle (2pt); \fill (6.6,0.5) circle (2pt);
+\fill[red!70!black] (3.523,2.777) circle (3pt) node[right,red!70!black] {G};
+\draw[->] (0,0) -- (9,0) node[right] {$x$}; \draw[->] (0,0) -- (0,8.3) node[above] {$y$};
+\node[below left] at (0,0) {O};
+\draw[dim] (0,-0.6) -- (2,-0.6) node[midway,below] {2}; \draw[dim] (2,-0.6) -- (4,-0.6) node[midway,below] {2};
+\draw[dim] (4,-0.6) -- (7,-0.6) node[midway,below] {3}; \draw[dim] (7,-0.6) -- (8,-0.6) node[midway,below] {1};
+\draw[dim] (-0.6,0) -- (-0.6,6) node[midway,left] {6}; \draw[dim] (-0.6,6) -- (-0.6,7.5) node[midway,left] {1.5};
+\draw[dim] (8.6,1) -- (8.6,6) node[midway,right] {5}; \draw[dim] (8.6,0) -- (8.6,1) node[midway,right] {1};
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find the position $(\bar x,\ \bar y)$ of the centroid of the whole dam section, measured from O.}
+\method{split the section into four standard shapes. Make a table of area and centroid of each piece, then divide the totals.}
+\step{Piece 1 is a right triangle with its right angle at $(2,0)$. The centroid is one third of the base away from the vertical side and one third of the height above the base.}
+\begin{calc}
+A_1 &= \tfrac12\times2\times6 = 6\unit{m^2}\\
+x_1 &= 2-\tfrac23 = 1.333\unit{m}\\
+y_1 &= \tfrac63 = 2\unit{m}
+\end{calc}
+\step{Piece 2 is a rectangle from $x=2$ to $x=4$, 7.5 m tall. The centroid is at its middle.}
+\begin{calc}
+A_2 &= 2\times7.5 = 15\unit{m^2}\\
+x_2 &= 2+1 = 3\unit{m}\\
+y_2 &= \tfrac{7.5}{2} = 3.75\unit{m}
+\end{calc}
+\step{Piece 3 is a right triangle with its right angle at $(4,1)$, base 3 m and height 5 m.}
+\begin{calc}
+A_3 &= \tfrac12\times3\times5 = 7.5\unit{m^2}\\
+x_3 &= 4+\tfrac33 = 5\unit{m}\\
+y_3 &= 1+\tfrac53 = 2.667\unit{m}
+\end{calc}
+\step{Piece 4 is a rectangle from $x=4$ to $x=8$, 1 m high.}
+\begin{calc}
+A_4 &= 4\times1 = 4\unit{m^2}\\
+x_4 &= 4+2 = 6\unit{m}\\
+y_4 &= \tfrac12 = 0.5\unit{m}
+\end{calc}
+\step{Put everything into one table, multiply each area by its distances, and add the columns.}
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Piece & $A$ (m$^2$) & $x$ (m) & $y$ (m) & $Ax$ & $Ay$\\
+\midrule
+1 triangle & 6 & 1.333 & 2 & 8 & 12\\
+2 rectangle & 15 & 3 & 3.75 & 45 & 56.25\\
+3 triangle & 7.5 & 5 & 2.667 & 37.5 & 20\\
+4 rectangle & 4 & 6 & 0.5 & 24 & 2\\
+\midrule
+Total & 32.5 & & & 114.5 & 90.25\\
+\bottomrule
+\end{tabular}
+\end{center}
+\step{Divide the totals by the total area.}
+\begin{calc}
+\bar x &= \dfrac{114.5}{32.5} = 3.52\unit{m}\\
+\bar y &= \dfrac{90.25}{32.5} = 2.78\unit{m}
+\end{calc}
+\ans{The centroid is at $\bar{x} = 3.52$ m from the left edge and $\bar{y} = 2.78$ m above the base.}
+\begin{traps}
+Putting triangle 1's centroid at $x = 2/3$ & Its right angle is at $x=2$; the centroid is one third of the base from the right-angle side: $x = 1.333$.\\
+Using 6 m as the rectangle's height & The rectangle rises 1.5 m above the triangle tops: 7.5 m.\\
+\end{traps}
+\tip{Always draw the pieces with their centroid dots; one neat sketch with the table earns most of the marks.}
+\end{pyq}

@@ -1,0 +1,54 @@
+\subsection{Solving differential equations and systems by Laplace}\label{t:lapode}
+\begin{topic}[every end-sem; Mid 2026; Mid 2022 (old)]{Initial value problems by Laplace: from zero}
+\begin{idea}Transform the whole equation: each $y'$ becomes $sY-y(0)$, each $y''$ becomes $s^2Y-sy(0)-y'(0)$. The initial values enter automatically. Solve for $Y(s)$ by algebra, split it, and invert. No separate CF and PI, and no constants to fit at the end.\end{idea}
+
+\begin{life}Packing for a trip: instead of handling each item (CF, PI, constants) separately, you put everything into one suitcase ($Y(s)$), carry it, and unpack at the end.\end{life}
+
+\textbf{Numbers first.} For $y''+4y'+3y=e^{-t}$, $y(0)=y'(0)=1$ (End 2025) the solution is $y=\frac74e^{-t}+\frac t2e^{-t}-\frac34e^{-3t}$:
+\begin{center}\small\begin{tabular}{cccc}\toprule $t$ & $0$ & $1$ & $2$\\\midrule $y(t)$ & $1.000$ & $0.791$ & $0.358$\\\bottomrule\end{tabular}\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=7cm,height=4cm,xmin=0,xmax=5,ymin=0,ymax=1.1,xlabel=$t$,ylabel=$y$]
+\addplot[main,very thick,domain=0:5,samples=80]{1.75*exp(-x)+0.5*x*exp(-x)-0.75*exp(-3*x)};
+\end{axis}
+\end{tikzpicture}
+
+{\small It starts at $y=1$ with slope $1$ (the given initial values), then decays.}
+\end{center}
+
+\keyf{\Lap\{y'\}=sY-y(0),\qquad \Lap\{y''\}=s^2Y-sy(0)-y'(0),\\ \Lap\{y'''\}=s^3Y-s^2y(0)-sy'(0)-y''(0)}
+
+\recognise{
+``solve using Laplace'' with initial values & this method (L05, L15, L16, L19, L23)\\
+a system with initial values & transform each equation, solve the linear system in $Y_1,Y_2,\dots$ (L21)\\
+the independent variable is called $x$ & same method; read $x$ as $t$ (L15)\\}
+
+\begin{recipe}
+\item Transform every term; insert the initial values.
+\item Collect $Y$: $(\text{polynomial in }s)\,Y=\dots$; divide.
+\item Partial fractions; invert.
+\item Check $y(0)$ and $y'(0)$ with your answer.
+\end{recipe}
+
+\begin{remember}every initial value appears exactly once in the transformed equation: count them.\end{remember}
+
+\asked{Mid 2022 (4 marks), End 2023 (third order), End 2024, End 2025, Mid 2026 (5 marks each), End 2026 (system of three).}
+
+\begin{fullmarks}[5 marks]Transformed equation with initial values (1); $Y(s)$ (1); partial fractions (1.5); inverse (1); check (0.5).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{a simple IVP}
+\question{Solve $y''-3y'+2y=e^{3t}$, $y(0)=1$, $y'(0)=0$.}
+\step{$(s^2Y-s)-3(sY-1)+2Y=\frac1{s-3}$, so $(s-1)(s-2)Y=s-3+\frac1{s-3}$.}
+\step{$Y=\frac{s-3}{(s-1)(s-2)}+\frac{1}{(s-1)(s-2)(s-3)}=\frac{2}{s-1}-\frac{1}{s-2}+\frac{1/2}{s-1}-\frac{1}{s-2}+\frac{1/2}{s-3}$.}
+\ans{$y=\dfrac52e^t-2e^{2t}+\dfrac12e^{3t}$.}
+\end{example}
+\begin{example}{a system}
+\question{Solve $x'=2x-3y$, $y'=y-2x$, $x(0)=8$, $y(0)=3$.}
+\step{$(s-2)X+3Y=8$, $2X+(s-1)Y=3$. Cramer's rule: $X=\frac{8(s-1)-9}{(s-2)(s-1)-6}=\frac{8s-17}{(s-4)(s+1)}$.}
+\step{$X=\frac{3}{s-4}+\frac{5}{s+1}$; from the second equation $Y=\frac{3-2X}{s-1}$, which gives $\frac{-2}{s-4}+\frac{5}{s+1}$.}
+\ans{$x=3e^{4t}+5e^{-t}$, $\;y=-2e^{4t}+5e^{-t}$.}
+\end{example}
+\fi

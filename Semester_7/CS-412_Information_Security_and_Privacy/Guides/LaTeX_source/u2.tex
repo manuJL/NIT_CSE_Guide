@@ -1,0 +1,183 @@
+\section{Unit 2: Number theory and prime numbers}
+\subsection{Groups, rings and fields}
+\idea{A \textbf{group} is a set with one operation that you can undo. A \textbf{ring} has addition and multiplication. A \textbf{field} is a ring in which you can also divide (except by 0).}
+\life{Turning a dial with 12 marks is a group: two turns make a turn, there is a ``no turn'', and each turn can be turned back.}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}X>{\raggedright\arraybackslash}p{4.6cm}@{}}\toprule
+\textbf{Structure} & \textbf{Rules} & \textbf{Example}\\\midrule
+Group & closed, associative, identity, inverse & $(\mathbb Z_n,+)$\\
+Abelian group & group and $a\cdot b=b\cdot a$ & $(\mathbb Z_n,+)$, $(\mathbb Z_p^*,\times)$\\
+Cyclic group & all elements are powers of one element (the generator) & $(\mathbb Z_7^*,\times)$ with generator 3\\
+Ring & abelian group for $+$; $\times$ closed, associative, distributive & all integers; $2\times2$ matrices\\
+Commutative ring & ring and $ab=ba$ & $\mathbb Z_n$, even integers\\
+Field & commutative ring; 1 exists; each $a\ne0$ has an inverse & rational numbers, $\mathbb Z_p$ ($p$ prime)\\
+Finite field GF($p^n$) & field with $p^n$ elements & GF(2), GF(5), GF($2^8$)\\\bottomrule
+\end{tabularx}}
+
+Three sets with similar names: $\mathbb Z_n=\{0,\dots,n-1\}$. $\mathbb Z_n^*$ = the numbers of $\mathbb Z_n$ with $\gcd(a,n)=1$. $\mathbb Z_p^*=\{1,\dots,p-1\}$ for a prime $p$.\par
+\textbf{Order of an element} $a$: the smallest $k>0$ with $a^k=1$. It always divides the number of elements (Lagrange).
+
+\subsection{Modular arithmetic and Euclid's algorithm}
+$a\equiv b\pmod n$ means that $n$ divides $a-b$. You may reduce at any time: $(a\cdot b)\bmod n=((a\bmod n)(b\bmod n))\bmod n$.
+\keyf{\gcd(a,b)=\gcd(b,\;a\bmod b)}
+The \textbf{extended} algorithm also gives $x,y$ with $ax+by=\gcd(a,b)$. If the gcd of $a$ and $n$ is 1, then this $x$ is the \textbf{inverse} of $a$ modulo $n$.
+\begin{wex}{inverse of 7 modulo 40, with a table}
+Start with the rows 40 and 7. Each new row = (row above) $-\,q\,\cdot$ (last row).
+\begin{center}\begin{tabular}{rrrl}\toprule$q$&$r$&$t$&\\\midrule&40&0&\\&7&1&\\5&5&$-5$&$40-5\cdot7=5$, $0-5\cdot1=-5$\\1&2&6&$7-5=2$, $1-(-5)=6$\\2&1&$-17$&$5-2\cdot2=1$, $-5-2\cdot6=-17$\\\bottomrule\end{tabular}\end{center}
+So $7\cdot(-17)\equiv1$, and $-17\equiv23$. Check: $7\cdot23=161=4\cdot40+1$.
+\end{wex}
+
+\subsection{Polynomial arithmetic and GF($2^n$)}
+\idea{A string of $n$ bits is a polynomial with coefficients 0 and 1. The byte 0101 is $x^2+1$. Addition is XOR.}
+Multiply as usual, then divide by an \textbf{irreducible polynomial} (one that has no factors) and keep the remainder. So the result has $n$ bits again, and each non-zero element has an inverse. This is why AES can use bytes: $\mathbb Z_{256}$ is no field, but GF($2^8$) is.
+\begin{wex}{multiply in GF($2^3$) with $x^3+x+1$}
+$110\cdot101$ means $(x^2+x)(x^2+1)=x^4+x^3+x^2+x$.\par
+Replace: $x^3=x+1$ and $x^4=x^2+x$.\par
+$x^4+x^3+x^2+x=(x^2+x)+(x+1)+x^2+x=x+1$.\par
+So $110\cdot101=011$.
+\end{wex}
+The whole multiplication table of GF($2^3$) with $x^3+x+1$ (asked in Trichy, Cycle Test Feb 2022, Q7), with the bit strings written as numbers 0 to 7:
+\begin{center}\small\begin{tabular}{c|cccccccc}$\times$&0&1&2&3&4&5&6&7\\\midrule 0&0&0&0&0&0&0&0&0\\1&0&1&2&3&4&5&6&7\\2&0&2&4&6&3&1&7&5\\3&0&3&6&5&7&4&1&2\\4&0&4&3&7&6&2&5&1\\5&0&5&1&4&2&7&3&6\\6&0&6&7&1&5&3&2&4\\7&0&7&5&2&1&6&4&3\end{tabular}\end{center}
+\remember{In AES the polynomial is $x^8+x^4+x^3+x+1$. Multiplying a byte by 02 = shift left by one bit; if a 1 falls out, XOR with 1B (hex).}
+
+\subsection{Fermat, Euler and fast powers}
+\textbf{Euler's totient} $\phi(n)$ = how many numbers from 1 to $n$ have no common factor with $n$.
+\keyf{\phi(p)=p-1\qquad\phi(p^k)=p^k-p^{k-1}\qquad\phi(ab)=\phi(a)\phi(b)\ \text{if}\ \gcd(a,b)=1}
+\begin{wex}{totients}
+$\phi(35)=4\cdot6=24$.\par $\phi(27)=27-9=18$.\par $\phi(100)=\phi(4)\cdot\phi(25)=2\cdot20=40$.
+\end{wex}
+\textbf{Fermat:} $a^{p-1}\equiv1\pmod p$ for a prime $p$ that does not divide $a$. \textbf{Euler:} $a^{\phi(n)}\equiv1\pmod n$ if $\gcd(a,n)=1$. So exponents may be reduced modulo $\phi(n)$. RSA lives from this rule.\par
+\textbf{Square and multiply:} write the exponent in binary. Square again and again, and multiply the powers that are needed. An exponent of 1000 bits needs at most about 2000 multiplications.
+\begin{wex}[data from NIT Patna, End-sem Dec 2024, Q3(a)]{$17^{22}\bmod21$}
+$22=16+4+2$.\par $17^2=289\equiv16$.\par $17^4\equiv16^2=256\equiv4$.\par $17^8\equiv16$.\par $17^{16}\equiv4$.\par $17^{22}\equiv4\cdot4\cdot16=256\equiv4$.
+\end{wex}
+
+\subsection{Chinese remainder theorem (CRT)}
+\idea{If you know the remainders of $x$ for several moduli that share no factor, then you know $x$ modulo their product.}
+\life{A teacher counts a class. In rows of 3 nobody is left, in rows of 5 two are left, in rows of 11 six are left. With fewer than 165 students there is only one possible number.}
+\begin{algo}{Chinese remainder theorem}
+M = m1 * m2 * ... * mk          (no two moduli share a factor)
+for each i:   Mi = M / mi
+              yi = inverse of Mi modulo mi
+x = (a1*M1*y1 + a2*M2*y2 + ... + ak*Mk*yk) mod M
+\end{algo}
+Use in RSA: compute modulo $p$ and modulo $q$ and join the results. This is about 4 times faster.
+
+\subsection{Primes: how many, how to find them}
+\textbf{Prime number theorem:} near $n$ about one number in $\ln n$ is prime. For a number of 1024 bits, $\ln n\approx710$. If we skip the even numbers, about 355 tries are needed.\par
+\textbf{Making a large prime:} take a random odd number, divide by small primes, then run Miller--Rabin with many bases; if it fails, add 2 and repeat.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}X>{\raggedright\arraybackslash}p{4.3cm}@{}}\toprule
+\textbf{Test} & \textbf{Idea} & \textbf{Result}\\\midrule
+Fermat & is $a^{n-1}\equiv1$? & fooled by Carmichael numbers such as $561=3\cdot11\cdot17$\\
+Solovay--Strassen & is $a^{(n-1)/2}\equiv\left(\frac an\right)$ (Jacobi symbol)? & error at most $1/2$ per base\\
+Miller--Rabin & look at the square roots of 1 & error at most $1/4$ per base; the one used in practice\\
+Baillie--PSW & strong test with base 2, then a Lucas test & no wrong answer is known, but there is no proof that none exists\\
+AKS (2002) & is $(x+a)^n\equiv x^n+a$ as polynomials? & always right, polynomial time, but slow in practice\\
+Cyclotomic (APR-CL) & tests in cyclotomic rings & always right, nearly polynomial, practical for thousands of digits\\
+Elliptic curve (ECPP) & uses the group of points of a curve & always right and gives a \emph{certificate} that others can check quickly\\\bottomrule
+\end{tabularx}}
+
+\textbf{Miller--Rabin in words.} Write $n-1=2^kq$ with odd $q$. Take $a$. Compute $a^q$. If it is 1 or $n-1$: ``probably prime''. Otherwise square up to $k-1$ times. If $n-1$ appears: ``probably prime''. If not: \textbf{surely composite}. With $t$ random bases the error is at most $4^{-t}$.\par
+\textbf{Factoring} (the opposite problem) has no known fast method on ordinary computers. RSA depends on that. For small numbers use Fermat's method: look for $a$ with $a^2-n=b^2$; then $n=(a-b)(a+b)$.
+\pyfile[numtheory.py: all tools of this unit]{prog/numtheory.py}
+\outfile{prog/numtheory.out}
+
+\subsection{Primitive roots and discrete logarithms}
+$g$ is a \textbf{primitive root} modulo $p$ if its powers give \emph{all} numbers $1,\dots,p-1$; so its order is $p-1$. \textbf{Test:} for each prime factor $r$ of $p-1$ check $g^{(p-1)/r}\not\equiv1$.\par
+\textbf{Discrete logarithm:} given $g$, $p$ and $y=g^x\bmod p$, find $x$. The power is easy, the logarithm is hard. Diffie--Hellman, ElGamal and DSA depend on it. Faster than trying all: baby-step giant-step (about $\sqrt p$ steps) and index calculus.
+\begin{wex}{is 3 a primitive root of 7?}
+The powers of 3 modulo 7 are 3, 2, 6, 4, 5, 1. All six numbers appear, so yes. The discrete logarithm of 6 to the base 3 is 3.\par
+The powers of 2 are 2, 4, 1. Only three numbers, so 2 is no primitive root.
+\end{wex}
+\traps{Using Fermat when the modulus is not prime & use Euler with $\phi(n)$ and check the gcd\\
+Calling a number prime after Miller--Rabin & it says only ``probably''; ``composite'' is certain\\
+CRT with moduli such as 6 and 8 & they share the factor 2; the simple formula does not work\\
+Forgetting negative inverses & $-39\bmod83$ is 44; add the modulus\\}
+
+\solved{2}
+\begin{pyq}{Inverse and greatest common divisor}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q1(f) and Q2(b)}{2 and 3 marks}
+\question{Using Euclid's algorithm, (i) find the multiplicative inverse of 17 in $Z_{83}$, (ii) calculate the GCD of (160, 107).}
+\step{(i) Rows with $q$, remainder $r$ and factor $t$ of 17:}
+\begin{center}\begin{tabular}{rrr}\toprule$q$&$r$&$t$\\\midrule&83&0\\&17&1\\4&15&$-4$\\1&2&5\\7&1&$-39$\\\bottomrule\end{tabular}\end{center}
+$17\cdot(-39)\equiv1$, so the inverse is $83-39=44$. Check: $17\cdot44=748=9\cdot83+1$.
+\step{(ii) $160=1\cdot107+53$.}
+$107=2\cdot53+1$.\par $53=53\cdot1+0$. The last remainder that is not 0 is 1.
+\answer{(i) 44. (ii) $\gcd(160,107)=1$. This also shows that $e=107$ is allowed for RSA with $\phi=160$, which is Q3 of the same paper.}
+\end{pyq}
+
+\begin{pyq}{Chinese remainder theorem}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q2(a), and CS-422 End-sem May 2023, Q5(b)}{3 marks each}\label{q:crt}
+\question{Solve (i) $x\equiv0\ (3)$, $x\equiv2\ (5)$, $x\equiv6\ (11)$; (ii) $x\equiv3\ (5)$, $x\equiv1\ (7)$, $x\equiv6\ (8)$.}
+\step{(i) $M=3\cdot5\cdot11=165$.}
+\begin{center}\begin{tabular}{rrrrr}\toprule$a_i$&$m_i$&$M_i$&$y_i=M_i^{-1}\bmod m_i$&$a_iM_iy_i$\\\midrule0&3&55&1&0\\2&5&33&2&132\\6&11&15&3&270\\\bottomrule\end{tabular}\end{center}
+Sum: 402. $402\bmod165=72$.
+\step{(ii) $M=5\cdot7\cdot8=280$.}
+\begin{center}\begin{tabular}{rrrrr}\toprule$a_i$&$m_i$&$M_i$&$y_i$&$a_iM_iy_i$\\\midrule3&5&56&1&168\\1&7&40&3&120\\6&8&35&3&630\\\bottomrule\end{tabular}\end{center}
+Sum: 918. $918\bmod280=78$.
+\answer{(i) $x=72$ (then 237, 402, \dots). (ii) $x=78$. Check: 78 leaves 3, 1 and 6.}
+\end{pyq}
+
+\begin{pyq}{CRT with four congruences}{NIT Hamirpur, MA-411 (Mathematics and Computing) End-sem Nov 2023, Q6}{4 marks}
+\question{Find $X$ with $X\equiv1\ (5)$, $X\equiv2\ (7)$, $X\equiv3\ (9)$, $X\equiv4\ (11)$.}
+\step{$M=5\cdot7\cdot9\cdot11=3465$. $M_i$: 693, 495, 385, 315.}
+\step{Inverses. $693\equiv3\ (5)$, inverse 2. $495\equiv5\ (7)$, inverse 3. $385\equiv7\ (9)$, inverse 4. $315\equiv7\ (11)$, inverse 8.}
+\step{Sum: $1\cdot693\cdot2+2\cdot495\cdot3+3\cdot385\cdot4+4\cdot315\cdot8=1386+2970+4620+10080=19056$.}
+\step{$19056\bmod3465=1731$.}
+\answer{$X=1731$. A quick way: $2X\equiv2,4,6,8$, so $2X\equiv-3$ for all four moduli. So $2X=3465-3=3462$.}
+\end{pyq}
+
+\begin{pyq}{Fast powers}{NIT Hamirpur, CS-422 End-sem May 2023, Q3(b)}{2 marks}
+\question{What are the last two digits of $29^5$? Solve $88^7\bmod187$.}
+\step{Last two digits = value modulo 100. $29^2=841\equiv41$. $29^4\equiv41^2=1681\equiv81$. $29^5\equiv81\cdot29=2349\equiv49$.}
+\step{$7=4+2+1$. $88^1=88$. $88^2=7744\equiv77$. $88^4\equiv77^2=5929\equiv132$ (all modulo 187).}
+\step{$88\cdot77=6776\equiv44$. $44\cdot132=5808\equiv11$.}
+\answer{49 and 11. (This is the RSA encryption of 88 with $p=17$, $q=11$, $e=7$, the main example in Stallings.)}
+\end{pyq}
+
+\begin{pyq}{Miller--Rabin for 29, and Euler's totient}{NIT Hamirpur, CS-422 End-sem May 2023, Q5(c)}{5 marks}\label{q:mr29}
+\question{Explain Euler's totient function and its properties with examples. Can the Miller--Rabin test determine whether 29 is prime?}
+\step{Totient: see the section above. Give the three rules with $\phi(7)=6$, $\phi(27)=18$, $\phi(35)=24$, and Euler's theorem.}
+\step{$n-1=28=2^2\cdot7$. So $k=2$, $q=7$.}
+\step{Base $a=10$: $10^7\bmod29=17$. This is not 1 and not 28.}
+Square: $17^2=289\equiv28=n-1$. The test says ``probably prime''.
+\step{Base $a=2$: $2^7=128\equiv12$. Square: $144\equiv28$. Again ``probably prime''.}
+\answer{The test returns ``probably prime'' for each base. For all bases 1 to 28 the result is the same, because 29 is really prime. The test alone never \emph{proves} it; a composite number passes with probability at most $1/4$ for each random base.}
+\end{pyq}
+
+\begin{pyq}{A strong pseudoprime}{NIT Hamirpur, CSD-410 End-sem Dec 2014, Q5}{60-mark paper, marks not printed}\label{q:2047}
+\question{If $n$ is composite and passes the Miller--Rabin test for the base $a$, then $n$ is called a strong pseudoprime to the base $a$. Show that 2047 is a strong pseudoprime to the base 2.}
+\step{2047 is composite: $2047=23\cdot89$.}
+\step{$n-1=2046=2\cdot1023$. So $k=1$ and $q=1023$.}
+\step{$2^{11}=2048\equiv1\pmod{2047}$.}
+\step{$1023=11\cdot93$. So $2^{1023}=(2^{11})^{93}\equiv1$.}
+\answer{$a^q\equiv1$, so the test says ``probably prime'' although 2047 is composite. With base 3 it is found to be composite (see the program output). Therefore always use several bases.}
+\end{pyq}
+
+\begin{pyq}{Groups, rings, fields; $Z_2$ and $Z_5$}{NIT Hamirpur, CS-422 End-sem May 2023, Q3(a); also supplementary Dec 2014, Q1(b)}{8 marks}\label{q:grp}
+\question{Differentiate between group, cyclic group and abelian group, and between ring, commutative ring, field and finite field, with their use in cryptography. Is $(Z^*,+)$ a group? In which class are $Z\%2$ and $Z\%5$?}
+\step{Give the rules from the table at the start of this unit, one example for each.}
+\step{Use: cyclic groups for Diffie--Hellman and ElGamal; elliptic curve points form an abelian group; $\mathbb Z_p$ for RSA-like powers; GF($2^8$) for AES.}
+\step{$(Z^*,+)$: $Z^*$ means the integers without 0 (or the numbers of $Z_n$ without common factor with $n$). The identity of addition is 0, and 0 is missing. Also $2+(-2)=0$ leaves the set. So it is \textbf{not} a group.}
+\step{$Z_2=\{0,1\}$ and $Z_5=\{0,1,2,3,4\}$: under $+$ both are abelian, cyclic groups. With $+$ and $\times$ both are commutative rings. 2 and 5 are primes, so each non-zero element has an inverse. In $Z_5$: $2\cdot3=1$ and $4\cdot4=1$.}
+\answer{$(Z^*,+)$ is no group. $Z_2$ and $Z_5$ are group, ring, field, and finite field: GF(2) and GF(5). Why modular arithmetic is used (supplementary 2014): the numbers keep a fixed size, each step can be undone with an inverse, and logarithms and roots are hard.}
+\end{pyq}
+
+\begin{pyq}{AKS against Fermat}{NIT Hamirpur, CSD-410 supplementary Dec 2014, Q2(a)}{5 marks}
+\question{Describe the Agrawal--Kayal--Saxena primality test (2002). Compare its performance with Fermat's test.}
+\step{Base: $n$ is prime if and only if $(x+a)^n\equiv x^n+a\pmod n$ as polynomials, for $a$ with $\gcd(a,n)=1$. For a prime all middle binomial coefficients are divisible by $n$.}
+\step{This has $n+1$ coefficients, too many. So work modulo a small polynomial $x^r-1$ as well.}
+\step{Algorithm: (1) if $n=b^c$ with $c>1$: composite. (2) Find the smallest $r$ such that the order of $n$ modulo $r$ is greater than $(\log_2n)^2$. (3) If some $a\le r$ has $1<\gcd(a,n)<n$: composite. (4) If $n\le r$: prime. (5) For $a=1$ to $\lfloor\sqrt{\phi(r)}\log_2n\rfloor$: if $(x+a)^n\ne x^n+a\pmod{x^r-1,\,n}$: composite. (6) Prime.}
+\cmp{Point}{AKS}{Fermat test}{
+Kind & deterministic, always right & probabilistic\\
+Weakness & slow in practice & Carmichael numbers pass for every base without a common factor\\
+Time for $n$ with $b$ bits & polynomial; about $b^{12}$ in the first paper, later improved to about $b^6$ & about $b^3$ for one base\\
+Use & great result for theory: ``PRIMES is in P'' & quick first check; Miller--Rabin is better\\}
+\end{pyq}
+
+\begin{pyq}{Subgroups and primitive roots of $Z_{16}^*$}{NIT Trichy, CSPC63 Cycle Test 2 Apr 2025, Q2 (also Feb 2022)}{4 marks}
+\question{Given $G=\langle Z_{16}^*,\times\rangle$, find the subgroups and their orders. Is $G$ cyclic?}
+\step{Elements: 1, 3, 5, 7, 9, 11, 13, 15. So $|G|=\phi(16)=8$.}
+\step{Groups made by one element: $\langle1\rangle=\{1\}$, $\langle7\rangle=\{1,7\}$, $\langle9\rangle=\{1,9\}$, $\langle15\rangle=\{1,15\}$, $\langle3\rangle=\langle11\rangle=\{1,3,9,11\}$, $\langle5\rangle=\langle13\rangle=\{1,5,9,13\}$.}
+\step{There are two more, which one element cannot make: $\{1,7,9,15\}$ and $G$ itself.}
+\answer{Subgroups of order 1 (one), 2 (three), 4 (three), 8 (one). No element has order 8, so $G$ is \textbf{not cyclic} and has no primitive root. (Primitive roots exist only for $n=1,2,4,p^k,2p^k$ with odd prime $p$.)}
+\end{pyq}

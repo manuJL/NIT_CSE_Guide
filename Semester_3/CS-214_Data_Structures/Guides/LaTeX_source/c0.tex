@@ -1,0 +1,111 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 3 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ built from the official syllabus and 59 question papers of 7 NITs}
+
+\subsubsection*{Start here}
+A \textbf{data structure} is a way of keeping data in memory so that the work you do most often is fast. This course teaches about ten of them (arrays, stacks, queues, linked lists, trees, heaps, graphs, hash tables) and the standard algorithms that run on them. Almost every later CSE course uses them.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Functions, arrays, pointers, \cc{struct} and recursion in C or C++. If pointers feel weak, spend the first week only on Unit 3 programs.\\
+Leads to & Algorithms (Semester 5), Operating Systems, DBMS (B+ trees), Compiler Design (stacks, trees, symbol tables), Networks (shortest paths).\\
+Used in & Robotics: path planning is graph search. Security: hash tables, tries and trees inside scanners. AI: heaps and graphs in search. Jobs: most coding interviews. GATE CSE: programming and data structures is a fixed part of the syllabus.\\
+Course books & Tremblay and Sorenson; Sartaj Sahni (C++); Aho, Ullman and Hopcroft. Also good: Goodrich, \textit{Data Structures and Algorithms in C++}.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 to see what is really asked. It takes ten minutes.
+\item Study one unit of Part 2 at a time. First do the small example with a pencil, then read the rule, then type the program.
+\item Do the solved questions with the answer covered.
+\item In the last two weeks use Part 3 (practice list and formula sheet).
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions, with their source. Boxes marked \textbf{our own example} were written for this book. The programs are in C++ and were compiled and run; the black boxes show their real output. The marks printed in the papers are official, but any splitting of marks into steps would be a guess, so we do not give one.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers read} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur (Dec 2014 to Nov 2023, all end-sem or supplementary) & 20 & 17 & 3\\
+NIT Rourkela (2018 to 2024, mid and end) & 13 & 13 & 0\\
+NIT Kurukshetra (2018 to 2025) & 11 & 9 & 2\\
+NIT Silchar (2018 to 2024) & 10 & 0 & 10\\
+NIT Arunachal Pradesh, NIT Patna, NIT Srinagar (2025) & 5 & 0 & 5\\\midrule
+\textbf{Total} & \textbf{59} & \textbf{39} & \textbf{20}\\\bottomrule
+\end{tabularx}
+
+The NIT Srinagar file has only half a paper. \fp{NITKKR_DS_End_2022} is the same paper as \fp{NITKKR_DS-IT_Mid_2022}, so it was counted once. The NIT Hamirpur M.Sc.\ paper MA-624 (May 2022) was read but not counted, because it is a different course.
+
+\watch{The NIT Hamirpur papers are from the older schemes, with the codes CS-201, CS-212, CSD-223, CS-306 and CSO-316. Four of them carry a CSE heading (May 2018, two in May 2022, May 2023); most others were set for ECE or for the open elective. The units are the same as your CS-214, but we have \textbf{no CS-214 paper yet} and \textbf{no NIT Hamirpur mid-sem paper}. NIT Rourkela's course also includes algorithm design, and NIT Kurukshetra teaches this course in the first year, and its papers here contain no graph question.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. It comes from a keyword search. Scans were read with OCR software on this laptop and then sampled by eye, so a number can be off by one or two.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere (at all four big sources) & Linked lists, complexity, queues, infix--postfix--prefix, heaps, traversals, quick sort, simple sorts\\
+Asked more at NIT Hamirpur than elsewhere & \textbf{Minimum spanning tree (15 of 20 papers)}, hashing (14 of 20), AVL step by step (14 of 20), building a tree from traversals (14 of 20), binary search tree (13 of 20), Dijkstra or Warshall (9 of 20)\\
+In your syllabus but rarely asked & Garbage collection and compaction, graph matching, symbol table construction, articulation points, bucket sort, index searching\\
+Asked elsewhere, hardly at Hamirpur & Sparse matrix multiplication and storage bytes, address formulas (Rourkela), linked-list programs with conditions such as ``no extra node'' (Kurukshetra), algorithm design on trees, cuckoo hashing (Silchar)\\\bottomrule
+\end{tabularx}
+
+\subsection{NIT Hamirpur repeats its own questions}
+This is the most useful finding in this book. The same question, often with the same numbers, comes back within a few years. Do all of these.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}p{6.7cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Tree from preorder 7, 1, 0, 3, 2, 5, 4, 6, 9, 8, 10 and inorder 0 to 10 & CS-306 Oct 2020, CS-306 Nov 2022, CS-201 May 2023, CS-201 Nov 2023 & \ref{q:t306}\\
+Tree from postorder 8, 9, 6, 7, 4, 5, 2, 3, 1 & CS-201 and CS-306, both Nov 2023 & \ref{q:t139}\\
+Stack that recognises aca, bcb, abcba, \dots & CS-306 Oct 2020, CS-201 May 2023, CS-201 Nov 2023 & \ref{q:wcw}\\
+Hash the keys 5, 28, 19, 15, 20, 33, 12, 17, 10 into 9 slots with chaining & CS-306 Oct 2020, CS-306 Nov 2022, CS-201 Nov 2023 & \ref{q:hash9}\\
+AVL tree of 21, 26, 30, 9, 4, 14, 28, 18, 15, 10, 2, 3, 7 & CSO-316 Nov 2019, CS-201 Nov 2023 & \ref{q:avlB}\\
+AVL tree of 1 to 10, then deletions & CS-201 May 2023, CS-201 Nov 2023 & \ref{q:avl10}\\
+Kruskal on the graph with vertices 0 to 8 & two CS-201 papers of Nov 2023 & \ref{q:k23}\\
+Kruskal on the graph with edges 28, 10, 14, 16, 25, 24, 18, 22, 12 and Dijkstra from $S$ & CS-306 Nov 2022, CS-201 Nov 2023 & \ref{q:k306}, \ref{q:dj}\\
+Min heap and heap sort of 12, 5, 35, 45, 10, 2, 25, 15, 50, 60, 75, 22 & CS-201 May 2022, CS-201 Nov 2023 & \ref{q:mh}\\
+Bits needed for \cc{abbccddeee} with Huffman coding & CS-201 May 2022, CS-201 Dec 2022 & \ref{q:huf}\\
+Quick sort of 23, 56, 7, 8, 4, 67, 89, 57, 50, 66, 34 & CSO-316 Nov 2019, CS-201 Nov 2023 & \ref{q:qs}\\
+Quick sort of 42, 89, 63, 12, 94, 27, 78, 3, 50, 36 & CSD-223 May 2018, MA-223 May 2023 & practice\\
+Postfix of $a+b\times c-d\wedge e\wedge f$ & CS-201 Dec 2022, CS-201 Nov 2023 & \ref{q:pf}\\
+MINHEAPIFY; ``is this sequence a max-heap?'' & CS-306 Oct 2020 and Nov 2022, CS-201 May 2023 & \ref{q:heap}\\
+\end{longtable}}
+
+\subsection{The style of a NIT Hamirpur paper}
+\begin{itemize}
+\item \textbf{Trace questions carry most of the marks.} You are given numbers and must show every step: ``Clearly show the tree that results after each insertion.''
+\item \textbf{Algorithm plus example} is the other common form: ``Write the algorithm and explain it with an example.''
+\item \textbf{All questions are compulsory} in the papers we have, so you cannot leave out a unit.
+\item NIT Kurukshetra mostly says ``write a program in C''. NIT Silchar asks for design and proof. NIT Rourkela mixes traces with counting questions.
+\end{itemize}
+
+\clearpage
+\section{Ranked topics}
+The rank uses the NIT Hamirpur count first and the total second. \Must: at least 12 of 20 Hamirpur papers. \High: 9 to 11. \Medium: 3 to 8.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.4cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 20)} & \textbf{All (of 59)}\\\midrule\endhead\bottomrule\endfoot
+\Must & Linked lists: insert, delete, count, merge, compare with arrays & 19 & 49\\
+\Must & Minimum spanning tree: Prim and Kruskal & 15 & 22\\
+\Must & Queues and circular queues & 15 & 45\\
+\Must & Traversals and building a tree from two traversals & 14 & 28\\
+\Must & AVL tree with rotations & 14 & 25\\
+\Must & Hashing: chaining and probing & 14 & 20\\
+\Must & Infix, postfix, prefix: convert and evaluate & 13 & 35\\
+\Must & Heap, heap sort & 13 & 31\\
+\Must & Complexity and big O & 13 & 44\\
+\Must & Binary search tree: insert and delete & 13 & 23\\
+\Must & Simple sorts: insertion, selection, bubble & 12 & 26\\
+\High & Quick sort & 11 & 26\\
+\High & BFS and DFS & 10 & 17\\
+\High & Shortest paths: Dijkstra, Warshall & 9 & 16\\
+\Medium & Doubly and circular lists & 7 & 24\\
+\Medium & B-tree of order 3, 4 or 5 & 6 & 12\\
+\Medium & Merge sort & 5 & 14\\
+\Medium & Topological order, strong and biconnected components & 5 & 8\\
+\Medium & Huffman tree; polynomial list; radix sort; binary search & 3 each & 4; 5; 7; 8\\
+\end{longtable}

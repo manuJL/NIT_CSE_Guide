@@ -1,0 +1,12 @@
+\begin{qbox}{Nodal analysis with two current sources}{End Jun 2023 Q1, 6 marks}
+\asked{Find $v_1$, $v_2$ and $v_3$.}
+\begin{cir}\draw (0,0) to[is=5 A] (0,2.6)--(1.8,2.6) to[R,l=$8\,\Omega$] (4.8,2.6) to[R,l=$4\,\Omega$] (7.8,2.6) to[R,l=$8\,\Omega$] (10.4,2.6); \draw (10.4,0) to[vsr=12 V] (10.4,2.6); \draw (1.8,2.6) to[R,l=$4\,\Omega$] (1.8,0); \draw (4.8,2.6) to[R,l=$2\,\Omega$] (4.8,0); \draw (0,0)--(10.4,0); \draw (1.8,2.6)--(1.8,4) to[R,l=$2\,\Omega$] (7.8,4)--(7.8,2.6); \draw (1.8,4)--(1.8,5.2) to[I,l=3 A] (7.8,5.2)--(7.8,4); \nd{1.8,2.6}{below left}{$v_1$} \nd{4.8,2.6}{above}{$v_2$} \nd{7.8,2.6}{below}{$v_3$}\end{cir}
+\readas{the 3 A arrow points from $v_1$ to $v_3$ in the scan. (If it pointed the other way: 14, 4.13 and 7.47 V.)}
+\step{Node 1: $\dfrac{v_1}{4}+\dfrac{v_1-v_2}{8}+\dfrac{v_1-v_3}{2}+3=5$, so $7v_1-v_2-4v_3=16$.\mk{1.5}}
+\step{Node 2: $\dfrac{v_2-v_1}{8}+\dfrac{v_2}{2}+\dfrac{v_2-v_3}{4}=0$, so $-v_1+7v_2-2v_3=0$.\mk{1.5}}
+\step{Node 3: $\dfrac{v_3-v_1}{2}+\dfrac{v_3-v_2}{4}+\dfrac{v_3-12}{8}=3$, so $-4v_1-2v_2+7v_3=36$.\mk{1.5}}
+\step{From node 2, $v_1=7v_2-2v_3$. Then $48v_2-18v_3=16$ and $-30v_2+15v_3=36$.\mk{0.5}}
+\step{Solve: $v_2=4.933$ V, $v_3=12.267$ V, $v_1=10$ V.\mk{1}}
+\ans{$v_1=10$ V, $v_2=4.93$ V, $v_3=12.27$ V.}
+\traps{Reading the arrow of the 3 A wrongly & check the arrow head; it changes every answer}
+\end{qbox}

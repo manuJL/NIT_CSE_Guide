@@ -1,0 +1,12 @@
+\begin{qbox}{Coil in series with 10 $\mu$F, equal voltages (asked twice)}{Mid 2024 Q4 (6 marks), Mid May 2023 Q3}
+\asked{A coil of power factor 0.8 is in series with a 10 $\mu$F capacitor at 50 Hz. The voltages across the coil and the capacitor are equal. Find the resistance and inductance of the coil.}
+\begin{fig}{}\begin{circuitikz}\draw (0,0) to[sV,l=50 Hz] (0,2) to[R,l=$R$] (2.5,2) to[L,l=$L$] (5,2) to[C,l=$10\,\mu$F] (5,0)--(0,0); \draw[<->,main] (0.4,2.9)--(4.7,2.9) node[midway,above]{coil};\end{circuitikz}\qquad\begin{tikzpicture}[scale=0.9]\draw[ph,main] (0,0)--(3.2,0) node[midway,below]{$R=254.6$}; \draw[ph,remc] (3.2,0)--(3.2,2.4) node[midway,right]{$X_L=191$}; \draw[ph] (0,0)--(3.2,2.4) node[midway,above,sloped]{$Z=318.3$};\end{tikzpicture}\end{fig}
+\method{Same current and equal voltages mean equal impedances: $Z_{coil}=X_C$.}
+\step{$X_C=\dfrac{1}{2\pi\times50\times10\times10^{-6}}=318.3$\ohm.\mk{1.5}}
+\step{So $Z_{coil}=318.3$\ohm.\mk{1}}
+\step{$R=Z\cos\varphi=318.3\times0.8=254.6$\ohm.\mk{1.5}}
+\step{$X_L=Z\sin\varphi=318.3\times0.6=191.0$\ohm.\mk{1}}
+\step{$L=\dfrac{191.0}{2\pi\times50}=0.608$ H.\mk{1}}
+\ans{$R=254.6$\ohm, $L=0.608$ H.}
+\traps{Setting $X_L=X_C$ & the \emph{whole coil} ($R$ and $L$) has the same voltage as the capacitor, not $L$ alone; this is not resonance}
+\end{qbox}

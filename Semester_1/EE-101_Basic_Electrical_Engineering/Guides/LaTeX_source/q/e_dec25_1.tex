@@ -1,0 +1,12 @@
+\begin{qbox}{Dependent source and two separate loops}{End Dec 2025 Q1, 5 marks}
+\asked{Find the current $I$. Terminals a and b are open.}
+\begin{cir}\draw (0,0) to[vs=5 V] (0,2.4) to[R,l=$1\,\Omega$] (2.6,2.4) to[R,l=$1\,\Omega$] (2.6,0)--(0,0); \draw (2.6,2.4) to[short,-o] (3.7,2.4) node[above]{a}; \draw (6.2,2.4) to[short,-o] (5.1,2.4) node[above]{b}; \node at (4.4,2.4){\small$+\ V_{ab}\ -$}; \draw (6.2,2.4) to[R,l_=$1\,\Omega$,i>^=$I$] (6.2,0); \draw (6.2,2.4) to[R,l=$3\,\Omega$,i<^=$I$] (9.2,2.4); \draw (9.2,0) to[dsr=$4V_{ab}$] (9.2,2.4); \draw (2.6,0)--(9.2,0);\end{cir}
+\method{No current can cross the open gap a--b. So each side is its own loop.}
+\step{Left loop, voltage divider: $V_a=5\times\dfrac{1}{1+1}=2.5$ V.\mk{1}}
+\step{Right loop: $I=\dfrac{4V_{ab}}{3+1}=V_{ab}$.\mk{1.5}}
+\step{Voltage of b: $V_b=1\times I=V_{ab}$.\mk{1}}
+\step{By definition $V_{ab}=V_a-V_b=2.5-V_{ab}$, so $V_{ab}=1.25$ V.\mk{1}}
+\step{$I=1.25$ A.\mk{0.5}}
+\ans{$I=1.25$ A.}
+\traps{Letting a current flow from a to b & the terminals are open: the current there is zero\\ Using $V_{ab}=V_a$ & b is not at zero; it is 1.25 V above the bottom wire}
+\end{qbox}

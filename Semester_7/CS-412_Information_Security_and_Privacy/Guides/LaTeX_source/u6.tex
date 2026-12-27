@@ -1,0 +1,137 @@
+\section{Unit 6: Intrusion detection}
+\subsection{Intruders and what they do}
+\idea{Locks sometimes fail. An \textbf{intrusion detection system} (IDS) is the alarm: it watches, compares, and warns.}
+\cmp{Point}{Intrusion detection}{Extrusion detection}{
+Watches & traffic that comes \emph{in}, attacks from outside & traffic that goes \emph{out}\\
+Finds & scans, exploits, break-ins & stolen data, bots that call home, spam from own machines\\
+Why both & stops the start of an attack & finds attacks that were missed, and insiders\\}
+\textbf{Examples of intrusion:} guessing a password; copying a table of credit cards; reading salary data without right; running a packet sniffer; using an unattended logged-in computer; changing a web page.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Who} & \textbf{Typical behaviour} & \textbf{How to find him}\\\midrule
+\textbf{Hacker} (thrill, status) & looks for targets by scanning; tries known holes; installs a remote tool; waits for the admin's password & IDS signatures, updates, warnings of response teams (CERT)\\
+\textbf{Criminal enterprise} (money) & quick and exact; attacks through open ports; Trojan horses with backdoors; sniffers for passwords; does not stay long & fast reaction, encryption of card data, checks of shops\\
+\textbf{Insider} (revenge, new job) & has valid rights; makes accounts for himself; downloads much data; works at strange hours; visits job sites & least privilege, logs, strong login for secret data, end rights on the last day\\\bottomrule
+\end{tabularx}}
+
+Another common division (Anderson): \textbf{masquerader} (outsider with a stolen account), \textbf{misfeasor} (insider who misuses his rights), \textbf{clandestine user} (has taken over control and hides from the logs).
+
+\subsection{Password guessing and capture}
+Guessing: default passwords, short passwords, words from a dictionary, names and birthdays, number plates. Capture: looking over the shoulder, a Trojan horse, a sniffer on an open protocol, a false login page (phishing). \par
+Defence: long passwords, block lists of known passwords, salt and slow hash, limit of tries, second factor.
+
+\subsection{Audit records and alarms}
+An \textbf{audit record} is one line of history: subject (who), action, object (on what), exception (error?), resource usage, time stamp. \emph{Native} records come from the operating system. \emph{Detection-specific} records are made only for the IDS.
+\begin{center}\small\begin{tabular}{llllll}\toprule Subject&Action&Object&Exception&Usage&Time\\\midrule smith&execute&copy.exe&0&CPU 2 s&11:05:21\\smith&read&game.exe&0&records 0&11:05:22\\smith&write&library/game.exe&write violated&records 0&11:05:23\\\bottomrule\end{tabular}\end{center}
+{\small\color{gray!50!black}\centering Our own example of three audit records: a user tries to write into a library folder.\par}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+&\textbf{Real attack}&\textbf{No attack}\\\midrule
+\textbf{Alarm}&true positive: good&false positive: costs time, people stop listening\\
+\textbf{No alarm}&false negative: dangerous&true negative: good\\\bottomrule
+\end{tabularx}}
+
+\textbf{Notification} can be a line on the screen, a mail, a message to the phone, or an automatic action (then it is an intrusion \emph{prevention} system, IPS).
+\begin{wex}{the base-rate problem}
+1 event in 1000 is an attack. The IDS finds 99\% of the attacks and gives a false alarm for 1\% of the normal events. An alarm rings. How likely is a real attack?\par
+Real alarms: $0.001\cdot0.99=0.00099$.\par
+False alarms: $0.999\cdot0.01=0.00999$.\par
+$P=0.00099/(0.00099+0.00999)=0.09$. Only 9\%! A false alarm rate must be \emph{very} small.
+\end{wex}
+
+\subsection{Three ways to detect}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+&\textbf{Signature (misuse)}&\textbf{Statistical anomaly}&\textbf{Rule-based}\\\midrule
+Idea&compare with patterns of known attacks&learn what is normal; warn about large differences&rules made from old records (anomaly) or by experts (penetration)\\
+New attacks&missed&can be found&partly\\
+False alarms&few&many&medium\\
+Example&a request with \cc{/etc/passwd}; TCP packet with SYN and FIN both set&login at 3 a.m.; 40 wrong logins in a minute&``users do not read files in other people's folders''\\\bottomrule
+\end{tabularx}}
+
+\textbf{Statistical anomaly detection} has two kinds. \emph{Threshold detection}: count an event and warn above a limit. \emph{Profile based}: keep a profile for each user with mean and standard deviation; also counters, gauges, time between events, use of resources.
+\cfig{\begin{tikzpicture}\begin{axis}[width=10cm,height=4.4cm,axis lines=left,ytick=\empty,xlabel={measured behaviour},xtick={4.2},xticklabels={limit},samples=90,domain=-1:9,ymax=0.5,clip=false]
+\addplot[cbblue,thick,fill=cbblue!15]{0.4*exp(-0.5*(x-2)^2)};\addplot[trapred,thick,fill=trapred!15,fill opacity=0.6]{0.33*exp(-0.35*(x-5.6)^2)};
+\draw[dashed,thick](axis cs:4.2,0)--(axis cs:4.2,0.46);\node[cbblue]at(axis cs:0.4,0.4){normal user};\node[trapred]at(axis cs:7.4,0.3){intruder};
+\end{axis}\end{tikzpicture}}{The two curves overlap. A limit further left gives more false alarms, further right more missed attacks}
+
+\subsection{Host and network IDS}
+\cmp{Point}{Host-based (HIDS)}{Network-based (NIDS)}{
+Place & software on one computer & a sensor at an important point of the network\\
+Sees & logs, files, processes, system calls & packets of many computers\\
+Good at & insiders, changed files, attacks inside encrypted connections & scans, denial of service, attacks on many hosts\\
+Weak at & uses the power of the host; an attacker who owns the host can switch it off & cannot read encrypted traffic; fast lines may overload it\\
+Example tools & OSSEC, Tripwire & Snort, Suricata, Zeek\\}
+\cfig{\begin{tikzpicture}[font=\small]
+\node[bx](i)at(0,0){Internet};\node[bx](f)at(3,0){Firewall};\node[bx](s)at(6.2,0){Switch};\node[bx](a)at(10,1.2){Server + HIDS};\node[bx](b)at(10,0){PC};\node[bx,fill=ideaorange!12,draw=ideaorange](n)at(6.2,-1.5){NIDS sensor};\node[bx,fill=rempurple!10,draw=rempurple](h)at(3,-1.5){Honeypot};\node[bx](m)at(10,-1.5){Manager};
+\draw[thick](i)--(f)--(s)--(b);\draw[thick](s)--(a);\draw[thick](s)--(n);\draw[thick](f)--(h);\draw[->,thick,dashed](n)--(m);\draw[->,thick,dashed](a.east)--++(0.4,0)|-(m.east);
+\end{tikzpicture}}{Where the parts stand. Dashed: alarms go to one manager (distributed IDS)}
+\begin{wex}{one Snort rule}
+\cc{alert tcp any any -> 10.0.0.5 80 (content:"/etc/passwd"; msg:"password file asked"; sid:1000001;)}\par
+Header: action, protocol, source, direction, target. In brackets: what to look for and what to write.
+\end{wex}
+
+\subsection{Honeypots}
+\idea{A \textbf{honeypot} is a false target. It has no real use. So \emph{everybody} who touches it is suspicious.}
+Low interaction: only imitates some services (safe, little to learn). High interaction: a real system (much to learn, risky). Many honeypots together make a \emph{honeynet}. Places: outside the firewall, in the DMZ, or in the internal network (finds insiders).
+
+\subsection{Malware in short}
+\cmp{Point}{Virus}{Worm}{
+Needs a host file? & yes, it sits inside another program & no, it is a complete program\\
+Spreads & when the user runs the infected file & alone, over the network\\
+Phases & dormant, propagation, triggering, execution & same, but it looks for new machines itself\\
+Cure & antivirus, do not run unknown files & updates, firewall, network separation\\}
+\textbf{Trojan horse:} useful outside, harmful inside. \textbf{Polymorphic virus:} encrypts its body with a new key each time, so its signature changes. \textbf{Logic bomb:} waits for an event. \textbf{Ransomware:} encrypts the files and asks for money. \textbf{Bot:} remote-controlled computer.
+\traps{``An IDS blocks attacks'' & it detects and warns; an IPS blocks\\
+``A firewall makes the IDS useless'' & a firewall does not see insiders or attacks on open ports\\
+``Anomaly detection has few false alarms'' & it has many; signatures have few\\}
+
+\solved{6}
+\begin{pyq}{Purpose of an IDS; host against network}{NIT Hamirpur, CSD-410 supplementary Dec 2014, Q6(a)}{5 marks}\label{q:hids}
+\question{What is the purpose of an intrusion detection system? Explain the difference between host-based and network-based IDS.}
+\step{Purpose: (1) find attacks early, before damage or with little damage; (2) frighten attackers; (3) collect information about methods, to improve the defence; (4) give evidence. It assumes that an intruder behaves differently from a normal user.}
+\step{Parts: sensors (collect), analysers (decide), user interface (show).}
+\step{Difference: use the table in the section on host and network IDS, with one example each: a HIDS sees that \cc{/bin/login} was changed; a NIDS sees that one address tries 1000 ports.}
+\step{Best: both together, with one manager.}
+\end{pyq}
+
+\begin{pyq}{Host-based IDS and the adaptive IDS}{NIT Hamirpur, CSD-410 End-sem Nov 2019, Q2(f)}{3 marks}
+\question{Explain in detail Host-Based Intrusion Detection Systems. Also highlight the features of an adaptive IDS.}
+\step{A HIDS runs on the protected computer. It reads audit records and logs, watches system calls, and compares hashes of important files with stored values. It can use anomaly detection (threshold or profile) and signatures.}
+\step{Advantages: sees what really happened, sees users, works with encrypted traffic, needs no extra hardware. Disadvantages: must be installed everywhere, uses CPU, can be switched off by an attacker with full rights.}
+\step{Adaptive IDS: it \emph{learns}. It updates the profiles of users and the rules from new data, changes the limits with the time of day and load, chooses which checks are worth their cost, and can combine reports of several hosts. So it follows slow changes of normal work and has fewer false alarms.}
+\step{Danger: an attacker can train it slowly to accept bad behaviour.}
+\end{pyq}
+
+\begin{pyq}{Anomaly-based IDS}{NIT Hamirpur, CSD-410 End-sem Dec 2014, Q8}{60-mark paper, marks not printed}
+\question{Write a short note on anomaly based IDS.}
+\step{Idea: first \emph{learn} the normal behaviour, then warn about large differences.}
+\step{Two phases: training (make the profile: logins per day, programs, amount of data) and detection (compare).}
+\step{Kinds: threshold; profile with mean and standard deviation; Markov model (unusual order of commands); machine learning.}
+\step{Example (our numbers): a user logs in $\bar x=5$ times per day with $s=1$. Limit $\bar x+3s=8$. Today 20 logins: alarm.}
+\step{Good: finds new attacks, needs no list. Bad: many false alarms, training data must be clean, normal behaviour changes, an alarm does not say \emph{which} attack.}
+\end{pyq}
+
+\begin{pyq}{Honeypots}{NIT Hamirpur, CSD-410 supplementary Dec 2014, Q6(b)}{5 marks}
+\question{Explain honeypots. What advantage does a honeypot offer over a traditional IDS?}
+\step{Definition and kinds: see the section above. Three aims: lead the attacker away from real systems, collect information about him, keep him busy while the admins react.}
+\step{Advantages over an IDS: (1) almost no false alarms, because nobody has a reason to go there; (2) little data, all of it interesting; (3) finds unknown attacks without signatures; (4) sees the attacker's commands also when the traffic was encrypted; (5) needs few resources.}
+\step{Limits: it sees only attacks against itself; the attacker may recognise it; if it is taken over it can be used against others. So it \emph{adds to} an IDS and does not replace it.}
+\end{pyq}
+
+\begin{pyq}{Virus, worm, intruder}{NIT Hamirpur, MA-411 (Mathematics and Computing) End-sem Nov 2023, Q10}{6 marks (short note)}
+\question{Write a short note on virus, worms and intruders.}
+\step{Virus and worm: the table in the section on malware, with the four phases and one example each: the Melissa macro virus (1999); the Morris worm (1988).}
+\step{Intruders: masquerader, misfeasor, clandestine user; and by motive: hacker, criminal enterprise, insider.}
+\step{Defence: updates, antivirus, least privilege, firewall, IDS, backups, training.}
+\end{pyq}
+
+\begin{pyq}{Is the lock worth its money?}{NIT Patna, CS54119 End-sem Dec 2025, Q3(b)}{6 marks}
+\question{100 laptops, each \$1700. In the past two years the organisation lost an average of seven per year. Calculate SLE, ARO and ALE. Locks cost \$15 each and would lower the loss from seven to one per year. Is this cost-effective?}
+\step{Single loss expectancy: $SLE=\$1700$.}
+\step{Annualised rate of occurrence: $ARO=7$.}
+\step{Annualised loss expectancy: $ALE=SLE\cdot ARO=1700\cdot7=\$11\,900$.}
+\step{With locks: $ALE=1700\cdot1=\$1700$. Cost of the locks: $100\cdot15=\$1500$.}
+\step{Benefit in the first year: $11\,900-1700-1500=\$8700$.}
+\answer{Yes, it is worth it: \$8700 saved in the first year, and more later.}
+\end{pyq}

@@ -1,0 +1,63 @@
+\section{Unit 3: Genetic algorithms}
+\idea{Breeding: let the better half have children, mix their genes, sometimes change one gene. After many generations the population is well adapted to your function.}
+
+{\small\begin{tabularx}{\linewidth}{@{}lX@{\quad}lX@{}}\toprule
+\textbf{Nature}&\textbf{Computer}&\textbf{Nature}&\textbf{Computer}\\\midrule
+gene & one bit or number & fitness & value of the function\\
+chromosome & one solution & generation & one round of the loop\\\bottomrule\end{tabularx}}
+
+\cfig{\begin{tikzpicture}[font=\footnotesize,b/.style={draw,thick,fill=cblight,rounded corners,minimum height=8mm,align=center}]
+\node[b](a)at(0,0){random\\population};\node[b](c)at(2.6,0){fitness};\node[b,fill=ideaorange!20](d)at(4.9,0){finished?};\node[b](e)at(7.2,0){selection};\node[b](f)at(9.5,0){crossover};\node[b](g)at(11.8,0){mutation};\foreach\x/\y in{a/c,c/d,e/f,f/g}\draw[->,thick](\x)--(\y);\draw[->,thick](d)--node[above]{no}(e);\draw[->,thick](g)--(11.8,-1.1)-|(c);\draw[->,thick](d)--node[right]{yes}(4.9,1.1)node[above]{best one};
+\end{tikzpicture}}{Simple genetic algorithm}
+\subsection{Operators}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}X@{}}\toprule
+Encoding & binary 01101; permutation 3 1 2 (tours); real numbers; tree (programs). $n$ bits for $[a,b]$: $x=a+\frac{b-a}{2^n-1}\cdot$number\\
+Selection & \emph{roulette wheel} $p_i=f_i/\sum f$; \emph{rank} (place instead of value); \emph{tournament} (best of $k$ random ones); \emph{elitism}: the best one always survives\\
+Crossover & one point, two points, uniform; for tours: PMX, order, edge recombination. Probability 0.6 to 0.95\\
+Mutation & flip a bit; exchange two cities; add a small random number. Probability about 1/length. Brings back lost genes\\\bottomrule\end{tabularx}}
+
+\textbf{Architectures:} \emph{simple (generational)}: the whole population is replaced; \emph{steady state}: only one or two worst ones; \emph{parallel / island}: several populations that exchange members.\par
+\textbf{Schema theorem:} a schema is a pattern such as 1**0. Expected number in the next generation:
+\keyf{m(H,t+1)\ge m(H,t)\,\frac{f(H)}{\bar f}\Big[1-p_c\frac{\delta(H)}{l-1}-o(H)p_m\Big]}
+$\delta$ = distance between first and last fixed place, $o$ = number of fixed places. Short, simple patterns that are better than the mean grow: \emph{building blocks}.
+\pyfile[Genetic algorithm for the largest $x^2$, $0\le x\le31$]{prog/ga.py}
+\outfile{prog/ga.txt}
+\subsection{Applications}
+Signal processing: coefficients of a filter. Image processing: threshold, matching. Forecasting: choose inputs and weights of a net. XOR: find the nine weights of a 2-2-1 net, fitness = $1/(1+\text{error})$. Travelling salesman: permutation, fitness = 1/length.
+\traps{Normal crossover on tours & cities appear twice; use PMX, order or edge recombination\\
+Fitness for a minimum & use $1/(1+f)$\\
+Negative fitness on the wheel & shift, or use rank or tournament\\}
+
+\solved{3}
+\begin{pyq}{One generation for $f(x)=x^2$}{NIT Hamirpur, MA-743 May 2023, Q6; the same type NIT Kurukshetra End 2025, Q5(b)}{6 marks}
+\question{Maximize $x^2$, $0\le x\le31$. Population 01100, 11001, 00101, 10011; one point crossover after place 2.}
+\begin{center}\small\begin{tabular}{crrrrr}\toprule String&$x$&$f$&$p=f/1155$&Expected $4p$&Copies\\\midrule01100&12&144&0.125&0.50&1\\11001&25&625&0.541&2.16&2\\00101&5&25&0.022&0.09&0\\10011&19&361&0.313&1.25&1\\\bottomrule\end{tabular}\end{center}
+\step{Sum 1155, mean 288.75, maximum 625.}
+\step{Pairs (our choice): $01|100\times11|001\to01001$ (9), $11100$ (28). $11|001\times10|011\to11011$ (27), $10001$ (17).}
+\answer{New $f$: 81, 784, 729, 289. Sum 1883, mean 470.75, maximum 784. No mutation was done; with probability 0.001 per bit almost none is expected.}
+\end{pyq}
+
+\begin{pyq}{Roulette wheel and a constant}{NIT Hamirpur, CS-711 Dec 2022, Q4}{5 marks}
+\question{Selection probabilities of $x=1,2,3$ for $f=x^2$ and for $f_1=f+10$.}
+\step{$f=1,4,9$, sum 14: 0.071, 0.286, 0.643.}
+\step{$f_1=11,14,19$, sum 44: 0.250, 0.318, 0.432.}
+\answer{Adding a constant makes the wheel fairer: less pressure, more variety. Rank and tournament selection would not change at all.}
+\end{pyq}
+
+\begin{pyq}{An equation with a GA}{NIT Hamirpur, CSE-414(d) Dec 2019, Q4(i)}{6 marks}
+\question{Solve $a+2b+3c+4d=30$ with a genetic algorithm, one iteration.}
+\step{Chromosome $(a,b,c,d)$. Error $F=|a+2b+3c+4d-30|$, fitness $1/(1+F)$. The start population is our own choice:}
+\begin{center}\small\begin{tabular}{lrrr}\toprule Chromosome&$F$&Fitness&$p$\\\midrule$C_1=(12,5,3,8)$&33&0.029&0.039\\$C_2=(2,1,8,3)$&10&0.091&0.122\\$C_3=(10,4,1,2)$&1&0.500&0.671\\$C_4=(1,5,6,2)$&7&0.125&0.168\\\bottomrule\end{tabular}\end{center}
+\step{Selected: $C_3,C_4$ and $C_3,C_2$. Crossover after gene 2: $(10,4,6,2)$, $(1,5,1,2)$. After gene 1: $(10,1,8,3)$, $(2,4,1,2)$. Errors 14, 8, 18, 9.}
+\step{Mutation: in $(2,4,1,2)$ the third gene becomes 4: $2+8+12+8=30$.}
+\answer{$(2,4,4,2)$ solves the equation. (In reality one iteration rarely finds it. If the children are worse, elitism keeps $C_3$.)}
+\end{pyq}
+
+\begin{pyq}{Edge recombination}{NIT Hamirpur, MA-743 May 2023, Q5}{6 marks}
+\question{Parents 1 2 3 4 5 6 7 8 9 and 9 3 1 4 5 8 2 6 7. Neighbours: 1: 2,9,3,4; 2: 1,3,8,6; 3: 2,4,9,1; 4: 3,5,1; 5: 4,6,8; 6: 5,7,2; 7: 6,8,9; 8: 7,9,5,2; 9: 8,1,7,3. Tie: the smaller number.}
+\step{Rule: go to the neighbour with the \emph{fewest} neighbours left; delete used cities from all lists.}
+\step{Start 1: neighbours left 2:3, 9:3, 3:3, 4:2 $\to$ 4. Then 3:2, 5:2 $\to$ 3. Then 2:2, 9:2 $\to$ 2. Then 8:3, 6:2 $\to$ 6. Then 5:1, 7:2 $\to$ 5, 8, 7, 9.}
+\step{Start 9: 7 has 2 left, the others 3 $\to$ 7, 6, 5, 8, 2, 1, 3, 4.}
+\answer{Children 1 4 3 2 6 5 8 7 9 and 9 7 6 5 8 2 1 3 4.}
+\end{pyq}

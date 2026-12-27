@@ -1,0 +1,97 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 3 \textbar\ NIT Hamirpur B.Tech CSE \textbar\ 2 credits \textbar\ built from the official syllabus and 51 question papers of 7 NITs}
+
+\subsubsection*{Start here}
+\textbf{Digital electronics} builds machines from circuits that know only two values, 0 and 1. First you learn to write numbers with 0 and 1. Then you build circuits that calculate (\emph{combinational} circuits). At the end you build circuits that remember (\emph{sequential} circuits). A processor is nothing more than these three things in large numbers.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & Powers of 2, and the idea that a transistor can work as a switch (basic electronics of the first year).\\
+Leads to & Computer Organisation, Microprocessors, Embedded Systems, VLSI.\\
+Used in & Robotics: motor encoders use Gray code; counters measure speed; ADCs read sensors. Security: hardware attacks and parity checks. AI: accelerator chips are large adder and multiplier circuits. Jobs: embedded and chip design. GATE CSE has a digital logic section: Boolean algebra, minimisation, combinational and sequential circuits, number representation.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (30 marks), end-sem 60\% (50 marks) (check this in week 1).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item This subject is learned with a pencil. After each example, close the book and do it again.
+\item Check every answer with a truth table. It takes one minute and saves marks.
+\item Draw circuits large, and write a name on every input and output.
+\end{enumerate}
+\remember{In this book $A'$ means NOT $A$. $AB$ means $A$ AND $B$. $A+B$ means $A$ OR $B$. $\sm{1,3}$ means: the output is 1 in rows 1 and 3 of the truth table. Boxes marked \textbf{S1, S2, \dots} are real past questions with their source.}
+
+\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+\textbf{Institute} & \textbf{Read} & \textbf{Searchable} & \textbf{Scans}\\\midrule
+NIT Hamirpur (Dec 2014 to Dec 2023, end-sem and supplementary) & 9 & 7 & 2\\
+NIT Rourkela, CS2001 (2018 to 2025) & 15 & 14 & 1\\
+NIT Kurukshetra (2018 to 2025) & 13 & 6 & 7\\
+NIT Silchar, EC-221 (2018 to 2023) & 7 & 0 & 7\\
+Arunachal Pradesh 3, Patna 2, Delhi 1, Srinagar 1 & 7 & 1 & 6\\\midrule
+\textbf{Total} & \textbf{51} & \textbf{28} & \textbf{23}\\\bottomrule
+\end{tabularx}
+
+The scans were read with text recognition on our own computer. Small errors are possible in the counts of other NITs. Three more files in the folder were left out: two Arunachal papers (EC-1201) are about AR/VR, AI and networks, and the Silchar mid-sem of 2018 is about transistor amplifiers.
+
+\watch{The Hamirpur papers have the older codes CSD-215 and EC-211, and several were also set for the ECE and EE branches. The content is the same as in your syllabus. There is no EC-219 paper and no Hamirpur mid-sem paper yet. The Silchar course also contains analog electronics, which you can ignore.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic at least once. The Hamirpur papers were read in full. The others were counted with a keyword search and partly by eye.
+
+\F{topics}
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & Multiplexers, counters, number systems and codes, K-map, flip-flops, adders and subtractors\\
+In \textbf{every} Hamirpur paper & Multiplexer or demultiplexer (9 of 9); logic families: CMOS gates, TTL or a comparison (9 of 9)\\
+Asked mainly at NIT Hamirpur & Logic families, Quine--McCluskey (7 of 9), PLA and PAL (5 of 9), ADC and DAC (4 of 9; we found no other NIT that asks it)\\
+Asked mainly elsewhere & Sequence detectors and state machines: 17 papers of other NITs, but only one at Hamirpur (Dec 2023). Serial adder, serial 2's complementer (Rourkela)\\
+In your syllabus but rarely asked & Consensus, cube notation, sharp operation, cyclic structures, multiple-output minimisation, CAM, CCD memory. We found no Hamirpur question on them.\\\bottomrule
+\end{tabularx}
+
+\subsection{Questions that come back at NIT Hamirpur}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{8.4cm}>{\raggedright\arraybackslash}p{6.4cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Quine--McCluskey for $\sm{0,1,8,9,11,13,14}$ with NAND gates: \textbf{the same function three times} & Dec 2014, Feb 2015, Dec 2023 & \ref{q:qm}\\
+Function of the 4:1 MUX with inputs $C$, $D$, $C'$ and an AND gate: \textbf{same figure} & Dec 2019, Dec 2023 (also Rourkela 2019) & \ref{q:muxf}\\
+$f(A,B,C)$ with a 4:1 MUX, $B$ and $C$ as select lines & Dec 2019, Dec 2023 & \ref{q:muxi}\\
+Output waveform of a JK flip-flop with PRESET and CLEAR: \textbf{same figure} & Dec 2022 (EE), Dec 2023 & \ref{q:wave}\\
+Characteristics of logic families; TTL NAND & Dec 2014, Feb 2015, Dec 2019, Dec 2020 (EE), Dec 2023 & \ref{q:ttl}\\
+NOR, NAND (or XOR) gate in CMOS & Dec 2014, Feb 2015, Dec 2020 (two papers), Dec 2022 (ECE, EE), Dec 2023 & \ref{q:cmos}\\
+Synchronous counter for an irregular sequence, self-starting? & Dec 2014, Feb 2015, Dec 2019, Dec 2020 (EE), Dec 2023 & \ref{q:cnt}\\
+Hamming code: generate or correct & Dec 2014, Feb 2015, Dec 2022 (EE) & \ref{q:ham}\\
+$F=\sm{1,3,4,11,12,13,14,15}$ with a MUX & Dec 2020 (EE), Dec 2022 (CSE); also Kurukshetra 2018 & \ref{q:mux8}\\
+Full adder or subtractor with 4:1 MUX & Dec 2014, Feb 2015, Dec 2020 (CSE) & \ref{q:famux}\\
+Successive approximation ADC; DAC & Dec 2014, Feb 2015, Dec 2019, Dec 2023 & \ref{q:adc}\\
+\end{longtable}
+
+\needspace{32\baselineskip}
+\section{Ranked topics}
+The rank uses the NIT Hamirpur count first. \Must: at least 7 of 9 Hamirpur papers. \High: 4 to 6. \Medium: up to 3.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.6cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 9)} & \textbf{All (of 51)}\\\midrule\endhead\bottomrule\endfoot
+\Must & Multiplexer and demultiplexer & 9 & 35\\
+\Must & Logic families: TTL, CMOS, parameters & 9 & 15\\
+\Must & Counters, synchronous and ripple & 8 & 31\\
+\Must & Codes: BCD, Excess-3, Gray & 8 & 29\\
+\Must & Number systems, complements & 7 & 29\\
+\Must & Quine--McCluskey method & 7 & 12\\
+\High & Karnaugh map & 6 & 22\\
+\High & Boolean algebra, minterms, gates & 5 & 25\\
+\High & Flip-flops, conversion, race-around & 5 & 24\\
+\High & Adder, subtractor, look-ahead carry & 5 & 20\\
+\High & Comparator and code converters & 5 & 16\\
+\High & PLA, PAL, ROM & 5 & 8\\
+\High & Shift register, ring and Johnson counter & 4 & 18\\
+\High & Hamming code, CRC & 4 & 10\\
+\High & ADC and DAC & 4 & 4\\
+\Medium & Decoder & 3 & 17\\
+\Medium & Sequence detector, state machines & 1 & 18\\
+\Medium & Memories & 0 & 3\\
+\end{longtable}
+\tip{The K-map is in the HIGH group only because the question often says ``use the tabulation method''. You need the K-map in nearly every design question.}

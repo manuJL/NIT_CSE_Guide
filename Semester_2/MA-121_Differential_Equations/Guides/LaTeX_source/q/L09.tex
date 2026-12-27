@@ -1,0 +1,21 @@
+\begin{pyq}{L09}{Inverse transform by completing the square}{Mid 2024 Q6(ii), 2.5 marks}
+\question{Find the inverse Laplace transform of $\dfrac{s+2}{s^2-4s+13}$.}
+
+\what{$f(t)$.}
+
+\method{Complete the square $\to$ write the top in terms of $(s-2)$ $\to$ shifted cosine and sine.}
+
+\step{$s^2-4s+13=(s-2)^2+9=(s-2)^2+3^2$. \mk{0.5 mark}}
+
+\step{Top: $s+2=(s-2)+4$. So
+\[\frac{s+2}{(s-2)^2+9}=\frac{s-2}{(s-2)^2+3^2}+\frac43\cdot\frac{3}{(s-2)^2+3^2}. \]\mk{1 mark}}
+
+\step{Shifted table: $\frac{s-a}{(s-a)^2+b^2}\to e^{at}\cos bt$, $\frac{b}{(s-a)^2+b^2}\to e^{at}\sin bt$. \mk{1 mark}}
+
+\ans{$\Linv\Big\{\dfrac{s+2}{s^2-4s+13}\Big\}=e^{2t}\Big(\cos3t+\dfrac43\sin3t\Big)$.}
+\verify{at $t=0$ the answer is $1$, and $\lim_{s\to\infty}sF(s)=1$. SymPy agrees.}
+\traps{
+Taking $e^{-2t}$ & $(s-2)$ means a shift by $+2$, giving $e^{+2t}$.\\
+}
+\tip{always rewrite the numerator as (shifted $s$) + number.}
+\end{pyq}

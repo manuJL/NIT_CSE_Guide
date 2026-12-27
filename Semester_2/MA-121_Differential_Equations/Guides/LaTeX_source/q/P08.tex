@@ -1,0 +1,34 @@
+\begin{pyq}{P08}{Charpit's method}{End 2024 Q7, 5 marks}
+\question{Find a complete integral of \ $z^2(p^2z^2+q^2)=1$ \ using Charpit's method.}
+
+\what{a complete integral (two constants) by Charpit's method.}
+
+\method{Compute the five partial derivatives, write Charpit's equations, use the pair $\dd p$, $\dd q$ to get $q=ap$, solve for $p,q$, integrate $\dd z=p\dd x+q\dd y$.}
+
+\step{Write $f=p^2z^4+q^2z^2-1$. Then
+\[f_x=0,\quad f_y=0,\quad f_z=4p^2z^3+2q^2z,\quad f_p=2pz^4,\quad f_q=2qz^2 .\] \mk{1 mark}}
+
+\step{Charpit's auxiliary equations:
+\[\frac{\dd p}{f_x+pf_z}=\frac{\dd q}{f_y+qf_z}=\frac{\dd z}{-pf_p-qf_q}=\frac{\dd x}{-f_p}=\frac{\dd y}{-f_q}.\]
+Because $f_x=f_y=0$ the first two are $\dfrac{\dd p}{pf_z}=\dfrac{\dd q}{qf_z}$. \mk{1 mark}}
+
+\step{Cancel $f_z$: $\dfrac{\dd p}{p}=\dfrac{\dd q}{q}$. Integrate: $\log q=\log p+\log a$, so \ $q=ap$.}
+
+\step{Put $q=ap$ into the PDE: $p^2z^4+a^2p^2z^2=1$, i.e. $p^2z^2(z^2+a^2)=1$. Hence
+\[p=\frac{1}{z\sqrt{z^2+a^2}},\qquad q=\frac{a}{z\sqrt{z^2+a^2}}. \] \mk{1 mark}}
+
+\step{Now $\dd z=p\dd x+q\dd y=\dfrac{\dd x+a\dd y}{z\sqrt{z^2+a^2}}$. Separate the variables:
+\[z\sqrt{z^2+a^2}\,\dd z=\dd x+a\dd y .\]}
+
+\step{Integrate the left side with the substitution $w=z^2+a^2$, $\dd w=2z\dd z$: \ $\int z\sqrt{z^2+a^2}\dd z=\tfrac12\int w^{1/2}\dd w=\tfrac13(z^2+a^2)^{3/2}$. \mk{2 marks}}
+
+\ans{$(z^2+a^2)^{3/2}=3(x+ay+b)$, \ $a,b$ arbitrary constants.}
+
+\verify{SymPy: $z=\sqrt{(3(x+ay+b))^{2/3}-a^2}$ satisfies $z^2(p^2z^2+q^2)=1$.}
+
+\traps{
+Treating it as $f(p,q)=0$ & $z$ appears in the equation, so the form-I answer $z=ax+by+c$ does not work.\\
+Choosing the $\dd x$, $\dd y$ pair first & It gives $\dd x/(2pz^4)=\dd y/(2qz^2)$, harder; the $\dd p$, $\dd q$ pair is the quick one when $f_x=f_y=0$.\\
+}
+\tip{this PDE has no $x$ and no $y$ in it, so Charpit always gives $q=ap$ here; the same idea solves the standard form $f(z,p,q)=0$.}
+\end{pyq}

@@ -1,0 +1,29 @@
+\begin{pyq}{H12}{Cauchy--Euler equation with $x^3\cos x$}{Mid 2026 Q4, 5 marks}
+\question{Solve $x^2\dfrac{\dd^2y}{\dd x^2}-2x\dfrac{\dd y}{\dd x}+2y=x^3\cos x$, $x>0$.}
+
+\what{the general solution.}
+
+\method{Cauchy--Euler: $x=e^z$ for the CF $\to$ the right side $x^3\cos x$ becomes awkward in $z$, so find the PI by variation of parameters in $x$.}
+
+\step{\textbf{CF.} Put $x=e^z$, $\theta=\od{}{z}$; then $x\od yx=\theta y$ and $x^2\od{^2y}{x^2}=\theta(\theta-1)y$. The left side becomes
+\[\theta(\theta-1)y-2\theta y+2y=(\theta^2-3\theta+2)y=(\theta-1)(\theta-2)y .\]
+Roots $1,2$: $\text{CF}=c_1e^{z}+c_2e^{2z}=c_1x+c_2x^2$. \mk{1.5 marks}}
+
+\step{\textbf{Standard form for the PI.} Divide by $x^2$: $y''-\frac2xy'+\frac2{x^2}y=x\cos x$, so $R=x\cos x$, $y_1=x$, $y_2=x^2$.}
+
+\step{$W=x\cdot2x-x^2\cdot1=x^2$. \mk{0.5 mark}}
+
+\step{$u_1=-\displaystyle\int\frac{x^2\cdot x\cos x}{x^2}\dd x=-\int x\cos x\dd x=-(x\sin x+\cos x)$.}
+
+\step{$u_2=\displaystyle\int\frac{x\cdot x\cos x}{x^2}\dd x=\int\cos x\dd x=\sin x$. \mk{1.5 marks}}
+
+\step{PI $=u_1x+u_2x^2=-x^2\sin x-x\cos x+x^2\sin x=-x\cos x$. \mk{1.5 marks}}
+
+\ans{$y=c_1x+c_2x^2-x\cos x$.}
+\verify{$y=-x\cos x$: $y'=-\cos x+x\sin x$, $y''=2\sin x+x\cos x$; then $x^2y''-2xy'+2y=2x^2\sin x+x^3\cos x+2x\cos x-2x^2\sin x-2x\cos x=x^3\cos x$.}
+\traps{
+Forcing the operator method in $z$ & The right side becomes $e^{3z}\cos(e^z)$, which has no table rule.\\
+Using $R=x^3\cos x$ in the formulas & Divide by $x^2$ first: $R=x\cos x$.\\
+}
+\tip{Cauchy--Euler gives the CF; if the right side is not a power of $x$, $\log x$ or $\sin(\log x)$, switch to variation of parameters for the PI.}
+\end{pyq}

@@ -1,0 +1,33 @@
+\begin{sq}{15}{EM waves in a conducting medium (skin depth)}
+\qtext{Derive the wave equation for EM waves in a conducting medium and show how the amplitude varies with distance.}
+\asked{You must derive the wave equation inside a conductor and show that the amplitude of the wave falls exponentially with depth.}
+\method{Same moves as S13, but keep the current $\vec J=\sigma\vec E$ in the Ampère--Maxwell law.}
+\plain{In a metal the electric field of the wave pushes free electrons. They carry a current and heat the metal. That energy comes out of the wave, so the wave dies away as it goes deeper.}
+\step{In a conductor the field drives a current $\vec J=\sigma\vec E$, where $\sigma$ is the conductivity. There is no net charge, so $\rho=0$. The two curl laws are
+\calc{\nabla\times\vec E&=-\mu\pd{\vec H}{t}&&(1)\\\nabla\times\vec H&=\sigma\vec E+\eps\pd{\vec E}{t}&&(2)} \mk{1}}
+\step{\textbf{Take the curl of (1).} The left side becomes $-\nabla^2\vec E$, as in S13, because $\nabla\cdot\vec E=0$:
+\[-\nabla^2\vec E=-\mu\pd{}{t}(\nabla\times\vec H).\]
+Put (2) into the right side and cancel the minus signs:
+\calc{\nabla^2\vec E&=\mu\pd{}{t}\left(\sigma\vec E+\eps\pd{\vec E}{t}\right)\\&=\mu\sigma\pd{\vec E}{t}+\mu\eps\pd{^2\vec E}{t^2}.}
+The first term on the right is new. It works like friction. \mk{2}}
+\step{\textbf{Try a wave travelling along $z$:} $E=E_0e^{i(kz-\omega t)}$. Work out each derivative separately:
+\calc{\pd{^2E}{z^2}&=(ik)^2E=-k^2E\\\pd Et&=-i\omega E\\\pd{^2E}{t^2}&=(-i\omega)^2E=-\omega^2E.}
+Put these three into the wave equation and cancel $E$:
+\calc{-k^2&=-i\omega\mu\sigma-\mu\eps\omega^2\\k^2&=\mu\eps\omega^2+i\mu\sigma\omega.}
+The right side is a complex number, so $k$ is complex too. Write it as $k=\alpha+i\beta$.}
+\step{\textbf{Put $k=\alpha+i\beta$ back into the wave.} Because $i\times i\beta z=-\beta z$, the exponential splits into two factors:
+\[E=E_0\,e^{-\beta z}\,e^{i(\alpha z-\omega t)}.\]
+The second factor is an ordinary wave. The first factor says that the \textbf{amplitude falls exponentially with depth}. \mk{1}}
+\step{\textbf{Good conductor.} Here $\sigma$ is much larger than $\omega\eps$, so the first term of $k^2$ can be dropped:
+\calc{k^2&\approx i\mu\sigma\omega\\k&\approx\sqrt i\,\sqrt{\mu\sigma\omega}\\&=\frac{1+i}{\sqrt2}\sqrt{\mu\sigma\omega}\w{because $\big(\tfrac{1+i}{\sqrt2}\big)^2=i$}.}
+So the real and imaginary parts are equal: $\alpha=\beta=\sqrt{\dfrac{\omega\mu\sigma}{2}}$.}
+\step{\textbf{Skin depth} $\delta$ is the depth at which the amplitude has fallen to $1/e\approx37\%$. This happens when $\beta z=1$, so
+\keyf{\delta=\frac1\beta=\sqrt{\frac2{\omega\mu\sigma}}}
+In copper $\delta$ is $8.5$ mm at 60 Hz, but only $0.066$ mm at 1 MHz. High frequencies stay in the skin of the metal. \mk{1}}
+\begin{center}\figSkin\end{center}
+\ans{$\nabla^2\vec E=\mu\sigma\,\partial\vec E/\partial t+\mu\eps\,\partial^2\vec E/\partial t^2$; $E=E_0e^{-z/\delta}\cos(\omega t-z/\delta)$ with $\delta=\sqrt{2/(\omega\mu\sigma)}$.}
+\begin{traps}
+Dropping the $\sigma$ term & that term causes the loss; it is the point of the question\\
+$\delta=\sqrt{\omega\mu\sigma/2}$ & that is $\beta$; the skin depth is its reciprocal
+\end{traps}
+\end{sq}

@@ -1,0 +1,379 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Wireless systems and addressing}
+\subsection{Sensor networks and IoT}
+\idea{A \textbf{wireless sensor network} is a group of many small nodes that measure something, pass the values from node to node, and bring them to a \textbf{sink}.}
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\foreach \n/\x/\y in {a/0/0,b/1.1/0.9,c/1.3/-0.4,d/2.4/0.4,e/2.6/1.4,f/3.5/-0.3,g/0.2/1.5}\node[gn,minimum size=5mm] (\n) at (\x,\y){};
+\foreach \x/\y in {g/b,a/c,b/d,c/d,e/d,d/f}\draw[->,thick] (\x)--(\y);
+\node[bx,fill=ideaorange!25] (s) at (5.2,-0.3){sink\\(gateway)};\draw[->,very thick] (f)--(s);\node[bx] (i) at (7.7,-0.3){internet};\node[bx] (u) at (10,-0.3){user, cloud};\draw[<->,thick] (s)--(i);\draw[<->,thick] (i)--(u);
+\end{tikzpicture}}{Many nodes, many hops, one sink.}
+\textbf{IoT} (Internet of Things) is wider: any thing with an internet connection, often a single one (a bulb). A WSN can be the lowest layer of an IoT system.\par
+\textbf{Applications:} forest fire, landslide, farming, bridges, patients, tracking animals, military. By way of reporting: \emph{time-driven} (temperature each hour), \emph{event-driven} (fire!), \emph{query-driven} (``which parking places are free?'').
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\node[bx,minimum width=26mm] (s) at (0,0){\textbf{Sensing}\\sensor + ADC};\node[bx,minimum width=30mm] (p) at (4,0){\textbf{Processing}\\microcontroller, memory};\node[bx,minimum width=26mm] (r) at (8,0){\textbf{Radio}\\send, receive};
+\node[bx,minimum width=106mm,fill=ideaorange!20] (b) at (4,-1.4){\textbf{Power}: battery, perhaps a solar cell};\node[bx,dashed] (l) at (2,1.35){position finder};\node[bx,dashed] (m) at (6,1.35){mobilizer (motor)};
+\draw[<->,thick] (s)--(p);\draw[<->,thick] (p)--(r);\foreach \n in {s,p,r}\draw[->,trapred,thick] (\n|-b.north)--(\n);\draw[dashed] (l)--(p);\draw[dashed] (m)--(p);
+\end{tikzpicture}}{Architecture of a sensor node. Dashed: only in some nodes.}
+\textbf{Design issues:} little energy, little memory, cheap parts that fail, thousands of nodes, no fixed structure, radio errors, no safe place, data of neighbours are almost the same.\par
+\textbf{Resource sharing:} many nodes share one radio channel (MAC, Unit 3), one sink, and the energy of the nodes in the middle.
+
+\subsection{Internetworking}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.6cm}p{3.2cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Device} & \textbf{Layer} & \textbf{Works with}\\\midrule
+Repeater, hub & 1 physical & signal; sends to all\\
+Switch, bridge & 2 data link & MAC addresses; sends to the right port\\
+Router & 3 network & IP addresses; joins networks\\
+Gateway & up to 7 & translates between different worlds, for example ZigBee and IP\\\bottomrule\end{tabularx}}
+
+\textbf{Design issues of the network layer:} service with or without connection; store and forward; routing; congestion; different packet sizes.\par
+\textbf{Tunneling:} a packet is put into another packet, like a letter in a bigger envelope. Use: IPv6 over an IPv4 network, VPN, Mobile IP.\par
+\textbf{Fragmentation:} a packet larger than the MTU of the next link is cut. IPv4: routers may cut, the receiver joins. IPv6: only the sender may cut.\par
+\textbf{Names and addresses:} name = \emph{who} (www.nith.ac.in), address = \emph{where} (IP), route = \emph{how}. \textbf{DNS} (domain name system) is a tree: root, \texttt{in}, \texttt{ac.in}, \texttt{nith.ac.in}. \textbf{Resolution:} PC asks the local server; this asks root, then the \texttt{in} server, then the \texttt{nith} server (\emph{iterative}); the answer is kept for some time (\emph{cache}).\par
+\textbf{DHCP} gives a new computer an address: \textbf{D}iscover (who can help?), \textbf{O}ffer, \textbf{R}equest, \textbf{A}cknowledge (``DORA''), also mask, router, DNS server. The address is only lent (\emph{lease}).
+
+\subsection{IP classes, subnets, CIDR}
+
+{\small\begin{tabularx}{\linewidth}{@{}lllX@{}}\toprule
+\textbf{Class} & \textbf{First byte} & \textbf{Network bits} & \textbf{Hosts per network}\\\midrule
+A & 1--126 & 8 & 16\,777\,214\\
+B & 128--191 & 16 & 65\,534\\
+C & 192--223 & 24 & 254\\
+D / E & 224--239 / 240--255 & & multicast / reserved (127 = own computer)\\\bottomrule\end{tabularx}}
+
+Classes waste addresses. \textbf{CIDR} (classless inter-domain routing): write the number of network bits behind the address, any number: 200.1.2.0/26.
+\begin{wex}{one address, all answers}
+Host 192.168.10.77/27. Mask: 27 ones = 255.255.255.224. Block size $256-224=32$.\par
+77 lies in the block 64 to 95. So network 192.168.10.\textbf{64}, broadcast .\textbf{95}, hosts .65 to .94: $2^5-2=30$.
+\end{wex}
+\textbf{Route summary:} 10.1.0.0/24 to 10.1.3.0/24 (four networks) = one entry 10.1.0.0/22. A router takes the entry with the \emph{longest} matching prefix.
+
+\solved{1}
+\begin{pyq}{Traditional network, ad hoc network, sensor network}{NIT Hamirpur, CSE-425(d) Wireless Sensor Networks, B.Tech, May 2018, Q2; CS-614, May 2018, Q1; Dec 2019, Q1; BIT Mesra, IT503, 2019, Q1(a) (related courses)}{5 to 10 marks}
+\question{Compare wireless sensor networks with MANETs (mobile ad hoc networks) and traditional networks.}
+\answer{The differences:\par\small\begin{tabular}{@{}p{1.7cm}p{3.5cm}p{3.5cm}p{4.2cm}@{}}
+& \textbf{Traditional} & \textbf{MANET} & \textbf{WSN}\\
+Structure & fixed, planned & none & none, dense\\
+Number & as needed & tens & hundreds to thousands\\
+Devices & strong & laptops, phones & weak, cheap, often fail\\
+Energy & from the wall & can be charged & most important limit\\
+Address & each has one (IP) & each has one & often by data: ``who has $>50\,^{\circ}$C?''\\
+Traffic & any to any & any to any & many to one (sink)\\
+Movement & no & much & mostly none\\
+Goal & speed, fairness & connection while moving & long life, the task as a whole\\
+\end{tabular}\par Common to MANET and WSN: radio, many hops, self-organization.}
+\end{pyq}
+\begin{pyq}{Subnets of different size}{NIT Patna, Computer Networks, end-sem, 2025, Q3B (related course)}{6 marks}
+\question{Divide 172.16.0.0/24 with VLSM: R\&D 60 hosts, IT 40, Sales 30, Legal 25, HR 15. Give subnet, range, broadcast, and the unused addresses.}
+\step{Sort: largest first. Needed size = hosts + 2, next power of two: 62 $\to$ 64; 42 $\to$ 64; 32 $\to$ 32; 27 $\to$ 32; 17 $\to$ 32.}
+\step{Lay them one after the other:
+\par\nobreak\smallskip\nobreak{\centering\small\begin{tabular}{@{}llll@{}}\toprule & Subnet & Hosts & Broadcast\\\midrule R\&D & 172.16.0.0/26 & .1 to .62 & .63\\IT & 172.16.0.64/26 & .65 to .126 & .127\\Sales & 172.16.0.128/27 & .129 to .158 & .159\\Legal & 172.16.0.160/27 & .161 to .190 & .191\\HR & 172.16.0.192/27 & .193 to .222 & .223\\\bottomrule\end{tabular}\par}\smallskip }
+\answer{Free: .224 to .255 = \textbf{32} addresses (172.16.0.224/27). Trap: HR with 15 hosts does not fit into /28, which has only 14.}
+\end{pyq}
+
+\section{Unit 2: Internet protocols and sensor software}
+\subsection{Network layer}
+\textbf{IP} (Internet Protocol): sends each packet alone, without guarantee. Important fields of IPv4: length, identification + flags + offset (fragments), \textbf{TTL} (life: minus 1 at each router, at 0 thrown away), protocol (6 = TCP, 17 = UDP), header checksum, source, destination.\par
+\textbf{ICMP:} error and test messages of IP: \emph{destination unreachable}, \emph{time exceeded} (used by \texttt{traceroute}), \emph{echo} (\texttt{ping}).\par
+\textbf{ARP:} ``Who has 10.0.0.5?'' as broadcast; the owner answers with its MAC address. \textbf{RARP:} the other way: ``this is my MAC, what is my IP?'' Old; DHCP does it today.\par
+\textbf{Multicast:} one sender, a group of receivers (224.0.0.0/4). The packet is copied only where the ways divide. \textbf{IGMP}: a host joins a group. \textbf{Trees:} one per source (DVMRP, PIM dense: flood, then cut the empty branches) or one shared with a meeting point (PIM sparse).
+
+\subsection{Mobile IP}
+\idea{Your address says where you are. If you move, letters go to the old place. So leave a friend there who sends them on.}
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\node[bx] (c) at (0,0){sender};\node[bx,fill=ideaorange!20] (h) at (4.3,1.1){home agent};\node[bx,fill=ideaorange!20] (f) at (11,1.1){foreign agent};\node[bx,fill=ansgreen!15] (m) at (11,-0.9){mobile node};
+\draw[->,thick] (c)--node[above,sloped]{1 to home address}(h);\draw[->,very thick,cbteal] (h)--node[above=2mm]{2 tunnel to care-of address}(f);\draw[->,thick] (f)--node[right]{3}(m);\draw[->,thick] (m)--node[below]{4 answer goes directly}(c);
+\end{tikzpicture}}{Mobile IP: the way 1--2--3--4 is a triangle (triangular routing).}
+\textbf{Steps:} \emph{agent discovery} (agents advertise), \emph{registration} (the new care-of address is told to the home agent), \emph{tunneling}. \textbf{Problems:} detour; firewalls dislike the ``wrong'' sender address; false registration (cure: authentication). \textbf{Route optimization:} tell the sender the care-of address.
+
+\subsection{Transport layer}
+\textbf{Design issues:} addressing (\emph{ports}: 80, 443), connection, flow control (do not drown the receiver), multiplexing (many programs share one IP address).
+\cmp{Point}{TCP}{UDP}{
+Connection & yes & no\\
+Guarantee & all, in order, repeated if lost & none\\
+Header & 20 bytes or more & 8 bytes\\
+Use & web, mail, files & video call, DNS, sensors (CoAP)\\}
+\cfig{\begin{tikzpicture}[every node/.style={font=\small},yscale=0.75]
+\draw[thick] (0,0)--(0,-4);\draw[thick] (6,0)--(6,-4);\node at (0,0.3){client};\node at (6,0.3){server};
+\draw[->,thick] (0,-0.3)--node[above,sloped]{SYN, seq = 100}(6,-0.9);\draw[->,thick] (6,-1.7)--node[above,sloped]{SYN + ACK, seq = 300, ack = 101}(0,-2.3);\draw[->,thick] (0,-3.1)--node[above,sloped]{ACK, ack = 301}(6,-3.7);
+\end{tikzpicture}}{Three-way handshake. Closing needs FIN and ACK in both directions.}
+\textbf{Flow control:} the receiver tells how much space it has (\emph{window}). \textbf{Congestion control:} slow start (double each round trip), then +1 per round trip, after a loss reduce. Over radio TCP suffers: it takes a radio error for congestion and slows down.
+
+\subsection{Sensor networks: goals, operating systems, programming}
+\textbf{Optimization goals:} life of the network, quality (coverage, delay, accuracy), robustness, scalability. \textbf{Metrics:} energy per delivered bit; time until the first node dies, until half are dead, or until the area is no more covered; delay; delivery rate.\par
+\textbf{Design principles:} (1) distribute, no centre; (2) process \emph{inside} the network (sending 1 bit costs as much as hundreds of instructions); (3) address data, not nodes; (4) use the place; (5) layers may talk to each other (cross-layer).
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{System} & \textbf{Idea}\\\midrule
+TinyOS & events and short tasks, language nesC, components wired together; classic of the books, hardly developed today\\
+Contiki(-NG) & events + \emph{protothreads} (look like threads, need 2 bytes); IPv6 for small nodes\\
+RIOT, Zephyr & real threads, C, many boards; used in new projects\\\bottomrule\end{tabularx}}
+
+\textbf{Why not Linux?} A node may have 10 KB RAM. \textbf{Style of programming:}
+\begin{algo}{typical sensor program}
+at start: set timer to 60 s, radio off, sleep
+when the timer rings: read the temperature
+    if it changed by more than 0.5 degrees:
+        radio on; send (id, value); wait for ACK; radio off
+    sleep
+\end{algo}
+\textbf{Middleware} is a layer between system and application: it hides the single nodes (``query the network like a database''), distributes code, joins data. \textbf{Emerging trends:} IPv6 for small nodes (6LoWPAN, Thread, Matter), long range at low power (LoRaWAN, NB-IoT), learning on the node, energy harvesting.
+
+\section{Unit 3: MAC protocols and energy}
+\subsection{Where the energy goes}
+\keyf{\text{send }k\text{ bits over }d:\ E=k\,(e+\varepsilon d^2)\qquad\text{receive: }E=k\,e}
+with, for example, $e=50$ nJ/bit and $\varepsilon=100$ pJ/bit/m$^2$. (Far away: $d^4$.)
+\begin{wex}{one long jump or two short ones?}
+$k=2000$ bits.\par
+\textbf{100 m:} direct: $100+2000=2100\,\mu$J. Two jumps of 50 m: $2\,(100+500)+100=1300\,\mu$J (with one receiving in the middle). Two jumps are better.\par
+\textbf{20 m:} direct: $100+80=180\,\mu$J. Two jumps of 10 m: $2\,(100+20)+100=340\,\mu$J. Direct is better.
+\end{wex}
+\textbf{Waste at the MAC layer:} (1) \emph{idle listening} (radio on, nobody talks; nearly as expensive as receiving); (2) \emph{collision}, send again; (3) \emph{overhearing} (messages for others); (4) \emph{control messages}.\par
+\textbf{Duty cycle} = part of the time that the radio is on.
+\begin{wex}{why sleeping is everything}
+Radio on: 20 mA. Asleep: 5 $\mu$A. Battery 2500 mAh.\par
+Always on: $2500/20=125$ h $=5.2$ days. \quad 1\% duty cycle: average $0.205$ mA: $12\,200$ h $=508$ days.
+\end{wex}
+
+\subsection{Contention based and contention free}
+\cmp{Point}{Contention based (CSMA)}{Contention free (TDMA)}{
+Idea & listen; if free, send & everybody has a time slot\\
+Collisions & possible & none\\
+Idle listening & much, without tricks & little: sleep in foreign slots\\
+Clock & loose & exact synchronization needed\\
+New nodes & easy & new plan needed\\
+Good for & little, irregular traffic & steady traffic\\
+Examples & S-MAC, T-MAC, B-MAC & TRAMA, SMACS, inside LEACH clusters\\}
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\foreach \n/\x in {A/0,B/1.8,C/3.6}\node[gn] (\n) at (\x,0){\n};\draw[->,thick] (A)--(B);\draw[->,thick,trapred] (C)--(B);\draw[dashed] (0,0) circle (2.1);\draw[dashed] (3.6,0) circle (2.1);\node at (1.8,-2.5){hidden: A and C do not hear each other};
+\begin{scope}[xshift=8cm]\foreach \n/\x in {A/0,B/1.5,C/3,D/4.5}\node[gn] (\n) at (\x,0){\n};\draw[->,thick] (B)--(A);\draw[->,thick,ansgreen] (C)--(D);\node at (2.25,-1){exposed: C hears B and waits,};\node at (2.25,-1.5){though C to D would be no problem};\end{scope}
+\end{tikzpicture}}{Hidden terminal (collision at B) and exposed terminal (waiting for nothing).}
+\textbf{RTS/CTS:} ask first (RTS), get permission (CTS). Everybody who hears the CTS is silent. This helps against hidden terminals. Price: for the short packets of sensors the two extra messages can be as long as the data.
+
+\subsection{The protocols you must know}
+\textbf{S-MAC} (Sensor MAC): all neighbours sleep and wake together with a fixed duty cycle, for example 10\%.
+\cfig{\begin{tikzpicture}[every node/.style={font=\scriptsize},yscale=0.6]
+\foreach \x in {0,4.4,8.8}{\draw[fill=ideaorange!30] (\x,2) rectangle node{SYNC} (\x+0.8,2.7);\draw[fill=ansgreen!25] (\x+0.8,2) rectangle node{data} (\x+2,2.7);\draw (\x+2,2) rectangle node{sleep} (\x+4.4,2.7);}
+\node[left] at (0,2.35){S-MAC};\node[left] at (0,0.85){T-MAC};
+\draw[fill=ansgreen!25] (0,0.5) rectangle node{active} (1.9,1.2);\draw (1.9,0.5) rectangle node{sleep} (4.4,1.2);\draw[fill=ansgreen!25] (4.4,0.5) rectangle node{$T_A$} (5,1.2);\draw (5,0.5) rectangle node{sleep (nothing to do)} (8.8,1.2);\draw[fill=ansgreen!25] (8.8,0.5) rectangle node{much traffic} (12.2,1.2);\draw (12.2,0.5) rectangle (13.2,1.2);
+\end{tikzpicture}}{S-MAC is awake for a fixed time. T-MAC goes to sleep if nothing happens for the time $T_A$.}
+\begin{itemize}
+\item \textbf{S-MAC, four parts:} periodic listen and sleep; collision avoidance with RTS/CTS and carrier sense; \emph{overhearing avoidance} (who hears a foreign RTS or CTS sleeps until the end of that transfer); \emph{message passing} (a long message as a burst with one RTS/CTS). Weak: longer delay (the next hop sleeps), fixed duty cycle.
+\item \textbf{T-MAC:} active time ends early. Weak: \emph{early sleeping} (the next receiver already sleeps).
+\item \textbf{DS-MAC:} a node doubles its duty cycle if delay is high and there is enough energy.
+\item \textbf{D-MAC:} along the tree to the sink the nodes wake up like a staircase; the packet runs through without waiting.
+\item \textbf{B-MAC:} no common clock. Receiver looks shortly every $t$ ms; sender sends a \emph{preamble} longer than $t$.
+\item \textbf{TRAMA:} time slots. Neighbours tell each other whom they want to send to. In each slot all calculate hash(node number, slot); the highest within two hops may send. The others know this without a message, and sleep if they are not the receiver. Good: no collisions, long sleep. Bad: much calculation, delay, needs exact time.
+\item \textbf{SMACS:} each pair of neighbours agrees on its own slot and frequency; no global clock.
+\item \textbf{Hybrid (Z-MAC):} CSMA at little traffic, slots at much traffic.
+\end{itemize}
+\textbf{Power conservation, active mechanisms:} change the behaviour while working: fewer collisions, lower sending power, better routes, joined data. \textbf{Passive:} switch parts off: radio sleep, processor sleep, sensor off, lower clock and voltage (DVS).
+
+\solved{3}
+\begin{pyq}{TDMA, overhearing and collision in S-MAC}{NIT Hamirpur, CSE-425(d), B.Tech, May 2018, Q1 (related course)}{10 marks}
+\question{Advantages and disadvantages of TDMA based protocols? How does S-MAC avoid overhearing and collision?}
+\step{\textbf{TDMA, good:} no collision, no idle listening outside the own slot, fixed maximum delay. \textbf{Bad:} exact clocks, a cluster head or plan is needed, unused slots are lost, new or dead nodes change the plan, interference between clusters.}
+\step{\textbf{Collision in S-MAC:} carrier sense with random waiting; then RTS, CTS, data, ACK. RTS and CTS contain the length of the transfer. Every other node notes it (NAV, a ``virtual'' busy sign) and is silent.}
+\step{\textbf{Overhearing:} neighbours of sender \emph{and} receiver do not only keep silent, they \emph{sleep} until the noted time is over. (Normal 802.11 nodes would listen.)}
+\answer{Draw four nodes in a row A, B, C, D with B sending to C: A heard the RTS, D heard the CTS; both sleep.}
+\end{pyq}
+
+\section{Unit 4: Routing, deployment, topology}
+\subsection{Overview}
+\textbf{Proactive:} routes are always ready (tables). \textbf{Reactive:} searched only when needed (AODV, DSR). Rare queries: reactive; steady reports: proactive.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.6cm}@{}}\toprule
+\textbf{Class} & \textbf{Idea} & \textbf{Examples}\\\midrule
+Data centric & ask for data, not for nodes; join equal data & flooding, gossiping, SPIN, directed diffusion\\
+Hierarchical & clusters with heads & LEACH, PEGASIS, TEEN\\
+Location based & use positions & GAF, GEAR, GPSR\\
+Energy aware & cost = energy, remaining battery & min energy, max--min\\\bottomrule\end{tabularx}}
+
+\subsection{Data centric protocols}
+\textbf{Flooding:} send everything to all neighbours. Problems: \emph{implosion} (the same message comes many times), \emph{overlap} (two sensors report the same area), \emph{resource blindness} (does not look at the battery). \textbf{Gossiping:} send to \emph{one} random neighbour: no implosion, but slow.\par
+\textbf{SPIN:} negotiate first. ADV (``I have data about X'') -- REQ (``send me'') -- DATA. The short description is called \emph{metadata}. \textbf{SPIN-PP}: point to point. \textbf{SPIN-EC}: with low battery take no part. \textbf{SPIN-BC}: broadcast channel: one ADV for all, only one REQ (the others hear it and are silent), one DATA for all. \textbf{SPIN-RL}: repeats lost ones.
+\cfig{\begin{tikzpicture}[every node/.style={font=\small}]
+\foreach \i/\t/\d in {0/{1 interest}/a,4.9/{2 gradients}/b,9.8/{3 reinforced way}/c}{\begin{scope}[xshift=\i cm]\node[gn,minimum size=6mm,fill=ideaorange!30] (s) at (0,0){sink};\node[gn,minimum size=5mm] (u) at (1.4,0.8){};\node[gn,minimum size=5mm] (v) at (1.4,-0.8){};\node[gn,minimum size=6mm,fill=ansgreen!25] (q) at (2.9,0){src};\node at (1.45,-1.5){\t};
+\if\d a\draw[->,thick] (s)--(u);\draw[->,thick] (s)--(v);\draw[->,thick] (u)--(q);\draw[->,thick] (v)--(q);\fi
+\if\d b\draw[->,dashed] (u)--(s);\draw[->,dashed] (v)--(s);\draw[->,dashed] (q)--(u);\draw[->,dashed] (q)--(v);\fi
+\if\d c\draw[->,very thick,ansgreen] (q)--(u);\draw[->,very thick,ansgreen] (u)--(s);\draw[->,dashed,gray] (q)--(v);\draw[->,dashed,gray] (v)--(s);\fi\end{scope}}
+\end{tikzpicture}}{Directed diffusion: the sink floods a question; each node remembers the direction back; the best way is made stronger.}
+\textbf{Directed diffusion:} an \emph{interest} is a list like ``type = animal, area = X, every 20 ms, for 10 minutes''. Data may be joined on the way. \textbf{Good:} no addresses, local decisions, new way if one breaks. \textbf{Bad:} flooding at the beginning; not suited for steady reports without a question.
+
+\subsection{Hierarchical protocols}
+\textbf{LEACH} (Low-Energy Adaptive Clustering Hierarchy). Works in rounds:
+\begin{enumerate}
+\item \textbf{Set-up:} each node throws a random number between 0 and 1. If it is below $T(n)$, the node becomes \emph{cluster head} and says so. Others join the nearest (loudest) head. The head makes a TDMA plan.
+\item \textbf{Steady phase:} members send in their slot; the head joins the data and sends one packet to the sink.
+\end{enumerate}
+\keyf{T(n)=\frac{P}{1-P\,\left(r\bmod\frac1P\right)}\ \text{ if }n\text{ was not head in the last }\tfrac1P\text{ rounds, else }0}
+With $P=0.05$: round 0: 0.05; round 10: 0.10; round 18: 0.5; round 19: 1. So everybody is head exactly once in 20 rounds.
+\pyfile[leach.py: how long do the batteries live?]{prog/leach.py}\outfile{prog/leach.out}
+\textbf{Weak points of LEACH:} each head must reach the sink in one jump; heads may lie badly; the battery is not looked at (cure: multiply $T(n)$ by remaining/maximum energy); joining data must make sense.\par
+\textbf{PEGASIS:} no clusters but one \emph{chain}. Each talks only to the next neighbour; one leader per round sends to the sink. Less energy, longer delay.\par
+\textbf{TEEN:} for alarms. A node sends only if the value is above the \emph{hard threshold} and has changed by the \emph{soft threshold}. If nothing happens, you hear nothing (is it dead?). \textbf{APTEEN} adds regular reports.\par
+\textbf{TTDD} (two-tier): each source builds a grid over the field; a moving sink floods its question only in its own cell.
+
+\subsection{Location based protocols}
+\textbf{GAF} (Geographic Adaptive Fidelity): divide the area into squares so that every node of one square can talk to every node of the next square. Then all nodes in a square are equal for routing: one stays awake, the others sleep. From $r^2+(2r)^2\le R^2$ follows the side $r\le R/\sqrt5$. \textbf{States:} \emph{discovery} (who else is in my square?), \emph{active} (does the routing), \emph{sleep}.\par
+\textbf{GEAR} (Geographic and Energy-Aware Routing): cost = distance to the target + used energy; inside the target area it divides the packet recursively.\par
+\textbf{GPSR:} \emph{greedy}: give the packet to the neighbour nearest to the goal. If nobody is nearer than I (a \emph{hole}): \emph{perimeter mode}: go around the hole by the right-hand rule, until a node is nearer to the goal than the place where we were stuck.
+
+\subsection{Deployment, coverage, scheduling, topology control}
+\textbf{Deployment:} \emph{structured} (planned places: fewer nodes, known positions) or \emph{random} (thrown from an aircraft: more nodes needed).\par
+\textbf{Coverage:} area, points, or barrier (nobody crosses the border unseen). $k$-coverage: each point is seen by $k$ nodes.\par
+\textbf{Node scheduling:} a node may sleep if its neighbours cover its whole circle (\emph{off-duty rule}). A random waiting time prevents that two neighbours both sleep at once.\par
+\textbf{Topology control:} choose sending power and active nodes so that the network stays connected with little energy. \emph{Power based:} CBTC (raise the power until there is a neighbour in each cone of angle $\alpha\le5\pi/6$). \emph{Sleep based:} GAF, ASCENT, SPAN. \textbf{Self-configuration:} nodes find neighbours, build the tree, repair it alone.
+
+\solved{4}
+\begin{pyq}{The best route by three rules}{NIT Hamirpur, CS-614 Wireless Sensor Network, Dec 2019, Q3 (related course)}{6 marks}
+\question{Routes from source A to sink M. X/Y at a link = delay / energy. The number below a node = its remaining energy. Find (a) minimum energy per packet, (b) maximum minimum energy capacity, (c) shortest delay.}
+\cfig{\begin{tikzpicture}[scale=0.92,every node/.style={font=\scriptsize}]
+\foreach \n/\x/\y/\z in {B/1.2/1.2/3,D/3.2/1.2/4,H/6.2/1.2/6,K/8.4/1.2/5,E/2.2/0/7,G/4.8/0/4,J/7.4/0/1,C/1.2/-1.2/8,F/3.4/-1.2/8,I/6.2/-1.2/2,L/8.6/-1.2/4}\node[gn,minimum size=5.5mm,label={[inner sep=0.5pt,text=ansgreen]below:\textbf{\z}}] (\n) at (\x,\y){\n};
+\node[gn,fill=ideaorange!30] (A) at (0,0){A};\node[gn,fill=ideaorange!30] (M) at (10,0){M};
+\foreach \a/\b/\t in {A/B/{1/1},B/D/{3/5},D/G/{2/2},A/E/{1/2},A/C/{1/1},C/E/{3/1},E/F/{1/1},E/G/{3/3},F/G/{3/1},G/H/{1/2},H/K/{4/1},K/M/{2/2},G/J/{1/3},J/M/{5/5},G/I/{1/2},I/J/{2/1},J/L/{2/2},L/M/{2/1}}\draw (\a)--node[fill=white,inner sep=0.8pt]{\t}(\b);
+\end{tikzpicture}}{Drawn from the paper.}
+\step{(a) Add the $Y$ values. From A to G: A--E--F--G $=2+1+1=4$ (A--E--G is 5, A--B--D--G is 8; A--C--E costs 2, the same as A--E). From G to M: G--H--K--M $=2+1+2=5$; G--J--L--M $=3+2+1=6$; G--I--J--L--M $=2+1+2+1=6$; G--J--M $=8$.}
+\step{(b) For each route take the \emph{smallest} number below its nodes; choose the route where this is largest. All routes pass G (4). Routes with J (1) or I (2) are bad. Routes over H, K keep 4. (B has 3, so avoid B.)}
+\step{(c) Add the $X$ values. A to G: A--E--G $=1+3=4$; with F: $1+1+3=5$. G to M: G--J--L--M $=1+2+2=5$; G--J--M $=6$; G--H--K--M $=7$.}
+\answer{(a) \textbf{A--E--F--G--H--K--M}, energy $\mathbf9$ (A--C--E--F--G--H--K--M also costs 9, with more delay). (b) Smallest capacity $\mathbf4$: the same route A--E--F--G--H--K--M (several routes tie; this one also has the lowest energy). (c) \textbf{A--E--G--J--L--M}, delay $\mathbf9$.}
+\end{pyq}
+\needspace{22\baselineskip}
+\begin{pyq}{GPSR around a hole}{NIT Hamirpur, CS-614, Dec 2019, Q6(b) (related course)}{4 marks}
+\question{Nodes as in the picture, radio range 2 units. How does GPSR bring a packet from (0,0) to (9,9)?}
+\cfig{\begin{tikzpicture}[scale=0.42,every node/.style={font=\scriptsize}]
+\draw[gray!30] (0,0) grid (10,10);\draw[->] (0,0)--(10.6,0);\draw[->] (0,0)--(0,10.6);\foreach \i in {2,4,6,8}{\node[below] at (\i,0){\i};\node[left] at (0,\i){\i};}
+\foreach \x/\y in {1/1,3/1,3/2,7/2,3/3,5/3,6/3,2/4,4/4,7/4,8/4,3/5,7/6,3/7,5/7,3/8,5/8,7/8,9/8,7/9}\fill (\x,\y) circle(5pt);
+\draw[very thick,cbteal,->] (0,0)--(1,1)--(3,1)--(3,3)--(4,4);\draw[very thick,trapred,->] (4,4)--(3,5)--(3,7);\draw[very thick,cbteal,->] (3,7)--(5,7)--(5,8)--(7,8)--(9,8)--(9,9);\fill[ideaorange] (0,0) circle(7pt) (9,9) circle(7pt);
+\end{tikzpicture}}{Blue: greedy. Red: perimeter mode.}
+\step{Greedy: (0,0), (1,1), (3,1), (3,3), (4,4): each time the neighbour within 2 units that is nearest to (9,9).}
+\step{At (4,4) the distance is $\sqrt{50}=7.07$. Its neighbours (3,5) and (5,3) have 7.21, (3,3) and (2,4) more. Nobody is nearer: a hole.}
+\step{Perimeter mode, right-hand rule: turn counter-clockwise from the line to the goal; first edge: (3,5). Next: (3,7). Its distance is $\sqrt{40}=6.32<7.07$: back to greedy.}
+\step{Greedy: (5,7), (5,8), (7,8), (9,8), (9,9).}
+\answer{(0,0), (1,1), (3,1), (3,3), (4,4), (3,5), (3,7), (5,7), (5,8), (7,8), (9,8), (9,9): 11 jumps. (Positions read from the printed figure.)}
+\end{pyq}
+\begin{pyq}{Coverage gives connection}{NIT Hamirpur, CS-614, M.Tech, May 2018, Q9 (related course)}{6 marks}
+\question{Show: if a convex area is completely covered and the radio range is at least twice the sensing range ($r_c\ge2r_s$), then the network is connected.}
+\step{Take two nodes $u$ and $v$. Walk on the straight line from $u$ to $v$. The area is convex, so the line stays inside; each point is covered by some node.}
+\step{Along the way, write down which node covers the present point: $u=w_0,w_1,w_2,\dots,w_m=v$. When we change from $w_i$ to $w_{i+1}$, there is a point $x$ that both cover (at the border of the circles).}
+\step{Triangle inequality: $|w_iw_{i+1}|\le|w_ix|+|xw_{i+1}|\le r_s+r_s=2r_s\le r_c$. So they can talk to each other.}
+\answer{This gives a chain of radio links from $u$ to $v$. As $u$, $v$ were any two nodes, the network is connected.}
+\end{pyq}
+
+\section{Unit 5: Data, tracking, localization}
+\subsection{Queries and working together}
+\textbf{The network as a database} (TinyDB, Cougar): \cc{SELECT AVG(temp) FROM sensors WHERE room = 5 SAMPLE PERIOD 60 s}. \textbf{Kinds of queries:} one-time, continuous, historical; about all nodes or an area.\par
+\textbf{Problems of sensor databases:} data stream without end, missing and noisy values, high price of transport. \textbf{In-network aggregation:} each node joins the values of its children: MIN, MAX, SUM, COUNT. For AVG send the pair (sum, count), not the average.
+\begin{wex}{averages}
+Child 1 has the average 20 of 1 value, child 2 has 30 of 3 values. Average of averages: 25: wrong. With pairs: $(20,1)+(90,3)=(110,4)$: 27.5. Right.
+\end{wex}
+\textbf{Ways to send a query:} \emph{expanding ring search} (flood with TTL 1, 2, 3 \dots until found); \emph{trajectory based forwarding} (along a drawn curve); \emph{comb and needle}: data go up and down (needle), queries go like a comb through the field; where they meet, the answer is found; \emph{push} (data are sent out) against \emph{pull} (data are asked).\par
+\textbf{Collaborative processing:} several nodes together are more certain than one. \emph{Group:} the nodes that see the same thing choose a leader; it joins the data, and the group moves with the target. The group must stay \emph{connected}.
+
+\subsection{Target tracking and identity}
+\textbf{Tree based: STUN} (Scalable Tracking Using Networked sensors). A tree over all sensors; the leaves see the object. Each inner node keeps the set of objects below it. If an object moves from leaf 1 to leaf 2, the message goes up only to the first common parent; above it nothing changes. Leaves between which objects often move should be close in the tree (\emph{drain-and-balance} method).\par
+\textbf{DCTC} (Dynamic Convoy Tree-based Collaboration): a tree of the nodes \emph{around} the target moves with it: new nodes in front join, old nodes behind leave; the root changes when it is too far away.\par
+\textbf{Cluster based:} the head calculates the place and wakes the next cluster. \textbf{Prediction based:} from place and speed guess the next place; wake only those nodes.\par
+\textbf{Identity management:} two objects cross; who is who afterwards? Keep probabilities (``70\% A'') and correct them when one is seen clearly.
+
+\subsection{Localization}
+\textbf{Why not GPS in every node?} Price, energy, no reception in buildings or under trees. So a few \emph{beacons} (anchors) know their place, the others calculate.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{2.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.6cm}@{}}\toprule
+\textbf{Method} & \textbf{How is the distance found?} & \textbf{Weak point}\\\midrule
+RSSI & weaker signal = farther & walls, reflections; very rough\\
+ToA & time of flight $\times$ speed & exact common clock; radio: 1 $\mu$s = 300 m\\
+TDoA & radio and sound sent together; difference of arrival & needs a sound sender; short distance\\
+AoA & angle, with several antennas & expensive\\
+Range free & centre of the heard beacons; DV-Hop & rough, but cheap\\\bottomrule\end{tabularx}}
+
+\textbf{TDoA example:} the sound arrives 50 ms after the radio signal: $d\approx0.05\cdot343=17$ m.\par
+\textbf{DV-Hop:} beacons flood; each node counts jumps. Two beacons 100 m and 5 jumps apart: 20 m per jump. A node 3 jumps away: about 60 m.\par
+\textbf{Event-driven localization:} an event (light flash, sound) is made at a known place and time; the nodes note when they saw it. No extra hardware on the nodes.
+\begin{wex}{trilateration}
+Beacons (0,0), (10,0), (0,10); measured $d^2=25,\ 45,\ 65$.\par
+$x^2+y^2=25$; $\ (x-10)^2+y^2=45$; $\ x^2+(y-10)^2=65$.\par
+First minus second: $20x-100=-20$, $x=4$. First minus third: $20y-100=-40$, $y=3$. Check: $16+9=25$.
+\end{wex}
+
+\subsection{Clocks, power, security}
+\textbf{Clock synchronization} is needed for slots, tracking, order of events. \textbf{Two-way} (Cristian, TPSN): A sends at $T_1$ (its clock), B gets it at $T_2$ (B's clock), answers at $T_3$, A gets it at $T_4$.
+\keyf{\text{offset}=\frac{(T_2-T_1)-(T_4-T_3)}2\qquad\text{delay}=\frac{(T_2-T_1)+(T_4-T_3)}2}
+\textbf{RBS:} one node sends a beacon; the \emph{receivers} compare their times. Clocks also run at different speeds (drift, some $\mu$s per second): so repeat, or estimate the speed by a line (linear clock model).\par
+\textbf{Power management:} sleep whenever possible; dynamic voltage and frequency; duty cycle; harvest from the sun; send less by joining data.\par
+\textbf{Security needs:} confidentiality, integrity, authenticity, freshness (no old messages), availability. \textbf{Difficult because} nodes lie in the open and are weak. \textbf{Privacy:} even encrypted traffic shows \emph{when} somebody is at home.\par
+\needspace{9\baselineskip}
+\textbf{Attacks:} \emph{passive} (listen, study the traffic) and \emph{active} (change something):
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.4cm}@{}}\toprule
+\textbf{Attack} & \textbf{What happens} & \textbf{Protection}\\\midrule
+Jamming & noise on the channel & other frequencies, spread spectrum\\
+Sinkhole & a node promises a good route and swallows all & check routes, several ways\\
+Wormhole & fast tunnel between two far places & time or place in the packet\\
+Sybil & one node with many identities & a key for each identity\\
+Hello flood & strong sender looks like a neighbour & test links in both directions\\
+Sleep deprivation & keeps nodes awake & limits, authentication\\
+Node capture & somebody opens the node & different keys per pair\\\bottomrule\end{tabularx}}
+
+\solved{5}
+\begin{pyq}{Two possible places}{NIT Hamirpur, CS-614, Dec 2019, Q4(b) (related course)}{4 marks}
+\question{A at (0,0), B at (1,1). C has distance $\sqrt{0.75}$ to both. Where can C be?}
+\step{Equal distances: C lies on the middle line $x+y=1$.}
+\step{Half of AB: $\sqrt2/2=0.7071$, squared 0.5. Height above the middle: $h=\sqrt{0.75-0.5}=0.5$.}
+\step{Direction along the middle line: $(1,-1)/\sqrt2$. So C $=(0.5,0.5)\pm0.5\cdot(0.7071,-0.7071)$.}
+\answer{C = \textbf{(0.854, 0.146)} or \textbf{(0.146, 0.854)}. A third beacon would decide.}
+\end{pyq}
+\begin{pyq}{Multilateration with bad data}{NIT Hamirpur, CS-614, M.Tech, May 2018, Q5 (related course)}{6 marks}
+\question{A(100,100), B(50,50), C(80,70); distances of S: 25, 20, 20. Calculate the place of S.}
+\step{First test the data. $|AB|=\sqrt{50^2+50^2}=70.7$. But $25+20=45<70.7$: the circles around A and B do not even touch. \textbf{No point has these distances.}}
+\step{The method all the same. A minus C: $-40x-60y=-8475$. B minus C: $60x+40y=6300$.}
+\step{Solution: $x=19.5$, $y=128.25$. Test: its distance to A is 85, not 25. So the ``solution'' of the linear equations is useless here.}
+\answer{In the exam: show the method (subtract, solve the linear system), give the result $(19.5,\ 128.25)$, and \emph{say} that the given distances contradict each other. With real noisy data one uses more beacons and least squares.}
+\end{pyq}
+
+\section{Unit 6: Network security}
+\subsection{Firewalls}
+\idea{A firewall is the door-keeper between two networks. Every packet passes it; rules decide.}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.8cm}@{}}\toprule
+\textbf{Kind} & \textbf{Looks at} & \textbf{Weak point}\\\midrule
+Packet filter & addresses, ports, protocol of each single packet & no memory, no content\\
+Stateful & also: does the packet belong to an open connection? & no content\\
+Application (proxy) & the content, for example HTTP & slow, one per protocol\\
+Next generation & all, plus user, application, IDS & expensive, encrypted content\\\bottomrule\end{tabularx}}
+
+\textbf{Rules} are read from top to bottom; the first that fits decides; at the end: \emph{deny all}. Public servers stand in a \textbf{DMZ} between two firewalls. A firewall does not help against attacks from inside or over other ways (USB stick).
+
+\subsection{Intrusion detection}
+\textbf{IDS} reports, \textbf{IPS} also blocks. By place: \emph{network} (NIDS) or \emph{host} (HIDS). By method:
+\cmp{Point}{Signature}{Anomaly}{
+Knows & patterns of known attacks & what is normal\\
+New attacks & not found & can be found\\
+False alarms & few & many\\
+Example & Snort rules & statistics, machine learning\\}
+\textbf{Honeypot:} a false, attractive target; who touches it is suspicious.\par
+\textbf{Attacks on normal networks:} sniffing, spoofing (false sender), man in the middle, replay, DoS and DDoS (too many requests), SYN flood, port scan, DNS cache poisoning, ARP spoofing.
+
+\subsection{IP security and web security}
+\textbf{IPsec} protects at the network layer. \emph{AH}: integrity and origin, no encryption. \emph{ESP}: encryption, and integrity. \emph{IKE}: agrees on keys. \textbf{Transport mode:} only the content is protected (host to host). \textbf{Tunnel mode:} the whole old packet is packed into a new one (gateway to gateway: VPN).\par
+\textbf{TLS} (earlier SSL) works above TCP: \emph{handshake} (certificate, key agreement), then \emph{record} layer (encrypted data with check number). HTTPS = HTTP over TLS.\par
+\textbf{Web attacks, idea and protection:} \emph{SQL injection}: input becomes part of a command (use prepared statements). \emph{Cross-site scripting}: foreign script in a page (escape the output). \emph{Request forgery}: the browser is made to send an unwanted request (secret token). Always: updates, few rights, input checks.
+
+\traps{Short jumps always save energy & receiving costs too; at 20 m direct is better\\
+RTS/CTS removes all collisions & RTS packets themselves can still collide\\
+LEACH chooses heads by battery & no, by chance and turn\\
+A firewall finds viruses & a packet filter does not look at the content\\
+/28 has room for 15 hosts & only 14\\}
+
+\solved{6}
+\begin{pyq}{Fragments of a 2366-byte packet}{NIT Hamirpur, CS-711 Intrusion Detection System, M.Tech, May 2018, Q5 (related course)}{6 marks}
+\question{Why does IP fragment? Describe it for a 2366-byte packet on Ethernet. What helps against fragmentation attacks?}
+\step{Ethernet carries at most 1500 bytes (MTU). $2366>1500$, so the packet is cut.}
+\step{With a 20-byte header: data $2366-20=2346$. One fragment carries at most 1480 data bytes (divisible by 8). Rest: $2346-1480=866$.}
+\step{Fragment 1: total 1500, offset 0, MF = 1. Fragment 2: total $866+20=886$, offset $1480/8=185$, MF = 0. Both have the same identification.}
+\answer{Attacks use overlapping, tiny or never finished fragments, to hide content from an IDS or to fill the memory. Protection: join the fragments \emph{before} checking, throw away overlapping and tiny ones, limit time and memory, avoid fragments by finding the MTU of the path.}
+\end{pyq}
+\begin{pyq}{Sybil attack}{NIT Hamirpur, CSE-733 Security in Wireless and Mobile System, Dec 2022, Q2(b) (related course)}{5 marks}
+\question{Security issues of WSN? What is a Sybil attack, and how is it defended?}
+\answer{\textbf{Issues:} nodes in the open (capture), weak processors (no heavy cryptography), radio can be heard and jammed, no fixed structure, a dead node looks like an attacked one. \textbf{Sybil:} one bad node appears with many identities. Damage: several ``different'' routes all go through it; it wins votes; it breaks data joining; it gets more slots. \textbf{Defence:} (1) a secret key bound to each identity, checked by the base station or by key pre-distribution; (2) \emph{radio test}: give each neighbour its own channel; one radio cannot answer on two at once; (3) place check: many identities at the same point are suspicious; (4) registration of all nodes at the sink.}
+\end{pyq}

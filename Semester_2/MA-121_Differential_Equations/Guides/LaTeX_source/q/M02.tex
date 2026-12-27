@@ -1,0 +1,33 @@
+\begin{pyq}{M02}{Monge's method and a surface touching a given surface}{End 2025 Q5(b), 7 marks}
+\question{Solve $2x^2r-5xys+2y^2t+2(px+qy)=0$ by Monge's method, and hence find the surface satisfying it and touching the hyperbolic paraboloid $z=x^2-y^2$ along its section by the plane $y=1$.}
+
+\what{(i) the general solution; (ii) the particular surface with the same $z$, $p$, $q$ as $z=x^2-y^2$ along $y=1$.}
+
+\method{$\lambda$-equation $\to$ two families $u=x^2y$, $v=xy^2$ $\to$ intermediate integrals $\to$ $z=f(u)+g(v)$ $\to$ match $z$, $p$, $q$ on $y=1$.}
+
+\step{$R=2x^2$, $S=-5xy$, $T=2y^2$, $V=-2(px+qy)$. $\lambda$-equation $R\dd y^2-S\dd x\dd y+T\dd x^2=0$:
+\[2x^2\dd y^2+5xy\dd x\dd y+2y^2\dd x^2=(x\dd y+2y\dd x)(2x\dd y+y\dd x)=0. \]\mk{1 mark}}
+
+\step{$x\dd y+2y\dd x=0$ means $\dd(x^2y)=0$, so $u=x^2y$ is constant; $2x\dd y+y\dd x=0$ means $\dd(xy^2)=0$, so $v=xy^2$ is constant. \mk{1 mark}}
+
+\step{Second Monge equation $R\dd p\dd y+T\dd q\dd x-V\dd x\dd y=0$ with $\dd y=-\frac{2y}{x}\dd x$, divided by $-2y\dd x$:
+\[2x\dd p-y\dd q+\Big(2p+\frac{2qy}{x}\Big)\dd x=0 ,\]
+which is exactly $\dd(2xp-yq)=0$ (expand $\dd(2xp-yq)=2p\dd x+2x\dd p-q\dd y-y\dd q$ and use the same $\dd y$). So $2xp-yq=F(x^2y)$. The other factor gives likewise $xp-2yq=G(xy^2)$. \mk{1.5 marks}}
+
+\step{These are satisfied by $z=f(x^2y)+g(xy^2)$: then $p=2xyf'+y^2g'$, $q=x^2f'+2xyg'$, and
+\[2xp-yq=3x^2y\,f'(u),\qquad xp-2yq=-3xy^2\,g'(v),\]
+functions of $u$ alone and $v$ alone. So the general solution is $z=f(x^2y)+g(xy^2)$. \mk{1 mark}}
+
+\step{On $y=1$ the surface $z=x^2-y^2$ has $z=x^2-1$, $p=2x$, $q=-2$; there $u=x^2$, $v=x$. From $2xp-yq=3uf'$: $4x^2+2=3uf'(u)$, so $f'(u)=\frac43+\frac{2}{3u}$, $f=\frac43u+\frac23\log u$. \mk{1 mark}}
+
+\step{From $xp-2yq=-3vg'$: $2x^2+4=-3vg'(v)$, so $g'(v)=-\frac{2v}3-\frac4{3v}$, $g=-\frac{v^2}3-\frac43\log v$. \mk{0.5 mark}}
+
+\step{Add: $z=\frac43x^2y+\frac23\log(x^2y)-\frac13x^2y^4-\frac43\log(xy^2)+C$. The logs simplify: $\frac23(2\log x+\log y)-\frac43(\log x+2\log y)=-2\log y$. At $y=1$: $z=x^2+C$ must be $x^2-1$, so $C=-1$. \mk{1 mark}}
+
+\ans{General: $z=f(x^2y)+g(xy^2)$. Required surface: $z=\dfrac43x^2y-\dfrac13x^2y^4-2\log y-1$.}
+\verify{SymPy: the surface satisfies the PDE, and on $y=1$ it has $z=x^2-1$, $p=2x$, $q=-2$, the same as $z=x^2-y^2$.}
+\traps{
+Matching only $z$ on $y=1$ & ``Touching'' means $z$, $p$ and $q$ all agree along the curve.\\
+}
+\tip{the 7-mark split: general solution about 4, the touching surface about 3. Do the general part even if time is short.}
+\end{pyq}

@@ -1,0 +1,25 @@
+\begin{pyq}{L23}{Third-order initial value problem by Laplace}{End 2023 (old) Q5(b), 5 marks}
+\question{Solve by Laplace transforms $(\D^3-3\D^2+3\D-1)y=t^2e^t$, given $y(0)=1$, $y'(0)=0$, $y''(0)=-2$.}
+
+\what{$y(t)$.}
+
+\method{The operator is $(\D-1)^3$ $\to$ transform with all three initial values $\to$ $Y$ as powers of $\frac1{s-1}$ $\to$ invert.}
+
+\step{$\Lap\{y'''\}=s^3Y-s^2y(0)-sy'(0)-y''(0)=s^3Y-s^2+2$, $\Lap\{y''\}=s^2Y-s$, $\Lap\{y'\}=sY-1$, $\Lap\{t^2e^t\}=\frac{2}{(s-1)^3}$. \mk{1 mark}}
+
+\step{Substitute: $(s^3Y-s^2+2)-3(s^2Y-s)+3(sY-1)-Y=\frac{2}{(s-1)^3}$, so
+\[(s-1)^3Y=s^2-3s+1+\frac{2}{(s-1)^3}. \]\mk{1 mark}}
+
+\step{Write $s^2-3s+1$ in powers of $(s-1)$: $(s-1)^2-(s-1)-1$. Then
+\[Y=\frac1{s-1}-\frac1{(s-1)^2}-\frac1{(s-1)^3}+\frac{2}{(s-1)^6}. \]\mk{1.5 marks}}
+
+\step{Invert with $\frac{1}{(s-1)^{n+1}}\to\frac{t^ne^t}{n!}$: $e^t-te^t-\frac{t^2}2e^t+\frac{2t^5}{120}e^t$. \mk{1.5 marks}}
+
+\ans{$y=e^t\Big(1-t-\dfrac{t^2}{2}+\dfrac{t^5}{60}\Big)$.}
+\verify{SymPy confirms the equation and all three initial values.}
+\traps{
+Dropping $y''(0)$ in $\Lap\{y'''\}$ & With $y''(0)=-2$ that changes the constant term.\\
+$\frac{2}{(s-1)^6}\to\frac{2t^6e^t}{6!}$ & The power of $t$ is one less than the power of $(s-1)$: $t^5/5!$.\\
+}
+\tip{expanding the numerator in powers of $(s-1)$ (Taylor at $s=1$) is quicker than partial fractions here.}
+\end{pyq}

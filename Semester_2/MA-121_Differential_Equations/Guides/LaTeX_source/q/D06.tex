@@ -1,0 +1,32 @@
+\begin{pyq}{D06}{Definition of the Laplace transform and the existence condition}{Mid 2026 Q1(e), 1 mark $\cdot$ Mid 2025 Q5(a), part $\cdot$ End 2024 Q4, 1+1 marks $\cdot$ Mid 2022 (old) Q5(a), 1 mark}
+\question{Define the Laplace transform, and state the sufficient condition for the existence of the Laplace transform of a function $f(t)$.}
+
+\what{one formula (the definition) and two conditions (piecewise continuity and exponential order). No calculation.}
+
+\method{Write the integral from $0$ to $\infty$ $\;\to\;$ name the two conditions in words and in symbols $\;\to\;$ say for which $s$ the transform exists.}
+
+\step{\textbf{Definition.} Let $f(t)$ be defined for $t\ge 0$. Its Laplace transform is the function of $s$
+\[\Lap\{f(t)\}=F(s)=\int_0^\infty e^{-st}f(t)\dd t,\]
+whenever this integral converges. In words: multiply $f(t)$ by the shrinking weight $e^{-st}$ and add up all the thin slices of area from $t=0$ to $t=\infty$. \mk{1 mark}}
+
+\step{\textbf{Condition 1: piecewise continuity.} On every finite interval $0\le t\le T$, $f$ is continuous except for a finite number of jumps, and every jump is of finite size. (A staircase is allowed; a function that shoots to infinity is not.)}
+
+\step{\textbf{Condition 2: exponential order.} There are constants $M>0$, $\alpha$ and $T$ such that
+\[|f(t)|\le M e^{\alpha t}\qquad\text{for all } t\ge T .\]
+In words: $f$ does not grow faster than some exponential, so the weight $e^{-st}$ can win once $s>\alpha$.}
+
+\step{\textbf{Conclusion.} If both conditions hold, then $\Lap\{f(t)\}$ exists for every $s>\alpha$. \mk{1 mark}}
+
+\step{\textbf{One example and one non-example} (optional, but it shows understanding). $f(t)=t^2$ is fine: $t^2\le e^{t}$ for large $t$, so $\alpha=1$ works. $f(t)=e^{t^2}$ fails: it grows faster than every $e^{\alpha t}$.}
+
+\ans{$\Lap\{f(t)\}=F(s)=\displaystyle\int_0^\infty e^{-st}f(t)\dd t$. It exists for $s>\alpha$ if (i) $f$ is piecewise continuous on every finite interval $[0,T]$, and (ii) $f$ is of exponential order $\alpha$: $|f(t)|\le Me^{\alpha t}$ for $t\ge T$.}
+
+\verify{both conditions are named, both are written in symbols, and the range $s>\alpha$ is stated.}
+
+\traps{
+Integrating from $-\infty$ to $\infty$ & The Laplace transform starts at $t=0$.\\
+Writing just ``continuous'' & Jumps are allowed. The correct word is \emph{piecewise} continuous.\\
+Calling it ``necessary and sufficient'' & It is only sufficient: $f(t)=1/\sqrt t$ breaks condition 1 at $t=0$, yet $\Lap\{1/\sqrt t\}=\sqrt{\pi/s}$ exists.\\
+}
+\tip{this exact 1-mark question has come in 4 papers. Learn the boxed line ``piecewise continuous $+$ exponential order $\Rightarrow F(s)$ exists for $s>\alpha$'' word for word.}
+\end{pyq}

@@ -1,0 +1,5 @@
+\cfig{\begin{tikzpicture}[font=\scriptsize,>=stealth]
+\foreach \i/\t in {0/preprocessor,1/compiler,2/assembler,3/linker,4/loader}\node[bx] (n\i) at (2.95*\i,0){\t};
+\foreach \i/\j/\t in {0/1/{source},1/2/{assembly\\code},2/3/{relocatable\\code},3/4/{executable\\code}}\draw[->,thick] (n\i)--(n\j) node[midway,above,align=center]{\t};
+\node[font=\scriptsize] (l) at (8.85,-1){libraries};\draw[->,thick] (l)--(n3);
+\end{tikzpicture}}{The language processing system: from the source file to the running program.}

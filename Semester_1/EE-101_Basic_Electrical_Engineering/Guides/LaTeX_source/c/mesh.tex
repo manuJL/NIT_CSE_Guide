@@ -1,0 +1,20 @@
+
+\begin{ideabox}Imagine a current circulating round each window (mesh) of the drawing. A resistor shared by two
+windows carries the \emph{difference} of the two mesh currents. Write KVL round each window.\end{ideabox}
+
+\textbf{Recipe.}
+\begin{enumerate}
+\item Draw clockwise currents $i_1, i_2, \dots$ in every window.
+\item KVL round each mesh: (source rises along $i_k$) = $\sum R\,(i_k - i_{\text{neighbour}})$.
+\item A current source on the outside edge of one mesh fixes that mesh current.
+\item A current source shared by two meshes: \textbf{supermesh}. Walk round the outside of both meshes (skip the
+source branch) for one KVL, and use $i_a - i_b = I_s$ as the second equation.
+\item Branch current in a shared element = difference of the two mesh currents.
+\end{enumerate}
+
+
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule & Nodal analysis & Mesh analysis\\\midrule
+Unknowns & node voltages & loop (mesh) currents\\ Law used & KCL & KVL\\
+Easy sources & current sources & voltage sources\\ Awkward source & voltage source between nodes (supernode) & current source between meshes (supermesh)\\
+Works for & any circuit & planar circuits (drawable without crossings)\\\bottomrule\end{tabularx}\end{center}
+

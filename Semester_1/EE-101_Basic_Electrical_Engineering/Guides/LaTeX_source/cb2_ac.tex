@@ -1,0 +1,233 @@
+% ================= UNIT 1 (part 2) and UNIT 2 (part 1): AC =================
+\unitbanner{Units 1 and 2}{Alternating current (single phase)}
+
+\section{How AC is generated}\label{sec:acgen}
+\begin{ideabox}Turn a coil steadily in a magnetic field and the voltage in it rises, falls and reverses by itself. The shape is a sine wave.\end{ideabox}
+\begin{lifebox}Sit on a giant wheel that turns steadily. Your height above the axle goes up, comes down, goes below the axle, and comes back. Plot your height against time: it is a sine wave.\end{lifebox}
+\textbf{Numbers first.} Suppose the largest voltage is $E_m=325$ V. At different angles of turn:
+\begin{center}\begin{tabular}{@{}lccccccc@{}}\toprule Angle $\theta$ & $0^\circ$ & $30^\circ$ & $90^\circ$ & $150^\circ$ & $180^\circ$ & $270^\circ$ & $360^\circ$\\\midrule $\sin\theta$ & 0 & 0.5 & 1 & 0.5 & 0 & $-1$ & 0\\ $e=325\sin\theta$ (V) & 0 & 162.5 & 325 & 162.5 & 0 & $-325$ & 0\\\bottomrule\end{tabular}\end{center}
+\keyf{e=E_m\sin\omega t,\qquad E_m=NBA\,\omega,\qquad \omega=2\pi f,\qquad T=\frac1f}
+\symtab{$e$ & voltage at the instant $t$ & V\\ $E_m$ & largest (peak) voltage & V\\ $N$ & number of turns of the coil & --\\ $B$ & flux density & tesla (T)\\ $A$ & area of the coil & m$^2$\\ $\omega$ & angular speed & rad/s\\ $f$ & frequency (cycles per second); 50 Hz in India & hertz (Hz)\\ $T$ & time of one cycle; 20 ms at 50 Hz & s}
+\input{fm/acgen}
+\begin{exbox}{Example: value at an instant}{Mid May 2022 Q4b}
+A 50 Hz current has a peak of 100 A. Find its value $\frac1{600}$ s after it is zero, and the time at which it first reaches 86.6 A.
+\step{$\omega=2\pi\times50=100\pi$ rad/s, so $i=100\sin(100\pi t)$.}
+\step{At $t=\frac{1}{600}$ s the angle is $\frac{100\pi}{600}=\frac\pi6=30^\circ$. So $i=100\sin30^\circ=50$ A.}
+\step{For 86.6 A: $\sin(100\pi t)=0.866$, so $100\pi t=60^\circ=\frac\pi3$ and $t=\frac{1}{300}$ s.}
+\ans{50 A; $t=1/300$ s $=3.33$ ms.}
+\end{exbox}
+\mistakes{Putting degrees into a calculator set to radians & $100\pi t$ is in radians; change the mode or convert\\ Calling $E_m$ the ``230 V'' of the mains & 230 V is the rms value; the peak is $230\sqrt2=325$ V}
+
+\section{Average, rms, form factor and peak factor}\label{sec:wave}
+\begin{ideabox}An alternating current has no single value. The \textbf{average} is the steady current that carries the same charge. The \textbf{rms} value is the steady current that gives the same heat.\end{ideabox}
+\begin{lifebox}Average: the marks of a class shared out equally. rms: heating is like damage from hail: one large stone does more damage than two half-size stones, so big values must count more. That is why we square first.\end{lifebox}
+
+\subsection{Integration is adding thin slices}
+\textbf{Numbers first.} A current rises steadily from 0 to 10 A in 2 s: $i=5t$. Cut the 2 s into four slices of 0.5 s and use the middle value of each slice.
+\begin{center}\begin{tabular}{@{}lccccc@{}}\toprule Slice (s) & 0--0.5 & 0.5--1.0 & 1.0--1.5 & 1.5--2.0 & Sum\\\midrule Middle value $i$ (A) & 1.25 & 3.75 & 6.25 & 8.75 & \\ Area $i\times0.5$ & 0.625 & 1.875 & 3.125 & 4.375 & \textbf{10.0}\\ $i^2$ (A$^2$) & 1.56 & 14.06 & 39.06 & 76.56 & \\ Area $i^2\times0.5$ & 0.78 & 7.03 & 19.53 & 38.28 & \textbf{65.6}\\\bottomrule\end{tabular}\end{center}
+With thinner and thinner slices the last row settles at 66.67. The integral sign means exactly this sum:
+\[\int_0^2 5t\,dt=10,\qquad \int_0^2(5t)^2dt=\frac{25\times2^3}{3}=66.67 .\]
+\begin{fig}{The area under $i$ gives the average. The area under $i^2$ gives the rms value.}\begin{tikzpicture}\begin{axis}[width=6.6cm,height=4.3cm,axis lines=left,xlabel={$t$ (s)},ylabel={$i$ (A)},xmin=0,xmax=2.3,ymin=0,ymax=11]
+\addplot[ybar interval,fill=main!20,draw=main] coordinates{(0,1.25)(0.5,3.75)(1,6.25)(1.5,8.75)(2,0)}; \addplot[very thick,ideac,domain=0:2]{5*x};\end{axis}\end{tikzpicture}\qquad
+\begin{tikzpicture}\begin{axis}[width=6.6cm,height=4.3cm,axis lines=left,xlabel={$t$ (s)},ylabel={$i^2$ (A$^2$)},xmin=0,xmax=2.3,ymin=0,ymax=110]
+\addplot[ybar interval,fill=fullc!20,draw=fullc] coordinates{(0,1.56)(0.5,14.06)(1,39.06)(1.5,76.56)(2,0)}; \addplot[very thick,ideac,domain=0:2,samples=40]{25*x^2};\end{axis}\end{tikzpicture}\end{fig}
+\keyf{I_{av}=\frac{\text{area under }i}{T},\qquad I_{rms}=\sqrt{\frac{\text{area under }i^2}{T}},\qquad k_f=\frac{I_{rms}}{I_{av}},\qquad k_p=\frac{I_{max}}{I_{rms}}}
+\symtab{$I_{av}$ & average value over one period (half a period for a symmetrical wave) & A\\ $I_{rms}$ & root-mean-square (effective) value & A\\ $T$ & period & s\\ $k_f$ & form factor & none\\ $k_p$ & peak (crest) factor & none}
+
+\subsection{Areas you should know by heart}
+No calculus is needed if you know these.
+\begin{center}\begin{tabular}{@{}lcc@{}}\toprule Piece of the wave (duration $b$) & Area under $i$ & Area under $i^2$\\\midrule Flat at height $h$ & $hb$ & $h^2b$\\ Straight ramp from 0 to $h$ (or $h$ to 0) & $\frac12hb$ & $\frac13h^2b$\\ Straight line from $p$ to $q$ & $\frac12(p+q)b$ & $\frac13(p^2+pq+q^2)b$\\ Half sine of peak $h$ & $\frac{2}{\pi}hb$ & $\frac12h^2b$\\\bottomrule\end{tabular}\end{center}
+\subsection{Table of standard waves}
+\begin{center}\begin{tabular}{@{}lcccc@{}}\toprule Wave (peak $V_m$) & Average & rms & Form factor & Peak factor\\\midrule Sine (average over half cycle) & $0.637V_m$ & $0.707V_m$ & 1.11 & 1.414\\ Full-wave rectified sine & $0.637V_m$ & $0.707V_m$ & 1.11 & 1.414\\ Half-wave rectified sine & $0.318V_m$ & $0.5V_m$ & 1.57 & 2\\ Triangle or sawtooth from 0 & $0.5V_m$ & $0.577V_m$ & 1.155 & 1.732\\ Square wave ($\pm V_m$, half cycle) & $V_m$ & $V_m$ & 1 & 1\\\bottomrule\end{tabular}\end{center}
+\begin{exbox}{Example: a ramp followed by a negative step}{End Dec 2024 Q5}
+\begin{fig}{}\begin{tikzpicture}\begin{axis}[width=9cm,height=4.2cm,wav,xlabel={$t$ (s)},ylabel={$v$ (V)},xmin=0,xmax=9,ymin=-1.6,ymax=2.7,xtick={2,4,6,8},ytick={-1,2}]\addplot[very thick,main] coordinates{(0,0)(2,2)(2,-1)(4,-1)(4,0)(6,2)(6,-1)(8,-1)(8,0)};\end{axis}\end{tikzpicture}\end{fig}
+\step{The pattern repeats every $T=4$ s: a ramp 0 to 2 V for 2 s, then $-1$ V for 2 s.}
+\step{Area under $v^2$ for the ramp: $\frac13\times2^2\times2=\frac83$.}
+\step{Area under $v^2$ for the step: $(-1)^2\times2=2$.}
+\step{$V_{rms}=\sqrt{\dfrac{8/3+2}{4}}=\sqrt{1.1667}=1.08$ V.}
+\step{For the average, keep the sign: $V_{av}=\dfrac{\frac12\times2\times2-1\times2}{4}=0$ V.}
+\ans{$V_{rms}=1.08$ V (average 0).}
+\end{exbox}
+\mistakes{Making the square of a negative piece negative & a square is always positive: a $-1$ V step heats just like a $+1$ V step\\ Averaging a sine wave over a full cycle & the answer is zero; use half a cycle\\ Using the wrong period & find where the \emph{whole} pattern repeats, including flat zero parts}
+\asks{In 10 of the 14 mid-semester papers and 5 of the 11 end-semester papers: sawtooth (Mid 2024, Oct 2024, Feb 2025), triangle (Mid Jan 2021, Oct 2025, End 2024), trapezium (End 2025), ramp and step (Mid 2026, End Dec 2024, End May 2026).}
+\begin{fullmarks}{Average and rms value of a sine wave (derivation, 4 marks)}
+\step{Let $i=I_m\sin\theta$. Take half a cycle, from 0 to $\pi$.}
+\step{Average: add up thin slices and divide by the width $\pi$:
+\begin{align*}I_{av}&=\frac1\pi\int_0^\pi I_m\sin\theta\,d\theta\\&=\frac{I_m}{\pi}\big[-\cos\theta\big]_0^\pi\\&=\frac{2I_m}{\pi}=0.637I_m .\end{align*}\mkd{1.5}}
+\step{rms: average the square, using $\sin^2\theta=\frac12(1-\cos2\theta)$:
+\begin{align*}I_{rms}^2&=\frac1\pi\int_0^\pi I_m^2\,\frac{1-\cos2\theta}{2}\,d\theta\\&=\frac{I_m^2}{2} .\end{align*}
+So $I_{rms}=\dfrac{I_m}{\sqrt2}=0.707I_m$.\mk{1.5}}
+\step{Form factor $=0.707/0.637=1.11$. Peak factor $=1/0.707=1.414$.\mk{1}}
+\end{fullmarks}
+
+\section{Phasors}\label{sec:phasor}
+\begin{ideabox}In one circuit every voltage and current is a sine wave of the \emph{same} frequency. Only the size and the starting angle differ. So we store just these two numbers as an arrow: a \textbf{phasor}.\end{ideabox}
+\begin{lifebox}Two runners on a circular track run at the same speed. You do not need to follow them all day. It is enough to know who is ahead and by what angle.\end{lifebox}
+\begin{fig}{A rotating arrow and the sine wave it draws}\begin{tikzpicture}[scale=1]
+\draw[gray] (0,0) circle(1.2); \draw[ph,main] (0,0)--(40:1.2); \draw (0.4,0) arc[start angle=0,end angle=40,radius=0.4]; \node at (20:0.62){\small$\phi$}; \draw[-Stealth,ideac] (55:1.45) arc[start angle=55,end angle=85,radius=1.45] node[above right]{\small$\omega$};
+\draw[dashed,gray] (40:1.2)--(2.4,0.771); \begin{scope}[xshift=2.4cm]\draw[-Stealth] (0,0)--(5.4,0) node[right]{$t$}; \draw[-Stealth] (0,-1.4)--(0,1.5); \draw[very thick,main,domain=0:5,samples=80] plot(\x,{1.2*sin(\x*80+40)});\end{scope}\end{tikzpicture}\end{fig}
+\keyf{v=V_m\sin(\omega t+\phi)\ \longleftrightarrow\ \phas V=\frac{V_m}{\sqrt2}\angle\phi}
+\textbf{Two ways to write a phasor.} Rectangular $a+jb$ is best for adding. Polar $r\angle\phi$ is best for multiplying and dividing. Here $j$ means ``turn by $90^\circ$'', and $j\times j=-1$.
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule Task & Rule & Example\\\midrule Polar to rectangular & $a=r\cos\phi,\ b=r\sin\phi$ & $10\angle30^\circ=8.66+j5$\\ Rectangular to polar & $r=\sqrt{a^2+b^2},\ \phi=\tan^{-1}(b/a)$ & $3+j4=5\angle53.13^\circ$\\ Add & add $a$ parts and $b$ parts & $(3+j4)+(1-j2)=4+j2$\\ Multiply & multiply sizes, add angles & $5\angle53^\circ\times2\angle-10^\circ=10\angle43^\circ$\\ Divide & divide sizes, subtract angles & $10\angle0^\circ/5\angle53^\circ=2\angle-53^\circ$\\\bottomrule\end{tabular}\end{center}
+\textbf{Changing sine and cosine.} All phasors in one sum must use the same reference:
+\[\sin(\omega t+\phi)=\cos(\omega t+\phi-90^\circ),\qquad -\sin(\omega t+\phi)=\cos(\omega t+\phi+90^\circ).\]
+\begin{exbox}{Example: adding two sinusoids}{Mid Oct 2024 Q5b}
+Find $v_1+v_2$ when $v_1=-10\sin(\omega t+30^\circ)$ and $v_2=20\cos(\omega t-45^\circ)$.
+\step{Change $v_1$ to cosine: $v_1=10\cos(\omega t+120^\circ)$. So $\phas V_1=10\angle120^\circ$ (peak form).}
+\step{Rectangular form: $\phas V_1=-5+j8.66$.}
+\step{Rectangular form: $\phas V_2=20\angle-45^\circ=14.14-j14.14$.}
+\step{Add: $\phas V_1+\phas V_2=9.14-j5.48$.}
+\step{Polar form: $\sqrt{9.14^2+5.48^2}=10.66$ and the angle is $-30.95^\circ$.}
+\ans{$v_1+v_2=10.66\cos(\omega t-30.95^\circ)$ V.}
+\end{exbox}
+\mistakes{Adding 10 and 20 to get 30 & phasors are arrows; add the parts, not the lengths\\ Mixing a sine and a cosine phasor & convert both to the same function first}
+\asks{Mid Oct 2024 Q5, Mid 2026 Q5, Mid May 2022 Q4b.}
+
+\section{R, L and C in an AC circuit}\label{sec:rlc-ac}
+\begin{ideabox}A resistor limits AC in the ordinary way. A coil and a capacitor also limit it, but they shift the current by a quarter of a cycle and use no power.\end{ideabox}
+\textbf{Numbers first} ($L=0.1$ H, $C=100\,\mu$F):
+\begin{center}\begin{tabular}{@{}lccc@{}}\toprule Frequency & 25 Hz & 50 Hz & 100 Hz\\\midrule $X_L=2\pi fL$ & 15.7\ohm & 31.4\ohm & 62.8\ohm\\ $X_C=1/(2\pi fC)$ & 63.7\ohm & 31.8\ohm & 15.9\ohm\\\bottomrule\end{tabular}\end{center}
+When the frequency doubles, the coil resists twice as much and the capacitor half as much.
+\keyf{X_L=\omega L=2\pi fL,\qquad X_C=\frac1{\omega C}=\frac1{2\pi fC}}
+\symtab{$X_L$ & inductive reactance & \ohm\\ $X_C$ & capacitive reactance & \ohm\\ $\omega$ & $2\pi f$, equal to 314.16 at 50 Hz & rad/s}
+\begin{rembox}\textbf{CIVIL}: in a \textbf{C}apacitor, \textbf{I} comes before \textbf{V}; \textbf{V} comes before \textbf{I} in an inductor (\textbf{L}).\end{rembox}
+\textbf{Why the coil's current lags.} $v=L\,di/dt$: the voltage is the \emph{rate of change} of the current. A sine wave changes fastest when it crosses zero, so $v$ is largest when $i$ is zero. That is a quarter-cycle shift.
+\begin{exbox}{Example: pure inductor}{Mid 2026 Q5}
+A voltage of peak 100 V, 50 Hz, with $v(0)=50$ V, is applied to a 10 mH pure inductor.
+\step{Let $v=100\sin(\omega t+\phi)$. At $t=0$: $100\sin\phi=50$, so $\phi=30^\circ$ and $\phas V=70.71\angle30^\circ$ V (rms).}
+\step{$X_L=2\pi\times50\times0.01=3.142$\ohm.}
+\step{$I=\dfrac{70.71}{3.142}=22.51$ A, lagging by $90^\circ$: $\phas I=22.51\angle-60^\circ$ A.}
+\step{Active power $P=VI\cos90^\circ=0$.}
+\step{Reactive power $Q=VI\sin90^\circ=70.71\times22.51=1591.5$ VAR.}
+\ans{$70.71\angle30^\circ$ V; 22.51 A; $P=0$, $Q=1591.5$ VAR.}
+\end{exbox}
+\asks{End Dec 2023 Q1a (relations and phasor diagrams, given in full in Section 2), Mid 2026 Q5.}
+
+\section{Series AC circuits, impedance and power}\label{sec:series}
+\begin{ideabox}In a series circuit the current is the same everywhere, but the voltages of R, L and C point in different directions. Add them as arrows, not as plain numbers.\end{ideabox}
+\begin{lifebox}Walk 3 km east and then 4 km north. You have walked 7 km, but you are only 5 km from home. $V_R$ is the east walk; $V_L$ is the north walk; $V_C$ is a walk south.\end{lifebox}
+\begin{fig}{Left: the circuit. Right: the phasor diagram when $X_L>X_C$.}\figSeriesRLC\quad\figSeriesPhasor\end{fig}
+\textbf{Numbers first.} Take $I=2$ A, $R=30$\ohm, $X_L=60$\ohm, $X_C=20$\ohm.
+\begin{center}\begin{tabular}{@{}lcccc@{}}\toprule & $V_R$ & $V_L$ & $V_C$ & Supply $V$\\\midrule Value & 60 V & 120 V & 40 V & $\sqrt{60^2+(120-40)^2}=100$ V\\\bottomrule\end{tabular}\end{center}
+The plain sum would be 220 V, which is wrong.
+\keyf{\phas Z=R+j(X_L-X_C),\quad |Z|=\sqrt{R^2+(X_L-X_C)^2},\quad \varphi=\tan^{-1}\frac{X_L-X_C}{R},\quad I=\frac{V}{|Z|}}
+\symtab{$\phas Z$ & impedance: total opposition, as a complex number & \ohm\\ $\varphi$ & angle between $V$ and $I$; positive means the current lags & degree\\ $\phas Y=1/\phas Z$ & admittance & siemens (S)}
+\input{fm/powers}
+\textbf{Complex power} puts all three in one number: $\phas S=\phas V\phas I^*=P+jQ$. The star means: change the sign of the angle of $I$.
+\input{fm/instpower}
+\begin{fig}{Instantaneous power $p$ for a lagging load. It swings at twice the supply frequency about the average $P$.}\begin{tikzpicture}\begin{axis}[width=11cm,height=4.8cm,axis lines=middle,xlabel={$\omega t$},xmin=0,xmax=400,ymin=-1.3,ymax=2.1,xtick={180,360},xticklabels={$180^\circ$,$360^\circ$},ytick=\empty,samples=120,legend style={font=\scriptsize,at={(1.02,1)},anchor=north west}]
+\addplot[main,thick,domain=0:360]{sin(x)}; \addlegendentry{$v$}\addplot[ideac,thick,dashed,domain=0:360]{0.8*sin(x-50)}; \addlegendentry{$i$}\addplot[fullc,very thick,domain=0:360]{1.6*sin(x)*sin(x-50)}; \addlegendentry{$p=vi$}\addplot[remc,dashed,domain=0:360]{0.514}; \addlegendentry{average $P$}\end{axis}\end{tikzpicture}\end{fig}
+\begin{exbox}{Example: series R--L circuit, all quantities}{Mid Jan 2023 Q4a}
+$R=15$\ohm\ and $L=25$ mH in series on 240 V, 50 Hz.
+\step{$X_L=2\pi\times50\times0.025=7.854$\ohm.}
+\step{$\phas Z=15+j7.854=16.93\angle27.64^\circ$\ohm.}
+\step{$\phas Y=1/\phas Z=0.0591\angle-27.64^\circ$ S.}
+\step{$\phas I=240/\phas Z=14.17\angle-27.64^\circ$ A.}
+\step{Power factor $=\cos27.64^\circ=0.886$ lagging.}
+\step{$P=I^2R=14.17^2\times15=3014$ W.}
+\step{$Q=I^2X_L=14.17^2\times7.854=1578$ VAR.}
+\step{$S=VI=240\times14.17=3402$ VA.}
+\chk{$\sqrt{3014^2+1578^2}=3402$. Correct.}
+\ans{$Z=16.93$\ohm, $Y=0.0591$ S, power factor 0.886 lagging, $P=3014$ W, $Q=1578$ VAR, $S=3402$ VA.}
+\end{exbox}
+\textbf{Choke coil problems.} A real coil has resistance $r$ and reactance $X_L$. When voltages across parts are given, write one ``square'' equation for the coil and one for the whole circuit, and subtract. See the End-Sem Guide (End 2025 Q4, End Jun 2023 Q5).
+\mistakes{Adding $V_R+V_L+V_C$ as plain numbers & they are $90^\circ$ apart; use the square root\\ Forgetting to say leading or lagging & half the meaning of a power factor is lost\\ Using $P=VI$ & that is the apparent power}
+\asks{End May 2026 Q4, End Dec 2024 Q7, End Dec 2023 Q2a, End 2025 Q4, End (undated) Q2c, Mid Jan 2023 Q4a.}
+
+\section{Parallel and series--parallel AC circuits}\label{sec:parallel}
+\begin{ideabox}In a parallel circuit the voltage is the same for all branches. Find each branch current as a phasor, then add the currents as arrows.\end{ideabox}
+\textbf{Recipe.}
+\begin{enumerate}\item Take the supply voltage as the reference: $\phas V=V\angle0^\circ$.\item Write each branch impedance in polar form.\item $\phas I_1=\phas V/\phas Z_1$ and $\phas I_2=\phas V/\phas Z_2$.\item Change to rectangular form and add.\item Power factor $=\cos$(angle of the total current).\end{enumerate}
+\keyf{\phas Z_{par}=\frac{\phas Z_1\phas Z_2}{\phas Z_1+\phas Z_2},\qquad \phas Y=\phas Y_1+\phas Y_2}
+\begin{exbox}{Example: two parallel impedances}{Mid Jan 2023 Q4c}
+$\phas Z_1=10+j5$\ohm\ and $\phas Z_2=8+j6$\ohm\ in parallel on 200 V.
+\step{$\phas I_1=\dfrac{200}{10+j5}=17.89\angle-26.57^\circ=16-j8$ A.}
+\step{$\phas I_2=\dfrac{200}{8+j6}=20\angle-36.87^\circ=16-j12$ A.}
+\step{$\phas I=32-j20=37.74\angle-32.0^\circ$ A.}
+\begin{fig}{Phasor diagram (V is the reference)}\begin{tikzpicture}[scale=0.13]\draw[ph] (0,0)--(42,0) node[right]{$V$}; \draw[ph,main] (0,0)--(16,-8) node[above right]{$I_1$}; \draw[ph,ideac] (0,0)--(16,-12) node[below left]{$I_2$}; \draw[dashed,gray] (16,-8)--(32,-20)--(16,-12); \draw[ph,fullc] (0,0)--(32,-20) node[right]{$I$};\end{tikzpicture}\end{fig}
+\ans{Total current 37.74 A, lagging the voltage by $32.0^\circ$ (power factor 0.848 lagging).}
+\end{exbox}
+\asks{End Mar 2021 Q2A, End Jul 2021 Q2a, End Dec 2025 Q3, Mid Feb 2022 Q2a and Q3, Mid Jan 2021 Q3, Mid Feb 2025 Q3.}
+
+\section{Power factor and its correction}\label{sec:pf}
+\begin{ideabox}An inductive load borrows energy from the supply and returns it, every cycle. A capacitor placed beside the load can do this lending instead, so the long supply wires do not have to carry it.\end{ideabox}
+\begin{lifebox}A glass of cold coffee has liquid and froth. You pay for the full glass (S) but drink only the liquid (P). The froth (Q) takes up space. Power-factor correction removes froth.\end{lifebox}
+\textbf{Numbers first.} The same 2.3 kW load on 230 V:
+\begin{center}\begin{tabular}{@{}cccc@{}}\toprule Power factor & Current & Copper loss in a 1\ohm\ feeder & kVA needed\\\midrule 1.0 & 10 A & 100 W & 2.30\\ 0.8 & 12.5 A & 156 W & 2.88\\ 0.5 & 20 A & 400 W & 4.60\\\bottomrule\end{tabular}\end{center}
+\keyf{Q_C=P(\tan\varphi_1-\tan\varphi_2),\qquad C=\frac{Q_C}{\omega V^2}\quad\text{(capacitor in parallel with the load)}}
+\symtab{$\varphi_1,\varphi_2$ & angle before and after correction & degree\\ $Q_C$ & reactive power that the capacitor must supply & VAR\\ $P$ & active power (does not change) & W}
+\begin{exbox}{Example: capacitor to raise the power factor}{Mid Jan 2023 Q3b}
+A load takes 2.5 kW at 0.71 lagging from 230 V, 50 Hz. Find the capacitor that raises the power factor to 0.866 lagging.
+\step{Load current: $I_L=\dfrac{2500}{230\times0.71}=15.31$ A, lagging by $44.77^\circ$.}
+\step{$\tan\varphi_1=\tan44.77^\circ=0.9918$ and $\tan\varphi_2=\tan30^\circ=0.5774$.}
+\step{$Q_C=2500(0.9918-0.5774)=1036$ VAR.}
+\step{$I_C=\dfrac{1036}{230}=4.50$ A, leading the voltage by $90^\circ$.}
+\step{$C=\dfrac{1036}{314.16\times230^2}=62.3\times10^{-6}$ F.}
+\ans{$I_L=15.31$ A, $I_C=4.50$ A, $C=62.3\,\mu$F.}
+\end{exbox}
+\input{fm/pfsig}
+\asks{Mid Jan 2023 Q3b and Q4b, Mid Feb 2025 Q6.}
+
+\section{Resonance in a series circuit}\label{sec:res}
+\begin{ideabox}The coil and the capacitor fight each other. At one special frequency they cancel exactly. Only the small resistance is left, so the current becomes very large.\end{ideabox}
+\begin{lifebox}Push a child's swing at its natural rhythm: small pushes give a big swing. Push at any other rhythm and little happens. Tuning a radio does the same: only one station's frequency is ``in rhythm''.\end{lifebox}
+\textbf{Numbers first} ($R=10$\ohm, $L=0.1$ H, $C=10\,\mu$F, 100 V):
+\begin{center}\begin{tabular}{@{}lccccc@{}}\toprule $f$ (Hz) & 100 & 150 & \textbf{159.2} & 170 & 250\\\midrule $X_L$ (\ohm) & 62.8 & 94.2 & 100 & 106.8 & 157.1\\ $X_C$ (\ohm) & 159.2 & 106.1 & 100 & 93.6 & 63.7\\ $Z$ (\ohm) & 96.8 & 15.5 & \textbf{10} & 16.6 & 94.0\\ $I$ (A) & 1.03 & 6.45 & \textbf{10} & 6.04 & 1.06\\\bottomrule\end{tabular}\end{center}
+\keyf{f_0=\frac1{2\pi\sqrt{LC}},\quad Q=\frac{\omega_0L}{R}=\frac1R\sqrt{\frac LC},\quad \text{BW}=\frac RL\ \text{rad/s}=\frac{R}{2\pi L}\ \text{Hz}=\frac{f_0}{Q}}
+\symtab{$f_0$ & resonant frequency & Hz\\ $Q$ & quality factor: how many times the supply voltage appears across $L$ or $C$ & none\\ BW & bandwidth: distance between the two half-power frequencies & Hz or rad/s}
+\input{fm/resonance}
+\input{fm/qhalf}
+\begin{exbox}{Example: finding R, L and C from a resonance test}{Mid May 2023 Q5}
+At resonance a series RLC circuit takes 0.1 W from 1 V. $L=0.05$ H and the voltage across $L$ is 70.71 V.
+\step{At resonance $Z=R$, so $R=\dfrac{V^2}{P}=\dfrac{1}{0.1}=10$\ohm.}
+\step{$I_0=\dfrac{V}{R}=0.1$ A.}
+\step{$X_L=\dfrac{70.71}{0.1}=707.1$\ohm, so $\omega_0=\dfrac{707.1}{0.05}=14\,142$ rad/s.}
+\step{$f_0=\dfrac{14\,142}{2\pi}=2251$ Hz.}
+\step{$C=\dfrac{1}{\omega_0^2L}=\dfrac{1}{(14\,142)^2\times0.05}=0.1\,\mu$F.}
+\chk{Bandwidth $=R/L=200$ rad/s, as the paper states.}
+\ans{$R=10$\ohm, $C=0.1\,\mu$F, $f_0=2251$ Hz.}
+\end{exbox}
+\asks{End Dec 2025 Q4, End 2024 Q6, End Feb 2023 Q2a, End Mar 2021 Q2B, End (undated) Q2b, Mid May 2023 Q5.}
+
+\section{Resonance in a parallel circuit}\label{sec:pres}
+\begin{ideabox}In a parallel circuit the coil current and the capacitor current are in opposite directions. At resonance they cancel in the supply wire: the supply current is \emph{smallest} and the impedance is \emph{largest}.\end{ideabox}
+\begin{fig}{Left: ideal parallel RLC. Right: the practical ``tank'' circuit (a real coil beside a capacitor).}\begin{circuitikz}[scale=0.9]
+\draw (0,0) to[sV,l=$V$] (0,2.2)--(4.2,2.2) to[C,l=$C$] (4.2,0)--(0,0); \draw (1.4,2.2) to[R,l=$R$] (1.4,0); \draw (2.8,2.2) to[L,l=$L$] (2.8,0);
+\begin{scope}[xshift=7cm]\draw (0,0) to[sV,l=$V$] (0,2.4)--(3.6,2.4) to[C,l=$C$] (3.6,0)--(0,0); \draw (1.7,2.4) to[R,l=$R$] (1.7,1.2) to[L,l=$L$] (1.7,0);\end{scope}\end{circuitikz}\end{fig}
+\begin{center}\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule & Ideal parallel RLC & Coil ($R$, $L$) in parallel with $C$\\\midrule Resonant frequency & $\dfrac1{2\pi\sqrt{LC}}$ & $\dfrac1{2\pi}\sqrt{\dfrac1{LC}-\dfrac{R^2}{L^2}}$\\[8pt] Impedance at resonance & $R$ & $\dfrac{L}{CR}$ (dynamic impedance)\\[8pt] Quality factor & $\dfrac{R}{\omega_0L}=R\sqrt{\dfrac CL}$ & $\dfrac{\omega_0L}{R}$\\\bottomrule\end{tabularx}\end{center}
+\begin{fullmarks}{Derive the resonant frequency and dynamic impedance of a coil in parallel with a capacitor (5 marks)}
+\step{Coil branch: $\phas Z_1=R+j\omega L$. Its admittance is $\dfrac{1}{R+j\omega L}=\dfrac{R-j\omega L}{R^2+\omega^2L^2}$.\mk{1}}
+\step{Capacitor branch: admittance $j\omega C$.\mk{0.5}}
+\step{At resonance the total current is in phase with the voltage, so the $j$ part of the total admittance is zero:
+\begin{align*}\omega_0C&=\frac{\omega_0L}{R^2+\omega_0^2L^2}\\R^2+\omega_0^2L^2&=\frac LC .\end{align*}\mkd{1.5}}
+\step{Solve for the frequency: $f_0=\dfrac1{2\pi}\sqrt{\dfrac1{LC}-\dfrac{R^2}{L^2}}$.\mk{1}}
+\step{The admittance left is $\dfrac{R}{R^2+\omega_0^2L^2}=\dfrac{R}{L/C}=\dfrac{CR}{L}$. So the impedance is $Z_D=\dfrac{L}{CR}$.\mk{1}}
+\end{fullmarks}
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule Point & Series resonance & Parallel resonance\\\midrule Impedance & smallest ($=R$) & largest ($=L/CR$)\\ Supply current & largest & smallest\\ What is magnified & voltage & current\\ Other name & acceptor circuit & rejector circuit\\ Power factor & unity & unity\\\bottomrule\end{tabular}\end{center}
+\asks{End Jul 2021 Q2b (tank circuit), End May 2026 Q5 (ideal parallel).}
+
+\section{Domestic wiring, earthing and safety}\label{sec:wiring}
+\begin{ideabox}Every lamp and socket in a house is connected in \emph{parallel}, so each gets the full 230 V and works on its own. The switch and the fuse are always in the \emph{live} wire.\end{ideabox}
+\input{fm/wiring}
+\subsection{Staircase wiring}
+One lamp is controlled from two places with two two-way switches. Changing either switch changes the state of the lamp.
+\begin{fig}{Both switches touch the upper wire here, so the path is complete and the lamp is ON. Flip either switch and the path breaks.}\figStair\end{fig}
+\begin{center}\begin{tabular}{@{}ccc@{}}\toprule S1 & S2 & Lamp\\\midrule up & up & ON\\ up & down & OFF\\ down & up & OFF\\ down & down & ON\\\bottomrule\end{tabular}\end{center}
+\subsection{Earthing and protection}
+\textbf{Earthing} joins the metal body of an appliance to the ground with a thick wire. If the live wire touches the body, a large current flows to earth and the fuse or MCB cuts the supply. A person who touches the body is then safe.
+\begin{center}\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule Device & What it does\\\midrule Fuse & a thin wire that melts on over-current; must be replaced\\ MCB (miniature circuit breaker) & a switch that trips on overload or short circuit; can be reset\\ ELCB / RCCB & compares the live and neutral currents; trips at about 30 mA of leakage; protects people from shock\\ Pipe or plate earthing & a metal pipe or plate buried in moist soil with charcoal and salt to keep the earth resistance low\\\bottomrule\end{tabularx}\end{center}
+\asks{End Feb 2023 Q3c (OR): wiring systems for a commercial installation.}
+
+\section{Storage batteries}\label{sec:battery}
+\begin{ideabox}A battery stores energy as chemicals. Discharging changes the chemicals and gives current; charging pushes current backwards and restores them.\end{ideabox}
+\begin{fig}{Lead--acid cell}\begin{tikzpicture}[scale=0.9]
+\draw[thick] (0,0)--(0,2.6) (0,0)--(5,0)--(5,2.6); \fill[blue!10] (0.03,0.03) rectangle (4.97,2.1); \foreach \x in {0.8,2.4,4.0}{\filldraw[fill=gray!55] (\x,0.4) rectangle (\x+0.2,2.6);} \foreach \x in {1.6,3.2}{\filldraw[fill=brown!70] (\x,0.4) rectangle (\x+0.2,2.6);}
+\draw[thick,main] (0.9,2.6)--(0.9,3.1)--(4.1,3.1)--(4.1,2.6) (2.5,2.6)--(2.5,3.1); \draw[thick,main] (4.1,3.1)--(4.9,3.1) node[right]{$-$}; \draw[thick,warnc] (1.7,2.6)--(1.7,3.5)--(3.3,3.5)--(3.3,2.6); \draw[thick,warnc] (3.3,3.5)--(4.9,3.5) node[right]{$+$};
+\draw[lead] (6,2.0) node[right]{\small positive plate: lead dioxide PbO$_2$ (brown)}--(3.4,1.9); \draw[lead] (6,1.3) node[right]{\small negative plate: spongy lead Pb (grey)}--(4.2,1.2); \draw[lead] (6,0.5) node[right]{\small dilute sulphuric acid}--(4.7,0.5);\end{tikzpicture}\end{fig}
+\[\text{PbO}_2+\text{Pb}+2\,\text{H}_2\text{SO}_4\ \underset{\text{charge}}{\overset{\text{discharge}}{\rightleftharpoons}}\ 2\,\text{PbSO}_4+2\,\text{H}_2\text{O}\]
+During discharge both plates turn to lead sulphate and water is formed, so the acid gets weaker. Its specific gravity falls from about 1.28 (full) to about 1.15 (empty). A hydrometer therefore shows the state of charge.
+\keyf{\text{capacity (Ah)}=I\times t,\qquad \eta_{Ah}=\frac{I_dt_d}{I_ct_c},\qquad \eta_{Wh}=\frac{V_dI_dt_d}{V_cI_ct_c}}
+\textbf{Numbers.} A battery is charged with 10 A for 9 h and gives 8 A for 10 h. $\eta_{Ah}=\frac{80}{90}=89\%$. If the average voltages are 2.2 V (charge) and 1.95 V (discharge), $\eta_{Wh}=\frac{1.95\times80}{2.2\times90}=79\%$.
+\begin{center}\begin{tabular}{@{}lcccl@{}}\toprule Type & Cell voltage & Energy per kg & Life (cycles) & Use\\\midrule Lead--acid & 2.0 V & low & 300--500 & cars, inverters\\ Nickel--cadmium & 1.2 V & medium & over 1000 & tools, aircraft\\ Lithium-ion & 3.6--3.7 V & high & 500--2000 & phones, laptops, electric vehicles\\\bottomrule\end{tabular}\end{center}
+\textbf{Grouping.} Cells in series add their voltages (six 2 V cells make a 12 V car battery). Cells in parallel add their capacities.
+\asks{Not asked so far in the papers we have; it is in the official syllabus (Unit 2). Prepare a short note: diagram, equation, two efficiencies.}

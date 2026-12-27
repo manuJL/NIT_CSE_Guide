@@ -1,0 +1,451 @@
+% ecfigs2.tex -- cleaned figures (override some of ecfigs.tex) and parameterised circuits
+\pgfplotsset{every axis/.append style={clip=false}}
+% ---------- battery: \Batt{x}{ytop}{ybot}{label}  (+ plate on top),  \Battr (- plate on top)
+\newcommand{\Batt}[4]{%
+  \pgfmathsetmacro{\ym}{(#2+#3)/2}
+  \draw (#1,#2)--(#1,{\ym+0.07}); \draw (#1,{\ym-0.07})--(#1,#3);
+  \draw[thick] (#1-0.24,{\ym+0.07})--(#1+0.24,{\ym+0.07}); \draw[line width=1.6pt] (#1-0.12,{\ym-0.07})--(#1+0.12,{\ym-0.07});
+  \node[font=\scriptsize] at (#1-0.2,{\ym+0.24}) {$+$}; \node[font=\scriptsize] at (#1-0.2,{\ym-0.24}) {$-$};
+  \node[right,font=\small] at (#1+0.22,\ym) {#4};}
+\newcommand{\Battr}[4]{%
+  \pgfmathsetmacro{\ym}{(#2+#3)/2}
+  \draw (#1,#2)--(#1,{\ym+0.07}); \draw (#1,{\ym-0.07})--(#1,#3);
+  \draw[line width=1.6pt] (#1-0.12,{\ym+0.07})--(#1+0.12,{\ym+0.07}); \draw[thick] (#1-0.24,{\ym-0.07})--(#1+0.24,{\ym-0.07});
+  \node[font=\scriptsize] at (#1-0.2,{\ym+0.24}) {$-$}; \node[font=\scriptsize] at (#1-0.2,{\ym-0.24}) {$+$};
+  \node[right,font=\small] at (#1+0.22,\ym) {#4};}
+% input / output terminals
+\newcommand{\TermIn}[3]{\node[ocirc] at (#1,#2){}; \node[ocirc] at (#1,0){}; \node[font=\small] at (#1,#2-0.3){$+$}; \node[font=\small] at (#1,0.3){$-$}; \node at (#1,#2/2){#3};}
+% ---------- waveform plots: \wv{ylabel}{yticks}{ymin}{ymax}{xmax}{coordinates}
+\newcommand{\wv}[6]{\begin{tikzpicture}[baseline=(current bounding box.center)]\begin{axis}[ecplot,width=6.6cm,height=4.3cm,xmin=0,xmax=#5,ymin=#3,ymax=#4,xtick=\empty,ytick={#2},xlabel={$t$},ylabel={#1},ymajorgrids,grid style={dashed,gray!50}]
+\addplot[wave] coordinates {#6};\end{axis}\end{tikzpicture}}
+% function version: \wvf{ylabel}{yticks}{yticklabels}{ymin}{ymax}{expression in x (degrees), 0..720}
+\newcommand{\wvf}[6]{\begin{tikzpicture}[baseline=(current bounding box.center)]\begin{axis}[ecplot,width=6.6cm,height=4.3cm,xmin=0,xmax=760,ymin=#4,ymax=#5,xtick=\empty,ytick={#2},yticklabels={#3},xlabel={$t$},ylabel={#1},ymajorgrids,grid style={dashed,gray!50}]
+\addplot[wave,domain=0:720,samples=241]{#6};\end{axis}\end{tikzpicture}}
+
+% ================= DIODE =================
+\renewcommand{\figDiodeIV}{%
+\begin{tikzpicture}[font=\small]
+\begin{axis}[ecplot,width=9.5cm,height=6cm,xmin=-6,xmax=2,ymin=-4,ymax=6,xtick=\empty,ytick=\empty,xlabel={$V_D$},ylabel={$I_D$}]
+  \addplot[wave,domain=0:0.88,samples=80] {0.002*(exp(x/0.11)-1)};
+  \addplot[wave] coordinates {(0,0)(-0.3,-0.25)(-4.6,-0.25)(-4.75,-0.6)(-4.85,-3.8)};
+  \node[below] at (axis cs:0.75,-0.1) {\scriptsize knee}; \node[below] at (axis cs:0.75,-0.7) {\scriptsize 0.7 V (Si)};
+  \node[align=left,anchor=west] at (axis cs:1.0,4.4) {\scriptsize \textbf{forward}: current\\\scriptsize rises very fast};
+  \node[anchor=north] at (axis cs:-2.3,-0.35) {\scriptsize \textbf{reverse}: tiny, constant $I_s$};
+  \node[anchor=west,align=left] at (axis cs:-4.7,-2.6) {\scriptsize \textbf{breakdown}\\\scriptsize at $V_{BR}$};
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\figDiodeTemp}{%
+\begin{tikzpicture}[font=\small]
+\begin{axis}[ecplot,width=8.5cm,height=5cm,xmin=-3,xmax=1.6,ymin=-1.6,ymax=6,xtick=\empty,ytick=\empty,xlabel={$V_D$},ylabel={$I_D$}]
+  \addplot[wave,domain=0:0.88,samples=60] {0.002*(exp(x/0.11)-1)};
+  \addplot[wave2,domain=0:0.68,samples=60] {0.0125*(exp(x/0.11)-1)};
+  \addplot[wave] coordinates {(0,0)(-0.15,-0.25)(-2.8,-0.25)};
+  \addplot[wave2] coordinates {(0,0)(-0.15,-1.0)(-2.8,-1.0)};
+  \node[anchor=west,wave] at (axis cs:0.88,4.8) {\scriptsize cold}; \node[anchor=east,wave2] at (axis cs:0.6,4.8) {\scriptsize hot};
+  \node[anchor=south,wave] at (axis cs:-1.7,-0.2) {\scriptsize small $I_s$ (cold)}; \node[anchor=north,wave2] at (axis cs:-1.7,-1.0) {\scriptsize larger $I_s$ (hot)};
+\end{axis}
+\end{tikzpicture}}
+\renewcommand{\figDiodeModels}{%
+\begin{tikzpicture}[font=\scriptsize]
+\foreach \x/\nm/\k in {0/ideal/0,4.7/constant voltage/1,9.4/piecewise linear/2} {
+  \begin{scope}[xshift=\x cm]
+  \draw[-{Stealth}] (-1,0)--(2.4,0) node[right]{$V$}; \draw[-{Stealth}] (0,-0.2)--(0,2.4) node[left]{$I$};
+  \ifnum\k=0 \draw[wavestyle] (-1,0)--(0,0)--(0,2.1);\fi
+  \ifnum\k=1 \draw[wavestyle] (-1,0)--(0.8,0)--(0.8,2.1); \node[below] at (0.8,0){$0.7$ V};\fi
+  \ifnum\k=2 \draw[wavestyle] (-1,0)--(0.8,0)--(1.5,2.1); \node[below] at (0.8,0){$0.7$ V}; \node[right] at (1.3,1.2){slope $1/r_{av}$};\fi
+  \node[font=\small\bfseries] at (0.7,-0.75) {\nm};
+  \end{scope}}
+\end{tikzpicture}}
+\renewcommand{\figPNjunction}{%
+\begin{tikzpicture}[scale=0.95,font=\small]
+  \fill[red!8] (0,0) rectangle (3,2); \fill[blue!8] (5,0) rectangle (8,2); \fill[gray!15] (3,0) rectangle (5,2);
+  \draw[thick] (0,0) rectangle (8,2); \draw[dashed] (3,0)--(3,2); \draw[dashed] (5,0)--(5,2); \draw (4,0)--(4,2);
+  \foreach \x in {0.4,1.0,1.6,2.2,2.7} \foreach \y in {0.4,1.0,1.6} \node[red!70!black] at (\x,\y) {$\circ$};
+  \foreach \x in {5.3,5.9,6.5,7.1,7.6} \foreach \y in {0.4,1.0,1.6} \node[blue!70!black] at (\x,\y) {$\bullet$};
+  \foreach \y in {0.4,1.0,1.6} {\node at (3.5,\y) {$\ominus$}; \node at (4.5,\y) {$\oplus$};}
+  \node[above] at (1.2,2) {p-side (holes $\circ$)}; \node[above] at (6.9,2) {n-side (electrons $\bullet$)};
+  \draw[-{Stealth},thick,orange!80!black] (4.8,2.25)--(3.2,2.25) node[midway,above]{field $E$};
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror}] (3,-0.1)--(5,-0.1) node[midway,below=5pt,align=center]{depletion region\\(only fixed ions)};
+  \node[below,align=center] at (1.0,-0.1) {$\ominus$ = acceptor ion}; \node[below,align=center] at (7.0,-0.1) {$\oplus$ = donor ion};
+\end{tikzpicture}}
+% potential across the junction
+\newcommand{\figPotential}{%
+\begin{tikzpicture}[font=\small]
+  \draw[-{Stealth}] (0,0)--(7,0) node[right]{$x$}; \draw[-{Stealth}] (0,0)--(0,2.2) node[left]{potential};
+  \draw[wavestyle] (0,0.1)--(2.4,0.1) .. controls (3.2,0.1) and (3.4,1.7) .. (4.2,1.7)--(6.6,1.7);
+  \draw[dashed] (2.4,0)--(2.4,2); \draw[dashed] (4.2,0)--(4.2,2); \draw[{Stealth}-{Stealth}] (5.6,0.1)--(5.6,1.7) node[midway,right]{$V_{bi}$};
+  \node[below] at (1.2,0) {p-side}; \node[below] at (3.3,0) {$W$}; \node[below] at (5.4,0) {n-side};
+\end{tikzpicture}}
+% band bending of an open-circuited junction
+\newcommand{\figBandBend}{%
+\begin{tikzpicture}[font=\small]
+  \draw[wavestyle] (0,3)--(2.4,3) .. controls (3.2,3) and (3.4,1.8) .. (4.2,1.8)--(6.6,1.8) node[right]{$E_C$};
+  \draw[wavestyle] (0,1.2)--(2.4,1.2) .. controls (3.2,1.2) and (3.4,0) .. (4.2,0)--(6.6,0) node[right]{$E_V$};
+  \draw[dashed,red!70!black,thick] (0,1.5)--(6.6,1.5) node[right]{$E_F$ (flat)};
+  \draw[densely dotted] (4.2,3)--(5.6,3); \draw[{Stealth}-{Stealth}] (5.3,1.8)--(5.3,3) node[midway,right]{$qV_{bi}$};
+  \draw[dashed,gray] (2.4,-0.2)--(2.4,3.3); \draw[dashed,gray] (4.2,-0.2)--(4.2,3.3);
+  \node at (1.2,-0.4) {p-side}; \node at (3.3,-0.4) {depletion}; \node at (5.4,-0.4) {n-side};
+  \node[blue!70!black] at (5.0,2.0) {$\bullet\,\bullet\,\bullet$}; \node[red!70!black] at (1.2,1.02) {$\circ\,\circ\,\circ$};
+\end{tikzpicture}}
+\renewcommand{\figBands}{%
+\begin{tikzpicture}[font=\small]
+  \foreach \x/\gap/\name/\lab in {0/-0.25/Conductor/{overlap},4.2/0.7/Semiconductor/{$E_g\approx1$ eV},8.6/1.7/Insulator/{$E_g>5$ eV}} {
+    \fill[red!12] (\x,0.8+\gap) rectangle ++(2.2,0.8); \draw (\x,0.8+\gap) rectangle ++(2.2,0.8);
+    \fill[blue!15,opacity=0.8] (\x,0) rectangle ++(2.2,0.8); \draw (\x,0) rectangle ++(2.2,0.8);
+    \node at (\x+1.1,0.3) {valence}; \node at (\x+1.1,1.25+\gap) {conduction};
+    \node[below] at (\x+1.1,-0.05) {\textbf{\name}};
+    \node[right,font=\scriptsize] at (\x+2.2,0.8+\gap/2) {\lab};
+  }
+\end{tikzpicture}}
+\renewcommand{\figFermi}{%
+\begin{tikzpicture}[font=\small]
+  \foreach \x/\ef/\name in {0/1.2/intrinsic,4.4/1.75/n-type,8.8/0.65/p-type} {
+    \draw[thick] (\x,2.4)--++(2.4,0) node[right]{$E_C$}; \draw[thick] (\x,0)--++(2.4,0) node[right]{$E_V$};
+    \draw[dashed,red!70!black,thick] (\x,\ef)--++(2.4,0) node[right]{$E_F$};
+    \node[below] at (\x+1.2,-0.1) {\textbf{\name}};
+  }
+  \draw[densely dotted,thick,blue] (4.4,2.12)--++(2.4,0) node[right]{\scriptsize $E_D$}; \draw[densely dotted,thick,blue] (8.8,0.28)--++(2.4,0) node[right]{\scriptsize $E_A$};
+\end{tikzpicture}}
+% covalent-bond picture of doping
+\newcommand{\figDoping}{%
+\begin{tikzpicture}[font=\small]
+  \foreach \ox/\cc/\nm in {0/P/{n-type: pentavalent atom, 1 spare electron},7/B/{p-type: trivalent atom, 1 missing electron}} {
+   \begin{scope}[xshift=\ox cm]
+    \foreach \x/\y in {0/0,1.5/0,3/0,0/1.5,3/1.5,0/3,1.5/3,3/3} \node[circle,draw,fill=teal!8,inner sep=2pt] at (\x,\y) {Si};
+    \node[circle,draw,fill=orange!25,inner sep=3pt] at (1.5,1.5) {\cc};
+    \foreach \x in {0,1.5,3} {\draw[double] (\x,0.35)--(\x,1.15); \draw[double] (\x,1.85)--(\x,2.65);}
+    \foreach \y in {0,1.5,3} {\draw[double] (0.35,\y)--(1.15,\y); \draw[double] (1.85,\y)--(2.65,\y);}
+    \node[align=center] at (1.5,-0.75) {\nm};
+   \end{scope}}
+  \node[blue!80!black] at (2.15,2.1) {$\bullet\,e^-$}; \node[circle,draw=red,thick,fill=white,inner sep=1.6pt] at (9.25,1.5) {}; \node[red] at (9.35,2.05) {hole};
+\end{tikzpicture}}
+\newcommand{\figHall}{%
+\begin{tikzpicture}[font=\small]
+  \draw[thick,fill=teal!8] (0,0)--(5,0)--(5,1.4)--(0,1.4)--cycle; \draw[thick,fill=teal!15] (0,1.4)--(0.8,2.0)--(5.8,2.0)--(5,1.4)--cycle; \draw[thick,fill=teal!20] (5,0)--(5.8,0.6)--(5.8,2.0)--(5,1.4)--cycle;
+  \draw[-{Stealth},very thick,red!70!black] (-1.2,0.7)--(-0.1,0.7) node[midway,above]{$I$};
+  \draw[-{Stealth},very thick,blue!70!black] (2.2,2.9)--(1.5,2.35) node[midway,above left]{$B$};
+  \draw[{Stealth}-{Stealth}] (2.5,0.05)--(2.5,1.35) node[midway,right]{$V_H$ (height $d$)};
+  \foreach \x in {0.5,1,...,4.5} \node[font=\scriptsize] at (\x,1.22) {$+$};
+  \foreach \x in {0.5,1,...,4.5} \node[font=\scriptsize] at (\x,0.16) {$-$};
+  \node[right] at (5.6,0.2) {width $w$};
+\end{tikzpicture}}
+\newcommand{\figSlab}{%
+\begin{tikzpicture}[font=\small]
+  \draw[thick,fill=teal!8] (0,0) rectangle (2.4,1.8); \draw[-{Stealth},very thick] (-1.6,0.9)--(0,0.9) node[midway,above]{$I_p$}; \draw[-{Stealth},very thick] (2.4,0.9)--(4.2,0.9) node[midway,above]{$I_p+dI_p$};
+  \node[align=center] at (1.2,0.9) {holes $p$\\ area $A$}; \draw[{Stealth}-{Stealth}] (0,-0.25)--(2.4,-0.25) node[midway,below]{$dx$};
+\end{tikzpicture}}
+\newcommand{\figCaps}{%
+\begin{tikzpicture}[font=\small]
+\begin{axis}[ecplot,width=8cm,height=4.8cm,xmin=-10,xmax=2.6,ymin=0,ymax=10,xtick=\empty,ytick=\empty,xlabel={$V_D$},ylabel={$C$ (pF)}]
+  \addplot[wave,domain=-9.5:0.3,samples=60]{4/sqrt(1-x/0.7)}; \addplot[wave2,domain=0:1.05,samples=40]{0.05*(exp(x/0.2))};
+  \node[wave,above] at (axis cs:-5,1.8) {\scriptsize $C_T$: reverse bias}; \node[wave2,right] at (axis cs:1.05,7.5) {\scriptsize $C_D$: forward bias};
+\end{axis}\end{tikzpicture}}
+% ================= RECTIFIERS =================
+\renewcommand{\figHWR}{%
+\begin{circuitikz}[font=\small]
+  \draw (0,0) to[sV,l=$v_s$] (0,2.4) to[D*,l=$D$] (3,2.4) to[R,l_=$R_L$] (3,0) -- (0,0);
+  \draw (3,2.4) -- (4,2.4) node[ocirc]{}; \draw (3,0) -- (4,0) node[ocirc]{}; \node at (4,2.05){$+$}; \node at (4,1.2){$v_o$}; \node at (4,0.35){$-$};
+\end{circuitikz}}
+\newcommand{\cktCT}[3]{% #1 source, #2 half winding label, #3 RL
+\begin{circuitikz}[font=\small]
+  \draw (-1.6,0) to[sV,l=#1] (-1.6,3) -- (0,3) to[L] (0,0) -- (-1.6,0);
+  \draw[thick] (0.42,0.3)--(0.42,2.7); \draw[thick] (0.52,0.3)--(0.52,2.7);
+  \draw (1,1.5) to[L] (1,3); \draw (1,0) to[L] (1,1.5);
+  \draw (1,3) to[D*,l=$D_1$] (4.6,3) -- (4.6,0); \draw (1,0) to[D*,l_=$D_2$] (4.6,0);
+  \draw (1,1.5) to[R,l=#3] (4.6,1.5); \node[circ] at (4.6,1.5){}; \node[circ] at (1,1.5){};
+  \node at (4.2,1.75){$+$}; \node at (3.75,1.2){$v_o$}; \node at (1.5,1.75){$-$};
+  \node[font=\scriptsize] at (1.75,2.3){#2}; \node[font=\scriptsize] at (1.75,0.7){#2};
+\end{circuitikz}}
+\renewcommand{\figFWCT}{\cktCT{$v_{in}$}{$v_s$}{$R_L$}}
+\newcommand{\cktBridge}[6]{% #1 source #2 RL ; #3..#6 names T->R, B->R, L->T, L->B
+\begin{circuitikz}[font=\small]
+  \coordinate (T) at (3.4,3.4); \coordinate (B) at (3.4,0); \coordinate (L) at (1.7,1.7); \coordinate (R) at (5.1,1.7);
+  \draw (0,0) to[sV,l=#1] (0,3.4) -- (T); \draw (0,0) -- (B);
+  \draw (T) to[D*] (R); \draw (B) to[D*] (R); \draw (L) to[D*] (T); \draw (L) to[D*] (B);
+  \foreach \p in {T,B,L,R} \node[circ] at (\p){};
+  \node at (4.75,2.75){#3}; \node at (4.75,0.6){#4}; \node at (2.05,2.75){#5}; \node at (2.05,0.6){#6};
+  \draw (L) -- ++(-0.6,0) node[ground]{};
+  \draw (R) -- (6.6,1.7) to[R,l=#2] (6.6,-0.1) node[ground]{}; \node at (6.25,1.45){$+$}; \node at (6.1,0.8){$v_o$}; \node at (6.25,0.2){$-$};
+\end{circuitikz}}
+\renewcommand{\figBridge}{\cktBridge{$v_s$}{$R_L$}{$D_1$}{$D_2$}{$D_4$}{$D_3$}}
+\renewcommand{\figRectWaves}{%
+\begin{tikzpicture}[font=\scriptsize]
+\foreach \x/\k/\nm in {0/0/input $v_s$,5.4/1/half-wave output,10.8/2/full-wave output} {
+ \begin{scope}[xshift=\x cm]
+  \draw[-{Stealth}] (0,0)--(4.7,0) node[below]{$t$}; \draw[-{Stealth}] (0,-1.2)--(0,1.6);
+  \draw[dashed,gray] (0,1)--(4.4,1); \node[left] at (0,1){$V_m$};
+  \ifnum\k=0 \draw[wavestyle,domain=0:4.4,samples=90] plot (\x,{sin(\x*163.6)});\fi
+  \ifnum\k=1 \draw[wavestyle,domain=0:4.4,samples=120] plot (\x,{max(0,sin(\x*163.6))}); \draw[wave2style,dashed,thick] (0,0.318)--(4.4,0.318) node[right,font=\scriptsize]{};\node[wave2] at (1.7,0.5){$V_m/\pi$};\fi
+  \ifnum\k=2 \draw[wavestyle,domain=0:4.4,samples=120] plot (\x,{abs(sin(\x*163.6))}); \draw[wave2style,dashed,thick] (0,0.637)--(4.4,0.637);\node[wave2,right] at (4.3,0.637){$2V_m/\pi$};\fi
+  \node[font=\small] at (2.2,-1.5){\nm};
+ \end{scope}}
+\end{tikzpicture}}
+\newcommand{\figSlices}{% thin slices under a half sine
+\begin{tikzpicture}[font=\small]
+  \draw[-{Stealth}] (0,0)--(7,0) node[right]{$\theta$}; \draw[-{Stealth}] (0,0)--(0,2.4) node[left]{$i$};
+  \foreach \i in {0,...,17} {\pgfmathsetmacro{\h}{2*sin(\i*10+5)} \draw[fill=teal!12,draw=teal!60] (\i*0.1745*1,0) rectangle ++(0.1745,\h);}
+  \draw[wavestyle,domain=0:3.1416,samples=50] plot (\x,{2*sin(\x r)}); \draw[wavestyle] (3.1416,0)--(6.283,0);
+  \draw[wave2style,dashed,thick] (0,0.637)--(6.283,0.637) node[right]{$I_{dc}=I_m/\pi$};
+  \node[below] at (3.1416,0){$\pi$}; \node[below] at (6.283,0){$2\pi$}; \node[left] at (0,2){$I_m$};
+  \draw[-{Stealth}] (3.4,1.9)--(2.6,1.2); \node[right] at (3.4,1.9){one slice: height $I_m\sin\theta$, width $d\theta$};
+\end{tikzpicture}}
+\renewcommand{\figCfilterWave}{%
+\begin{tikzpicture}[font=\scriptsize]
+  \draw[-{Stealth}] (0,0)--(9.6,0) node[right]{$t$}; \draw[-{Stealth}] (0,0)--(0,2.6) node[left]{$v_o$};
+  \draw[gray,dashed,domain=0:9.2,samples=160] plot (\x,{2*abs(sin(\x*90))}); \node[left] at (0,2){$V_m$};
+  \draw[wavestyle,domain=0:1,samples=20] plot (\x,{2*sin(\x*90)});
+  \foreach \k in {1,3,5,7} {\draw[wavestyle] (\k,2)--({\k+1.62},1.66) -- plot[domain={\k+1.62}:{\k+2},samples=10] (\x,{2*abs(sin(\x*90))});}
+  \draw[densely dotted] (7,2)--(9.4,2); \draw[densely dotted] (8.62,1.66)--(9.4,1.66); \draw[{Stealth}-{Stealth}] (9.3,1.66)--(9.3,2) node[midway,right]{$V_{r(pp)}$};
+  \node[align=center] at (1.8,2.35){C discharges slowly}; \node at (4.6,0.55){dashed: output without the capacitor};
+\end{tikzpicture}}
+% ================= ZENER =================
+\newcommand{\cktZ}[5]{% Vi, R, zener text, RL, extra
+\begin{circuitikz}[font=\small]
+  \draw (-1.4,2.6)--(0,2.6) to[R,l=#2,i>^=$I_R$] (3.2,2.6) -- (5.4,2.6);
+  \Batt{-1.4}{2.6}{0}{#1}
+  \draw (3.2,0) to[zzD*,*-*] (3.2,2.6); \draw (5.4,2.6) to[R,l_=#4] (5.4,0) -- (-1.4,0);
+  \node[left,align=right,font=\scriptsize] at (2.95,1.3){#3};
+  \draw[-{Stealth}] (3.42,2.3)--(3.42,1.8) node[right]{$I_Z$}; \draw[-{Stealth}] (5.62,2.45)--(5.62,1.95) node[right]{$I_L$};
+  \draw (5.4,2.6)--(6.8,2.6) node[ocirc]{}; \draw (5.4,0)--(6.8,0) node[ocirc]{}; \node at (6.8,2.25){$+$}; \node at (6.8,1.3){$V_L$}; \node at (6.8,0.35){$-$}; #5
+\end{circuitikz}}
+\renewcommand{\figZenerReg}{\cktZ{$V_i$}{$R$}{$V_Z$}{$R_L$}{}}
+\renewcommand{\figZenerIV}{%
+\begin{tikzpicture}[font=\small]
+\begin{axis}[ecplot,width=9cm,height=5.8cm,xmin=-7,xmax=1.8,ymin=-5,ymax=4.4,xtick=\empty,ytick=\empty,xlabel={$V$},ylabel={$I$}]
+  \addplot[wave,domain=0:0.83,samples=60]{0.002*(exp(x/0.11)-1)};
+  \addplot[wave] coordinates {(0,0)(-0.2,-0.12)(-4.9,-0.12)(-5.02,-0.5)(-5.25,-4.6)};
+  \node[above] at (axis cs:-5,0) {\scriptsize $-V_Z$}; \node[right] at (axis cs:0.8,0.5){\scriptsize 0.7 V};
+  \draw[densely dotted] (axis cs:-5.05,-0.8)--(axis cs:-2.6,-0.8) node[right]{\scriptsize $I_{ZK}$ (knee, minimum)};
+  \draw[densely dotted] (axis cs:-5.2,-3.9)--(axis cs:-2.6,-3.9) node[right]{\scriptsize $I_{ZM}$ (maximum)};
+  \node[anchor=west,align=left] at (axis cs:-4.9,-2.3) {\scriptsize nearly vertical: voltage\\ \scriptsize stays at $V_Z$ (working part)};
+\end{axis}
+\end{tikzpicture}}
+\newcommand{\figSpecialSymbols}{%
+\begin{circuitikz}[font=\small]
+  \draw (0,0) to[zzD*] (1.8,0); \node at (0.9,-0.7){Zener};
+  \draw (2.8,0) to[VC*] (4.6,0); \node at (3.7,-0.7){varactor};
+  \draw (5.6,0) to[leD*] (7.4,0); \node at (6.5,-0.7){LED};
+  \draw (8.4,0) to[pD*] (10.2,0); \node at (9.3,-0.7){photodiode};
+  \draw (11.2,0) to[tD*] (13,0); \node at (12.1,-0.7){tunnel diode};
+\end{circuitikz}}
+\newcommand{\figPhoto}{%
+\begin{tikzpicture}[font=\small]
+  \begin{scope}
+  \fill[red!10] (0,1.4) rectangle (4,1.8); \fill[gray!15] (0,0.7) rectangle (4,1.4); \fill[blue!10] (0,0) rectangle (4,0.7); \draw[thick] (0,0) rectangle (4,1.8); \draw (0,0.7)--(4,0.7); \draw (0,1.4)--(4,1.4);
+  \node at (2,1.6){\scriptsize thin p layer}; \node at (2,1.05){\scriptsize depletion region}; \node at (2,0.35){\scriptsize n layer};
+  \foreach \x in {0.8,1.5,2.2} \draw[-{Stealth},orange!90!black,thick,decorate,decoration={snake,amplitude=1pt,segment length=5pt,post length=3pt}] (\x-0.5,2.8)--(\x,1.9);
+  \node[orange!80!black] at (3.3,2.5){light, window};
+  \draw (4,1.6)--(5.2,1.6)--(5.2,1.1); \draw (4,0.35)--(5.2,0.35)--(5.2,0.85); \draw[line width=1.6pt] (5.08,1.1)--(5.32,1.1); \draw[thick] (4.96,0.96)--(5.44,0.96); \draw (5.2,0.96)--(5.2,0.8); \node[right] at (5.45,1.05){\scriptsize reverse bias};
+  \end{scope}
+  \begin{scope}[xshift=12cm,yshift=2.2cm]
+  \draw[-{Stealth}] (-4,0)--(1,0) node[right]{$V$}; \draw[-{Stealth}] (0,-2.4)--(0,0.8) node[left]{$I$};
+  \foreach \y/\l in {0.12/{},0.8/{light level 1},1.5/{light level 2},2.2/{light level 3}} {\draw[wavestyle,thick] (-3.8,-\y)--(-0.15,-\y) .. controls (0,-\y) and (0.15,0) .. (0.35,0.6); \node[above,font=\scriptsize] at (-2.4,-\y-0.06){\l};} \node[above,font=\scriptsize] at (-2.4,0){dark current};
+  \end{scope}
+\end{tikzpicture}}
+\newcommand{\figLED}{%
+\begin{tikzpicture}[font=\small]
+  \fill[red!10] (0,0) rectangle (2,1.4); \fill[blue!10] (2,0) rectangle (4,1.4); \draw[thick] (0,0) rectangle (4,1.4); \draw[thick] (2,0)--(2,1.4); \node at (0.6,0.35){p}; \node at (3.4,0.35){n};
+  \draw[-{Stealth},blue!70!black] (3.2,0.9)--(2.15,0.9); \draw[-{Stealth},red!70!black] (0.8,0.9)--(1.85,0.9); \node[font=\scriptsize] at (3.35,1.05){$e^-$}; \node[font=\scriptsize] at (0.55,1.05){hole};
+  \foreach \x in {1.7,2.0,2.3} \draw[-{Stealth},orange!90!black,thick,decorate,decoration={snake,amplitude=1pt,segment length=5pt,post length=3pt}] (\x,1.45)--(\x+0.5,2.4);
+  \node[orange!80!black,right] at (2.9,2.1){light};
+  \draw (0,0.7)--(-0.5,0.7)--(-0.5,-0.8)--(1.75,-0.8); \draw[thick] (1.75,-1.04)--(1.75,-0.56); \draw[line width=1.6pt] (1.9,-0.92)--(1.9,-0.68); \draw (1.9,-0.8) to[R,l=$R$] (4.5,-0.8)--(4.5,0.7)--(4,0.7); \node[font=\scriptsize] at (1.5,-0.6){$+$};
+  \begin{scope}[xshift=7.4cm]
+   \draw[-{Stealth}] (-0.6,0)--(4.4,0) node[right]{$V$}; \draw[-{Stealth}] (0,-0.4)--(0,2.6) node[left]{$I$};
+   \draw[wavestyle,thick,red!80!black] (0,0)--(1.5,0) .. controls (1.75,0.05) .. (2.0,2.2); \draw[wavestyle,thick,green!50!black] (0,0)--(2.0,0) .. controls (2.25,0.05) .. (2.5,2.2); \draw[wavestyle,thick,blue!80!black] (0,0)--(2.9,0) .. controls (3.15,0.05) .. (3.4,2.2);
+   \node[font=\scriptsize] at (2.0,2.4){red}; \node[font=\scriptsize] at (2.6,2.4){green}; \node[font=\scriptsize] at (3.5,2.4){blue}; \node[below,font=\scriptsize] at (1.7,0){1.8}; \node[below,font=\scriptsize] at (2.3,0){2.2}; \node[below,font=\scriptsize] at (3.2,0){3 V};
+  \end{scope}
+\end{tikzpicture}}
+\newcommand{\figVaractor}{%
+\begin{tikzpicture}[font=\small]
+\begin{axis}[ecplot,width=7cm,height=4.6cm,xmin=0,xmax=11,ymin=0,ymax=5,xtick=\empty,ytick={4},yticklabels={$C_0$},xlabel={$V_R$},ylabel={$C_T$}]
+  \addplot[wave,domain=0:10,samples=60]{4/sqrt(1+x/0.7)}; \node[anchor=west,align=left] at (axis cs:3,3){\scriptsize more reverse voltage\\\scriptsize $\to$ wider region $\to$ less $C$};
+\end{axis}\end{tikzpicture}}
+\newcommand{\figTunnel}{%
+\begin{tikzpicture}[font=\small]
+  \draw[-{Stealth}] (-1.2,0)--(6.6,0) node[right]{$V$}; \draw[-{Stealth}] (0,-1.4)--(0,3.4) node[left]{$I$};
+  \draw[wavestyle] (-0.7,-1.3) -- (0,0) .. controls (0.6,1.4) and (0.8,2.4) .. (1.3,2.4) .. controls (2.0,2.4) and (2.3,0.5) .. (3.4,0.5) .. controls (4.3,0.5) and (4.8,1.6) .. (5.2,3.0);
+  \draw[dashed] (1.3,0)--(1.3,2.4)--(0,2.4) node[left]{$I_P$}; \draw[dashed] (3.4,0)--(3.4,0.5)--(0,0.5) node[left]{$I_V$}; \node[below] at (1.3,0){$V_P$}; \node[below] at (3.4,0){$V_V$};
+  \node[right,align=left] at (2.35,1.8){\scriptsize negative resistance:\\\scriptsize $V$ up, $I$ down}; \node[right] at (5.2,2.6){\scriptsize normal diode current};
+\end{tikzpicture}}
+% ================= CLIPPERS / CLAMPERS =================
+% two-level shunt clipper: R, VB1 (down diode, + top), VB2 (up diode, - top)
+\newcommand{\cktTwoClip}[3]{%
+\begin{circuitikz}[font=\small]
+  \draw (0,2.8) to[R,l=#1] (2.4,2.8) -- (6,2.8); \draw (0,0) -- (6,0); \TermIn{0}{2.8}{$v_i$} \TermIn{6}{2.8}{$v_o$}
+  \draw (2.6,2.8) to[D*,l_=$D_1$,*-] (2.6,1.4); \Batt{2.6}{1.4}{0}{#2} \draw (4.4,1.4) to[D*,l=$D_2$,-*] (4.4,2.8); \Battr{4.4}{1.4}{0}{#3}
+\end{circuitikz}}
+% clamper: #1 u/d diode direction, #2 t/b/n (+ top, + bottom, none), #3 V label, #4 R label, #5 C label
+\newcommand{\cktClamp}[5]{%
+\begin{circuitikz}[font=\small]
+  \draw (0,2.8) to[C,l=#5] (2.2,2.8) -- (5.2,2.8); \draw (0,0) -- (5.2,0); \TermIn{0}{2.8}{$v_i$} \TermIn{5.2}{2.8}{$v_o$}
+  \draw (4.2,2.8) to[R,l_=#4,*-*] (4.2,0);
+  \if#2n \if#1u \draw (2.4,0) to[D*,l=$D$,*-*] (2.4,2.8);\else \draw (2.4,2.8) to[D*,l_=$D$,*-*] (2.4,0);\fi
+  \else \if#1u \draw (2.4,1.4) to[D*,l=$D$,-*] (2.4,2.8);\else \draw (2.4,2.8) to[D*,l_=$D$,*-] (2.4,1.4);\fi
+   \if#2t \Batt{2.4}{1.4}{0}{#3}\else \Battr{2.4}{1.4}{0}{#3}\fi \fi
+\end{circuitikz}}
+\renewcommand{\figSeriesClipper}{%
+\begin{circuitikz}[font=\small]
+  \draw (0,2.2) to[D*,l=$D$] (2.6,2.2) -- (4,2.2); \draw (0,0)--(4,0); \TermIn{0}{2.2}{$v_i$} \TermIn{4}{2.2}{$v_o$} \draw (2.8,2.2) to[R,l_=$R$,*-*] (2.8,0);
+\end{circuitikz}}
+\renewcommand{\figShuntClipper}{%
+\begin{circuitikz}[font=\small]
+  \draw (0,2.8) to[R,l=$R$] (2.4,2.8) -- (4.4,2.8); \draw (0,0) -- (4.4,0); \TermIn{0}{2.8}{$v_i$} \TermIn{4.4}{2.8}{$v_o$}
+  \draw (2.6,2.8) to[D*,l_=$D$,*-] (2.6,1.4); \Batt{2.6}{1.4}{0}{$V_B$}
+\end{circuitikz}}
+% ================= BJT =================
+\renewcommand{\figBJTsymbols}{%
+\begin{circuitikz}[font=\small]
+  \draw (0,0) node[npn](Q1){}; \node[left] at (Q1.B) {B}; \node[above] at (Q1.C) {C}; \node[below] at (Q1.E) {E}; \node at (0,-1.5) {npn: arrow out};
+  \draw (4,0) node[pnp](Q2){}; \node[left] at (Q2.B) {B}; \node[below] at (Q2.C) {C}; \node[above] at (Q2.E) {E}; \node at (4,-1.5) {pnp: arrow in};
+\end{circuitikz}}
+\renewcommand{\figBJTstructure}{%
+\begin{tikzpicture}[font=\small]
+  \fill[blue!14] (0,0) rectangle (2.6,2); \fill[red!12] (2.6,0) rectangle (3.4,2); \fill[blue!6] (3.4,0) rectangle (7.4,2); \fill[gray!25] (2.5,0) rectangle (2.7,2); \fill[gray!25] (3.15,0) rectangle (3.95,2);
+  \draw[thick] (0,0) rectangle (7.4,2); \draw (2.6,0)--(2.6,2); \draw (3.4,0)--(3.4,2);
+  \node at (1.2,0.3) {emitter \textbf{n}$^{+}$}; \node at (5.7,0.3) {collector \textbf{n}};
+  \draw[-{Stealth[length=4mm]},line width=4pt,blue!45] (0.5,1.35)--(6.9,1.35); \node[above,font=\scriptsize] at (5.3,1.42) {98--99\% of electrons collected};
+  \draw[-{Stealth},thick,blue!45] (2.9,1.25)--(2.9,0.1);
+  \draw (0,1)--(-1,1) node[left]{E}; \draw (7.4,1)--(8.4,1) node[right]{C}; \draw (2.95,0)--(2.95,-0.7) node[below]{B (base \textbf{p}, thin)};
+  \draw[-{Stealth},thick] (-0.15,0.75)--(-0.9,0.75) node[midway,below]{$I_E$}; \draw[-{Stealth},thick] (8.3,0.75)--(7.55,0.75) node[midway,below]{$I_C$}; \draw[-{Stealth},thick] (3.15,-0.6)--(3.15,-0.1) node[midway,right]{$I_B$ (1--2\%, recombination)};
+  \node[font=\scriptsize,above] at (1.3,2.05) {B--E forward biased}; \node[font=\scriptsize,above] at (5.2,2.05) {C--B reverse biased (wide grey region)};
+\end{tikzpicture}}
+\renewcommand{\figCBcircuit}{%
+\begin{circuitikz}[font=\small]
+  \draw (3,2) node[npn,rotate=90,yscale=-1](Q){};
+  \draw (Q.E) to[R,l_=$R_E$,i<^=$I_E$] (0,2 |- Q.E) coordinate(a); \draw (Q.C) to[R,l=$R_C$,i<_=$I_C$] (6,2 |- Q.C) coordinate(b);
+  \path (a); \pgfgetlastxy{\ax}{\ay}
+  \draw (Q.B) -- (3,0) node[ground]{}; \draw (0,0)--(6,0); \draw (a)--(0,1.7); \Battr{0}{1.7}{0}{$V_{EE}$} \draw (b)--(6,1.7); \Batt{6}{1.7}{0}{$V_{CC}$}
+  \node[above] at (Q.E) {E}; \node[above] at (Q.C) {C}; \node[right] at (Q.B) {B};
+\end{circuitikz}}
+\renewcommand{\figCEcircuit}{%
+\begin{circuitikz}[font=\small]
+  \draw (3,1.5) node[npn](Q){}; \draw (0,1.5) to[R,l=$R_1$,i>^=$I_B$] (Q.B); \Batt{0}{1.5}{0}{$V_{BB}$}
+  \draw (Q.E) -- (3,0) node[ground]{}; \draw (0,0) -- (5.6,0); \draw (Q.C) -- (3,3) to[R,l=$R_2$,i<^=$I_C$] (5.6,3); \Batt{5.6}{3}{0}{$V_{CC}$}
+  \node[left] at (3,2.5){C}; \node[left] at (3,0.6){E}; \node[above] at (Q.B){B}; \node[font=\scriptsize] at (3.75,1.9){$+$}; \node at (3.75,1.4){$V_{CE}$}; \node[font=\scriptsize] at (3.75,0.9){$-$};
+\end{circuitikz}}
+\newcommand{\figCCcircuit}{%
+\begin{circuitikz}[font=\small]
+  \draw (3,1.9) node[npn](Q){}; \draw (Q.C) -- (3,3.4) node[above]{$V_{CC}$}; \draw (Q.B) -- (1.4,1.9) to[R,l=$R_B$,*-] (1.4,3.4)--(3,3.4); \draw (1.4,1.9) to[C] (0,1.9) node[left]{$v_i$};
+  \draw (Q.E) to[R,l_=$R_E$] (3,-0.7) node[ground]{}; \draw (3,1) node[circ]{} to[C] (4.8,1) node[right]{$v_o$};
+\end{circuitikz}}
+\newcommand{\expfam}{}
+\renewcommand{\figCBinput}{%
+\begin{tikzpicture}[font=\small]
+\begin{axis}[ecplot,width=6.6cm,height=5.4cm,xmin=0,xmax=1.15,ymin=0,ymax=8,xtick={0.7},xticklabels={$0.7$},ytick=\empty,xlabel={$V_{BE}$},ylabel={$I_E$}]
+  \addplot[wave,domain=0:0.905,samples=70]{0.00004*exp(x/0.075)}; \addplot[wave2,domain=0:0.80,samples=70]{0.00016*exp(x/0.075)};
+  \node[wave,anchor=west] at (axis cs:0.89,6.2) {\scriptsize $V_{CB}=1$ V}; \node[wave2,anchor=east] at (axis cs:0.79,6.2) {\scriptsize $V_{CB}=10$ V};
+\end{axis}\end{tikzpicture}}
+\renewcommand{\figCBoutput}{%
+\begin{tikzpicture}[font=\small]
+  \fill[red!8] (-1,0) rectangle (0,4.4); \fill[gray!18] (-1,-0.0) rectangle (7,0.18);
+  \draw[-{Stealth}] (-1.3,0)--(7.4,0) node[right]{$V_{CB}$}; \draw[-{Stealth}] (0,-0.3)--(0,4.8) node[left]{$I_C$};
+  \foreach \k in {1,2,3,4} {\draw[wavestyle] (-0.62,0) .. controls (-0.5,\k*0.9) .. (0,\k*0.95)--(6.4,\k*1.0+0.05); \node[right] at (6.4,\k*1.0+0.05){$I_E=\k$ mA};}
+  \node[rotate=90,font=\scriptsize] at (-0.8,2.6){saturation}; \node[font=\scriptsize] at (3.6,4.5){\textbf{active}: $I_C\approx\alpha I_E$, flat lines}; \node[font=\scriptsize,below] at (3.4,0){\textbf{cut-off}: $I_E=0$, only $I_{CBO}$};
+\end{tikzpicture}}
+\renewcommand{\figCEinput}{%
+\begin{tikzpicture}[font=\small]
+\begin{axis}[ecplot,width=6.6cm,height=5.4cm,xmin=0,xmax=1.15,ymin=0,ymax=8,xtick={0.7},xticklabels={$0.7$},ytick=\empty,xlabel={$V_{BE}$},ylabel={$I_B$}]
+  \addplot[wave,domain=0:0.80,samples=70]{0.00016*exp(x/0.075)}; \addplot[wave2,domain=0:0.905,samples=70]{0.00004*exp(x/0.075)};
+  \node[wave,anchor=east] at (axis cs:0.79,6.2) {\scriptsize $V_{CE}=1$ V}; \node[wave2,anchor=west] at (axis cs:0.89,6.2) {\scriptsize $V_{CE}=10$ V};
+\end{axis}\end{tikzpicture}}
+\renewcommand{\figCEoutput}[1][]{%
+\begin{tikzpicture}[font=\small]
+  \fill[red!8] (0,0) rectangle (0.45,4.6); \fill[gray!18] (0,0) rectangle (7,0.2);
+  \draw[-{Stealth}] (0,0)--(7.6,0) node[right]{$V_{CE}$}; \draw[-{Stealth}] (0,0)--(0,5.0) node[left]{$I_C$};
+  \foreach \k in {1,2,3,4} {\draw[wavestyle] (0,0) .. controls (0.3,\k*0.85) .. (0.7,\k*0.9)--(6.4,\k*1.05); \node[right] at (6.4,\k*1.05){$I_B=\k0\,\mu$A};}
+  \node[rotate=90,font=\scriptsize] at (0.22,3.9){saturation}; \node[font=\scriptsize] at (3.6,4.75){\textbf{active}: $I_C=\beta I_B$}; \node[font=\scriptsize,below] at (3.4,0){\textbf{cut-off}: $I_B=0$};
+  #1
+\end{tikzpicture}}
+\renewcommand{\figLoadLine}{\figCEoutput[{\draw[red!75!black,very thick] (0,4.4)--(6.6,0); \node[left,red!75!black] at (0,4.3){$\frac{V_{CC}}{R_C}$}; \node[below,red!75!black] at (6.7,0){$V_{CC}$}; \fill (3.02,2.39) circle(2.4pt); \node[above right] at (3.0,2.36){\scriptsize Q-point};}]}
+\newcommand{\figACDC}{%
+\begin{tikzpicture}[font=\small,scale=0.62]
+  \draw[-{Stealth}] (0,0)--(13.4,0) node[right]{$V_{CE}$ (V)}; \draw[-{Stealth}] (0,0)--(0,9.8) node[left]{$I_C$ (mA)};
+  \draw[very thick,teal] (0,6)--(12,0); \draw[very thick,red!75!black] (0,9)--(9,0); \fill (6,3) circle(4pt); \node[above right] at (6,3){Q (6 V, 3 mA)};
+  \node[left] at (0,6){6}; \node[left] at (0,9){9}; \node[below] at (12,0){12}; \node[below] at (9,0){9}; \draw[dashed] (6,0)--(6,3)--(0,3); \node[below] at (6,0){6}; \node[left] at (0,3){3};
+  \node[red!75!black,right] at (1.6,7.8){AC load line, slope $-1/r_L$}; \node[teal,right] at (10.6,1.2){DC load line, slope $-1/R_C$};
+\end{tikzpicture}}
+\renewcommand{\figEarly}{%
+\begin{tikzpicture}[font=\small]
+  \draw[-{Stealth}] (-5,0)--(5.4,0) node[right]{$V_{CE}$}; \draw[-{Stealth}] (0,0)--(0,3.6) node[left]{$I_C$};
+  \foreach \k in {0.6,1.1,1.6} {\draw[gray,dashed] (-4.4,0)--(0.4,\k*1.09); \draw[wavestyle] (0,0) .. controls (0.1,\k) .. (0.4,\k*1.09)--(4.6,\k*2.045);}
+  \fill (-4.4,0) circle(2pt); \node[below] at (-4.4,0){$-V_A$}; \node[font=\scriptsize] at (-2.6,1.7){lines traced backwards meet here};\draw[-{Stealth},gray] (-3,1.5)--(-4.2,0.2);
+\end{tikzpicture}}
+% bias circuits with values.  #1 RB #2 RC #3 RE #4 VCC
+\newcommand{\cktFB}[3]{\begin{circuitikz}[font=\small]
+  \draw (0,0) node[npn](Q){}; \draw (0,2.6) to[R,l=#2,i>^=$I_C$] (Q.C); \draw (-1.8,2.6) to[R,l_=#1,i>_=$I_B$] (-1.8,0)--(Q.B); \draw (-1.8,2.6)--(0,2.6)--(0,2.8) node[above]{#3}; \draw (Q.E) node[ground]{};
+  \node[left,font=\scriptsize] at (Q.C){C}; \node[left,font=\scriptsize] at (Q.E){E}; \node[above,font=\scriptsize] at (Q.B){B};\end{circuitikz}}
+\newcommand{\cktEB}[4]{\begin{circuitikz}[font=\small]
+  \draw (0,0) node[npn](Q){}; \draw (0,2.6) to[R,l=#2,i>^=$I_C$] (Q.C); \draw (-1.8,2.6) to[R,l_=#1,i>_=$I_B$] (-1.8,0)--(Q.B); \draw (-1.8,2.6)--(0,2.6)--(0,2.8) node[above]{#4}; \draw (Q.E) to[R,l=#3,i>^=$I_E$] (0,-2.6) node[ground]{};
+  \node[left,font=\scriptsize] at (Q.C){C}; \node[left,font=\scriptsize] at (Q.E){E}; \node[above,font=\scriptsize] at (Q.B){B};\end{circuitikz}}
+\newcommand{\cktVD}[5]{\begin{circuitikz}[font=\small]% R1 R2 RC RE VCC
+  \draw (0,0) node[npn](Q){}; \draw (0,2.6) to[R,l=#3,i>^=$I_C$] (Q.C); \draw (-1.8,2.6) to[R,l_=#1] (-1.8,0) to[R,l_=#2,*-] (-1.8,-2.6) node[ground]{}; \draw (-1.8,0) to[short,i=$I_B$] (Q.B); \draw (-1.8,2.6)--(0,2.6)--(0,2.8) node[above]{#5}; \draw (Q.E) to[R,l=#4,i>^=$I_E$] (0,-2.6) node[ground]{};\end{circuitikz}}
+\newcommand{\cktCF}[4]{\begin{circuitikz}[font=\small]% RB RC RE VCC
+  \draw (0,0) node[npn](Q){}; \draw (Q.C)--(0,1.2); \draw (0,3.2) to[R,l=#2] (0,1.2) node[circ]{}; \draw (0,1.2) to[R,l_=#1] (-2.2,1.2)--(-2.2,0) to[short,i=$I_B$] (Q.B); \draw (0,3.2)--(0,3.4) node[above]{#4}; \draw (Q.E) to[R,l=#3,i>^=$I_E$] (0,-2.6) node[ground]{};\end{circuitikz}}
+\renewcommand{\figFixedBias}{\cktFB{$R_B$}{$R_C$}{$+V_{CC}$}}
+\renewcommand{\figEmitterBias}{\cktEB{$R_B$}{$R_C$}{$R_E$}{$+V_{CC}$}}
+\renewcommand{\figVDBias}{\cktVD{$R_1$}{$R_2$}{$R_C$}{$R_E$}{$+V_{CC}$}}
+\renewcommand{\figCollectorFB}{\cktCF{$R_B$}{$R_C$}{$R_E$}{$+V_{CC}$}}
+\renewcommand{\figVDThev}{\begin{circuitikz}[font=\small]
+  \draw (0,0) node[npn](Q){}; \draw (0,2.6) to[R,l=$R_C$,i>^=$I_C$] (Q.C); \draw (0,2.6)--(0,2.8) node[above]{$+V_{CC}$}; \draw (-3.4,0) to[R,l=$R_{Th}$,i>^=$I_B$] (Q.B); \Batt{-3.4}{0}{-2.6}{$V_{Th}$} \draw (Q.E) to[R,l=$R_E$,i>^=$I_E$] (0,-2.6) node[ground]{}; \draw (-3.4,-2.6)--(0,-2.6);\end{circuitikz}}
+\newcommand{\cktAmpVD}{\begin{circuitikz}[font=\small]
+  \draw (0,0) node[npn](Q){}; \draw (0,2.6) to[R,l=$R_C$] (Q.C); \draw (-1.8,2.6) to[R,l_=$R_1$] (-1.8,0) to[R,l=$R_2$,*-] (-1.8,-2.6) node[ground]{}; \draw (-1.8,0)--(Q.B); \draw (-1.8,2.6)--(0,2.6)--(0,2.8) node[above]{$+V_{CC}$}; \draw (Q.E) to[R,l_=$R_E$] (0,-2.6) node[ground]{};
+  \draw (0,-0.75) node[circ]{}--(1.4,-0.75) to[C,l=$C_E$] (1.4,-2.6) node[ground]{};
+  \draw (-1.8,0) to[C,l_=$C_{1}$] (-4,0) to[sV,l_=$v_s$] (-4,-2.6) node[ground]{};
+  \draw (0,0.75) node[circ]{} to[C,l=$C_{2}$] (3.2,0.75) to[R,l=$R_L$] (3.2,-2.6) node[ground]{}; \node[above] at (3.2,0.75){$v_o$};\end{circuitikz}}
+% ================= h-parameters =================
+\renewcommand{\figHmodel}[1][e]{\begin{circuitikz}[font=\small]
+  \draw (0,2.6) node[ocirc]{} to[R,l=$h_{i#1}$,i>^=$I_i$] (3,2.6) to[american controlled voltage source] (3,0) -- (0,0) node[ocirc]{}; \node[left] at (2.6,1.3){$h_{r#1}V_o$};
+  \draw (5,2.6) to[american controlled current source] (5,0); \node[left] at (4.65,1.3){$h_{f#1}I_i$}; \draw (5,2.6)--(8.4,2.6) node[ocirc]{}; \draw (6.6,2.6) to[R,l=$1/h_{o#1}$,*-*] (6.6,0); \draw (3,0)--(8.4,0) node[ocirc]{};
+  \node at (0,1.3){$V_i$}; \node at (0,2.25){$+$}; \node at (0,0.35){$-$}; \node at (8.4,1.3){$V_o$}; \node at (8.4,2.25){$+$}; \node at (8.4,0.35){$-$}; \draw[-{Stealth}] (8.2,2.85)--(7.4,2.85) node[midway,above]{$I_o$};
+  \node[above] at (0,2.65){B}; \node[above] at (8.5,2.65){C}; \node[below] at (3,0){E};\end{circuitikz}}
+\newcommand{\cktAC}[4]{\begin{circuitikz}[font=\small]% RB label, hie label, source label, load label
+  \draw (0,2.6) node[ocirc]{} -- (3.4,2.6) to[R,l=#2,i>_=$I_b$] (3.4,0); \draw (1.6,2.6) to[R,l=#1,*-*] (1.6,0); \draw (0,0) node[ocirc]{} -- (9,0) node[ocirc]{};
+  \draw (6,2.6) to[american controlled current source] (6,0); \node[left] at (5.65,1.3){#3}; \draw (6,2.6)--(9,2.6) node[ocirc]{}; \draw (7.6,2.6) to[R,l=#4,*-*] (7.6,0);
+  \node at (0,1.3){$V_i$}; \node at (9,1.3){$V_o$}; \draw[-{Stealth},thick,qblue] (0,3.1)--(0.9,3.1) node[midway,above]{$Z_{in}$}; \draw[-{Stealth},thick,qblue] (9,3.1)--(8.1,3.1) node[midway,above]{$Z_{out}$};\end{circuitikz}}
+% ================= FET =================
+\renewcommand{\figJFETstructure}{%
+\begin{tikzpicture}[font=\small]
+  \fill[blue!8] (0,0) rectangle (7,2.6); \fill[red!18] (2,2.1) rectangle (5,2.6); \fill[red!18] (2,0) rectangle (5,0.5);
+  \fill[gray!30] (2,2.1)--(5,2.1)--(5.15,2.6)--(5.35,2.6)--(5.25,1.55)--(1.85,1.95)--(1.8,2.6)--(2,2.6)--cycle; \fill[gray!30] (2,0.5)--(5,0.5)--(5.15,0)--(5.35,0)--(5.25,1.05)--(1.85,0.65)--(1.8,0)--(2,0)--cycle;
+  \draw[thick] (0,0) rectangle (7,2.6); \draw (2,2.6)--(2,2.1)--(5,2.1)--(5,2.6); \draw (2,0)--(2,0.5)--(5,0.5)--(5,0);
+  \node at (3.5,2.35){p$^+$ gate}; \node at (3.5,0.25){p$^+$ gate}; \draw[-{Stealth},thick,blue!70!black] (0.4,1.3)--(6.6,1.3) node[pos=0.13,above]{\scriptsize electrons}; \node[font=\scriptsize] at (3.3,1.5){n-channel};
+  \draw (0,1.3)--(-0.9,1.3) node[left]{S}; \draw (7,1.3)--(7.9,1.3) node[right]{D}; \draw (3.5,2.6)--(3.5,3.3) node[above]{G}; \draw (3.5,0)--(3.5,-0.4) node[below]{G (joined to upper gate)};
+  \draw[-{Stealth},gray] (6.3,3.1)--(5.2,2.0); \node[font=\scriptsize,align=left,right] at (6.2,3.2){depletion region (grey):\\widest near the drain};
+\end{tikzpicture}}
+\newcommand{\draincurves}[2]{% #1 labels list, scaled: Idk/sat
+  \draw[-{Stealth}] (0,0)--(6.6,0) node[right]{$V_{DS}$}; \draw[-{Stealth}] (0,0)--(0,4.4) node[left]{$I_D$};
+  \draw[dashed,gray,thick] plot[domain=0:2.15,samples=30] (\x,{3.8*\x*\x/4.4});
+  \foreach \l/\s in {#1} {\pgfmathsetmacro{\i}{3.8*\s*\s/4.4} \draw[wavestyle] plot[domain=0:\s,samples=25] (\x,{\i*(2*\x/\s-(\x/\s)^2)}) -- (5.6,\i*1.05); \node[right,font=\scriptsize] at (5.6,\i*1.05){\l};}
+  \node[font=\scriptsize,rotate=68,#2] at (0.42,2.4){ohmic / triode}; \node[font=\scriptsize] at (3.6,4.5){saturation: flat, constant $I_D$};}
+\renewcommand{\figJFETchar}{\begin{tikzpicture}[font=\small]
+  \begin{scope} \draw[-{Stealth}] (-3.6,0)--(0.7,0) node[right]{$V_{GS}$}; \draw[-{Stealth}] (0,0)--(0,4.4) node[right]{$I_D$}; \draw[wavestyle] plot[domain=-3.2:0,samples=40] (\x,{3.8*(1+\x/3.2)^2}); \node[below] at (-3.2,0){$V_P$}; \node[right] at (0,3.8){$I_{DSS}$}; \node at (-1.6,-0.9){\textbf{transfer curve}};\end{scope}
+  \begin{scope}[xshift=2.6cm] \draincurves{$V_{GS}=0$/2.1,$-1$ V/1.55,$-2$ V/1.05,$-3$ V/0.55}{} \node at (3,-0.9){\textbf{drain curves}}; \node[below,font=\scriptsize] at (2.1,0){$|V_P|$}; \draw[densely dotted] (2.1,0)--(2.1,3.8);\end{scope}\end{tikzpicture}}
+\renewcommand{\figEMOSchar}{\begin{tikzpicture}[font=\small]
+  \begin{scope}[xshift=-4.2cm] \draw[-{Stealth}] (0,0)--(4.4,0) node[right]{$V_{GS}$}; \draw[-{Stealth}] (0,0)--(0,4.4) node[left]{$I_D$}; \draw[wavestyle] (0,0)--(1.4,0) plot[domain=1.4:3.9,samples=40] (\x,{3.8*((\x-1.4)/2.5)^2}); \node[below] at (1.4,0){$V_T$}; \node at (2,-0.9){\textbf{transfer curve}};\end{scope}
+  \begin{scope}[xshift=2.6cm] \draincurves{$V_{GS}=6$ V/2.1,$5$ V/1.55,$4$ V/1.05,$3$ V/0.55}{} \node at (3,-0.9){\textbf{drain curves}}; \node[below,font=\scriptsize] at (3.4,0){cut-off: $V_{GS}<V_T$, $I_D=0$}; \node[font=\scriptsize,right] at (2.15,3.05){dashed: $V_{DS}=V_{GS}-V_T$};\end{scope}\end{tikzpicture}}
+\renewcommand{\figDMOSchar}{\begin{tikzpicture}[font=\small]
+  \begin{scope} \draw[-{Stealth}] (-3.4,0)--(1.5,0) node[right]{$V_{GS}$}; \draw[-{Stealth}] (0,0)--(0,4.4) node[left]{$I_D$}; \draw[wavestyle] plot[domain=-3:0.95,samples=40] (\x,{2.2*(1+\x/3)^2}); \node[below] at (-3,0){$V_P$}; \node[left] at (0,2.35){$I_{DSS}$}; \fill (0,2.2) circle(1.8pt); \node[font=\scriptsize] at (-1.8,3.4){depletion mode}; \node[font=\scriptsize,right] at (0.05,0.5){enhancement}; \node at (-1.2,-0.9){\textbf{transfer curve}};\end{scope}
+  \begin{scope}[xshift=3.6cm] \draincurves{$V_{GS}=+1$ V/2.1,$0$ V ($I_{DSS}$)/1.6,$-1$ V/1.05,$-2$ V/0.55}{} \node at (3,-0.9){\textbf{drain curves}};\end{scope}\end{tikzpicture}}
+\newcommand{\cktSelf}[4]{\begin{circuitikz}[font=\small]% RG RD RS VDD
+  \draw (0,0) node[njfet](J){}; \draw (0,2.6) to[R,l=#2,i>^=$I_D$] (J.D); \draw (0,2.6)--(0,2.8) node[above]{#4}; \draw (J.G) -- (-1.8,0 |- J.G) coordinate(g) to[R,l_=#1] (-1.8,-2.6) node[ground]{}; \draw (J.S) to[R,l=#3] (0,-2.6) node[ground]{};\end{circuitikz}}
+\newcommand{\cktJdiv}[5]{\begin{circuitikz}[font=\small]% R1 R2 RD RS VDD
+  \draw (0,0) node[njfet](J){}; \draw (0,2.6) to[R,l=#3,i>^=$I_D$] (J.D); \draw (0,2.6)--(0,2.8) node[above]{#5}; \draw (J.G) -- (-1.8,0 |- J.G) coordinate(g) to[R,l_=#2,*-] (-1.8,-2.6) node[ground]{}; \draw (-1.8,2.6) to[R,l_=#1] (g); \draw (-1.8,2.6)--(0,2.6); \draw (J.S) to[R,l=#4] (0,-2.6) node[ground]{};\end{circuitikz}}
+\renewcommand{\figJFETselfbias}{\cktSelf{$R_G$}{$R_D$}{$R_S$}{$+V_{DD}$}}
+\renewcommand{\figJFETdivider}{\cktJdiv{$R_1$}{$R_2$}{$R_D$}{$R_S$}{$+V_{DD}$}}
+\newcommand{\cktMOSamp}{\begin{circuitikz}[font=\small]
+  \draw (0,0) node[nigfete](J){}; \draw (0,2.6) to[R,l=$R_D$] (J.D); \draw (0,2.6)--(0,2.8) node[above]{$+V_{DD}$}; \draw (J.G) -- (-1.8,0 |- J.G) coordinate(g) to[R,l=$R_2$,*-] (-1.8,-2.6) node[ground]{}; \draw (-1.8,2.6) to[R,l_=$R_1$] (g); \draw (-1.8,2.6)--(0,2.6); \draw (J.S) to[R,l_=$R_S$] (0,-2.6) node[ground]{};
+  \draw (0,-0.77) node[circ]{}--(1.4,-0.77) to[C,l=$C_S$] (1.4,-2.6) node[ground]{}; \draw (g) to[C,l_=$C_1$] (-4,0 |- g) node[left]{$v_i$}; \draw (0,0.77) node[circ]{} to[C,l=$C_2$] (2.8,0.77) node[right]{$v_o$};\end{circuitikz}}
+\newcommand{\figFETmodel}{\begin{circuitikz}[font=\small]
+  \draw (0,2.6) node[ocirc]{} -- (2.4,2.6) node[above]{G}; \draw (1.4,2.6) to[R,l=$R_G$,*-*] (1.4,0); \draw (0,0) node[ocirc]{}--(9.4,0) node[ocirc]{}; \node at (3,1.3){$v_{gs}$}; \node at (3,2.4){$+$}; \node at (3,0.25){$-$}; \draw (2.4,2.6) node[ocirc]{};
+  \draw (5,2.6) node[above]{D} to[american controlled current source] (5,0); \node[left] at (4.65,1.3){$g_mv_{gs}$}; \draw (5,2.6)--(9.4,2.6) node[ocirc]{}; \draw (6.4,2.6) to[R,l=$r_d$,*-*] (6.4,0); \draw (7.9,2.6) to[R,l=$R_D$,*-*] (7.9,0); \node at (0,1.3){$v_i$}; \node at (9.4,1.3){$v_o$}; \node[below] at (5,0){S};\end{circuitikz}}
+\newcommand{\figComm}{\begin{tikzpicture}[font=\small,b/.style={draw,thick,fill=tealbg,minimum height=0.9cm,align=center,font=\scriptsize}]
+  \node[b](a){input\\transducer}; \node[b,right=0.6 of a](t){transmitter}; \node[b,right=0.6 of t](c){channel}; \node[b,right=0.6 of c](r){receiver}; \node[b,right=0.6 of r](o){output\\transducer};
+  \draw[-{Stealth},thick] ($(a.west)+(-0.9,0)$) node[left]{message}--(a); \draw[-{Stealth},thick](a)--(t); \draw[-{Stealth},thick](t)--(c); \draw[-{Stealth},thick](c)--(r); \draw[-{Stealth},thick](r)--(o); \draw[-{Stealth},thick](o)--++(1.5,0) node[right]{user}; \node[below=0.6 of c](n){noise}; \draw[-{Stealth},thick](n)--(c);\end{tikzpicture}}
+\newcommand{\figAMFM}{\begin{tikzpicture}[font=\small]
+  \foreach \y/\n/\f in {3/message/{0.4*sin(\x*72)},1.5/AM/{(0.35+0.2*sin(\x*72))*sin(\x*1100)},0/FM/{0.4*sin(\x*1000+420*(1-cos(\x*72)))}} {\draw[wavestyle,thick,domain=0:10,samples=700] plot (\x,{\y+\f}); \node[left] at (0,\y){\n};}\end{tikzpicture}}
+
+\renewcommand{\figClamper}{\cktClamp{u}{n}{}{$R$}{$C$}}
+\renewcommand{\figJFETsymbols}{\begin{circuitikz}[font=\small]
+  \draw (0,0) node[njfet](J1){}; \node[left] at (J1.G){G}; \node[above] at (J1.D){D}; \node[below] at (J1.S){S}; \node at (0,-1.5){n-channel};
+  \draw (4,0) node[pjfet](J2){}; \node[left] at (J2.G){G}; \node[below] at (J2.D){D}; \node[above] at (J2.S){S}; \node at (4,-1.5){p-channel};
+\end{circuitikz}}

@@ -1,0 +1,194 @@
+\section{Unit 6: Parallelism}
+\subsection{Goals of parallelism}
+\idea{Do several things at the same time. The goals are: more work per second (throughput), a shorter time for one big job, better use of the hardware, and less power than one very fast core.}
+
+\cmp{Point}{Instruction-level parallelism}{Processor-level parallelism}{What runs together & Instructions of one program & Whole programs or threads\\ Where & Inside one core & In many cores or computers\\ Examples & Pipeline, superscalar, VLIW & Multicore, cluster, array processor\\ Who finds the parallel work & Hardware and compiler & Mostly the programmer\\ Limit & Dependencies between instructions & Sequential part and communication\\}
+
+\textbf{Amdahl's law.} If a part $f$ of the time can be made $s$ times faster:
+\keyf{\text{speed-up}=\dfrac{1}{(1-f)+f/s}}
+\begin{wex}{Amdahl}
+80\% of a program can run on 4 cores. Speed-up $=1/(0.2+0.8/4)=1/0.4=2.5$, not 4.
+
+Even with endless cores it cannot pass $1/0.2=5$.
+\end{wex}
+
+\subsection{Pipelining}
+\idea{Cut the work into stages. While one instruction is in stage 2, the next is already in stage 1.}
+\life{Four friends do the dishes: wash, rinse, dry, put away. Nobody waits until the first plate is in the cupboard before washing the second.}
+
+\cfig{\input{fig/pl_ideal}}{Five instructions in a five-stage pipeline: 9 cycles instead of 25. IF = fetch, ID = decode and read registers, EX = execute, MEM = memory, WB = write back.}
+
+\keyf{\text{cycle time}=\text{slowest stage}+\text{register delay}\qquad \text{time for }n\text{ tasks}=(k+n-1)\,t_p}
+\keyf{\text{speed-up}=\frac{n\,t_n}{(k+n-1)\,t_p}\ \longrightarrow\ \frac{t_n}{t_p}\text{ for large }n}
+Here $k$ is the number of stages, $t_p$ the pipeline cycle and $t_n$ the time of one task without a pipeline. The \textbf{largest} possible speed-up is $k$, when all stages take the same time.
+
+\watch{A pipeline does \emph{not} make one instruction faster. It even becomes a little slower. It makes more instructions finish per second.}
+
+\textbf{Two kinds:} an \emph{arithmetic pipeline} cuts one operation, for example floating point addition: compare exponents, shift, add, normalise. An \emph{instruction pipeline} cuts the instruction cycle.
+
+\subsection{Hazards: when the pipeline must wait}
+\begin{tabularx}{\linewidth}{@{}p{2.4cm}XX@{}}\toprule
+\textbf{Hazard} & \textbf{Why} & \textbf{Cures}\\\midrule
+Structural (resource conflict) & Two instructions want the same hardware in the same cycle, for example one memory for fetch and data & More hardware; separate instruction and data caches; wait\\
+Data (dependency) & An instruction needs a result that is not ready & Forwarding; stall; the compiler reorders the code\\
+Control (branch) & After a branch we do not know yet which instruction is next & Branch prediction; delayed branch; branch target buffer; loop buffer; fetch both ways\\\bottomrule
+\end{tabularx}
+
+\textbf{Three data dependencies:} \textbf{RAW} (read after write) is the true one. \textbf{WAR} (write after read) and \textbf{WAW} (write after write) come only from reusing a register name. In the simple five-stage pipeline only RAW causes a problem.
+
+\textbf{Without forwarding} the second instruction must wait until the first has written the register. We take the usual rule that a register is written in the first half of a cycle and can be read in the second half.
+
+\cfig{\input{fig/pl_raw}}{RAW hazard without forwarding: 2 stall cycles}
+
+\textbf{With forwarding} (also called bypassing) the result goes from the end of EX straight to the EX input of the next instruction. No stall is needed here. But a \textbf{load} gets its data only at the end of MEM, so one stall stays:
+
+\cfig{\input{fig/pl_load}}{Load-use hazard with forwarding: 1 stall cycle}
+
+\textbf{Branches.}
+\keyf{\text{CPI}=1+(\text{branch fraction})\times(\text{wrong-guess fraction})\times(\text{penalty cycles})}
+
+\textbf{2-bit predictor.} It changes its guess only after two wrong guesses in a row. So a loop costs one wrong guess at its exit, not two.
+
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\node[ge,align=center,minimum size=1.55cm] (a) at (0,0){strong\\taken};\node[ge,align=center,minimum size=1.55cm] (b) at (4,0){weak\\taken};\node[ge,align=center,minimum size=1.55cm] (c) at (8,0){weak\\not taken};\node[ge,align=center,minimum size=1.55cm] (d) at (12,0){strong\\not taken};
+\foreach \x/\y in {a/b,b/c,c/d}{\draw[->,thick] (\x) to[bend left=18] node[above]{N}(\y);\draw[->,thick] (\y) to[bend left=18] node[below]{T}(\x);}\draw[->,thick] (a) edge[loop above] node{T}(a);\draw[->,thick] (d) edge[loop above] node{N}(d);
+\end{tikzpicture}}{Two-bit branch predictor. T = the branch was taken, N = not taken.}
+
+\subsection{Superpipeline and superscalar}
+\begin{itemize}
+\item \textbf{Superpipelined:} cut the stages into smaller ones, so a new instruction starts every half cycle.
+\item \textbf{Superscalar:} build several pipelines side by side and start two or more instructions in the same cycle. The hardware checks if they are independent.
+\item \textbf{VLIW:} the compiler puts independent operations in one very long instruction word.
+\end{itemize}
+
+\subsection{Multiprocessors}
+\cmp{Point}{Tightly coupled (shared memory)}{Loosely coupled (distributed memory)}{Memory & One memory seen by all & Each processor has its own\\ Communication & Read and write shared variables & Send messages\\ Speed of communication & High & Lower\\ Growth & Limited by the shared memory & Easy to make very large\\ Example & Multicore laptop & Cluster\\}
+
+\textbf{UMA:} each processor needs the same time to reach any memory. \textbf{NUMA:} near memory is faster than far memory.
+
+\textbf{Interconnection structures:}
+
+\cfig{\begin{tikzpicture}[every node/.append style={font=\scriptsize},p/.style={draw=cbblue,thick,fill=cblight,minimum size=5.5mm,inner sep=1pt},m/.style={draw=ansgreen!70!black,thick,fill=ansgreen!15,minimum size=5.5mm,inner sep=1pt}]
+\foreach \i in {1,2,3}{\node[p] (p\i) at (\i*0.9-0.9,1.6){P\i};\node[m] (m\i) at (\i*0.9-0.9,0){M\i};\draw[thick] (p\i)--(\i*0.9-0.9,0.8)--(m\i);}\draw[line width=1.8pt] (-0.5,0.8)--(2.3,0.8);\node at (0.9,-0.75){\footnotesize common bus};
+\foreach \i in {1,2,3}{\node[p] (q\i) at (3.7,2.1-\i*0.7){P\i};\node[m] (n\i) at (3.7+\i*0.75,2.1){M\i};\draw[thick] (q\i)--(6.2,2.1-\i*0.7);\draw[thick] (n\i)--(3.7+\i*0.75,-0.2);}\foreach \i in {1,2,3}\foreach \j in {1,2,3}\fill[trapred] (3.7+\i*0.75,2.1-\j*0.7) circle (2.2pt);\node at (4.9,-0.75){\footnotesize crossbar switch};
+\foreach \y/\n in {1.9/0,1.3/1,0.6/2,0/3}{\node[p] (a\n) at (7.6,\y){P\n};\node[m] (b\n) at (11.4,\y){M\n};}\node[bx,minimum height=9mm,minimum width=7mm] (s1) at (8.8,1.6){};\node[bx,minimum height=9mm,minimum width=7mm] (s2) at (8.8,0.3){};\node[bx,minimum height=9mm,minimum width=7mm] (s3) at (10.2,1.6){};\node[bx,minimum height=9mm,minimum width=7mm] (s4) at (10.2,0.3){};
+\draw (a0)--(a0-|s1.west);\draw (a1)--(a1-|s1.west);\draw (a2)--(a2-|s2.west);\draw (a3)--(a3-|s2.west);\draw (b0)--(b0-|s3.east);\draw (b1)--(b1-|s3.east);\draw (b2)--(b2-|s4.east);\draw (b3)--(b3-|s4.east);\draw (9.15,1.8)--(9.85,1.8);\draw (9.15,1.4)--(9.85,0.5);\draw (9.15,0.5)--(9.85,1.4);\draw (9.15,0.1)--(9.85,0.1);\node at (9.5,-0.75){\footnotesize multistage network};
+\foreach \n/\x/\y in {000/12.7/0,001/13.7/0,010/12.7/1,011/13.7/1,100/13.2/0.6,101/14.2/0.6,110/13.2/1.6,111/14.2/1.6}\node[p,circle,inner sep=0.3pt,font=\tiny,minimum size=4mm] (h\n) at (\x,\y){\n};\foreach \u/\v in {000/001,000/010,001/011,010/011,100/101,100/110,101/111,110/111,000/100,001/101,010/110,011/111}\draw (h\u)--(h\v);\node at (13.4,-0.75){\footnotesize hypercube};
+\end{tikzpicture}}{Four ways to connect processors P and memories M. A fifth is multiport memory: each memory has one port for each processor.}
+
+\begin{tabularx}{\linewidth}{@{}p{3cm}XX@{}}\toprule
+\textbf{Structure} & \textbf{Good} & \textbf{Bad}\\\midrule
+Common bus & Cheap, simple & Only one transfer at a time\\
+Multiport memory & Fast, many paths & Costly memory logic, many cables\\
+Crossbar switch & All pairs at once, if the memories differ & $n\times m$ switch points\\
+Multistage (omega) & Fewer switches: $\frac n2\log_2n$ & Some pairs block each other\\
+Hypercube & Short paths: at most $n$ steps for $2^n$ nodes & Messages may pass through other nodes\\\bottomrule
+\end{tabularx}
+
+\subsection{Cache coherence}
+\idea{Each processor has its own cache. If P1 changes $X$ in its cache, P2 may still see the old $X$. Coherence means that nobody uses an old value.}
+\life{Two friends have photocopies of one timetable. One friend corrects his copy. The other goes to the wrong room.}
+
+\cfig{\begin{tikzpicture}[every node/.append style={font=\footnotesize}]
+\foreach \x/\t/\a/\b/\m in {0/{1. both read $X$}/5/5/5,5/{2. P1 writes 9 (write-back)}/9/5/5,10/{3. with write-through}/9/5/9}{\node[font=\footnotesize\bfseries] at (\x+1.2,1.1){\t};\node[bx] at (\x,0.3){cache P1: \a};\node[bx] at (\x+2.4,0.3){cache P2: \b};\node[bx,fill=ansgreen!12] at (\x+1.2,-0.8){memory: \m};}
+\end{tikzpicture}}{The coherence problem. In both ways of writing, P2 is left with the old value 5.}
+
+\textbf{Solutions:}
+\begin{itemize}
+\item \textbf{Software:} shared data that changes is never put in a cache.
+\item \textbf{Snooping} (with a shared bus): every cache watches the bus. \emph{Write-invalidate:} a writer first makes all other copies invalid. \emph{Write-update:} the writer sends the new value to all.
+\item \textbf{Directory} (large systems): a table notes which caches hold each block, and only those get a message.
+\end{itemize}
+
+\textbf{MESI protocol} (write-invalidate). Each block in a cache has one of four states:
+
+\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+\textbf{State} & \textbf{Memory is correct?} & \textbf{Meaning}\\\midrule
+Modified & No & Only my copy exists, and I have changed it\\
+Exclusive & Yes & Only my copy exists, not changed\\
+Shared & Yes & Other caches may also have it\\
+Invalid & -- & Do not use\\\bottomrule
+\end{tabularx}
+
+\subsection{Solved questions for Unit 6}
+\begin{pyq}{Speed-up with unequal stages}{NIT Hamirpur, CS-221 end-sem, May 2022, Q1}{5 marks}
+\question{A processor has 4 stages: IF and ID 15 ns, EX 10 ns, MEM 20 ns, WB 5 ns. (a) What is the approximate speed-up of the 4-stage pipeline in the steady state under ideal conditions? Also give the theoretical maximum. (b) 20\% of the instructions are load/store. The others do not need the MEM stage. What is the speed-up now?}
+\step{(a) Without a pipeline: $15+10+20+5=50$ ns.}
+\step{With a pipeline the slowest stage sets the clock: 20 ns.}
+\step{Speed-up: $50/20=2.5$. The theoretical maximum is 4, the number of stages (only with equal stages).}
+\step{(b) Without a pipeline, load/store takes 50 ns and the others $50-20=30$ ns.}
+\step{Average: $0.2\times50+0.8\times30=10+24=34$ ns.}
+\step{The pipeline still finishes one instruction every 20 ns. Speed-up: $34/20=1.7$.}
+\answer{(a) 2.5, at most 4. (b) 1.7.}
+\end{pyq}
+
+\begin{pyq}{Speed-up for 500 tasks}{NIT Hamirpur, CS-221 end-sem, May 2023 (no116), Q7}{5 marks}
+\question{A non-pipeline system takes 50 ns to process a task. The same task can be processed in a six-segment pipeline with a clock cycle of 10 ns. Determine the speed-up ratio for 500 tasks.}
+\step{Without a pipeline: $500\times50=25\,000$ ns.}
+\step{With the pipeline: $(6+500-1)\times10=5050$ ns.}
+\step{Speed-up: $25\,000/5050=4.95$.}
+\answer{4.95. For very many tasks it goes to $50/10=5$.}
+\end{pyq}
+
+\begin{pyq}{Cycle time, latency, throughput, use}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no21), Q11}{6 marks}
+\question{Stages: Fetch 300 ps, Decode 400, Execute 350, Memory 550, Write back 100. Each pipeline stage costs 20 ps extra for the registers. (I) Cycle time, latency, throughput? (II) Mix: 50\% ALU, 25\% BEQ, 15\% LW, 10\% SW. With no stalls, how much is the data memory used, and the write port of the register block?}
+\step{Cycle time: slowest stage + register $=550+20=570$ ps.}
+\step{Latency: 5 stages $\times\,570=2850$ ps.}
+\step{Throughput: 1 instruction per 570 ps $=1/(570\times10^{-12})=1.75\times10^9$ instructions per second.}
+\step{Data memory is used by LW and SW: $15+10=25\%$ of the cycles.}
+\step{The write port is used by ALU and LW: $50+15=65\%$.}
+\answer{570 ps, 2850 ps, 1.75 billion per second; 25\% and 65\%.}
+\end{pyq}
+
+\begin{pyq}{Which pair needs no forwarding?}{NIT Hamirpur, CS-221 end-sem, May 2023 (no111), Q9}{3 marks}
+\question{1. \texttt{add R2,R5,R4}\quad 2. \texttt{add R4,R2,R5}\quad 3. \texttt{sw R5,100(R2)}\quad 4. \texttt{sub R3,R2,R4}. Which pair of instructions does not require data forwarding in a 5-stage RISC pipeline?}
+\step{Find who needs whose result. R2 from 1 is needed by 2, 3 and 4. R4 from 2 is needed by 4.}
+\cfig{\input{fig/pl_q9}}{Instruction 1 writes R2 in cycle 5}
+\step{Instruction 2 needs R2 at the start of its EX in cycle 4: forwarding. Instruction 3 needs it in cycle 5, but read the registers in cycle 4: forwarding.}
+\step{Instruction 4 reads its registers in cycle 5. Instruction 1 writes R2 in the first half of cycle 5. So no forwarding is needed.}
+\step{Pair 2 and 4: instruction 2 writes R4 in cycle 6, but 4 read it in cycle 5: forwarding.}
+\answer{Of the dependent pairs, 1 and 4 needs no forwarding. (Instructions 2 and 3, and 3 and 4, have no data dependency at all.) State the half-cycle rule for registers.}
+\end{pyq}
+
+\begin{pyq}{One program on eight machines}{NIT Hamirpur, CSD-221 end-sem, May 2018 (no15), Q6(a)}{8 marks}
+\question{A program has 6 instructions. Each needs the stages IFetch, IDecode, IExecute, WriteResults, and each stage takes 1 cycle. Draw and find the speed-up for eight systems. (The paper says ``three stages'' but names four; we use four.)}
+\step{Without a pipeline: $6\times4=24$ cycles.}
+\step{\textbf{(i) Simple pipeline:} $4+6-1=9$ cycles. Speed-up $24/9=2.67$.}
+\begin{center}\input{fig/pl_q6i}\end{center}
+\step{\textbf{(ii) Instruction 2 jumps to 5}, known at the end of its execute stage. I3 and I4 are thrown away. 9 cycles, but only 4 useful instructions ($4\times4=16$ cycles without a pipeline). Speed-up $16/9=1.78$.}
+\begin{center}\input{fig/pl_q6ii}\end{center}
+\step{\textbf{(iii) Data hazard between 2 and 3}, no forwarding. One stall: 10 cycles. Speed-up $24/10=2.4$.}
+\begin{center}\input{fig/pl_q6iii}\end{center}
+\step{\textbf{(iv) Jump with correct prediction.} I5 follows I2 at once: $4+4-1=7$ cycles. Speed-up $16/7=2.29$.}
+\step{\textbf{(v) Superpipeline.} A new instruction starts every half cycle: $4+5\times0.5=6.5$ cycles. Speed-up $24/6.5=3.69$.}
+\step{\textbf{(vi) Superscalar with three pipelines.} Three start together: $4+1=5$ cycles. Speed-up $24/5=4.8$.}
+\begin{center}\input{fig/pl_q6vi}\end{center}
+\step{\textbf{(vii) Resource conflict between 3 and 4.} I3 is in the first group and I4 in the second, so they never use a unit in the same cycle. Still 5 cycles: 4.8. (If the shared unit were busy for two cycles, I4 would wait one more: 6 cycles, 4.0.)}
+\step{\textbf{(viii) Procedural dependency on branch 2.} Nothing after I2 may start until I2 has executed (cycle 3). I1, I2: cycles 1--4. I3, I4, I5: cycles 4--7. I6: cycles 5--8. Total 8 cycles, speed-up $24/8=3.0$ (branch not taken).}
+\answer{2.67, 1.78, 2.4, 2.29, 3.69, 4.8, 4.8, 3.0 with the assumptions written above. The question leaves room for others, so write yours down. This is not an official key.}
+\end{pyq}
+
+\begin{pyq}{Parallelism and pipelining: the 10-mark theory question}{NIT Hamirpur, CS-221 end-sem, May 2023, Q1 in both papers (no111 and no116)}{10 marks}
+\question{What are the goals of parallelism? What is pipelining? Explain its types and the difficulties in pipelining.}
+\step{Goals: throughput, shorter time for big jobs, better use of hardware, reliability.}
+\step{Pipelining: definition, the space--time diagram of 5 instructions, and the speed-up formula with one number example.}
+\step{Types: arithmetic pipeline (floating point adder with four stages) and instruction pipeline (IF, ID, EX, MEM, WB). Draw both as boxes with registers between them.}
+\step{Difficulties: resource conflict, data dependency, branch. For each: one line, one code example, two cures. This table alone was also asked in May 2018 (no21, Q10, 6 marks).}
+\answer{Four parts: goals, definition with diagram, two types, three difficulties with cures.}
+\end{pyq}
+
+\begin{pyq}{Cache coherence}{NIT Hamirpur, CS-221 end-sem, May 2023 (no111 Q4: 6 marks; no116 Q3: 5 marks)}{5 or 6 marks}
+\question{What is the cache coherence problem? Explain with its solutions.}
+\step{Draw the three-step figure of this unit with a value $X=5$ that becomes 9.}
+\step{Say that write-through does \emph{not} solve it, because the other cache keeps the old value.}
+\step{Give the solutions: do not cache shared data; snooping with write-invalidate or write-update; directory. Add the MESI table.}
+\answer{Problem with a figure + hardware and software solutions + MESI.}
+\end{pyq}
+
+\begin{pyq}{100 instructions with a slow stage}{NIT Kurukshetra, CSPC203 end-sem, 2020, Set 1, Q3(ii)}{5 marks}
+\question{A RISC pipeline has the stages IF, ID, OF, PO, WB. IF, ID, OF and WB take 1 cycle each. Of 100 instructions, 40 need 3 cycles in PO, 35 need 2 cycles, and 25 need 1 cycle. There are no hazards. How many cycles are needed?}
+\step{PO is the narrow place. The first instruction reaches it after 3 cycles.}
+\step{PO is then busy for $40\times3+35\times2+25\times1=120+70+25=215$ cycles.}
+\step{The last instruction needs 1 more cycle for WB.}
+\answer{$3+215+1=219$ cycles.}
+\end{pyq}

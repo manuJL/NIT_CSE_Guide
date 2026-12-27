@@ -1,0 +1,382 @@
+\section{Unit 3A: Concurrent programming}
+\subsection{Race condition and critical section}
+\idea{When two processes change the same data at the same time, the answer depends on who is faster. That is a race condition. The part of the code that touches the shared data is the critical section. Only one process may be inside it at a time.}
+\life{Two people share one bank account and one passbook. Both read ``1000'', each adds 500 on paper, and each writes ``1500''. One deposit has vanished. The rule ``only one person at the passbook'' would have saved it.}
+
+The statement \cc{count++} is really three machine steps: load, add, store. If the CPU switches between them, an update is lost. We ran this:
+
+\codefile[race.c: two threads, one million additions each]{prog/race.c}
+\outfile{prog/race.out}
+
+The number without the lock changes from run to run. That is the mark of a race.
+
+\begin{code}{the general shape of such a process}
+do {
+    entry section        // ask to enter
+        critical section // use the shared data
+    exit section         // say that you have left
+        remainder section
+} while (true);
+\end{code}
+
+\textbf{A correct solution must satisfy three conditions:}
+\begin{enumerate}
+\item \textbf{Mutual exclusion:} if one process is in its critical section, no other can be in its own.
+\item \textbf{Progress:} if nobody is inside and some want to enter, only those who want to enter take part in the decision, and it cannot be delayed for ever.
+\item \textbf{Bounded waiting:} after a process asks, there is a limit on how many times others may go in before it.
+\end{enumerate}
+
+\subsection{Peterson's solution for two processes}
+Two shared variables are used. \cc{flag[i] = true} says ``process $i$ wants to enter''. \cc{turn} says whose turn it is when both want to enter.
+
+\begin{code}{Peterson: code of process i, where j is the other process}
+bool flag[2] = {false, false};
+int  turn;
+
+flag[i] = true;                    // I want to enter
+turn    = j;                       // but you may go first
+while (flag[j] && turn == j)
+    ;                              // wait while you want it and it is your turn
+/* critical section */
+flag[i] = false;                   // I have left
+/* remainder section */
+\end{code}
+
+\life{Two polite people at a door. Each says ``I want to go in'' and then ``after you''. The one who said ``after you'' last has to wait, so exactly one goes in.}
+
+\textbf{Why it is correct:}
+\begin{itemize}
+\item \emph{Mutual exclusion.} Suppose both are inside. Then both flags are true. \cc{turn} has only one value, so one of them must have seen \cc{turn == other} and must still be waiting. This is a contradiction.
+\item \emph{Progress.} If $j$ does not want to enter, \cc{flag[j]} is false, so $i$ goes in at once.
+\item \emph{Bounded waiting.} When $j$ leaves and asks again, it sets \cc{turn = i}. So $i$ enters after at most one entry of $j$.
+\end{itemize}
+
+\traps{Writing \cc{turn = i} before the loop & You must give the turn to the \emph{other} process. With \cc{turn = i} both can enter.\\
+Setting \cc{turn} before \cc{flag} & Then both can enter in an unlucky order.\\
+Saying it works on every modern computer & Compilers and CPUs may reorder the two writes. Real code uses atomic instructions or memory barriers.\\}
+
+\subsection{Hardware help}
+\textbf{Test-and-set} reads a variable and sets it to true in one step that cannot be interrupted.
+
+\begin{code}{a lock with test-and-set}
+while (test_and_set(&lock))
+    ;            // busy waiting ("spinning")
+/* critical section */
+lock = false;
+\end{code}
+
+Mutual exclusion holds. Bounded waiting does not, because a lucky process may win again and again. \textbf{Busy waiting} burns CPU time; it is fine only when the wait is very short and there is more than one CPU.
+
+\subsection{Semaphores}
+\idea{A semaphore is a whole number that can be changed only by two operations which cannot be interrupted: wait and signal.}
+\life{A bowl of keys outside a badminton hall with 3 courts. Take a key to play (wait). If the bowl is empty, stand in the queue. Put the key back when you finish (signal).}
+
+\begin{code}{the two primitive operations, without busy waiting}
+wait(S):   S.value--;                       // also written P(S)
+           if (S.value < 0) { join S.queue; block(); }
+
+signal(S): S.value++;                       // also written V(S)
+           if (S.value <= 0) { remove one process Q from S.queue; wakeup(Q); }
+\end{code}
+
+If the value is negative, its size is the number of processes that are waiting.
+
+\cmp{Point}{Binary semaphore}{Counting semaphore}{Values & 0 and 1 & Any whole number\\ Start value & 1 for mutual exclusion; 0 for ``wait until it happens'' & Number of copies of the resource\\ Use & Protect one critical section & Control a pool, such as 3 printers\\}
+
+\textbf{Mutual exclusion:} start \cc{mutex} at 1; put \cc{wait(mutex)} before and \cc{signal(mutex)} after the critical section.
+
+\textbf{Order:} to make statement $S_2$ in $P_2$ run after $S_1$ in $P_1$, start \cc{done} at 0. $P_1$ does \cc{S1; signal(done)}. $P_2$ does \cc{wait(done); S2}.
+
+\textbf{Advantages:} they work for any number of processes; they need no busy waiting; the same tool gives both exclusion and ordering. \textbf{Dangers:} one forgotten \cc{signal} stops everybody; two semaphores taken in different orders can give a deadlock.
+
+\cmp{Point}{Mutex}{Semaphore}{What it is & A lock with an owner & A counter with no owner\\ Who may release it & Only the one who locked it & Any process\\ How many inside & One & Up to the start value\\}
+
+\subsection{The classic problems}
+\subsubsection{Producer and consumer (bounded buffer)}
+A producer puts items in a buffer with $n$ places. A consumer takes them out. We need three semaphores: \cc{empty} (start $n$), \cc{full} (start 0) and \cc{mutex} (start 1).
+
+\codefile[prodcons.c]{prog/prodcons.c}
+\outfile{prog/prodcons.out}
+
+\watch{Never write \cc{wait(mutex)} before \cc{wait(empty)}. If the buffer is full, the producer would sleep while holding \cc{mutex}, the consumer could not enter, and both would wait for ever.}
+
+\subsubsection{Readers and writers}
+Many readers may read together, but a writer must be alone. This is a solved question (S\ref{sq:rw}) below.
+
+\subsubsection{Dining philosophers}
+Five philosophers sit at a round table with one chopstick between each two. Each needs two to eat.
+
+\begin{center}
+\begin{minipage}{0.4\linewidth}\centering
+\begin{tikzpicture}
+\draw[thick,cbblue,fill=cblight] (0,0) circle (1.1);
+\foreach \i in {0,...,4}{\node[gn] at (90-72*\i:1.75){P\i};\draw[line width=1.6pt,ideaorange!80!black] (126-72*\i:0.65)--(126-72*\i:1.15);\node[font=\scriptsize] at (126-72*\i:1.42){c\i};}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.56\linewidth}
+\textbf{The simple try:} \cc{wait(c[i])}, \cc{wait(c[(i+1)\%5])}, eat, then signal both.
+
+\textbf{What goes wrong:} if all five take the left chopstick at once, everybody waits for the right one. That is a deadlock.
+
+\textbf{Cures:} (1) let at most four sit down; (2) take both chopsticks inside one critical section, or none; (3) let one philosopher take the right one first, which breaks the circle.
+\end{minipage}
+\end{center}
+
+\subsection{Critical regions, conditional critical regions and monitors}
+With semaphores a programmer can easily make a mistake. These language features let the \emph{compiler} put in the waits and signals. Languages that have such features are called \textbf{concurrent languages}: Concurrent Pascal, Modula, Ada, Java.
+
+\textbf{Critical region.} The shared variable is declared as shared, and may be used only inside a region:
+\begin{code}{critical region}
+var v : shared T;
+region v do S;            // S has v to itself
+\end{code}
+
+\textbf{Conditional critical region.} The process enters only when a condition $B$ is true. If it is false, it leaves the region and waits.
+\begin{code}{bounded buffer with conditional critical regions}
+region buffer when count < n do { put item;  count = count + 1; }   // producer
+region buffer when count > 0 do { take item; count = count - 1; }   // consumer
+\end{code}
+
+\textbf{Monitor.} A monitor is like a class whose data can be used only through its own functions, and only one process can be active inside it at a time. Waiting is done with \textbf{condition variables}: \cc{x.wait()} puts the caller to sleep and lets another process in; \cc{x.signal()} wakes one sleeper.
+
+\begin{code}{bounded buffer as a monitor}
+monitor Buffer {
+    item  data[n];  int count = 0;
+    condition notFull, notEmpty;
+
+    void insert(item x) {
+        if (count == n) notFull.wait();
+        add x;  count++;
+        notEmpty.signal();
+    }
+    item remove() {
+        if (count == 0) notEmpty.wait();
+        x = take one;  count--;
+        notFull.signal();
+        return x;
+    }
+}
+\end{code}
+
+\cmp{Point}{Semaphore}{Monitor}{Who gives mutual exclusion & The programmer, by hand & The compiler, always\\ \cc{signal} when nobody waits & Is remembered (value goes up) & Is lost\\ Level & Low, in any language & High, needs language support\\}
+
+\textbf{Modularization} means splitting a system into parts that hide their data. A monitor is modularization for concurrent programs: the shared data and all the code that touches it are in one place.
+
+\subsection{Inter-process communication}
+\cmp{Point}{Shared memory}{Message passing}{How & Both processes see the same memory area & \cc{send} and \cc{receive} through the kernel\\ Speed & Fast after it is set up & Slower: each message is a system call\\ Safety & Programmer must synchronise & The kernel does it\\ Best for & Much data on one computer & Small data, or different computers\\}
+
+\textbf{Choices in message passing.} \emph{Direct} (name the other process) or \emph{indirect} (through a mailbox). \emph{Blocking} (wait until done) or \emph{non-blocking}. If both sides block, it is a \textbf{rendezvous}. The buffer can hold zero, some, or unlimited messages.
+
+A \textbf{pipe} is a one-way channel with two ends. The shell uses it in \cc{ls | wc -l}. An ordinary pipe joins a parent and a child; a \textbf{named pipe} (FIFO) has a name in the file system, so any two processes can use it.
+
+\codefile[pipe.c]{prog/pipe.c}
+\outfile{prog/pipe.out}
+
+\subsection{Precedence graphs}
+\idea{A precedence graph shows which statements must finish before others. Statements with no path between them may run at the same time.}
+
+\begin{center}
+\begin{minipage}{0.44\linewidth}
+\begin{code}{statements}
+S1: a = x + y;
+S2: b = z + 1;
+S3: c = a - b;
+S4: w = c + 1;
+\end{code}
+\end{minipage}\hfill
+\begin{minipage}{0.5\linewidth}\centering
+\begin{tikzpicture}\node[gn] (1) at (0,0){S1};\node[gn] (2) at (2.2,0){S2};\node[gn] (3) at (1.1,-1.3){S3};\node[gn] (4) at (1.1,-2.6){S4};\draw[->,thick] (1)--(3);\draw[->,thick] (2)--(3);\draw[->,thick] (3)--(4);\end{tikzpicture}
+\end{minipage}
+\end{center}
+
+\textbf{Bernstein's conditions.} Let $R(S)$ be the variables that $S$ reads and $W(S)$ those it writes. $S_i$ and $S_j$ may run together if all three of these are empty:
+\keyf{R(S_i)\cap W(S_j)=\emptyset\qquad W(S_i)\cap R(S_j)=\emptyset\qquad W(S_i)\cap W(S_j)=\emptyset}
+S1 and S2 pass the test. S1 and S3 fail, because S1 writes $a$ and S3 reads $a$. The graph is written in code with \cc{fork}/\cc{join} or \cc{parbegin}/\cc{parend}: \cc{parbegin S1; S2; parend; S3; S4;}
+
+\section{Unit 3B: Deadlocks}
+\subsection{What a deadlock is, and its four conditions}
+\idea{A deadlock is a circle of processes in which each holds something that the next one needs, so nobody can move.}
+\life{Two cars meet on a one-lane bridge. Each holds half of the bridge and waits for the other half. One must reverse.}
+
+\textbf{The four necessary conditions} (all must hold at the same time):
+
+\begin{tabularx}{\linewidth}{@{}p{3cm}XX@{}}\toprule
+\textbf{Condition} & \textbf{Meaning} & \textbf{How prevention breaks it}\\\midrule
+Mutual exclusion & A resource can be used by only one process at a time & Make it sharable (read-only files). Not possible for a printer, except by spooling\\
+Hold and wait & A process holds some resources and waits for more & Ask for everything at the start, or only when you hold nothing\\
+No preemption & A resource cannot be taken away by force & If a request fails, release what you hold and try again\\
+Circular wait & $P_0$ waits for $P_1$, $P_1$ for $P_2$, \dots, $P_n$ for $P_0$ & Number all resources; ask only in increasing order\\\bottomrule
+\end{tabularx}
+
+\begin{wex}{why ordering stops the circle}
+Let the disk be number 1 and the printer number 2. Every process must ask for 1 before 2.
+
+For a circle, somebody must hold 2 and ask for 1. The rule forbids it.
+
+So no circle can exist. In general, along a circle the numbers would have to go up for ever and still come back to the first number, which is impossible.
+\end{wex}
+
+\watch{The four conditions are \textbf{necessary}. They are also \textbf{sufficient} only when each resource type has one copy. With several copies, a circle in the graph may exist without a deadlock. NIT Hamirpur asked for ``necessary and sufficient conditions'' (May 2022, no236, Q8), so write this line.}
+
+\textbf{Deadlock and starvation.} In a deadlock a \emph{group} waits for each other and will never move, even if the load falls; outside help is needed. In starvation \emph{one} process waits while others go on; it may still get its turn, and aging cures it. That is why a deadlock is more critical.
+
+\subsection{Resource allocation graph}
+A circle is a process. A box is a resource type, with one dot for each copy. An arrow from process to box is a \textbf{request}. An arrow from a dot to a process is an \textbf{assignment}.
+
+\cfig{\begin{tikzpicture}[r/.style={draw=ideaorange!80!black,thick,fill=ideaorange!8,minimum width=11mm,minimum height=9mm}]
+\begin{scope}
+\node[gn] (p1) at (0,0){P1};\node[gn] (p2) at (3.2,0){P2};\node[r,label=above:{\footnotesize R1}] (r1) at (1.6,1.3){};\node[r,label=below:{\footnotesize R2}] (r2) at (1.6,-1.3){};
+\fill (r1) circle(2pt);\fill (r2) circle(2pt);
+\draw[->,thick] (p1)--(r1);\draw[->,thick] (r1.center)--(p2);\draw[->,thick] (p2)--(r2);\draw[->,thick] (r2.center)--(p1);
+\node[font=\small,align=center] at (1.6,-2.7){circle, one copy each:\\\textbf{deadlock}};
+\end{scope}
+\begin{scope}[xshift=6.6cm]
+\node[gn] (p1) at (0,0){P1};\node[gn] (p2) at (3.2,0){P2};\node[gn] (p3) at (3.6,1.5){P3};\node[r,label=above:{\footnotesize R1}] (r1) at (1.6,1.3){};\node[r,label=below:{\footnotesize R2}] (r2) at (1.6,-1.3){};
+\fill (1.45,1.3) coordinate(a) circle(2pt);\fill (1.75,1.3) coordinate(b) circle(2pt);\fill (r2) circle(2pt);
+\draw[->,thick] (p1)--(r1);\draw[->,thick] (a)--(p2);\draw[->,thick] (b)--(p3);\draw[->,thick] (p2)--(r2);\draw[->,thick] (r2.center)--(p1);
+\node[font=\small,align=center] at (1.8,-2.7){circle, but P3 will finish\\and free a copy of R1: \textbf{no deadlock}};
+\end{scope}
+\end{tikzpicture}}{Left: a deadlock. Right: a circle without a deadlock.}
+
+\begin{itemize}
+\item No circle in the graph: no deadlock.
+\item Circle, and one copy of each type: deadlock.
+\item Circle, and several copies: deadlock is possible, not certain.
+\end{itemize}
+
+\subsection{Avoidance: safe states}
+\idea{The OS asks each process for its maximum need at the start. It then gives a resource only if there is still some order in which everybody can finish. Such an order is a safe sequence.}
+
+\cfig{\begin{tikzpicture}
+\draw[thick,ansgreen,fill=ansgreen!10,rounded corners] (0,0) rectangle (11,2);\draw[thick,trapred,fill=trapred!6,rounded corners] (5,0.1) rectangle (10.9,1.9);\draw[thick,trapred,fill=trapred!25,rounded corners] (7.8,0.3) rectangle (10.6,1.4);
+\node[font=\small] at (2.5,1){safe};\node[font=\small] at (6.4,1){unsafe};\node[font=\small] at (9.2,0.85){deadlock};
+\end{tikzpicture}}{An unsafe state is not yet a deadlock, but it can become one. Avoidance never leaves the safe part.}
+
+\textbf{Resource-allocation-graph algorithm} (one copy of each type). Add a dashed \textbf{claim edge} from a process to each resource that it may ask for later. When it asks, the dashed edge becomes a request edge. Grant the request only if turning it into an assignment edge makes no circle.
+
+\subsection{Banker's algorithm}
+\life{A banker has limited cash. Each customer has a credit limit. The banker lends only if, after lending, there is still an order in which every customer could take the full limit, finish, and pay back.}
+
+The data for $n$ processes and $m$ resource types:
+\begin{itemize}
+\item \cc{Available}: free copies now.
+\item \cc{Max}: the most each process may ask for.
+\item \cc{Allocation}: what each holds now.
+\item \cc{Need}: what each may still ask for.
+\end{itemize}
+\keyf{\text{Need}=\text{Max}-\text{Allocation}}
+
+\begin{algo}{safety test}
+Work = Available;  Finish[i] = false for each i
+repeat
+    find a process i with Finish[i] = false and Need[i] <= Work
+    if found then  Work = Work + Allocation[i];  Finish[i] = true
+until no such process is found
+if all Finish[i] = true then the state is safe
+\end{algo}
+
+\begin{algo}{request test for process i}
+if Request > Need[i]     then error: it asks for more than it declared
+if Request > Available   then process i must wait
+pretend to grant:  Available = Available - Request
+                   Allocation[i] = Allocation[i] + Request
+                   Need[i] = Need[i] - Request
+if the safety test says safe then grant it
+else undo the change and make process i wait
+\end{algo}
+
+\codefile[banker.c: Experiment 4 of your OS Lab, with the data of May 2022 (no236), Q4]{prog/banker.c}
+\outfile{prog/banker.out}
+
+\textbf{Weak points:} the maximum must be known first, the number of processes is fixed, and the test costs $O(m\,n^2)$ at every request. So real systems seldom use it.
+
+\subsection{Detection and recovery}
+\textbf{One copy of each type:} make the \textbf{wait-for graph} by removing the resource boxes. A circle in it means deadlock.
+
+\textbf{Several copies:} run the safety test with \cc{Request} (what they want now) in place of \cc{Need}. The processes that cannot finish are deadlocked.
+
+\textbf{Recovery by ending processes:}
+\begin{itemize}
+\item end all deadlocked processes (simple, much work lost), or
+\item end one at a time, and test again after each. Choose by priority, time already used, and resources held.
+\end{itemize}
+\textbf{Recovery by taking resources away.} Three questions must be answered:
+\begin{itemize}
+\item Select a victim: whose resource costs least?
+\item Rollback: return that process to an earlier safe checkpoint, or restart it.
+\item Starvation: do not always choose the same victim. Count the rollbacks as part of the cost.
+\end{itemize}
+
+\textbf{Combined approach.} Split the resources into classes (internal resources, memory, job resources, swap space) and order the classes. Use the best method in each class: ordering for internal resources, preemption for memory, avoidance for job resources, and asking for all at once for swap space. Because the classes are ordered, no circle can cross them.
+
+Many systems, including Linux and Windows for user programs, simply ignore the problem, because deadlocks are rare. This is the \textbf{ostrich method}.
+
+\subsection{Solved questions for Unit 3}
+\begin{pyq}{Readers and writers with semaphores}{NIT Hamirpur, CS-222 end-sem, May 2022 (no235), Q1}{4 marks}\label{sq:rw}
+\question{Readers-Writers problem is a well-known process synchronization problem in OS. How can semaphores be used to solve it?}
+\step{State the rule. Any number of readers may read together. A writer needs the data alone.}
+\step{List the shared variables. \cc{wrt} (start 1) keeps writers alone. \cc{readcount} counts the readers inside. \cc{mutex} (start 1) protects \cc{readcount}.}
+\step{Writer: \cc{wait(wrt)}, write, \cc{signal(wrt)}.}
+\step{Reader: the \emph{first} reader takes \cc{wrt} for all readers, and the \emph{last} reader gives it back.}
+\codefile[rw.c]{prog/rw.c}
+\outfile{prog/rw.out}
+\step{Say the weak point. If new readers keep coming, \cc{readcount} never reaches 0 and a writer may starve. A cure is to let no new reader in when a writer is waiting (writer preference).}
+\answer{Two semaphores and one counter, as in the program. This is the ``first readers-writers'' solution, which prefers readers.}
+\end{pyq}
+
+\begin{pyq}{Banker's algorithm with four parts}{NIT Hamirpur, CS-222 end-sem, May 2022 (no235), Q6}{6 marks}
+\question{Allocation: P0 (1,1,2), P1 (2,1,2), P2 (4,0,1), P3 (0,2,0), P4 (1,1,2). Max: P0 (4,3,3), P1 (3,2,2), P2 (9,0,2), P3 (7,5,3), P4 (1,1,2). Available (2,1,0). I. Find the need matrix. II. Is the system safe? III. Find the total resources of each type. IV. What if P1 requests one more A and one more B?}
+\step{Need = Max $-$ Allocation, row by row.}
+
+\begin{tabular}{@{}lccc@{}}\toprule
+Process & Allocation (A B C) & Max (A B C) & Need (A B C)\\\midrule
+P0 & 1 1 2 & 4 3 3 & \textbf{3 2 1}\\ P1 & 2 1 2 & 3 2 2 & \textbf{1 1 0}\\ P2 & 4 0 1 & 9 0 2 & \textbf{5 0 1}\\ P3 & 0 2 0 & 7 5 3 & \textbf{7 3 3}\\ P4 & 1 1 2 & 1 1 2 & \textbf{0 0 0}\\\bottomrule
+\end{tabular}
+\step{Safety test. Start with Work = (2,1,0). Go down the list and take each process whose need fits.}
+
+\begin{tabular}{@{}llll@{}}\toprule
+Process & Need $\le$ Work? & It ends and gives back & New Work\\\midrule
+P0 & (3,2,1) $\le$ (2,1,0)? No & & (2,1,0)\\
+P1 & (1,1,0) $\le$ (2,1,0)? Yes & (2,1,2) & (4,2,2)\\
+P2 & (5,0,1) $\le$ (4,2,2)? No & & (4,2,2)\\
+P3 & (7,3,3) $\le$ (4,2,2)? No & & (4,2,2)\\
+P4 & (0,0,0) $\le$ (4,2,2)? Yes & (1,1,2) & (5,3,4)\\
+P0 & (3,2,1) $\le$ (5,3,4)? Yes & (1,1,2) & (6,4,6)\\
+P2 & (5,0,1) $\le$ (6,4,6)? Yes & (4,0,1) & (10,4,7)\\
+P3 & (7,3,3) $\le$ (10,4,7)? Yes & (0,2,0) & (10,6,7)\\\bottomrule
+\end{tabular}
+
+All finish, so the state is safe.
+\step{Total = sum of the allocation column + available. A: $8+2=10$. B: $5+1=6$. C: $7+0=7$. The last Work value above is the same, which is a good check.}
+\step{P1 requests (1,1,0). It is not more than its need (1,1,0), and not more than Available (2,1,0). Pretend to grant it: Available = (1,0,0), Allocation of P1 = (3,2,2), Need of P1 = (0,0,0).}
+\step{Test again. P1 can end: Work = (4,2,2). Then P4, P0, P2 and P3 follow as before. The new state is safe.}
+\answer{I. Need as in the table. II. Safe, with the sequence $\langle$P1, P4, P0, P2, P3$\rangle$. III. A = 10, B = 6, C = 7. IV. The request can be granted at once.}
+\end{pyq}
+
+\begin{pyq}{Banker's algorithm, the textbook data}{NIT Hamirpur, CS-222 end-sem, May 2022 (no236), Q4}{5 marks}
+\question{Allocation: P0 (0,1,0), P1 (2,0,0), P2 (3,0,2), P3 (2,1,1), P4 (0,0,2). Max: P0 (7,5,3), P1 (3,2,2), P2 (9,0,2), P3 (2,2,2), P4 (4,3,3). Available (3,3,2). Is the system safe? If a request from P1 for (1,0,2) arrives, can it be granted immediately?}
+\step{Need: P0 (7,4,3), P1 (1,2,2), P2 (6,0,0), P3 (0,1,1), P4 (4,3,1).}
+\step{Safety test: (3,3,2) $\to$ P1 $\to$ (5,3,2) $\to$ P3 $\to$ (7,4,3) $\to$ P4 $\to$ (7,4,5) $\to$ P0 $\to$ (7,5,5) $\to$ P2 $\to$ (10,5,7). Safe.}
+\step{Request (1,0,2): it is within the need (1,2,2) and within Available (3,3,2).}
+\step{Pretend: Available = (2,3,0), Allocation of P1 = (3,0,2), Need of P1 = (0,2,0).}
+\step{Test: P1 fits, Work = (5,3,2). P3: (7,4,3). P4: (7,4,5). P0: (7,5,5). P2: (10,5,7).}
+\answer{The state is safe: $\langle$P1, P3, P4, P0, P2$\rangle$. The request can be granted at once, because the new state is safe with the same sequence.}
+\end{pyq}
+
+\begin{pyq}{How many processes keep the system deadlock-free?}{NIT Rourkela, CS3009 end-sem, 2024, Q2(a). A sister question is in the 2019 end-sem, Q4(d)}{part of 5 marks}
+\question{A computer has ten tape drives, with $N$ processes competing for them. Each process may need two drives. What is the maximum value of $N$ for the system to be deadlock-free?}
+\step{Think of the worst case. Every process holds one drive less than it needs, so each holds 1.}
+\step{If there is still one free drive, some process gets its second drive, finishes, and returns both.}
+\[N\times(2-1)+1\le 10\]
+\[N\le 9\]
+\answer{$N=9$. The general rule for $R$ copies and $n$ processes, each needing at most $k$, is $n(k-1)+1\le R$.}
+\end{pyq}
+
+\begin{pyq}{Minimum and maximum number of prints}{NIT Rourkela, CS3009 mid-sem, 2023, Q2(c). A form of it is in NIT Kurukshetra, May 2019, Set 3, Q3(a)}{4 marks}
+\question{Semaphores start as S0 = 1, S1 = 0, S2 = 0. P0 repeats for ever: wait(S0); print(0); signal(S1); signal(S2). P1 does once: wait(S1); signal(S0). P2 does once: wait(S2); signal(S0). How many times, at least and at most, will P0 print 0?}
+\step{P0 prints once, because S0 = 1. Now S0 = 0, S1 = 1 and S2 = 1.}
+\step{Both P1 and P2 can now go on, and each will signal S0 once.}
+\step{If P0 wakes after the first signal and prints before the second, it prints for each signal: $1+1+1=3$.}
+\step{If S0 is a \emph{binary} semaphore and both signals come before P0 runs, S0 stays at 1. One signal is lost. Then the count is $1+1=2$.}
+\answer{At least 2 times, and at most 3 times.}
+\end{pyq}

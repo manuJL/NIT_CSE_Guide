@@ -1,0 +1,17 @@
+\begin{tikzpicture}[baseline=(current bounding box.center),scale=1]
+\node[gn] (va) at (0,0){a};
+\node[gn] (vb) at (2,1.3){b};
+\node[gn] (vc) at (5,1.3){c};
+\node[gn] (ve) at (2,-1.3){e};
+\node[gn] (vd) at (5,-1.3){d};
+\draw[ge,->] (va)--(vb) node[midway,gw]{10};
+\draw[ge,->] (va)--(ve) node[midway,gw]{5};
+\draw[ge,->] (vb)--(vc) node[midway,gw]{1};
+\draw[ge,->] (vb) to[bend left=14] node[midway,gw]{2} (ve);
+\draw[ge,->] (ve) to[bend left=14] node[midway,gw]{3} (vb);
+\draw[ge,->] (ve)--(vc) node[pos=.7,gw]{9};
+\draw[ge,->] (ve)--(vd) node[midway,gw]{2};
+\draw[ge,->] (vd)--(va) node[pos=.6,gw]{7};
+\draw[ge,->] (vd) to[bend left=14] node[midway,gw]{6} (vc);
+\draw[ge,->] (vc) to[bend left=14] node[midway,gw]{4} (vd);
+\end{tikzpicture}

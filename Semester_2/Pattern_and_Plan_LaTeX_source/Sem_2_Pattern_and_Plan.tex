@@ -1,0 +1,430 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{conceptbook}\usepackage{multirow}\usepackage{tipa}
+\setcourse{Semester 2}{Pattern and Plan}
+\newcommand{\hs}[2]{\multirow[t]{#1}{4.6cm}{\raggedright\small #2}}
+\newenvironment{topme}{\tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrp{4.6cm}@{}}\toprule\textbf{Topic} & \textbf{Mid} & \textbf{End} & \textbf{What Hamirpur likes}\\\midrule}{\\\bottomrule\endtabularx}
+\newenvironment{topall}{\tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrp{4.6cm}@{}}\toprule\textbf{Topic} & \textbf{Others} & \textbf{Mid} & \textbf{End} & \textbf{What Hamirpur likes}\\\midrule}{\\\bottomrule\endtabularx}
+\newcounter{nq}
+\newcommand{\nq}[3]{\par\medskip\needspace{4\baselineskip}\stepcounter{nq}\noindent{\sffamily\bfseries\color{cbteal}N\arabic{nq}}\enspace{\small\color{gray!60!black}(#1)}\enspace{\itshape\color{cbblue}#2}\par\nopagebreak\noindent #3\par}
+\newcommand{\ans}[1]{\textbf{\color{ansgreen}#1}}
+\begin{document}
+\booktitle{What the exams ask, and how to prepare}{NIT Hamirpur B.Tech, first year \textbar\ January to May}
+
+\subsubsection*{Read this first: two groups}
+All first-year students take the same courses, but in a different order. The official syllabus says: about half of the students take the first list in semester 1 and the others take the second list; then the two groups \textbf{swap}. Mathematics and programming are not swapped.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+ & \textbf{This guide (semester 2)} & \textbf{The other group in semester 2}\\\midrule
+Everybody & MA-121, CS-121 & MA-121, CS-121\\
+Group courses & PH-101, ME-101, HS-101, HS-103 & CY-101, EC-101, EE-101, EN-101, MB-101\\
+Labs & PH-102, HS-102, ME-102 & CY-102, EE-102, CE-101\\
+Where to read & here & \textbf{the Semester 1 guide}\\\bottomrule
+\end{tabularx}\end{center}
+Each course has its own table (Section 3) and its own new questions (Section 5). So you can use one course alone, in any semester.
+\watch{\textbf{Not confirmed: the semester of the three labs.} The syllabus puts PH-102, HS-102 and ME-102 together with PH-101 and HS-101. We follow that. But a department can move a lab. Look at your own registration or timetable.}
+
+\subsubsection*{The answer first}
+\begin{enumerate}
+\item \textbf{Start MA-121 in the holiday.} You need fast integration. The end-sem has four fixed topics: exact equations, Charpit, Monge, Laplace.
+\item \textbf{ME-101: in February the mid-sem is mechanics.} Beams and trusses gave 45 of the 90 marks of the three February papers. The autumn mid-sems are about heat engines.
+\item \textbf{PH-101: learn superconductivity and the displacement current.} Superconductivity is in all 15 end-sems and in none of the 21 mid-sems.
+\item \textbf{CS-121: there is no Hamirpur paper yet.} Use the papers of other NITs and write programs on paper.
+\item \textbf{HS-101 and HS-103 repeat themselves.} Learn the form of the answer; one hour at the weekend is enough until the exams.
+\item The mid-sem has 30 marks in 1.5 hours, the end-sem 50 marks in 3 hours: \textbf{3 to 3.5 minutes for one mark}.
+\end{enumerate}
+\toc
+
+\section{Courses, credits, difficulty}
+\begin{tabularx}{\linewidth}{@{}Xcp{3.3cm}ll@{}}\toprule
+\textbf{Course} & \textbf{Credits} & \textbf{Difficulty} & \textbf{Start} & \textbf{Material}\\\midrule
+MA-121 Differential Equations & 3 & hard, needs practice & holiday & 3 books\\
+CS-121 Python and Data Structures & 3 & easy start, then medium & holiday & 3 books\\
+PH-101 Engineering Physics & 3 & hard: many derivations & week 1 & 3 books\\
+ME-101 Basics of Mechanical Engineering & 3 & medium, very wide & week 1 & 3 books\\
+HS-101 Communication Skills & 2 & easy, long answers & week 3 & 3 books\\
+HS-103 Human Values and Ethics & 2 & easy, case studies & week 3 & 3 books\\
+PH-102 Physics Lab & 1 & with PH-101 & week 1 & Section 7\\
+HS-102 Communication Skills Lab & 1 & speaking, listening & week 1 & Section 7\\
+ME-102 Engineering Workshop Practice & 2 & hand work & week 1 & Section 7\\\midrule
+\textbf{Total} & \textbf{20} & & &\\\bottomrule
+\end{tabularx}
+\par\medskip
+``3 books'' means the Concepts Book, the Mid-Sem Guide and the End-Sem Guide of the course. The difficulty is our own judgement. \textbf{Marks:} theory 20\% continuous, 20\% mid-sem, 60\% end-sem; labs 60\% continuous, 40\% final; workshop practice 60\% continuous, 20\% written test, 20\% end. These numbers come from the official syllabus of 2023. Ask in week 1 if they are still valid.
+
+\section{What changed with the new papers}
+In December 2026 a set of official papers was added. We compared each one with the papers that the guides already use.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lp{5.4cm}X@{}}\toprule
+\textbf{Course} & \textbf{Already in the guides} & \textbf{New}\\\midrule
+MA-121 & May 2021 (mid), June 2021, May 2023 & two sets of May 2018 (old course, Engineering Mathematics II)\\
+CS-121 & no paper of this course exists & two papers of the older Python course MA-314 (5th semester), Nov 2022 and Nov 2023\\
+PH-101 & Feb 2023, Dec 2023, three sets of May/June 2023 & \textbf{Dec 2019; two more sets of June 2023.} Old courses: Dec 2014, May 2018\\
+ME-101 & Dec 2023, first page only & \textbf{the second page of Dec 2023} with all figures and marks\\
+HS-101 & Dec 2019, Jan 2021 (mid), Feb 2023, June 2023, Dec 2023 & two sets of May 2018 (old course)\\
+HS-103 & Dec 2023 & nothing\\\bottomrule
+\end{tabularx}\end{center}
+\textbf{Three results:}
+\begin{itemize}
+\item \textbf{PH-101 has 15 end-sems now, not 12.} The counts in Section 3 include the three new papers. They make the old ranking stronger: the first two places stay the same.
+\item \textbf{ME-101, December 2023:} the guides knew the second page only from an older source. The real page shows that the topic counts were right. We can now give the marks (Section 5.4) and solve the centroid question.
+\item Papers of \textbf{old schemes (2014 to 2018) and of MA-314} are only related. We use questions that fit, we label them, and we do \emph{not} count them as papers of the present courses.
+\end{itemize}
+
+\section{The top topics of each course}
+The numbers count \textbf{papers} that contain the topic. ``Others'' are papers of other institutes; ``Mid'' and ``End'' are NIT Hamirpur papers only. The first five rows are the top five of the other institutes, then come the Hamirpur extras.
+\subsection{MA-121 Differential Equations}
+\textbf{Papers:} 7 mid-sems and 6 end-sems from Hamirpur, 13 from five other NITs (Jaipur, Arunachal Pradesh, Durgapur, Jalandhar, Kurukshetra). In brackets: the \textbf{three newest} Hamirpur papers of each kind (2024 to 2026, present syllabus).\par\smallskip
+\begin{topall}
+Linear PDE with constant coefficients & 5 & 1 (0) & 5 (2) & \hs{12}{\textbf{Mid:} five questions of 1 mark, then five of 5 marks. Only Units 1 to 3, no PDE in the new papers. \textbf{End:} ten questions of 5 marks, about 40\% ODE and Laplace, 60\% PDE. The first question was ``make it exact'' in all three new papers. Monge's method is a Hamirpur speciality: no other NIT paper here has it.}\\
+CF and PI, Euler, variation of parameters & 5 & 5 (2) & 3 (3) &\\
+Formation of a PDE & 5 & -- & 1 (1) &\\
+Canonical form, classification & 5 & 0 (0) & 2 (2) &\\
+Laplace transform, IVP & 4 & 4 (3) & 5 (3) &\\
+\emph{Hamirpur extra:} exact equations & 1 & 7 (3) & 5 (3) &\\
+\emph{Hamirpur extra:} Clairaut, $p$-equations & 2 & 5 (3) & 3 (1) &\\
+\emph{Hamirpur extra:} Charpit & 1 & 1 (0) & 4 (3) &\\
+\emph{Hamirpur extra:} Monge & 0 & 0 (0) & 3 (3) &\\
+\emph{Hamirpur extra:} Lagrange's PDE & 3 & 2 (0) & 3 (2) &\\
+\emph{Hamirpur extra:} separation of variables & 2 & 1 (0) & 3 (2) &
+\end{topall}
+\par\smallskip
+The guides have separate rows for CF and PI, Euler and variation of parameters. In the row above, the numbers are for the strongest of the three. PDE questions came only in the mid-sems of 2020 and 2023 (old scheme), never in the three new ones. \textbf{Repeats:} $y''+a^2y=\sec ax$ (mid 2022 and 2026); Laplace's equation with $u(x,a)=\sin\frac{n\pi x}{l}$ (end 2022 and 2025); Charpit with $z^2(\ldots)=1$ (end 2024 and 2026).
+
+\needspace{16\baselineskip}
+\subsection{CS-121 Python and Data Structures}
+\textbf{There is no Hamirpur paper of this course.} The table counts 12 papers of five other NITs (Jaipur, Jalandhar, Kurukshetra, Arunachal Pradesh, Delhi): 9 Python papers and 3 papers on data structures.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}Xrp{6.6cm}@{}}\toprule
+\textbf{Topic} & \textbf{Papers} & \textbf{Typical question}\\\midrule
+Lists & 9 of 9 & remove duplicates, insert at a position, comprehension\\
+Functions, arguments, scope & 9 of 9 & write a function; recursion; global or local?\\
+Strings & 7 of 9 & password rules, count vowels, slicing\\
+Dictionaries & 6 of 9 & frequency count, list of tuples to dictionary\\
+Files & 6 of 9 & count a word or character, copy lines, modes\\
+Classes; exceptions & 4; 4 of 9 & constructor and methods; own exception\\\midrule
+Arrays; linked lists & 3; 3 of 3 & insert at a position; reverse, insert, compare\\
+Sorting; complexity; hashing & 2; 2; 2 of 3 & compare the sorts; best and worst case\\\bottomrule
+\end{tabularx}\end{center}
+\textbf{Which part when (our inference from the hours of the syllabus):} mid-sem Units 1 to 3 (basics, loops, functions, strings, exceptions), end-sem everything, with 15 to 20 marks for data structures. The telephone bill question came word for word at NIT Jaipur in 2023 and 2025. Four papers of Kurukshetra also ask images, Tkinter, Turtle or pandas: these are not in our syllabus.
+
+\needspace{18\baselineskip}
+\subsection{PH-101 Engineering Physics}
+\textbf{Papers:} 21 mid-sems and 15 end-sems from Hamirpur, 18 from eight other NITs (Bhopal, Jaipur, Arunachal Pradesh, Durgapur, Jalandhar, Kurukshetra, Patna, Raipur).\par\smallskip
+\begin{topall}
+Particle in a box, wave function & 10 & 2 & 11 & \hs{13}{\textbf{Mid:} mostly Units 1 to 3 (fields, lasers, fibres); February papers of 2025 and 2026 had only these. But September 2026 was all quantum physics. \textbf{End:} all six units. Superconductivity never fails. May 2026 went back to questions of 2021 and 2022. Compton is rare at other NITs (1 of 18), here 4 of 15.}\\
+Maxwell's equations, EM waves & 10 & 8 & 10 &\\
+Lasers & 8 & 10 & 8 &\\
+Uncertainty, de Broglie & 8 & 2 & 3 &\\
+Optical fibre: NA, angle & 6 & 9 & 11 &\\
+\emph{Hamirpur extra:} superconductivity & 2 & 0 & 15 &\\
+\emph{Hamirpur extra:} Amp\`ere's law, displacement current & 1 & 8 & 11 &\\
+\emph{Hamirpur extra:} Gauss's law & 4 & 7 & 8 &\\
+\emph{Hamirpur extra:} graded index, modes & -- & 8 & 8 &\\
+\emph{Hamirpur extra:} Poynting & 4 & 7 & 7 &\\
+\emph{Hamirpur extra:} Fermi function, Fermi level & 6 & 4 & 7 &\\
+\emph{Hamirpur extra:} ultrasonics (old) & -- & 1 & 8 &
+\end{topall}
+\par\smallskip
+Mid column: box, Maxwell's equations and ``three processes in a laser''. End column: box, waves and laser diode (the laser with the most papers there; He-Ne has 6). A dash means that we did not count it separately. \textbf{Not in the syllabus now:} ultrasonics (last asked in 2023). Other NITs also ask interference, diffraction and polarisation (5 of 18): not in our syllabus.
+
+\needspace{18\baselineskip}
+\subsection{ME-101 Basics of Mechanical Engineering}
+\textbf{Papers:} 12 mid-sems and 6 end-sems from Hamirpur. Others: 8 papers, but only 4 are from NITs (Arunachal Pradesh, Durgapur); 4 are from BIT Mesra.\par\smallskip
+\begin{topall}
+Friction, ladder, wedge & 8 & 0 & 0 & \hs{13}{\textbf{February mid:} beam, truss, stress--strain curve. \textbf{September/October mid:} steam, Diesel and Otto cycle, engines, Carnot. \textbf{End:} all units; steam terms and the single-point tool in all six papers. The other institutes teach \emph{engineering mechanics}: use their papers only for trusses and bars.}\\
+Trusses & 6 & 3 & 4 &\\
+Dynamics (motion, energy) & 6 & 0 & 0 &\\
+Equilibrium of forces, centroid & 5 & 2 & 2 &\\
+Bars, stress--strain curve & 4 & 9 & 4 &\\
+\emph{Hamirpur extra:} steam, definitions & 0 & 9 & 6 &\\
+\emph{Hamirpur extra:} single-point tool & 0 & 0 & 6 &\\
+\emph{Hamirpur extra:} beams, SFD and BMD & 1 & 3 & 5 &\\
+\emph{Hamirpur extra:} forging, extrusion & 0 & 0 & 5 &\\
+\emph{Hamirpur extra:} Otto; Diesel & 0 & 3; 6 & 4; 3 &\\
+\emph{Hamirpur extra:} casting; 3D printing & 0 & 0 & 4; 4 &\\
+\emph{Hamirpur extra:} bending; torsion & 0 & 1; 2 & 4; 3 &
+\end{topall}
+\par\smallskip
+The three February mid-sems are 2024, 2025 and 2026. Beams came in every end-sem before May 2026 and not in May 2026: a beam question is likely again.
+
+\needspace{16\baselineskip}
+\subsection{HS-101 Communication Skills}
+\textbf{Papers in the present form:} 6 mid-sems and 5 end-sems from Hamirpur; 8 papers of five other NITs (Jaipur, Arunachal Pradesh, Durgapur, Patna, Raipur).\par\smallskip
+\begin{topall}
+Letter, e-mail, application, CV & 6 & 0 & 5 & \hs{12}{\textbf{Mid (30):} three short notes of 5, one situation (5), one speech of about 300 words (10). \textbf{End (50):} passage (10), three theory questions of 10, a labelled paragraph (5), e-mail or chart report (5). Hamirpur has \emph{no grammar questions} in the present form; half of the other papers have them.}\\
+Grammar, error correction & 4 & 0 & 0 &\\
+Passage, pr\'ecis & 4 & 0 & 5 &\\
+Types and process of communication & 3 & 3 & 1 &\\
+Interview skills & 2 & 2 & 4 &\\
+Barriers & 2 & 5 & 1 &\\
+\emph{Hamirpur extra:} listening & 1 & 6 & 2 &\\
+\emph{Hamirpur extra:} speech script & 0 & 6 & 0 &\\
+\emph{Hamirpur extra:} SWOT & 0 & 5 & 1 &\\
+\emph{Hamirpur extra:} labelled paragraph & 1 & 0 & 5 &\\
+\emph{Hamirpur extra:} chart report & 0 & 0 & 5 &\\
+\emph{Hamirpur extra:} non-verbal & 1 & 3 & 3 &
+\end{topall}
+
+\needspace{18\baselineskip}
+\subsection{HS-103 Human Values and Ethics}
+\textbf{Papers:} 7 mid-sems and 6 end-sems from Hamirpur. Only two papers of other NITs (Delhi, Patna): \textbf{too few papers to see a pattern}, so they have no column.\par\smallskip
+\begin{topme}
+Normative theories, rescue case & 7 of 7 & 2 of 6* & \hs{13}{\textbf{Mid (30):} since 2025 short cases with a named person; September 2026 had six cases of 5 marks. \textbf{End (50):} eight compulsory questions. May 2026 had seven of the eight topics of December 2025. Of the mid-sem topics, mainly trusteeship comes back in the end-sem.}\\
+Values, morals, ethics & 6 of 7 & 1 of 6 &\\
+Kohlberg's stages & 5 of 7 & 0 of 6 &\\
+Personal, professional, public & 5 of 7 & 2 of 6 &\\
+Family and society & 4 of 7 & 0 of 6 &\\
+Trusteeship & 3 of 7 & 4 of 6 &\\
+Emotional intelligence & 0 of 7 & 6 of 6 &\\
+Social responsibility of companies & 0 of 7 & 5 of 6 &\\
+Attribution, Kelley's model & 0 of 7 & 5 of 6 &\\
+Constitution: duties, rights & 0 of 7 & 5 of 6 &\\
+Cognitive dissonance & 0 of 7 & 4 of 6 &\\
+Consumer protection & 0 of 7 & 4 of 6 &\\
+Environmental ethics & 0 of 7 & 3 of 6 &
+\end{topme}
+\par\smallskip
+* As a dilemma that is solved with the theories. The paper is offered in Hindi and in English.
+
+\section{What the exams have in common}
+\begin{itemize}
+\item \textbf{All questions are usually compulsory.} One unit left out costs 5 to 10 marks in the end-sem.
+\item \textbf{The mid-sem and the end-sem are two different exams.} Superconductivity, the single-point tool and emotional intelligence are in every end-sem and in no mid-sem. Charpit and Monge are in all three new end-sems and in none of the new mid-sems.
+\item \textbf{Papers are built from older papers.} Mid-sems also take questions from old \emph{end-sems}: ME-101 September 2026 (three Carnot engines) and PH-101 September 2026 (Compton effect, Gaussian wave).
+\item \textbf{The season matters in ME-101.} February: mechanics. Autumn: heat engines. In the other courses the season is only a hint.
+\item \textbf{Definition, drawing, one line of meaning.} This form brings marks in PH-101, ME-101, HS-101 and HS-103.
+\end{itemize}
+\textbf{Where Hamirpur is different from other institutes:} MA-121 has Monge, Charpit and exact equations instead of Fourier series; PH-101 has superconductivity and Amp\`ere's law instead of optics; ME-101 has manufacturing and heat engines instead of friction and dynamics; HS-101 has listening and SWOT instead of grammar.
+
+\textbf{The same idea in two courses} (learn it once):
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Idea} & \textbf{Where you meet it}\\\midrule
+Wave equation & MA-121 separation of variables; PH-101 electromagnetic waves\\
+Second-order linear equation & MA-121 Unit 2; particle in a box in PH-101\\
+Boundary conditions & MA-121 string and plate; PH-101 box and fibre\\
+Exponential decay & MA-121 first-order equations; spontaneous emission and fibre losses in PH-101\\
+Stress and strain & ME-101 Unit 6; Young's modulus in PH-102\\
+Lathe, casting, forging, welding & ME-101 Unit 4; every shop in ME-102\\
+Interview, listening, presentation & HS-101; practical part in HS-102\\\bottomrule
+\end{tabularx}\end{center}
+\watch{\textbf{Limits of these counts.} The Hamirpur counts are the hand counts of the existing guides, plus the new papers. We counted the other papers from their text; some are bad scans, so a number can be wrong by one. CS-121 has no Hamirpur paper. ``Likely'' is our judgement and not a promise.}
+
+\section{New questions that the guides do not have}
+Each question has its source and marks. Questions that the guides already solve with the same numbers are not repeated: for example the intrinsic carriers in germanium (June 2023) and the system $x'=2x-3y$, $y'=y-2x$ (May 2018). HS-103 has no new question.
+
+\subsection{MA-121: papers CSS-121, May 2018, two sets (old course)}
+\nq{set 1, Q3, 5 marks}{$y'+y=f(x)$, $y(0)=0$, with $f=1$ for $0\le x\le1$ and $f=0$ for $x>1$.}{Integrating factor $e^x$. For $0\le x\le1$: $y=1-e^{-x}$. For $x>1$: $y=Ce^{-x}$. $y$ must be continuous at 1: $1-e^{-1}=Ce^{-1}$, so $C=e-1$. \ans{$y=1-e^{-x}$, then $y=(e-1)e^{-x}$.} The graph rises to 0.632 at $x=1$ and then falls; it has a corner there.}
+\nq{set 1, Q4, 5 marks}{$(x+1)^2y''+(x+1)y'+y=4\cos(\log(x+1))$.}{Legendre form. Put $x+1=e^u$: $y_{uu}+y=4\cos u$. CF: $c_1\cos u+c_2\sin u$. Failure case: PI $=4\cdot\frac{u}{2}\sin u$. \ans{$y=c_1\cos u+c_2\sin u+2u\sin u$, $u=\log(x+1)$.}}
+\nq{set 1, Q5, 5 marks}{A cake is at 300$^\circ$F, three minutes later at 200$^\circ$F. When has it cooled to the room temperature of 70$^\circ$F?}{$T=70+230e^{-kt}$, $e^{-3k}=130/230$, so $k=0.190$ per minute. $T=70$ needs $e^{-kt}=0$: \ans{the formula never reaches 70$^\circ$F exactly.} Say so and give a useful time: 71$^\circ$F after $\ln230/k=28.6$ minutes. In practice about half an hour.}
+\nq{set 2, Q1(i), 5 marks}{$y'''+2y''+y'=x^2e^{2x}+\sin^2x$.}{$m(m+1)^2=0$: CF $=c_1+(c_2+c_3x)e^{-x}$. First part: $\frac{1}{18}e^{2x}\left(x^2-\frac73x+\frac{11}{6}\right)$. Second part: $\sin^2x=\frac12-\frac12\cos2x$ gives $\frac x2+\frac{3}{100}\sin2x+\frac1{25}\cos2x$. \ans{$y$ = CF + both parts.}}
+\nq{set 2, Q1(ii), 5 marks}{$y''-2y'+2y=e^x\tan x$.}{CF: $e^x(c_1\cos x+c_2\sin x)$, Wronskian $e^{2x}$. Variation of parameters: \ans{PI $=-e^x\cos x\,\log(\sec x+\tan x)$.}}
+\nq{set 2, Q6(i), 2 marks}{Complementary function of $x^2y''-xy'-3y=x^2\log x$.}{$m(m-1)-m-3=0$, so $m=3,-1$. \ans{CF $=c_1x^3+c_2/x$.} Not asked, but good practice: PI $=-\frac{x^2}{3}\left(\log x+\frac23\right)$.}
+\nq{set 2, Q3(i), 5 marks}{Inverse Laplace of (a) $s\log\frac{s-1}{s+1}$ and (b) $\frac{1}{s^3(s+1)}$.}{(a) Let $G=\log\frac{s-1}{s+1}$. $-G'$ belongs to $t\,g(t)$, so $g=-\frac{2\sinh t}{t}$. Multiplying by $s$ means differentiating: \ans{$f=\frac{2\sinh t}{t^2}-\frac{2\cosh t}{t}$ for $t>0$.} (Strictly, there is also a term $-2\delta(t)$, because $g(0)=-2$. Most books leave it out.) (b) Integrate $e^{-t}$ three times from 0: \ans{$1-t+\frac{t^2}{2}-e^{-t}$.}}
+\nq{set 2, Q3(ii), 5 marks}{With Laplace: $x''-tx'+x=1$, $x(0)=1$, $x'(0)=2$.}{$L\{tx'\}=-\frac{d}{ds}(sX-1)=-X-sX'$. So $s^2X-s-2+X+sX'+X=\frac1s$. This is a first-order equation for $X$: $X'+\left(s+\frac2s\right)X=1+\frac2s+\frac1{s^2}$. Solution: $X=\frac1s+\frac2{s^2}$. \ans{$x=1+2t$.} Check: $x''=0$, $-t\cdot2+1+2t=1$.}
+\nq{set 1, Q13, 4 marks}{Solve $y(t)-\int_0^ty(\tau)\sin(t-\tau)\,d\tau=t$.}{The integral is a convolution: $Y\left(1-\frac{1}{s^2+1}\right)=\frac1{s^2}$, so $Y=\frac{s^2+1}{s^4}=\frac1{s^2}+\frac1{s^4}$. \ans{$y=t+\frac{t^3}{6}$.}}
+\nq{set 1, Q11, 4 marks}{$L\{J_0(a\sqrt t)\}$.}{$J_0(a\sqrt t)=\sum\frac{(-1)^k}{(k!)^2}\left(\frac{a^2t}{4}\right)^k$ and $L\{t^k\}=\frac{k!}{s^{k+1}}$. The sum is an exponential series: \ans{$\frac1s\,e^{-a^2/(4s)}$.}}
+\textbf{Not for you now:} Fourier series, Parseval and complex analysis in these papers are not in the MA-121 syllabus.
+
+\subsection{CS-121: papers MA-314 Programming in Python, Nov 2022 and Nov 2023}
+These are 5th-semester papers of another branch, but the questions are at first-year level. We ran every program.
+\nq{2023, Q1.2, 5 marks}{Output of the list comprehension with \texttt{sample = ['p','q']}, \texttt{n = 5}: \texttt{[item + str(i) for i in range(1, n+1) for item in sample]}.}{The first \texttt{for} is the outer loop. \ans{\texttt{['p1', 'q1', 'p2', 'q2', 'p3', 'q3', 'p4', 'q4', 'p5', 'q5']}.}}
+\nq{2023, Q4.2, 2 marks}{Output for \texttt{a = 400}, \texttt{b = 69}.}{Binary: $400=110010000$, $69=001000101$. No common 1, so and is 0, and or equals xor.
+\begin{center}\small\begin{tabular}{@{}cccccccc@{}}\toprule
+\texttt{a\&b} & \texttt{a|b} & \texttt{\textasciitilde a} & \texttt{a\textasciicircum b} & \texttt{a>>1} & \texttt{b>>1} & \texttt{a<<1} & \texttt{b<<1}\\\midrule
+0 & 469 & $-401$ & 469 & 200 & 34 & 800 & 138\\\bottomrule
+\end{tabular}\end{center}
+Rule: \texttt{\textasciitilde a = -(a+1)}; right shift halves and rounds down; left shift doubles.}
+\nq{2023, Q5.2, 2 marks}{\texttt{g = 4}; the function sets \texttt{l = 5}, \texttt{m = g*l} and returns \texttt{m}. The last line is \texttt{func\_multiply()}. Output?}{\ans{In a script: nothing.} The value 20 is returned but not printed. (The interactive prompt shows 20.) \texttt{print(func\_multiply())} prints 20. \texttt{g} is global and only read, so no \texttt{global} is needed.}
+\nq{2023, Q5, 8 marks}{Lambda, map, filter; break, continue, pass.}{A lambda is a function without a name and with one expression. \texttt{list(map(lambda x: x*x, [1,2,3,4]))} gives \texttt{[1, 4, 9, 16]}: map changes every item. \texttt{list(filter(lambda x: x\%2 == 0, [1,2,3,4]))} gives \texttt{[2, 4]}: filter keeps some items. \textbf{break} leaves the loop, \textbf{continue} goes to the next round, \textbf{pass} does nothing.}
+\needspace{12\baselineskip}
+\nq{2022, Q1(B), 5 marks and Q3, 4 marks}{Fibonacci sequence; count the digits of a number.}{Both programs are ours; the output is from a real run.}
+\begin{verbatim}
+def digits(n):                      def fib(n):
+    n = abs(n)                          a, b = 0, 1
+    count = 1                           out = []
+    while n >= 10:                      for _ in range(n):
+        n //= 10                            out.append(a)
+        count += 1                          a, b = b, a + b
+    return count                        return out
+
+print(digits(40507), digits(0))     print(fib(8))
+Output: 5 1                         Output: [0, 1, 1, 2, 3, 5, 8, 13]
+\end{verbatim}
+\nq{2023, Q1.1, Q2.2, Q3.2, 5 marks each}{Four dictionary methods; the file modes; seven exceptions.}{}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\texttt{d.get(k, 0)}, \texttt{d.items()} & value or 0 without an error; all pairs\\
+\texttt{d.update(e)}, \texttt{d.pop(k)} & put in the pairs of \texttt{e}; remove \texttt{k} and return its value\\\midrule
+\texttt{'r'}, \texttt{'w'}, \texttt{'a'}, \texttt{'x'} & read; write (deletes the old text); append; create, error if it exists\\
+add \texttt{'b'} or \texttt{'+'} & binary; read and write together\\\midrule
+ZeroDivisionError, ValueError, TypeError & \texttt{1/0}; \texttt{int("ab")}; \texttt{"a" + 1}\\
+IndexError, KeyError & \texttt{[1][5]}; missing key \texttt{d["z"]}\\
+NameError, FileNotFoundError & name was never set; \texttt{open("no.txt")}\\\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{PH-101: Dec 2019, two sets of June 2023, one old paper}
+\nq{Dec 2019, 3+2 marks}{Fibre: core 1.55, cladding 1.51, diameter 50\,$\mu$m, wavelength 1.3\,$\mu$m. Acceptance angle, number of modes, core diameter for one mode?}{$\mathrm{NA}=\sqrt{1.55^2-1.51^2}=0.350$, \ans{$\theta_a=20.5^\circ$}. $V=\frac{\pi d}{\lambda}\mathrm{NA}=42.3$; step index: \ans{$V^2/2\approx894$ modes}. One mode needs $V<2.405$: \ans{$d<\frac{2.405\,\lambda}{\pi\,\mathrm{NA}}=2.84\ \mu$m}.}
+\nq{Dec 2019, 4+1 marks}{$D=0.5\cos(kx-\omega t)$ C/m$^2$. Amplitude of the displacement current density at 50 Hz?}{$J_d=\partial D/\partial t$, amplitude $\omega D_0=2\pi(50)(0.5)$, \ans{157 A/m$^2$}. (The 4 marks are for the discrepancy in Amp\`ere's law.)}
+\nq{Dec 2019, Q4a, last part}{Can the Compton shift be seen with visible light?}{The largest shift is $2h/mc=0.00485$ nm. For 500 nm light this is \ans{0.001\%: far too small.} For X-rays of 0.07 nm it is about 7\%. Also, the electron must be nearly free: its binding energy (some eV) is similar to the energy of a visible photon.}
+\nq{Dec 2019, Q4b, last part}{Find $A$ for $\psi=A\sin(n\pi x/L)$, $0<x<L$.}{$A^2\int_0^L\sin^2\frac{n\pi x}{L}dx=A^2\frac L2=1$. \ans{$A=\sqrt{2/L}$}, for every $n$.}
+\nq{Dec 2019, Q1}{Fermi level in intrinsic, n-type and p-type; laser diode and normal diode.}{Intrinsic: in the middle of the gap. n-type: near the conduction band. p-type: near the valence band. Laser diode: direct gap (GaAs), very heavy doping, polished ends as mirrors, light out. Normal diode: indirect gap (Si), light doping, heat instead of light. \ans{Wavelength $\lambda=hc/E_g$: the band gap decides} (and temperature changes it a little).}
+\nq{June 2023, set 1, Q3, 5 marks}{Step-index fibre: length 2 m, core diameter 20 ``mm'', core index 1.3, ray at 40$^\circ$, 1300 nm. How many modes?}{The paper gives no cladding index. \ans{Assumption: 40$^\circ$ is the acceptance angle}, so NA $=\sin40^\circ=0.643$. And 20 mm must be 20\,$\mu$m, a normal core. $V=\frac{\pi(20)}{1.3}(0.643)=31.1$, \ans{$V^2/2\approx480$ modes}. Write both assumptions in your answer. The length is not needed.}
+\nq{June 2023, set 2, Q3, 5 marks}{Same fibre: how many reflections before the light comes out?}{Snell: $\sin\theta_r=\sin40^\circ/1.3$, $\theta_r=29.6^\circ$ with the axis. The ray moves $d/\tan\theta_r$ along the axis between two reflections. $N=\frac{L\tan\theta_r}{d}=\frac{2(0.569)}{20\times10^{-6}}$, \ans{$N\approx5.7\times10^4$.} With 20 mm, as printed, $N\approx57$.}
+\begin{center}
+\begin{tikzpicture}[scale=0.75,>=latex]
+\draw[thick,fill=cbblue!7] (0,0) rectangle (9,1.4);
+\draw[dashed,gray] (-1.6,0.7)--(9.4,0.7);
+\draw[thick,trapred,->] (-1.2,-0.3)--(0,0.7);
+\draw[thick,trapred,->] (0,0.7)--(1.23,1.4)--(3.7,0)--(6.17,1.4)--(8.63,0)--(9,0.21);
+\node at (-1.0,0.42){\small $40^\circ$}; \node at (1.35,0.93){\small $29.6^\circ$};
+\draw[<->] (1.23,1.7)--(3.7,1.7) node[midway,above]{\small $d/\tan\theta_r$};
+\draw[<->] (9.6,0)--(9.6,1.4) node[midway,right]{\small $d$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.75,>=latex]
+\foreach \n/\y in {1/0,2/1.3,3/2.6}{
+\draw (0,\y)--(3,\y) node[right]{\small $n=\n$};
+\draw[thick,cbblue,domain=0:3,samples=70] plot (\x,{\y+1.0*(sin(\n*60*\x))^2});}
+\draw[thick] (0,0)--(0,3.9) (3,0)--(3,3.9);
+\node[below] at (0,0){\small 0}; \node[below] at (3,0){\small $L$}; \node at (1.5,4.1){\small $|\psi_n|^2$};
+\end{tikzpicture}
+\end{center}
+\nq{June 2023, set 2, Q8, 5 marks}{How does the probability inside the box change for the first three states?}{$|\psi_n|^2=\frac2L\sin^2\frac{n\pi x}{L}$ (right figure). $n=1$: most likely at $L/2$. $n=2$: at $L/4$ and $3L/4$, \emph{zero} in the middle. $n=3$: at $L/6$, $L/2$, $5L/6$. \ans{State $n$ has $n$ equal humps and $n-1$ zeros inside. The total probability is always 1.}}
+\nq{June 2023, set 1, Q8, 5 marks}{Electron in a box of 0.1 nm: energy from the ground state to the fourth excited state?}{Fourth excited means $n=5$ (not 4). $E_1=\frac{h^2}{8mL^2}=37.6$ eV. $\Delta E=(25-1)E_1$, \ans{903 eV}.}
+\nq{June 2023, set 1, Q9, 5 marks}{A 90 keV photon is scattered by 60$^\circ$. Energy of the photon and of the electron?}{$E'=\dfrac{E}{1+\frac{E}{511}(1-\cos60^\circ)}=\dfrac{90}{1.0881}$, \ans{$E'=82.7$ keV; electron $7.3$ keV.}}
+\nq{old course CSS-112, Dec 2014}{(a) Core 1.48, cladding 1.47: NA and acceptance angle. (b) Silicon, gap 1.12 eV, 300 K: how much donor doping puts the Fermi level 0.45 eV above its intrinsic place? $N_c=2.5\times10^{25}$ m$^{-3}$.}{(a) \ans{NA $=0.172$, $\theta_a=9.9^\circ$.} (b) $E_c-E_F=0.56-0.45=0.11$ eV. $N_d=N_ce^{-0.11/0.0259}$, \ans{$N_d\approx3.6\times10^{23}$ m$^{-3}$}. (With the given $n_i=1.5\times10^{10}$ cm$^{-3}$ the other formula gives $5.4\times10^{23}$: the data of the paper do not fit together exactly.)}
+\textbf{Theory in the new papers} (all in the guides): losses in fibres and the best wavelengths, He-Ne and the role of helium, ruby laser and its pulses, transverse waves, critical field, effective mass, piezoelectric oscillator. The paper CSS-122 of May 2018 (Physics for Civil Engineers) is mostly sound and fluids: skip it.
+
+\subsection{ME-101: the complete paper of December 2023}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lXr@{}}\toprule
+\textbf{Q} & \textbf{Question and answer} & \textbf{Marks}\\\midrule
+1 & Tensile test, 20 mm steel bar. \ans{324.7 MPa; 203.7 GPa; 28\%; 43.75\%; 413.8 MPa} & 4\\
+2a & Shaft, 75 kW at 200 rpm, 1$^\circ$ in 2 m, 50 MPa, $G=100$ GPa. Strength 71.4 mm, twist 80.4 mm: \ans{take 80.4 mm} & 3\\
+2b & Bending equation: assumptions, formula, use & 3\\
+3 & Truss with 2 kN and 4 kN: see the guide. \ans{Supports 2.5 and 3.5 kN} & 4\\
+4a & Centroid of a trapezium without a semicircle: \textbf{new, next question} & 4\\
+4b & Beam 10 m, 20 kN/m on 4 m, 10 kN at 8 m. \ans{66 and 24 kN; 108.9 kN\,m at 3.3 m} & 4\\
+5a, b & Five steam terms; Diesel efficiency with the $P$--$V$ diagram & 4 + 4\\
+6a, b & Stress--strain curves, ductile, brittle, true; cooling curves of metal and alloy & 4 + 4\\
+7a, b & Barreling in forging (\textbf{new}); single-point tool, three views & 4 + 4\\
+8 & Steps of additive manufacturing; stair-step effect & 4\\\bottomrule
+\end{tabularx}\end{center}
+\noindent\begin{minipage}[t]{0.62\linewidth}
+\nq{Q4a, 4 marks}{Find the centroid of the remaining area (mm).}{\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+\textbf{Part} & \textbf{Area} & $\bar x$ & $\bar y$\\\midrule
+rectangle $80\times30$ & 2400 & 40 & 15\\
+triangle $\frac12\cdot80\cdot30$ & 1200 & 53.33 & 40\\
+semicircle $r=20$ & $-628.3$ & 60 & 8.49\\\midrule
+sum & 2971.7 & &\\\bottomrule
+\end{tabular}\par\smallskip
+$\bar x=\frac{2400(40)+1200(53.33)-628.3(60)}{2971.7}$, \ans{$\bar x=41.2$ mm.}\par\smallskip
+$\bar y=\frac{2400(15)+1200(40)-628.3(8.49)}{2971.7}$, \ans{$\bar y=26.5$ mm.}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.35\linewidth}\vspace{4pt}
+\begin{tikzpicture}[scale=0.055,>=latex,baseline=(current bounding box.north)]
+\draw[thick,fill=cbblue!10] (0,0)--(40,0) arc(180:0:20)--(80,60)--(0,30)--cycle;
+\draw[thick,dashed](40,0)--(80,0);
+\fill[trapred](41.2,26.5)circle(1.4) node[above]{\small $G$};
+\draw[<->](-5,0)--(-5,30)node[midway,left]{\small 30};\draw[<->](86,0)--(86,60)node[midway,right]{\small 60};
+\draw[<->](0,-6)--(40,-6)node[midway,below]{\small 40};\draw[<->](40,-6)--(80,-6)node[midway,below]{\small 40};
+\end{tikzpicture}
+\end{minipage}
+\nq{Q7a, 4 marks}{What is barreling in forging? Two reasons.}{In open-die forging a cylinder is pressed between two flat dies. The middle grows more than the ends, so the piece looks like a barrel. \ans{Reason 1: friction} at the dies holds the end faces back. \ans{Reason 2: cooling:} the ends touch the colder dies, become stronger and flow less. Less barreling: lubricant, hot dies, ultrasonic vibration. Draw three pictures: before, without friction (straight sides), with friction (barrel).}
+
+\subsection{HS-101: papers CSH-123, May 2018, two sets (old course)}
+Letter, resume, interview, NIMBUS report, agenda and minutes, and note-making are also in the guides. The language questions are not. They no longer come in the end-sem, but they help in HS-102 and in tests of companies.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}X@{}}\toprule
+\textbf{Asked} & \textbf{Answer}\\\midrule
+Correct four sentences & I am \textbf{writing} this letter; I cannot \textbf{cope with} this pressure; I did not \textbf{take} the test; the book \textbf{comprises} four chapters\\
+Passive: Why did you hurt me? & Why was I hurt by you?\\
+Astonished \ldots his behaviour; \ldots people understand them & astonished \textbf{at}; but \textbf{a few} people understand them\\
+Should and must & should = advice; must = duty or strong need\\
+Odd word: imply, denote, exclude, mean, involve & exclude\\
+Antonyms; one word & abundance -- scarcity, encourage -- discourage; emigrant\\
+Better as a verb; fast as an adverb & We try to \textbf{better} our results. She runs \textbf{fast}.\\
+Alumnus; alfresco; status quo; in absentia & former student; in the open air; present state; while absent\\
+In the heat of the moment; beat around the bush & without thinking, in anger; avoid the real point\\
+Kaput; annus mirabilis & broken; a wonderful year (for example 1905 for Einstein)\\
+Abide by; get along with; ivory tower; man of letters; jewel in the crown & obey; be friendly with; a life far from real problems; a writer or scholar; the best part\\
+Phonetics: chance, poor, measure, hike, hurt & \textipa{/tSA:ns/, /pU@/, /"meZ@/, /haIk/, /h3:t/} (British)\\\bottomrule
+\end{tabularx}\end{center}
+\nq{set 1, Q4, 6 marks; set 2, Q8a}{What happens if you do not analyse your audience before a presentation?}{Wrong level (too easy or too hard), wrong examples, wrong length, wrong language; no attention, no trust, questions that you did not expect; the goal is missed. \ans{Ask before: who, how many, what do they know, what do they want, what may offend them?} Then choose words, examples, slides and time.}
+\nq{set 1, Q5, 6 marks}{Types of negotiation.}{\ans{Distributive} (win--lose): one fixed cake, for example the price of a used cycle. \ans{Integrative} (win--win): both sides look for more value, for example price and delivery time together. Also: team or multi-party negotiation. Steps: prepare, open, exchange, bargain, close and write it down.}
+\nq{set 1, Q8, 6 marks}{A memorandum to a team with weak work.}{Form: \emph{Memorandum; To; From; Date; Subject}. Text: (1) the fact, with numbers and no blame: ``Two of three deadlines were missed in April''; (2) what is expected, with a date; (3) help that you offer; (4) next meeting. No greeting, short and polite. (The example is our own.)}
+\nq{set 2, Q7, 5 marks}{Role of the secretary in a meeting.}{Before: agenda with the chairperson, notice, room, papers. During: attendance, notes of the decisions, who does what and until when. After: minutes, signature of the chairperson, send them, follow the tasks.}
+
+\section{The plan}
+\subsection{The holiday before (December and January)}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Week} & \textbf{What}\\\midrule
+1 & Rest.\\
+2 & MA-121: 30 integrals (parts, partial fractions, $\int e^{ax}\sin bx\,dx$). Then separable and linear first-order equations.\\
+3 & Install Python. Write again your ten first C programs in Python. MA-121: exact equations.\\
+4 & Physics: gradient, divergence, curl. Mechanics: free-body diagram, moment, supports of a beam.\\\bottomrule
+\end{tabularx}
+\par\smallskip If the holiday is shorter: weeks 2 and 4 are the important ones.
+\clearpage
+\subsection{Week by week}
+Week 1 is the first teaching week (January). The mid-sem was on 25 and 26 February in 2026, the end-sem in late April and May. Move the rows when the calendar is published. \textbf{Other group:} keep the first two columns, take the others from the Semester 1 guide. In ME-101 we put \textbf{mechanics first}, because the February mid-sems ask it; if your teacher starts with heat, follow the teacher.
+{\small\begin{longtable}{@{}r>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}\toprule
+ & \textbf{MA-121} & \textbf{CS-121} & \textbf{PH-101} & \textbf{ME-101} & \textbf{HS}\\\midrule\endhead\bottomrule\endfoot
+1 & exact equations & variables, input, expressions & vectors, Gauss's law & forces, supports, centroid & --\\
+2 & Clairaut, $p$-equations & if, loops & Amp\`ere's law, Maxwell & trusses & --\\
+3 & CF and PI & functions, modules & waves, Poynting & beams: SFD and BMD & 101: listening, barriers\\
+4 & Euler, variation of parameters & exceptions, strings & lasers: He-Ne, CO$_2$ & stress--strain, bars & 103: theories, Kohlberg\\
+5 & Laplace, inverse Laplace & files, lists & diode laser, fibre NA & bending, torsion & 101: SWOT, speech\\
+6 & \multicolumn{5}{l}{\textbf{Revision:} two old mid-sems for each course, with a clock}\\
+7 & \multicolumn{5}{l}{\textbf{Mid-sem} (30 marks, 1.5 hours)}\\
+8 & Laplace IVP, systems & tuples, dictionaries, sets & Compton, wave function & steam, dryness fraction & 101: passage, e-mail\\
+9 & Lagrange's PDE & classes, inheritance & particle in a box & laws, Carnot & 103: emotions, CSR\\
+10 & Charpit & properties, decorators, re & Fermi, density of states & Otto, Diesel, MPFI & 101: interview, report\\
+11 & linear PDE, CF and PI & complexity, search, sort & Bloch, Kronig--Penney & materials, casting & 103: attribution, dissonance\\
+12 & Monge, classification & stack, queue & bands, effective mass & forging, welding & 101: chart, paragraph\\
+13 & heat, wave, Laplace & linked list, tree, graph & superconductivity & tool, lathe, milling, 3D printing & 103: duties, consumer\\
+14--15 & \multicolumn{5}{l}{\textbf{The two weeks before the end-sem} (table below)}\\
+\end{longtable}}
+\textbf{Every week:} three evenings MA-121, two evenings PH-101, two evenings ME-101; CS-121 half an hour a day at the computer; HS-101 and HS-103 one hour at the weekend.
+\subsection{Two weeks before the mid-sem}
+Days 1 to 6: one course each day; go through the ``Must'' rows of its Mid-Sem Guide and solve them without looking. Days 7 to 12: one old paper each day in 90 minutes, then correct it. For ME-101 take the February papers. For CS-121 take the practice papers of the guide. Day 13: write one speech of 300 words and one ethics case. Day 14: formula sheets only.
+\needspace{14\baselineskip}
+\subsection{Two weeks before the end-sem}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Day} & \textbf{What}\\\midrule
+1--2 & MA-121: exact, Charpit, Monge, Laplace (transform and IVP), one heat and one wave equation\\
+3--4 & PH-101: superconductivity, Amp\`ere's law, box, fibre numerical, wave equation, one gas laser, density of states\\
+5 & ME-101: one beam, one truss, bending, torsion, Otto and Diesel\\
+6 & ME-101 drawings: single-point tool, milling, mould, cooling curves, forging, 3D printing; steam terms\\
+7 & CS-121: class with inheritance, stack, linked list, dictionary, file, compare the sorts: all on paper\\
+8 & HS-101: one passage, one chart report, one e-mail; HS-103: one case for each of the seven fixed topics\\
+9--13 & One complete old paper each day, three hours. In the evening repeat only the mistakes\\
+14 & Summary pages and formula sheets. Sleep.\\\bottomrule
+\end{tabularx}
+\remember{Put the subject of the first exam last in this list, so that it is fresh. Between two exams: first day theory and Must list, second day one old paper, in the evening the formula sheet.}
+\subsection{The holiday after (May to July)}
+Two weeks of rest. Then keep your programming alive: Python for data structures (stack, queue, linked list, trees) one hour a day. This is the base for the second year.
+
+\clearpage
+\section{The labs: what to practise}
+The lists follow the official syllabus. The teacher makes the final list. We have \textbf{no practical exam papers}, so there are no counts. The semester of these labs is \textbf{not confirmed} (see page 1).
+
+\textbf{PH-102 Physics Lab} (2 hours a week, 1 credit)
+\begin{itemize}
+\item \textbf{Electricity and magnetism:} post office box (specific resistance), galvanometer to ammeter and voltmeter, field on the axis of a circular coil, inverse square law of magnetism.
+\item \textbf{Light:} refractive index with the spectrometer, Newton's rings, laser wavelength by diffraction, inverse square law of light, telescope, sextant, losses in an optical fibre.
+\item \textbf{Mechanics:} Young's modulus by bending of a beam.
+\item \textbf{Practise:} reading a vernier and a micrometer (least count, zero error); a straight-line graph and its slope; percentage error; units in every column.
+\item \textbf{Viva:} shunt in parallel or series? Why is the centre of Newton's rings dark? Why a laser for diffraction? Why is the bar bent and not stretched?
+\end{itemize}
+\textbf{HS-102 Communication Skills Lab} (2 hours a week, 1 credit)
+\begin{itemize}
+\item \textbf{Sounds:} speech organs, place and manner of the consonants, vowels and diphthongs, syllables, word stress, weak forms.
+\item \textbf{Speaking and listening:} describing people and places, news and talks, one-minute talk (JAM), group discussion, presentation with slides, interview face to face and online.
+\item \textbf{Practise:} record one minute each week and listen to it. Look up the phonetic form and the stress of five words a week. In a group discussion: speak early, give a reason, let others finish, sum up.
+\end{itemize}
+\textbf{ME-102 Engineering Workshop Practice} (1 lecture, 2 practical hours, 2 credits)
+\begin{itemize}
+\item \textbf{Jobs:} turning on the lathe; T-joint with arc welding, soldering, brazing; green sand mould; dovetail joint in wood; fitting job; riveting of sheet metal; chisel in the smithy.
+\item \textbf{Written test (20\%):} tools of each shop with a sketch, lathe parts and operations, sand and its properties, wood and seasoning, joints. This is also Unit 4 of ME-101: learn it once.
+\item \textbf{Rules:} shoes, no loose clothes, goggles at the grinder, dark shield at the arc, chuck key out before the lathe starts.
+\item \textbf{Marks are lost for:} wrong dimensions, edges not square, record not finished.
+\end{itemize}
+\textbf{The computer part of CS-121:} type every program of the guides yourself; change one thing and guess the new output before you run it.
+
+\textbf{For all labs:} write the record on the same day, because 60\% of the marks are continuous. For the viva prepare three lines for each experiment: aim, principle, result.
+\end{document}

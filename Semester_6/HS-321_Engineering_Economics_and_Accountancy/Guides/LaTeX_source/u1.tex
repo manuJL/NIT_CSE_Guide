@@ -1,0 +1,184 @@
+\clearpage
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction, demand and supply}
+\subsection{What engineering economics is}
+\idea{People want much, but money, time and material are limited. \textbf{Economics} studies how we choose. \textbf{Engineering economics} uses these ideas to decide between technical solutions: which one gives the most value for its cost?}
+\textbf{Nature:} it is practical (it leads to decisions), it uses numbers, and it looks at the future. \textbf{Scope:} demand, production and cost, price, choice between projects, replacement of machines, break-even. \textbf{Examples of use:} buy or make a part; repair or replace a machine; one big server or many small ones.
+
+\textbf{Opportunity cost} is the value of the best thing that you give up. If you use your own shop for your business, the rent that you could have received is a cost, although you pay nothing.
+
+\subsection{Micro and macro economics}
+\cmp{Point}{Microeconomics}{Macroeconomics}{%
+Looks at & one buyer, one firm, one market & the whole country\\
+Questions & What price should a phone have? How much should a factory make? & Why do all prices rise? Why are people without work?\\
+Main tools & demand, supply, cost curves & national income, inflation, money supply\\
+Another name & price theory & income theory\\
+Example in the news & higher cotton prices raise the costs of textile firms & the Reserve Bank changes the repo rate\\}
+They need each other: the total demand of a country is the sum of the demand of all buyers.
+
+\subsection{Demand}
+\idea{\textbf{Demand} is what people want \emph{and} can pay for \emph{and} are willing to buy at a given price in a given time.}
+\textbf{Law of demand:} if the price rises, the quantity demanded falls, when \emph{everything else stays the same}.
+
+\textbf{Why?} (1) \emph{Income effect:} with a higher price your money buys less. (2) \emph{Substitution effect:} you change to a cheaper product (tea instead of coffee). (3) \emph{Diminishing marginal utility:} each further unit is worth less to you.
+
+\textbf{Exceptions:} Giffen goods (very poor families eat \emph{more} of the basic food when it becomes dearer, because they can no longer buy better food); prestige goods (diamonds); fear of a further rise in price; things that are really necessary (medicine).
+
+\textbf{Determinants of demand:} price of the good; income; prices of related goods; taste; expected future price; number of buyers; season; advertisement.
+\begin{itemize}
+\item \textbf{Substitutes} replace each other: tea and coffee. If coffee gets dearer, the demand for tea rises.
+\item \textbf{Complements} are used together: car and petrol. If petrol gets dearer, the demand for cars falls.
+\item \textbf{Normal good:} more income, more demand. \textbf{Inferior good:} more income, \emph{less} demand (you stop buying the cheapest rice).
+\end{itemize}
+\cfig{\begin{tikzpicture}[scale=.95]
+\ax{quantity}{price}{4.6}{3.4}\draw[very thick,cbblue] (.5,3)--(4,.6) node[right,font=\footnotesize]{$D$};\fill[trapred] (1.52,2.3) circle(2.2pt) (3.1,1.22) circle(2.2pt);\draw[->,trapred,thick] (1.72,2.32)--(3.12,1.38);\node[font=\footnotesize] at (2.3,-.75){movement: only the price changed};
+\begin{scope}[xshift=7cm]\ax{quantity}{price}{4.8}{3.4}\draw[very thick,cbblue] (.5,3)--(3.3,.6) node[right,font=\footnotesize]{$D_1$};\draw[very thick,ansgreen] (1.5,3)--(4.3,.6) node[right,font=\footnotesize]{$D_2$};\draw[->,trapred,thick] (1.85,1.95)--(2.6,1.95);\node[font=\footnotesize] at (2.4,-.75){shift: income, taste, \dots\ changed};\end{scope}\end{tikzpicture}}{Two different things. A change of the price moves us \emph{along} the curve. Any other reason \emph{shifts} the curve.}
+
+\subsection{Elasticity of demand}
+\idea{Elasticity tells \textbf{how strongly} buyers react. It compares two percentages.}
+\begin{wex}{first the numbers}
+A ticket costs \Rs 100 and 200 people come. At \Rs 110 only 160 come.
+\step{Price: $+10\%$. Quantity: $(160-200)/200=-20\%$.}
+\step{Elasticity: $-20\%/{+10\%}=-2$. One percent more price means two percent fewer visitors.}
+\end{wex}
+\keyf{e_p=\frac{\%\text{ change of quantity}}{\%\text{ change of price}}=\frac{\Delta Q}{\Delta P}\cdot\frac{P}{Q}}
+$Q$ and $P$ are the \emph{old} values. For a curve use the derivative: $e_p=\frac{dQ}{dP}\cdot\frac PQ$. The sign is negative; often only the size $|e_p|$ is written. The \textbf{midpoint (arc) formula} divides by the averages of old and new values; it gives the same result in both directions.
+
+\cfig{\begin{tikzpicture}[scale=.78]\foreach \x/\t/\s in {0/{perfectly inelastic}/{$|e|=0$},3.7/{inelastic}/{$|e|<1$},7.4/{unitary}/{$|e|=1$},11.1/{elastic}/{$|e|>1$},14.8/{perfectly elastic}/{$|e|=\infty$}}{\begin{scope}[xshift=\x cm]\draw[->] (0,0)--(2.8,0);\draw[->] (0,0)--(0,2.7);\node[font=\scriptsize] at (1.3,-.4){\t};\node[font=\scriptsize] at (1.3,-.85){\s};\end{scope}}
+\draw[very thick,cbblue] (1.3,.1)--(1.3,2.4);\draw[very thick,cbblue] (4.5,2.4)--(5.5,.2);\draw[very thick,cbblue] plot[domain=.45:2.4] (7.4+\x,{1.05/\x});\draw[very thick,cbblue] (11.3,1.7)--(13.7,.8);\draw[very thick,cbblue] (14.9,1.3)--(17.4,1.3);\end{tikzpicture}}{Five cases. Price is on the vertical axis, quantity on the horizontal one.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Kind} & \textbf{Formula} & \textbf{How to read it}\\\midrule
+Price elasticity & $\%\Delta Q/\%\Delta P$ & how sensitive to the own price\\
+Income elasticity & $\%\Delta Q/\%\Delta\text{income}$ & positive: normal good; negative: inferior good; above 1: luxury\\
+Cross elasticity & $\%\Delta Q_x/\%\Delta P_y$ & positive: substitutes; negative: complements; 0: not related\\\bottomrule
+\end{tabularx}}
+
+\textbf{What makes demand elastic?} Many substitutes; a luxury; a large part of the income; much time to change; many uses.
+
+\needspace{9\baselineskip}
+\textbf{Practical importance.}
+\begin{itemize}
+\item \textbf{Price policy:} if $|e|>1$, a lower price brings \emph{more} revenue. If $|e|<1$, a higher price brings more revenue.
+\item \textbf{Tax:} the government taxes goods with inelastic demand (petrol, cigarettes), because people go on buying.
+\item \textbf{Wages:} workers whose work is hard to replace can ask for more.
+\item \textbf{Trade:} a country should export goods with inelastic demand.
+\end{itemize}
+
+\subsection{Demand forecasting}
+To plan the production, a firm must estimate the future demand.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.4cm}@{}}\toprule
+\textbf{Method} & \textbf{How} & \textbf{Good for}\\\midrule
+Survey of buyers & ask all or some buyers what they will buy & short time, few buyers\\
+Opinion of the sales staff & add up the estimates of the sellers & firms with own shops\\
+Delphi & experts answer alone, see the summary, answer again & new technology\\
+Test market & sell in one town first & new products\\
+Trend (time series) & put a line through old sales & stable products\\
+Regression & find a formula with price and income & enough old data\\
+Leading indicators & use a number that changes earlier (building permits, then cement) & turning points\\\bottomrule
+\end{tabularx}}
+
+\begin{wex}{trend line by least squares}
+Sales in the years 1 to 5: 20, 24, 26, 32, 33. Forecast year 6.
+\step{Averages: $\bar x=3$, $\bar y=135/5=27$.}
+\step{$b=\dfrac{\sum(x-\bar x)(y-\bar y)}{\sum(x-\bar x)^2}=\dfrac{14+3+0+5+12}{10}=3.4$.}
+\step{$a=27-3.4\times3=16.8$.}
+\answer{Year 6: $16.8+3.4\times6=37.2$ units.}
+\end{wex}
+
+\subsection{Supply and equilibrium}
+\textbf{Law of supply:} if the price rises, sellers offer more, when everything else stays the same. \textbf{Determinants:} costs of material and work, technology, taxes and subsidies, number of sellers, weather, expected prices.
+
+\needspace{9\baselineskip}
+\textbf{Equilibrium} is the price where the quantity demanded equals the quantity supplied.
+\cfig{\begin{tikzpicture}[scale=1.05]\ax{quantity}{price}{5.4}{4}\draw[very thick,cbblue] (.6,3.6)--(4.6,.4) node[right,font=\footnotesize]{$D$};\draw[very thick,ansgreen] (.6,.4)--(4.6,3.6) node[right,font=\footnotesize]{$S$};\fill (2.6,2) circle(2.3pt) node[right=3pt,font=\footnotesize]{equilibrium $E$};\draw[dashed] (2.6,0)node[below,font=\footnotesize]{$Q^*$}--(2.6,2)--(0,2)node[left,font=\footnotesize]{$P^*$};
+\draw[<->,trapred,thick] (1.36,3)--(3.84,3);\node[above,font=\scriptsize,text=trapred] at (2.6,3){surplus: price too high};\draw[<->,trapred,thick] (1.36,1)--(3.84,1);\node[below,font=\scriptsize,text=trapred] at (2.6,1){shortage: price too low};\end{tikzpicture}}{Above $P^*$ sellers cannot sell everything, so the price falls. Below $P^*$ buyers compete, so the price rises.}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xll@{}}\toprule
+\textbf{What happens} & \textbf{Price} & \textbf{Quantity}\\\midrule
+Demand rises (curve to the right) & rises & rises\\
+Demand falls & falls & falls\\
+Supply rises (better technology, subsidy) & falls & rises\\
+Supply falls (dearer material, bad harvest) & rises & falls\\\bottomrule
+\end{tabularx}}
+
+\subsection{The consumer: utility and budget line}
+This topic is not named in your syllabus, but it explains the demand curve, and other institutes ask it. An \textbf{indifference curve} joins all combinations of two goods that are equally good for the buyer. Its slope is the \textbf{marginal rate of substitution} (MRS). The \textbf{budget line} $p_xx+p_yy=m$ joins all combinations that cost exactly the income $m$. The best choice is where the budget line just touches the highest indifference curve:
+\keyf{MRS=\frac{MU_x}{MU_y}=\frac{p_x}{p_y}\quad\text{or}\quad\frac{MU_x}{p_x}=\frac{MU_y}{p_y}}
+$MU$ is the marginal utility, the extra satisfaction from one more unit.
+
+\traps{``Demand falls because the price rises'' & Say: the \emph{quantity demanded} falls. ``Demand falls'' means a shift of the curve.\\
+Quantity on the vertical axis & The price is always vertical.\\
+Dividing by the new values & The simple formula uses the old values.\\
+``Elastic = steep curve'' & Elastic curves are flat.\\}
+
+\solved{1}
+\begin{pyq}{Equilibrium price and quantity}{NIT Hamirpur, HS-404 end-sem, Dec 2022, Q6}{4 marks}
+\question{Find the equilibrium price and quantity: $Q_d=30-P$, $Q_s=-6+5P$.}
+\step{In equilibrium $Q_d=Q_s$: $30-P=-6+5P$.}
+\step{$36=6P$, so $P=6$.}
+\step{$Q=30-6=24$. Check: $-6+5\times6=24$.}
+\answer{$P=6$, $Q=24$.}
+\end{pyq}
+\begin{pyq}{Price elasticity from two points}{NIT Hamirpur, HS-404 end-sem, Dec 2023, Q1(B)}{4 marks}
+\question{At price Rs 4 the demand is 25 units. The price increases to Rs 5, and the demand falls to 20 units. Calculate the price elasticity.}
+\step{Change of quantity: $(20-25)/25=-20\%$.}
+\step{Change of price: $(5-4)/4=+25\%$.}
+\step{$e_p=-20/25=-0.8$.}
+\answer{$|e_p|=0.8<1$: demand is inelastic. (With the midpoint formula: $\frac{-5/22.5}{1/4.5}=-1$. Write which formula you use.)}
+\end{pyq}
+\begin{pyq}{Reading a demand function}{NIT Hamirpur, HS-404 end-sem, May 2023, Q2}{5 marks}
+\question{The demand for milk in a city is $Q_d=500-4P$, with $Q_d$ in thousand packets per week. (i) At what price will the demand be zero? (ii) If the producer wants to sell 3,80,000 packets, what price should it charge?}
+\step{(i) $0=500-4P$, so $P=500/4=$ \Rs 125.}
+\step{(ii) 3,80,000 packets are 380 thousand: $380=500-4P$.}
+\step{$4P=120$, so $P=$ \Rs 30.}
+\answer{\Rs 125 and \Rs 30. The paper writes ``per day'' in part (ii), but the function is per week. 380 per day would be 2660 per week, more than the largest possible demand of 500, so ``per week'' must be meant. State this assumption.}
+\end{pyq}
+\begin{pyq}{Law of demand and law of supply}{NIT Hamirpur, HS-404 end-sem, Dec 2023, Q1(A)}{4 marks}
+\question{Explain the law of demand and supply with the help of a diagram.}
+\step{State both laws with the words ``other things equal''.}
+\step{Give a small table (our own numbers for one kind of pen):}
+\begin{center}\small\begin{tabular}{@{}lrrrrr@{}}\toprule Price (Rs)&10&20&30&40&50\\\midrule Demanded&90&70&50&30&10\\Supplied&10&30&50&70&90\\\bottomrule\end{tabular}\end{center}
+\step{Draw both curves from the table. They cross at \Rs 30 and 50 pens.}
+\step{Reasons: buyers have less money and find substitutes; sellers earn more on each pen, and new sellers come. Name two exceptions of the law of demand.}
+\end{pyq}
+\begin{pyq}{Micro and macro economics}{NIT Hamirpur, HS-404 end-sem, May 2023, Q1}{5 marks}
+\question{What do you understand by the micro and macroeconomics approaches? Explain the difference with suitable examples.}
+\step{One definition each: ``micro'' means small, ``macro'' means large.}
+\step{Give the comparison table with four points.}
+\step{Use \emph{one} theme for both: a rise of milk prices is micro; a rise of all prices, inflation, is macro.}
+\step{Show that they are connected. What is good for one can be bad for all: if one family saves more, it becomes richer; if all families save more at once, sales fall and jobs are lost (paradox of thrift).}
+\end{pyq}
+\begin{pyq}{Income, substitution and price effect}{NIT Hamirpur, EEH-125 (Electrical Engineering) end-sem, May 2018, Q6}{5 marks}
+\question{How do income effect, substitution effect and price effect influence the consumer's equilibrium? Explain with indifference curves and the budget line.}
+\cfig{\begin{tikzpicture}[scale=1.02]\ax{}{good $Y$}{7.4}{4.4}\node[font=\footnotesize] at (7.9,0){good $X$};
+\draw[thick,trapred] (0,3.6)--(3.2,0) node[below,font=\scriptsize]{$B_1$};\draw[thick,trapred] (0,3.6)--(6.6,0) node[below,font=\scriptsize]{$B_2$};\draw[thick,dashed,ansgreen] (0,2.546)--(4.667,0) node[below,font=\scriptsize]{$B_3$};
+\draw[very thick,cbblue] plot[domain=.72:5.2] (\x,{2.88/\x});\node[font=\scriptsize,text=cbblue] at (5.55,.62){$IC_1$};\draw[very thick,cbblue] plot[domain=1.45:6.2] (\x,{5.94/\x});\node[font=\scriptsize,text=cbblue] at (6.6,1.02){$IC_2$};
+\fill (1.6,1.8) circle(2.2pt) node[above right,font=\footnotesize]{$E_1$};\fill (3.3,1.8) circle(2.2pt) node[above right,font=\footnotesize]{$E_2$};\fill (2.31,1.25) circle(2.2pt) node[below left,font=\footnotesize]{$E_3$};\end{tikzpicture}}{$X$ becomes cheaper. The budget line turns from $B_1$ to $B_2$. $B_3$ is parallel to $B_2$ and touches the old curve $IC_1$.}
+\step{\textbf{Income effect:} only the income changes. The budget line moves in parallel; the buyer goes to a higher curve.}
+\step{\textbf{Price effect:} $X$ becomes cheaper. The line turns around its point on the $Y$ axis. The buyer goes from $E_1$ to $E_2$.}
+\step{\textbf{Substitution effect:} take away just so much income that the buyer is again on the old curve ($B_3$). The step from $E_1$ to $E_3$ exists only because $X$ is now cheaper \emph{relative} to $Y$.}
+\step{The rest, from $E_3$ to $E_2$, is the income effect.}
+\answer{Price effect $=$ substitution effect $+$ income effect. For a normal good both go in the same direction. For a Giffen good the income effect is negative and stronger.}
+\end{pyq}
+\begin{pyq}{Price, income and cross elasticity}{NIT Hamirpur, HS-404 end-sem, Dec 2022, Q1}{6 marks}
+\question{Distinguish between price, income and cross elasticity of demand. Discuss the practical importance of elasticity of demand.}
+\step{Give the table of the three kinds (formula and sign) from the section above.}
+\step{Add one example for each: petrol (price, inelastic), restaurant meals (income, above 1), tea and coffee (cross, positive).}
+\step{Practical importance: price policy with the rule about revenue, tax, wages, foreign trade. One sentence each.}
+\step{Draw one flat and one steep demand curve.}
+\end{pyq}
+\begin{pyq}{Price policy for two products}{NIT Hamirpur, HS-404 end-sem, Dec 2022, Q10}{4 marks}
+\question{A company produces X and Y. The demand for X is more elastic, that for Y is inelastic. As the manager, which price policy do you suggest to maximize the profit?}
+\step{\textbf{X (elastic):} buyers react strongly. Lower the price a little: the quantity rises by a larger percentage, so the revenue rises. Do this only while the extra revenue is larger than the extra cost.}
+\step{\textbf{Y (inelastic):} buyers hardly react. Raise the price: the quantity falls only a little, the revenue rises, and the costs fall.}
+\step{Small example: price $+10\%$. With $|e|=0.5$: revenue $1.10\times0.95=1.045$, that is $+4.5\%$. With $|e|=2$: $1.10\times0.80=0.88$, that is $-12\%$.}
+\answer{Low price for X, high price for Y. This is the same idea as price discrimination.}
+\end{pyq}
+\begin{pyq}{Shortage or surplus?}{MNIT Jaipur, 22HST101 end-sem, Nov 2025, Q3 and Q19}{2 + 4 marks}
+\question{(a) Mangoes: $Q_D=100-2P$, $Q_S=20+3P$. Is there a shortage or a surplus at Rs 10 per kg? (b) Petrol rises from Rs 100 to Rs 110; the consumption falls from 10 to 9.8 lakh litres. Find the price elasticity.}
+\step{(a) $Q_D=100-20=80$ and $Q_S=20+30=50$. Buyers want 30 more than sellers offer: \textbf{shortage of 30}. (Equilibrium: $100-2P=20+3P$, so $P=16$ and $Q=68$.)}
+\step{(b) Quantity: $-0.2/10=-2\%$. Price: $+10\%$. $e_p=-0.2$: \textbf{inelastic}.}
+\step{Reason: there is no quick substitute for petrol, and people must go to work.}
+\end{pyq}

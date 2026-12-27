@@ -1,0 +1,141 @@
+\booktitle{Concepts, exam pattern and solved questions}{Semester 1 \textbar\ NIT Hamirpur B.Tech, all branches \textbar\ built from the official syllabus and 27 question papers of 11 NITs}
+
+\subsubsection*{Start here}
+This course has two halves. \textbf{Linear algebra} (Units 1 and 2) solves many equations at once by arranging the numbers in a table called a matrix. \textbf{Calculus} (Units 3 to 6) extends school differentiation and integration from one variable to two and three, and then to vectors. The last unit joins everything in three famous theorems: Green, Stokes and Gauss.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}X@{}}\toprule
+\textbf{Question} & \textbf{Answer}\\\midrule
+Know before starting & School differentiation and integration, determinants, the dot product and the cross product. If integration is weak, spend the first week on substitution and integration by parts.\\
+Leads to & Differential Equations (MA-121), Engineering Physics (Maxwell's equations use Unit 6), Probability (double integrals), Computer Graphics (matrices), Machine Learning (eigenvalues and gradients).\\
+Used in & Robotics: every arm position is a matrix. AI: a neural network learns by walking against the gradient. Games: 3-D pictures are matrix products. GATE CSE: linear algebra and basic calculus are part of Engineering Mathematics.\\
+Course books & Kreyszig; Jain and Iyengar; Ramana. Reference: Thomas; Strang; Grewal.\\
+Marks & Continuous assessment 20\%, mid-sem 20\% (1.5 hours), end-sem 60\% (3 hours). The end-sem papers here carry 50 marks (the 2014 paper carried 60).\\\bottomrule
+\end{tabularx}
+
+\subsubsection*{How to use this book}
+\begin{enumerate}
+\item Read Part 1 first. It shows that NIT Hamirpur repeats many MA-111 questions, some of them three or four times.
+\item Study one unit of Part 2 at a time. Do the small example with a pencil before you read the rule.
+\item Cover the answers of the solved questions and try them. Every number in this book was checked with a computer algebra program.
+\item In the last two weeks use Part 3: practice list, formula sheet, one-page summary.
+\end{enumerate}
+\remember{Boxes marked \textbf{S1, S2, \dots} are real past questions with their source. Boxes marked \textbf{our own example} were written for this book. Marks shown are those printed on the paper. Any splitting of marks into steps would be a guess, so we do not give one.}
+
+\clearpage\enlargethispage{3\baselineskip}\toc
+
+\bookpart{1}{The exam pattern}
+\section{What the papers show}
+\subsection{Which papers were read}
+All 27 papers were read page by page. Topics were counted by hand, not by a word search.
+
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+\textbf{Institute} & \textbf{Papers} & \textbf{Only a picture (scan)}\\\midrule
+NIT Hamirpur: Dec 2014, Dec 2019, Mar 2021, Feb 2023, Dec 2023, Dec 2024, Dec 2025 (all end-sem) & 7 & 1\\
+NIT Durgapur (2019 to 2023; two mid-term, two end-term) & 4 & 4\\
+NIT Delhi (2023; two mid, one end) & 3 & 0\\
+NIT Kurukshetra (2023 and 2024; two mid, one end) & 3 & 3\\
+MNIT Jaipur (Nov 2023, Nov 2025) & 2 & 2\\
+NIT Silchar (Dec 2025, end of 2026) & 2 & 2\\
+NIT Patna (mid and end 2024) & 2 & 2\\
+MANIT Bhopal 2026, NIT Jalandhar 2024, NIT Raipur 2025, NIT Arunachal Pradesh 2024 & 4 & 3\\\midrule
+\textbf{Total} & \textbf{27} & \textbf{17}\\\bottomrule
+\end{tabularx}
+
+\watch{Three limits. (1) \textbf{No MA-111 mid-sem paper of NIT Hamirpur was found}, so nothing here proves what the mid-sem asks. (2) The questions of December 2024 and December 2025 come from a collection of solved papers, not from the printed paper itself. Each has ten questions for 50 marks, but we do not know the marks of each question. (3) The present syllabus started in 2023--24. The older papers (``Engineering Mathematics-I'') also asked Fourier series, and the 2014 paper asked infinite series. Both are gone from MA-111, so leave them out.}
+
+\subsection{Topic by institute}
+Each number is \textbf{how many papers} contain the topic. ``Hamirpur new'' means the three papers of the present syllabus: December 2023, 2024 and 2025.
+
+\F{topics}
+
+``Four others'' are Bhopal, Jalandhar, Raipur and Arunachal Pradesh, one paper each.
+
+\subsection{What this tells you}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}X@{}}\toprule
+\textbf{Group} & \textbf{Topics}\\\midrule
+Asked everywhere & Triple integrals, Lagrange multipliers, change of order, linear systems, Green's theorem, Gauss' theorem\\
+Asked mainly at NIT Hamirpur & \textbf{Directional derivative (7 of 7 papers)}, the chain rule with $u$ and $v$ given by equations (5 of 7), Cayley--Hamilton (4 of 7), proofs about Hermitian and unitary matrices, Frenet formulae and curvature with torsion (only at Hamirpur)\\
+In our syllabus, never asked in the 7 papers & Limits and continuity in two variables (9 of the 20 other papers!), Euler's theorem (5 of 20), conservative field and potential (4 of 20), tangential and normal acceleration, relative velocity\\
+Not in our syllabus & Infinite series, beta and gamma functions, Fourier series, vector spaces and linear maps, mean value theorems\\\bottomrule
+\end{tabularx}
+
+\tip{The mid-sem usually covers the first half of a syllabus. For MA-111 that means Units 1 to 3. Limits, continuity and Euler's theorem fit a mid-sem well: other NITs ask them mostly there. Learn them even though our end-sem papers skip them.}
+
+\subsection{NIT Hamirpur repeats its own questions}
+Ten questions came back, most of them with the same numbers. If you can do only one thing before the exam, do these.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{8.6cm}>{\raggedright\arraybackslash}p{5.6cm}l@{}}\toprule
+\textbf{Question} & \textbf{Papers} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+$\iiint(x^2+y^2+z^2)\,dx\,dy\,dz$ over $0\le z\le x^2+y^2\le1$, cylindrical coordinates & Dec 2019, Mar 2021, Feb 2023, Dec 2025 (\textbf{4 times}) & \ref{q:cyl}\\
+$x=u+e^{-v}\sin u,\ y=v+e^{-v}\cos u$: prove $\tpd uy=\tpd vx$ & Dec 2019, Feb 2023, Dec 2025 (\textbf{3 times}) & \ref{q:uv}\\
+Directional derivative of $xy^2+yz^3$ at $(2,-1,1)$ & Dec 2014, Dec 2023, Dec 2025 (\textbf{3 times}, two directions) & \ref{q:dd14}, \ref{q:dd23}\\
+Directional derivative of $x^2+3y^2$ normal to the circle $x^2+y^2=2$ at $(1,1)$ & Mar 2021, Feb 2023 & \ref{q:dd21}\\
+Stokes: $\V F=y\ii+xz^3\jj-zy^3\kk$, circle $x^2+y^2=4$, $z=1.5$ & Feb 2023, Dec 2025 & \ref{q:stokes}\\
+Flux of $x\ii+(z^2-zx)\jj-xy\kk$ through the triangle $(2,0,0),(0,2,0),(0,0,4)$ & Dec 2014, Feb 2023 & \ref{q:tri}\\
+Change the order: $\int_0^1\!\int_{x^2}^{2-x}xy\,dy\,dx$ & Dec 2024, Dec 2025 & \ref{q:ord}\\
+$x+y+z=1$ with right sides $\lambda$ and $\lambda^2$: when is it consistent? & Dec 2014, Dec 2025 (coefficients of $x,y$ exchanged) & \ref{q:cons}\\
+Inverse of the matrix with rows $(1,1,3),(1,3,-3),(-2,-4,-4)$ & Dec 2014 (Gauss--Jordan), Dec 2019 (Cayley--Hamilton) & \ref{q:gj}, \ref{q:ch19}\\
+The eigenvalues of a Hermitian matrix are real & Dec 2014, Dec 2023 & \ref{q:herm}\\
+\end{longtable}}
+
+\subsection{The same questions travel between the NITs}
+The papers take many questions from the same Indian textbooks. So a paper of another NIT is good practice for ours.
+
+{\small\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.2cm}>{\raggedright\arraybackslash}p{7.0cm}l@{}}\toprule
+\textbf{Question} & \textbf{Found in} & \textbf{Solved}\\\midrule\endhead\bottomrule\endfoot
+Green for $(3x^2-8y^2)dx+(4y-6xy)dy$ & Hamirpur Dec 2024; Kurukshetra mid 2024; Raipur 2025 (another region) & \ref{q:gr24}\\
+Green for $(xy+y^2)dx+x^2dy$, $y=x$, $y=x^2$ & Hamirpur Dec 2023; Durgapur 2019 & \ref{q:gr23}\\
+Volume between the sphere and the cone $x^2+y^2=z^2$ & Hamirpur Dec 2024; Bhopal 2026 & \ref{q:cone}\\
+Points of the ellipse $x+y+z=1$, $x^2+y^2=1$ nearest to the origin & Hamirpur Mar 2021; Jalandhar 2024 & \ref{q:ell}\\
+$\iint(x^2+y^2)$ with limits $y^2/4a$ to $3a-y$ & Hamirpur Mar 2021; Durgapur Dec 2023 & \ref{q:3a}\\
+Derivative of $\dv(\grad\phi)$, $\phi=2x^3y^2z^4$ & Hamirpur Dec 2019; Kurukshetra May 2024 & \ref{q:lap}\\
+Open box of volume 32 & Hamirpur Dec 2019; Silchar 2025 & \ref{q:box32}\\
+$x^3\ii+y^3\jj+z^3\kk$ over a sphere & Hamirpur Dec 2019; Raipur 2025 & \ref{q:sph}\\
+$x+2y+4z=\lambda$, $x+4y+10z=\lambda^2$ & Hamirpur Dec 2014; Patna mid 2024 & \ref{q:cons}\\
+$x+y+z=u,\ y+z=uv,\ z=uvw$ & Hamirpur Dec 2014; Durgapur 2019 & \ref{q:jac}\\
+\end{longtable}}
+
+\subsection{The shape of the present paper}
+The three newest papers look almost the same: \textbf{ten questions, 50 marks, 3 hours}. The December 2023 paper says that each question is compulsory and gives 5 marks to each.
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Unit} & \textbf{Dec 2023} & \textbf{Dec 2024} & \textbf{Dec 2025}\\\midrule
+1 & Q1 homogeneous system & Q1 normal form and rank & Q1 values of $k$\\
+2 & Q2 Hermitian proof & Q2 adjoint by Cayley--Hamilton & Q2 unitary proof\\
+3 & Q3 Taylor, Q4 curve tracing & Q3 curve tracing, Q4 Taylor & Q3 chain rule, Q4 Lagrange\\
+4 & Q5 spherical, Q6 change of order & Q5 change of order, Q6 sphere and cone & Q5 change of order, Q6 volume, Q7 cylindrical\\
+5 & Q7 Frenet, Q8 directional derivative, $\nabla r^n$ & Q7 curvature and torsion, Q8 planes, directional derivative & Q8 directional derivative, Q9 $\dv$ and $\curl$ of $\V R$\\
+6 & Q9 Green, Q10 Gauss & Q9 Green, Q10 Gauss & Q10 Stokes\\\bottomrule
+\end{tabularx}
+
+So about \textbf{two questions come from matrices and eight from calculus}. The order of the questions follows the order of the units.
+
+\clearpage
+\section{Ranked topics}
+\Must: at least 5 of the 7 Hamirpur papers, or 2 of the 3 new ones together with 10 papers in all. \High: 2 to 4 Hamirpur papers. \Medium: the rest of the syllabus that other NITs ask.
+
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{8.8cm}rr@{}}\toprule
+\textbf{Rank} & \textbf{Topic} & \textbf{Hamirpur (of 7)} & \textbf{All (of 27)}\\\midrule\endhead\bottomrule\endfoot
+\Must & Triple integrals in cylindrical and spherical coordinates & 7 & 15\\
+\Must & Directional derivative & 7 & 10\\
+\Must & Lagrange multipliers, maxima and minima & 5 & 13\\
+\Must & Change of the order of integration & 5 & 11\\
+\Must & Gauss divergence theorem & 5 & 11\\
+\Must & Linear systems with a parameter & 5 & 11\\
+\Must & Chain rule, implicit functions & 5 & 5\\
+\Must & Green's theorem: state and verify & 2 (both new) & 10\\
+\Must & Volume by a double or triple integral & 4 & 10\\
+\High & Cayley--Hamilton: inverse, adjoint & 4 & 7\\
+\High & Taylor series in two variables & 3 & 6\\
+\High & Proofs about Hermitian and unitary matrices & 3 & 5\\
+\High & $\dv$, $\curl$, $\nabla r^n$, $\nabla^2r^n$ & 3 & 4\\
+\High & Finding eigenvalues and eigenvectors & 2 & 8\\
+\High & Stokes' theorem; surface integrals & 2 each & 5 each\\
+\High & Curve tracing & 2 (both new) & 3\\
+\High & Curvature, torsion, Frenet formulae & 2 (both new) & 2\\
+\Medium & Limit and continuity in two variables & 0 & 9\\
+\Medium & Area by double integrals; Jacobian & 1 each & 8; 6\\
+\Medium & Euler's theorem & 0 & 5\\
+\Medium & Rank; change of variables; Gauss--Jordan inverse & 1 each & 4; 4; 3\\
+\Medium & Conservative field and potential & 0 & 4\\
+\end{longtable}

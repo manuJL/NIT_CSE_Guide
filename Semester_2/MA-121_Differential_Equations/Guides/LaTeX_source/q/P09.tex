@@ -1,0 +1,34 @@
+\begin{pyq}{P09}{Charpit's method}{End 2025 Q4(b), 5 marks}
+\question{Solve by Charpit's method: \ $pxy+pq+qy=yz$.}
+
+\what{a complete integral.}
+
+\method{Five partial derivatives $\to$ Charpit's equations $\to$ the $\dd p$ fraction has a zero denominator $\to$ $p=a$ $\to$ $q$ from the PDE $\to$ integrate.}
+
+\step{Let $f=pxy+pq+qy-yz$. Then
+\[f_x=py,\quad f_y=px+q-z,\quad f_z=-y,\quad f_p=xy+q,\quad f_q=p+y .\] \mk{1 mark}}
+
+\step{Charpit's auxiliary equations:
+\[\frac{\dd p}{f_x+pf_z}=\frac{\dd q}{f_y+qf_z}=\frac{\dd z}{-pf_p-qf_q}=\frac{\dd x}{-f_p}=\frac{\dd y}{-f_q}. \] \mk{1 mark}}
+
+\step{The first denominator is $f_x+pf_z=py+p(-y)=0$. A zero denominator means the numerator is zero: $\dd p=0$, so
+\[p=a .\]}
+
+\step{Put $p=a$ into the PDE: $axy+aq+qy=yz$, so $q(a+y)=y(z-ax)$ and
+\[q=\frac{y(z-ax)}{y+a}. \] \mk{1 mark}}
+
+\step{Then $\dd z=a\dd x+\dfrac{y(z-ax)}{y+a}\dd y$. Move $a\dd x$ to the left: $\dd z-a\dd x=\dd(z-ax)$, so
+\[\frac{\dd(z-ax)}{z-ax}=\frac{y}{y+a}\dd y=\Big(1-\frac{a}{y+a}\Big)\dd y .\]}
+
+\step{Integrate: $\log(z-ax)=y-a\log(y+a)+\log b$, so $z-ax=b\,e^{y}(y+a)^{-a}$. \mk{2 marks}}
+
+\ans{$z=ax+b\,(y+a)^{-a}e^{y}$, \ $a,b$ arbitrary constants.}
+
+\verify{SymPy: substituting into $pxy+pq+qy-yz$ gives $0$.}
+
+\traps{
+Missing that $f_x+pf_z=0$ & This zero is the whole point of the question; without it you are stuck with hard fractions.\\
+Writing $\frac{y}{y+a}$ as $1+\frac a{y+a}$ & Long division gives $1-\frac{a}{y+a}$.\\
+}
+\tip{in Charpit, compute each denominator fully; a denominator that collapses to zero gives the answer for free.}
+\end{pyq}

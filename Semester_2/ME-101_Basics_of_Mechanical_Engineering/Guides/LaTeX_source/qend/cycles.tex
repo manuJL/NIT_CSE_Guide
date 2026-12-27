@@ -1,0 +1,117 @@
+% ===================== SOLVED PAST QUESTIONS: cycles =====================
+\subsection{Solved past questions: air-standard cycles}
+\begin{pyq}[label={q:cycles2}]{Otto cycle compared with Carnot}{End May 2025 Q4(B) \textbullet\ 6 marks}
+The minimum pressure and temperature in an Otto cycle are 100 kPa and 373 K; the maximum pressure is 3500 kPa and the compression ratio is 6. Find the heat added per kg, the work done, the efficiency, and compare with a Carnot cycle between the same temperature limits.
+\tcblower
+\asked{Find the heat added per kg, the work done and the efficiency of the Otto cycle, and compare it with a Carnot cycle between the same highest and lowest temperatures.}
+\method{find $T_2$ from the compression, then $T_3$ from the maximum pressure, then the heat and the work. Take $c_v=0.718$ kJ/kg\,K and $\gamma=1.4$.}
+\step{Isentropic compression 1--2. \mk{1}}
+\begin{calc}
+T_2 &= T_1r^{\gamma-1} = 373\times6^{0.4} = 763.8\unit{K}\\
+P_2 &= P_1r^{\gamma} = 100\times6^{1.4} = 1228.6\unit{kPa}
+\end{calc}
+\step{Heat addition 2--3 at constant volume. The temperature rises in the same ratio as the pressure. \mk{1}}
+\begin{calc}
+T_3 &= T_2\dfrac{P_3}{P_2} = 763.8\times\dfrac{3500}{1228.6} = 2175.8\unit{K}
+\end{calc}
+\step{Find the heat added. \mk{1}}
+\begin{calc}
+q_{in} &= c_v(T_3-T_2) = 0.718(2175.8-763.8)\\
+q_{in} &= 1013.8\unit{kJ/kg}
+\end{calc}
+\step{Find the efficiency from the Otto formula. \mk{1}}
+\begin{calc}
+6^{0.4} &= 2.0477\\
+\eta_{Otto} &= 1-\dfrac{1}{2.0477} = 0.512
+\end{calc}
+\step{Find the work from the efficiency. \mk{1}}
+\begin{calc}
+w &= \eta\,q_{in} = 0.5116\times1013.8 = 518.7\unit{kJ/kg}
+\end{calc}
+\step{Find the Carnot efficiency between the highest temperature $T_3$ and the lowest temperature $T_1$. \mk{1}}
+\begin{calc}
+\eta_C &= 1-\dfrac{T_1}{T_3} = 1-\dfrac{373}{2175.8} = 0.829
+\end{calc}
+\ans{$q_{in}=1014$ kJ/kg, $w=519$ kJ/kg, $\eta_{Otto}=51.2\%$, $\eta_{Carnot}=82.9\%$. The Otto value is lower because heat is not all added at the highest temperature.}
+\begin{traps}
+Using $T_2$ as the Carnot source temperature & The limits are the highest ($T_3$) and lowest ($T_1$) of the cycle.\\
+\end{traps}
+\tip{The last sentence of the answer (why Otto is lower) is part of ``compare''.}
+\end{pyq}
+
+\begin{pyq}[label={q:cycles4}]{Diesel cycle with the heat added given}{End May 2026 Q4 \textbullet\ 5 marks}
+A Diesel cycle has compression ratio 15 and heat added 1465 kJ/kg. Compression begins at 300 K and 1 bar. $c_p=1$, $c_v=0.712$ kJ/kg\,K. Find the temperatures and pressures, the efficiency and the MEP.
+\tcblower
+\asked{Find the temperatures and pressures at all points, the efficiency and the mean effective pressure.}
+\method{go around the cycle. The heat added gives $T_3$. The official key uses $\gamma=1.4$.}
+\step{Compression 1--2 is isentropic. \mk{1}}
+\begin{calc}
+T_2 &= 300\times15^{0.4} = 886.2\unit{K}\\
+P_2 &= 1\times15^{1.4} = 44.3\unit{bar}
+\end{calc}
+\step{Heat addition 2--3 is at constant pressure, so $q_{in}=c_p(T_3-T_2)$. \mk{1}}
+\begin{calc}
+T_3 &= T_2+\dfrac{q_{in}}{c_p} = 886.2+\dfrac{1465}{1} = 2351.2\unit{K}\\
+P_3 &= P_2 = 44.3\unit{bar}\\
+\rho &= \dfrac{T_3}{T_2} = \dfrac{2351.2}{886.2} = 2.653
+\end{calc}
+\step{Find point 4 after the expansion. \mk{1}}
+\begin{calc}
+T_4 &= T_1\rho^{1.4} = 300\times2.653^{1.4} = 1175.9\unit{K}\\
+P_4 &= P_1\dfrac{T_4}{T_1} = 1\times\dfrac{1175.9}{300} = 3.92\unit{bar}
+\end{calc}
+\step{Find the heat rejected, the work and the efficiency. \mk{1}}
+\begin{calc}
+q_{out} &= 0.712(1175.9-300) = 623.6\unit{kJ/kg}\\
+w &= 1465-623.6 = 841.4\unit{kJ/kg}\\
+\eta &= \dfrac{841.4}{1465} = 0.574
+\end{calc}
+\step{Find the gas constant, the starting volume, the swept volume and the MEP. \mk{1}}
+\begin{calc}
+R &= c_p-c_v = 1-0.712 = 0.288\unit{kJ/kg\,K}\\
+v_1 &= \dfrac{RT_1}{P_1} = \dfrac{0.288\times300}{100} = 0.864\unit{m^3/kg}\\
+v_1-v_2 &= 0.864\left(1-\tfrac{1}{15}\right) = 0.8064\unit{m^3/kg}\\
+\mathrm{MEP} &= \dfrac{841.4}{0.8064} = 1043\unit{kPa}
+\end{calc}
+\ans{$T_2=886$, $T_3=2351$, $T_4=1176$ K; $P_2=P_3=44.3$ bar, $P_4=3.92$ bar; $\eta=57.4\%$; MEP $\approx10.4$ bar.}
+\watch{The official key prints MEP $=10.47$ bar because it uses $R=0.287$ in $v_1$. With $R=c_p-c_v=0.288$ it is 10.43 bar. Both are correct.}
+\begin{traps}
+$T_3=T_2+1465/0.712$ & Heat is added at constant pressure: use $c_p$.\\
+\end{traps}
+\tip{Two Diesel numericals came in 2026 (May and September). Practise this one until you can do it in ten minutes.}
+\end{pyq}
+
+\begin{pyq}[label={q:cycles7}]{Compression ratio for maximum work}{End Dec 2025 Q2 \textbullet\ 3 marks}
+Show that for maximum work of an air-standard Otto cycle working between fixed upper and lower temperatures $T_3$ and $T_1$, the compression ratio is $r=(T_3/T_1)^{1.25}$.
+\tcblower
+\asked{Show that the work of the Otto cycle is largest when $r=(T_3/T_1)^{1.25}$, if $T_1$ and $T_3$ are fixed. (The longer version of this proof is in Section~\ref{sec:otto}.)}
+\method{write the work with the single unknown $x=r^{\gamma-1}$. At the top of a curve the slope is zero, so put the slope equal to zero.}
+\step{Write the work as heat added minus heat rejected. \mk{0.5}}
+\begin{calc}
+w &= c_v(T_3-T_2)-c_v(T_4-T_1)
+\end{calc}
+\step{Replace $T_2$ and $T_4$, using $T_2=T_1x$ and $T_4=T_3/x$. \mk{0.5}}
+\begin{calc}
+w &= c_v\left(T_3-T_1x-\dfrac{T_3}{x}+T_1\right)
+\end{calc}
+\step{Find the slope. $T_3$ and $T_1$ alone are constants, so their slope is zero. The slope of $x$ is 1, and the slope of $1/x$ is $-1/x^2$. \mk{0.5}}
+\begin{calc}
+\dfrac{dw}{dx} &= c_v\left(-T_1+\dfrac{T_3}{x^2}\right)
+\end{calc}
+\step{Put the slope equal to zero and solve for $x$. \mk{0.5}}
+\begin{calc}
+\dfrac{T_3}{x^2} &= T_1\\
+x^2 &= \dfrac{T_3}{T_1}\\
+x &= \left(\dfrac{T_3}{T_1}\right)^{1/2}
+\end{calc}
+\step{Go back from $x$ to $r$. Since $x=r^{0.4}$, we have $r=x^{1/0.4}=x^{2.5}$. \mk{1}}
+\begin{calc}
+r &= \left(\dfrac{T_3}{T_1}\right)^{\frac12\times2.5}\\
+r &= \left(\dfrac{T_3}{T_1}\right)^{1.25}
+\end{calc}
+\ans{$r=(T_3/T_1)^{1.25}$ for $\gamma=1.4$.}
+\begin{traps}
+Differentiating the \emph{efficiency} & Efficiency has no maximum in $r$: it always rises. Only work has one.\\
+\end{traps}
+\tip{The second derivative is $-2c_vT_3/x^3$, which is negative, so it is a maximum. One line, good impression.}
+\end{pyq}

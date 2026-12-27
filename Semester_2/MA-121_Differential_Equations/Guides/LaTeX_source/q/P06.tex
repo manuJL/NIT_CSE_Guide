@@ -1,0 +1,33 @@
+\begin{pyq}{P06}{Reduce to the standard form $f_1(x,p)=f_2(y,q)$}{Mid 2023 (old) Q5, 5 marks}
+\question{Solve the non-linear partial differential equation by reducing it to the form $f_1(x,p)=f_2(y,q)$:
+\[(x+y)(p+q)^2+(x-y)(p-q)^2=1 .\]}
+
+\what{a complete integral (a solution with two arbitrary constants).}
+
+\method{Change variables $u=x+y$, $v=x-y$ so that $p+q$ and $p-q$ become single derivatives; then separate.}
+
+\step{Let $u=x+y$, $v=x-y$ and write $P=\pd zu$, $Q=\pd zv$. By the chain rule,
+\[p=\pd zx=P\,\pd ux+Q\,\pd vx=P+Q,\qquad q=\pd zy=P\,\pd uy+Q\,\pd vy=P-Q .\] \mk{1 mark}}
+
+\step{Hence $p+q=2P$ and $p-q=2Q$. The equation becomes
+\[u\,(2P)^2+v\,(2Q)^2=1\ \Longrightarrow\ 4uP^2=1-4vQ^2 .\]
+The left side contains only $u$ and $P$, the right side only $v$ and $Q$: this is the form $f_1(u,P)=f_2(v,Q)$. \mk{1 mark}}
+
+\step{Two things that depend on different variables can be equal everywhere only if both are the same constant. Put both sides equal to $a$:
+\[4uP^2=a\Rightarrow P=\sqrt{\frac{a}{4u}}=\frac12\sqrt{\frac au},\qquad 1-4vQ^2=a\Rightarrow Q=\frac12\sqrt{\frac{1-a}{v}} .\] \mk{1 mark}}
+
+\step{Now $\dd z=P\dd u+Q\dd v$. Integrate each part ($\int \tfrac12 u^{-1/2}\dd u=\sqrt u$):
+\[z=\sqrt{a}\,\sqrt{u}+\sqrt{1-a}\,\sqrt{v}+b .\] \mk{1 mark}}
+
+\step{Go back to $x,y$. \mk{1 mark}}
+
+\ans{$z=\sqrt{a(x+y)}+\sqrt{(1-a)(x-y)}+b$, \ $a,b$ arbitrary constants.}
+
+\verify{SymPy: substituting this $z$ into $(x+y)(p+q)^2+(x-y)(p-q)^2$ gives exactly $1$.}
+
+\traps{
+Writing $p=P$, $q=Q$ & After a change of variables both $u$ and $v$ depend on $x$ and on $y$; use the chain rule.\\
+Using two different constants for the two sides & Both sides equal the same constant $a$; the second constant $b$ appears only on integration.\\
+}
+\tip{whenever you see $p+q$ and $p-q$ next to $x+y$ and $x-y$, the substitution $u=x+y$, $v=x-y$ is intended.}
+\end{pyq}

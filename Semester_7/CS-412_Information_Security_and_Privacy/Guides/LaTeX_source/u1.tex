@@ -1,0 +1,195 @@
+\bookpart{2}{The concepts, unit by unit}
+\section{Unit 1: Introduction and classical ciphers}
+\subsection{What we protect: goals, attacks, services}
+\idea{Three goals: \textbf{confidentiality} (nobody else reads it), \textbf{integrity} (nobody changes it unseen), \textbf{availability} (it works when we need it). Together: the CIA triad.}
+\life{A bank letter. The envelope hides the text (confidentiality). The stamp and signature show that it was not changed (integrity). The post office must be open (availability).}
+The \textbf{OSI security architecture} (ITU-T recommendation X.800) looks at security from three sides:
+\cfig{\begin{tikzpicture}[node distance=6mm]
+\node[bx,text width=4.1cm](a){\textbf{Attack}\\ an action that harms the security of information};
+\node[bx,text width=4.1cm,right=of a](b){\textbf{Mechanism}\\ a tool that detects, prevents or repairs an attack};
+\node[bx,text width=4.1cm,right=of b](c){\textbf{Service}\\ what the user gets; made from one or more mechanisms};
+\draw[->,thick](a)--(b);\draw[->,thick](b)--(c);
+\end{tikzpicture}}{The three parts of the OSI security architecture}
+
+\cmp{Point}{Passive attack}{Active attack}{
+What happens & the attacker only listens & the attacker changes, adds or stops data\\
+Kinds & release of message contents; traffic analysis & masquerade; replay; modification of messages; denial of service\\
+Main defence & \textbf{prevent} it, with encryption (detection is hard) & \textbf{detect} it and recover (prevention is hard)\\
+Harms & confidentiality & integrity, authenticity, availability\\}
+
+\needspace{9\baselineskip}
+\textbf{Security services of X.800:}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+\textbf{Service} & \textbf{What it gives} & \textbf{Mechanism that can give it}\\\midrule
+Authentication & the other side is who it claims to be & passwords, certificates, challenge and response\\
+Access control & only allowed people use a resource & permissions, access control lists, firewalls\\
+Data confidentiality & the content stays secret & encryption, routing control\\
+Data integrity & a change is noticed & hash, MAC, digital signature\\
+Non-repudiation & nobody can deny having sent or received & digital signature, notary\\
+Availability (as a property) & the service keeps working & backup, filtering of attack traffic\\\bottomrule
+\end{tabularx}}
+
+\howasked{S1 below; ``Define the three security goals, services and mechanisms'' (Hamirpur MA-411, Nov 2023, Q1).}
+
+\subsection{Standards organisations}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}X@{}}\toprule
+\textbf{Body} & \textbf{Role in security}\\\midrule
+NIST (USA) & publishes FIPS standards and guides: AES (FIPS 197), SHA (FIPS 180-4), SHA-3 (FIPS 202), digital signatures (FIPS 186)\\
+IETF & writes the Internet standards, called RFCs: TLS, IPsec, SSH\\
+ITU-T & telecommunication standards: X.800 (security architecture), X.509 (certificates)\\
+ISO/IEC & international standards: the 27000 family for security management\\
+IEEE & local networks: 802.11 wireless and its security (802.11i)\\\bottomrule
+\end{tabularx}}
+
+\subsection{Models: network security and access security}
+\cfig{\begin{tikzpicture}[node distance=9mm]
+\node[bx](m){Message\\(sender)};\node[bx,right=of m](t){Transform\\with secret};\node[bx,right=20mm of t](u){Transform\\back};\node[bx,right=of u](r){Message\\(receiver)};
+\node[bx,above=9mm of $(t)!0.5!(u)$](tt){Trusted third party\\(gives out the secrets)};\node[bx,below=8mm of $(t)!0.5!(u)$,draw=trapred,fill=trapred!8](o){Opponent};
+\draw[->,thick](m)--(t);\draw[->,thick](t)--node[above,font=\scriptsize]{channel}(u);\draw[->,thick](u)--(r);\draw[->,dashed](tt)-|(t);\draw[->,dashed](tt)-|(u);\draw[->,trapred,thick](o)--($(t)!0.5!(u)$);
+\end{tikzpicture}}{Model for network security: two sides, a channel, and an opponent on the channel}
+Four things must be designed: (1) the algorithm, (2) the secret information, (3) a way to share the secret, (4) a protocol that uses both.\par
+The \textbf{access security model} is about a computer that strangers can reach. First a \emph{gatekeeper} (login, firewall) keeps them out. If one gets in, \emph{internal controls} (logs, intrusion detection) find him.
+
+\subsection{Symmetric cipher model and cryptanalysis}
+Five parts: plaintext $P$, encryption algorithm $E$, secret key $K$, ciphertext $C$, decryption algorithm $D$.
+\keyf{C=E(K,P)\qquad P=D(K,C)}
+\remember{\textbf{Kerckhoffs's principle:} the enemy knows the algorithm. Only the key is secret.}
+Cryptography is classified in three ways: by \textbf{operation} (substitution, transposition, both), by \textbf{number of keys} (one key: symmetric; two keys: asymmetric), and by \textbf{processing} (block or stream).
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}X@{}}\toprule
+\textbf{Attack} & \textbf{What the attacker has} (always also the algorithm and the ciphertext to break)\\\midrule
+Ciphertext only & nothing more; the hardest for him\\
+Known plaintext & some pairs of plaintext and ciphertext with the same key\\
+Chosen plaintext & ciphertext for plaintexts that \emph{he} chose\\
+Chosen ciphertext & plaintext for ciphertexts that he chose\\
+Chosen text & both of the last two\\\bottomrule
+\end{tabularx}}
+
+\textbf{Brute force} tries every key; on average half of the keys are needed. \textbf{Unconditionally secure:} cannot be broken even with endless computing power (only the one-time pad). \textbf{Computationally secure:} breaking costs more than the information is worth, or takes longer than it stays useful.
+\howasked{Exactly this list and the difference between the two kinds of ``secure'' are Q1(a) of CS-741, Hamirpur M.Tech, May 2022. Trichy asked ``types of attacks'' in 2022 and 2025.}
+
+\subsection{Substitution ciphers with one alphabet}
+Write the letters as numbers: A=0, B=1, \dots, Z=25. All work is modulo 26.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.2cm}X@{}}\toprule
+\textbf{Cipher} & \textbf{Encrypt} & \textbf{Decrypt} & \textbf{Keys}\\\midrule
+Caesar (shift, additive) & $C=P+k$ & $P=C-k$ & 25 useful\\
+Multiplicative & $C=P\cdot k$ & $P=C\cdot k^{-1}$ & 12 (those with $\gcd(k,26)=1$)\\
+Affine & $C=aP+b$ & $P=a^{-1}(C-b)$ & $12\cdot26=312$\\
+Monoalphabetic & any mixing of the alphabet & look it up backwards & $26!\approx4\cdot10^{26}$\\\bottomrule
+\end{tabularx}}
+
+\watch{A huge number of keys is not enough. In a monoalphabetic cipher each letter always becomes the same letter. So the most frequent letter still stands out (E in English). This \textbf{frequency attack} breaks it in minutes.}
+
+\textbf{Playfair} works on \emph{pairs} of letters. Fill a $5\times5$ square with the keyword (no letter twice), then the other letters; I and J share a cell. Split the text in pairs. Put a filler X between two equal letters of a pair and at the end if one letter is alone.
+\begin{itemize}
+\item Same row: take the letter to the right of each (after the end go to the start).
+\item Same column: take the letter below each.
+\item Otherwise: take the letter in the \emph{own row} and the \emph{column of the other} letter.
+\end{itemize}
+\textbf{Hill} multiplies a block of $n$ letters with an $n\times n$ key matrix modulo 26. It needs $\gcd(\det K,26)=1$. It hides single-letter frequencies, but it is linear: $n$ known pairs give the key.
+
+\subsection{Polyalphabetic ciphers and the one-time pad}
+\textbf{Vigen\`ere:} repeat the keyword under the text and add: $C_i=P_i+K_{i\bmod m}$. The same letter becomes different letters.
+\begin{wex}{Vigen\`ere, key CAT, text HELLO}
+\begin{center}\begin{tabular}{l|ccccc}Text & H=7 & E=4 & L=11 & L=11 & O=14\\Key & C=2 & A=0 & T=19 & C=2 & A=0\\\midrule Sum mod 26 & 9 & 4 & 4 & 13 & 14\\Cipher & J & E & E & N & O\end{tabular}\end{center}
+\end{wex}
+To break it, find the key length (repeated groups of letters: \emph{Kasiski}), then solve each column as a Caesar cipher.\par
+\textbf{Vernam cipher:} XOR with a key stream. \textbf{One-time pad:} the key is truly random, as long as the message, and never used again. Then the cipher is \emph{perfectly secure}, because every plaintext of that length is equally possible. In practice it is hard to make and to bring so many key letters to the other side.
+
+\subsection{Transposition and product ciphers}
+Transposition keeps the letters and changes their \emph{places}. \textbf{Rail fence:} write the text down and up in $d$ lines and read line by line. \textbf{Columnar:} write in rows, read the columns in the order of the key.\par
+A \textbf{product cipher} does substitution and transposition one after the other, many times. Modern ciphers such as DES and AES are product ciphers.
+\cmp{Point}{Confusion}{Diffusion}{
+Aim & hide the relation between \emph{key} and ciphertext & hide the relation between \emph{plaintext} and ciphertext\\
+How & substitution (S-boxes) & permutation and mixing\\
+Effect & each cipher bit depends on many key bits in a complicated way & one plaintext bit changes many cipher bits\\
+Example & SubBytes in AES & ShiftRows and MixColumns in AES\\}
+\traps{Hill with column vectors when the book uses rows & both are used in books, and the results differ; write which one you use\\
+Forgetting that J is I in Playfair & then the square has 26 letters and does not fit\\
+Dividing modulo 26 & there is no division: multiply with the inverse; it exists only if the gcd with 26 is 1\\}
+
+\solved{1}
+\begin{pyq}{OSI security architecture and standards bodies}{NIT Hamirpur, CSD-410 supplementary Dec 2014, Q1(a)}{5 marks}
+\question{Describe the OSI network security architecture. Mention the role of various standard organisations relevant from the perspective of security implementation.}
+\step{The architecture is ITU-T X.800. It has three parts: \textbf{attacks} (passive and active), \textbf{mechanisms}, \textbf{services}.}
+\step{Attacks. Passive: release of contents, traffic analysis. Active: masquerade, replay, modification, denial of service.}
+\step{Services: authentication, access control, data confidentiality, data integrity, non-repudiation.}
+\step{Mechanisms. \emph{Specific} ones: encipherment, digital signature, access control, data integrity, authentication exchange, traffic padding, routing control, notarisation. \emph{General} ones: trusted functionality, security labels, event detection, audit trail, recovery.}
+\step{Bodies: NIST gives AES and SHA; IETF gives TLS and IPsec; ITU-T gives X.800 and X.509; ISO gives the 27000 family; IEEE gives 802.11 security. Standards let products of different makers work together, and many experts have checked them.}
+\end{pyq}
+
+\begin{pyq}{Hill cipher, 3 by 3}{NIT Hamirpur, CS-422 End-sem May 2023, Q1(a)}{6 marks}\label{q:hill}
+\question{Encrypt and decrypt ``pay more money'' using the Hill cipher with key $K=\begin{pmatrix}17&17&5\\21&18&21\\2&2&19\end{pmatrix}$.}
+We use row vectors, $C=P\,K\bmod26$, as in the newer editions of Stallings.
+\step{Blocks: pay, mor, emo, ney.}
+\step{``pay'' $=(15,0,24)$. First number: $15\cdot17+0\cdot21+24\cdot2=303$, and $303\bmod26=17=$ R.}
+Second: $15\cdot17+0\cdot18+24\cdot2=303\to17=$ R.\par
+Third: $15\cdot5+0\cdot21+24\cdot19=531$, and $531\bmod26=11=$ L.
+\step{In the same way: mor $\to$ MWB, emo $\to$ KAS, ney $\to$ PDH.}
+\step{For decryption find $K^{-1}$. $\det K=-939$, and $-939\bmod26=23$. The inverse of 23 is 17, because $23\cdot17=391=15\cdot26+1$.}
+\step{$K^{-1}=17\cdot\mathrm{adj}(K)\bmod26=\begin{pmatrix}4&9&15\\15&17&6\\24&0&17\end{pmatrix}$.}
+\step{``RRL'' $=(17,17,11)$. First: $17\cdot4+17\cdot15+11\cdot24=587$, and $587\bmod26=15=$ P. Second: $17\cdot9+17\cdot17+0=442\to0=$ A. Third: $17\cdot15+17\cdot6+11\cdot17=544\to24=$ Y.}
+\answer{RRL MWB KAS PDH. Decryption gives PAY MOR EMO NEY again. (With column vectors, $C=KP$, the result is LNS HDL EWM TRW. Both are right if you say which rule you use.)}
+\end{pyq}
+
+\begin{pyq}{Playfair, two questions}{NIT Hamirpur, CS-422 End-sem May 2023, Q2(b), and CSD-410 End-sem Nov 2019, Q1(g)}{4 and 2 marks}\label{q:play}
+\question{(i) Encrypt ``Hide the gold under the carpet'' with the key ``Neso Academy''. (ii) Encrypt ``quillaja'' with the keyword ``jonquil''.}
+\step{Write the key without repeated letters: N E S O A C D M Y. Fill up with the rest of the alphabet (I = J).}
+\begin{center}(i)\ \begin{tabular}{|c|c|c|c|c|}\hline N&E&S&O&A\\\hline C&D&M&Y&B\\\hline F&G&H&I&K\\\hline L&P&Q&R&T\\\hline U&V&W&X&Z\\\hline\end{tabular}\qquad\qquad
+(ii)\ \begin{tabular}{|c|c|c|c|c|}\hline I&O&N&Q&U\\\hline L&A&B&C&D\\\hline E&F&G&H&K\\\hline M&P&R&S&T\\\hline V&W&X&Y&Z\\\hline\end{tabular}\end{center}
+\step{(i) Pairs: HI DE TH EG OL DU ND ER TH EC AR PE T\textbf{X} (one X at the end).}
+HI: same row, so H$\to$I and I$\to$K. DE: same column, so D$\to$G and E$\to$D. TH: rectangle, so T$\to$Q and H$\to$K.
+\begin{center}\small\begin{tabular}{lccccccccccccc}Text&HI&DE&TH&EG&OL&DU&ND&ER&TH&EC&AR&PE&TX\\Cipher&IK&GD&QK&DP&NR&CV&EC&OP&QK&ND&OT&VD&RZ\end{tabular}\end{center}
+\step{(ii) J becomes I. ``quillaja'' is QU IL LA IA.}
+QU: same row, Q$\to$U and U$\to$I (after the end comes the start). IL: same column, I$\to$L and L$\to$E. LA: same row: AB. IA: rectangle: OL.
+\answer{(i) IKGDQKDPNRCVECOPQKNDOTVDRZ. (ii) UILEABOL.}
+\end{pyq}
+
+\begin{pyq}{Rail fence}{NIT Hamirpur, CS-422 End-sem May 2023, Q2(a), and CSD-410 End-sem Nov 2019, Q1(a)}{3 and 2 marks}\label{q:rail}
+\question{(i) Encrypt ``ABCDEFGHIJ'' with depth 4, then decrypt. (ii) Encrypt ``Life is full of surprises''.}
+\step{(i) Write the letters down and up in 4 lines.}
+\begin{center}\ttfamily\begin{tabular}{cccccccccc}A&.&.&.&.&.&G&.&.&.\\.&B&.&.&.&F&.&H&.&.\\.&.&C&.&E&.&.&.&I&.\\.&.&.&D&.&.&.&.&.&J\end{tabular}\end{center}
+\step{Read line by line: AG, BFH, CEI, DJ. Cipher: AGBFHCEIDJ.}
+\step{Decrypt: draw the same zigzag with 10 empty places. The lines have 2, 3, 3, 2 places. Cut the cipher into AG, BFH, CEI, DJ, write them in, and read along the zigzag.}
+\step{(ii) The depth is not given. Take depth 2 and say so. Line 1: L F I F L O S R R S S. Line 2: I E S U L F U P I E.}
+\answer{(i) AGBFHCEIDJ. (ii) With depth 2: LFIFLOSRRSSIESULFUPIE.}
+\end{pyq}
+
+\begin{pyq}{Columnar transposition}{NIT Hamirpur, CS-422 End-sem May 2023, Q2(c)}{3 marks}
+\question{Encrypt ``THANK YOU EVERYONE'' with key HACK, then decrypt.}
+\step{Four columns. Order of the key letters: A, C, H, K. So the columns are read in the order 2, 3, 1, 4.}
+\begin{center}\begin{tabular}{cccc}\textbf{H}(3)&\textbf{A}(1)&\textbf{C}(2)&\textbf{K}(4)\\\midrule T&H&A&N\\K&Y&O&U\\E&V&E&R\\Y&O&N&E\end{tabular}\end{center}
+\step{Column A: HYVO. Column C: AOEN. Column H: TKEY. Column K: NURE.}
+\step{Decrypt: 16 letters and 4 columns give 4 rows. Cut into groups of 4, write them under A, C, H, K, and read the rows.}
+\answer{HYVO AOEN TKEY NURE.}
+\end{pyq}
+
+\begin{pyq}{Affine cipher}{NIT Hamirpur, MA-411 (Mathematics and Computing) End-sem Nov 2023, Q3}{3 marks}\label{q:affine}
+\question{Use the affine cipher to decrypt ``ZEBBW'' with the key pair (7, 2) modulo 26.}
+\step{$C=7P+2$, so $P=7^{-1}(C-2)$. The inverse of 7 is 15, because $7\cdot15=105=4\cdot26+1$.}
+\step{Z=25: $15\cdot(25-2)=345$, and $345\bmod26=7=$ H.}
+E=4: $15\cdot2=30\to4=$ E.\par
+B=1: $15\cdot(-1)=-15\to11=$ L (twice).\par
+W=22: $15\cdot20=300\to14=$ O.
+\answer{HELLO.}
+\watch{NIT Patna printed the same ciphertext in 2026 with $E(x)=7x+3$. Then the result is SPWWZ, which is no word. If a result makes no sense, check your work once, then write the result and the remark.}
+\end{pyq}
+
+\begin{pyq}{One-time pad: one ciphertext, two meanings}{NIT Trichy, CSPC35 End-sem May 2021, Q2(a)}{4 marks}
+\question{(i) Encrypt ``sendmoremoney'' with the key stream 9 0 1 7 23 15 21 14 11 11 2 8 9. (ii) Find a key so that the same ciphertext decrypts to ``cashnotneeded''.}
+\step{Add letter by letter: s=18, $18+9=27\to1=$ B; e=4, $4+0=4=$ E; n=13, $13+1=14=$ O; d=3, $3+7=10=$ K; and so on.}
+\step{The ciphertext is BEOKJDMSXZPMH.}
+\step{(ii) Key = cipher $-$ new plaintext. B$-$c $=1-2=-1\to25$; E$-$a $=4$; O$-$s $=14-18=-4\to22$; \dots}
+\answer{(i) BEOKJDMSXZPMH. (ii) 25 4 22 3 22 15 19 5 19 21 12 8 4. This shows why the one-time pad is perfect: some key exists for \emph{every} text of that length.}
+\end{pyq}
+
+\begin{pyq}{Confusion and diffusion; modular and ordinary arithmetic}{NIT Hamirpur, CS-422 End-sem May 2023, Q1(b)}{4 marks}
+\question{Give the difference between (i) diffusion and confusion, with an example, (ii) modular arithmetic and ordinary arithmetic.}
+\step{(i) Use the table in the section on product ciphers. Example: an S-box gives confusion; a permutation after it spreads the four output bits to different S-boxes of the next round, which gives diffusion.}
+\step{(ii) Ordinary arithmetic has infinitely many numbers. Modular arithmetic has only $0,\dots,n-1$ and the results wrap around, like a clock: $9+5=2$ on a clock with 12 hours.}
+\step{In ordinary arithmetic each number except 0 has an inverse for division. Modulo $n$ a number has an inverse only if $\gcd(a,n)=1$. So from $6\cdot x\equiv6\cdot y\pmod8$ we may \emph{not} conclude $x\equiv y$: $6\cdot3\equiv6\cdot7\equiv2$.}
+\step{Use for ciphers: numbers stay small, and powers modulo $n$ are easy to compute but hard to reverse.}
+\end{pyq}

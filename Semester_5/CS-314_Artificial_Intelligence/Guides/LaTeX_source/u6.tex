@@ -1,0 +1,51 @@
+\section{Unit 6: Where AI is used}
+\subsection{Expert systems and decision support systems}
+\cmp{Point}{Expert system}{Decision support system (DSS)}{
+Task & gives the answer like an expert & helps a manager to decide\\
+Problem & narrow, with rules & partly open, ``what if?''\\
+Parts & rules, inference engine, explanation & data, models, user interface\\
+Who decides & often the system & always the person\\
+Example & MYCIN (infections), XCON (computer orders) & planning of stock or bus routes\\}
+
+\subsection{Speech and vision}
+\textbf{Speech recognition:} sound $\to$ short pieces with features $\to$ \emph{acoustic model} (which sounds?) $\to$ \emph{language model} (which words are likely together?) $\to$ text. By Bayes: choose the words $W$ with the greatest $P(sound\mid W)\,P(W)$. Difficult: accents, noise, words with the same sound (``two'', ``too'').\par
+\textbf{Vision:} picture $\to$ remove noise $\to$ find edges $\to$ find regions $\to$ recognise objects $\to$ describe the scene. Difficult: light, objects behind objects, a 3D world on a 2D picture.
+
+\subsection{Natural language processing (NLP)}
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule\textbf{Level} & \textbf{Question} & \textbf{Example of a problem}\\\midrule Words (morphology) & which parts has the word? & ``unlockable''\\Grammar (syntax) & which structure? & ``I saw the spy with the telescope''\\Meaning (semantics) & what does it mean? & ``bank'': money or river\\Text (discourse) & what refers to what? & ``it'', ``she''\\Use (pragmatics) & what does the speaker want? & ``Can you pass the salt?''\\\bottomrule\end{tabular}\end{center}
+\textbf{Definite clause grammar (DCG):} Prolog lets us write a grammar as it is. \cc{sentence --> np, vp.} means: a sentence is a noun phrase and then a verb phrase.
+
+\subsection{Information retrieval and the semantic web}
+\textbf{Information retrieval:} documents $\to$ words $\to$ inverted index (word $\to$ list of documents) $\to$ query $\to$ ranking by tf-idf and cosine (Unit 4). A search engine adds the links between pages (PageRank).\par
+\textbf{Semantic web:} today pages are written for people. In the semantic web, \emph{meaning} is added for machines:
+\begin{itemize}
+\item \textbf{URI:} a unique name for each thing. \textbf{RDF:} facts as triples: (NIT Hamirpur, locatedIn, Himachal Pradesh).
+\item \textbf{RDFS, OWL:} an \emph{ontology}: classes, subclasses, rules (``each capital is a city'').
+\item \textbf{SPARQL:} the query language. A reasoner finds new triples: X is a capital, so X is a city.
+\end{itemize}
+It is the semantic network of Unit 3 on the scale of the internet. Knowledge graphs of search engines use the same idea.
+
+\solved{6}
+\begin{pyq}{A parser for five sentences}{NIT Hamirpur, CS-472(b) supplementary, Dec 2014, Q3}{Q3}
+\question{Write a parser with a Definite Clause Grammar for: i. Colorless green ideas sleep furiously. ii. Furiously sleep ideas green colorless. iii. I saw the spy with the brown hat. iv. I saw the bird with the telescope. v. I saw the spy with the telescope. Discuss grammatical and meaningful sentences. Draw the parse trees.}
+\codefile[dcg.pl]{prog/dcg.pl}
+\step{Question to Prolog: \cc{phrase(sentence, [i,saw,the,spy,with,the,telescope]).}}
+\step{Result (checked with our own small interpreter): i is accepted (1 tree); ii is not accepted (0 trees); iii, iv and v are accepted with 2 trees each.}
+\F{parse}
+\step{Sentence i is \emph{grammatical but without meaning}: ideas have no colour and do not sleep. (This is Chomsky's famous example of 1957.) Sentence ii has neither.}
+\step{Sentence iii: a person knows that the hat belongs to the spy (tree B), because nobody sees \emph{with} a hat. The grammar cannot know this.}
+\answer{Grammar checks the form, not the meaning. For v both readings are possible; the program needs knowledge of the world.}
+\end{pyq}
+\begin{pyq}{The role of AI in language processing}{NIT Hamirpur, CS-472(b) supplementary, Dec 2014, Q1(a)}{part of Q1}
+\question{Define AI. What is its role in natural language processing?}
+\step{Language is full of double meanings, missing words and new words. Fixed rules are not enough.}
+\step{AI gives: search (which parse tree?), knowledge (what is a spy?), probability (which meaning is more likely?), learning (from large text).}
+\answer{Give the five levels of the table with one use each: spell checker, translator, question answering, chatbot, sentiment of reviews.}
+\end{pyq}
+\begin{pyq}{Chest pain and smoking: Bayes for a doctor's support system}{NIT Delhi, end-sem 2023, Q7}{part of 5 marks}
+\question{Of the patients with chest pain, 50\% have ACS (a heart illness). Of ACS patients 2/3 are smokers, of the others 1/4. Of lung cancer patients 90\% smoke. An ECG tests for ACS, an X-ray for cancer. (a) Draw a belief network. (b) What is P(ACS) if the patient smokes?}
+\F{acs}
+\step{(b) $P(S)=\frac12\cdot\frac23+\frac12\cdot\frac14=0.3333+0.125=0.4583$}
+\step{$P(A\mid S)=0.3333/0.4583=0.727$}
+\answer{(a) As drawn: when smoking is known, ACS and cancer are independent (assumption 2 of the paper). (b) 0.727 $=8/11$.}
+\end{pyq}

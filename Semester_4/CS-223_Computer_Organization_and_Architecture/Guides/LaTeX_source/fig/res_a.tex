@@ -1,0 +1,15 @@
+{\small\begin{tabular}{@{}clcc@{}}\toprule Cycle & Action & $A$ & $Q$\\\midrule
+Start &  & \texttt{00000} & \texttt{1011}\\\addlinespace[2pt]
+1 & shift left & \texttt{00001} & \texttt{011\_}\\
+ & $A\leftarrow A-M$ & \texttt{11110} & \texttt{011\_}\\
+ & negative: restore, $q_0=0$ & \texttt{00001} & \texttt{0110}\\\addlinespace[2pt]
+2 & shift left & \texttt{00010} & \texttt{110\_}\\
+ & $A\leftarrow A-M$ & \texttt{11111} & \texttt{110\_}\\
+ & negative: restore, $q_0=0$ & \texttt{00010} & \texttt{1100}\\\addlinespace[2pt]
+3 & shift left & \texttt{00101} & \texttt{100\_}\\
+ & $A\leftarrow A-M$ & \texttt{00010} & \texttt{100\_}\\
+ & not negative: $q_0=1$ & \texttt{00010} & \texttt{1001}\\\addlinespace[2pt]
+4 & shift left & \texttt{00101} & \texttt{001\_}\\
+ & $A\leftarrow A-M$ & \texttt{00010} & \texttt{001\_}\\
+ & not negative: $q_0=1$ & \texttt{00010} & \texttt{0011}\\\addlinespace[2pt]
+\bottomrule\end{tabular}}

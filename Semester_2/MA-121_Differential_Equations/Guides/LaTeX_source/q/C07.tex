@@ -1,0 +1,23 @@
+\begin{pyq}{C07}{Equation solvable for $x$}{Mid 2021 (old) Q3, 5 marks}
+\question{Solve $x-yp=ap^2$.}
+
+\what{the general solution (in parametric form, with $p$ as parameter).}
+
+\method{Make $x$ the subject: $x=yp+ap^2$ $\to$ differentiate with respect to $y$ using $\od xy=\frac1p$ $\to$ a linear equation in $y$ as a function of $p$ $\to$ solve.}
+
+\step{$x=yp+ap^2$. Differentiate with respect to $y$: $\dfrac1p=p+(y+2ap)\od py$. \mk{1 mark}}
+
+\step{Rearrange: $\dfrac{1-p^2}{p}=(y+2ap)\od py$, so $\od yp-\dfrac{p}{1-p^2}\,y=\dfrac{2ap^2}{1-p^2}$, linear in $y$. \mk{1 mark}}
+
+\step{Integrating factor $e^{-\int\frac{p}{1-p^2}\dd p}=e^{\frac12\log(1-p^2)}=\sqrt{1-p^2}$. Then
+\[\od{}{p}\Big(y\sqrt{1-p^2}\Big)=\frac{2ap^2}{\sqrt{1-p^2}}. \]\mk{1 mark}}
+
+\step{Integrate (put $p=\sin\phi$): $\int\frac{2ap^2}{\sqrt{1-p^2}}\dd p=a\big(\sin^{-1}p-p\sqrt{1-p^2}\big)$. So $y\sqrt{1-p^2}=c+a\sin^{-1}p-ap\sqrt{1-p^2}$. \mk{1 mark}}
+
+\ans{$y=\dfrac{c+a\sin^{-1}p}{\sqrt{1-p^2}}-ap$, \ $x=yp+ap^2$ (parametric form, parameter $p$).}
+\verify{SymPy: for sample $a$, $c$, the slope $\frac{\dd y/\dd p}{\dd x/\dd p}$ equals $p$.}
+\traps{
+Differentiating with respect to $x$ & Since $x$ is the subject, differentiate with respect to $y$ and use $\od xy=\frac1p$.\\
+}
+\tip{if $x$ appears only once and to the first power, the ``solvable for $x$'' route works.}
+\end{pyq}

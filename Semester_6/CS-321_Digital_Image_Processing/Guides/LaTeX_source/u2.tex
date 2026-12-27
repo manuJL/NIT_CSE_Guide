@@ -1,0 +1,208 @@
+\clearpage
+\section{Unit 2: Enhancement, restoration, colour}
+\subsection{Point processing}
+\idea{A \textbf{point operation} changes each pixel alone: $s=T(r)$. $r$ is the old gray level and $s$ the new one. The neighbours do not matter.}
+\pic[.93\linewidth]{curves.pdf}{Left: curves of the main point operations (levels scaled to 0\dots1). Right: used later in the threshold question.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Operation} & \textbf{Formula} & \textbf{Use}\\\midrule
+Negative & $s=L-1-r$ & light details in a dark image (X-ray)\\
+Log & $s=c\log(1+r)$ & spreads dark levels, presses bright ones together; shows a Fourier spectrum\\
+Power law (gamma) & $s=c\,r^{\gamma}$ (with $r$ in 0\dots1) & $\gamma<1$ brighter; $\gamma>1$ darker; corrects screens\\
+Contrast stretching & $s=\dfrac{r-r_{min}}{r_{max}-r_{min}}(L-1)$ & uses the full range from 0 to $L-1$\\
+Thresholding & $s=L-1$ if $r\ge T$, else 0 & black and white image\\
+Level slicing & bright only between $A$ and $B$ & marks one kind of tissue\\
+Bit-plane slicing & show bit $k$ of every pixel & which bits carry information?\\\bottomrule
+\end{tabularx}}
+
+\textbf{The one-line answer to ``spread the intensities so that the lowest is 0 and the highest is $L-1$''} (CS-323, May 2023, Q3) is the contrast stretching formula. Check: $r=r_{min}$ gives 0, and $r=r_{max}$ gives $L-1$.
+
+\subsection{Histogram equalization}
+\idea{The \textbf{histogram} counts how many pixels have each gray level. If all pixels sit in a narrow group, the contrast is low. Equalization spreads them over the full range.}
+\pic{histeq.pdf}{Equalization of a low-contrast image. The bars move apart, but they are never split: the result is not perfectly flat.}
+\begin{wex}{$4\times4$ image with 4 levels}
+Counts: level 0: 1, level 1: 8, level 2: 6, level 3: 1 (16 pixels, $L=4$).
+\step{Running sum: 1, 9, 15, 16.}
+\step{Divide by 16 and multiply by $L-1=3$: $0.19,\ 1.69,\ 2.81,\ 3$.}
+\step{Round: $0\to0$, $1\to2$, $2\to3$, $3\to3$.}
+\end{wex}
+\textbf{General rule.} $n_j$ is the number of pixels with level $j$, and $n$ is the number of all pixels.
+\keyf{s_k=T(r_k)=(L-1)\sum_{j=0}^{k}\frac{n_j}{n}\quad\text{(then round)}}
+\textbf{Why flat?} For a continuous image, $s=(L-1)\int_0^r p_r(w)\,dw$, so $\frac{ds}{dr}=(L-1)\,p_r(r)$. The new density is
+\[p_s(s)=p_r(r)\,\Bigl|\frac{dr}{ds}\Bigr|=\frac{1}{L-1},\]
+which is constant. In a digital image the histogram is only \emph{more} spread, because a bar cannot be split.
+
+\textbf{Histogram specification (matching).} The target histogram is given. (1) Equalize the image: $s_k$. (2) Equalize the target: $G(z_q)$. (3) Map each $s_k$ to the smallest $z_q$ with $G(z_q)\ge s_k$ (or to the closest one; say which rule you use).
+
+\textbf{Local equalization} does the same in a small window around each pixel. It shows details in shadows, but it also makes noise stronger.
+
+\subsection{Spatial filtering}
+\idea{Slide a small table of weights (\textbf{mask}, kernel) over the image. The new pixel is the weighted sum of the pixels under the mask.}
+\keyf{g(x,y)=\sum_{i=-1}^{1}\sum_{j=-1}^{1}w(i,j)\,f(x+i,\,y+j)}
+This is \emph{correlation}. \emph{Convolution} turns the mask by $180^\circ$ first. For symmetric masks both are equal. At the border there are missing neighbours: fill with zeros, repeat the edge pixels (\emph{replicate}), or mirror.
+
+\needspace{9\baselineskip}
+\textbf{Smoothing filters}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{6cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Filter} & \textbf{Result at the pixel} & \textbf{Good against}\\\midrule
+Arithmetic mean & sum of the window / 9 & general noise, but it blurs edges\\
+Geometric mean & 9th root of the product & like the mean, loses less detail\\
+Harmonic mean & $9/\sum(1/f)$ & salt noise; fails for pepper\\
+Contraharmonic & $\sum f^{Q+1}/\sum f^{Q}$ & $Q>0$: pepper; $Q<0$: salt\\
+Median & middle value after sorting & \textbf{salt and pepper}; keeps edges\\
+Max, min & largest, smallest & max: pepper; min: salt\\
+Midpoint & (max $+$ min)/2 & Gaussian and uniform noise\\
+Alpha-trimmed mean & leave out the lowest and highest $d/2$, then average & mixed noise\\\bottomrule
+\end{tabularx}}
+
+The median, max, min and midpoint filters are \textbf{order-statistics} filters: they sort first. They are not linear.
+\pic{noise.pdf}{Mean and median filter against salt-and-pepper noise. The mean spreads each wrong pixel over its neighbours. The median throws it away, but it also damages very thin lines.}
+
+\textbf{Sharpening filters.} Smoothing is adding up; sharpening is taking differences. The \textbf{Laplacian} is the second derivative:
+\[\nabla^2f=f(x{+}1,y)+f(x{-}1,y)+f(x,y{+}1)+f(x,y{-}1)-4f(x,y)\]
+\cfig{\begin{tikzpicture}\foreach \x/\t in {0/Laplacian,3.2/{sharpen: $f-\nabla^2f$},6.4/{sharpen, 8 neighbours},9.6/identity}{\node[font=\scriptsize] at (\x+.6,-1.75){\t};}
+\px{{0,1,0},{1,$-4$,1},{0,1,0}}\begin{scope}[xshift=3.2cm]\px{{0,$-1$,0},{$-1$,5,$-1$},{0,$-1$,0}}\end{scope}\begin{scope}[xshift=6.4cm]\px{{$-1$,$-1$,$-1$},{$-1$,9,$-1$},{$-1$,$-1$,$-1$}}\end{scope}\begin{scope}[xshift=9.6cm]\px{{0,0,0},{0,1,0},{0,0,0}}\end{scope}\end{tikzpicture}}{Useful masks. The weights of a pure edge mask add up to 0; the weights of a sharpening mask add up to 1.}
+\keyf{g=f-\nabla^2f\quad\text{(if the centre of the Laplacian is negative; otherwise use }+)}
+\textbf{Unsharp masking:} subtract a blurred copy to get the \emph{mask}, then add the mask: $g=f+k\,(f-\bar f)$. $k=1$ is unsharp masking; $k>1$ is \textbf{high-boost filtering}.
+\pic{sharp.pdf}{A blurred image and three ways to sharpen it.}
+
+\subsection{Frequency domain}
+\idea{Every image can be written as a sum of waves. \textbf{Low frequencies} are slow changes (sky, light). \textbf{High frequencies} are quick changes (edges, noise). The \textbf{Fourier transform} tells how much of each wave is inside.}
+\life{A music player shows bass on the left and high notes on the right. If you turn down the high notes, the sound becomes soft. An image becomes soft (blurred) in the same way.}
+For an $M\times N$ image:
+\[F(u,v)=\sum_{x=0}^{M-1}\sum_{y=0}^{N-1}f(x,y)\,e^{-j2\pi(ux/M+vy/N)},\qquad f(x,y)=\frac{1}{MN}\sum_u\sum_vF(u,v)\,e^{+j2\pi(ux/M+vy/N)}\]
+\needspace{9\baselineskip}
+\textbf{Properties of the 2D DFT} (CS-323, May 2023, Q8)
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Property} & \textbf{Meaning}\\\midrule
+Separable & do 1D transforms of all rows, then of all columns\\
+Average & $F(0,0)=\sum\sum f=MN\cdot$ average gray level\\
+Linear & $af+bg\ \leftrightarrow\ aF+bG$\\
+Shift in space & $f(x-x_0,y-y_0)\ \leftrightarrow\ F\,e^{-j2\pi(ux_0/M+vy_0/N)}$; the magnitude does not change\\
+Shift in frequency & $f\,(-1)^{x+y}$ moves $F(0,0)$ to the centre\\
+Rotation & if the image turns by an angle, the spectrum turns by the same angle\\
+Periodic & $F(u+M,v)=F(u,v+N)=F(u,v)$\\
+Symmetry & for a real image $F(u,v)=F^*(-u,-v)$\\
+Convolution & $f*h\ \leftrightarrow\ F\cdot H$: \textbf{filtering is multiplication}\\\bottomrule
+\end{tabularx}}
+
+\begin{wex}[data from NIT Trichy, Nov 2025]{1D DFT of $f=[3,7,5,2]$}
+$F(u)=\sum f(x)\,e^{-j2\pi ux/4}$, and $e^{-j\pi/2}=-j$.
+\step{$F(0)=3+7+5+2=17$.}
+\step{$F(1)=3+7(-j)+5(-1)+2(j)=-2-5j$.}
+\step{$F(2)=3-7+5-2=-1$.}
+\step{$F(3)=F(1)^*=-2+5j$.}
+\end{wex}
+\textbf{Steps of filtering:} (1) pad the image with zeros to double size; (2) multiply by $(-1)^{x+y}$; (3) DFT; (4) multiply by $H(u,v)$; (5) inverse DFT, real part; (6) multiply by $(-1)^{x+y}$ again and cut out the image.
+
+$D(u,v)$ is the distance from the centre of the spectrum, and $D_0$ is the \textbf{cut-off} distance.
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Kind} & \textbf{Low-pass} & \textbf{Remark}\\\midrule
+Ideal & $H=1$ if $D\le D_0$, else 0 & sharp cut, strong \textbf{ringing}\\
+Butterworth, order $n$ & $H=\dfrac{1}{1+(D/D_0)^{2n}}$ & $H=0.5$ at $D_0$; small $n$: no visible ringing\\
+Gaussian & $H=e^{-D^2/(2D_0^2)}$ & never any ringing\\\bottomrule
+\end{tabularx}}
+
+\keyf{H_{\text{high-pass}}=1-H_{\text{low-pass}},\qquad H_{\text{high-boost}}=(A-1)+H_{\text{high-pass}}}
+$A\ge1$ is the boost factor. With $A=1$ we have the normal high-pass filter; with $A>1$ a part of the original image is added, so the result does not become dark. (CSD-323, May 2018, Q2(b).)
+\pic{freq.pdf}{The spectrum and three filters with cut-off 15. In the ideal low-pass image you can see waves (ringing) beside the edges.}
+
+\subsection{Homomorphic filtering}
+The image is $f=i\cdot r$. The light $i$ is low frequency, the reflectance $r$ is high frequency. A product cannot be separated by a filter, but a \emph{sum} can. The logarithm turns the product into a sum:
+\cfig{\begin{tikzpicture}[scale=.92,transform shape]\foreach \i/\t in {0/{$\ln$},1/{DFT},2/{$\times H(u,v)$},3/{inverse DFT},4/{$\exp$}}{\node[bx,minimum width=17mm] (h\i) at (\i*2.7,0){\t};}\draw[->,thick] (-1.7,0)node[left]{$f$}--(h0);\foreach \i/\j in {0/1,1/2,2/3,3/4}{\draw[->,thick] (h\i)--(h\j);}\draw[->,thick] (h4)--++(1.7,0)node[right]{$g$};\end{tikzpicture}}{Homomorphic filter: $\ln f=\ln i+\ln r$.}
+\[H(u,v)=(\gamma_H-\gamma_L)\Bigl[1-e^{-c\,D^2/D_0^2}\Bigr]+\gamma_L,\qquad \gamma_L<1<\gamma_H\]
+$\gamma_L<1$ weakens the light; $\gamma_H>1$ strengthens the details. The result has less shadow and more contrast.
+\pic{homo.pdf}{Homomorphic filtering of an image with uneven light.}
+
+\subsection{Restoration}
+\idea{Enhancement asks ``does it look good?''. \textbf{Restoration} asks ``what was the original?''. It uses a model of the damage.}
+\cfig{\begin{tikzpicture}\node (f) at (-1.6,0){$f(x,y)$};\node[bx] (h) at (1.2,0){damage $h$\\(blur)};\node[circle,draw=cbblue,thick] (p) at (4,0){$+$};\node (n) at (4,1.2){noise $\eta$};\node (g) at (5.6,0){$g$};\node[bx,fill=ansgreen!12,draw=ansgreen] (r) at (8.2,0){restoration\\filter};\node (o) at (11,0){$\hat f(x,y)$};\draw[->,thick] (f)--(h);\draw[->,thick] (h)--(p);\draw[->,thick] (n)--(p);\draw[->,thick] (p)--(g);\draw[->,thick] (g)--(r);\draw[->,thick] (r)--(o);\end{tikzpicture}}{Model of damage and restoration: $g=h*f+\eta$, or $G=HF+N$ in the frequency domain.}
+\pic{noisepdf.pdf}{Probability densities of common noise.}
+
+{\small\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}X@{}}\toprule
+\textbf{Noise} & \textbf{Density $p(z)$} & \textbf{Where it comes from}\\\midrule
+Gaussian & $\frac{1}{\sqrt{2\pi}\sigma}e^{-(z-\mu)^2/2\sigma^2}$ & electronic circuits, poor light\\
+Rayleigh & $\frac{2}{b}(z-a)e^{-(z-a)^2/b}$ for $z\ge a$ & range images\\
+Erlang (gamma) & $\frac{a^bz^{b-1}}{(b-1)!}e^{-az}$ for $z\ge0$ & laser images\\
+Exponential & $a\,e^{-az}$ for $z\ge0$ (Erlang with $b=1$) & laser images\\
+Uniform & $\frac{1}{b-a}$ between $a$ and $b$ & model for quantization\\
+Impulse (salt and pepper) & $P_a$ at $a$, $P_b$ at $b$ & switching errors, dead pixels\\\bottomrule
+\end{tabularx}}
+
+\textbf{Inverse filter:} $\hat F=G/H=F+N/H$. Where $H$ is nearly 0, the noise term explodes.
+
+\textbf{Wiener filter} (minimum mean square error). It looks for the $\hat f$ that makes $E\{(f-\hat f)^2\}$ smallest:
+\keyf{\hat F(u,v)=\left[\frac{1}{H}\cdot\frac{|H|^2}{|H|^2+S_\eta/S_f}\right]G(u,v)}
+$S_\eta$ is the power of the noise and $S_f$ that of the image. If there is no noise, it becomes the inverse filter. Where the noise is strong, the bracket goes to 0, and nothing explodes. In practice $S_\eta/S_f$ is not known; use a constant $K$ and try several values. If $K$ is too large the result stays blurred; if it is too small, noise appears.
+
+\subsection{Colour}
+\textbf{RGB} (red, green, blue): adds light; for screens. \textbf{CMY(K)}: takes light away; for printers; $C=1-R,\ M=1-G,\ Y=1-B$. \textbf{HSI}: like human speech. \emph{Hue} is the pure colour as an angle, \emph{saturation} says how little white is mixed in, \emph{intensity} is the brightness.
+\begin{align*}
+I&=\tfrac13(R+G+B), \qquad S=1-\frac{\min(R,G,B)}{I},\\
+\theta&=\cos^{-1}\frac{\frac12[(R-G)+(R-B)]}{\sqrt{(R-G)^2+(R-B)(G-B)}},\qquad H=\theta\ \text{if }B\le G,\ \text{else }360^\circ-\theta
+\end{align*}
+\begin{wex}[data from NIT Trichy, Nov 2025]{RGB (29, 104, 215) to HSI}
+\step{Divide by 255: $R=0.114,\ G=0.408,\ B=0.843$.}
+\step{$I=(0.114+0.408+0.843)/3=0.455$.}
+\step{$S=1-0.114/0.455=0.75$.}
+\step{The formula gives $\theta=143.6^\circ$. Since $B>G$, $H=360^\circ-143.6^\circ=216.4^\circ$ (blue).}
+\end{wex}
+\textbf{Pseudo-colour} gives colours to gray levels (weather maps). To equalize a colour image, equalize only $I$; if you treat R, G and B alone, the colours change.
+
+\traps{Dividing by $L$ in equalization & Multiply by $L-1$, the highest level.\\
+Using the \emph{new} pixels while filtering & Always read from the old image and write into a new one.\\
+``The median of 9 values is the 5th in the window'' & The 5th after \emph{sorting}.\\
+Adding the Laplacian with centre $-4$ & Subtract it. Otherwise the image becomes more blurred.\\
+``Low-pass keeps details'' & Low-pass keeps the slow changes and blurs.\\}
+
+\solved{2}
+\begin{pyq}{Equalization and specification of a $3\times3$ image}{NIT Hamirpur, CS-323 end-sem, May 2022 (paper 345), Q2}{5 marks}
+\question{Perform histogram equalization for the image with rows 1 3 5 / 4 4 3 / 5 2 2. Then perform histogram specification to the target $P_k=0,0,0,0,20,20,16,8$.}
+\step{The target has 8 levels, so we use $L=8$ (3 bits) and $n=9$.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrrrr@{}}\toprule Level $r$&0&1&2&3&4&5&6&7\\\midrule Count&0&1&2&2&2&2&0&0\\Running sum&0&1&3&5&7&9&9&9\\$7\times$ sum$/9$&0&0.78&2.33&3.89&5.44&7&7&7\\\textbf{$s$ (rounded)}&0&\textbf1&\textbf2&\textbf4&\textbf5&\textbf7&7&7\\\bottomrule\end{tabular}\end{center}
+\step{Equalized image: rows 1 4 7 / 5 5 4 / 7 2 2.}
+\step{Target: total $20+20+16+8=64$. Running sum: 0, 0, 0, 0, 20, 40, 56, 64.}
+\step{$G(z)=7\times$ sum$/64$ for $z=4,5,6,7$: $2.19,\ 4.38,\ 6.13,\ 7$, rounded $2,4,6,7$.}
+\step{Map with the rule ``smallest $z$ with $G(z)\ge s$'': $s=1\to4$, $2\to4$, $4\to5$, $5\to6$, $7\to7$.}
+\cfig{\begin{tikzpicture}\px{{1,3,5},{4,4,3},{5,2,2}}\node[font=\scriptsize] at (.6,-1.75){original};\begin{scope}[xshift=3.4cm]\px{{1,4,7},{5,5,4},{7,2,2}}\node[font=\scriptsize] at (.6,-1.75){equalized};\end{scope}\begin{scope}[xshift=6.8cm]\px{{4,5,7},{6,6,5},{7,4,4}}\node[font=\scriptsize] at (.6,-1.75){specified};\end{scope}\end{tikzpicture}}{Result.}
+\answer{As in the figure. The specified image uses only the levels 4 to 7, as the target demands. With the rule ``closest value'', the level $s=5$ lies exactly between 4 and 6, so 5 is also possible: write your rule.}
+\end{pyq}
+\begin{pyq}{Is a second equalization useful?}{NIT Hamirpur, CS-323 end-sem, May 2023, Q2; also May 2022 (paper 345), Q6}{5 marks}\label{q:twice}
+\question{Show that a second pass of histogram equalization will produce exactly the same result as the first pass. (2022: Is the operation idempotent? Also devise a $3\times3$ identity mask.)}
+\step{First pass: $s_k=(L-1)\sum_{j\le k}n_j/n$.}
+\step{The new level $s_k$ contains the pixels that had level $r_k$. So the count of level $s_k$ is $n_{s_k}=n_{r_k}$.}
+\step{$T$ never decreases, so the order of the levels stays the same. The pixels with new level $\le s_k$ are exactly those with old level $\le r_k$.}
+\step{Second pass on the level $s_k$:}
+\[v_k=(L-1)\sum_{j\le k}\frac{n_{s_j}}{n}=(L-1)\sum_{j\le k}\frac{n_{r_j}}{n}=s_k\]
+\step{If two old levels were rounded to the same new level, their counts are added, and the running sum up to this level is still the same. So the result is also the same.}
+\answer{$v_k=s_k$: the second pass changes nothing. The operation is idempotent. The identity mask has 1 in the centre and 0 elsewhere.}
+\pyfile[dip.py: equalization twice, mean and median filter]{prog/dip.py}
+\outfile{prog/dip.out}
+\end{pyq}
+\begin{pyq}{Mean and max--min filter with replicate padding}{NIT Hamirpur, CS-323 end-sem, May 2022 (paper 349), Q4}{5 marks}
+\question{Image: rows 6 5 4 3 / 5 1 7 4 / 6 2 3 6 / 4 2 1 3. Use replicate padding. Give the output of (a) the arithmetic mean filter, (b) the max--min filter.}
+\step{Replicate padding: repeat the outer rows and columns once. The image becomes $6\times6$.}
+\cfig{\begin{tikzpicture}\px{{6,6,5,4,3,3},{6,6,5,4,3,3},{5,5,1,7,4,4},{6,6,2,3,6,6},{4,4,2,1,3,3},{4,4,2,1,3,3}}\draw[cbblue,very thick] (.3,-.3) rectangle (2.7,-2.7);\draw[trapred,very thick] (-.3,.3) rectangle (1.5,-1.5);\begin{scope}[xshift=5cm,yshift=-6mm]\px{{45,43,36,35},{42,39,35,40},{35,31,29,37},{34,25,23,29}}\node[font=\scriptsize] at (.9,-2.4){window sums};\end{scope}\begin{scope}[xshift=9cm,yshift=-6mm]\px{{5,5,4,4},{5,4,4,4},{4,3,3,4},{4,3,3,3}}\node[font=\scriptsize] at (.9,-2.4){mean = sum/9, rounded};\end{scope}\end{tikzpicture}}{Blue: the original image. Red: the window for the first pixel, sum $6+6+5+6+6+5+5+5+1=45$.}
+\step{(a) First pixel: $45/9=5$. Second pixel: $6+5+4+6+5+4+5+1+7=43$, so $43/9=4.78\approx5$. Go on like this.}
+\step{(b) ``Max--min'' is not a standard name. We give both parts, so every reading can be answered:}
+\cfig{\begin{tikzpicture}\px{{6,7,7,7},{6,7,7,7},{6,7,7,7},{6,6,6,6}}\node[font=\scriptsize] at (.9,-2.4){max};\begin{scope}[xshift=3.6cm]\px{{1,1,1,3},{1,1,1,3},{1,1,1,1},{2,1,1,1}}\node[font=\scriptsize] at (.9,-2.4){min};\end{scope}\begin{scope}[xshift=7.2cm]\px{{5,6,6,4},{5,6,6,4},{5,6,6,6},{4,5,5,5}}\node[font=\scriptsize] at (.9,-2.4){max $-$ min (range)};\end{scope}\begin{scope}[xshift=10.8cm]\px{{3.5,4,4,5},{3.5,4,4,5},{3.5,4,4,4},{4,3.5,3.5,3.5}}\node[font=\scriptsize] at (.9,-2.4){(max + min)/2};\end{scope}\end{tikzpicture}}{The max filter, the min filter, their difference, and the midpoint filter.}
+\answer{See the tables. The range is large at edges; the midpoint filter smooths.}
+\end{pyq}
+\begin{pyq}{Digital negative, and removing the last bit}{NIT Hamirpur, CS-323 end-sem, May 2022 (paper 345), Q5}{5 marks}
+\question{Obtain the digital negative of the image with rows 1 2 3 / 6 5 4 / 7 3 1. What would be the impact of the removal of the last bit on the histogram?}
+\step{The largest value is 7, so it is a 3-bit image with $L=8$. Negative: $s=7-r$. Rows: 6 5 4 / 1 2 3 / 0 4 6.}
+\step{Removing the last bit means $r\to2\lfloor r/2\rfloor$. So $0,1\to0$; $2,3\to2$; $4,5\to4$; $6,7\to6$.}
+\begin{center}\small\begin{tabular}{@{}lrrrrrrrr@{}}\toprule Level&0&1&2&3&4&5&6&7\\\midrule Before&0&2&1&2&1&1&1&1\\After&2&0&3&0&2&0&2&0\\\bottomrule\end{tabular}\end{center}
+\answer{Neighbouring bars join in pairs. Only 4 levels are left, all odd levels are empty, the remaining bars are higher, and the image becomes a little darker. In a smooth area false contours can appear.}
+\end{pyq}
+\begin{pyq}{Laplacian and unsharp masking}{NIT Hamirpur, MA-450 (Mathematics and Computing) end-sem, Dec 2023, Q3(b)}{3 marks}
+\question{Show that subtracting the Laplacian from an image is proportional to unsharp masking.}
+\step{Let $\Sigma$ be the sum of the four neighbours. Then $\nabla^2f=\Sigma-4f$.}
+\[f-\nabla^2f=5f-\Sigma=6f-(\Sigma+f)\]
+\step{$\Sigma+f$ is the sum of five pixels, so $\Sigma+f=5\bar f$, where $\bar f$ is the local average.}
+\[f-\nabla^2f=6f-5\bar f=5\,(1.2f-\bar f)\]
+\answer{This is a constant times (weighted image $-$ blurred image), which is unsharp masking.}
+\end{pyq}

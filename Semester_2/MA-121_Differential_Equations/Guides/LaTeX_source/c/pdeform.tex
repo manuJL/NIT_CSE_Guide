@@ -1,0 +1,41 @@
+\subsection{What a PDE is; order, degree; forming a PDE}\label{t:pdeform}
+\begin{topic}[End 2025]{Partial differential equations: from zero}
+\begin{idea}When $z$ depends on two variables $x$ and $y$, it has two rates of change: $p=\pd zx$ (move in $x$ only) and $q=\pd zy$ (move in $y$ only). An equation linking $x,y,z,p,q$ (and maybe $r=z_{xx}$, $s=z_{xy}$, $t=z_{yy}$) is a partial differential equation (PDE). We \emph{form} a PDE by eliminating arbitrary constants or arbitrary functions from a given relation.\end{idea}
+
+\begin{life}The height $z$ of a hilly landscape depends on east--west position $x$ and north--south position $y$. The slope you feel walking east is $p$; walking north it is $q$.\end{life}
+
+\textbf{Numbers first.} $z=x^2y$: at $(1,2)$, $z=2$, $p=2xy=4$, $q=x^2=1$. Moving a little east ($x=1.01$): $z\approx2.0402$, a change of $0.0402\approx4\times0.01$. \checkmark
+
+\begin{center}\small\begin{tabular}{lll}\toprule Notation & Meaning & Example for $z=x^2y$\\\midrule
+$p=z_x$ & slope in $x$ & $2xy$\\ $q=z_y$ & slope in $y$ & $x^2$\\ $r=z_{xx}$ & curvature in $x$ & $2y$\\ $s=z_{xy}$ & mixed & $2x$\\ $t=z_{yy}$ & curvature in $y$ & $0$\\\bottomrule\end{tabular}\end{center}
+
+\textbf{Order} = the highest derivative present; \textbf{degree} = the power of that highest derivative once the equation is free of radicals and fractions in the derivatives. Example: $z_{xx}^2+z_y=0$ has order $2$, degree $2$.
+
+\keyf{\text{eliminate }n\text{ constants}\Rightarrow\text{differentiate to get }n\text{ more equations}\\ \text{eliminate functions}\Rightarrow\text{use }p,q\ (\text{and }r,s,t)}
+
+\recognise{
+$z=$ expression with constants $a$, $b$ & differentiate in $x$ and in $y$, eliminate $a,b$ (F01(i))\\
+$z=f(u)$ with one arbitrary function & $p=f'u_x$, $q=f'u_y$; divide to remove $f'$\\
+$z=xf(x+t)+g(x+t)$, two functions & second derivatives needed (F01(ii))\\}
+
+\begin{recipe}
+\item Count what must be eliminated.
+\item Differentiate as many times as needed (each in $x$ and/or $y$).
+\item Combine to remove every constant or function.
+\end{recipe}
+
+\begin{remember}$n$ constants need $n$ extra equations; the answer must contain no $a$, $b$, $f$, $g$.\end{remember}
+
+\asked{End 2025 Q4(a): define order and degree; form PDEs from $z=(x^2+a)(y^2+b)$ and $z=xf_1(x+t)+f_2(x+t)$.}
+
+\begin{fullmarks}[5 marks]Definitions with one example each (1); first formation with both derivatives and the elimination (2); second formation (2).\end{fullmarks}
+\end{topic}
+
+\ifconcepts
+\begin{example}{two quick formations}
+\question{Form the PDE from (i) $z=(x+a)(y+b)$, (ii) $z=f(x^2-y^2)$.}
+\step{(i) $p=y+b$, $q=x+a$, so $pq=(x+a)(y+b)=z$.}
+\step{(ii) $p=2xf'$, $q=-2yf'$; dividing removes $f'$: $\frac pq=-\frac xy$, so $yp+xq=0$.}
+\ans{(i) $pq=z$; (ii) $yp+xq=0$.}
+\end{example}
+\fi

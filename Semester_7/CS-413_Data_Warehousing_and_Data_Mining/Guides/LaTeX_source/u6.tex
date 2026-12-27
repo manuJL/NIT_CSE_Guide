@@ -1,0 +1,127 @@
+\section{Unit 6: Cluster analysis and other trends}
+\subsection{What clustering does}
+\idea{Put similar objects into one group, different ones into different groups. Nobody gives the classes before.}
+\life{You sort a box of mixed screws without labels: by length and thickness.}
+\textbf{Distances} between $(x_1,\dots)$ and $(y_1,\dots)$: Euclid $\sqrt{\sum(x_i-y_i)^2}$; Manhattan $\sum|x_i-y_i|$. For yes/no data: \emph{simple matching} (differences / all); \emph{Jaccard distance} without the double ``no''. For nominal data: share of attributes that differ. Mixed data: average of the single distances. Normalise first.
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.1cm}XX@{}}\toprule
+\textbf{Family} & \textbf{Methods} & \textbf{Good} & \textbf{Bad}\\\midrule
+Partitioning & k-means, k-medoids (PAM, CLARA) & simple, fast & $k$ must be known; only round groups\\
+Hierarchical & AGNES, DIANA, BIRCH, CURE, Chameleon & no $k$, dendrogram & a wrong step cannot be undone; slow\\
+Density-based & DBSCAN, OPTICS, DENCLUE & any shape, finds noise & sensitive to its parameters\\
+Grid-based & STING, WaveCluster, CLIQUE & speed depends on cells, not on objects & borders only along cells\\
+Model-based & EM, COBWEB, SOM & soft membership, theory & slow; model must fit\\\bottomrule
+\end{tabularx}}
+
+\subsection{Partitioning: k-means and k-medoids}
+\begin{wex}[steps]{the k-means algorithm}
+\begin{enumerate}
+\item Choose $k$ centres.
+\item Give each point to its nearest centre.
+\item New centre = mean of the points of the group.
+\item Repeat 2 and 3 until no point changes.
+\end{enumerate}
+\end{wex}
+It makes the sum of squared errors $E=\sum_i\sum_{x\in C_i}\lVert x-m_i\rVert^2$ smaller in each step, but may stop at a \emph{local} minimum. Cure: several starts, or k-means++. \textbf{Choice of $k$:} draw $E$ against $k$ and take the ``elbow''.
+\begin{wex}{local minimum in one dimension}
+Points 1, 2, 8, 9, 20, 21 and $k=3$. Start at 1, 2, 8: the groups stay \{1\}, \{2\}, \{8, 9, 20, 21\}; $E=145$. Start at 1, 8, 20: \{1, 2\}, \{8, 9\}, \{20, 21\}; $E=1.5$.
+\end{wex}
+\textbf{k-medoids (PAM)}: the centre is a real object; less sensitive to outliers, but slower. CLARA works on samples.
+\subsection{Hierarchical methods}
+\textbf{Agglomerative} (bottom-up): each object is a group; join the two nearest, again and again. \textbf{Divisive} (top-down): the reverse. Distance between groups: \textbf{single link} = nearest pair (long chains), \textbf{complete link} = farthest pair (compact), \textbf{average link}. The picture is a \textbf{dendrogram}; cutting it at a height gives the groups. \begin{wex}{three kinds of links on five numbers}
+Points 1, 2, 4, 7, 11. All kinds join 1 and 2 first (distance 1). Then:
+\begin{center}\small\begin{tabular}{lllll}&2nd join&3rd join&4th join\\\midrule Single&\{1,2\} + 4 at 2&+ 7 at 3&+ 11 at 4\\Complete&\{1,2\} + 4 at 3 (tie with 4, 7)&7 + 11 at 4&all at 10\end{tabular}\end{center}
+Single link makes a chain, complete link makes two compact groups \{1, 2, 4\} and \{7, 11\}.
+\end{wex}
+\textbf{BIRCH} stores only $(N,\text{sum},\text{sum of squares})$ of small groups in a tree and reads the data once.
+\subsection{Density-based: DBSCAN}
+Two parameters: radius $\varepsilon$ and $MinPts$. \textbf{Core point}: at least $MinPts$ points (with itself) within $\varepsilon$. \textbf{Border point}: near a core point, but not core. \textbf{Noise}: the rest. Core points that reach each other form one group.
+\begin{wex}{DBSCAN on a line}
+Points 1, 2, 3, 8, 9, 10, 20; $\varepsilon=1$, $MinPts=3$. Around 2: \{1, 2, 3\}, core. Around 9: \{8, 9, 10\}, core. 1, 3, 8, 10 are border points. 20 is noise. Groups: \{1, 2, 3\}, \{8, 9, 10\}.
+\end{wex}
+\subsection{Grid, model, high dimensions, constraints}
+\textbf{STING}: space is cut into cells on several levels, each cell stores count, mean, minimum, maximum. \textbf{EM}: each group is a normal distribution; step E calculates the probability of each point for each group, step M the new means and variances.\par
+\textbf{High dimensions:} distances become nearly equal and many attributes are noise. \emph{Subspace clustering} looks for groups in some of the dimensions: \textbf{CLIQUE} finds dense cells in one dimension and joins them like Apriori. \textbf{PROCLUS} chooses dimensions for each group.\par
+\textbf{Constraints:} obstacles (a river between houses), must-link and cannot-link pairs, least size of a group.
+\subsection{Outlier analysis}
+\textbf{Statistical} (far from the mean of a distribution), \textbf{distance-based} (few neighbours), \textbf{density-based} (LOF: density much lower than that of the neighbours), \textbf{deviation-based}. Kinds: global, contextual (30 degrees in January), collective. Used against fraud and intruders.
+\subsection{Other trends}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3cm}X@{}}\toprule
+\textbf{Technique} & \textbf{Idea}\\\midrule
+Neural networks & learn from examples; rules can be read out of a trained net by grouping the values of the hidden units; \textbf{SOM} = map of units in which neighbours learn together\\
+Genetic algorithm & a rule is a bit string: ``IF A1 AND NOT A2 THEN C2'' = 100. A population changes by \emph{selection, crossover, mutation}; fitness = accuracy\\
+Rough sets & classes that the attributes cannot separate exactly get two approximations\\
+Fuzzy sets & membership from 0 to 1: income 49 000 is ``high'' with 0.96 instead of no\\
+Text mining & words as counts (TF-IDF), summaries, groups of texts\\
+Genomics & similar gene sequences, genes that are active together\\
+Web mining & content (texts), structure (links: PageRank), usage (logs)\\\bottomrule
+\end{tabularx}}
+
+\begin{wex}{rough set}
+Persons with the same data: \{1, 2\} (fever, cough), \{3, 4\} (fever), \{5\} (nothing). Ill are 1, 2, 3. \textbf{Lower} approximation (surely ill) = \{1, 2\}. \textbf{Upper} (possibly ill) = \{1, 2, 3, 4\}. The border \{3, 4\} cannot be decided.
+\end{wex}
+\begin{wex}{genetic crossover}
+Parents 100\textbar11 and 011\textbar00, cut after the third bit: children 10000 and 01111. Mutation of the last bit: 10001.
+\end{wex}
+\textbf{PageRank:} a page is important if important pages link to it.
+\keyf{PR(p)=(1-d)+d\sum_{q\to p}\frac{PR(q)}{L(q)}}
+$d$ = damping factor, $L(q)$ = number of links that leave $q$. (Other form: $(1-d)/N$ in front; then all values add up to 1.)
+\traps{Forgetting to calculate the centres again & at least two rounds, until nothing changes\\
+Single link: taking the average & it is the \emph{smallest} distance\\
+``k-means finds the best groups'' & only a local optimum\\
+PageRank: dividing by the incoming links & divide by the \emph{outgoing} links of the source\\}
+
+\solved{6}
+\begin{pyq}{Single-link dendrogram}{NIT Hamirpur, CS-421 End-sem May 2023, Q1; CS-432 End-sem Dec 2023, Q2(b) (the same table)}{10 and 8 marks}\label{q:dend}
+\question{What is clustering? Discuss the agglomerative algorithm and plot a dendrogram with single link. Distances: EA 1, EC 2, EB 2, ED 3, AC 2, AB 5, AD 3, CB 1, CD 6, BD 3.}
+\step{Smallest distance 1: join E and A. Also C and B have distance 1: join them.}
+\step{New distances (minimum): \{E,A\}--\{C,B\}: $\min(2,2,2,5)=2$. \{E,A\}--D: $\min(3,3)=3$. \{C,B\}--D: $\min(6,3)=3$.}
+\step{Smallest is 2: join to \{E,A,C,B\}. Distance to D: 3. Join at 3.}
+\cfig{\begin{tikzpicture}[font=\footnotesize,yscale=0.75]
+\foreach\x/\n in{0/E,1/A,2.4/C,3.4/B,5/D}\node at(\x,-0.35){\n};
+\draw[thick](0,0)--(0,1)--(1,1)--(1,0)(2.4,0)--(2.4,1)--(3.4,1)--(3.4,0)(0.5,1)--(0.5,2)--(2.9,2)--(2.9,1)(1.7,2)--(1.7,3)--(5,3)--(5,0)(3.35,3)--(3.35,3.4);
+\draw[->](-1,0)--(-1,3.6)node[above]{distance};\foreach\y in{1,2,3}\draw(-1.08,\y)--(-0.92,\y)node[left=3pt]{\y};\draw[dashed,trapred](-1,1.5)--(5.6,1.5)node[right]{cut: \{E,A\}, \{C,B\}, \{D\}};
+\end{tikzpicture}}{Dendrogram}
+\answer{E--A at 1, C--B at 1, both pairs at 2, D at 3.}
+\end{pyq}
+
+\begin{pyq}{k-means with three seeds}{NIT Hamirpur, CSD-421 End-sem May 2022, Q6; NIT Patna, CS6403 End-sem 2022, Q4 (only one round)}{8 and 12 marks}\label{q:km}
+\question{A1 (2,10), A2 (2,5), A3 (8,4), A4 (5,8), A5 (7,5), A6 (6,4), A7 (1,2), A8 (4,9). Three clusters, Euclidean distance, seeds A1, A4, A7.}
+\step{Round 1, distances to (2,10), (5,8), (1,2):}
+\begin{center}\small\begin{tabular}{lccccl}\toprule Point&to 1&to 2&to 3&&Cluster\\\midrule A1&\textbf{0}&3.61&8.06&&1\\A2&5&4.24&\textbf{3.16}&&3\\A3&8.49&\textbf{5}&7.28&&2\\A4&3.61&\textbf{0}&7.21&&2\\A5&7.07&\textbf{3.61}&6.71&&2\\A6&7.21&\textbf{4.12}&5.39&&2\\A7&8.06&7.21&\textbf{0}&&3\\A8&2.24&\textbf{1.41}&7.62&&2\\\bottomrule\end{tabular}\end{center}
+Centres: (2, 10); (6, 6); (1.5, 3.5). \emph{(This is the full answer for the Patna paper.)}
+\step{Round 2: A8 goes to cluster 1 (2.24 against 3.61). Centres (3, 9.5); (6.5, 5.25); (1.5, 3.5).}
+\step{Round 3: A4 goes to cluster 1 (2.50 against 3.13). Centres (3.67, 9); (7, 4.33); (1.5, 3.5).}
+\step{Round 4: nothing changes. Stop.}
+\answer{\{A1, A4, A8\}, \{A3, A5, A6\}, \{A2, A7\}.}
+\end{pyq}
+
+\begin{pyq}{Clustering methods with examples}{NIT Hamirpur, CSD-421 End-sem May 2018, Q7; NIT Patna End-sem 2022, Q5(b)}{7 and 6 marks}
+\question{What is clustering? Explain various methods of clustering with suitable examples.}
+\step{Definition, one everyday example, and the table of the five families.}
+\step{Give one tiny calculation for two of them: the one-dimensional k-means example and the DBSCAN example of this unit. Draw one dendrogram.}
+\step{Close with a use for each: k-means for customers, hierarchical for species, DBSCAN for places on a map.}
+\end{pyq}
+
+\begin{pyq}{Hierarchical F-measure}{NIT Hamirpur, CSD-421 End-sem May 2022 (dual degree), Q2; CS-719 (M.Tech) Dec 2020, Q2}{10 and 9 marks}\label{q:hf}
+\question{Eight objects. Class I: p1, p2, p3. Class II: p4 to p8. Tree: all $\to$ \{p1,p2,p4,p5\} and \{p3,p6,p7,p8\}; these $\to$ \{p1,p2\}, \{p4,p5\} and \{p3,p6\}, \{p7,p8\}. Compute the hierarchical F-measure.}
+\step{For each class $i$ and each node $j$: $F(i,j)=\dfrac{2\,n_{ij}}{n_i+n_j}$ (the same as $2PR/(P+R)$). Take the best node of each class.}
+\begin{center}\small\begin{tabular}{lcc}\toprule Node&Class I ($n_i=3$)&Class II ($n_i=5$)\\\midrule all 8&$6/11=0.55$&$10/13=\mathbf{0.77}$\\\{p1,p2,p4,p5\}&$4/7=0.57$&$4/9=0.44$\\\{p3,p6,p7,p8\}&$2/7=0.29$&$6/9=0.67$\\\{p1,p2\}&$4/5=\mathbf{0.80}$&0\\\{p4,p5\}&0&$4/7=0.57$\\\{p3,p6\}&$2/5=0.40$&$2/7=0.29$\\\{p7,p8\}&0&$4/7=0.57$\\\bottomrule\end{tabular}\end{center}
+\step{Weighted sum: $F=\frac38\cdot0.80+\frac58\cdot0.769=0.781$.}
+\answer{0.78}
+\end{pyq}
+
+\begin{pyq}{PageRank by hand}{NIT Hamirpur, CS-719 (M.Tech) Dec 2020, Q5; CSD-421 End-sem May 2022 (dual degree), Q5}{8 and 10 marks}\label{q:pr}
+\question{(i) $d=0.85$. A has rank 1 and a link to B; B has 2 and links to C, D; C has 3 and links to B, D; D has 2 and links to A, B, C. (ii) $d=0.60$, five pages: A$\to$B; B$\to$A, C; C$\to$D, E; D$\to$A, E; E$\to$B. Find the PageRanks and the highest.}
+\step{(i) One step from the given ranks:}
+$A=0.15+0.85\cdot\frac23=0.717$\par
+$B=0.15+0.85\,(1+\frac32+\frac23)=2.842$\par
+$C=0.15+0.85\,(\frac22+\frac23)=1.567$\par
+$D=0.15+0.85\,(\frac22+\frac32)=2.275$
+\step{Repeated until nothing changes: $A=0.477$, $B=1.326$, $C=1.041$, $D=1.156$. The highest is B.}
+\step{(ii) Start with 1 everywhere:}
+\begin{center}\small\begin{tabular}{lccccc}Round&A&B&C&D&E\\\midrule1&1.000&1.600&0.700&0.700&1.000\\2&1.090&1.600&0.880&0.610&0.820\\\dots\\end&1.064&1.553&0.866&0.660&0.858\end{tabular}\end{center}
+For example $A=0.4+0.6\,(B/2+D/2)$, $B=0.4+0.6\,(A+E)$, $C=0.4+0.6\,B/2$, $D=0.4+0.6\,C/2$, $E=0.4+0.6\,(C/2+D/2)$. You may also solve these five equations directly.
+\answer{B has the highest rank in both questions. (With the form $(1-d)/N$ divide the final values by $N$.)}
+\end{pyq}

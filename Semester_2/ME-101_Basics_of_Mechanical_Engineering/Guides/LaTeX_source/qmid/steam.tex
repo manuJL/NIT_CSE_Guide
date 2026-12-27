@@ -1,0 +1,517 @@
+% ===================== SOLVED PAST QUESTIONS: steam =====================
+\subsection{Solved past questions: steam}
+\begin{pyq}[label={q:steam1}]{Explain five steam terms}{Mid Oct 2023 (Sec.\ C) Q1 [5 marks] \textbullet\ similar: End May 2025 Q1 [10 marks], End May 2026 Q1(b),(d),(e)}
+Explain: latent heat, dryness fraction, enthalpy of wet steam, superheated steam, specific volume of a mixture. (End May 2025 asks pairs: boiling and melting point; saturation temperature and pressure; superheat and subcooling; quality and wetness fraction; latent heat and superheated steam.)
+\tcblower
+\asked{Explain five steam terms. Give a definition, a formula and an example for each.}
+\method{draw one $T$--$h$ diagram and point to each term on it.}
+\step{\textbf{Latent heat} ($h_{fg}$): heat needed to change 1 kg of saturated water into dry saturated steam at constant temperature and pressure. At 1 bar: 2258 kJ/kg. It falls as pressure rises and is zero at the critical point.}
+\step{\textbf{Dryness fraction (quality)}: the mass of dry steam $m_g$ divided by the total mass (dry steam plus water $m_f$). Example: 0.9 kg of dry steam with 0.1 kg of water.}
+\begin{calc}
+x &= \dfrac{m_g}{m_g+m_f}\\
+x &= \dfrac{0.9}{0.9+0.1} = 0.9\\
+\text{wetness fraction} &= 1-x = 0.1
+\end{calc}
+
+\step{\textbf{Enthalpy of wet steam}: heat of the saturated water plus the part $x$ of the latent heat. Example at 1 bar with $x=0.9$:}
+\begin{calc}
+h &= h_f+x\,h_{fg}\\
+h &= 417.4+0.9(2257.5) = 2449\unit{kJ/kg}
+\end{calc}
+
+\step{\textbf{Superheated steam}: steam hotter than $T_s$ at its pressure. Its enthalpy is $h=h_g+c_{ps}(T_{sup}-T_s)$. Example at 1 bar and $150^\circ$C:}
+\begin{calc}
+\text{degree of superheat} &= T_{sup}-T_s\\
+\text{degree of superheat} &= 150-99.6 = 50.4^\circ\text{C}
+\end{calc}
+
+\step{\textbf{Specific volume of the mixture}: the volume of the water part plus the volume of the steam part. The volume of water $v_f$ (0.001 m$^3$/kg) is tiny, so it can be left out. Example at 1 bar with $x=0.9$:}
+\begin{calc}
+v &= (1-x)v_f+x\,v_g\\
+v &= 0.9\times1.694 = 1.525\unit{m^3/kg}
+\end{calc}
+
+\step{For the pairs asked in 2025 add these terms:
+\begin{itemize}
+\item \textbf{Boiling point}: the temperature at which a liquid turns to vapour ($100^\circ$C for water at 1 atm).
+\item \textbf{Melting point}: the temperature at which a solid turns to liquid ($0^\circ$C for ice at 1 atm).
+\item \textbf{Saturation temperature}: the boiling temperature at a given pressure.
+\item \textbf{Saturation pressure}: the boiling pressure at a given temperature.
+\item \textbf{Subcooling}: how far water is below its boiling temperature, $T_s-T$.
+\end{itemize}}
+\ans{Definitions as above, all shown on one $T$--$h$ diagram.}
+\begin{traps}
+Giving only the words & Each term carries a formula and an example worth half its marks.\\
+\end{traps}
+\tip{Learn these eight definitions: steam terms were asked in every end-sem from Dec 2024 to May 2026.}
+\end{pyq}
+
+\begin{pyq}[label={q:steam2}]{Heat needed to make superheated steam}{Mid Oct 2023 (Sec.\ C) Q2 \textbullet\ 4 marks}
+Find the heat required to produce 4.4 kg of steam at 6 bar and $250^\circ$C from water at $30^\circ$C. Take $c_p$ of superheated steam as 2.2 kJ/kg\,K.
+\tcblower
+\asked{Find the total heat $Q$ needed to make 4.4 kg of this steam from water at $30^\circ$C.}
+\method{find the enthalpy of the steam from the tables, subtract the enthalpy that the feed water already has, and multiply by the mass.}
+\step{Read the steam table at 6 bar.}
+\begin{calc}
+T_s &= 158.8^\circ\text{C}\\
+h_g &= 2756.1\unit{kJ/kg}
+\end{calc}
+\step{Decide the condition. $250^\circ$C is higher than $158.8^\circ$C, so the steam is superheated.}
+\step{Find the enthalpy of the superheated steam. \mk{1.5}}
+\begin{calc}
+h &= h_g+c_{ps}(T_{sup}-T_s)\\
+h &= 2756.1+2.2\times(250-158.8)\\
+h &= 2756.1+200.6 = 2956.7\unit{kJ/kg}
+\end{calc}
+\step{Find the enthalpy of the feed water. \mk{1}}
+\begin{calc}
+h_w &= 4.187\times30 = 125.6\unit{kJ/kg}
+\end{calc}
+\step{Subtract to get the heat needed for 1 kg. \mk{0.5}}
+\begin{calc}
+q &= 2956.7-125.6 = 2831.1\unit{kJ/kg}
+\end{calc}
+\step{Multiply by the mass. \mk{1}}
+\begin{calc}
+Q &= 4.4\times2831.1\\
+Q &= 12\,457\unit{kJ}
+\end{calc}
+\ans{$Q\approx12\,457$ kJ $=12.46$ MJ.}
+\begin{traps}
+Forgetting the $30^\circ$C of the water & Without it the answer is 13\,009 kJ, too large.\\
+\end{traps}
+\tip{State the condition check ``$250^\circ$C $>T_s$, so superheated'' in words. It carries a mark.}
+\end{pyq}
+
+\begin{pyq}[label={q:steam3}]{Superheater: heat and change of internal energy}{Mid Oct 2024 (Paper 3) Q2(b) \textbullet\ 5 marks}
+Steam enters a superheater at 15 bar with dryness fraction 0.95 and leaves at the same pressure at $300^\circ$C. Find the heat supplied per kg and the change in internal energy.
+\tcblower
+\asked{Find the heat supplied to 1 kg of steam in the superheater, and the change of its internal energy.}
+\method{at constant pressure the heat equals the rise of enthalpy, $q=h_2-h_1$. The internal energy is $u=h-Pv$ at each end.}
+\step{Read the saturated table at 15 bar.}
+\begin{calc}
+h_f &= 844.7\unit{kJ/kg}\\
+h_{fg} &= 1946.3\unit{kJ/kg}\\
+v_g &= 0.1317\unit{m^3/kg}
+\end{calc}
+\step{Find the enthalpy of the wet steam at the inlet. \mk{1}}
+\begin{calc}
+h_1 &= h_f+x_1h_{fg}\\
+h_1 &= 844.7+0.95\times1946.3\\
+h_1 &= 2693.7\unit{kJ/kg}
+\end{calc}
+\step{Read the superheated table at 15 bar and $300^\circ$C for the outlet. \mk{1}}
+\begin{calc}
+h_2 &= 3038.3\unit{kJ/kg}\\
+v_2 &= 0.1697\unit{m^3/kg}
+\end{calc}
+\step{Find the heat supplied. \mk{1}}
+\begin{calc}
+q &= h_2-h_1\\
+q &= 3038.3-2693.7 = 344.6\unit{kJ/kg}
+\end{calc}
+\step{Find the volume and the internal energy at the inlet. Use $P=15$ bar $=1500$ kPa. \mk{1}}
+\begin{calc}
+v_1 &= x_1v_g = 0.95\times0.1317 = 0.1251\unit{m^3/kg}\\
+u_1 &= h_1-Pv_1\\
+u_1 &= 2693.7-1500\times0.1251 = 2506.0\unit{kJ/kg}
+\end{calc}
+\step{Find the internal energy at the outlet. \mk{0.5}}
+\begin{calc}
+u_2 &= h_2-Pv_2\\
+u_2 &= 3038.3-1500\times0.1697 = 2783.7\unit{kJ/kg}
+\end{calc}
+\step{Subtract to get the change. \mk{0.5}}
+\begin{calc}
+\Delta u &= 2783.7-2506.0 = 277.7\unit{kJ/kg}
+\end{calc}
+\ans{$q\approx344.6$ kJ/kg; $\Delta u\approx277.7$ kJ/kg. The remaining 66.9 kJ/kg is work of expansion.}
+\begin{traps}
+Saying $q=\Delta u$ & That is true only at constant volume. At constant pressure $q=\Delta h$.\\
+Using $P=15$ in $Pv$ & 15 bar $=1500$ kPa.\\
+\end{traps}
+\tip{Without a superheated table, use $h_2=h_g+c_{ps}(300-198.3)$ and $v_2=v_g\times573/471.3$, and state $c_{ps}$.}
+\end{pyq}
+
+\begin{pyq}[label={q:steam4}]{Two boilers feeding one steam main}{Mid Oct 2024 (Paper 2) Q6 \textbullet\ 6 marks}
+Two boilers discharge equal amounts of steam into a common main at 20 bar. The steam from one boiler is at $350^\circ$C and the steam in the main is at $250^\circ$C. Find the quality of the steam from the other boiler. Take $c_{ps}=2.25$ kJ/kg\,K.
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[thick,fill=red!8] (0,1.4) rectangle (2.4,2.2) node[midway] {Boiler 1}; \draw[thick,fill=red!8] (0,0) rectangle (2.4,0.8) node[midway] {Boiler 2};
+\draw[-{Latex},thick] (2.4,1.8) -- (6,1.8) -- (6,1.2) node[pos=0,above left] {1 kg, 20 bar, $350^\circ$C}; \draw[-{Latex},thick] (2.4,0.4) -- (6,0.4) -- (6,1.0) node[pos=0,below left] {1 kg, 20 bar, $x=$ ?}; \draw[-{Latex},very thick,mainc] (6,1.1) -- (9.6,1.1) node[midway,above] {2 kg, 20 bar, $250^\circ$C};
+\end{tikzpicture}
+\end{center}
+\tcblower
+\asked{Find the dryness fraction of the steam that comes from the second boiler.}
+\method{mixing loses no energy, so the total enthalpy before mixing equals the total enthalpy after mixing. Take 1 kg from each boiler.}
+\step{Read the steam table at 20 bar.}
+\begin{calc}
+T_s &= 212.4^\circ\text{C}\\
+h_f &= 908.6\unit{kJ/kg}\\
+h_{fg} &= 1889.8\unit{kJ/kg}\\
+h_g &= 2798.4\unit{kJ/kg}
+\end{calc}
+\step{Find the enthalpy of the steam from boiler 1. It is superheated, because $350>212.4$. \mk{1.5}}
+\begin{calc}
+h_1 &= h_g+c_{ps}(T_1-T_s)\\
+h_1 &= 2798.4+2.25\times(350-212.4)\\
+h_1 &= 3108.0\unit{kJ/kg}
+\end{calc}
+\step{Find the enthalpy in the main. It is also superheated, because $250>212.4$. \mk{1.5}}
+\begin{calc}
+h_m &= 2798.4+2.25\times(250-212.4)\\
+h_m &= 2883.0\unit{kJ/kg}
+\end{calc}
+\step{Write the energy balance for 1 kg + 1 kg = 2 kg and solve for $h_2$. \mk{1.5}}
+\begin{calc}
+h_1+h_2 &= 2h_m\\
+h_2 &= 2\times2883.0-3108.0\\
+h_2 &= 2658.0\unit{kJ/kg}
+\end{calc}
+\step{Compare: $h_2$ is smaller than $h_g$, so this steam is wet. Solve $h_2=h_f+xh_{fg}$ for $x$. \mk{1.5}}
+\begin{calc}
+x &= \dfrac{h_2-h_f}{h_{fg}}\\
+x &= \dfrac{2658.0-908.6}{1889.8}\\
+x &= 0.926
+\end{calc}
+\ans{Dryness fraction of the second boiler's steam $x=0.926$.}
+\begin{traps}
+Averaging temperatures (150$^\circ$C) & Part of the energy is latent heat. Balance enthalpies, not temperatures.\\
+\end{traps}
+\tip{Shortcut check: $h_2=2h_m-h_1$. If the result is below $h_g$, the steam is wet.}
+\end{pyq}
+
+\begin{pyq}[label={q:steam6}]{Quality of a refrigerant}{Mid Oct 2025 (Sec.\ C) Q3 \textbullet\ 5 marks}
+For a refrigerant the specific volume is $1/36$ m$^3$/kg, the density of the saturated liquid is 1300 kg/m$^3$ and that of the saturated vapour is 7 kg/m$^3$ (the paper gives the three densities 36, 1300 and 7 kg/m$^3$). Find its quality.
+\tcblower
+\asked{Find the quality (dryness fraction) $x$ of the refrigerant.}
+\method{the specific volume is 1 divided by the density. Then use $v=v_f+x(v_g-v_f)$.}
+\step{Change the three densities to specific volumes. \mk{2}}
+\begin{calc}
+v &= \dfrac{1}{36} = 0.027778\unit{m^3/kg}\\
+v_f &= \dfrac{1}{1300} = 0.000769\unit{m^3/kg}\\
+v_g &= \dfrac{1}{7} = 0.142857\unit{m^3/kg}
+\end{calc}
+\step{Solve the mixture formula for $x$. \mk{1}}
+\begin{calc}
+v &= v_f+x(v_g-v_f)\\
+x &= \dfrac{v-v_f}{v_g-v_f}
+\end{calc}
+\step{Put in the values. \mk{2}}
+\begin{calc}
+x &= \dfrac{0.027778-0.000769}{0.142857-0.000769}\\
+x &= \dfrac{0.027009}{0.142088}\\
+x &= 0.190
+\end{calc}
+\ans{Quality $x=0.19$: 19\% of the mass is vapour, 81\% is liquid.}
+\begin{traps}
+Averaging densities directly, $36=1300(1-x)+7x$ & Volumes add per kg, densities do not.\\
+\end{traps}
+\tip{If you neglect $v_f$ you get 0.194: close, but show the full formula here.}
+\end{pyq}
+
+\begin{pyq}[label={q:steam7}]{Heating wet steam in a rigid vessel}{Mid Oct 2025 (Sec.\ E) Q1 \textbullet\ 2 marks}
+A rigid closed vessel holds wet steam at 1 bar. It is heated. Show the process on a $P$--$T$ diagram for a starting dryness of (a) 0.15 and (b) 0.85.
+\tcblower
+\asked{Draw the heating process on one $P$--$T$ diagram for both starting conditions, (a) $x=0.15$ and (b) $x=0.85$.}
+\method{rigid and closed means that the specific volume $v$ stays constant. While water and steam are both present, $P$ and $T$ must stay on the saturation line. When the last water has gone, the path leaves the line.}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[->] (0,0) -- (8,0) node[below] {$T$ ($^\circ$C)}; \draw[->] (0,0) -- (0,4.4) node[left] {$P$ (bar)};
+\draw[thick,gray] (0.4,0.25) .. controls (2.6,0.55) and (4.2,1.7) .. (6.2,4.2) node[above,black] {saturation line};
+\fill (1.9,0.58) circle (2pt) node[below right,xshift=-4pt] {start: 1 bar, 99.6$^\circ$C};
+\fill (2.25,0.72) circle (2pt); \draw[very thick,red!70!black,-{Latex}] (2.25,0.72) -- (6.7,1.4) node[right,align=left] {(b) $x=0.85$: leaves at\\1.19 bar, 104.5$^\circ$C};
+\fill (4.7,2.42) circle (2pt); \draw[very thick,blue!60!black] (1.9,0.58) .. controls (2.9,0.95) and (3.85,1.55) .. (4.7,2.42); \draw[very thick,blue!60!black,-{Latex}] (4.7,2.42) -- (7,3.05) node[right,align=left] {(a) $x=0.15$: leaves at\\7.52 bar, 167.8$^\circ$C};
+\end{tikzpicture}
+\end{center}
+\step{Find the constant volume in case (a). At 1 bar $v_f=0.00104$ and $v_g=1.694\unit{m^3/kg}$.}
+\begin{calc}
+v &= (1-x)v_f+xv_g\\
+v &= 0.85\times0.00104+0.15\times1.694\\
+v &= 0.255\unit{m^3/kg}
+\end{calc}
+\step{Find the constant volume in case (b).}
+\begin{calc}
+v &= 0.15\times0.00104+0.85\times1.694\\
+v &= 1.440\unit{m^3/kg}
+\end{calc}
+\step{Find where each path leaves the saturation line. The last water has gone when $v_g$ has fallen to the constant $v$. Read this pressure in the steam table.}
+\begin{rowtab}{Case}{Volume that $v_g$ must reach}{Leaves the line at}
+(a) $x=0.15$ & $0.255\unit{m^3/kg}$ & $7.52\text{ bar},\ 167.8^\circ\text{C}$\\
+(b) $x=0.85$ & $1.440\unit{m^3/kg}$ & $1.19\text{ bar},\ 104.5^\circ\text{C}$\\
+\end{rowtab}
+\step{Describe the rest of the path. The steam is now superheated at constant volume, and the pressure rises slowly, nearly in proportion to the absolute temperature.}
+\step{Check that both cases end as dry steam. Both volumes are larger than the critical volume, $0.0031\unit{m^3/kg}$, so they do.}
+\ans{Both paths start at the same point and follow the same saturation line; (b) leaves it early, (a) much later.}
+\begin{traps}
+Drawing a vertical line for constant volume & Vertical means constant temperature on this diagram; the volume does not appear on it.\\
+\end{traps}
+\tip{Label the two leaving points with ``last drop of water gone''. That phrase is the answer.}
+\end{pyq}
+
+\begin{pyq}[label={q:steam8}]{Isentropic steam turbine}{Mid Sep 2026 Q1 \textbullet\ 6 marks}
+Steam enters a turbine at 1.5 MPa and $300^\circ$C and expands isentropically to a condenser at $40^\circ$C. Determine the work output per kg. The property table is given in the paper.
+\tcblower
+\asked{Find the work output of the turbine for each kilogram of steam.}
+\method{isentropic means that the entropy at the exit equals the entropy at the inlet. This gives the dryness fraction $x_2$, then $h_2$, and then the work $w=h_1-h_2$.}
+\step{Read the inlet values in the superheated table at 1.5 MPa and $300^\circ$C. \mk{1.5}}
+\begin{calc}
+h_1 &= 3038\unit{kJ/kg}\\
+s_1 &= 6.92\unit{kJ/kg\,K}
+\end{calc}
+\step{Read the exit values in the saturated table at $40^\circ$C. \mk{1}}
+\begin{calc}
+s_f &= 0.572\unit{kJ/kg\,K}\\
+s_{fg} &= 7.683\unit{kJ/kg\,K}\\
+h_f &= 167.5\unit{kJ/kg}\\
+h_{fg} &= 2406\unit{kJ/kg}
+\end{calc}
+\step{Put the two entropies equal and solve for the dryness fraction. \mk{1.5}}
+\begin{calc}
+s_1 &= s_f+x_2s_{fg}\\
+6.92 &= 0.572+7.683x_2\\
+x_2 &= \dfrac{6.92-0.572}{7.683} = 0.826
+\end{calc}
+\step{Find the enthalpy at the exit. \mk{1}}
+\begin{calc}
+h_2 &= h_f+x_2h_{fg}\\
+h_2 &= 167.5+0.826\times2406\\
+h_2 &= 2155\unit{kJ/kg}
+\end{calc}
+\step{Find the work. \mk{1}}
+\begin{calc}
+w &= h_1-h_2\\
+w &= 3038-2155 = 883\unit{kJ/kg}
+\end{calc}
+\ans{Work output $\approx882$ kJ per kg of steam (882.4 without rounding); exit steam is wet with $x_2=0.826$.}
+\begin{traps}
+Using $h_g$ at $40^\circ$C as exit enthalpy & The exit steam is wet. Check with entropy first.\\
+\end{traps}
+\tip{Every steam-turbine question has the same key: equal entropy. Write ``$s_1=s_2$'' as the first line.}
+\end{pyq}
+
+\begin{pyq}[label={q:steam9}]{Rankine cycle: 25 bar, $350^\circ$C to 0.8 bar}{Mid Oct 2023 (Sec.\ B) Q4(b) \textbullet\ 5 marks \textbullet\ not named in the current syllabus}
+A simple ideal Rankine cycle takes steam at 2.5 MPa and $350^\circ$C and condenses it at 80 kPa. Find the thermal efficiency.
+\tcblower
+\asked{Find the thermal efficiency of the ideal Rankine cycle.}
+\method{find the enthalpy at the four points. Then divide the net work (turbine minus pump) by the heat added in the boiler.}
+\step{Read the turbine inlet in the superheated table at 25 bar and $350^\circ$C. \mk{0.5}}
+\begin{calc}
+h_1 &= 3127.0\unit{kJ/kg}\\
+s_1 &= 6.842\unit{kJ/kg\,K}
+\end{calc}
+\step{Read the saturated table at 0.8 bar. \mk{0.5}}
+\begin{rowtab}{Quantity}{Value}{Unit}
+$h_f$ & $391.6$ & $\text{kJ/kg}$\\
+$h_{fg}$ & $2273.5$ & $\text{kJ/kg}$\\
+$s_f$ & $1.233$ & $\text{kJ/kg\,K}$\\
+$s_{fg}$ & $6.201$ & $\text{kJ/kg\,K}$\\
+$v_f$ & $0.001038$ & $\text{m$^3$/kg}$\\
+\end{rowtab}
+\step{The expansion is isentropic, so $s_2=s_1$. Find the dryness fraction at the turbine exit. \mk{0.5}}
+\begin{calc}
+x_2 &= \dfrac{s_1-s_f}{s_{fg}}\\
+x_2 &= \dfrac{6.842-1.233}{6.201} = 0.9045
+\end{calc}
+\step{Find the enthalpy at the turbine exit. \mk{0.5}}
+\begin{calc}
+h_2 &= h_f+x_2h_{fg}\\
+h_2 &= 391.6+0.9045\times2273.5\\
+h_2 &= 2448\unit{kJ/kg}
+\end{calc}
+\step{Find the turbine work. \mk{1}}
+\begin{calc}
+w_t &= h_1-h_2\\
+w_t &= 3127-2448 = 679\unit{kJ/kg}
+\end{calc}
+\step{Find the pump work. The pressures are in kPa. \mk{0.5}}
+\begin{calc}
+w_p &= v_f(P_1-P_2)\\
+w_p &= 0.001038\times(2500-80) = 2.5\unit{kJ/kg}
+\end{calc}
+\step{Find the enthalpy of the water that enters the boiler, and the heat added there. \mk{0.5}}
+\begin{calc}
+h_4 &= h_f+w_p = 391.6+2.5 = 394.1\unit{kJ/kg}\\
+q_{in} &= h_1-h_4 = 3127.0-394.1 = 2732.9\unit{kJ/kg}
+\end{calc}
+\step{Find the efficiency. \mk{1}}
+\begin{calc}
+\eta &= \dfrac{w_t-w_p}{q_{in}}\\
+\eta &= \dfrac{679-2.5}{2732.9} = 0.247
+\end{calc}
+\ans{$\eta=24.7\%$.}
+\begin{traps}
+Pump work with pressure in bar & Use kPa: $v$ (m$^3$/kg) $\times$ kPa $=$ kJ/kg.\\
+\end{traps}
+\tip{Draw the $T$--$s$ diagram with numbered points; it is worth a mark.}
+\end{pyq}
+
+\begin{pyq}[label={q:steam10}]{Rankine and Carnot efficiency compared}{Mid Civil Q3 [7 marks] \textbullet\ Mid Civil Q4 [7 marks] \textbullet\ Mid ECE Q2 [10 marks] \textbullet\ not named in the current syllabus}
+(Q3) Dry saturated steam at 15 bar expands to 0.4 bar. Find the Carnot and Rankine efficiencies, neglecting pump work. (Q4) Rankine cycle with saturated steam at 35 bar, condenser 0.2 bar, 9.5 kg/s: pump work, turbine work, efficiency. (Mid ECE Q2) Steam at 20 bar, $360^\circ$C expands to 0.08 bar: net work and efficiency.
+\tcblower
+\asked{Find the efficiency (and the work or power) of three steam plants. The three questions use the same calculation with different numbers.}
+\method{for each plant find $h_1$ and $s_1$, then $x_2$ from equal entropy, then $h_2$, the works, the heat and the efficiency. The first plant (Mid Civil Q3) is worked line by line; the table then shows all three.}
+\step{Read the values for Mid Civil Q3. Dry saturated steam at 15 bar enters; the exit pressure is 0.4 bar.}
+\begin{rowtab}{Quantity}{Value}{Unit}
+$h_1=h_g$ at 15 bar & $2791.0$ & $\text{kJ/kg}$\\
+$s_1=s_g$ at 15 bar & $6.443$ & $\text{kJ/kg\,K}$\\
+$h_f$ at 0.4 bar & $317.6$ & $\text{kJ/kg}$\\
+$h_{fg}$ at 0.4 bar & $2318.4$ & $\text{kJ/kg}$\\
+$s_f$ at 0.4 bar & $1.026$ & $\text{kJ/kg\,K}$\\
+$s_{fg}$ at 0.4 bar & $6.643$ & $\text{kJ/kg\,K}$\\
+\end{rowtab}
+\step{The entropy stays the same in the turbine. Find the dryness fraction at the exit.}
+\begin{calc}
+x_2 &= \dfrac{s_1-s_f}{s_{fg}}\\
+x_2 &= \dfrac{6.443-1.026}{6.643} = 0.8155
+\end{calc}
+\step{Find the enthalpy at the exit.}
+\begin{calc}
+h_2 &= h_f+x_2h_{fg}\\
+h_2 &= 317.6+0.8155\times2318.4 = 2208.3\unit{kJ/kg}
+\end{calc}
+\step{Find the turbine work.}
+\begin{calc}
+w_t &= h_1-h_2\\
+w_t &= 2791.0-2208.3 = 582.7\unit{kJ/kg}
+\end{calc}
+\step{Find the heat added. The pump work is neglected, so the water enters the boiler with $h_f$.}
+\begin{calc}
+q_{in} &= h_1-h_f\\
+q_{in} &= 2791.0-317.6 = 2473.4\unit{kJ/kg}
+\end{calc}
+\step{Find the Rankine efficiency.}
+\begin{calc}
+\eta &= \dfrac{w_t}{q_{in}}\\
+\eta &= \dfrac{582.7}{2473.4} = 0.236 = 23.6\%
+\end{calc}
+\step{Do the same for the other two plants, now with the pump work $w_p=v_f(P_1-P_2)$. The table lets you compare every value. (Small differences of 0.1 come from rounding.)}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Quantity & 15 bar sat., 0.4 bar & 35 bar sat., 0.2 bar & 20 bar $360^\circ$C, 0.08 bar\\
+\midrule
+$h_1$ (kJ/kg), $s_1$ & 2791.0, 6.443 & 2802.7, 6.125 & 3159.9, 6.994\\
+$x_2=(s_1-s_f)/s_{fg}$ & 0.8155 & 0.7480 & 0.8384\\
+$h_2=h_f+x_2h_{fg}$ & 2208.2 & 2014.9 & 2188.0\\
+$w_t=h_1-h_2$ & 582.8 & 787.8 & 971.9\\
+$w_p=v_f(P_1-P_2)$ & neglected & 3.54 & 2.01\\
+$q_{in}$ & 2473.4 & 2547.8 & 2984.0\\
+$\eta$ & \textbf{23.6\%} & \textbf{30.8\%} & \textbf{32.5\%}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\step{Find the Carnot efficiency for Q3. First change both saturation temperatures to kelvin.}
+\begin{calc}
+T_1 &= 198.3+273 = 471.3\unit{K}\\
+T_2 &= 75.9+273 = 348.9\unit{K}\\
+\eta_C &= 1-\dfrac{T_2}{T_1}\\
+\eta_C &= 1-\dfrac{348.9}{471.3} = 0.260 = 26.0\%
+\end{calc}
+\step{Compare. The Carnot value is higher than the Rankine value, as it must be.}
+\step{Find the two powers for Q4 by multiplying with the steam flow of 9.5 kg/s.}
+\begin{calc}
+\text{turbine power} &= 9.5\times787.8 = 7484\unit{kW}\\
+\text{pump power} &= 9.5\times3.54 = 33.6\unit{kW}
+\end{calc}
+\step{Find the net work for the ECE question.}
+\begin{calc}
+w_{net} &= w_t-w_p\\
+w_{net} &= 971.9-2.0 = 969.9\unit{kJ/kg}
+\end{calc}
+\ans{Q3: Carnot 26.0\%, Rankine 23.6\%. Q4: pump 33.6 kW, turbine 7484 kW, $\eta=30.8\%$. ECE Q2: $w_{net}=970$ kJ/kg, $\eta=32.5\%$.}
+\begin{traps}
+Comparing with Carnot in $^\circ$C & Convert both temperatures to kelvin.\\
+\end{traps}
+\tip{Lay your answer out as this table. It is quick, and the examiner finds every value.}
+\end{pyq}
+
+\begin{pyq}[label={q:steam11}]{The ``mysterious'' three-process steam cycle}{Mid Oct 2025 (Sec.\ E) Q3 \textbullet\ 9 marks}
+Dry saturated steam at $200^\circ$C (state 1) expands with $PV=$ constant to 3 bar (state 2). Heat is then rejected at constant pressure to state 3, from which the steam is compressed isentropically back to state 1. Find $W$, $\Delta U$ and $Q$ for each process and for the cycle.
+\tcblower
+\asked{Find the work $W$, the change of internal energy $\Delta U$ and the heat $Q$ for each of the three processes and for the whole cycle, for 1 kg of steam.}
+\method{find $P$, $v$ and $u$ at the three states. Then calculate the work and $\Delta U$ of each process, and get the heat from $Q=\Delta U+W$.}
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\draw[->] (0,0) -- (6.4,0) node[below] {$v$}; \draw[->] (0,0) -- (0,3.6) node[left] {$P$};
+\draw[very thick,blue!60!black] plot[domain=0.7:5.2,samples=40] (\x,{2.17/\x}); \draw[very thick,mainc] (5.2,0.417) -- (4.0,0.417); \draw[very thick,red!70!black] (4.0,0.417) .. controls (1.9,0.65) and (1.0,1.6) .. (0.7,3.1);
+\fill (0.7,3.1) circle (2pt) node[right] {1 (15.55 bar)}; \fill (5.2,0.417) circle (2pt) node[right] {2 (3 bar)}; \fill (4.0,0.417) circle (2pt) node[below] {3};
+\node[blue!60!black] at (3.2,1.35) {$PV=C$}; \node[red!70!black,font=\scriptsize\sffamily] at (0.95,0.75) {isentropic};
+\end{tikzpicture}
+\end{center}
+\step{State 1: read the table for dry saturated steam at $200^\circ$C. \mk{1}}
+\begin{rowtab}{Quantity}{Value}{Unit}
+$P_1$ & $15.55$ & $\text{bar}$\\
+$v_1$ & $0.1272$ & $\text{m$^3$/kg}$\\
+$u_1$ & $2594.3$ & $\text{kJ/kg}$\\
+$s_1$ & $6.430$ & $\text{kJ/kg\,K}$\\
+\end{rowtab}
+\step{State 2: find the volume from $P_1v_1=P_2v_2$. \mk{0.5}}
+\begin{calc}
+v_2 &= \dfrac{P_1v_1}{P_2}\\
+v_2 &= \dfrac{15.55\times0.1272}{3} = 0.6593\unit{m^3/kg}
+\end{calc}
+\step{Compare with $v_g=0.606$ at 3 bar. The volume $v_2$ is larger, so state 2 is superheated. Read the superheated table at 3 bar for this volume. \mk{1}}
+\begin{calc}
+T_2 &= 165^\circ\text{C}\\
+u_2 &= 2595.6\unit{kJ/kg}
+\end{calc}
+\step{State 3: it has the entropy of state 1 and the pressure 3 bar. Find its dryness fraction. ($s_f=1.672$, $s_{fg}=5.320$ at 3 bar.) \mk{0.5}}
+\begin{calc}
+x_3 &= \dfrac{s_1-s_f}{s_{fg}}\\
+x_3 &= \dfrac{6.430-1.672}{5.320} = 0.8944
+\end{calc}
+\step{Find the volume and the internal energy at state 3. ($u_f=561.1$, $u_g=2543.2$ at 3 bar.) \mk{1}}
+\begin{calc}
+v_3 &= x_3v_g = 0.8944\times0.606 = 0.542\unit{m^3/kg}\\
+u_3 &= u_f+x_3(u_g-u_f)\\
+u_3 &= 561.1+0.8944\times(2543.2-561.1) = 2334\unit{kJ/kg}
+\end{calc}
+\step{Process 1--2 ($PV=$ constant): find the work, with $P_1=1555$ kPa. \mk{0.75}}
+\begin{calc}
+W_{12} &= P_1v_1\ln\dfrac{v_2}{v_1}\\
+P_1v_1 &= 1555\times0.1272 = 197.8\unit{kJ/kg}\\
+\dfrac{v_2}{v_1} &= \dfrac{0.6593}{0.1272} = 5.183\\
+W_{12} &= 197.8\times\ln(5.183) = 325.4\unit{kJ/kg}
+\end{calc}
+\step{Process 1--2: find $\Delta U$ and then the heat. \mk{0.75}}
+\begin{calc}
+\Delta U_{12} &= 2595.6-2594.3 = 1.3\unit{kJ/kg}\\
+Q_{12} &= 1.3+325.4 = 326.7\unit{kJ/kg}
+\end{calc}
+\step{Process 2--3 (constant pressure, 300 kPa): find the work. \mk{0.75}}
+\begin{calc}
+W_{23} &= P_2(v_3-v_2)\\
+W_{23} &= 300\times(0.542-0.6593) = -35.2\unit{kJ/kg}
+\end{calc}
+\step{Process 2--3: find $\Delta U$ and then the heat. \mk{0.75}}
+\begin{calc}
+\Delta U_{23} &= 2334.0-2595.6 = -261.6\unit{kJ/kg}\\
+Q_{23} &= -261.6-35.2 = -296.8\unit{kJ/kg}
+\end{calc}
+\step{Process 3--1 (isentropic): no heat is exchanged, so the work is the opposite of $\Delta U$. \mk{1}}
+\begin{calc}
+Q_{31} &= 0\\
+\Delta U_{31} &= 2594.3-2334.0 = 260.3\unit{kJ/kg}\\
+W_{31} &= -260.3\unit{kJ/kg}
+\end{calc}
+\step{Put all values into one table and add the columns. The table uses unrounded values, so a last digit may differ by 0.1. \mk{1}}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Process & $Q$ (kJ/kg) & $W$ & $\Delta U$\\
+\midrule
+1--2 ($PV=C$) & $+326.7$ & $+325.4$ & $+1.3$\\
+2--3 (constant pressure) & $-296.7$ & $-35.2$ & $-261.6$\\
+3--1 (isentropic) & 0 & $-260.3$ & $+260.3$\\
+\midrule
+Cycle & $+30.0$ & $+30.0$ & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\ans{Net work $=$ net heat $=30$ kJ/kg and $\sum\Delta U=0$. Efficiency $=30/326.7=9.2\%$.}
+\begin{traps}
+Taking $PV=C$ as isothermal & For steam it is not. The temperature falls from $200^\circ$C to $165^\circ$C.\\
+\end{traps}
+\tip{The last row of the table is your check: heat and work totals must agree and $\sum\Delta U$ must be zero. (Values rounded; small differences of 0.1 are normal.)}
+\end{pyq}
